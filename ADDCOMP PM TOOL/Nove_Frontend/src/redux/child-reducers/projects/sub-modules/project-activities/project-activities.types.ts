@@ -34,3 +34,27 @@ export interface IProjectActivityState {
     error: string | null;
   };
 }
+
+// Enum types for project activities
+export enum ProjectStatus {
+  PLANNING = 'PLANNING',
+  IN_PROGRESS = 'IN_PROGRESS',
+  ON_HOLD = 'ON_HOLD',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED'
+}
+
+export enum Priority {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+  CRITICAL = 'CRITICAL'
+}
+
+export enum ProjectType {
+  DEVELOPMENT = 'DEVELOPMENT',
+  RESEARCH = 'RESEARCH',
+  MARKETING = 'MARKETING',
+  MAINTENANCE = 'MAINTENANCE',
+  CONSULTING = 'CONSULTING'
+}

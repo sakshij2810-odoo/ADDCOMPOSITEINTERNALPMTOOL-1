@@ -67,6 +67,8 @@ export interface IUserProfile {
     user_profile_id?: number
     create_ts?: string;
     insert_ts?: string;
+    photoURL?: string;
+    displayName?: string;
 }
 
 
