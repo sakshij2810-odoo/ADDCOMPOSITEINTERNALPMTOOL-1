@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react-swc';
 
 // ----------------------------------------------------------------------
 
-const PORT = 8004;
+const PORT = 5000;
 
 export default defineConfig({
   plugins: [
@@ -36,7 +36,8 @@ export default defineConfig({
   },
   server: {
     port: PORT,
-    host: true,
+    host: '0.0.0.0',
+    allowedHosts: 'all',
     proxy: {
       // Proxy all API calls to our local API Gateway
       '/api/v1': {
@@ -46,5 +47,5 @@ export default defineConfig({
       },
     },
   },
-  preview: { port: PORT, host: true },
+  preview: { port: PORT, host: '0.0.0.0' },
 });
