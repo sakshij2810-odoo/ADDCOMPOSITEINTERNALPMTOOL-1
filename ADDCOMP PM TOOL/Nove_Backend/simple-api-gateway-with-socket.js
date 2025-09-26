@@ -174,6 +174,8 @@ function createDirectProxy(targetPort) {
       if (req.body && Object.keys(req.body).length > 0) {
         // Use already parsed body
         const body = JSON.stringify(req.body);
+        // Update Content-Length header to match the stringified body
+        options.headers['content-length'] = Buffer.byteLength(body);
         proxyReq.write(body);
         proxyReq.end();
       } else {
