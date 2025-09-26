@@ -37,7 +37,15 @@ export default defineConfig({
   server: {
     port: PORT,
     host: '0.0.0.0',
-    allowedHosts: 'all',
+    hmr: {
+      clientPort: 443, // Required for HMR over HTTPS on Replit
+    },
+    allowedHosts: [
+      process.env.REPLIT_DEV_DOMAIN, // Allow Replit's dynamic hostname
+      '.replit.dev', // Allow Replit dev domains
+      '.pike.replit.dev', // Allow Pike domains (newer Replit infrastructure)
+      'localhost', // Allow localhost for local development
+    ].filter(Boolean), // Filter out any undefined values
     proxy: {
       // Proxy all API calls to our local API Gateway
       '/api/v1': {
