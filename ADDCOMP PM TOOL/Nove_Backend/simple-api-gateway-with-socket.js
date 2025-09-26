@@ -19,7 +19,13 @@ const io = new Server(server, {
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+// DON'T parse JSON for authentication routes - let auth service handle it
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith('/api/v1/authentication')) {
+    return next(); // Skip JSON parsing for auth routes
+  }
+  express.json()(req, res, next); // Parse JSON for other routes
+});
 app.use(express.urlencoded({ extended: true }));
 
 // Health check endpoint
@@ -94,15 +100,12 @@ io.on("connection", (socket) => {
 // Direct proxy function
 function createDirectProxy(targetPort) {
   return (req, res) => {
-    // Only log important requests
-    if (
-      req.originalUrl.includes("/upload-files") ||
-      req.originalUrl.includes("/upsert-company-information")
-    ) {
-      console.log(
-        `🔄 [GATEWAY] Proxying ${req.method} ${req.originalUrl} to port ${targetPort}`
-      );
-    }
+    // Log ALL requests for debugging
+    console.log(
+      `🔄 [GATEWAY] Proxying ${req.method} ${req.originalUrl} to port ${targetPort}`
+    );
+    console.log(`📦 [GATEWAY] Request body:`, req.body);
+    console.log(`📋 [GATEWAY] Request headers:`, req.headers);
 
     const options = {
       hostname: "localhost",
@@ -118,15 +121,11 @@ function createDirectProxy(targetPort) {
     delete options.headers.host;
 
     const proxyReq = http.request(options, (proxyRes) => {
-      // Only log important responses
-      if (
-        req.originalUrl.includes("/upload-files") ||
-        req.originalUrl.includes("/upsert-company-information")
-      ) {
-        console.log(
-          `✅ [GATEWAY] Response from port ${targetPort}: ${proxyRes.statusCode}`
-        );
-      }
+      // Log ALL responses for debugging
+      console.log(
+        `✅ [GATEWAY] Response from port ${targetPort}: ${proxyRes.statusCode}`
+      );
+      console.log(`📋 [GATEWAY] Response headers:`, proxyRes.headers);
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res);
     });
@@ -169,8 +168,12 @@ function createDirectProxy(targetPort) {
     ) {
       // Stream the request data directly for file uploads
       req.pipe(proxyReq);
+    } else if (req.originalUrl.startsWith('/api/v1/authentication')) {
+      // For authentication routes, stream the raw body directly
+      console.log(`🔄 [GATEWAY] Streaming raw body for auth route`);
+      req.pipe(proxyReq);
     } else {
-      // For JSON requests, use the already parsed body or collect it
+      // For other JSON requests, use the already parsed body
       if (req.body && Object.keys(req.body).length > 0) {
         // Use already parsed body
         const body = JSON.stringify(req.body);
@@ -179,21 +182,8 @@ function createDirectProxy(targetPort) {
         proxyReq.write(body);
         proxyReq.end();
       } else {
-        // Collect body from stream
-        let body = "";
-        req.on("data", (chunk) => {
-          body += chunk.toString();
-        });
-        req.on("end", () => {
-          if (body) {
-            proxyReq.write(body);
-          }
-          proxyReq.end();
-        });
-        req.on("error", (err) => {
-          console.error("Request error:", err);
-          proxyReq.destroy();
-        });
+        // No body, just end the request
+        proxyReq.end();
       }
     }
   };
