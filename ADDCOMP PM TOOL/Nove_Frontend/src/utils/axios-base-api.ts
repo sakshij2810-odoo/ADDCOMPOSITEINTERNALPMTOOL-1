@@ -61,11 +61,11 @@ export const server_base_endpoints = {
     get_process: '/general/get-process',
   },
   auth: {
-    sign_in: '/authentication/login',
-    sign_up: '/authentication/signup',
-    validate_otp: '/authentication/validate-otp-get-token',
-    forget_password: '/authentication/forgot-password',
-    reset_password: '/authentication/reset-password',
+    sign_in: '/api/v1/authentication/login',
+    sign_up: '/api/v1/authentication/signup',
+    validate_otp: '/api/v1/authentication/validate-otp-get-token',
+    forget_password: '/api/v1/authentication/forgot-password',
+    reset_password: '/api/v1/authentication/reset-password',
   },
   users: {
     get_users: '/user/get-user',
