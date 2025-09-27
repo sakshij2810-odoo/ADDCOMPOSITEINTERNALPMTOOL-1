@@ -86,5 +86,5 @@ externalPort = 6800
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["npm", "run", "start"]
-build = ["npm", "run", "build:skip-ts"]
+run = ["bash", "-c", "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm install && npm start"]
+build = ["bash", "-c", "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm install && npm run build:skip-ts"]
