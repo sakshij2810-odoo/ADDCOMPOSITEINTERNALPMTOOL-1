@@ -4,12 +4,16 @@
   "description": "AI-Powered Project Management Platform for Addcomposites",
   "main": "index.js",
   "scripts": {
-    "dev": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm run dev",
-    "build": "echo 'Backend services ready for deployment'",
-    "build:skip-ts": "echo 'Backend services ready for deployment'",
-    "start": "cd 'ADDCOMP PM TOOL/Nove_Backend' && node deploy.js",
-    "start:full": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm run start",
-    "postinstall": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm install",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm run dev",
+    "dev:frontend": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run dev",
+    "build": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build",
+    "build:skip-ts": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build:skip-ts",
+    "start": "node deploy-fullstack.js",
+    "start:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend' && node deploy.js",
+    "postinstall": "npm run install:frontend && npm run install:backend",
+    "install:frontend": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm install --legacy-peer-deps",
+    "install:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm install",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
