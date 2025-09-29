@@ -95,6 +95,8 @@ model ModuleSecurity {
   submodule_name          String?
   table_name              String?
   module_key              String?
+  map_column_user_uuid    Json?
+  column_relation_options Json?
 
   @@map("module_security")
 }
