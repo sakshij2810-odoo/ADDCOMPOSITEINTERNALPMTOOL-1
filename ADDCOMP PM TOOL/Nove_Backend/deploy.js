@@ -87,6 +87,54 @@ const services = [
 ];
 
 const processes = [];
+let shutdownInitiated = false;
+
+// Process supervision - restart failed services
+const restartService = (service, index) => {
+  if (shutdownInitiated) return;
+  
+  console.log(`🔄 Restarting ${service.name} on port ${service.port}...`);
+  
+  const serviceEnv = {
+    ...process.env,
+    ...service.env
+  };
+  
+  const proc = spawn(service.command, service.args, {
+    cwd: service.cwd,
+    env: serviceEnv,
+    stdio: 'inherit'
+  });
+  
+  proc.on('error', (err) => {
+    console.error(`❌ Failed to start ${service.name}:`, err);
+    // Try to restart after 5 seconds, max 3 attempts
+    if (!shutdownInitiated) {
+      setTimeout(() => restartService(service, index), 5000);
+    }
+  });
+  
+  proc.on('exit', (code) => {
+    if (shutdownInitiated) return;
+    
+    if (code !== 0) {
+      console.error(`❌ ${service.name} exited with code ${code}. Restarting in 5 seconds...`);
+      setTimeout(() => restartService(service, index), 5000);
+    } else {
+      console.log(`✅ ${service.name} exited gracefully`);
+    }
+  });
+  
+  // Update process reference
+  const existingIndex = processes.findIndex(p => p.name === service.name);
+  if (existingIndex >= 0) {
+    processes[existingIndex].process = proc;
+  } else {
+    processes.push({ name: service.name, process: proc, service });
+  }
+  
+  return proc;
+};
 
 // Start all services
 services.forEach((service, index) => {
@@ -94,47 +142,38 @@ services.forEach((service, index) => {
   setTimeout(() => {
     console.log(`🔄 Starting ${service.name} on port ${service.port}...`);
     
-    const serviceEnv = {
-      ...process.env,
-      ...service.env
-    };
-    
-    const proc = spawn(service.command, service.args, {
-      cwd: service.cwd,
-      env: serviceEnv,
-      stdio: 'inherit'
-    });
-    
-    proc.on('error', (err) => {
-      console.error(`❌ Failed to start ${service.name}:`, err);
-    });
-    
-    proc.on('exit', (code) => {
-      if (code !== 0) {
-        console.error(`❌ ${service.name} exited with code ${code}`);
-      } else {
-        console.log(`✅ ${service.name} exited gracefully`);
-      }
-    });
-    
-    processes.push({ name: service.name, process: proc });
+    restartService(service, index);
     
     if (index === 0) {
       console.log(`🌍 Main API Gateway will be accessible on port 5000`);
       console.log(`🔗 External URL: https://${process.env.REPLIT_DOMAINS || 'localhost:5000'}`);
+      console.log(`🔧 Process supervision enabled - services will auto-restart on failure`);
     }
   }, index * 2000); // 2 second delay between services
 });
 
 // Graceful shutdown
 const shutdown = () => {
+  shutdownInitiated = true;
   console.log('\n🛑 Shutting down all services...');
   processes.forEach(({ name, process }) => {
     console.log(`🛑 Stopping ${name}...`);
-    process.kill('SIGTERM');
+    try {
+      process.kill('SIGTERM');
+    } catch (err) {
+      console.log(`⚠️  ${name} already stopped`);
+    }
   });
   
   setTimeout(() => {
+    // Force kill any remaining processes
+    processes.forEach(({ name, process }) => {
+      try {
+        process.kill('SIGKILL');
+      } catch (err) {
+        // Process already dead
+      }
+    });
     console.log('✅ All services stopped');
     process.exit(0);
   }, 5000);

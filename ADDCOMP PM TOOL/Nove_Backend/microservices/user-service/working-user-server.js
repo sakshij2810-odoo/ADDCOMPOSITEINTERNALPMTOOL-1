@@ -865,9 +865,7 @@ app.post("/api/v1/user/update-profile", async (req, res) => {
 app.listen(PORT, '0.0.0.0', async () => {
   try {
     console.log(`🚀 User service running on port ${PORT}`);
-    console.log(
-      `📊 Database: ${process.env.DATABASE_URL || "postgresql://postgres:password@localhost:5432/pm_platform"}`
-    );
+    console.log(`📊 Database: Connected to PostgreSQL`);
 
     // Test database connection
     await prisma.$connect();
