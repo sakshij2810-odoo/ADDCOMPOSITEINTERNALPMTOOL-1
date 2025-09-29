@@ -25,12 +25,31 @@ export type ConfigValue = {
 
 // ----------------------------------------------------------------------
 
+// Helper function to get the proper server URL
+const getServerUrl = () => {
+  // In production/Replit environment, use the Replit domain
+  if (import.meta.env.VITE_SERVER_BASE_URL) {
+    return import.meta.env.VITE_SERVER_BASE_URL;
+  }
+  
+  // Use window.location to get the current domain dynamically
+  if (typeof window !== 'undefined') {
+    const protocol = window.location.protocol;
+    const hostname = window.location.hostname;
+    const port = hostname.includes('replit.dev') ? '' : ':3000';
+    return `${protocol}//${hostname}${port}`;
+  }
+  
+  // Fallback for localhost (development only)
+  return 'http://localhost:3000';
+};
+
 export const CONFIG: ConfigValue = {
   appName: 'Addcomposites oy',
   appVersion: packageJson.version,
   serverUrl: import.meta.env.VITE_SERVER_URL ?? '',
-  serverChatUrl: import.meta.env.VITE_SERVER_CHAT_URL || 'http://localhost:3000',
-  serverBaseUrl: import.meta.env.VITE_SERVER_BASE_URL || 'http://localhost:3000',
+  serverChatUrl: import.meta.env.VITE_SERVER_CHAT_URL || getServerUrl(),
+  serverBaseUrl: import.meta.env.VITE_SERVER_BASE_URL || getServerUrl(),
   calendlyBaseUrl: import.meta.env.VITE_CALENDLY_SERVER_BASE_URL ?? '',
   calendlyAuthToken: import.meta.env.VITE_CALENDLY_AUTH_TOKEN ?? '',
   calendlyEventType: import.meta.env.VITE_CALENDLY_EVENT_TYPE ?? '',

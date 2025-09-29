@@ -84,6 +84,10 @@ externalPort = 80
 localPort = 5001
 externalPort = 6800
 
+[[ports]]
+localPort = 43899
+externalPort = 8000
+
 [deployment]
 deploymentTarget = "autoscale"
 run = ["bash", "-c", "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm install && npm start"]
