@@ -2,7 +2,7 @@ import React from 'react';
 import { LinearProgress } from '@mui/material';
 import { ILoadState } from 'src/redux/store.enums';
 import { useAppDispatch } from 'src/redux';
-import axios_base_api from 'src/utils/axios-base-api';
+import axios_base_api, { server_base_endpoints } from 'src/utils/axios-base-api';
 
 interface IAppConfigContext {
   companyName: string;
@@ -44,7 +44,7 @@ export const AppConfigurationProvider: React.FC<{ children: React.ReactNode }> =
     try {
       setLoading(ILoadState.pending);
       const response = await axios_base_api.get(
-        '/companyInformation/get-public-company-information'
+        server_base_endpoints.configurations.company.get_public_company_information
       );
 
       const companyData = response.data.data;
