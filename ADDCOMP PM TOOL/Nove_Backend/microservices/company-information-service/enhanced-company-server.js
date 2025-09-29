@@ -1520,11 +1520,12 @@ app.use((req, res) => {
     );
 });
 
-// Start server
-app.listen(PORT, () => {
+// Start server - bind to 0.0.0.0 for Replit deployment
+app.listen(PORT, '0.0.0.0', () => {
   console.log(
     `🏢 Enhanced Company Information service running on port ${PORT}`
   );
+  console.log(`📡 Bound to 0.0.0.0 for external access`);
   console.log(`📊 Health check: http://localhost:${PORT}/health`);
   console.log(
     `🏢 Company Info: http://localhost:${PORT}/api/v1/companyInformation/get-public-company-information`

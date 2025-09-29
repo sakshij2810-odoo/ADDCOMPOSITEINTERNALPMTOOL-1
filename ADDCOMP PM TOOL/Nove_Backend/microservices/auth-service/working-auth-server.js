@@ -601,9 +601,10 @@ app.post("/api/v1/authentication/user-verification", async (req, res) => {
   }
 });
 
-// Start server
-app.listen(PORT, () => {
+// Start server - bind to 0.0.0.0 for Replit deployment
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Auth service running on port ${PORT}`);
+  console.log(`📡 Bound to 0.0.0.0 for external access`);
   console.log(
     `📊 Database: ${
       process.env.DATABASE_URL ||

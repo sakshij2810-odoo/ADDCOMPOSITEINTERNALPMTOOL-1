@@ -654,7 +654,7 @@ app.use((req, res) => {
 async function startServer() {
   await connectToDatabase();
 
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Security service running on port ${PORT}`);
     console.log(`📡 Health check: http://localhost:${PORT}/health`);
     console.log(

@@ -784,8 +784,8 @@ app.delete("/api/v1/task/delete-task/:uuid", async (req, res) => {
   }
 });
 
-// Start server
-app.listen(PORT, async () => {
+// Start server - bind to 0.0.0.0 for Replit deployment
+app.listen(PORT, '0.0.0.0', async () => {
   try {
     console.log(`🚀 Task service running on port ${PORT}`);
     console.log(
