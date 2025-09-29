@@ -161,11 +161,11 @@ export const getAuthUserInfo = (user_uuid: string) =>
   new Promise<IUserProfile>((resolve, reject) => {
     console.log('🔍 [FRONTEND] Getting user info for UUID:', user_uuid);
     console.log(
-      '🔍 [FRONTEND] Making API call to: /user/get-user?status=ACTIVE&user_uuid=' + user_uuid
+      '🔍 [FRONTEND] Making API call to: /api/v1/user/get-user?status=ACTIVE&user_uuid=' + user_uuid
     );
 
     axios_base_api
-      .get(`/user/get-user?status=ACTIVE&user_uuid=${user_uuid}`)
+      .get(`/api/v1/user/get-user?status=ACTIVE&user_uuid=${user_uuid}`)
       .then((response) => {
         console.log('✅ [FRONTEND] Get user info successful:', response.data);
         resolve(response.data.data[0]);

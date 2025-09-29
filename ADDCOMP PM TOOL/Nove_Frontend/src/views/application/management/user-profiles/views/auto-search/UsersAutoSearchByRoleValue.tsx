@@ -34,7 +34,7 @@ export const UsersAutoSearchByRoleValue: React.FC<IUsersAutoSearchByRoleValuePro
   const fetchSuggestion = async (searchableValue: string) => {
     setLoading(true);
     try {
-      let user_url = `/user/get-user?status=ACTIVE`;
+      let user_url = `/api/v1/user/get-user?status=ACTIVE`;
       if (role) {
         user_url == '?role_value=' + role;
       }

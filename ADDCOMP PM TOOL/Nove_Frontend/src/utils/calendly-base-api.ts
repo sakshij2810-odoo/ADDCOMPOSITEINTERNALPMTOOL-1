@@ -50,7 +50,7 @@ export const server_base_endpoints = {
     forget_password: '/authentication/forget-password',
   },
   users: {
-    get_users: '/user/get-user',
+    get_users: '/api/v1/user/get-user',
     upsert_profile: '/user/update-profile',
     create_new_user: '/user/upsert-user',
   },

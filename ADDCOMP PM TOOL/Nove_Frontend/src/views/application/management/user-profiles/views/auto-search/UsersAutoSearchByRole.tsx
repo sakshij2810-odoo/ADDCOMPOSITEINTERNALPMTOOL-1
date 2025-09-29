@@ -29,7 +29,7 @@ export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) =
       if (roleId) {
         url = '?role_id=' + roleId;
       }
-      const res = await axios_base_api.get(`/user/get-user?status=ACTIVE`);
+      const res = await axios_base_api.get(`/api/v1/user/get-user?status=ACTIVE`);
       const data: IUserProfile[] = res.data.data;
       const finalData: IUserProfile[] = [];
       for (const user of data) {
