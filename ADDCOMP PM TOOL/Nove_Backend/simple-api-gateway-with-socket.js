@@ -7,18 +7,45 @@ const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
 
+// Get Replit domain from environment
+const REPLIT_DOMAIN = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
+
 // Initialize Socket.IO
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:8004", "http://localhost:8005"],
-    methods: ["GET", "POST"],
+    origin: [
+      "http://localhost:8004", 
+      "http://localhost:8005",
+      "http://localhost:5000",
+      `https://${REPLIT_DOMAIN}`,
+      `https://${REPLIT_DOMAIN}:5000`,
+      `https://${REPLIT_DOMAIN}:3000`
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "auth-token"]
   },
   transports: ["polling", "websocket"],
+  allowEIO3: true,
+  pingTimeout: 20000,
+  pingInterval: 25000,
+  maxHttpBufferSize: 1e6
 });
 
-// Middleware
-app.use(cors());
+// Middleware - Updated CORS for Socket.IO compatibility
+app.use(cors({
+  origin: [
+    "http://localhost:8004", 
+    "http://localhost:8005",
+    "http://localhost:5000",
+    `https://${REPLIT_DOMAIN}`,
+    `https://${REPLIT_DOMAIN}:5000`,
+    `https://${REPLIT_DOMAIN}:3000`
+  ],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  credentials: true,
+  allowedHeaders: ["Content-Type", "Authorization", "auth-token"]
+}));
 // DON'T parse JSON for authentication routes - let auth service handle it
 app.use((req, res, next) => {
   if (req.originalUrl.startsWith('/api/v1/authentication')) {
@@ -57,8 +84,20 @@ app.get("/", (req, res) => {
 });
 
 // Socket.IO connection handling
+console.log(`🔌 [SOCKET] Socket.IO initialized with CORS for domain: ${REPLIT_DOMAIN}`);
+console.log(`🔌 [SOCKET] Allowed origins:`, [
+  "http://localhost:8004", 
+  "http://localhost:8005",
+  "http://localhost:5000",
+  `https://${REPLIT_DOMAIN}`,
+  `https://${REPLIT_DOMAIN}:5000`,
+  `https://${REPLIT_DOMAIN}:3000`
+]);
+
 io.on("connection", (socket) => {
   console.log("🔌 [SOCKET] Client connected:", socket.id);
+  console.log("🔌 [SOCKET] Client origin:", socket.handshake.headers.origin);
+  console.log("🔌 [SOCKET] Client address:", socket.handshake.address);
 
   // Handle authentication
   socket.on("authenticate", (data) => {
