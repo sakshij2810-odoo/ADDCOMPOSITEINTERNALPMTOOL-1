@@ -3,7 +3,7 @@ const { Client } = require("pg");
 const cors = require("cors");
 
 const app = express();
-const PORT = process.env.PORT || 3008;
+const PORT = process.env.SECURITY_SERVICE_PORT || process.env.PORT || 3008;
 
 // Database connection configuration
 const client = new Client({

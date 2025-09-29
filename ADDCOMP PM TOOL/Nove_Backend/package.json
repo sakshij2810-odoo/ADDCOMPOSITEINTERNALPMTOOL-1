@@ -4,7 +4,7 @@
   "description": "AI-Powered Project Management Platform - Microservices Backend",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:user\" \"npm run dev:project\" \"npm run dev:task\" \"npm run dev:company\" \"npm run dev:leads\" \"npm run dev:analytics\"",
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:user\" \"npm run dev:project\" \"npm run dev:task\" \"npm run dev:company\" \"npm run dev:leads\" \"npm run dev:analytics\" \"npm run dev:security\"",
     "dev:gateway": "PORT=3000 node simple-api-gateway-with-socket.js",
     "dev:auth": "cd microservices/auth-service && AUTH_SERVICE_PORT=3001 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config working-auth-server.js",
     "dev:user": "cd microservices/user-service && USER_SERVICE_PORT=3002 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config working-user-server.js",
@@ -13,6 +13,7 @@
     "dev:company": "cd microservices/company-information-service && COMPANY_SERVICE_PORT=3005 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config enhanced-company-server.js",
     "dev:leads": "cd microservices/leads-service && LEADS_SERVICE_PORT=3006 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config simple-server.js",
     "dev:analytics": "cd microservices/analytics-service && ANALYTICS_SERVICE_PORT=3007 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config simple-server.js",
+    "dev:security": "cd microservices/security-service && SECURITY_SERVICE_PORT=3008 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config server.js",
     "start": "npm run dev"
   },
   "keywords": [
