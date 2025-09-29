@@ -45,7 +45,7 @@ export default axios_base_api;
 
 export const server_base_endpoints = {
   analytics: {
-    get_analytics: '/analytics/get-analytics',
+    get_analytics: '/api/v1/analytics/get-analytics',
   },
   general: {
     upload_files: '/general/upload-files',
@@ -68,9 +68,9 @@ export const server_base_endpoints = {
     reset_password: '/api/v1/authentication/reset-password',
   },
   users: {
-    get_users: '/user/get-user',
-    upsert_profile: '/user/update-profile',
-    create_new_user: '/user/upsert-user',
+    get_users: '/api/v1/user/get-user',
+    upsert_profile: '/api/v1/user/update-profile',
+    create_new_user: '/api/v1/user/upsert-user',
   },
   approvals: {
     get_approvals_count: '/approval/get-approval-count',
@@ -78,9 +78,9 @@ export const server_base_endpoints = {
   },
   leads: {
     leads: {
-      upsert_public_leads: '/lead/upsert-lead',
-      upsert_private_leads: '/lead/auth-upsert-lead',
-      get_private_leads: '/lead/get-leads',
+      upsert_public_leads: '/api/v1/lead/upsert-lead',
+      upsert_private_leads: '/api/v1/lead/auth-upsert-lead',
+      get_private_leads: '/api/v1/lead/get-leads',
       get_private_lead_suggestions: '/lead/lead-suggestion',
       get_private_lead_reports: '/lead/lead-reports',
       sign_document: '/lead/sign-document',
@@ -114,9 +114,9 @@ export const server_base_endpoints = {
   },
   configurations: {
     company: {
-      upsert_company_private_info: '/companyInformation/upsert-company-information',
-      get_company_private_info: '/companyInformation/get-company-information',
-      get_public_company_information: '/companyInformation/get-public-company-information',
+      upsert_company_private_info: '/api/v1/companyInformation/upsert-company-information',
+      get_company_private_info: '/api/v1/companyInformation/get-company-information',
+      get_public_company_information: '/api/v1/companyInformation/get-public-company-information',
     },
   },
   security: {
@@ -177,8 +177,8 @@ export const server_base_endpoints = {
     get_task_module_wise: '/tasks/get-task-module-wise',
   },
   projects: {
-    upsert_project: '/project',
-    get_projects: '/project',
+    upsert_project: '/api/v1/project',
+    get_projects: '/api/v1/project',
   },
   template: {
     get_templates: '/template/get-templates',
