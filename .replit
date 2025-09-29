@@ -89,6 +89,6 @@ localPort = 5001
 externalPort = 6800
 
 [deployment]
-deploymentTarget = "vm"
+deploymentTarget = "autoscale"
 run = ["npm", "start"]
 build = ["npm", "run", "build:skip-ts"]
