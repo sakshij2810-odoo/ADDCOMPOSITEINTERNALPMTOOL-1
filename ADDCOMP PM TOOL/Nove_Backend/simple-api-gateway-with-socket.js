@@ -5,7 +5,7 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // Get Replit domain from environment
 const REPLIT_DOMAIN = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
@@ -283,10 +283,13 @@ app.use((req, res) => {
   });
 });
 
-// Start server
-server.listen(PORT, () => {
+// Start server - bind to 0.0.0.0 for Replit deployment
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 API Gateway with Socket.IO running on port ${PORT}`);
-  console.log(`🌐 Gateway URL: http://localhost:${PORT}`);
+  console.log(`🌐 Gateway URL: http://0.0.0.0:${PORT}`);
+  if (REPLIT_DOMAIN) {
+    console.log(`🌍 External URL: https://${REPLIT_DOMAIN}`);
+  }
   console.log(`🔌 Socket.IO enabled for real-time communication`);
   console.log(`📡 Proxying requests to microservices...`);
   console.log(`   Auth Service: http://localhost:3001`);
@@ -296,6 +299,7 @@ server.listen(PORT, () => {
   console.log(`   Company Service: http://localhost:3005`);
   console.log(`   Leads Service: http://localhost:3006`);
   console.log(`   Analytics Service: http://localhost:3007`);
+  console.log(`   Security Service: http://localhost:3008`);
 });
 
 // Graceful shutdown
