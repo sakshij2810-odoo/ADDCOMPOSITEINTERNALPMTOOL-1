@@ -1,15 +1,28 @@
 {
-  "name": "workspace",
+  "name": "nove-project-management-platform",
   "version": "1.0.0",
-  "description": "",
-  "main": "test-module-security.js",
+  "description": "AI-Powered Project Management Platform for Addcomposites",
+  "main": "index.js",
   "scripts": {
+    "dev": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm run dev",
+    "build": "echo 'Backend services ready for deployment'",
+    "build:skip-ts": "echo 'Backend services ready for deployment'",
+    "start": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm run start",
+    "postinstall": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm install",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "project-management",
+    "ai-powered",
+    "microservices", 
+    "react",
+    "nodejs",
+    "addcomposites"
+  ],
+  "author": "Sakshi Jadhav",
+  "license": "MIT",
   "dependencies": {
-    "@prisma/client": "^6.16.2"
+    "@prisma/client": "^6.16.2",
+    "concurrently": "^8.2.2"
   }
 }
