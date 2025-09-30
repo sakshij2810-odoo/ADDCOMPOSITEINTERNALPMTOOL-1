@@ -55,5 +55,15 @@ export default defineConfig({
       },
     },
   },
-  preview: { port: PORT, host: '0.0.0.0' },
+  preview: { 
+    port: PORT, 
+    host: '0.0.0.0',
+    allowedHosts: [
+      'addcompositeinternalpmtool-1-sakshijadhav26.replit.app', // Published production domain
+      process.env.REPLIT_DEV_DOMAIN, // Replit dev domain
+      '.replit.dev', // Allow Replit dev domains
+      '.replit.app', // Allow all Replit app domains
+      'localhost', // Allow localhost
+    ].filter(Boolean),
+  },
 });
