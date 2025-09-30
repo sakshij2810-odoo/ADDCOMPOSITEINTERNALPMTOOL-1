@@ -203,18 +203,15 @@ app.get(
         orderBy: { created_at: "desc" },
       });
 
+      console.log("🏢 Company info from database:", companyInfo ? "Found" : "Not found");
+      console.log("🏢 Company info data:", companyInfo);
+
       if (!companyInfo) {
-        return res.json({
-          success: true,
-          message: "Company information retrieved successfully",
-          data: {
-            company_name: "ADDCOMPOSITES OY",
-            company_title: "Immigration Services",
-            company_description: "Professional immigration consulting services",
-            preview_logo: "/assets/logo/logo-full.svg",
-            preview_fav_icon: "/assets/logo/logo-single.svg",
-            adsense_header_code: null,
-          },
+        console.error("❌ No company information found in database");
+        return res.status(404).json({
+          success: false,
+          message: "No company information found",
+          data: null,
         });
       }
 

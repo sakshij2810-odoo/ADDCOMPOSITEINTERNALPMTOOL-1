@@ -69,6 +69,10 @@ externalPort = 8000
 localPort = 5000
 externalPort = 80
 
+[[ports]]
+localPort = 42147
+externalPort = 6800
+
 [deployment]
 deploymentTarget = "autoscale"
 run = ["npm", "start"]
