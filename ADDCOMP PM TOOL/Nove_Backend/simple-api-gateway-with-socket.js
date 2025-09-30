@@ -1,14 +1,19 @@
 const express = require("express");
 const http = require("http");
 const cors = require("cors");
+const path = require("path");
 const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 
+// Path to built frontend files
+const FRONTEND_BUILD_PATH = path.join(__dirname, '../Nove_Frontend/dist');
+
 // Get Replit domain from environment
 const REPLIT_DOMAIN = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
+const PUBLISHED_DOMAIN = 'addcompositeinternalpmtool-1-sakshijadhav26.replit.app';
 
 // Initialize Socket.IO
 const io = new Server(server, {
@@ -19,7 +24,9 @@ const io = new Server(server, {
       "http://localhost:5000",
       `https://${REPLIT_DOMAIN}`,
       `https://${REPLIT_DOMAIN}:5000`,
-      `https://${REPLIT_DOMAIN}:3000`
+      `https://${REPLIT_DOMAIN}:3000`,
+      `https://${PUBLISHED_DOMAIN}`,
+      `http://${PUBLISHED_DOMAIN}`
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
@@ -40,7 +47,9 @@ app.use(cors({
     "http://localhost:5000",
     `https://${REPLIT_DOMAIN}`,
     `https://${REPLIT_DOMAIN}:5000`,
-    `https://${REPLIT_DOMAIN}:3000`
+    `https://${REPLIT_DOMAIN}:3000`,
+    `https://${PUBLISHED_DOMAIN}`,
+    `http://${PUBLISHED_DOMAIN}`
   ],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   credentials: true,
@@ -74,14 +83,11 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Welcome endpoint
-app.get("/", (req, res) => {
-  res.json({
-    message: "Welcome to Addcomposites oy API Gateway with Socket.IO",
-    version: "1.0.0",
-    timestamp: new Date().toISOString(),
-  });
-});
+// Serve static files from React build
+app.use(express.static(FRONTEND_BUILD_PATH));
+
+// Serve React app for all non-API routes (for client-side routing)
+// This must come AFTER all API routes are defined
 
 // Socket.IO connection handling
 console.log(`🔌 [SOCKET] Socket.IO initialized with CORS for domain: ${REPLIT_DOMAIN}`);
@@ -272,15 +278,13 @@ app.use("/api/v1/analytics", createDirectProxy(3007));
 // General/Other Routes (for backward compatibility)
 app.use("/api/v1/general", createDirectProxy(3005)); // Using company service for general routes
 
-// 404 handler for unmatched routes
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    error: {
-      code: "NOT_FOUND",
-      message: `Route ${req.method} ${req.originalUrl} not found`,
-    },
-  });
+// Catch-all: Serve React app for all non-API routes (client-side routing)
+app.use((req, res, next) => {
+  // If path doesn't start with /api, serve the React app
+  if (!req.path.startsWith('/api')) {
+    return res.sendFile(path.join(FRONTEND_BUILD_PATH, 'index.html'));
+  }
+  next();
 });
 
 // Start server - bind to 0.0.0.0 for Replit deployment

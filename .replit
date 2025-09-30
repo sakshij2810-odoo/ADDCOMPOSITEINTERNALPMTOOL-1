@@ -15,10 +15,10 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "NOVE Frontend"
+args = "NOVE Platform"
 
 [[workflows.workflow]]
-name = "NOVE Frontend"
+name = "NOVE Platform"
 author = "agent"
 
 [[workflows.workflow.tasks]]
@@ -72,4 +72,4 @@ externalPort = 80
 [deployment]
 deploymentTarget = "autoscale"
 run = ["npm", "start"]
-build = ["npm", "run", "install:frontend"]
+build = ["npm", "run", "build:skip-ts"]

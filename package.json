@@ -9,7 +9,7 @@
     "dev:frontend": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run dev",
     "build": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build",
     "build:skip-ts": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build:skip-ts",
-    "start": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run start",
+    "start": "cd 'ADDCOMP PM TOOL/Nove_Backend' && node deploy.js",
     "start:frontend": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run start",
     "start:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend' && node deploy.js",
     "start:fullstack": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
