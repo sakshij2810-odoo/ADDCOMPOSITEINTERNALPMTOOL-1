@@ -3,7 +3,7 @@ import { useMemo, useEffect, useCallback } from 'react';
 import { useSetState } from 'src/hooks/use-set-state';
 
 import { AuthContext } from '../auth-context';
-import { setSession, isValidToken, getAuthUserFromStorage, getAccessTokenFromStorage } from './utils';
+import { setSession, isValidToken, getAuthUserFromStorage, getAccessTokenFromStorage, jwtDecode } from './utils';
 
 import type { AuthState } from '../../types';
 import { defaultUserProfile, ILoadState } from 'src/redux';
@@ -33,7 +33,22 @@ export function AuthProvider({ children }: Props) {
       const authUserInfo = getAuthUserFromStorage();
       if (accessToken && isValidToken(accessToken) && authUserInfo) {
         setSession(accessToken);
-        const currentUserInfo = await getAuthUserInfo(authUserInfo.user_uuid)
+        
+        // Get user_uuid from JWT token (more reliable than localStorage)
+        const decodedToken = jwtDecode(accessToken);
+        const userUuid = decodedToken?.user_uuid || authUserInfo.user_uuid || authUserInfo.id;
+        
+        console.log('🔍 [AUTH] Decoded JWT token:', decodedToken);
+        console.log('🔍 [AUTH] Using user_uuid:', userUuid);
+        console.log('🔍 [AUTH] Auth user info from storage:', authUserInfo);
+        
+        if (!userUuid) {
+          console.error('❌ [AUTH] No user_uuid found in token or storage');
+          setState({ user: null, loading: false });
+          return;
+        }
+        
+        const currentUserInfo = await getAuthUserInfo(userUuid)
         setState({ user: currentUserInfo, loading: false });
       } else {
         setState({ user: null, loading: false });
