@@ -33,15 +33,23 @@ const getServerUrl = () => {
   }
   
   // Use window.location to get the current domain dynamically
+  // This ensures frontend and backend use the SAME URL in both dev and production
   if (typeof window !== 'undefined') {
     const protocol = window.location.protocol;
     const hostname = window.location.hostname;
-    const port = hostname.includes('replit.dev') ? '' : ':3000';
-    return `${protocol}//${hostname}${port}`;
+    const port = window.location.port;
+    
+    // Use the same domain and port as the frontend
+    // In production (.replit.app), both are served from the same domain without port
+    // In development, both use the same port (5000)
+    if (port && hostname === 'localhost') {
+      return `${protocol}//${hostname}:${port}`;
+    }
+    return `${protocol}//${hostname}`;
   }
   
-  // Fallback for localhost (development only)
-  return 'http://localhost:3000';
+  // Fallback for localhost (development only) - backend is on port 5000
+  return 'http://localhost:5000';
 };
 
 export const CONFIG: ConfigValue = {
