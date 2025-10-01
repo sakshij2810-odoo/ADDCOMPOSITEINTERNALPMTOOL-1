@@ -64,11 +64,20 @@ export function AuthGuard({ children }: Props) {
 
 
   const checkPermissions = async (): Promise<void> => {
+    console.log('🛡️ [AUTH GUARD] checkPermissions called', {
+      loading,
+      authenticated,
+      isChecking,
+      pathname,
+    });
+
     if (loading) {
+      console.log('🛡️ [AUTH GUARD] Still loading, waiting...');
       return;
     }
 
     if (!authenticated) {
+      console.log('🛡️ [AUTH GUARD] User not authenticated, redirecting to sign-in');
       const { method } = CONFIG.auth;
 
       const signInPath = {
@@ -80,11 +89,13 @@ export function AuthGuard({ children }: Props) {
       }[method];
 
       const href = `${signInPath}?${createQueryString('returnTo', pathname)}`;
+      console.log('🛡️ [AUTH GUARD] Redirecting to:', href);
 
       router.replace(href);
       return;
     }
 
+    console.log('🛡️ [AUTH GUARD] User authenticated, setting isChecking to false');
     setIsChecking(false);
   };
 
@@ -93,9 +104,19 @@ export function AuthGuard({ children }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, loading]);
 
+  console.log('🛡️ [AUTH GUARD] Render decision:', {
+    isChecking,
+    loading,
+    authenticated,
+    willShowSplash: isChecking,
+    willShowChildren: !isChecking,
+  });
+
   if (isChecking) {
+    console.log('🛡️ [AUTH GUARD] Showing SplashScreen');
     return <SplashScreen />;
   }
 
+  console.log('🛡️ [AUTH GUARD] Showing children (dashboard)');
   return <>{children}</>;
 }
