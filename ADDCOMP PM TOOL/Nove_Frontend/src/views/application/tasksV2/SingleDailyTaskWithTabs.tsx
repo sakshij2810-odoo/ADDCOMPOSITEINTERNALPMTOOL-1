@@ -24,7 +24,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { main_app_routes } from 'src/routes/paths';
 import { ILoadState } from 'src/redux/store.enums';
-import { LoadingScreen } from 'src/components/loading-screen';
+import { PageLoader } from 'src/components/PageLoader/PageLoader';
 import moment from 'moment';
 
 import { TaskDetailsTab } from './tabs/TaskDetailsTab';
@@ -86,13 +86,11 @@ const SingleDailyTaskWithTabs = () => {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      {selectedDailyTask.loading === ILoadState.loading && <LoadingScreen />}
-      
-      {selectedDailyTask.error && (
-        <Typography color="error">{selectedDailyTask.error}</Typography>
-      )}
-
-      {selectedDailyTask.data && (
+      <PageLoader
+        loading={selectedDailyTask.loading === ILoadState.loading}
+        error={selectedDailyTask.error ? { message: selectedDailyTask.error } : null}
+      >
+        {selectedDailyTask.data && (
           <>
             <Card sx={{ mb: 3 }}>
               <CardHeader
@@ -206,6 +204,7 @@ const SingleDailyTaskWithTabs = () => {
             </Card>
           </>
         )}
+      </PageLoader>
     </DashboardContent>
   );
 };

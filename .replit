@@ -17,32 +17,17 @@ author = "agent"
 task = "workflow.run"
 args = "NOVE Platform"
 
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Backend Services"
-
 [[workflows.workflow]]
 name = "NOVE Platform"
 author = "agent"
 
-[workflows.workflow.metadata]
-outputType = "webview"
-
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd \"ADDCOMP PM TOOL/Nove_Frontend\" && npm run dev"
+args = "npm start"
 waitForPort = 5000
 
-[[workflows.workflow]]
-name = "Backend Services"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd \"ADDCOMP PM TOOL/Nove_Backend\" && npm run dev"
-
 [workflows.workflow.metadata]
-outputType = "console"
+outputType = "webview"
 
 [[ports]]
 localPort = 3000
@@ -83,6 +68,10 @@ externalPort = 8000
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 42147
+externalPort = 6800
 
 [deployment]
 deploymentTarget = "autoscale"

@@ -3,17 +3,15 @@ import {
   Box,
   Card,
   CardContent,
-  Typography,
-  Stack,
-} from '@mui/material';
-import {
   Timeline,
   TimelineItem,
   TimelineSeparator,
   TimelineConnector,
   TimelineContent,
   TimelineDot,
-} from '@mui/lab';
+  Typography,
+  Stack,
+} from '@mui/material';
 import { CheckCircle, PlayArrow, Cancel, Event } from '@mui/icons-material';
 import type { IDailyTask } from 'src/redux/child-reducers/tasks';
 import { DailyTaskStatus } from 'src/redux/child-reducers/tasks';

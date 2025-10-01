@@ -71,32 +71,14 @@ export function JwtSignInView() {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      console.log('🔐 [SIGN-IN VIEW] Starting sign-in process');
-      console.log('🔐 [SIGN-IN VIEW] Email:', data.email);
-      console.log('🔐 [SIGN-IN VIEW] queryParam (returnTo):', queryParam);
-      
       await signInWithPassword({ email: data.email, password: data.password });
-      console.log('✅ [SIGN-IN VIEW] signInWithPassword completed successfully');
-      
       await checkUserSession?.();
-      console.log('✅ [SIGN-IN VIEW] checkUserSession completed successfully');
-      
       if (!queryParam) {
-        console.log('🔄 [SIGN-IN VIEW] No returnTo param, redirecting to "/"');
         router.push('/');
-      } else {
-        console.log('🔄 [SIGN-IN VIEW] Found returnTo param:', queryParam);
-        router.push(queryParam);
       }
-      
-      console.log('🔄 [SIGN-IN VIEW] Calling router.refresh()');
       router.refresh();
-      
-      console.log('✅ [SIGN-IN VIEW] Sign-in process completed, waiting for navigation...');
     } catch (error) {
-      console.error('❌ [SIGN-IN VIEW] Sign-in failed:', error);
-      console.error('❌ [SIGN-IN VIEW] Error type:', typeof error);
-      console.error('❌ [SIGN-IN VIEW] Error message:', error.message || error);
+      console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
     }
   });

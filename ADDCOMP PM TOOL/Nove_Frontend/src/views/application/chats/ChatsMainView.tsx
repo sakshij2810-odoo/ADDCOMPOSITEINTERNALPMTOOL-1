@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react'
 import { useAuthContext } from 'src/auth/hooks';
 import { useRouter, useSearchParams } from 'src/routes/hooks';
 import { useCollapseNav } from './components/hooks/use-collapse-nav';
@@ -11,11 +11,7 @@ import { ChatMessageList } from './components/chat-message-list';
 import { EmptyContent } from 'src/components/empty-content';
 import { CONFIG } from 'src/config-global';
 import { ChatMessageInput } from './components/chat-message-input';
-import {
-    useGetConversations,
-    useGetMessagess,
-    useGetParticipents,
-} from './components/hooks/use-chat';
+import { useGetConversations, useGetMessagess, useGetParticipents } from './components/hooks/use-chat';
 import { IChatParticipant, IUserChatMessage } from './components/types/IChatTypes';
 import { useSocketContext } from 'src/providers';
 
@@ -25,14 +21,8 @@ const ChatsMainView = () => {
     const searchParams = useSearchParams();
     const selectedConversationId = searchParams.get('id') || '';
 
-    const {
-        contacts,
-        selectedParticipiant,
-        messages,
-        onAddNewParticipant,
-        onParticipantChange,
-        onAddNewMessage,
-        participiants,
+    const { contacts, selectedParticipiant, messages, onAddNewParticipant,
+        onParticipantChange, onAddNewMessage, participiants
     } = useSocketContext();
 
     const roomNav = useCollapseNav();
@@ -41,36 +31,39 @@ const ChatsMainView = () => {
 
     const handleUserSelect = (selected: IChatParticipant) => {
         if (selectedParticipiant && selectedParticipiant.user_uuid === selected.user_uuid) {
-            onParticipantChange(null);
+            onParticipantChange(null)
         } else if (selected.conversation?.conversation_uuid) {
-            onParticipantChange(selected);
+            onParticipantChange(selected)
         } else {
-            onAddNewParticipant(selected);
+            onAddNewParticipant(selected)
         }
-    };
+    }
+
 
     const handleAddNewMessage = (message: IUserChatMessage) => {
-        onAddNewMessage(message);
+        onAddNewMessage(message)
         if (selectedParticipiant && !selectedParticipiant.conversation?.conversation_uuid) {
             onParticipantChange({
                 ...selectedParticipiant,
                 conversation: {
                     conversation_uuid: message.conversation_uuid as string,
                     last_messsage: message.message,
-                    attachment: null,
-                },
-            });
-        }
-    };
+                    attachment: null
+                }
 
-    console.log('chatParticipants ==>', { participiants, messages, selectedParticipiant });
+            })
+        }
+
+    }
+
+    console.log("chatParticipants ==>", { participiants, messages, selectedParticipiant })
     return (
         <DashboardContent
             maxWidth={false}
             sx={{ display: 'flex', flex: '1 1 auto', flexDirection: 'column' }}
         >
             <Typography variant="h4" sx={{ mb: { xs: 3, md: 5 } }}>
-                Chatsssss
+                Chat
             </Typography>
 
             <Layout
@@ -122,20 +115,20 @@ const ChatsMainView = () => {
 
                             <ChatMessageInput
                                 selectedParticipent={selectedParticipiant}
-                                onAddRecipients={() => {}}
+                                onAddRecipients={() => { }}
                                 disabled={!selectedParticipiant}
                                 onCreateMessageSuccess={handleAddNewMessage}
                             />
                         </>
                     ),
                     details: selectedConversationId && (
-                        //
+                        // 
                         <></>
                     ),
                 }}
             />
         </DashboardContent>
     );
-};
+}
 
-export default ChatsMainView;
+export default ChatsMainView
