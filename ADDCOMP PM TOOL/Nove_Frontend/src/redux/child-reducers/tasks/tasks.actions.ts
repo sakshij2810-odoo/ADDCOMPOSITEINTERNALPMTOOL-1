@@ -1,5 +1,5 @@
 import { Dispatch } from "redux";
-import { api } from "src/api/api";
+import axios_base_api from "src/utils/axios-base-api";
 import { IDailyTask, ITask, DailyTaskStatus } from "./tasks.types";
 import { ILoadState } from "src/redux/store.enums";
 
@@ -57,7 +57,7 @@ export const fetchDailyTasks = (params: FetchDailyTasksParams) => async (dispatc
     if (params.status) queryParams.append("status", params.status);
     if (params.projectId) queryParams.append("projectId", params.projectId);
 
-    const response = await api.get(`/task/daily-tasks?${queryParams.toString()}`);
+    const response = await axios_base_api.get(`/api/v1/task/daily-tasks?${queryParams.toString()}`);
 
     if (response.data.success) {
       dispatch({
@@ -82,7 +82,7 @@ export const fetchDailyTaskById = (id: string) => async (dispatch: Dispatch) => 
   try {
     dispatch({ type: FETCH_DAILY_TASK_BY_ID_REQUEST });
 
-    const response = await api.get(`/task/daily-tasks/${id}`);
+    const response = await axios_base_api.get(`/api/v1/task/daily-tasks/${id}`);
 
     if (response.data.success) {
       dispatch({
@@ -104,7 +104,7 @@ export const createDailyTask = (dailyTaskData: Partial<IDailyTask>, onSuccess?: 
   try {
     dispatch({ type: CREATE_DAILY_TASK_REQUEST });
 
-    const response = await api.post("/task/daily-tasks", dailyTaskData);
+    const response = await axios_base_api.post("/api/v1/task/daily-tasks", dailyTaskData);
 
     if (response.data.success) {
       dispatch({
@@ -127,7 +127,7 @@ export const updateDailyTask = (id: string, updateData: Partial<IDailyTask>, onS
   try {
     dispatch({ type: UPDATE_DAILY_TASK_REQUEST });
 
-    const response = await api.put(`/task/daily-tasks/${id}`, updateData);
+    const response = await axios_base_api.put(`/api/v1/task/daily-tasks/${id}`, updateData);
 
     if (response.data.success) {
       dispatch({
@@ -150,7 +150,7 @@ export const deleteDailyTask = (id: string, onSuccess?: () => void) => async (di
   try {
     dispatch({ type: DELETE_DAILY_TASK_REQUEST });
 
-    const response = await api.delete(`/task/daily-tasks/${id}`);
+    const response = await axios_base_api.delete(`/api/v1/task/daily-tasks/${id}`);
 
     if (response.data.success) {
       dispatch({
@@ -173,7 +173,7 @@ export const startDailyTask = (id: string, onSuccess?: () => void) => async (dis
   try {
     dispatch({ type: START_DAILY_TASK_REQUEST });
 
-    const response = await api.post(`/task/daily-tasks/${id}/start`);
+    const response = await axios_base_api.post(`/api/v1/task/daily-tasks/${id}/start`);
 
     if (response.data.success) {
       dispatch({
@@ -196,7 +196,7 @@ export const completeDailyTask = (id: string, timeSpentMinutes?: number, notes?:
   try {
     dispatch({ type: COMPLETE_DAILY_TASK_REQUEST });
 
-    const response = await api.post(`/task/daily-tasks/${id}/complete`, {
+    const response = await axios_base_api.post(`/api/v1/task/daily-tasks/${id}/complete`, {
       timeSpentMinutes,
       notes,
     });
@@ -227,7 +227,7 @@ export const fetchTasks = (params?: { page?: number; limit?: number; projectId?:
     if (params?.limit) queryParams.append("limit", params.limit.toString());
     if (params?.projectId) queryParams.append("projectId", params.projectId);
 
-    const response = await api.get(`/task/tasks?${queryParams.toString()}`);
+    const response = await axios_base_api.get(`/api/v1/task/tasks?${queryParams.toString()}`);
 
     if (response.data.success) {
       dispatch({

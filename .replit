@@ -21,13 +21,13 @@ args = "NOVE Platform"
 name = "NOVE Platform"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "npm start"
-waitForPort = 5000
-
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd \"ADDCOMP PM TOOL/Nove_Frontend\" && npm run dev"
+waitForPort = 5000
 
 [[ports]]
 localPort = 3000
@@ -70,7 +70,7 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 42147
+localPort = 45237
 externalPort = 6800
 
 [deployment]
