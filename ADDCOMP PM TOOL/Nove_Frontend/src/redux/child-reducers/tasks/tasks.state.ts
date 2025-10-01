@@ -1,8 +1,27 @@
+import { ILoadState } from "src/redux/store.enums";
 import { ITaskState } from "./tasks.types";
-import { defaultTaskActivityState } from "./sub-modules";
-
-
 
 export const defaultTaskState: ITaskState = {
-  ...defaultTaskActivityState
-}
+  dailyTasks: {
+    loading: ILoadState.idle,
+    data: [],
+    total: 0,
+    error: null,
+  },
+  tasks: {
+    loading: ILoadState.idle,
+    data: [],
+    total: 0,
+    error: null,
+  },
+  selectedDailyTask: {
+    loading: ILoadState.idle,
+    data: null,
+    error: null,
+  },
+  selectedTask: {
+    loading: ILoadState.idle,
+    data: null,
+    error: null,
+  },
+};

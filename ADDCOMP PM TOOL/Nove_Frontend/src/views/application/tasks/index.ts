@@ -1,5 +1,3 @@
-import { taskActivitiesRoutes } from "./task-activities/TaskActivities.router";
+// import { taskActivitiesRoutes } from "./task-activities/TaskActivities.router";
 
-
-
-export const tasksRoutes = taskActivitiesRoutes;
+// export const tasksRoutes = taskActivitiesRoutes;

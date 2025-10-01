@@ -1,0 +1,112 @@
+import { LoadState } from "../../constants/enums";
+import { ITaskListItem, ITaskListState } from "./taskList.types";
+
+export const initialTaksListItem: ITaskListItem = {
+  task_uuid: "",
+  type: "project",
+  type_name: "",
+  type_uuid: "",
+  project_manager_uuid: null,
+  project_manager: null,
+  title: "",
+  description: null,
+  due_date: null,
+  upload_file: [],
+  priority: "HIGH",
+  category_name: null,
+  category_uuid: null,
+  assignee: [],
+  time_taken: null,
+  created_by_name: null,
+  created_by_uuid: null,
+  billing_company_uuid: null,
+  billing_company_name: null,
+  billing_company_branch_uuid: null,
+  billing_company_branch_name: null,
+  estimated_time: "",
+  expected_time: "",
+  schedule_date: null,
+  schedule_status: "",
+  status: "TODO",
+};
+
+export const initialTaskListState: ITaskListState = {
+  list: [],
+  totalRecords: 0,
+  loading: LoadState.NotLoaded,
+  TaskListItem: initialTaksListItem,
+  TaskListLoading: LoadState.NotLoaded,
+  error: null,
+  subTaskList: [],
+  subTaskListLoading: LoadState.NotLoaded,
+  subTaskListTotalRecords: 0,
+};
+import { ActionType } from "typesafe-actions";
+
+import * as Actions from "./taskListActions";
+
+export type TaskListActions = ActionType<typeof Actions>;import { IFileUpload } from "../../components/FileUpload/FileUpload.type";
+import { LoadState } from "../../constants/enums";
+
+export interface ITaskListState {
+  list: ITaskListItem[];
+  totalRecords: number;
+  loading: LoadState;
+  TaskListItem: ITaskListItem;
+  TaskListLoading: LoadState;
+  error: string | null;
+  subTaskList: ITaskListItem[];
+  subTaskListLoading: LoadState;
+  subTaskListTotalRecords: number;
+}
+
+export interface IAssignee {
+  assignee_uuid: string;
+  assignee_name: string;
+  assignee_email: string;
+}
+
+export interface ITaskListItem {
+  task_uuid: string;
+  type: "project";
+  type_name: string;
+  type_uuid: string;
+  title: string;
+  description: string | null;
+  due_date: string | null;
+  upload_file: IFileUpload[];
+  priority: "HIGH" | "MEDIUM" | "LOW";
+  time_taken: string | null;
+  estimated_time: string;
+  schedule_date: string | null;
+  schedule_status: string;
+  expected_time: string;
+  category_name: string | null;
+  category_uuid: string | null;
+  project_manager: string | null;
+  project_manager_uuid: string | null;
+  assignee: IAssignee[];
+  created_by_name: string | null;
+  created_by_uuid: string | null;
+  billing_company_uuid: string | null;
+  billing_company_name: string | null;
+  billing_company_branch_uuid: string | null;
+  billing_company_branch_name: string | null;
+  status:
+    | "TODO"
+    | "PROGRESS"
+    | "HOLD"
+    | "COMPLETED"
+    | "ARCHIVE"
+    | "QC"
+    | "DEPLOYED"
+    | "READY_TO_PUBLISH";
+  is_expanded?: number;
+  parent_uuid?: string; // Present only in subtasks
+  subtasks?: ITaskListItem[]; // Recursive structure for nested subtasks
+
+  // read only
+  create_ts?: string;
+  insert_ts?: string;
+  rowId?: string;
+}
