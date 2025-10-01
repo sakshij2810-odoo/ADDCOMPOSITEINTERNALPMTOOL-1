@@ -159,6 +159,14 @@ export const signOut = async (): Promise<void> => {
 
 export const getAuthUserInfo = (user_uuid: string) =>
   new Promise<IUserProfile>((resolve, reject) => {
+    // Defensive check: ensure user_uuid is defined and not empty
+    if (!user_uuid || user_uuid === 'undefined' || user_uuid === 'null') {
+      const error = new Error(`Invalid user_uuid: ${user_uuid}`);
+      console.error('❌ [FRONTEND] Cannot get user info - invalid user_uuid:', user_uuid);
+      reject(error);
+      return;
+    }
+
     console.log('🔍 [FRONTEND] Getting user info for UUID:', user_uuid);
     console.log(
       '🔍 [FRONTEND] Making API call to: /api/v1/user/get-user?status=ACTIVE&user_uuid=' + user_uuid

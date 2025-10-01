@@ -3,7 +3,7 @@ import { useMemo, useEffect, useCallback } from 'react';
 import { useSetState } from 'src/hooks/use-set-state';
 
 import { AuthContext } from '../auth-context';
-import { setSession, isValidToken, getAuthUserFromStorage, getAccessTokenFromStorage } from './utils';
+import { setSession, isValidToken, getAuthUserFromStorage, getAccessTokenFromStorage, getUserUuidFromToken, clearUserSession, saveAuthUserIntoStorage } from './utils';
 
 import type { AuthState } from '../../types';
 import { defaultUserProfile, ILoadState } from 'src/redux';
@@ -31,15 +31,40 @@ export function AuthProvider({ children }: Props) {
     try {
       const accessToken = getAccessTokenFromStorage();
       const authUserInfo = getAuthUserFromStorage();
+      
       if (accessToken && isValidToken(accessToken) && authUserInfo) {
         setSession(accessToken);
-        const currentUserInfo = await getAuthUserInfo(authUserInfo.user_uuid)
+        
+        // Check if user_uuid exists in stored auth data
+        let userUuid = authUserInfo.user_uuid;
+        
+        // If user_uuid is missing, try to extract it from the JWT token
+        if (!userUuid) {
+          console.warn('⚠️ [FRONTEND] user_uuid missing in localStorage, attempting to extract from token');
+          userUuid = getUserUuidFromToken();
+          
+          if (!userUuid) {
+            // If we still can't get user_uuid, the session is corrupted - clear it
+            console.error('❌ [FRONTEND] Cannot extract user_uuid from token, clearing corrupted session');
+            clearUserSession();
+            setState({ user: null, loading: false });
+            return;
+          }
+          
+          console.log('✅ [FRONTEND] Successfully extracted user_uuid from token:', userUuid);
+        }
+        
+        const currentUserInfo = await getAuthUserInfo(userUuid);
+        
+        // Update localStorage with the complete user info including user_uuid
+        saveAuthUserIntoStorage(currentUserInfo);
+        
         setState({ user: currentUserInfo, loading: false });
       } else {
         setState({ user: null, loading: false });
       }
     } catch (error) {
-      console.error(error);
+      console.error('❌ [FRONTEND] Session check failed:', error);
       setState({ user: null, loading: false });
     }
   }, [setState]);

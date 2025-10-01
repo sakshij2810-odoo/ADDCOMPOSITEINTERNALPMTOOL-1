@@ -143,7 +143,7 @@ export async function setSession(accessToken: string | null) {
       }
     } else {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
-      delete axios_base_api.defaults.headers.common.Authorization;
+      delete axios_base_api.defaults.headers.common["auth-Token"];
     }
   } catch (error) {
     console.error('Error during set session:', error);
@@ -166,7 +166,20 @@ export const getAuthUserFromStorage = (): IUserProfile | null => {
 }
 
 export const clearUserSession = () => {
-  delete axios_base_api.defaults.headers.common.Authorization;
+  delete axios_base_api.defaults.headers.common["auth-Token"];
   localStorage.removeItem(TOKEN_STORAGE_KEY);
   localStorage.removeItem(AUTH_STORAGE_KEY);
+}
+
+export const getUserUuidFromToken = (): string | null => {
+  try {
+    const token = getAccessTokenFromStorage();
+    if (!token) return null;
+    
+    const decoded = jwtDecode(token);
+    return decoded?.user_uuid || null;
+  } catch (error) {
+    console.error('Error extracting user_uuid from token:', error);
+    return null;
+  }
 }
