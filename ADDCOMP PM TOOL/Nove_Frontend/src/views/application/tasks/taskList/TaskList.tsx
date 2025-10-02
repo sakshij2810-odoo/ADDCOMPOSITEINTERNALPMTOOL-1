@@ -1,9 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import type { IStoreState, ITaskActivity } from 'src/redux';
-import type { IDataTableV2Props } from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
-
-import React from 'react';
-
 import {
   Avatar,
   AvatarGroup,
@@ -21,167 +15,231 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
-  AddOutlined,
-  Close,
-  Download,
-  Flag,
-  AddTaskIcon,
-  FilterAltOffIcon,
-  Visibility,
-  Checklist,
-} from '@mui/icons-material';
-
-import { main_app_routes } from 'src/routes/paths';
-
-import { ILoadState } from 'src/redux/store.enums';
-import { DashboardContent } from 'src/layouts/dashboard';
-import { useAppDispatch, useAppSelector, useRecordCountStore } from 'src/redux';
-import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
-import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
-import { DataTableV2RowRenderType } from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
-import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
+  StatusRenderer,
+  TaskStatus,
+  TaskStatusRenderer,
+} from '../../../components/ActiveInActiveStatus/ActiveInActiveStatus';
+import { CustomChip } from '../../../components/CustomChip';
+import LoadingDialog from '../../../components/Dialogs/LoadingDialog';
+import { StandardTableActions } from '../../../components/StandardTableActions/StandardTableActions';
+import { PageContainer } from '../../../components/container/PageContainer';
 import {
-  clearRecordCountStateSync,
-  createTabsWithRecordcounts,
-  defaultTaskActivity,
-  fetchRecordCountAsync,
-} from 'src/redux/child-reducers';
+  ControlledCustomSelect,
+  CustomSwitch,
+  CustomTextField,
+} from '../../../components/formsComponents';
+import { LoadState } from '../../../constants/enums';
+import { useDispatchWrapper, useLoggedInUserInfo } from '../../../hooks';
+import { IStoreState } from '../../../redux/initialStoreState';
+import { showMessage } from '../../../redux/messages/messagesActions';
+import { clearScheduleTaskState } from '../../../redux/scheduleTask/scheduleTaskActions';
+import { initialTaksListItem } from '../../../redux/taskList/defaultState';
+import { IAssignee, ITaskListItem } from '../../../redux/taskList/taskList.types';
+import {
+  fetchtasklistdetailAsync,
+  fetchTaskListNewAsync,
+  upsertTaskListItemAsync,
+} from '../../../redux/taskList/taskListActions';
+import { CommentFieldRightPanel } from '../../Comments';
+import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';
+import { ManageTaskListItem } from './ManageTaskListItem';
+import { UsersAutoSearch } from '../../../components/AutoCompleteSearches/UsersAutoSearch';
 
-import { Iconify } from 'src/components/iconify';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { usePopover } from 'src/components/custom-popover';
-import { useRouter } from 'src/routes/hooks';
-import { TaskActivityFormRightPanel } from './right-panel/TaskActivityFormRightPanel';
-
-// Import your custom components and utilities
-import { CustomChip } from 'src/components/CustomChip';
-import { CustomTextField, CustomSwitch, ControlledCustomSelect } from 'src/components/formsComponents';
-import { TaskStatusRenderer, StatusRenderer } from 'src/components/ActiveInActiveStatus/ActiveInActiveStatus';
-import { TaskStatusPopover } from 'src/components/ActiveInActiveStatus/TaskStatusPopover';
-import { ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
-import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
-import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
-import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-
-import { formatDate, formatDuration } from 'src/helpers';
-import { getBothInitials } from 'src/helpers/formatText';
-import { getRandomColors } from 'src/helpers/getRandomColors';
-import { useDebounceForObject } from 'src/hooks/useDebounce';
-import { TASK_STATUS_OPTIONS, statusOptions } from 'src/constants/constants';
+import { useBillingCompanyContext } from '../../../providers';
+import { formatDate, formatDuration } from '../../../helpers';
+import { getBothInitials } from '../../../helpers/formatText';
+import { getRandomColors } from '../../../helpers/getRandomColors';
+import { ProjectAutoSearchV2 } from '../../../components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
+import { useTableV2State } from '../../../components/TableV2/hooks/useTableV2State';
+import { useDebounceForObject } from '../../../hooks/useDebounce';
+import {
+  DataTableV2RowRenderType,
+  IDataTableV2MasterColumn,
+  IDataTableV2Props,
+} from '../../../components/TableV2/interfaces/IDataTableV2Props';
+import { DataTableV2CustomFilterCommandBar } from '../../../components/TableV2/components/DataTableV2CommandBar/DataTableV2CustomFilterCommandBar';
+import { AddOutlined, Close, Paid } from '@mui/icons-material';
+import { DataTableV2 } from '../../../components/TableV2/DataTableV2';
+import { PageTitleBar } from '../../../components/PageTitleBar/PageTitleBar';
+import ManageTaskDialog from './ManageTasksDialog';
+import { Download } from '@mui/icons-material';
+import {
+  STANDARD_APP_DATE_FORMAT,
+  statusOptions,
+  TABLE_CACHING_KEYS,
+  TASK_STATUS_OPTIONS,
+} from '../../../constants/constants';
+import { TaskCategoryAutoSeach } from '../../../components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import ChecklistIcon from '@mui/icons-material/Checklist';
+import { TaskStatusPopover } from '../../../components/ActiveInActiveStatus/TaskStatusPopover';
+import { useFormik } from 'formik';
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import { CSVNew } from '../../../components/Table/plugins/CSVExportPlugin/CSVNew';
+import Excel from 'exceljs';
+import FileServer from 'file-saver';
 import moment from 'moment';
+import { Flag } from '@mui/icons-material';
+import AddTaskIcon from '@mui/icons-material/AddTask';
+import { UserAutoSearchMultiSelect } from '../../../components/AutoCompleteSearches/UserAutoSearchMultiSearch';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { UserAutoSearchMultiSelectPopover } from '../../../components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+import { useAuth } from '../../../contexts/AuthProvider/AuthProvider';
 
-// Types for task list items
-interface IAssignee {
-  assignee_uuid: string;
-  assignee_name: string;
-  assignee_email: string;
-}
+// import { alpha } from "@mui/material/styles";
 
-interface ITaskListItem {
-  id: string;
-  task_uuid?: string;
-  status: string;
-  schedule_status?: string;
-  title: string;
-  priority: string;
-  assignee: IAssignee[];
-  type_name: string;
-  type_uuid?: string;
-  category_name: string;
-  category_uuid?: string;
-  project_manager: string;
-  project_manager_uuid?: string;
-  estimated_time: string;
-  expected_time: string;
-  due_date: string;
-  create_ts: string;
-  schedule_date?: string;
-  is_expanded?: number;
-}
+export const TaskList: React.FC = () => {
+  const navigate = useNavigate();
+  const { userInfo } = useAuth();
+  const dispatch = useDispatchWrapper();
 
-const TaskActivitiesTableViewV2 = () => {
-  const [pagination, setPagination] = React.useState({
-    pageNumber: 1,
-    rowsPerPage: 100,
-  });
-  const [openTaskActivityDialog, setOpenTaskActivityDialog] = React.useState<ITaskActivity | null>(null);
+  const { comapny } = useBillingCompanyContext();
+
+  // const [selectedTask, setSelectedTask] = React.useState<ITaskListItem | null>(
+  //   null,
+  // );
+  const [selectedTaskOne, setSelectedTaskOne] = React.useState<ITaskListItem | null>(null);
   const [saveLoading, setSaveLoading] = React.useState<boolean>(false);
-  const [assignTo, setAssignTo] = React.useState<IAssignee[]>([]);
-  const [subtaskDialog, setSubtaskDialog] = React.useState<{
-    open: boolean;
-    task: ITaskListItem | null;
-  }>({
-    open: false,
-    task: null,
-  });
-  const [flagDialog, setFlagDialog] = React.useState<{
-    open: boolean;
-    task: ITaskListItem | null;
-    rowIndex: number;
-  }>({
-    open: false,
-    task: null,
-    rowIndex: -1,
-  });
-
-  const popover = usePopover();
-  const router = useRouter();
-
-  const dispatch = useAppDispatch();
-  const { data: recordCountArray, loading: recordCountLoading } = useRecordCountStore();
-  const {
-    data: multipleDataArray,
-    count: totalCount,
-    loading: dataLoading,
-  } = useAppSelector(
-    (storeState: IStoreState) => storeState.tasks.taskActivities.multiple_task_activities
+  const [openCommentDialog, setOpenCommentDialog] = useState<{
+    moduleUUID: string;
+    contentName: string;
+  } | null>(null);
+  const [openTaskCategoryDetailsDialog, setOpenTaskCategoryDetailsDialog] = useState<string | null>(
+    null
   );
 
+  const { list, totalRecords, loading } = useSelector(
+    (storeState: IStoreState) => storeState.taskList
+  );
+  const customer = useBillingCompanyContext();
+
+  const [assignTo, setAssignTo] = React.useState<IAssignee[]>([]);
+
+  // Check if current user is already assigned
+  const isCurrentUserAssigned = assignTo.some(
+    (assignee) => assignee.assignee_uuid === userInfo.user.user_uuid
+  );
+
+  // const [pagination, setPagination] = useState<{
+  //   pageNumber: number;
+  //   rowsPerPage: number;
+  // }>({ pageNumber: 1, rowsPerPage: 10 });
+  // const {
+  //   date,
+  //   type,
+  //   handleDateSelectChange,
+  //   dateDropdownList,
+  //   setDate,
+  //   setType,
+  // } = useDateFilter({ defaultType: "allTimes" });
+
   const STATUS_FLAG_COLORS: Record<string, string> = {
-    UNFLAGGED: '#9CA3AF',
-    PLANNED: '#3B82F6',
-    ACTIVE: '#FACC15',
-    PAUSED: '#111827',
-    COMPLETED: '#22C55E',
-    OVERDUE: '#EF4444',
+    UNFLAGGED: '#9CA3AF', // gray
+    PLANNED: '#3B82F6', // blue
+    ACTIVE: '#FACC15', // yellow
+    PAUSED: '#111827', // dark slate
+    COMPLETED: '#22C55E', // green
+    OVERDUE: '#EF4444', // red
   };
 
+  const { role_value } = useLoggedInUserInfo();
+
+  const handleToggleScheduleTaskOne = () => {
+    setSelectedTaskOne(initialTaksListItem);
+  };
+
+  const handleAddTaskOne = () => {
+    fetchList();
+    setSelectedTaskOne(null);
+  };
+  // handle delete/ active an item from list
+  const handleActiveInactiveItem = (data: ITaskListItem) => {
+    if (role_value !== 'USER') {
+      dispatch(
+        upsertTaskListItemAsync({ ...data, type: 'project' }, (isSuccess) => {
+          if (isSuccess) {
+            fetchList();
+          }
+          setSelectedTaskOne(null);
+          setSaveLoading(false);
+        })
+      );
+    } else {
+      dispatch(
+        showMessage({
+          displayAs: 'snackbar',
+          message: 'You are not authorized to perform this action.',
+          type: 'error',
+        })
+      );
+    }
+  };
+
+  const { values, setValues } = useFormik({
+    initialValues: list,
+    enableReinitialize: true,
+    onSubmit: () => {},
+  });
+
+  const handleRowUpdate = (index: number, field: string, value: any) => {
+    const updated = [...list];
+    updated[index] = {
+      ...updated[index],
+      [field]: value,
+    };
+    setValues(updated);
+
+    // console.log("updated", updated);
+    // console.log("values", values);
+
+    setSaveLoading(true);
+    dispatch(
+      upsertTaskListItemAsync({ ...updated[index], [field]: value }, (isSuccess) => {
+        if (isSuccess) {
+          setSaveLoading(false);
+        }
+      })
+    );
+  };
+
+  // React.useEffect(() => {
+  //   dispatch(toggleSidebar(false));
+  // }, []);
+
   const {
-    state: { dateState, searchState, tabs, columnsConfig, otherCustomStateProperties },
+    state,
     setDateState,
-    setSelectedTab,
-    setTableTabs,
     setSearchState,
     setColumnVisibility,
+    onPageChange,
+    onRowsPerPageChange,
     setOtherCustomStateProperties,
     isOtherPropertiesContainsData,
     resetState,
   } = useTableV2State({
-    filtersInitialState: {
-      defaultDateRange: 'last3Months',
-      selectedTab: '-1',
-    },
+    filtersInitialState: { defaultDateRange: 'last3Months', selectedTab: '-1' },
     pagination: {
       pageNumber: 1,
       rowsInPerPage: 100,
       apiFetchRowCount: 101,
       extraFetchFactor: 1,
     },
+    cachingFilters: {
+      uniqueKey: TABLE_CACHING_KEYS.TASK_LIST,
+    },
     otherCustomStateProperties: {
       status: ['TODO', 'PROGRESS', 'HOLD', 'CANCELLED', 'QC', 'READY_TO_PUBLISH', 'DEPLOYED'],
-      title: '',
-      type_name: '',
-      type_uuid: '',
-      category_name: '',
-      category_uuid: '',
-      project_manager: '',
-      project_manager_uuid: '',
-      schedule_date: '',
     },
   });
+  const { dateState, searchState, columnsConfig, pagination, otherCustomStateProperties } = state;
 
   const debouncedSearchName = useDebounceForObject(otherCustomStateProperties, 500);
+
+  // const [dialogv2, setDialogV2] = useState(true);
 
   const handleOtherProperties = (key: string) => (value: string | string[]) => {
     setOtherCustomStateProperties(key, value);
@@ -190,49 +248,128 @@ const TaskActivitiesTableViewV2 = () => {
   const handleResetFilter = () => {
     resetState();
     setAssignTo([]);
+    // setStatus("-1");
   };
 
   const fetchList = () => {
-    dispatch(fetchRecordCountAsync('latest_task_activities'));
-    // Add your task list fetch logic here
-    // dispatch(
-    //   fetchTaskListNewAsync(
-    //     pagination.pageNumber,
-    //     pagination.rowsPerPage,
-    //     101, // apiFetchRowCount
-    //     dateState.dates,
-    //     searchState,
-    //     customerUUID, // You'll need to get this from context
-    //     {
-    //       ...debouncedSearchName,
-    //       schedule_date: otherCustomStateProperties['schedule_date'] || '',
-    //     },
-    //     assignTo.map((assignee) => assignee.assignee_uuid)
-    //   )
-    // );
+    if (customer.comapny.customer_uuid) {
+      dispatch(
+        fetchTaskListNewAsync(
+          pagination.pageNumber,
+          pagination.rowsInPerPage,
+          pagination.apiFetchRowCount,
+          dateState.dates,
+          searchState,
+          customer.comapny.customer_uuid,
+          {
+            ...debouncedSearchName,
+            schedule_date: otherCustomStateProperties['schedule_date'] || '',
+          },
+          assignTo.map((assignee) => assignee.assignee_uuid)
+        )
+      );
+    }
   };
 
-  const handleRowUpdate = (index: number, field: string, value: any) => {
-    // Add your row update logic here
-    setSaveLoading(true);
-    // dispatch(
-    //   upsertTaskListItemAsync(
-    //     { ...updatedTask, [field]: value },
-    //     (isSuccess) => {
-    //       if (isSuccess) {
-    //         setSaveLoading(false);
-    //         fetchList();
-    //       }
-    //     }
-    //   )
-    // );
-  };
+  const [subtaskDialog, setSubtaskDialog] = useState<{
+    open: boolean;
+    task: ITaskListItem | null;
+  }>({
+    open: false,
+    task: null,
+  });
 
-  const handleExportClick = () => {
-    // Add your export logic here
-    console.log('Export functionality to be implemented');
-  };
+  const [flagDialog, setFlagDialog] = useState<{
+    open: boolean;
+    task: ITaskListItem | null;
+    rowIndex: number;
+  }>({
+    open: false,
+    task: null,
+    rowIndex: -1,
+  });
+  const handleExportClick = (masterColumns: IDataTableV2MasterColumn[]) => () => {
+    dispatch(
+      fetchtasklistdetailAsync(
+        dateState.dates,
+        searchState, // filters from search bar
+        debouncedSearchName, // advanced filters (project, category, etc.)
+        customer.comapny.customer_uuid, // billing company
+        assignTo.map((assignee) => assignee.assignee_uuid), // assigned user
+        async (data) => {
+          if (data && data.length > 0) {
+            const workbook = new Excel.Workbook();
+            const sheet = workbook.addWorksheet('Sheet1', {
+              views: [{ state: 'frozen', ySplit: 1 }], // freeze header row
+            });
 
+            const exportColumns = [
+              { key: 'status', headerName: 'Status', width: 20 },
+              { key: 'title', headerName: 'Title', width: 45 },
+              { key: 'priority', headerName: 'Priority', width: 20 },
+              {
+                key: 'assignee',
+                headerName: 'Assign To',
+                width: 30,
+              },
+              { key: 'type_name', headerName: 'Project Name', width: 30 },
+              {
+                key: 'project_manager',
+                headerName: 'Project Manager',
+                width: 30,
+              },
+              {
+                key: 'category_name',
+                headerName: 'Task Category',
+                width: 30,
+              },
+              {
+                key: 'estimated_time',
+                headerName: 'Estimated Time',
+                width: 25,
+              },
+              {
+                key: 'expected_time',
+                headerName: 'Expected Time',
+                width: 25,
+              },
+              { key: 'create_ts', headerName: 'Date of Task', width: 25 },
+              { key: 'due_date', headerName: 'Due Date', width: 25 },
+            ];
+
+            // Step 2: Set Excel columns
+            sheet.columns = exportColumns.map((col) => ({
+              key: col.key,
+              width: col.width || 25,
+            }));
+
+            //Add header row
+            const tableHeaderRow = exportColumns.map((col) => col.headerName);
+            sheet.addRow(tableHeaderRow);
+            sheet.getRow(1).font = { bold: true };
+
+            data.forEach((rowData: any) => {
+              const row = exportColumns.map((col) => {
+                if (col.key === 'assignee') {
+                  if (Array.isArray(rowData.assignee)) {
+                    return rowData.assignee.map((a: any) => a.assignee_name).join(', ');
+                  }
+                  return rowData.assignee?.assignee_name || '--';
+                }
+                return rowData[col.key];
+              });
+
+              sheet.addRow(row);
+            });
+            // Save Excel file
+            const buffer = await workbook.xlsx.writeBuffer();
+            const date = moment(new Date()).format(STANDARD_APP_DATE_FORMAT);
+            FileServer.saveAs(new Blob([buffer]), `Task-list-${date}.xlsx`);
+          }
+        }
+      )
+    );
+  };
   const realStatusValues = statusOptions
     .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
     .map((opt) => opt.value);
@@ -240,30 +377,31 @@ const TaskActivitiesTableViewV2 = () => {
   const allExceptCompletedValues = statusOptions
     .filter(
       (opt) =>
-        opt.value !== '-1' &&
-        opt.value !== 'ALL_EXCEPT_COMPLETED' &&
-        opt.value !== 'COMPLETED'
+        opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED' && opt.value !== 'COMPLETED'
     )
     .map((opt) => opt.value);
 
   const handleStatusChange = (selectedValues: string[]) => {
     const lastSelected = selectedValues[selectedValues.length - 1];
-    const filteredValues = selectedValues.filter(
-      (v) => v !== '-1' && v !== 'ALL_EXCEPT_COMPLETED'
-    );
+
+    const filteredValues = selectedValues.filter((v) => v !== '-1' && v !== 'ALL_EXCEPT_COMPLETED');
     const isAllSelected =
       realStatusValues.every((v) => filteredValues.includes(v)) &&
       filteredValues.length === realStatusValues.length;
 
     if (lastSelected === '-1') {
       if (isAllSelected) {
+        // 👇 Already selected all → Deselect all
         handleOtherProperties('status')([]);
       } else {
+        // 👇 Not all selected → Select all real statuses
         handleOtherProperties('status')(realStatusValues);
       }
     } else if (lastSelected === 'ALL_EXCEPT_COMPLETED') {
+      // 👇 User selected "All except completed" → Select all statuses except COMPLETED
       handleOtherProperties('status')(allExceptCompletedValues);
     } else {
+      // 👇 User selected/deselected individual items
       handleOtherProperties('status')(filteredValues);
     }
   };
@@ -281,22 +419,25 @@ const TaskActivitiesTableViewV2 = () => {
       let selectedDate;
 
       if (dateType === 'today') {
-        selectedDate = moment().format('YYYY-MM-DD');
+        selectedDate = moment().format('YYYY-MM-DD'); // always today
       } else {
-        selectedDate = moment().add(1, 'day').format('YYYY-MM-DD');
+        selectedDate = moment().add(1, 'day').format('YYYY-MM-DD'); // always tomorrow
       }
 
       const currentDate = flagDialog.task.schedule_date;
 
       if (currentDate !== selectedDate) {
+        // normal update
         handleRowUpdate(flagDialog.rowIndex, 'schedule_date', selectedDate);
       } else {
+        // force update if date is same
         handleRowUpdate(flagDialog.rowIndex, 'schedule_date', '');
         setTimeout(() => {
           handleRowUpdate(flagDialog.rowIndex, 'schedule_date', selectedDate);
         }, 0);
       }
 
+      // Close the dialog
       setFlagDialog({
         open: false,
         task: null,
@@ -313,14 +454,16 @@ const TaskActivitiesTableViewV2 = () => {
     });
   };
 
-  const tasksTableProps: IDataTableV2Props = {
+  const taskListProps: IDataTableV2Props = {
     isPagination: true,
-    totalRecords: totalCount,
-    rowsPerPageOptions: pagination.rowsPerPage,
-    isDataLoading: dataLoading === ILoadState.pending,
+    // totalRecords: totalRecords,
+    rowsPerPageOptions: pagination.rowsInPerPage,
+    extraFetchFactor: pagination.extraFetchFactor,
+    isDataLoading: loading !== LoadState.Loaded,
     uniqueRowKeyName: 'id',
     tableCommandBarProps: {
       customCommandBar: (
+        // command bar filters
         <Stack direction={'column'} spacing={1} width={'100%'}>
           <Stack direction={'row'} width={'100%'} spacing={1}>
             <Grid container spacing={2}>
@@ -382,6 +525,7 @@ const TaskActivitiesTableViewV2 = () => {
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
                 <TaskCategoryAutoSeach
                   label="Categories"
+                  // labelId="categories"
                   value={{
                     category_name: otherCustomStateProperties.category_name || '',
                     category_uuid: otherCustomStateProperties.category_uuid || '',
@@ -394,6 +538,7 @@ const TaskActivitiesTableViewV2 = () => {
                   sx={{ minWidth: '200px' }}
                 />
               </Grid>
+
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
                 <UsersAutoSearch
                   label="Manager"
@@ -406,13 +551,18 @@ const TaskActivitiesTableViewV2 = () => {
                       'project_manager',
                       `${newValue.first_name} ${newValue.last_name || ''}`.trim()
                     );
-                    setOtherCustomStateProperties('project_manager_uuid', newValue.user_uuid as string);
+                    setOtherCustomStateProperties(
+                      'project_manager_uuid',
+                      newValue.user_uuid as string
+                    );
                   }}
                   placeholder="Select Manager"
                 />
               </Grid>
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
                 <UserAutoSearchMultiSelectPopover
+                  // mode="button"
+                  // buttonLabel="Assignee"
                   label="Assignee"
                   value={assignTo.map((assignee) => ({
                     user_uuid: assignee.assignee_uuid,
@@ -428,9 +578,13 @@ const TaskActivitiesTableViewV2 = () => {
                       })),
                     ]);
                   }}
+                  // iconMode={true}
                   placeholder="Assignee"
                 />
               </Grid>
+              {/* <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+
+              </Grid> */}
             </Grid>
             <Box>
               <Tooltip title="Clear Filters">
@@ -448,11 +602,22 @@ const TaskActivitiesTableViewV2 = () => {
               </Tooltip>
             </Box>
           </Stack>
+          {/* <Stack
+            direction={"row"}
+            alignItems={"center"}
+            spacing={1}
+            width={"100%"}
+          >
+            <Grid container spacing={2}>
+
+            </Grid>
+          </Stack> */}
         </Stack>
       ),
       leftItems: {
         customPlugins: [],
       },
+
       afterRefreshItems: {
         customPlugins: [
           {
@@ -470,7 +635,9 @@ const TaskActivitiesTableViewV2 = () => {
                         checked={Boolean(otherCustomStateProperties['schedule_date'])}
                         onChange={(e) => {
                           if (e.target.checked) {
-                            handleOtherProperties('schedule_date')(moment(new Date()).format('YYYY-MM-DD'));
+                            handleOtherProperties('schedule_date')(
+                              moment(new Date()).format('YYYY-MM-DD')
+                            );
                           } else {
                             handleOtherProperties('schedule_date')('');
                           }
@@ -479,6 +646,7 @@ const TaskActivitiesTableViewV2 = () => {
                     }
                     label="Schedule Date"
                   />
+
                   {otherCustomStateProperties['schedule_date'] && (
                     <CustomTextField
                       type="date"
@@ -492,47 +660,105 @@ const TaskActivitiesTableViewV2 = () => {
               );
             },
           },
+          // {
+          //   key: "view",
+          //   onRender: () => {
+          //     return (
+          //       <FormControlLabel
+          //         control={
+          //           <CustomSwitch
+          //             checked={dialogv2}
+          //             onChange={() => {
+          //               setDialogV2(!dialogv2);
+          //             }}
+          //             name="gilad"
+          //           />
+          //         }
+          //         label="V2 Version"
+          //       />
+          //     );
+          //   },
+          // },
           {
-            key: 'download',
+            key: 'myTask',
             onRender: () => {
               return (
-                <Tooltip title="Download">
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={handleExportClick}
-                    disabled={false}
-                    sx={{
-                      ml: 1,
-                      minWidth: 'auto',
-                      padding: '8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Download fontSize="small" />
-                  </Button>
-                </Tooltip>
+                <Button
+                  variant="contained"
+                  size="small"
+                  color={isCurrentUserAssigned ? 'primary' : 'primary'}
+                  onClick={() => {
+                    if (isCurrentUserAssigned) {
+                      // Remove current user from assignee list
+                      setAssignTo(
+                        assignTo.filter(
+                          (assignee) => assignee.assignee_uuid !== userInfo.user.user_uuid
+                        )
+                      );
+                    } else {
+                      // Add current user to assignee list
+                      setAssignTo([
+                        ...assignTo,
+                        {
+                          assignee_uuid: userInfo.user.user_uuid,
+                          assignee_name: userInfo.user.first_name + ' ' + userInfo.user.last_name,
+                          assignee_email: userInfo.user.email,
+                        },
+                      ]);
+                    }
+                  }}
+                >
+                  {isCurrentUserAssigned ? 'My Tasks' : 'My Tasks'}
+                </Button>
+              );
+            },
+          },
+          {
+            key: 'download',
+            onRender: (masterColumns) => {
+              return (
+                <>
+                  <Tooltip title="Download">
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={handleExportClick(masterColumns)}
+                      disabled={false}
+                      sx={{
+                        ml: 1,
+                        minWidth: 'auto',
+                        padding: '8px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Download fontSize="small" />
+                    </Button>
+                  </Tooltip>
+                </>
               );
             },
           },
         ],
       },
+
       rightItems: {
         customPlugins: [
           {
-            key: 'createTask',
+            key: 'view',
             onRender: () => {
               return (
-                <Button
-                  variant="contained"
-                  size="medium"
-                  onClick={() => setOpenTaskActivityDialog(defaultTaskActivity)}
-                  startIcon={<AddOutlined />}
-                >
-                  Create Task
-                </Button>
+                <Stack direction={'row'} spacing={1}>
+                  <Button
+                    variant="contained"
+                    size="medium"
+                    onClick={handleToggleScheduleTaskOne}
+                    startIcon={<AddOutlined />}
+                  >
+                    Create Task
+                  </Button>
+                </Stack>
               );
             },
           },
@@ -567,18 +793,42 @@ const TaskActivitiesTableViewV2 = () => {
         isFirstColumnSticky: true,
         width: '210px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           const hasSubtasks = row.is_expanded === 1;
+
+          // console.log(
+          //   "Task:",
+          //   row.title,
+          //   "is_expanded:",
+          //   row.is_expanded,
+          //   "Has subtasks:",
+          //   hasSubtasks,
+          // );
           return (
             <StandardTableActions
-              status={row.status}
-              onEditClick={() => setOpenTaskActivityDialog(row)}
+              status={row.status as 'TODO'}
+              onDeleteClick={() => {
+                handleActiveInactiveItem({ ...row, status: 'ARCHIVE' });
+              }}
+              onEditClick={() => {
+                setSelectedTaskOne(row);
+              }}
+              onCommentClick={() => {
+                setOpenCommentDialog({
+                  moduleUUID: row.task_uuid as string,
+                  contentName: row.title as string,
+                });
+              }}
+              onViewDetails={() => {
+                setOpenTaskCategoryDetailsDialog(row.category_uuid ? row.category_uuid : 'N/A');
+              }}
               otherActions={
                 hasSubtasks
                   ? [
                       {
                         icon: AddTaskIcon,
                         onClick: () => {
+                          console.log('Opening subtasks dialog for:', row.title);
                           setSubtaskDialog({
                             open: true,
                             task: row,
@@ -599,7 +849,7 @@ const TaskActivitiesTableViewV2 = () => {
         fieldName: 'status',
         width: '180px',
         renderType: DataTableV2RowRenderType.CHIP_WARNING,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           const rowIndex = value.column.rowIndex;
           return (
             <TaskStatusPopover
@@ -611,13 +861,23 @@ const TaskActivitiesTableViewV2 = () => {
           );
         },
       },
+      // {
+      //   key: "schedule_status",
+      //   headerName: "Flag",
+      //   fieldName: "schedule_status",
+      //   width: "120px",
+      //   renderType: DataTableV2RowRenderType.CHIP_WARNING,
+      //   onRowCellRender: (value, row: ITaskListItem) => {
+      //     return <StatusRenderer status={row.schedule_status} size="medium" />;
+      //   },
+      // },
       {
         key: 'title',
         headerName: 'Title',
         fieldName: 'title',
         width: '250px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           const status = row.schedule_status?.toUpperCase() || 'UNFLAGGED';
           const flagColor = STATUS_FLAG_COLORS[status] || '#9CA3AF';
           const rowIndex = value.column.rowIndex;
@@ -638,6 +898,7 @@ const TaskActivitiesTableViewV2 = () => {
                   />
                 </IconButton>
               </Tooltip>
+
               <Typography
                 sx={{
                   wordBreak: 'break-word',
@@ -649,18 +910,21 @@ const TaskActivitiesTableViewV2 = () => {
               >
                 {row.title}
               </Typography>
+              {/* <StatusRenderer status={row.schedule_status}  size="medium"/> */}
             </Box>
           );
         },
       },
+
       {
-        key: 'assignee',
+        key: 'assignee.assignee_name',
         headerName: 'Assignee',
-        fieldName: 'assignee',
+        fieldName: 'assignee.assignee_name',
         width: '200px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           const assignees = Array.isArray(row.assignee) ? row.assignee : [];
+
           return (
             <Box
               sx={{
@@ -737,16 +1001,18 @@ const TaskActivitiesTableViewV2 = () => {
           );
         },
       },
+
       {
         key: 'priority',
         headerName: 'Priority',
         fieldName: 'priority',
         width: '120px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           return <TaskStatusRenderer status={row.priority} />;
         },
       },
+
       {
         key: 'type_name',
         headerName: 'Project Name',
@@ -760,14 +1026,8 @@ const TaskActivitiesTableViewV2 = () => {
         fieldName: 'category_name',
         width: '150px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
-          return (
-            <CustomChip
-              color="info"
-              content={row.category_name || '--'}
-              size="small"
-            />
-          );
+        onRowCellRender: (value, row: ITaskListItem) => {
+          return <CustomChip color="info" content={row.category_name || '--'} size="small" />;
         },
       },
       {
@@ -783,7 +1043,7 @@ const TaskActivitiesTableViewV2 = () => {
         fieldName: 'estimated_time',
         width: '120px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           return (
             <Tooltip title={row.estimated_time || ''} arrow>
               <Typography>{formatDuration(row.estimated_time || '')}</Typography>
@@ -797,7 +1057,7 @@ const TaskActivitiesTableViewV2 = () => {
         fieldName: 'expected_time',
         width: '120px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           return (
             <Tooltip title={row.expected_time || ''} arrow>
               <Typography>{formatDuration(row.expected_time || '')}</Typography>
@@ -805,25 +1065,24 @@ const TaskActivitiesTableViewV2 = () => {
           );
         },
       },
+
       {
         key: 'project_manager',
         headerName: 'Manager',
         fieldName: 'project_manager',
         width: '180px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           const projectManager = row.project_manager;
+
           if (!projectManager) {
             return (
               <Tooltip title="No Project Manager" arrow>
-                <Avatar
-                  sx={{ bgcolor: '#ccc', width: 28, height: 28, fontSize: 12 }}
-                >
-                  --
-                </Avatar>
+                <Avatar sx={{ bgcolor: '#ccc', width: 28, height: 28, fontSize: 12 }}>--</Avatar>
               </Tooltip>
             );
           }
+
           return (
             <Box
               sx={{
@@ -846,6 +1105,7 @@ const TaskActivitiesTableViewV2 = () => {
                   {getBothInitials(projectManager)}
                 </Avatar>
               </Tooltip>
+
               <Box
                 sx={{
                   whiteSpace: 'nowrap',
@@ -861,114 +1121,127 @@ const TaskActivitiesTableViewV2 = () => {
           );
         },
       },
+
       {
         key: 'create_ts',
         headerName: 'Task Date',
         fieldName: 'create_ts',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: any) => {
+        onRowCellRender: (value, row: ITaskListItem) => {
           return <Typography>{formatDate(row.create_ts || '')}</Typography>;
         },
       },
     ],
-    tableTabProps: {
-      selectedTab: tabs.selectedTab,
-      tabs: tabs.tabs,
-      onTabChange: (newSelectedTab) => {
-        setSelectedTab(newSelectedTab);
-      },
-    },
-    rows: multipleDataArray,
-    onPageChange: (newPageNumber) => {
-      setPagination({ ...pagination, pageNumber: newPageNumber });
-    },
-    onRowsPerPageChange: (pageNumber, newRowsPerPage) => {
-      setPagination({
-        pageNumber,
-        rowsPerPage: newRowsPerPage,
-      });
-    },
+    rows: list,
+    onPageChange: onPageChange,
+    onRowsPerPageChange: onRowsPerPageChange,
+    mobileColumns: [],
   };
 
-  React.useEffect(() => {
-    const tabsData = createTabsWithRecordcounts(
-      [
-        { label: 'Active', value: 'ACTIVE', variant: 'success' },
-        { label: 'Dead', value: 'DEAD', variant: 'error' },
-        { label: 'Opportunity', value: 'OPPORTUNITY', variant: 'grey' },
-      ],
-      recordCountArray
-    );
-    setTableTabs(tabsData);
-  }, [recordCountArray]);
-
-  React.useEffect(() => {
+  useEffect(() => {
     fetchList();
-  }, [pagination, dateState.dates, tabs.selectedTab, searchState, assignTo, debouncedSearchName]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    pagination,
+    dateState.dates,
+    searchState,
+    assignTo.map((assignee) => assignee.assignee_uuid).join(','),
+    debouncedSearchName,
+  ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
-      // dispatch(clearTaskActivitiesFullStateSync());
-      dispatch(clearRecordCountStateSync());
+      dispatch(clearScheduleTaskState());
     };
-  }, [dispatch]);
-
-  const hanndeCreateNewClick = () => {
-    setOpenTaskActivityDialog(defaultTaskActivity);
-  };
-
-  const handleSaveSuccess = () => {
-    setOpenTaskActivityDialog(null);
-    fetchList();
-  };
+  }, []);
 
   return (
-    <DashboardContent metaTitle="Task/Activities" sx={{ mt: 3 }}>
-      <CustomBreadcrumbs
-        heading="Task Activities"
-        links={[{ name: 'List' }]}
-        action={
-          <Button
-            onClick={hanndeCreateNewClick}
-            variant="contained"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-          >
-            Create New
-          </Button>
+    <PageContainer title="Task list" description="this is inner page">
+      {/* <PageTitleBar
+        heading="Tasks"
+        rightHeading={
+          <Stack direction={"row"} spacing={1}>
+            <FormControlLabel
+              control={
+                <CustomSwitch
+                  checked={dialogv2}
+                  onChange={() => {
+                    setDialogV2(!dialogv2);
+                  }}
+                  name="gilad"
+                />
+              }
+              label="V2 Version"
+            />
+
+            <Button
+              variant="contained"
+              size="medium"
+              onClick={
+                dialogv2
+                  ? handleToggleScheduleTaskOne
+                  : handleToggleScheduleTask
+              }
+              startIcon={<AddOutlined />}
+            >
+              Create Task
+            </Button>
+          </Stack>
         }
-        sx={{ mb: { xs: 3, md: 5 } }}
-      />
+      /> */}
+      <Typography>tesk</Typography>
 
-      <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
-
-      {openTaskActivityDialog && (
-        <TaskActivityFormRightPanel
-          open={true}
-          data={openTaskActivityDialog}
-          onSaveSuccess={handleSaveSuccess}
-          onClose={() => setOpenTaskActivityDialog(null)}
+      <DataTableV2 {...taskListProps} />
+      {/* {selectedTask && (
+        <ManageTaskListItem
+          task={selectedTask}
+          onAdd={handleAddTask}
+          onClose={() => setSelectedTask(null)}
+          setLoading={setSaveLoading}
+        />
+      )} */}
+      {selectedTaskOne && (
+        <ManageTaskDialog
+          task={selectedTaskOne}
+          onAdd={handleAddTaskOne}
+          onClose={() => setSelectedTaskOne(null)}
+          setLoading={setSaveLoading}
         />
       )}
-
-      {subtaskDialog.open && subtaskDialog.task && (
-        <TaskActivityFormRightPanel
+      {openCommentDialog && (
+        <CommentFieldRightPanel
           open={true}
-          data={subtaskDialog.task}
-          onSaveSuccess={() => {
+          moduleUUID={openCommentDialog.moduleUUID}
+          contentName={openCommentDialog.contentName}
+          moduleName="TASK"
+          onClose={() => setOpenCommentDialog(null)}
+        />
+      )}
+      {openTaskCategoryDetailsDialog && (
+        <TaskCategoryDetailsDialog
+          open={true}
+          categoryUUID={openTaskCategoryDetailsDialog}
+          onClose={() => setOpenTaskCategoryDetailsDialog(null)}
+        />
+      )}
+      {subtaskDialog.open && subtaskDialog.task && (
+        <ManageTaskDialog
+          task={subtaskDialog.task}
+          onAdd={() => {
+            console.log('Subtask added');
             setSubtaskDialog({ open: false, task: null });
             fetchList();
           }}
           onClose={() => setSubtaskDialog({ open: false, task: null })}
+          setLoading={setSaveLoading}
         />
       )}
 
+      {saveLoading && <LoadingDialog open={saveLoading} />}
+      <LoadingDialog open={saveLoading} />
+
       {/* Flag Date Selection Dialog */}
-      <Dialog
-        open={flagDialog.open}
-        onClose={handleFlagDialogClose}
-        maxWidth="xs"
-        fullWidth
-      >
+      <Dialog open={flagDialog.open} onClose={handleFlagDialogClose} maxWidth="xs" fullWidth>
         <DialogTitle>Set Due Date for "{flagDialog.task?.title}"</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -1007,8 +1280,6 @@ const TaskActivitiesTableViewV2 = () => {
           </Button>
         </DialogActions>
       </Dialog>
-    </DashboardContent>
+    </PageContainer>
   );
 };
-
-export default TaskActivitiesTableViewV2;

@@ -156,8 +156,32 @@ export const appNavbarMenuData: INavbarMenu[] = [
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
           {
-            title: 'Activities',
-            path: main_app_routes.app.tasks.taskActivities,
+            title: 'Task List',
+            path: main_app_routes.app.tasks.root,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Task Board',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Schedule Task',
+            path: main_app_routes.app.tasks.create,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Task Category',
+            path: main_app_routes.app.tasks.management,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Task Calender',
+            path: main_app_routes.app.tasks.calendar,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
