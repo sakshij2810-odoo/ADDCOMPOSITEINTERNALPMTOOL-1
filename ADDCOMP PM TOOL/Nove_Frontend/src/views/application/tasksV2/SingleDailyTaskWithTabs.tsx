@@ -24,7 +24,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { main_app_routes } from 'src/routes/paths';
 import { ILoadState } from 'src/redux/store.enums';
-import { PageLoader } from 'src/components/PageLoader/PageLoader';
+import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import moment from 'moment';
 
 import { TaskDetailsTab } from './tabs/TaskDetailsTab';
