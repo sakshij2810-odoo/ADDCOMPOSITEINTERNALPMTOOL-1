@@ -18,7 +18,7 @@ import { settingsRoutes } from 'src/views/application/settings';
 import { dataManagementRoutes } from 'src/views/application/data-management';
 import { publicNavRoutes } from './public-routes';
 import { chatsRoutes } from 'src/views/application/chats';
-// import { tasksRoutes } from 'src/views/application/tasksV2';
+import { tasksRoutes } from 'src/views/application/tasks';
 import { projectsRoutes } from 'src/views/application/projects';
 import { resourcesRoutes } from 'src/views/application/resources';
 import { analyticsRoutes } from 'src/views/application/analytics';
@@ -60,7 +60,7 @@ export function Router() {
         .concat(settingsRoutes)
         .concat(dataManagementRoutes)
         .concat(chatsRoutes)
-        // .concat(tasksRoutes)
+        .concat(tasksRoutes)
         .concat(projectsRoutes)
         .concat(resourcesRoutes)
         .concat(analyticsRoutes)
