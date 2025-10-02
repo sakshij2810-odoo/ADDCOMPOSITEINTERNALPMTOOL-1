@@ -1,31 +1,31 @@
 import { lazy } from 'react';
 import { main_app_routes } from 'src/routes/paths';
 
-const TaskListView = lazy(() => import('./TaskListView'));
-const TaskBoardView = lazy(() => import('./TaskBoardView'));
-const ScheduleTaskView = lazy(() => import('./ScheduleTaskView'));
-const TaskCategoryView = lazy(() => import('./TaskCategoryView'));
-const TaskCalendarView = lazy(() => import('./TaskCalendarView'));
+const TaskList = lazy(() => import('./taskList/TaskList'));
+const TaskBoard = lazy(() => import('./TaskBoard/TasksBoard').then(module => ({ default: module.TaskBoard })));
+const ScheduleTaskList = lazy(() => import('./scheduleTask/ScheduleTaskList').then(module => ({ default: module.ScheduleTaskList })));
+const TaskCategoryList = lazy(() => import('./taskCategory/TaskCategoryList').then(module => ({ default: module.TaskCategoryList })));
+const TaskCalender = lazy(() => import('./TaskCalender/TaskCalender').then(module => ({ default: module.TaskCalender })));
 
 export const tasksRoutes = [
   {
     path: main_app_routes.app.tasks.root,
-    element: <TaskListView />,
+    element: <TaskList />,
   },
   {
     path: main_app_routes.app.tasks.board,
-    element: <TaskBoardView />,
+    element: <TaskBoard />,
   },
   {
     path: main_app_routes.app.tasks.create,
-    element: <ScheduleTaskView />,
+    element: <ScheduleTaskList />,
   },
   {
     path: main_app_routes.app.tasks.management,
-    element: <TaskCategoryView />,
+    element: <TaskCategoryList />,
   },
   {
     path: main_app_routes.app.tasks.calendar,
-    element: <TaskCalendarView />,
+    element: <TaskCalender />,
   },
 ];
