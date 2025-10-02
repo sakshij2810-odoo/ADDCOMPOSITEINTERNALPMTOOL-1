@@ -6,20 +6,6 @@ This repository contains an internal project management (PM) tool for Addcomposi
 
 Preferred communication style: Simple, everyday language.
 
-# Recent Changes
-
-## Task List API Implementation (October 2, 2025)
-
-- **Task Service Endpoint**: Added `/api/v1/task/get-task-list` endpoint to `working-task-server.js`
-- **Database Integration**: Implemented raw SQL queries using Prisma's `$queryRawUnsafe` for flexible task filtering
-- **Features**:
-  - Pagination support (pageNo, itemPerPage)
-  - Advanced filtering (task_uuid, project_uuid, assignee_uuid, status, date ranges)
-  - Assignee relationship mapping from `task_assignees` table
-  - Returns tasks from `task_user_taskboard` with complete assignee details
-- **API Path**: `/api/v1/task/get-task-list` (routed through API Gateway on port 5000)
-- **Task Service**: Runs `working-task-server.js` on port 3004 (configured in deploy.js)
-
 # System Architecture
 
 ## Core Architecture Pattern
