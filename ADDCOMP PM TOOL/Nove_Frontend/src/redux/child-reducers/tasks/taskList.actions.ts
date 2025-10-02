@@ -55,7 +55,7 @@ export const fetchTaskList = (params: FetchTaskListParams) => async (dispatch: D
     }
 
     const response = await axios_base_api.get(
-      `${server_base_endpoints.BASE_URL}/task/get-task-list?${queryParams.toString()}`
+      `${server_base_endpoints.tasks.get_task_list}?${queryParams.toString()}`
     );
 
     if (response.data.success) {
@@ -80,7 +80,7 @@ export const fetchSingleTask = (taskUuid: string) => async (dispatch: Dispatch) 
     dispatch({ type: FETCH_SINGLE_TASK_PROGRESS });
 
     const response = await axios_base_api.get(
-      `${server_base_endpoints.BASE_URL}/task/get-task-list?task_uuid=${taskUuid}`
+      `${server_base_endpoints.tasks.get_task_list}?task_uuid=${taskUuid}`
     );
 
     if (response.data.success && response.data.data && response.data.data.length > 0) {
@@ -102,7 +102,7 @@ export const fetchSubTaskList = (parentUuid: string) => async (dispatch: Dispatc
     dispatch({ type: FETCH_SUB_TASK_LIST_PROGRESS });
 
     const response = await axios_base_api.get(
-      `${server_base_endpoints.BASE_URL}/task/get-task-list?parent_uuid=${parentUuid}&pageNo=1&itemPerPage=1000`
+      `${server_base_endpoints.tasks.get_task_list}?parent_uuid=${parentUuid}&pageNo=1&itemPerPage=1000`
     );
 
     if (response.data.success) {
@@ -134,7 +134,7 @@ export const upsertTask = (
     const payload = omit(data, keysToOmit);
 
     const response = await axios_base_api.post(
-      `${server_base_endpoints.BASE_URL}/task/upsert-task`,
+      server_base_endpoints.tasks.upsert_task,
       payload
     );
 
@@ -165,7 +165,7 @@ export const upsertSubTask = (
     const payload = omit(data, keysToOmit);
 
     const response = await axios_base_api.post(
-      `${server_base_endpoints.BASE_URL}/task/upsert-task`,
+      server_base_endpoints.tasks.upsert_task,
       payload
     );
 

@@ -3,9 +3,19 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
+const { Pool } = require("pg");
 
 const app = express();
 const PORT = process.env.PORT || 3004;
+
+// Database connection
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+pool.on("connect", () => {
+  console.log("📊 Database: Connected to PostgreSQL");
+});
 
 // Security middleware
 app.use(helmet());
@@ -258,6 +268,123 @@ app.post("/api/v1/daily-tasks/:id/complete", (req, res) => {
       message: "Daily task completed successfully",
     },
   });
+});
+
+// Get task list from database
+app.get("/api/v1/task/get-task-list", async (req, res) => {
+  try {
+    const {
+      pageNo = 1,
+      itemPerPage = 20,
+      task_uuid,
+      parent_uuid,
+      billing_company_uuid,
+      project_uuid,
+      assignee_uuid,
+      status,
+      from_date,
+      to_date,
+    } = req.query;
+
+    let query = `
+      SELECT t.*
+      FROM task_user_taskboard t
+      WHERE 1=1
+    `;
+    const params = [];
+    let paramIndex = 1;
+
+    if (task_uuid) {
+      query += ` AND t.task_uuid = $${paramIndex++}`;
+      params.push(task_uuid);
+    }
+
+    if (parent_uuid) {
+      query += ` AND t.parent_uuid = $${paramIndex++}`;
+      params.push(parent_uuid);
+    }
+
+    if (billing_company_uuid) {
+      query += ` AND t.billing_company_uuid = $${paramIndex++}`;
+      params.push(billing_company_uuid);
+    }
+
+    if (project_uuid) {
+      query += ` AND t.type_uuid = $${paramIndex++}`;
+      params.push(project_uuid);
+    }
+
+    if (status) {
+      const statusArray = status.split(',');
+      query += ` AND t.status = ANY($${paramIndex++})`;
+      params.push(statusArray);
+    }
+
+    if (from_date) {
+      query += ` AND t.schedule_date >= $${paramIndex++}`;
+      params.push(from_date);
+    }
+
+    if (to_date) {
+      query += ` AND t.schedule_date <= $${paramIndex++}`;
+      params.push(to_date);
+    }
+
+    // Count total records
+    const countQuery = query.replace('SELECT t.*', 'SELECT COUNT(*) as total');
+    const countResult = await pool.query(countQuery, params);
+    const totalRecords = parseInt(countResult.rows[0].total);
+
+    // Add pagination
+    const offset = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    query += ` ORDER BY t.task_user_taskboard_id DESC LIMIT $${paramIndex++} OFFSET $${paramIndex++}`;
+    params.push(parseInt(itemPerPage), offset);
+
+    const result = await pool.query(query, params);
+
+    // Fetch assignees for each task
+    const tasksWithAssignees = await Promise.all(
+      result.rows.map(async (task) => {
+        const assigneeQuery = `
+          SELECT assignee_uuid, assignee_name, assignee_email
+          FROM task_assignees
+          WHERE task_uuid = $1
+        `;
+        const assigneeResult = await pool.query(assigneeQuery, [task.task_uuid]);
+
+        return {
+          ...task,
+          assignee: assigneeResult.rows,
+        };
+      })
+    );
+
+    // Filter by assignee if provided
+    let filteredTasks = tasksWithAssignees;
+    if (assignee_uuid) {
+      const assigneeArray = assignee_uuid.split(',');
+      filteredTasks = tasksWithAssignees.filter(task =>
+        task.assignee.some(a => assigneeArray.includes(a.assignee_uuid))
+      );
+    }
+
+    res.json({
+      success: true,
+      message: "Task List: ",
+      totalRecords: assignee_uuid ? filteredTasks.length : totalRecords,
+      currentRecords: filteredTasks.length,
+      data: filteredTasks,
+    });
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Failed to fetch tasks",
+      },
+    });
+  }
 });
 
 // 404 handler
