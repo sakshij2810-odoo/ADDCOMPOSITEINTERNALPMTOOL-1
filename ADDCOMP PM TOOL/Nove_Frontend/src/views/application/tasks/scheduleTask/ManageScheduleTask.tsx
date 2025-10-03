@@ -28,7 +28,7 @@ import { FileUploadOutlined } from '@mui/icons-material';
 import {
   clearScheduleTask,
   upsertScheduleTaskAsync,
-} from 'src/redux/child-reducers/scheduleTaskActions';
+} from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
 import { ProjectAutoSearch } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
 import { FileUpload } from 'src/mui-components/FileUpload/FileUpload';
 import { TaskCategoryAutoSeach } from 'src/mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';

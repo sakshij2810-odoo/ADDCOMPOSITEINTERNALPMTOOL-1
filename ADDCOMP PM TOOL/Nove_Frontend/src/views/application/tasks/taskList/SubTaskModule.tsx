@@ -47,7 +47,7 @@ import { UserAutoSearchMultiSelectPopover } from 'src/mui-components/AutoComplet
 import { IStoreState } from 'src/redux/initialStoreState';
 import { useSelector } from 'react-redux';
 import { initialTaksListItem, initialTaskListState } from 'src/redux/child-reducers/taskList/defaultState';
-import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTaskActions';
+import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
 import { getRandomColors } from 'src/helpers/getRandomColors';
 import { getBothInitials } from 'src/helpers/formatText';
 import moment from 'moment';
