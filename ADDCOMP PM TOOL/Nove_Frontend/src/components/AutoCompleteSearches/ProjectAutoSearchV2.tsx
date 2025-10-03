@@ -12,11 +12,7 @@ import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsCompon
 
 const INITIAL_STATE: IProject = initialProject;
 
-export const ProjectAutoSearchV2 = ProjectAutoSearchV2;
-export const ProjectAutoSearch = ProjectAutoSearchV2;
-export { ProjectAutoSearchV2 as default };
-
-const _ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) => {
+export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) => {
   const { label, value, onSelect, disabled, error, hideAddButton, placeholder = '' } = props;
 
   //   const [allProjects, setAllUsers] = React.useState<IUser[]>([]);
@@ -220,3 +216,6 @@ const _ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) => {
     </>
   );
 };
+
+export const ProjectAutoSearch = ProjectAutoSearchV2;
+export default ProjectAutoSearchV2;
