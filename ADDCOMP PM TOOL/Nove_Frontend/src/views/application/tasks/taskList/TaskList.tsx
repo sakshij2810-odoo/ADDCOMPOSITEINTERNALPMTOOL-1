@@ -54,7 +54,6 @@ import { formatDate, formatDuration } from 'src/helpers';
 import { getBothInitials } from 'src/helpers/formatText';
 // getRandomColors helper doesn't exist - using inline function
 const getRandomColors = (name: string) => `hsl(${(name?.charCodeAt(0) || 0) * 137.5 % 360}, 70%, 50%)`;
-import { ProjectAutoSearchV2 } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
 import {
@@ -74,7 +73,6 @@ import {
   TABLE_CACHING_KEYS,
   TASK_STATUS_OPTIONS,
 } from 'src/constants/constants';
-import { TaskCategoryAutoSeach } from 'src/mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ChecklistIcon from '@mui/icons-material/Checklist';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
