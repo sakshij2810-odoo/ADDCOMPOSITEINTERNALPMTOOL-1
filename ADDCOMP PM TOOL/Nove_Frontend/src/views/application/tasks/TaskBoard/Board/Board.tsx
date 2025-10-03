@@ -12,7 +12,7 @@ import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { LoadState } from 'src/constants/enums';
 import { useDispatchWrapper } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
-import { showMessage } from 'src/redux/messages/messagesActions';
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import {
   ITaskBaord,
   ITaskBoardItem,
@@ -26,15 +26,15 @@ import {
 } from 'src/redux/child-reducers/taskBoard/taskBoardActions';
 import { TimeTakenDialog } from './TimeTakenDialog';
 import { CustomSelect } from 'src/mui-components/formsComponents';
-import { CustomDatePicker } from 'src/components/formsComponents/CustomDatePicker';
+import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
 import moment from 'moment';
-import { useDateFilter } from 'src/components/Table/hooks/useDateFilter';
-import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
-import { DateFilterDropdown } from 'src/components/Table/components/DateFilterDropdown/DateFilterDropdown';
-import { RefreshPlugin } from 'src/components/Table/plugins';
+import { useDateFilter } from 'src/mui-components/TableV1/hooks/useDateFilter';
+import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
+import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
+import { RefreshPlugin } from 'src/mui-components/TableV1/plugins';
 import { useLocation } from 'react-router-dom';
 import { useBillingCompanyContext } from 'src/providers';
-import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
+import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 
 export const boardOptions = {
   containerClass: 'board',
@@ -315,7 +315,7 @@ export const Board: React.FC = () => {
               )}
             </Stack>
             <Box sx={{ minWidth: '150px' }}>
-              <UsersAutoSearch
+              <UserAutoSearchMultiSelect
                 value={{
                   name: assignTo.name,
                   uuid: assignTo.uuid,

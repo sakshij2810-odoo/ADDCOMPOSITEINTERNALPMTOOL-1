@@ -4,11 +4,11 @@ import { Box, CircularProgress, Stack, Typography } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import { debounce } from 'lodash';
 import React from 'react';
-import { IProject } from '../../../redux/projects/project.types';
-import { initialProject } from '../../../redux/projects/defaultState';
+import { IProject } from 'src/redux/child-reducers/projects/project.types';
+import { initialProject } from 'src/redux/child-reducers/projects/projects.state';
 import { IProjectAutoSearchProps } from './ProjectAutoSearch.types';
 import { useBillingCompanyContext } from 'src/providers';
-import axios_base_api from '../../../api/api';
+import axios_base_api from 'src/utils/axios-base-api';
 import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
 
 const INITIAL_STATE: IProject = initialProject;

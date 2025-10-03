@@ -6,7 +6,7 @@ import { ITaskCategory } from 'src/redux/child-reducers/taskCategory/taskCategor
 import { initialTaskCategory } from 'src/redux/child-reducers/taskCategory/defaultState';
 import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
 import { useBillingCompanyContext } from 'src/providers';
-import axios_base_api from '../../../api/api';
+import axios_base_api from 'src/utils/axios-base-api';
 
 const INITIAL_STATE: ITaskCategory = initialTaskCategory;
 

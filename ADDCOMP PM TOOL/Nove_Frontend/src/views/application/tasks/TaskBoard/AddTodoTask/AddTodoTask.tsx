@@ -2,9 +2,9 @@ import { Grid } from '@mui/material';
 import { useFormik } from 'formik';
 import moment from 'moment';
 import React from 'react';
-import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
+import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
-import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
+import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { FileUpload } from 'src/components/FileUpload/FileUpload';
 import {
@@ -12,7 +12,7 @@ import {
   CustomFormLabel,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
-import { CustomDatePicker } from 'src/components/formsComponents/CustomDatePicker';
+import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
 import { error_message } from 'src/constants/constants';
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useLoggedInUserInfo } from 'src/hooks';

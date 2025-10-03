@@ -3,7 +3,7 @@ import { Box, Chip, Grid, MenuItem, Select } from '@mui/material';
 import { Formik, useFormik } from 'formik';
 import moment, { weekdays } from 'moment';
 import { IScheduleTask } from 'src/redux/child-reducers/scheduleTask.types';
-import { initialScheduleTask } from 'src/redux/child-reducers/defaultState';
+import { initialScheduleTask } from 'src/redux/child-reducers/scheduleTask/defaultState';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import {

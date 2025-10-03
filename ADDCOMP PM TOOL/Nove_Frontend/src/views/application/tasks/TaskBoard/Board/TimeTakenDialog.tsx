@@ -1,6 +1,7 @@
 import React from 'react';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
-import { TextFieldWithLabel } from 'src/components/TextFieldWithLabel/TextFieldWithLabel';
+// import { TextFieldWithLabel } from 'src/mui-components/TextFieldWithLabel/TextFieldWithLabel';
+import { TextField } from '@mui/material';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 
 interface ITimeTakenDialogProps {
@@ -33,8 +34,8 @@ export const TimeTakenDialog: React.FC<ITimeTakenDialogProps> = (props) => {
                 },
             ]}
         >
-            <TextFieldWithLabel
-                heading="Enter hour taken to complete this task"
+            <TextField
+                label="Enter hour taken to complete this task"
                 type="number"
                 fullWidth
                 onChange={(event) => {

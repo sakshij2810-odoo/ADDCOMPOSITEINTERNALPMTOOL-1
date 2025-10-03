@@ -3,9 +3,9 @@ import { Box, Stack, Theme, Tooltip, Typography } from '@mui/material';
 import React from 'react';
 
 import moment from 'moment';
-import { TaskStatusRenderer } from 'src/components/ActiveInActiveStatus/ActiveInActiveStatus';
+import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
 import { useDispatchWrapper } from 'src/hooks';
-import { showMessage } from 'src/redux/messages/messagesActions';
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { editTaskbaordAync } from 'src/redux/child-reducers/taskBoard/taskBoardActions';
 import { CommentFieldRightPanel } from 'src/sections/Comment/CommentModule';
