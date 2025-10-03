@@ -32,11 +32,11 @@ import {
   upsertTaskCategoryAsync,
 } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
 import { ManageTaskCategory } from './ManageTaskCategory';
-import { useBillingCompanyContext } from 'src/providers';
+// import { useBillingCompanyContext } from 'src/providers';
 import { ICSVDataFormat } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
 import axios_base_api from 'src/utils/axios-base-api';
 import { IQueryParams } from 'src/redux/child-reducers/common/common.types';
-import { getSearchQuery } from 'src/redux/store.utils';
+import { getSearchQueryParams as getSearchQuery } from 'src/redux/store.utils';
 import { RoleBasedCustomButton } from 'src/security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
 
 export const TaskCategoryList: React.FC = () => {
@@ -52,7 +52,7 @@ export const TaskCategoryList: React.FC = () => {
 
   const [status, setStatus] = useState<ITaskCategory['status'] | '-1'>('ACTIVE');
   const [searchColumns, setSearchColumns] = useState<string[]>(['category_name']);
-  const customer = useBillingCompanyContext();
+  // const customer = useBillingCompanyContext();
   const [search, setSearch] = useState<string>('');
   const [pagination, setPagination] = useState<{
     pageNumber: number;
