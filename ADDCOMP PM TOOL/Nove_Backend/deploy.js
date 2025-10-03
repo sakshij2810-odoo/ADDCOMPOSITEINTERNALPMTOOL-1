@@ -4,21 +4,21 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 console.log('🚀 Starting NOVE Platform for Production Deployment...');
-console.log('📡 This will start all microservices with the API Gateway on port 5000');
+console.log('📡 This will start all microservices with the API Gateway on port 3000');
 
 // Set environment variables for deployment
-process.env.PORT = '5000';
+process.env.PORT = '3000';
 process.env.NODE_ENV = 'production';
 
 // Services to start with their configurations
 const services = [
   {
     name: 'API Gateway',
-    port: '5000',
+    port: '3000',
     cwd: path.join(__dirname),
     command: 'node',
     args: ['simple-api-gateway-with-socket.js'],
-    env: { PORT: '5000' }
+    env: { PORT: '3000' }
   },
   {
     name: 'Auth Service',
