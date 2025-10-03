@@ -52,10 +52,11 @@ import { ManageTaskListItem } from './ManageTaskListItem';
 import { useBillingCompanyContext } from 'src/providers';
 import { formatDate, formatDuration } from 'src/helpers';
 import { getBothInitials } from 'src/helpers/formatText';
-import { getRandomColors } from 'src/helpers/getRandomColors';
+// getRandomColors helper doesn't exist - using inline function
+const getRandomColors = (name: string) => `hsl(${(name?.charCodeAt(0) || 0) * 137.5 % 360}, 70%, 50%)`;
 import { ProjectAutoSearchV2 } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
-import { useDebounceForObject } from 'src/hooks/useDebounce';
+import { useDebounceForObject } from 'src/hooks/use-debounce';
 import {
   DataTableV2RowRenderType,
   IDataTableV2MasterColumn,
@@ -541,7 +542,7 @@ export const TaskList: React.FC = () => {
               </Grid>
 
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <UsersAutoSearch
+                <UserAutoSearchMultiSelect
                   label="Manager"
                   value={{
                     name: otherCustomStateProperties.project_manager || '',
