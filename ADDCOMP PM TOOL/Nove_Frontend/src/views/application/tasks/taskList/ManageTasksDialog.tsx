@@ -47,36 +47,36 @@ import {
   ContentCopy,
   AccountTree,
 } from '@mui/icons-material';
-import { useDispatchWrapper, useLoggedInUserInfo } from '../../../hooks';
-import { IStoreState } from '../../../redux/initialStoreState';
+import { useDispatchWrapper, useLoggedInUserInfo } from '../../../../hooks';
+import { IStoreState } from '../../../../redux/initialStoreState';
 import { useSelector } from 'react-redux';
 import { useAuth } from '../../../contexts/AuthProvider/AuthProvider';
-import { Editor } from '../../../mui-components/Editor/Editor';
+import { Editor } from '../../../../mui-components/Editor/Editor';
 import { useFormik } from 'formik';
 // import TaskDialogHeader from "../components/TaskDialogHeader";
 import TaskDialogHeader from '../../project/components/TaskDialogHeader';
-import { error_message, SCHEDULE_STATUS, TASK_STATUS_OPTIONS } from '../../../constants/constants';
-import { initialTaksListItem } from '../../../redux/taskList/defaultState';
-import { ITaskListItem } from '../../../redux/taskList/taskList.types';
-import { upsertTaskListItemAsync } from '../../../redux/taskList/taskListActions';
-import { useBillingCompanyContext } from '../../../providers';
-import { UserAutoSearchMultiSelectPopover } from '../../../mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-import { EditableDatePicker } from '../../../mui-components/EditableDatePicker/EditableDatePicker';
-import { PriorityPopover } from '../../../mui-components/Priority/PriorityPopover';
+import { error_message, SCHEDULE_STATUS, TASK_STATUS_OPTIONS } from '../../../../constants/constants';
+import { initialTaksListItem } from '../../../../redux/taskList/defaultState';
+import { ITaskListItem } from '../../../../redux/taskList/taskList.types';
+import { upsertTaskListItemAsync } from '../../../../redux/taskList/taskListActions';
+import { useBillingCompanyContext } from '../../../../providers';
+import { UserAutoSearchMultiSelectPopover } from '../../../../mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+import { EditableDatePicker } from '../../../../mui-components/EditableDatePicker/EditableDatePicker';
+import { PriorityPopover } from '../../../../mui-components/Priority/PriorityPopover';
 import SubtasksModule from './SubTaskModule';
-import { ExpectedTimePopover } from '../../../mui-components/ExpectedTimePopover/ExpectedTimePopover';
-import { ProjectAutoSearchPopover } from '../../../mui-components/Popovers/ProjectAutoSearchPopover';
-import { StatusBox } from '../../../mui-components/StatusEditor/StatusEditor';
-import { TaskCategoryAutoSearchPopover } from '../../../mui-components/Popovers/TaskCategoryAutoSearchPopover';
+import { ExpectedTimePopover } from '../../../../mui-components/ExpectedTimePopover/ExpectedTimePopover';
+import { ProjectAutoSearchPopover } from '../../../../mui-components/Popovers/ProjectAutoSearchPopover';
+import { StatusBox } from '../../../../mui-components/StatusEditor/StatusEditor';
+import { TaskCategoryAutoSearchPopover } from '../../../../mui-components/Popovers/TaskCategoryAutoSearchPopover';
 import { CustomCommentFieldV2 } from '../../Comments/CommentFieldV2';
-import { FileUploadV2 } from '../../../mui-components/FileUpload/FileUploadV2';
-import { ControlledCustomSelect } from '../../../mui-components/formsComponents';
+import { FileUploadV2 } from '../../../../mui-components/FileUpload/FileUploadV2';
+import { ControlledCustomSelect } from '../../../../mui-components/formsComponents';
 import TaskFileUpload from './TaskFileUpload';
-import { ParentTaskSearchPopover } from '../../../mui-components/Popovers/ParentTaskSearchPopover';
+import { ParentTaskSearchPopover } from '../../../../mui-components/Popovers/ParentTaskSearchPopover';
 import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded';
 import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
-import { IBreadcrumbProps } from '../../../layout/fullLayout/breadcrumb/IBreadcrumbProps';
-import { TaskDetailContent } from '../../../mui-components/TaskDetailContent';
+import { IBreadcrumbProps } from '../../../../layout/fullLayout/breadcrumb/IBreadcrumbProps';
+import { TaskDetailContent } from '../../../../mui-components/TaskDetailContent';
 
 interface TaskDetailDialogProps {
   task: ITaskListItem;

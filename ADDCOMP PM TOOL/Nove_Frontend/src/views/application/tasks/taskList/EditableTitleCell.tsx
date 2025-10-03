@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { TableCell, Stack, Tooltip, Typography, IconButton, TextField } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
-import { StatusBox } from '../../../mui-components/StatusEditor/StatusEditor';
-import { ITaskListItem } from '../../../redux/taskList/taskList.types';
-import { TASK_STATUS_OPTIONS } from '../../../constants/constants';
+import { StatusBox } from '../../../../mui-components/StatusEditor/StatusEditor';
+import { ITaskListItem } from '../../../../redux/taskList/taskList.types';
+import { TASK_STATUS_OPTIONS } from '../../../../constants/constants';
 
 interface EditableTitleCellProps {
   row: ITaskListItem;

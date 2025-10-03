@@ -1,42 +1,42 @@
 import { useNavigate } from 'react-router-dom';
-import { useDispatchWrapper } from '../../../hooks';
+import { useDispatchWrapper } from '../../../../hooks';
 import { useSelector } from 'react-redux';
-import { IStoreState } from '../../../redux/initialStoreState';
+import { IStoreState } from '../../../../redux/initialStoreState';
 import React, { useEffect, useState } from 'react';
-import { IScheduleTask } from '../../../redux/scheduleTask/scheduleTask.types';
-import { useDateFilter } from '../../../mui-components/TableV1/hooks/useDateFilter';
+import { IScheduleTask } from '../../../../redux/scheduleTask/scheduleTask.types';
+import { useDateFilter } from '../../../../mui-components/TableV1/hooks/useDateFilter';
 import {
   IDataTableProps,
   MobileLogoRenderType,
   RenderType,
-} from '../../../mui-components/TableV1/interfaces/IDataTableProps';
-import { LoadState, MODULE_IDS } from '../../../constants/enums';
-import { CustomSelect } from '../../../mui-components/formsComponents';
+} from '../../../../mui-components/TableV1/interfaces/IDataTableProps';
+import { LoadState, MODULE_IDS } from '../../../../constants/enums';
+import { CustomSelect } from '../../../../mui-components/formsComponents';
 import { Avatar, Box, Button, MenuItem, Typography } from '@mui/material';
-import { DateFilterDropdown } from '../../../mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
-import { CustomDatePicker } from '../../../mui-components/formsComponents/CustomDatePicker';
+import { DateFilterDropdown } from '../../../../mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
+import { CustomDatePicker } from '../../../../mui-components/formsComponents/CustomDatePicker';
 import moment from 'moment';
-import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from '../../../mui-components/TableV1/plugins';
+import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from '../../../../mui-components/TableV1/plugins';
 import {
   StatusRenderer,
   TaskStatusRenderer,
-} from '../../../mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
+} from '../../../../mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
 import {
   clearScheduleTaskState,
   fetchScheduleTaskListAsync,
   upsertScheduleTaskAsync,
-} from '../../../redux/scheduleTask/scheduleTaskActions';
-import { PageContainer } from '../../../mui-components/container/PageContainer';
-import { StandardCard } from '../../../mui-components/Cards';
-import { DataTable } from '../../../mui-components/TableV1/DataTable';
+} from '../../../../redux/scheduleTask/scheduleTaskActions';
+import { PageContainer } from '../../../../components/container/PageContainer';
+import { StandardCard } from '../../../../components/Cards';
+import { DataTable } from '../../../../mui-components/TableV1/DataTable';
 import { ManageScheduleTask } from './ManageScheduleTask';
-import { initialScheduleTask } from '../../../redux/scheduleTask/defaultState';
-import { StandardTableActions } from '../../../mui-components/StandardTableActions/StandardTableActions';
-import { showMessage } from '../../../redux/messages/messagesActions';
-import LoadingDialog from '../../../mui-components/Dialogs/LoadingDialog';
-import { CustomChip } from '../../../mui-components/CustomChip';
+import { initialScheduleTask } from '../../../../redux/scheduleTask/defaultState';
+import { StandardTableActions } from '../../../../mui-components/StandardTableActions/StandardTableActions';
+import { showMessage } from '../../../../redux/messages/messagesActions';
+import LoadingDialog from '../../../../mui-components/Dialogs/LoadingDialog';
+import { CustomChip } from '../../../../mui-components/CustomChip';
 import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';
-import { RoleBasedCustomButton } from '../../../security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
+import { RoleBasedCustomButton } from '../../../../security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
 
 export const ScheduleTaskList: React.FC = () => {
   const navigate = useNavigate();
