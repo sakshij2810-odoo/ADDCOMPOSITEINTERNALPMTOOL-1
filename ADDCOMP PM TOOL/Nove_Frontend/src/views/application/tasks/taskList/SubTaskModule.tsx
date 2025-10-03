@@ -39,25 +39,25 @@ import {
   fetchSubTaskListAsync,
   upsertSubTaskListItemAsync,
   upsertTaskListItemAsync,
-} from '../../../../redux/taskList/taskListActions';
-import { useBillingCompanyContext } from '../../../../providers';
-import { useDispatchWrapper } from '../../../../hooks';
-import { IAssignee, ITaskListItem } from '../../../../redux/taskList/taskList.types';
-import { UserAutoSearchMultiSelectPopover } from '../../../../mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-import { IStoreState } from '../../../../redux/initialStoreState';
+} from 'src/redux/child-reducers/taskList/taskListActions';
+import { useBillingCompanyContext } from 'src/providers';
+import { useDispatchWrapper } from 'src/hooks';
+import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
+import { UserAutoSearchMultiSelectPopover } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+import { IStoreState } from 'src/redux/initialStoreState';
 import { useSelector } from 'react-redux';
-import { initialTaksListItem, initialTaskListState } from '../../../../redux/taskList/defaultState';
-import { clearScheduleTaskState } from '../../../../redux/scheduleTask/scheduleTaskActions';
+import { initialTaksListItem, initialTaskListState } from 'src/redux/child-reducers/taskList/defaultState';
+import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTaskActions';
 import { getRandomColors } from '../../../helpers/getRandomColors';
 import { getBothInitials } from '../../../helpers/formatText';
 import moment from 'moment';
-import { STANDARD_APP_DATE_FORMAT, TASK_STATUS_OPTIONS } from '../../../../constants/constants';
+import { STANDARD_APP_DATE_FORMAT, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import ManageTaskDialog from './ManageTasksDialog';
-import { PriorityPopover } from '../../../../mui-components/Priority/PriorityPopover';
-import { CustomDatePickerPopover } from '../../../../mui-components/formsComponents/CustomDatePickerPopover';
-import { StatusBox } from '../../../../mui-components/StatusEditor/StatusEditor';
+import { PriorityPopover } from 'src/mui-components/Priority/PriorityPopover';
+import { CustomDatePickerPopover } from 'src/mui-components/formsComponents/CustomDatePickerPopover';
+import { StatusBox } from 'src/mui-components/StatusEditor/StatusEditor';
 import { EditableTitleCell } from './EditableTitleCell';
-import { TaskStatusPopover } from '../../../../mui-components/ActiveInActiveStatus/TaskStatusPopover';
+import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 
 // API Payload (match your backend)
 

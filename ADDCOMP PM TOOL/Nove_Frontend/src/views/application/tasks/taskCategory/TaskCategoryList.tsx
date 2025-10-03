@@ -3,42 +3,42 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { StatusRenderer } from '../../../../mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
-import { StandardCard } from '../../../../components/Cards';
-import LoadingDialog from '../../../../mui-components/Dialogs/LoadingDialog';
-import { StandardTableActions } from '../../../../mui-components/StandardTableActions/StandardTableActions';
-import { DataTable } from '../../../../mui-components/TableV1/DataTable';
-import { DateFilterDropdown } from '../../../../mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
-import { useDateFilter } from '../../../../mui-components/TableV1/hooks/useDateFilter';
+import { StatusRenderer } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
+import { StandardCard } from 'src/components/Cards';
+import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
+import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
+import { DataTable } from 'src/mui-components/TableV1/DataTable';
+import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
+import { useDateFilter } from 'src/mui-components/TableV1/hooks/useDateFilter';
 import {
   IDataTableProps,
   MobileLogoRenderType,
   RenderType,
-} from '../../../../mui-components/TableV1/interfaces/IDataTableProps';
-import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from '../../../../mui-components/TableV1/plugins';
-import { PageContainer } from '../../../../components/container/PageContainer';
-import { CustomSelect } from '../../../../mui-components/formsComponents';
-import { CustomDatePicker } from '../../../../mui-components/formsComponents/CustomDatePicker';
-import { LoadState, MODULE_IDS } from '../../../../constants/enums';
-import { useDispatchWrapper } from '../../../../hooks';
-import { IStoreState } from '../../../../redux/initialStoreState';
-import { showMessage } from '../../../../redux/messages/messagesActions';
-import { IScheduleTask } from '../../../../redux/scheduleTask/scheduleTask.types';
-import { initialTaskCategory } from '../../../../redux/taskCategory/defaultState';
-import { ITaskCategory } from '../../../../redux/taskCategory/taskCategory.types';
+} from 'src/mui-components/TableV1/interfaces/IDataTableProps';
+import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from 'src/mui-components/TableV1/plugins';
+import { PageContainer } from 'src/components/container/PageContainer';
+import { CustomSelect } from 'src/mui-components/formsComponents';
+import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
+import { LoadState, MODULE_IDS } from 'src/constants/enums';
+import { useDispatchWrapper } from 'src/hooks';
+import { IStoreState } from 'src/redux/initialStoreState';
+import { showMessage } from 'src/redux/child-reducers/messages/messagesActions';
+import { IScheduleTask } from 'src/redux/child-reducers/scheduleTask.types';
+import { initialTaskCategory } from 'src/redux/child-reducers/taskCategory/defaultState';
+import { ITaskCategory } from 'src/redux/child-reducers/taskCategory/taskCategory.types';
 import {
   clearTaskCategoryState,
   fetchTaskCategoryListAsync,
   upsertTaskCategoryAsync,
-} from '../../../../redux/taskCategory/taskCategoryActions';
+} from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
 import { ManageTaskCategory } from './ManageTaskCategory';
-import { useBillingCompanyContext } from '../../../../providers';
-import { ICSVDataFormat } from '../../../../mui-components/TableV1/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
-import { api } from '../../../../api/api';
-import { CSVNew } from '../../../../mui-components/TableV1/plugins/CSVExportPlugin/CSVNew';
-import { IQueryParams } from '../../../../redux/common/common.types';
-import { getSearchQuery } from '../../../../redux/common/helpers';
-import { RoleBasedCustomButton } from '../../../../security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
+import { useBillingCompanyContext } from 'src/providers';
+import { ICSVDataFormat } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
+import { api } from 'src/api/api';
+import { CSVNew } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/CSVNew';
+import { IQueryParams } from 'src/redux/child-reducers/common/common.types';
+import { getSearchQuery } from 'src/redux/child-reducers/common/helpers';
+import { RoleBasedCustomButton } from 'src/security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
 
 export const TaskCategoryList: React.FC = () => {
   const navigate = useNavigate();

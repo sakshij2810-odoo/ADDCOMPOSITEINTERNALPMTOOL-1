@@ -1,15 +1,15 @@
 import React from 'react';
 import { Box, Typography, Stack, IconButton } from '@mui/material';
 import { DescriptionOutlined, PictureAsPdfOutlined, Add } from '@mui/icons-material';
-import { StandardTableActions } from '../../../../mui-components/StandardTableActions/StandardTableActions';
-import { previewMSGFile } from '../../../../mui-components/FileUpload/utils/previewMSGFile';
+import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
+import { previewMSGFile } from 'src/mui-components/FileUpload/utils/previewMSGFile';
 import {
   downLoadFile,
   getFileNameFromUrl,
   previewFile,
-} from '../../../../mui-components/FileUpload/utils';
-import { api } from '../../../../api/api';
-import FullScreenDropZone from '../../../../mui-components/FileUpload/FullScreenDropZone';
+} from 'src/mui-components/FileUpload/utils';
+import { api } from 'src/api/api';
+import FullScreenDropZone from 'src/mui-components/FileUpload/FullScreenDropZone';
 
 interface TaskFileUploadProps {
   files: any[];

@@ -5,15 +5,15 @@ import { Calendar, Views, momentLocalizer } from 'react-big-calendar';
 import moment from 'moment';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './Calender.css';
-import { PageLoader } from '../../../../mui-components/PageLoader/PageLoader';
-import { Breadcrumb } from '../../../../layout/fullLayout/breadcrumb/Breadcrumb';
+import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
+import { Breadcrumb } from 'src/layout/fullLayout/breadcrumb/Breadcrumb';
 import { makeStyles } from '@mui/styles';
 import { useSelector } from 'react-redux';
-import { IStoreState } from '../../../../redux/initialStoreState';
-import { LoadState } from '../../../../constants/enums';
-import { useDispatchWrapper } from '../../../../hooks';
-import { fetchTaskCalenderAysnc } from '../../../../redux/taskCalender/tasksCalenderActions';
-import { PageContainer } from '../../../../components/container/PageContainer';
+import { IStoreState } from 'src/redux/initialStoreState';
+import { LoadState } from 'src/constants/enums';
+import { useDispatchWrapper } from 'src/hooks';
+import { fetchTaskCalenderAysnc } from 'src/redux/taskCalender/tasksCalenderActions';
+import { PageContainer } from 'src/components/container/PageContainer';
 
 const useStyles = makeStyles((theme: Theme) => ({
   calendar: {

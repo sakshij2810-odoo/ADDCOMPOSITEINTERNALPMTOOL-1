@@ -22,49 +22,49 @@ import {
   StatusRenderer,
   TaskStatus,
   TaskStatusRenderer,
-} from '../../../../mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
-import { CustomChip } from '../../../../mui-components/CustomChip';
-import LoadingDialog from '../../../../mui-components/Dialogs/LoadingDialog';
-import { StandardTableActions } from '../../../../mui-components/StandardTableActions/StandardTableActions';
-import { PageContainer } from '../../../../components/container/PageContainer';
+} from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
+import { CustomChip } from 'src/mui-components/CustomChip';
+import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
+import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
+import { PageContainer } from 'src/components/container/PageContainer';
 import {
   ControlledCustomSelect,
   CustomSwitch,
   CustomTextField,
-} from '../../../../mui-components/formsComponents';
-import { LoadState } from '../../../../constants/enums';
-import { useDispatchWrapper, useLoggedInUserInfo } from '../../../../hooks';
-import { IStoreState } from '../../../../redux/initialStoreState';
-import { showMessage } from '../../../../redux/messages/messagesActions';
-import { clearScheduleTaskState } from '../../../../redux/scheduleTask/scheduleTaskActions';
-import { initialTaksListItem } from '../../../../redux/taskList/defaultState';
-import { IAssignee, ITaskListItem } from '../../../../redux/taskList/taskList.types';
+} from 'src/mui-components/formsComponents';
+import { LoadState } from 'src/constants/enums';
+import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
+import { IStoreState } from 'src/redux/initialStoreState';
+import { showMessage } from 'src/redux/child-reducers/messages/messagesActions';
+import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTaskActions';
+import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
+import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import {
   fetchtasklistdetailAsync,
   fetchTaskListNewAsync,
   upsertTaskListItemAsync,
-} from '../../../../redux/taskList/taskListActions';
+} from 'src/redux/child-reducers/taskList/taskListActions';
 import { CommentFieldRightPanel } from '../../Comments';
 import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';
 import { ManageTaskListItem } from './ManageTaskListItem';
-import { UsersAutoSearch } from '../../../../mui-components/AutoCompleteSearches/UsersAutoSearch';
+import { UsersAutoSearch } from 'src/mui-components/AutoCompleteSearches/UsersAutoSearch';
 
-import { useBillingCompanyContext } from '../../../../providers';
+import { useBillingCompanyContext } from 'src/providers';
 import { formatDate, formatDuration } from '../../../helpers';
 import { getBothInitials } from '../../../helpers/formatText';
 import { getRandomColors } from '../../../helpers/getRandomColors';
-import { ProjectAutoSearchV2 } from '../../../../mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
-import { useTableV2State } from '../../../../mui-components/TableV2/hooks/useTableV2State';
-import { useDebounceForObject } from '../../../../hooks/useDebounce';
+import { ProjectAutoSearchV2 } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
+import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
+import { useDebounceForObject } from 'src/hooks/useDebounce';
 import {
   DataTableV2RowRenderType,
   IDataTableV2MasterColumn,
   IDataTableV2Props,
-} from '../../../../mui-components/TableV2/interfaces/IDataTableV2Props';
-import { DataTableV2CustomFilterCommandBar } from '../../../../mui-components/TableV2/components/DataTableV2CommandBar/DataTableV2CustomFilterCommandBar';
+} from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
+import { DataTableV2CustomFilterCommandBar } from 'src/mui-components/TableV2/components/DataTableV2CommandBar/DataTableV2CustomFilterCommandBar';
 import { AddOutlined, Close, Paid } from '@mui/icons-material';
-import { DataTableV2 } from '../../../../mui-components/TableV2/DataTableV2';
-import { PageTitleBar } from '../../../../mui-components/PageTitleBar/PageTitleBar';
+import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
+import { PageTitleBar } from 'src/mui-components/PageTitleBar/PageTitleBar';
 import ManageTaskDialog from './ManageTasksDialog';
 import { Download } from '@mui/icons-material';
 import {
@@ -72,22 +72,22 @@ import {
   statusOptions,
   TABLE_CACHING_KEYS,
   TASK_STATUS_OPTIONS,
-} from '../../../../constants/constants';
-import { TaskCategoryAutoSeach } from '../../../../mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
+} from 'src/constants/constants';
+import { TaskCategoryAutoSeach } from 'src/mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ChecklistIcon from '@mui/icons-material/Checklist';
-import { TaskStatusPopover } from '../../../../mui-components/ActiveInActiveStatus/TaskStatusPopover';
+import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { useFormik } from 'formik';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-import { CSVNew } from '../../../../mui-components/Table/plugins/CSVExportPlugin/CSVNew';
+import { CSVNew } from 'src/mui-components/Table/plugins/CSVExportPlugin/CSVNew';
 import Excel from 'exceljs';
 import FileServer from 'file-saver';
 import moment from 'moment';
 import { Flag } from '@mui/icons-material';
 import AddTaskIcon from '@mui/icons-material/AddTask';
-import { UserAutoSearchMultiSelect } from '../../../../mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';
+import { UserAutoSearchMultiSelect } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { UserAutoSearchMultiSelectPopover } from '../../../../mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+import { UserAutoSearchMultiSelectPopover } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
 import { useAuth } from '../../../contexts/AuthProvider/AuthProvider';
 
 // import { alpha } from "@mui/material/styles";

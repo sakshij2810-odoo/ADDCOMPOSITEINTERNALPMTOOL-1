@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Grid } from '@mui/material';
 import { useFormik } from 'formik';
-import { useDispatchWrapper } from '../../../../hooks';
-import { Dialog } from '../../../../mui-components/Dialogs/Dialog';
-import { CustomFormLabel, CustomTextField } from '../../../../mui-components/formsComponents';
-import { ITaskCategory } from '../../../../redux/taskCategory/taskCategory.types';
-import { initialTaskCategory } from '../../../../redux/taskCategory/defaultState';
-import { error_message } from '../../../../constants/constants';
+import { useDispatchWrapper } from 'src/hooks';
+import { Dialog } from 'src/mui-components/Dialogs/Dialog';
+import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
+import { ITaskCategory } from 'src/redux/child-reducers/taskCategory/taskCategory.types';
+import { initialTaskCategory } from 'src/redux/child-reducers/taskCategory/defaultState';
+import { error_message } from 'src/constants/constants';
 import {
   clearTaskCategory,
   upsertTaskCategoryAsync,
-} from '../../../../redux/taskCategory/taskCategoryActions';
-import { showMessage } from '../../../../redux/messages/messagesActions';
+} from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
+import { showMessage } from 'src/redux/child-reducers/messages/messagesActions';
 import { useNavigate } from 'react-router-dom';
 
 export interface ManageTaskCateforyProps {

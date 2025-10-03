@@ -2,37 +2,37 @@ import { Box, Grid } from '@mui/material';
 import { ErrorMessage, useFormik } from 'formik';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { ProjectAutoSearch } from '../../../../mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
-import { TaskCategoryAutoSeach } from '../../../../mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
-import { UsersAutoSearch } from '../../../../mui-components/AutoCompleteSearches/UsersAutoSearch';
-import { Dialog } from '../../../../mui-components/Dialogs/Dialog';
-import { FileUpload } from '../../../../mui-components/FileUpload/FileUpload';
-import { TextFieldWithLabel } from '../../../../mui-components/TextFieldWithLabel/TextFieldWithLabel';
+import { ProjectAutoSearch } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
+import { TaskCategoryAutoSeach } from 'src/mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
+import { UsersAutoSearch } from 'src/mui-components/AutoCompleteSearches/UsersAutoSearch';
+import { Dialog } from 'src/mui-components/Dialogs/Dialog';
+import { FileUpload } from 'src/mui-components/FileUpload/FileUpload';
+import { TextFieldWithLabel } from 'src/mui-components/TextFieldWithLabel/TextFieldWithLabel';
 import {
   ControlledCustomSelect,
   CustomFormLabel,
   CustomTextField,
-} from '../../../../mui-components/formsComponents';
+} from 'src/mui-components/formsComponents';
 import {
   CustomDatePicker,
   CustomTimePicker,
-} from '../../../../mui-components/formsComponents/CustomDatePicker';
-import { error_message, statusOptions } from '../../../../constants/constants';
-import { useDispatchWrapper, useLoggedInUserInfo } from '../../../../hooks';
-import { fetchTaskCategoryAsync } from '../../../../redux/taskCategory/taskCategoryActions';
-import { initialTaksListItem } from '../../../../redux/taskList/defaultState';
-import { ITaskListItem } from '../../../../redux/taskList/taskList.types';
+} from 'src/mui-components/formsComponents/CustomDatePicker';
+import { error_message, statusOptions } from 'src/constants/constants';
+import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
+import { fetchTaskCategoryAsync } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
+import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
+import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import {
   clearTaskListItem,
   upsertTaskListItemAsync,
-} from '../../../../redux/taskList/taskListActions';
+} from 'src/redux/child-reducers/taskList/taskListActions';
 import { uploadFile } from '../../../helpers/uploadFile';
-import { useBillingCompanyContext } from '../../../../providers';
-import { uploadMultipleFile } from '../../../../mui-components/FileUpload/utils';
-import { UserAutoSearchMultiSelect } from '../../../../mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';
-import { ProjectAutoSearchV2 } from '../../../../mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
-import { CustomDurationPicker } from '../../../../mui-components/formsComponents/CustomDurationPicker';
-import { Editor } from '../../../../mui-components/Editor/Editor';
+import { useBillingCompanyContext } from 'src/providers';
+import { uploadMultipleFile } from 'src/mui-components/FileUpload/utils';
+import { UserAutoSearchMultiSelect } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';
+import { ProjectAutoSearchV2 } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
+import { CustomDurationPicker } from 'src/mui-components/formsComponents/CustomDurationPicker';
+import { Editor } from 'src/mui-components/Editor/Editor';
 
 export interface ManageTaskListItemProps {
   task: ITaskListItem;
