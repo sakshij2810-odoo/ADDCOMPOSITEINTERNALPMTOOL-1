@@ -2,24 +2,24 @@ import { Grid } from '@mui/material';
 import { useFormik } from 'formik';
 import moment from 'moment';
 import React from 'react';
-import { ProjectAutoSearch } from '../../../../components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
-import { TaskCategoryAutoSeach } from '../../../../components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
-import { UsersAutoSearch } from '../../../../components/AutoCompleteSearches/UsersAutoSearch';
-import { Dialog } from '../../../../components/Dialogs/Dialog';
-import { FileUpload } from '../../../../components/FileUpload/FileUpload';
+import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
+import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
+import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
+import { Dialog } from 'src/components/Dialogs/Dialog';
+import { FileUpload } from 'src/components/FileUpload/FileUpload';
 import {
   ControlledCustomSelect,
   CustomFormLabel,
   CustomTextField,
-} from '../../../../components/formsComponents';
-import { CustomDatePicker } from '../../../../components/formsComponents/CustomDatePicker';
-import { error_message } from '../../../../constants/constants';
-import { uploadFile } from '../../../../helpers/uploadFile';
-import { useLoggedInUserInfo } from '../../../../hooks';
-import { defaultTaskBoardItem } from '../../../../redux/taskBoard/defaultState';
-import { ITaskBoardItem } from '../../../../redux/taskBoard/taskBoard.types';
-import { useBillingCompanyContext } from '../../../../providers';
-import { UserAutoSearchMultiSelect } from '../../../../components/AutoCompleteSearches/UserAutoSearchMultiSearch';
+} from 'src/components/formsComponents';
+import { CustomDatePicker } from 'src/components/formsComponents/CustomDatePicker';
+import { error_message } from 'src/constants/constants';
+import { uploadFile } from 'src/helpers/uploadFile';
+import { useLoggedInUserInfo } from 'src/hooks';
+import { defaultTaskBoardItem } from 'src/redux/child-reducers/taskBoard/defaultState';
+import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
+import { useBillingCompanyContext } from 'src/providers';
+import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 
 export interface IAddTodoTaskProps {
   open: boolean;

@@ -35,7 +35,7 @@ import {
 import { LoadState } from 'src/constants/enums';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
-import { showMessage } from 'src/redux/child-reducers/messages/messagesActions';
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTaskActions';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
@@ -44,15 +44,16 @@ import {
   fetchTaskListNewAsync,
   upsertTaskListItemAsync,
 } from 'src/redux/child-reducers/taskList/taskListActions';
-import { CommentFieldRightPanel } from '../../Comments';
+// TODO: CommentFieldRightPanel component needs to be created
+// import { CommentFieldRightPanel } from '../../Comments';
 import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';
 import { ManageTaskListItem } from './ManageTaskListItem';
 import { UsersAutoSearch } from 'src/mui-components/AutoCompleteSearches/UsersAutoSearch';
 
 import { useBillingCompanyContext } from 'src/providers';
-import { formatDate, formatDuration } from '../../../helpers';
-import { getBothInitials } from '../../../helpers/formatText';
-import { getRandomColors } from '../../../helpers/getRandomColors';
+import { formatDate, formatDuration } from 'src/helpers';
+import { getBothInitials } from 'src/helpers/formatText';
+import { getRandomColors } from 'src/helpers/getRandomColors';
 import { ProjectAutoSearchV2 } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { useDebounceForObject } from 'src/hooks/useDebounce';
@@ -88,7 +89,7 @@ import AddTaskIcon from '@mui/icons-material/AddTask';
 import { UserAutoSearchMultiSelect } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { UserAutoSearchMultiSelectPopover } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-import { useAuth } from '../../../contexts/AuthProvider/AuthProvider';
+import { useAuth } from 'src/contexts/AuthProvider/AuthProvider';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -1208,7 +1209,8 @@ export const TaskList: React.FC = () => {
           setLoading={setSaveLoading}
         />
       )}
-      {openCommentDialog && (
+      {/* TODO: CommentFieldRightPanel component needs to be created */}
+      {/* {openCommentDialog && (
         <CommentFieldRightPanel
           open={true}
           moduleUUID={openCommentDialog.moduleUUID}
@@ -1216,7 +1218,7 @@ export const TaskList: React.FC = () => {
           moduleName="TASK"
           onClose={() => setOpenCommentDialog(null)}
         />
-      )}
+      )} */}
       {openTaskCategoryDetailsDialog && (
         <TaskCategoryDetailsDialog
           open={true}

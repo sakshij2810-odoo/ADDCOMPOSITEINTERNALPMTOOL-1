@@ -1,7 +1,7 @@
 import { AddCircleOutlineOutlined } from '@mui/icons-material';
 import { alpha, Box, Chip, Stack, Typography } from '@mui/material';
 import React from 'react';
-import { ITaskBoardItem } from '../../../../../redux/taskBoard/taskBoard.types';
+import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { AddTodoTask } from '../../AddTodoTask/AddTodoTask';
 
 export interface IBoardCardHeader {

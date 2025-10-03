@@ -12,7 +12,7 @@ import { useSelector } from 'react-redux';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { LoadState } from 'src/constants/enums';
 import { useDispatchWrapper } from 'src/hooks';
-import { fetchTaskCalenderAysnc } from 'src/redux/taskCalender/tasksCalenderActions';
+import { fetchTaskCalenderAysnc } from 'src/redux/child-reducers/taskCalender/tasksCalenderActions';
 import { PageContainer } from 'src/components/container/PageContainer';
 
 const useStyles = makeStyles((theme: Theme) => ({

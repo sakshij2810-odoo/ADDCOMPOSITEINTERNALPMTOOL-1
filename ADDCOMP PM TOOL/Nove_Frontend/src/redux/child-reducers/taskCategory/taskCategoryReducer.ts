@@ -1,6 +1,6 @@
 import produce from "immer";
-import { IStoreState } from "../initialStoreState";
-import { LoadState } from "../../constants/enums";
+import { IStoreState } from "src/redux/store.state";
+import { LoadState } from "src/constants/enums";
 import { taskCategoryActions } from ".";
 import { initialTaskCategoryState } from "./defaultState";
 import { initialTaskListState } from "../taskList/defaultState";

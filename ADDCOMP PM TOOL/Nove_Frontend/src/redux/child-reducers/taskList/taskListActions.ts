@@ -1,23 +1,23 @@
 import { action } from "typesafe-actions";
 import { ThunkAction } from "redux-thunk";
-import { IStoreState } from "../initialStoreState";
+import { IStoreState } from "src/redux/store.state";
 import { AnyAction } from "redux";
-import { api } from "../../api/api";
+import { api } from "src/api/api";
 import {
   saveLoaderCompleted,
   saveLoaderProgress,
   showMessage,
-} from "../messages/messagesActions";
-import { IQueryParams } from "../common/common.types";
-import { getSearchQuery } from "../common/helpers";
-import { uploadFile, uploadMultipleFiles } from "../../helpers/uploadFile";
+} from "src/redux/child-reducers/messages/messagesActions";
+import { IQueryParams } from "src/redux/child-reducers/common/common.types";
+import { getSearchQuery } from "src/redux/child-reducers/common/helpers";
+import { uploadFile, uploadMultipleFiles } from "src/helpers/uploadFile";
 import { ITaskListItem, ITaskListState } from "./taskList.types";
 import { omit } from "lodash";
 import { IProject } from "../projects/project.types";
 import { IDatatableV2AdvancedSearchFilter } from "../../components/TableV2/preDefinedPlugins/SearchFilter/SearchFilter.types";
 import { generateAdvanceFilterQuery } from "../../hooks/useAdvanceFilterQuery";
 import { IFileUpload } from "../../components/FileUpload/FileUpload.type";
-import { getUniqueId } from "../../helpers";
+import { getUniqueId } from "src/helpers";
 import { IDataTableV2DateState } from "../../components/TableV2/preDefinedPlugins/DataTableV2Date/DataTableV2Date.types";
 
 export const FETCH_TASK_LIST_PROGRESS = "FETCH_TASK_LIST_PROGRESS";

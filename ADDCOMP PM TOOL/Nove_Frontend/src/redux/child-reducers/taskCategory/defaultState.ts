@@ -1,4 +1,4 @@
-import { LoadState } from "../../constants/enums";
+import { LoadState } from "src/constants/enums";
 import { ITaskCategory, ITaskCategoryState } from "./taskCategory.types";
 
 export const initialTaskCategory: ITaskCategory = {

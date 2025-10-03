@@ -1,10 +1,10 @@
 import { action } from "typesafe-actions";
 import { ITaskCalender } from "./tasksCalender.types";
 import { ThunkAction } from "redux-thunk";
-import { IStoreState } from "../initialStoreState";
+import { IStoreState } from "src/redux/store.state";
 import { AnyAction } from "redux";
-import { api } from "../../api/api";
-import { showMessage } from "../messages/messagesActions";
+import { api } from "src/api/api";
+import { showMessage } from "src/redux/child-reducers/messages/messagesActions";
 import moment from "moment";
 
 export const FETCH_TASKS_CALENDER_PROGRESS = "FETCH_TASKS_CALENDER_PROGRESS";

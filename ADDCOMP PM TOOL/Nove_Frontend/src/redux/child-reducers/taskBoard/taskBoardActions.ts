@@ -1,9 +1,9 @@
 import { AnyAction } from "redux";
 import { ThunkAction } from "redux-thunk";
 import { action } from "typesafe-actions";
-import { api } from "../../api/api";
-import { IStoreState } from "../initialStoreState";
-import { showMessage } from "../messages/messagesActions";
+import { api } from "src/api/api";
+import { IStoreState } from "src/redux/store.state";
+import { showMessage } from "src/redux/child-reducers/messages/messagesActions";
 import { ITaskBaord, ITaskBoardItem } from "./taskBoard.types";
 
 export const FETCH_TASKBOARD_PROGRESS = "FETCH_TASKBOARD_PROGRESS";

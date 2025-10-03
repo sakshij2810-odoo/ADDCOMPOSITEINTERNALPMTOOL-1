@@ -22,8 +22,11 @@ import {
   taskActivitiesReducer,
   templatesReducer,
   userProfileReducer,
+  taskListReducer,
+  taskCategoryReducer,
+  tasksBoardReducer,
+  tasksCalenderReducer,
 } from './child-reducers';
-import { tasksReducer, taskListReducer } from './child-reducers/tasks';
 import { automationReducer } from './child-reducers/settings/automation/automation.reducer';
 import { commonReducer } from './child-reducers/common';
 
@@ -60,9 +63,11 @@ export const root_reducer = combineReducers({
   }),
   tasks: combineReducers({
     taskActivities: taskActivitiesReducer,
-    dailyTasks: tasksReducer,
+    taskList: taskListReducer,
+    taskCategory: taskCategoryReducer,
+    taskBoard: tasksBoardReducer,
+    taskCalender: tasksCalenderReducer,
   }),
-  taskList: taskListReducer,
   projects: combineReducers({
     projectActivities: projectActivitiesReducer,
   }),

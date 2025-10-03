@@ -1,7 +1,7 @@
 import React from 'react';
-import { Dialog } from '../../../../components/Dialogs/Dialog';
-import { TextFieldWithLabel } from '../../../../components/TextFieldWithLabel/TextFieldWithLabel';
-import { ITaskBoardItem } from '../../../../redux/taskBoard/taskBoard.types';
+import { Dialog } from 'src/components/Dialogs/Dialog';
+import { TextFieldWithLabel } from 'src/components/TextFieldWithLabel/TextFieldWithLabel';
+import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 
 interface ITimeTakenDialogProps {
     open: boolean;

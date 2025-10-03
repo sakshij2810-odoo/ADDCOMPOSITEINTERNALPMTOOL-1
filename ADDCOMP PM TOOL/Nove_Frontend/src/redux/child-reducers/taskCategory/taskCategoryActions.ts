@@ -1,12 +1,12 @@
 import { action } from "typesafe-actions";
 import { ThunkAction } from "redux-thunk";
-import { IStoreState } from "../initialStoreState";
+import { IStoreState } from "src/redux/store.state";
 import { AnyAction } from "redux";
-import { api } from "../../api/api";
-import { showMessage } from "../messages/messagesActions";
-import { IQueryParams } from "../common/common.types";
-import { getSearchQuery } from "../common/helpers";
-import { uploadFile } from "../../helpers/uploadFile";
+import { api } from "src/api/api";
+import { showMessage } from "src/redux/child-reducers/messages/messagesActions";
+import { IQueryParams } from "src/redux/child-reducers/common/common.types";
+import { getSearchQuery } from "src/redux/child-reducers/common/helpers";
+import { uploadFile } from "src/helpers/uploadFile";
 import { ITaskCategory, ITaskCategoryState } from "./taskCategory.types";
 
 export const FETCH_TASK_CATEGORY_LIST_PROGRESS =

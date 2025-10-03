@@ -50,11 +50,11 @@ import {
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { useSelector } from 'react-redux';
-import { useAuth } from '../../../contexts/AuthProvider/AuthProvider';
+import { useAuth } from 'src/contexts/AuthProvider/AuthProvider';
 import { Editor } from 'src/mui-components/Editor/Editor';
 import { useFormik } from 'formik';
 // import TaskDialogHeader from "../components/TaskDialogHeader";
-import TaskDialogHeader from '../../project/components/TaskDialogHeader';
+import TaskDialogHeader from 'src/views/application/project/components/TaskDialogHeader';
 import { error_message, SCHEDULE_STATUS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
 import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';

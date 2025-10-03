@@ -1,13 +1,13 @@
 import React from 'react';
-import { RightPanel } from '../../../mui-components/RightPanel';
+import { RightPanel } from 'src/mui-components/RightPanel';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
-import { fetchTaskCategoryAsync } from '../../../redux/taskCategory/taskCategoryActions';
-import { useDispatchWrapper } from '../../../hooks';
+import { fetchTaskCategoryAsync } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
+import { useDispatchWrapper } from 'src/hooks';
 import { useSelector } from 'react-redux';
-import { IStoreState } from '../../../redux/initialStoreState';
-import { PageLoader } from '../../../mui-components/PageLoader/PageLoader';
-import { LoadState } from '../../../constants/enums';
-import { useBillingCompanyContext } from '../../../providers';
+import { IStoreState } from 'src/redux/initialStoreState';
+import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
+import { LoadState } from 'src/constants/enums';
+import { useBillingCompanyContext } from 'src/providers';
 interface ITaskCategoryDetails {
   open: boolean;
   categoryUUID: string;

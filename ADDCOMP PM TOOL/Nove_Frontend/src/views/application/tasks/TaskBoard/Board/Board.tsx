@@ -5,36 +5,36 @@ import { BoardCard } from '../components/BoardCard/BoardCard';
 import { BoardCardHeader } from '../components/BoardCardHeader/BoardCardHeader';
 // import { formatDate } from "../../../../helpers";
 import { useSelector } from 'react-redux';
-import { StandardCard } from '../../../../components/Cards';
-import { PageContainer } from '../../../../components/container/PageContainer';
-import { Dialog } from '../../../../components/Dialogs/Dialog';
-import { PageLoader } from '../../../../components/PageLoader/PageLoader';
-import { LoadState } from '../../../../constants/enums';
-import { useDispatchWrapper } from '../../../../hooks';
-import { IStoreState } from '../../../../redux/initialStoreState';
-import { showMessage } from '../../../../redux/messages/messagesActions';
+import { StandardCard } from 'src/components/Cards';
+import { PageContainer } from 'src/components/container/PageContainer';
+import { Dialog } from 'src/components/Dialogs/Dialog';
+import { PageLoader } from 'src/components/PageLoader/PageLoader';
+import { LoadState } from 'src/constants/enums';
+import { useDispatchWrapper } from 'src/hooks';
+import { IStoreState } from 'src/redux/initialStoreState';
+import { showMessage } from 'src/redux/messages/messagesActions';
 import {
   ITaskBaord,
   ITaskBoardItem,
   initialTaskBoardState,
-} from '../../../../redux/taskBoard/taskBoard.types';
+} from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import {
   fetchTaskbaordAsync,
   fetchTaskboardSuccess,
   getTaskCount,
   upsertTaskBoardAsync,
-} from '../../../../redux/taskBoard/taskBoardActions';
+} from 'src/redux/child-reducers/taskBoard/taskBoardActions';
 import { TimeTakenDialog } from './TimeTakenDialog';
-import { CustomSelect } from '../../../../components/formsComponents';
-import { CustomDatePicker } from '../../../../components/formsComponents/CustomDatePicker';
+import { CustomSelect } from 'src/components/formsComponents';
+import { CustomDatePicker } from 'src/components/formsComponents/CustomDatePicker';
 import moment from 'moment';
-import { useDateFilter } from '../../../../components/Table/hooks/useDateFilter';
-import { UsersAutoSearch } from '../../../../components/AutoCompleteSearches/UsersAutoSearch';
-import { DateFilterDropdown } from '../../../../components/Table/components/DateFilterDropdown/DateFilterDropdown';
-import { RefreshPlugin } from '../../../../components/Table/plugins';
+import { useDateFilter } from 'src/components/Table/hooks/useDateFilter';
+import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
+import { DateFilterDropdown } from 'src/components/Table/components/DateFilterDropdown/DateFilterDropdown';
+import { RefreshPlugin } from 'src/components/Table/plugins';
 import { useLocation } from 'react-router-dom';
-import { useBillingCompanyContext } from '../../../../providers';
-import { ProjectAutoSearch } from '../../../../components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
+import { useBillingCompanyContext } from 'src/providers';
+import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
 
 export const boardOptions = {
   containerClass: 'board',

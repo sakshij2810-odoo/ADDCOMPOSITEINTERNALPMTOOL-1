@@ -1,4 +1,4 @@
-import { LoadState } from "../../constants/enums";
+import { LoadState } from "src/constants/enums";
 import { ITaskListItem, ITaskListState } from "./taskList.types";
 
 export const initialTaksListItem: ITaskListItem = {

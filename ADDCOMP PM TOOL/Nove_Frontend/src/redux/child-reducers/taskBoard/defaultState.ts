@@ -1,5 +1,5 @@
 import moment from "moment";
-import { getUniqueId } from "../../helpers";
+import { getUniqueId } from "src/helpers";
 import { ITaskBoardItem } from "./taskBoard.types";
 
 export const defaultTaskBoardItem: ITaskBoardItem = {

@@ -26,7 +26,7 @@ import {
   clearTaskListItem,
   upsertTaskListItemAsync,
 } from 'src/redux/child-reducers/taskList/taskListActions';
-import { uploadFile } from '../../../helpers/uploadFile';
+import { uploadFile } from 'src/helpers/uploadFile';
 import { useBillingCompanyContext } from 'src/providers';
 import { uploadMultipleFile } from 'src/mui-components/FileUpload/utils';
 import { UserAutoSearchMultiSelect } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';

@@ -1,5 +1,5 @@
 import { JSX } from "react/jsx-runtime";
-import { LoadState } from "../../constants/enums";
+import { LoadState } from "src/constants/enums";
 import { IAssignee } from "../taskList/taskList.types";
 
 export interface ITaskBoardState {

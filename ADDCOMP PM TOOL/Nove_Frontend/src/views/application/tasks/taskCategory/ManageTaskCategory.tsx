@@ -11,7 +11,7 @@ import {
   clearTaskCategory,
   upsertTaskCategoryAsync,
 } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
-import { showMessage } from 'src/redux/child-reducers/messages/messagesActions';
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { useNavigate } from 'react-router-dom';
 
 export interface ManageTaskCateforyProps {

@@ -1,5 +1,5 @@
 import { IFileUpload } from "../../components/FileUpload/FileUpload.type";
-import { LoadState } from "../../constants/enums";
+import { LoadState } from "src/constants/enums";
 
 export interface ITaskListState {
   list: ITaskListItem[];

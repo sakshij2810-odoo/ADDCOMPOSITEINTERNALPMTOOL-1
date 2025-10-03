@@ -14,4 +14,4 @@ export * from './use-tabs';
 
 // Re-export custom hooks that might be defined elsewhere
 export { useDispatch as useDispatchWrapper } from 'react-redux';
-export { useLoggedInUserInfo } from '../contexts/AuthProvider/AuthProvider';
+export { useLoggedInUserInfo } from 'src/contexts/AuthProvider/AuthProvider';

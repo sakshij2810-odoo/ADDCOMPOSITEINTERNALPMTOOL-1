@@ -1,4 +1,4 @@
-import { LoadState } from "../../constants/enums";
+import { LoadState } from "src/constants/enums";
 
 export interface ITaskCategoryState {
   list: ITaskCategory[];
