@@ -13,7 +13,7 @@ import { MuiFormFields } from 'src/mui-components';
 import { useFormik } from 'formik';
 import { useEffect } from 'react';
 import { TableRow } from '@mui/material';
-import { FILE_UPLOAD_KEYS } from 'src/redux/store.enums';
+import { FILE_UPLOAD_KEYS } from 'src/constants/enums';
 
 // ----------------------------------------------------------------------
 

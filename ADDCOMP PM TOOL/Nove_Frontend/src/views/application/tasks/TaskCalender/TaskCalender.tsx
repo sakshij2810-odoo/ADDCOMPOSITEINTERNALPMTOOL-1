@@ -59,7 +59,7 @@ export const TaskCalender: React.FC = () => {
   }, []);
 
   return (
-    <PageLoader loading={loading === LoadState.InProgress}>
+    <PageLoader loading={loading === ILoadState.InProgress}>
       <PageContainer title="Task Calender" description="this is inner page">
         <Breadcrumb title="Tasks Calender" items={BCrumb} />
         <Card>

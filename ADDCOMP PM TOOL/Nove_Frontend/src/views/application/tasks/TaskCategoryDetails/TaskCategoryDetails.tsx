@@ -47,7 +47,7 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
     >
       <Divider />
       <PageLoader
-        loading={TaskCategoryLoading === LoadState.InProgress}
+        loading={TaskCategoryLoading === ILoadState.InProgress}
         error={error ? { message: error } : null}
       >
         <Box sx={{ marginTop: '10px' }}>

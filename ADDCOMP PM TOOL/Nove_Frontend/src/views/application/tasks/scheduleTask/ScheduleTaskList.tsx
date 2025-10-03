@@ -103,7 +103,7 @@ export const ScheduleTaskList: React.FC = () => {
     isPagination: true,
     totalRecords: totalRecords,
     rowsPerPageOptions: pagination.rowsPerPage,
-    isDataLoading: loading !== LoadState.Loaded,
+    isDataLoading: loading !== ILoadState.Loaded,
     uniqueRowKeyName: 'id',
     tableCommandBarProps: {
       leftItems: {

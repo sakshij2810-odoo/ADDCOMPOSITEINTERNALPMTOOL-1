@@ -459,7 +459,7 @@ export const TaskList: React.FC = () => {
     // totalRecords: totalRecords,
     rowsPerPageOptions: pagination.rowsInPerPage,
     extraFetchFactor: pagination.extraFetchFactor,
-    isDataLoading: loading !== LoadState.Loaded,
+    isDataLoading: loading !== ILoadState.Loaded,
     uniqueRowKeyName: 'id',
     tableCommandBarProps: {
       customCommandBar: (

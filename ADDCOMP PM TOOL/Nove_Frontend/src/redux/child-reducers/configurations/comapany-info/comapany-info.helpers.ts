@@ -1,7 +1,7 @@
 import { IDynamicFileObject } from 'src/types/IDynamicObject';
 import { ICompanyInformation } from './comapany-info.types';
 import { uploadFile } from 'src/mui-components/FileUpload/utils';
-import { FILE_UPLOAD_KEYS } from 'src/redux/store.enums';
+import { FILE_UPLOAD_KEYS } from 'src/constants/enums';
 
 export const uplaodCompanyDocuments = async (
   documents: IDynamicFileObject,
