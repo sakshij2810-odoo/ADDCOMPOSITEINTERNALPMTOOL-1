@@ -36,7 +36,7 @@ import { LoadState } from 'src/constants/enums';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
-import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTaskActions';
+import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import {
@@ -80,7 +80,8 @@ import ChecklistIcon from '@mui/icons-material/Checklist';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { useFormik } from 'formik';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-import { CSVNew } from 'src/mui-components/Table/plugins/CSVExportPlugin/CSVNew';
+// TODO: CSVNew component doesn't exist
+// import { CSVNew } from 'src/mui-components/Table/plugins/CSVExportPlugin/CSVNew';
 import Excel from 'exceljs';
 import FileServer from 'file-saver';
 import moment from 'moment';

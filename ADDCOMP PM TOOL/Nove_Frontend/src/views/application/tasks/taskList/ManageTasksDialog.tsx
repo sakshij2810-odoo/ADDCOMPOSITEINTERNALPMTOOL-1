@@ -75,7 +75,8 @@ import TaskFileUpload from './TaskFileUpload';
 import { ParentTaskSearchPopover } from 'src/mui-components/Popovers/ParentTaskSearchPopover';
 import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded';
 import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
-import { IBreadcrumbProps } from 'src/layout/fullLayout/breadcrumb/IBreadcrumbProps';
+// TODO: IBreadcrumbProps interface doesn't exist
+// import { IBreadcrumbProps } from 'src/layout/fullLayout/breadcrumb/IBreadcrumbProps';
 import { TaskDetailContent } from 'src/mui-components/TaskDetailContent';
 
 interface TaskDetailDialogProps {
