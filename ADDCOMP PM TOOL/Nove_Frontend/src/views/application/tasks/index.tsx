@@ -9,7 +9,7 @@ const TaskCalender = lazy(() => import('./TaskCalender/TaskCalender').then(modul
 
 export const tasksRoutes = [
   {
-    path: main_app_routes.app.tasks.root,
+    path: main_app_routes.app.tasks.taskList,
     element: <TaskList />,
   },
   {

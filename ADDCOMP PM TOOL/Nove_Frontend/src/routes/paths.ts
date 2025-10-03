@@ -52,6 +52,7 @@ export const main_app_routes = {
     // Task Management routes
     tasks: {
       root: `${ROOTS.MAIN}/tasks`,
+      taskList: `${ROOTS.MAIN}/tasks/task-list`,
       create: `${ROOTS.MAIN}/tasks/create`,
       detail: `${ROOTS.MAIN}/tasks/:id`,
       edit: `${ROOTS.MAIN}/tasks/:id/edit`,
@@ -303,6 +304,7 @@ export const paths = {
       // Task Management routes
       tasks: {
         root: `${ROOTS.MAIN}/tasks`,
+        taskList: `${ROOTS.MAIN}/tasks/task-list`,
         create: `${ROOTS.MAIN}/tasks/create`,
         detail: `${ROOTS.MAIN}/tasks/:id`,
         edit: `${ROOTS.MAIN}/tasks/:id/edit`,

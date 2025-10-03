@@ -157,7 +157,7 @@ export const appNavbarMenuData: INavbarMenu[] = [
         children: [
           {
             title: 'Task List',
-            path: main_app_routes.app.tasks.root,
+            path: main_app_routes.app.tasks.taskList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
