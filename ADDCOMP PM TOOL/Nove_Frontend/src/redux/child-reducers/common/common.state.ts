@@ -1,5 +1,5 @@
 // common.state.ts
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { ICommonState } from './common.types';
 
 export const defaultCommonState: ICommonState = {

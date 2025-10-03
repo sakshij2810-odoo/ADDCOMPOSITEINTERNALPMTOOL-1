@@ -6,7 +6,7 @@ import type { IDataTableV2Props } from 'src/mui-components/TableV2/interfaces/ID
 import { Button, Typography } from '@mui/material';
 
 
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { useAppDispatch, useAppSelector, useRecordCountStore } from 'src/redux';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';

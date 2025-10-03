@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import React from 'react'
 import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
@@ -12,7 +13,6 @@ import { MuiFormFields } from 'src/mui-components';
 import { useFormik } from 'formik';
 import { Box } from '@mui/material';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/constants/enums';
 
 
 export function AccountChangePassword() {

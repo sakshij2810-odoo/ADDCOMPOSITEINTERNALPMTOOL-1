@@ -4,7 +4,7 @@ import React, { useEffect } from 'react'
 import { DashboardContent } from 'src/layouts/dashboard';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import { fetchSingleLeadActivityAsync, useAppDispatch, useAppSelector } from 'src/redux';
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { useParams } from 'src/routes/hooks';
 import { fDate, fDateTime } from 'src/utils/format-time';
 

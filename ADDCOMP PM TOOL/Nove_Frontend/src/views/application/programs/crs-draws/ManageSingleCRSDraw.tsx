@@ -7,7 +7,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { MuiFormFields } from 'src/mui-components';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import { clearSingleStudyProgramtateSync, fetchSingleCrsDrawWithArgsAsync, fetchSingleStudyProgramWithArgsAsync, IStoreState, upsertSingleCrsDrawWithCallbackAsync, upsertSingleStudyProgramWithCallbackAsync, useAppDispatch, useAppSelector } from 'src/redux';
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { useParams, useRouter } from 'src/routes/hooks';
 import { main_app_routes } from 'src/routes/paths';
 

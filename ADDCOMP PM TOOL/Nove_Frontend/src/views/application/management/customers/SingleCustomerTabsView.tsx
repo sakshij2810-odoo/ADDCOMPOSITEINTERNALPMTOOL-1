@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import { Box, Card, Tab, Tabs } from '@mui/material';
 import React, { useState } from 'react';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -22,7 +23,6 @@ import { CustomerContext, CustomerInfoProvider } from './provider';
 import { CustomerProfileCover } from './CustomerProfileCover';
 import { InvoiceAndPaymentsTable } from './tabs-view/invoice-and-payments/InvoiceAndPaymentsTable';
 import { ITab, useTabsSecurity } from 'src/security/hooks/useTabsSecurity';
-import { MODULE_KEYS } from 'src/constants/enums';
 import { clearSingleCustomerStateSync, useAppDispatch } from 'src/redux';
 
 const TABS: ITab[] = [

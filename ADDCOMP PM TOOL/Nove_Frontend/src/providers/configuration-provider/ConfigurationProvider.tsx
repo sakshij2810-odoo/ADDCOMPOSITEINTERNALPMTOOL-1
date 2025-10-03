@@ -1,6 +1,6 @@
 import React from 'react';
 import { LinearProgress } from '@mui/material';
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { useAppDispatch } from 'src/redux';
 import axios_base_api, { server_base_endpoints } from 'src/utils/axios-base-api';
 

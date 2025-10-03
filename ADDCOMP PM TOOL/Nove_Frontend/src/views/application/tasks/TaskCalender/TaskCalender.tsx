@@ -13,7 +13,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { makeStyles } from '@mui/styles';
 import { useSelector } from 'react-redux';
 import { IStoreState } from 'src/redux/initialStoreState';
-import { LoadState } from 'src/constants/enums';
+import { LoadState } from 'src/redux/store.enums';
 import { useDispatchWrapper } from 'src/hooks';
 import { fetchTaskCalenderAysnc } from 'src/redux/child-reducers/taskCalender/tasksCalenderActions';
 import { PageContainer } from 'src/components/container/PageContainer';

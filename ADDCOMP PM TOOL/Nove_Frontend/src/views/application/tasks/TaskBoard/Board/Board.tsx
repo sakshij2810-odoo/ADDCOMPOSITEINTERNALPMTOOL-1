@@ -9,7 +9,7 @@ import { StandardCard } from 'src/components/Cards';
 import { PageContainer } from 'src/components/container/PageContainer';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
-import { LoadState } from 'src/constants/enums';
+import { LoadState } from 'src/redux/store.enums';
 import { useDispatchWrapper } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';

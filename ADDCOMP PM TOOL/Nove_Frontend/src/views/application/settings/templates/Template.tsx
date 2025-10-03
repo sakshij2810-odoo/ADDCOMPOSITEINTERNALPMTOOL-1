@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 /* eslint-disable react/no-unused-prop-types */
 /* eslint-disable spaced-comment */
 /* eslint-disable react/jsx-curly-brace-presence */
@@ -26,7 +27,6 @@ import { AutoComplete } from 'src/components/AutoCompleteSearches/AutoComplete';
 import { StandadCard } from 'src/components/Cards';
 import { Editor } from 'src/components/editor';
 import { TemplateEditor } from 'src/components/TemplateEditor/TemplateEditor';
-import { MODULE_KEYS } from 'src/constants/enums';
 import { ISelectOption } from 'src/constants/types';
 import {
   ControlledCustomSelect,

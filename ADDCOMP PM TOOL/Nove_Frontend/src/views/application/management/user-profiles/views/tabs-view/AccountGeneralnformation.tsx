@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import { LoadingButton } from '@mui/lab';
 import { Box, Button, Card, Grid, Stack, Typography } from '@mui/material';
 import { useFormik } from 'formik';
@@ -20,7 +21,6 @@ import { UserBranchAutoSearch } from '../auto-search/UserBranchAutoSearch';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { SecurityRoleAutoSearch } from '../auto-search';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/constants/enums';
 
 export const AccountGeneralnformation = () => {
   const { uuid } = useParams() as { uuid?: string };

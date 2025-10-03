@@ -16,7 +16,7 @@
 /* eslint-disable perfectionist/sort-imports */
 /* eslint-disable react/jsx-curly-brace-presence */
 import { createSlice } from '@reduxjs/toolkit';
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 
 import { defaultAutomationState } from './automation.state';
 import {

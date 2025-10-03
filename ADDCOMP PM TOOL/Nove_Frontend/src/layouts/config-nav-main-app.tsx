@@ -1,9 +1,9 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import { main_app_routes, paths } from 'src/routes/paths';
 
 import { CONFIG } from 'src/config-global';
 
 import { SvgColor } from 'src/components/svg-color';
-import { MODULE_KEYS } from 'src/constants/enums';
 
 // ----------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 /* eslint-disable import/no-cycle */
 import { getUniqueId } from 'src/helpers';
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 
 export interface IAutomationState {
   graphData: {

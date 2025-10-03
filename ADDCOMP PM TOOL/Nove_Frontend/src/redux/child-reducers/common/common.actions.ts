@@ -8,7 +8,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import axios_base_api, { server_base_endpoints } from 'src/utils/axios-base-api';
 import { showMessage } from '../messages';
 import { IStoreState } from 'src/redux/store.types';
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 
 interface IFetchColumnsArgs {
   tableType: 'VIEW' | 'BASE TABLE';

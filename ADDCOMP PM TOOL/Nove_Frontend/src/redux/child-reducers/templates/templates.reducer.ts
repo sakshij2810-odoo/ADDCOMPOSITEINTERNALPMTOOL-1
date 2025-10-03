@@ -13,7 +13,7 @@ import {
   fetchTemplateModuleSubModuleAsync,
   fetchTemplateSQLViewAndColumnsAsync,
 } from './templates.actions';
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import {
   fetchSingleExcelTemplateAsync,
   upsertExcelTemplateAsync,

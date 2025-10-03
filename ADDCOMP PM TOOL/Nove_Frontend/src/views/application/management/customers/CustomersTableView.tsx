@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 /* eslint-disable react-hooks/exhaustive-deps */
 import type { ICRSDraw, ICustomer, IPrivateLead, IServiceType, IStoreState } from 'src/redux';
 import type { IDataTableV2Props } from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
@@ -9,7 +10,7 @@ import { Button, MenuItem, MenuList } from '@mui/material';
 import { main_app_routes, paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { DashboardContent } from 'src/layouts/dashboard'
 import { useAppDispatch, useAppSelector } from 'src/redux';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
@@ -23,7 +24,6 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { CustomPopover, usePopover } from 'src/components/custom-popover';
 import { useRouter } from 'src/routes/hooks';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/constants/enums';
 
 const CustomersTableView = () => {
     const [pagination, setPagination] = React.useState({

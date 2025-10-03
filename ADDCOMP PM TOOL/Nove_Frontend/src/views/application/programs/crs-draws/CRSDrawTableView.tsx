@@ -8,7 +8,7 @@ import { Button } from '@mui/material';
 
 import { main_app_routes } from 'src/routes/paths';
 
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { DashboardContent } from 'src/layouts/dashboard'
 import { useAppDispatch, useAppSelector, useRecordCountStore } from 'src/redux';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';

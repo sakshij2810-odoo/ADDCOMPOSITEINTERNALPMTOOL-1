@@ -1,4 +1,4 @@
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 
 export interface ICreateTemplate {
   templates_id: number | null;

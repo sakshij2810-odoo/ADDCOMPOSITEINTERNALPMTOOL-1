@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 
 import Button from '@mui/material/Button';
 import TableCell from '@mui/material/TableCell';
@@ -13,7 +14,6 @@ import { MuiFormFields } from 'src/mui-components';
 import { useFormik } from 'formik';
 import { useEffect } from 'react';
 import { TableRow } from '@mui/material';
-import { FILE_UPLOAD_KEYS } from 'src/constants/enums';
 
 // ----------------------------------------------------------------------
 

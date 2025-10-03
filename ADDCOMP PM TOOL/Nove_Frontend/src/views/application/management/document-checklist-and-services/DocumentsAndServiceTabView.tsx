@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import { Tab, Tabs } from '@mui/material';
 import React, { useState } from 'react'
 import { useSearchParams } from 'react-router-dom';
@@ -10,7 +11,6 @@ import { main_app_routes } from 'src/routes/paths';
 import QuestionnaireTableView from './document-checklist/QuestionnaireTableView';
 import ServicesTableView from './services/ServicesTableView';
 import { ITab, useTabsSecurity } from 'src/security/hooks/useTabsSecurity';
-import { MODULE_KEYS } from 'src/constants/enums';
 
 
 const TABS: ITab[] = [

@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 /* eslint-disable prefer-const */
 /* eslint-disable operator-assignment */
 /* eslint-disable @typescript-eslint/default-param-last */
@@ -15,7 +16,6 @@ import { ICreateTemplate } from './templates.types';
 import axios_base_api, { server_base_endpoints } from 'src/utils/axios-base-api';
 import { showMessage } from '../messages';
 import { formatText } from 'src/helpers/formatText';
-import { TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import { ISelectOption } from 'src/constants/types';
 
 interface IFetchTemplateListArgs {

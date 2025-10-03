@@ -1,4 +1,4 @@
-import { ILoadState } from 'src/constants/enums';
+import { ILoadState } from 'src/redux/store.enums';
 
 export interface ICompanyInformation {
   company_uuid: string | null;

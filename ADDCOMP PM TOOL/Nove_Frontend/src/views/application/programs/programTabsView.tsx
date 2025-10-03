@@ -1,3 +1,4 @@
+import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import React from 'react';
 import { Box, Card, Tab, Tabs } from '@mui/material';
 import { Iconify } from 'src/components/iconify';
@@ -11,7 +12,6 @@ import NOCCodesTableView from './noc-codes/NOCCodesTableView';
 import StudyProgramsTableView from './study-program/StudyProgramsTableView';
 import { useSearchParams } from 'react-router-dom';
 import { ITab, useTabsSecurity } from 'src/security/hooks/useTabsSecurity';
-import { MODULE_KEYS } from 'src/constants/enums';
 
 const TABS: ITab[] = [
   {
