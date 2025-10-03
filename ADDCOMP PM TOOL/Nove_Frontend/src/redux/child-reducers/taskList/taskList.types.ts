@@ -1,11 +1,5 @@
-import { IFileUpload } from "src/mui-components/FileUpload/FileUpload.type";
-
-export enum LoadState {
-  NotLoaded = "NOT_LOADED",
-  InProgress = "IN_PROGRESS",
-  Loaded = "LOADED",
-  Failed = "FAILED",
-}
+import { IFileUpload } from "../../components/FileUpload/FileUpload.type";
+import { LoadState } from "../../constants/enums";
 
 export interface ITaskListState {
   list: ITaskListItem[];
@@ -61,50 +55,11 @@ export interface ITaskListItem {
     | "DEPLOYED"
     | "READY_TO_PUBLISH";
   is_expanded?: number;
-  parent_uuid?: string;
-  subtasks?: ITaskListItem[];
+  parent_uuid?: string; // Present only in subtasks
+  subtasks?: ITaskListItem[]; // Recursive structure for nested subtasks
+
+  // read only
   create_ts?: string;
   insert_ts?: string;
   rowId?: string;
 }
-
-export const initialTaskListItem: ITaskListItem = {
-  task_uuid: "",
-  type: "project",
-  type_name: "",
-  type_uuid: "",
-  project_manager_uuid: null,
-  project_manager: null,
-  title: "",
-  description: null,
-  due_date: null,
-  upload_file: [],
-  priority: "HIGH",
-  category_name: null,
-  category_uuid: null,
-  assignee: [],
-  time_taken: null,
-  created_by_name: null,
-  created_by_uuid: null,
-  billing_company_uuid: null,
-  billing_company_name: null,
-  billing_company_branch_uuid: null,
-  billing_company_branch_name: null,
-  estimated_time: "",
-  expected_time: "",
-  schedule_date: null,
-  schedule_status: "",
-  status: "TODO",
-};
-
-export const initialTaskListState: ITaskListState = {
-  list: [],
-  totalRecords: 0,
-  loading: LoadState.NotLoaded,
-  TaskListItem: initialTaskListItem,
-  TaskListLoading: LoadState.NotLoaded,
-  error: null,
-  subTaskList: [],
-  subTaskListLoading: LoadState.NotLoaded,
-  subTaskListTotalRecords: 0,
-};
