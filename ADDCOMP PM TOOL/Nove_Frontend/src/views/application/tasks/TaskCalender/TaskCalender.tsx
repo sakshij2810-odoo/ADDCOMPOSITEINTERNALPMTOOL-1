@@ -6,7 +6,9 @@ import moment from 'moment';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './Calender.css';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
-// TODO: Breadcrumb component doesn't exist
+// Using CustomBreadcrumbs instead
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+// Old Breadcrumb replaced with CustomBreadcrumbs
 // import { Breadcrumb } from 'src/layout/fullLayout/breadcrumb/Breadcrumb';
 import { makeStyles } from '@mui/styles';
 import { useSelector } from 'react-redux';

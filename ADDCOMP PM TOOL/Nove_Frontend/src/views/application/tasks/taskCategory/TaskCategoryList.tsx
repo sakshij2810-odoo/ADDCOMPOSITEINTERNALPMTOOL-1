@@ -35,8 +35,8 @@ import { ManageTaskCategory } from './ManageTaskCategory';
 import { useBillingCompanyContext } from 'src/providers';
 import { ICSVDataFormat } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
 import { api } from 'src/api/api';
-// TODO: CSVNew component doesn't exist
-// import { CSVNew } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/CSVNew';
+// Using CSVExportPlugin instead
+import { CSVExportPlugin } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/CSVExportPlugin';
 import { IQueryParams } from 'src/redux/child-reducers/common/common.types';
 import { getSearchQuery } from 'src/redux/child-reducers/common/helpers';
 import { RoleBasedCustomButton } from 'src/security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';

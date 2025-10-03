@@ -15,9 +15,13 @@ import { useBillingCompanyContext } from '../../providers/BillingCompanyProvider
 import { PageContainer } from '../../components/container/PageContainer';
 import { PageLoader } from '../../components/PageLoader/PageLoader';
 import { LoadState } from '../../constants/enums';
-// TODO: Breadcrumb component doesn't exist
+// Using CustomBreadcrumbs instead
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+// Old Breadcrumb replaced with CustomBreadcrumbs
 // import { Breadcrumb } from '../../layout/fullLayout/breadcrumb/Breadcrumb';
-// TODO: IBreadcrumbProps interface doesn't exist
+// Using CustomBreadcrumbsProps instead
+import type { BreadcrumbsLinkProps } from 'src/components/custom-breadcrumbs/types';
+// Old IBreadcrumbProps replaced with BreadcrumbsLinkProps
 // import { IBreadcrumbProps } from '../../layout/fullLayout/breadcrumb/IBreadcrumbProps';
 import { StandardCard } from '../../components/Cards/StandardCard';
 import { Box } from '@mui/material';

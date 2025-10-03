@@ -4,7 +4,6 @@ import moment from 'moment';
 import React, { useEffect } from 'react';
 import { ProjectAutoSearch } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
 import { TaskCategoryAutoSeach } from 'src/mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
-import { UsersAutoSearch } from 'src/mui-components/AutoCompleteSearches/UsersAutoSearch';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { FileUpload } from 'src/mui-components/FileUpload/FileUpload';
 import { TextFieldWithLabel } from 'src/mui-components/TextFieldWithLabel/TextFieldWithLabel';

@@ -48,7 +48,6 @@ import {
 // import { CommentFieldRightPanel } from '../../Comments';
 import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';
 import { ManageTaskListItem } from './ManageTaskListItem';
-import { UsersAutoSearch } from 'src/mui-components/AutoCompleteSearches/UsersAutoSearch';
 
 import { useBillingCompanyContext } from 'src/providers';
 import { formatDate, formatDuration } from 'src/helpers';
@@ -80,8 +79,8 @@ import ChecklistIcon from '@mui/icons-material/Checklist';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { useFormik } from 'formik';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-// TODO: CSVNew component doesn't exist
-// import { CSVNew } from 'src/mui-components/Table/plugins/CSVExportPlugin/CSVNew';
+// Using CSVExportPlugin instead
+import { CSVExportPlugin } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/CSVExportPlugin';
 import Excel from 'exceljs';
 import FileServer from 'file-saver';
 import moment from 'moment';
