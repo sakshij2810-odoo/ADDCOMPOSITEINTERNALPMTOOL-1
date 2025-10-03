@@ -5,17 +5,17 @@ import moment, { weekdays } from 'moment';
 import { IScheduleTask } from '../../../redux/scheduleTask/scheduleTask.types';
 import { initialScheduleTask } from '../../../redux/scheduleTask/defaultState';
 import { useDispatchWrapper, useLoggedInUserInfo } from '../../../hooks';
-import { Dialog } from '../../../components/Dialogs/Dialog';
+import { Dialog } from '../../../mui-components/Dialogs/Dialog';
 import {
   ControlledCustomSelect,
   CustomFormLabel,
   CustomTextField,
-} from '../../../components/formsComponents';
-import { UsersAutoSearch } from '../../../components/AutoCompleteSearches/UsersAutoSearch';
+} from '../../../mui-components/formsComponents';
+import { UsersAutoSearch } from '../../../mui-components/AutoCompleteSearches/UsersAutoSearch';
 import {
   CustomDatePicker,
   CustomTimePicker,
-} from '../../../components/formsComponents/CustomDatePicker';
+} from '../../../mui-components/formsComponents/CustomDatePicker';
 import {
   STANDARD_APP_TIME_FORMAT,
   STANDARD_APP_TWENTY_FOUR_HOUR_FORMAT,
@@ -29,9 +29,9 @@ import {
   clearScheduleTask,
   upsertScheduleTaskAsync,
 } from '../../../redux/scheduleTask/scheduleTaskActions';
-import { ProjectAutoSearch } from '../../../components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
-import { FileUpload } from '../../../components/FileUpload/FileUpload';
-import { TaskCategoryAutoSeach } from '../../../components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
+import { ProjectAutoSearch } from '../../../mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
+import { FileUpload } from '../../../mui-components/FileUpload/FileUpload';
+import { TaskCategoryAutoSeach } from '../../../mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
 
 export interface IManageScheduleTask {
   task: IScheduleTask;

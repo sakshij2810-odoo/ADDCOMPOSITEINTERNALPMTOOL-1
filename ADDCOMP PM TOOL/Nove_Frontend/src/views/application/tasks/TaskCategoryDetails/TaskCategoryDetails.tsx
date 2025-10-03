@@ -1,11 +1,11 @@
 import React from 'react';
-import { RightPanel } from '../../../components/RightPanel';
+import { RightPanel } from '../../../mui-components/RightPanel';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import { fetchTaskCategoryAsync } from '../../../redux/taskCategory/taskCategoryActions';
 import { useDispatchWrapper } from '../../../hooks';
 import { useSelector } from 'react-redux';
 import { IStoreState } from '../../../redux/initialStoreState';
-import { PageLoader } from '../../../components/PageLoader/PageLoader';
+import { PageLoader } from '../../../mui-components/PageLoader/PageLoader';
 import { LoadState } from '../../../constants/enums';
 import { useBillingCompanyContext } from '../../../providers';
 interface ITaskCategoryDetails {

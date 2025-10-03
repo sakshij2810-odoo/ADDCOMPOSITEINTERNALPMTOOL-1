@@ -21,7 +21,7 @@
   "keywords": [
     "project-management",
     "ai-powered",
-    "microservices", 
+    "microservices",
     "react",
     "nodejs",
     "addcomposites"
@@ -29,7 +29,9 @@
   "author": "Sakshi Jadhav",
   "license": "MIT",
   "dependencies": {
+    "@mui/styles": "^6.5.0",
     "@prisma/client": "^6.16.2",
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "react-big-calendar": "^1.19.4"
   }
 }

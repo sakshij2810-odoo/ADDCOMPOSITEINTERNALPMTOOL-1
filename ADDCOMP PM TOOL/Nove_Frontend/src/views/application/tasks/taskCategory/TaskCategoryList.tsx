@@ -3,22 +3,22 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { StatusRenderer } from '../../../components/ActiveInActiveStatus/ActiveInActiveStatus';
-import { StandardCard } from '../../../components/Cards';
-import LoadingDialog from '../../../components/Dialogs/LoadingDialog';
-import { StandardTableActions } from '../../../components/StandardTableActions/StandardTableActions';
-import { DataTable } from '../../../components/Table/DataTable';
-import { DateFilterDropdown } from '../../../components/Table/components/DateFilterDropdown/DateFilterDropdown';
-import { useDateFilter } from '../../../components/Table/hooks/useDateFilter';
+import { StatusRenderer } from '../../../mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
+import { StandardCard } from '../../../mui-components/Cards';
+import LoadingDialog from '../../../mui-components/Dialogs/LoadingDialog';
+import { StandardTableActions } from '../../../mui-components/StandardTableActions/StandardTableActions';
+import { DataTable } from '../../../mui-components/TableV1/DataTable';
+import { DateFilterDropdown } from '../../../mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
+import { useDateFilter } from '../../../mui-components/TableV1/hooks/useDateFilter';
 import {
   IDataTableProps,
   MobileLogoRenderType,
   RenderType,
-} from '../../../components/Table/interfaces/IDataTableProps';
-import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from '../../../components/Table/plugins';
-import { PageContainer } from '../../../components/container/PageContainer';
-import { CustomSelect } from '../../../components/formsComponents';
-import { CustomDatePicker } from '../../../components/formsComponents/CustomDatePicker';
+} from '../../../mui-components/TableV1/interfaces/IDataTableProps';
+import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from '../../../mui-components/TableV1/plugins';
+import { PageContainer } from '../../../mui-components/container/PageContainer';
+import { CustomSelect } from '../../../mui-components/formsComponents';
+import { CustomDatePicker } from '../../../mui-components/formsComponents/CustomDatePicker';
 import { LoadState, MODULE_IDS } from '../../../constants/enums';
 import { useDispatchWrapper } from '../../../hooks';
 import { IStoreState } from '../../../redux/initialStoreState';
@@ -33,9 +33,9 @@ import {
 } from '../../../redux/taskCategory/taskCategoryActions';
 import { ManageTaskCategory } from './ManageTaskCategory';
 import { useBillingCompanyContext } from '../../../providers';
-import { ICSVDataFormat } from '../../../components/Table/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
+import { ICSVDataFormat } from '../../../mui-components/TableV1/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
 import { api } from '../../../api/api';
-import { CSVNew } from '../../../components/Table/plugins/CSVExportPlugin/CSVNew';
+import { CSVNew } from '../../../mui-components/TableV1/plugins/CSVExportPlugin/CSVNew';
 import { IQueryParams } from '../../../redux/common/common.types';
 import { getSearchQuery } from '../../../redux/common/helpers';
 import { RoleBasedCustomButton } from '../../../security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
