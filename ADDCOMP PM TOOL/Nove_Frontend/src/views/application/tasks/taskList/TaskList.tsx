@@ -114,7 +114,7 @@ export const TaskList: React.FC = () => {
   );
 
   const { list, totalRecords, loading } = useSelector(
-    (storeState: IStoreState) => storeState.taskList
+    (storeState: IStoreState) => storeState.tasks.taskList
   );
   const customer = useBillingCompanyContext();
 

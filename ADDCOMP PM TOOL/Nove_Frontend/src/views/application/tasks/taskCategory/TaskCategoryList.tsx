@@ -49,7 +49,7 @@ export const TaskCategoryList: React.FC = () => {
   const [saveLoading, setSaveLoading] = React.useState<boolean>(false);
 
   const { list, totalRecords, loading } = useSelector(
-    (storeState: IStoreState) => storeState.taskCategory
+    (storeState: IStoreState) => storeState.tasks.taskCategory
   );
 
   const [status, setStatus] = useState<ITaskCategory['status'] | '-1'>('ACTIVE');

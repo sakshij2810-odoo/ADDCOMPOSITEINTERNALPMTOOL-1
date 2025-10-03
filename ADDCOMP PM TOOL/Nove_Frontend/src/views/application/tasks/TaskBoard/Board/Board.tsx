@@ -52,7 +52,7 @@ export const boardOptions = {
 
 export const Board: React.FC = () => {
   const { data: tasksBoardData, loading } = useSelector(
-    (storeState: IStoreState) => storeState.taskBoard
+    (storeState: IStoreState) => storeState.tasks.taskBoard
   );
   const [taskBoardState, setTaskBoardState] = useState<ITaskBaord>(initialTaskBoardState['data']);
   const dispatch = useDispatchWrapper();

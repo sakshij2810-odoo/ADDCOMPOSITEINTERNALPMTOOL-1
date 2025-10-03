@@ -3,8 +3,7 @@ import { useDispatchWrapper } from 'src/hooks';
 import { useSelector } from 'react-redux';
 import { IStoreState } from 'src/redux/initialStoreState';
 import React, { useEffect, useState } from 'react';
-// TODO: scheduleTask redux module needs to be created
-// import { IScheduleTask } from 'src/redux/child-reducers/scheduleTask.types';
+import { IScheduleTask } from 'src/redux/child-reducers/scheduleTask/scheduleTask.types';
 import { useDateFilter } from 'src/mui-components/TableV1/hooks/useDateFilter';
 import {
   IDataTableProps,
@@ -22,22 +21,16 @@ import {
   StatusRenderer,
   TaskStatusRenderer,
 } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
-// TODO: scheduleTask redux module needs to be created
-// import {
-//   clearScheduleTaskState,
-//   fetchScheduleTaskListAsync,
-//   upsertScheduleTaskAsync,
-// } from 'src/redux/child-reducers/scheduleTaskActions';
+import {
+  clearScheduleTaskState,
+  fetchScheduleTaskListAsync,
+  upsertScheduleTaskAsync,
+} from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
 import { PageContainer } from 'src/components/container/PageContainer';
 import { StandardCard } from 'src/components/Cards';
 import { DataTable } from 'src/mui-components/TableV1/DataTable';
 import { ManageScheduleTask } from './ManageScheduleTask';
-// TODO: scheduleTask redux module needs to be created
-// import { initialScheduleTask } from 'src/redux/child-reducers/defaultState';
-
-// Temporary placeholder until scheduleTask module is created
-type IScheduleTask = any;
-const initialScheduleTask = null;
+import { initialScheduleTask } from 'src/redux/child-reducers/scheduleTask/defaultState';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
@@ -55,13 +48,9 @@ export const ScheduleTaskList: React.FC = () => {
     null
   );
 
-  // TODO: scheduleTask redux module needs to be created
-  // const { list, totalRecords, loading } = useSelector(
-  //   (storeState: IStoreState) => storeState.scheduleTask
-  // );
-  const list: any[] = [];
-  const totalRecords = 0;
-  const loading = LoadState.NotStarted;
+  const { list, totalRecords, loading } = useSelector(
+    (storeState: IStoreState) => storeState.tasks.scheduleTask
+  );
 
   const [status, setStatus] = useState<IScheduleTask['status'] | '-1'>('TODO');
   const [searchColumns, setSearchColumns] = useState<string[]>(['title']);

@@ -30,7 +30,7 @@ export const TaskViewPage: React.FC = () => {
   };
   const isUpdate = taskId ? true : false;
   const { TaskListItem, TaskListLoading, error } = useSelector(
-    (storeState: IStoreState) => storeState.taskList
+    (storeState: IStoreState) => storeState.tasks.taskList
   );
 
   const BCrumb: IBreadcrumbProps['items'] = [

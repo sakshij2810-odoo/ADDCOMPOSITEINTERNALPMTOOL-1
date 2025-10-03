@@ -91,7 +91,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
   const theme = useTheme();
   console.log('companyName', comapny.customer_name);
   const { subTaskList: subTasks, subTaskListLoading: loading } = useSelector(
-    (storeState: IStoreState) => storeState.taskList
+    (storeState: IStoreState) => storeState.tasks.taskList
   );
   const [subtasks, setSubtasks] = useState<ITaskListItem[]>([]);
   const [inputMode, setInputMode] = useState(false);

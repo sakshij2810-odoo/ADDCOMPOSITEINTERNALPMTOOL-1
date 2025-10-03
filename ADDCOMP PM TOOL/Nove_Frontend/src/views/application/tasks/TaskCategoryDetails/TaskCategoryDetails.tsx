@@ -21,7 +21,7 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
   const dispatch = useDispatchWrapper();
   const customer = useBillingCompanyContext();
   const { TaskCategory, TaskCategoryLoading, error } = useSelector(
-    (storeState: IStoreState) => storeState.taskCategory
+    (storeState: IStoreState) => storeState.tasks.taskCategory
   );
   React.useEffect(() => {
     if (customer.comapny.customer_uuid) {
