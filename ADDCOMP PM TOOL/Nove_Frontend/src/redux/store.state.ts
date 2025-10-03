@@ -16,6 +16,11 @@ import {
   defaultTaskActivityState,
   initialMessagesState,
   initialTemplateState,
+  initialTaskListState,
+  initialTaskCategoryState,
+  initialTaskBoardState,
+  initialTaskCalenderState,
+  initialScheduleTaskState,
 } from './child-reducers';
 
 import { defaultCommentState } from './child-reducers/comments';
@@ -60,5 +65,10 @@ export const defaultStoreState: IStoreState = {
   },
   tasks: {
     taskActivities: defaultTaskActivityState,
+    taskList: initialTaskListState,
+    taskCategory: initialTaskCategoryState,
+    taskBoard: initialTaskBoardState,
+    taskCalender: initialTaskCalenderState,
+    scheduleTask: initialScheduleTaskState,
   },
 };
