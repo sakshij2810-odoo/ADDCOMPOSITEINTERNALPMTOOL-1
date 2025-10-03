@@ -7,8 +7,8 @@ import { BoardCardHeader } from '../components/BoardCardHeader/BoardCardHeader';
 import { useSelector } from 'react-redux';
 import { StandardCard } from 'src/components/Cards';
 import { PageContainer } from 'src/components/container/PageContainer';
-import { Dialog } from 'src/components/Dialogs/Dialog';
-import { PageLoader } from 'src/components/PageLoader/PageLoader';
+import { Dialog } from 'src/mui-components/Dialogs/Dialog';
+import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { LoadState } from 'src/constants/enums';
 import { useDispatchWrapper } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
@@ -25,7 +25,7 @@ import {
   upsertTaskBoardAsync,
 } from 'src/redux/child-reducers/taskBoard/taskBoardActions';
 import { TimeTakenDialog } from './TimeTakenDialog';
-import { CustomSelect } from 'src/components/formsComponents';
+import { CustomSelect } from 'src/mui-components/formsComponents';
 import { CustomDatePicker } from 'src/components/formsComponents/CustomDatePicker';
 import moment from 'moment';
 import { useDateFilter } from 'src/components/Table/hooks/useDateFilter';

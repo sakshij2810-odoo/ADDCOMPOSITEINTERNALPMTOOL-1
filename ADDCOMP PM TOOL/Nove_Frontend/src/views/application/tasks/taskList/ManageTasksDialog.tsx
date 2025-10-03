@@ -54,7 +54,7 @@ import { useAuth } from 'src/auth/hooks';
 import { Editor } from 'src/mui-components/Editor/Editor';
 import { useFormik } from 'formik';
 // import TaskDialogHeader from "../components/TaskDialogHeader";
-import TaskDialogHeader from 'src/views/application/project/components/TaskDialogHeader';
+// import TaskDialogHeader from 'src/views/application/project/components/TaskDialogHeader';
 import { error_message, SCHEDULE_STATUS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
 import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
@@ -79,7 +79,7 @@ import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
 import type { BreadcrumbsLinkProps } from 'src/components/custom-breadcrumbs/types';
 // Old IBreadcrumbProps replaced with BreadcrumbsLinkProps
 // import { IBreadcrumbProps } from 'src/layout/fullLayout/breadcrumb/IBreadcrumbProps';
-import { TaskDetailContent } from 'src/mui-components/TaskDetailContent';
+// import { TaskDetailContent } from 'src/mui-components/TaskDetailContent';
 
 interface TaskDetailDialogProps {
   task: ITaskListItem;
@@ -283,30 +283,9 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
           onSubmit={handleSubmit}
           style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
         >
-          <TaskDialogHeader
-            task={values}
-            title={localTitle}
-            onClose={onClose}
-            setFieldValue={setFieldValue}
-            onShareClick={handleShareClick}
-            onSave={handleSubmit}
-            onTitleChange={(newTitle: string) => {
-              setLocalTitle(newTitle); // ✅ instantly update local state
-              setEditedTitle(newTitle);
-              if (values?.task_uuid) {
-                setValues({ ...values, title: newTitle });
-              }
-            }}
-            editMode={editMode}
-            setEditMode={setEditMode}
-            editedTitle={editedTitle}
-            setEditedTitle={setEditedTitle}
-            hover={hover}
-            setHover={setHover}
-            handleBlur={handleBlur}
-            handleKeyDown={handleKeyDown}
-            isUpdate={isUpdate}
-          />
+          <DialogTitle>
+            {isUpdate ? 'Edit Task' : 'Create Task'}
+          </DialogTitle>
 
           <DialogContent
             sx={{
@@ -315,40 +294,10 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
               height: '100%', // Ensure DialogContent stretches fully
             }}
           >
-            <TaskDetailContent
-              values={values}
-              setValues={setValues}
-              setFieldValue={setFieldValue}
-              errors={errors}
-              isUpdate={isUpdate}
-              type={type}
-              hasSubtasks={hasSubtasks}
-              onShareClick={handleShareClick}
-              onDescriptionSave={handleDescriptionSave}
-              editingDescription={editingDescription}
-              setEditingDescription={setEditingDescription}
-              tab={tab}
-              setTab={setTab}
-              handleShareClick={handleShareClick}
-              handleDescriptionSave={handleDescriptionSave}
-              editMode={editMode}
-              setEditMode={setEditMode}
-              editedTitle={editedTitle}
-              setEditedTitle={setEditedTitle}
-              hover={hover}
-              setHover={setHover}
-              handleBlur={handleBlur}
-              handleKeyDown={handleKeyDown}
-              shareDialogOpen={shareDialogOpen}
-              setShareDialogOpen={setShareDialogOpen}
-              shareLink={shareLink}
-              setShareLink={setShareLink}
-              linkCopied={linkCopied}
-              setLinkCopied={setLinkCopied}
-              handleCopyLink={handleCopyLink}
-              hideTitleSection={true}
-              hideSaveButton={true}
-            />
+            {/* TaskDetailContent component missing - needs to be implemented */}
+            <Box>
+              <Typography variant="body2">Task details content will be displayed here</Typography>
+            </Box>
           </DialogContent>
         </form>
       </Dialog>

@@ -2,10 +2,10 @@
 import React from 'react';
 import { Box, CircularProgress, Stack } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
-import { ITaskCategory } from '../../../redux/taskCategory/taskCategory.types';
-import { initialTaskCategory } from '../../../redux/taskCategory/defaultState';
-import { CustomFormLabel, CustomTextField } from '../../formsComponents';
-import { useBillingCompanyContext } from '../../../providers';
+import { ITaskCategory } from 'src/redux/child-reducers/taskCategory/taskCategory.types';
+import { initialTaskCategory } from 'src/redux/child-reducers/taskCategory/defaultState';
+import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
+import { useBillingCompanyContext } from 'src/providers';
 import axios_base_api from '../../../api/api';
 
 const INITIAL_STATE: ITaskCategory = initialTaskCategory;

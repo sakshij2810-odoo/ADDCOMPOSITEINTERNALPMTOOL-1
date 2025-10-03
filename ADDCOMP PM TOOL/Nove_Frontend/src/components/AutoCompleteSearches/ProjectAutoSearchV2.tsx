@@ -7,9 +7,9 @@ import React from 'react';
 import { IProject } from '../../../redux/projects/project.types';
 import { initialProject } from '../../../redux/projects/defaultState';
 import { IProjectAutoSearchProps } from './ProjectAutoSearch.types';
-import { useBillingCompanyContext } from '../../../providers';
+import { useBillingCompanyContext } from 'src/providers';
 import axios_base_api from '../../../api/api';
-import { CustomFormLabel, CustomTextField } from '../../formsComponents';
+import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
 
 const INITIAL_STATE: IProject = initialProject;
 

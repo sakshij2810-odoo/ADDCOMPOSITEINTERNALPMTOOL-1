@@ -5,13 +5,13 @@ import React from 'react';
 import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
 import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
 import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
-import { Dialog } from 'src/components/Dialogs/Dialog';
+import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { FileUpload } from 'src/components/FileUpload/FileUpload';
 import {
   ControlledCustomSelect,
   CustomFormLabel,
   CustomTextField,
-} from 'src/components/formsComponents';
+} from 'src/mui-components/formsComponents';
 import { CustomDatePicker } from 'src/components/formsComponents/CustomDatePicker';
 import { error_message } from 'src/constants/constants';
 import { uploadFile } from 'src/helpers/uploadFile';

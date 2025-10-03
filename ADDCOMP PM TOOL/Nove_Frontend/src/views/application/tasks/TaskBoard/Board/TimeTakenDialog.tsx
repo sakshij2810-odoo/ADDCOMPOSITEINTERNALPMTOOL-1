@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog } from 'src/components/Dialogs/Dialog';
+import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { TextFieldWithLabel } from 'src/components/TextFieldWithLabel/TextFieldWithLabel';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 
