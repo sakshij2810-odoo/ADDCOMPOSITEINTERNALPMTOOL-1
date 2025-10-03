@@ -11,7 +11,7 @@ import {
   CustomFormLabel,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
-import { UsersAutoSearch } from 'src/mui-components/AutoCompleteSearches/UsersAutoSearch';
+// import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
 import {
   CustomDatePicker,
   CustomTimePicker,
@@ -29,9 +29,9 @@ import {
   clearScheduleTask,
   upsertScheduleTaskAsync,
 } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
-import { ProjectAutoSearch } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
+import { ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 import { FileUpload } from 'src/mui-components/FileUpload/FileUpload';
-import { TaskCategoryAutoSeach } from 'src/mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
+import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSeach';
 
 export interface IManageScheduleTask {
   task: IScheduleTask;

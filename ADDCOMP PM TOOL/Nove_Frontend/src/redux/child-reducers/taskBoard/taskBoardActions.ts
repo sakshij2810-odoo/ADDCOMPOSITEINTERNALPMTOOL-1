@@ -1,9 +1,9 @@
 import { AnyAction } from "redux";
 import { ThunkAction } from "redux-thunk";
 import { action } from "typesafe-actions";
-import { api } from "src/api/api";
+import axios_base_api from 'src/utils/axios-base-api';
 import { IStoreState } from "src/redux/store.state";
-import { showMessage } from "src/redux/child-reducers/messages/messagesActions";
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { ITaskBaord, ITaskBoardItem } from "./taskBoard.types";
 
 export const FETCH_TASKBOARD_PROGRESS = "FETCH_TASKBOARD_PROGRESS";
@@ -56,7 +56,7 @@ export const fetchTaskbaordAsync =
         searchQuery += `&project_uuid=${taskId}`;
       }
 
-      const res = await api.get(
+      const res = await axios_base_api.get(
         `/task/get-task?from_date=${fromDate}&to_date=${toDate}${searchQuery}`,
       );
       const data: ITaskBaord = res.data.data;
@@ -92,7 +92,7 @@ export const upsertTaskBoardAsync =
 
       console.log("payload....", payload);
 
-      const response = await api.post("/task/upsert-task", payload);
+      const response = await axios_base_api.post("/task/upsert-task", payload);
       dispatch(upsertTaskboardSuccess(response.data.data, mode, status));
       onCallback(true);
     } catch (err: any) {
@@ -144,7 +144,7 @@ export const getTaskCount = async (billing_company_uuid: string) => {
   if (billing_company_uuid) {
     url += `&billing_company_uuid=${billing_company_uuid}`;
   }
-  const res = await api.get(url);
+  const res = await axios_base_api.get(url);
 
   const dataObj = res.data.data.reduce((acc: any, curr: any) => {
     acc[curr.status] = curr.count;

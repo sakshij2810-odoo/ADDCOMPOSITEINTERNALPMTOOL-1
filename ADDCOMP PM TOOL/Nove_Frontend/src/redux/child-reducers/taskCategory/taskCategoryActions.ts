@@ -2,11 +2,11 @@ import { action } from "typesafe-actions";
 import { ThunkAction } from "redux-thunk";
 import { IStoreState } from "src/redux/store.state";
 import { AnyAction } from "redux";
-import { api } from "src/api/api";
-import { showMessage } from "src/redux/child-reducers/messages/messagesActions";
+import axios_base_api from "src/utils/axios-base-api";
+import { showMessage } from "src/redux/child-reducers/messages/messages.actions";
 import { IQueryParams } from "src/redux/child-reducers/common/common.types";
-import { getSearchQuery } from "src/redux/child-reducers/common/helpers";
-import { uploadFile } from "src/helpers/uploadFile";
+import { getSearchQuery } from "src/redux/store.utils";
+import { uploadFile } from 'src/mui-components/FileUpload/utils/uploadFile';
 import { ITaskCategory, ITaskCategoryState } from "./taskCategory.types";
 
 export const FETCH_TASK_CATEGORY_LIST_PROGRESS =
@@ -38,7 +38,7 @@ export const fetchTaskCategoryListAsync =
       if (billing_company_uuid) {
         url += `&billing_company_uuid=${billing_company_uuid}`;
       }
-      const res = await api.get(url);
+      const res = await axios_base_api.get(url);
       const data: ITaskCategory[] = res.data.data;
       const totalRecords = res.data.totalRecords;
 
@@ -64,7 +64,7 @@ export const upsertTaskCategoryAsync =
   async (dispatch, getState) => {
     try {
       const { create_ts, insert_ts, rowId, ...rest } = data;
-      const res = await api.post("/category/upsert-category", rest);
+      const res = await axios_base_api.post("/category/upsert-category", rest);
       let message = "Category saved successfully!";
       onCallback(true, res.data.data);
       dispatch(
@@ -111,7 +111,7 @@ export const fetchTaskCategoryAsync =
       if (billing_company_uuid) {
         url += `&billing_company_uuid=${billing_company_uuid}`;
       }
-      const res = await api.get(url);
+      const res = await axios_base_api.get(url);
       const data: ITaskCategory = res.data.data[0];
       dispatch(fetchTaskCategorySuccess(data));
     } catch (err: any) {

@@ -2,15 +2,15 @@ import { action } from "typesafe-actions";
 import { ThunkAction } from "redux-thunk";
 import { IStoreState } from "src/redux/store.state";
 import { AnyAction } from "redux";
-import { api } from "src/api/api";
+import axios_base_api from 'src/utils/axios-base-api';
 import {
   saveLoaderCompleted,
   saveLoaderProgress,
   showMessage,
-} from "src/redux/child-reducers/messages/messagesActions";
+} from 'src/redux/child-reducers/messages/messages.actions';
 import { IQueryParams } from "src/redux/child-reducers/common/common.types";
-import { getSearchQuery } from "src/redux/child-reducers/common/helpers";
-import { uploadFile, uploadMultipleFiles } from "src/helpers/uploadFile";
+import { getSearchQuery } from 'src/redux/store.utils';
+import { uploadFile, uploadMultipleFiles } from 'src/mui-components/FileUpload/utils/uploadFile';
 import { ITaskListItem, ITaskListState } from "./taskList.types";
 import { omit } from "lodash";
 import { IProject } from "../projects/project.types";
@@ -54,7 +54,7 @@ export const fetchTaskListAsync =
       if (assignTo && assignTo.length > 0) {
         url += `&assignee_uuid=${JSON.stringify(assignTo)}`;
       }
-      const res = await api.get(url);
+      const res = await axios_base_api.get(url);
       const data: ITaskListItem[] = res.data.data;
       const totalRecords = res.data.totalRecords;
 
@@ -127,7 +127,7 @@ export const fetchTaskListNewAsync =
       if (assignTo && assignTo.length > 0) {
         finalUrl += `&assignee_uuid=${assignTo.join(",")}`;
       }
-      const res = await api.get(finalUrl);
+      const res = await axios_base_api.get(finalUrl);
       const data: ITaskListItem[] = res.data.data;
       const totalRecords = res.data.totalRecords;
 
@@ -182,7 +182,7 @@ export const fetchSubTaskListAsync =
 
       let url = `/task/get-task-list?parent_uuid=${parentUuid}${searchQuery}`;
 
-      const res = await api.get(url);
+      const res = await axios_base_api.get(url);
       const data: ITaskListItem[] = res.data.data;
       const totalRecords = res.data.totalRecords;
 
@@ -219,7 +219,7 @@ export const fetchSingleTaskListAsync =
       dispatch(fetchSingleTaskListProgress());
 
       let url = `/task/get-task-list?task_uuid=${taskUuid}`;
-      const res = await api.get(url);
+      const res = await axios_base_api.get(url);
       const data = res.data.data;
       if (data && data.length > 0) {
         dispatch(fetchSingleTaskListSuccess(data[0]));
@@ -272,7 +272,7 @@ export const fetchProjectTaskListAsync =
       if (taskId) {
         url += `&project_uuid=${taskId}`;
       }
-      const res = await api.get(url);
+      const res = await axios_base_api.get(url);
       const data: ITaskListItem[] = res.data.data;
       const totalRecords = res.data.totalRecords;
 
@@ -319,7 +319,7 @@ export const upsertTaskListItemAsync =
       );
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await api.post("/task/upsert-task", rest);
+      const res = await axios_base_api.post("/task/upsert-task", rest);
       let message = deleteTask
         ? "Task deleted successfully!"
         : "Task saved successfully!";
@@ -375,7 +375,7 @@ export const upsertSubTaskListItemAsync =
       );
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await api.post("/task/upsert-task", rest);
+      const res = await axios_base_api.post("/task/upsert-task", rest);
       let message = "Task saved successfully!";
       onCallback(true, res.data.data);
       dispatch(upsertProjectSubTaskSuccess(res.data.data));
@@ -462,7 +462,7 @@ export const fetchtasklistdetailAsync =
       }
 
       // ✅ Fetch tasks
-      const res = await api.get(finalUrl);
+      const res = await axios_base_api.get(finalUrl);
       const data: ITaskListItem[] = res.data.data;
 
       onCallback(data);
@@ -489,7 +489,7 @@ export const upsertTaskWithAiAsync =
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
-      const res = await api.get(
+      const res = await axios_base_api.get(
         `/task/assign-task-with-ai?project_uuid=${project_uuid}&prompt=${title}`,
       );
       let message = "Task saved successfully!";

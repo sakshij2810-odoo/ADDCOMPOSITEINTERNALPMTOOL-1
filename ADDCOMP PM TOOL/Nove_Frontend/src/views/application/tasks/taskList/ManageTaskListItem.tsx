@@ -2,8 +2,8 @@ import { Box, Grid } from '@mui/material';
 import { ErrorMessage, useFormik } from 'formik';
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { ProjectAutoSearch } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearch';
-import { TaskCategoryAutoSeach } from 'src/mui-components/AutoCompleteSearches/TaskCategoryAutoSearch/TaskCategoryAutoSearch';
+import { ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
+import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSeach';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { FileUpload } from 'src/mui-components/FileUpload/FileUpload';
 import { TextFieldWithLabel } from 'src/mui-components/TextFieldWithLabel/TextFieldWithLabel';
@@ -28,8 +28,7 @@ import {
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useBillingCompanyContext } from 'src/providers';
 import { uploadMultipleFile } from 'src/mui-components/FileUpload/utils';
-import { UserAutoSearchMultiSelect } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';
-import { ProjectAutoSearchV2 } from 'src/mui-components/AutoCompleteSearches/ProjectAutoSearch/ProjectAutoSearchV2';
+import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import { CustomDurationPicker } from 'src/mui-components/formsComponents/CustomDurationPicker';
 import { Editor } from 'src/mui-components/Editor/Editor';
 

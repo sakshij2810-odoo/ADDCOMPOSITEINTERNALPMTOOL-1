@@ -34,9 +34,9 @@ import {
 import { ManageTaskCategory } from './ManageTaskCategory';
 import { useBillingCompanyContext } from 'src/providers';
 import { ICSVDataFormat } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
-import { api } from 'src/api/api';
+import axios_base_api from 'src/utils/axios-base-api';
 import { IQueryParams } from 'src/redux/child-reducers/common/common.types';
-import { getSearchQuery } from 'src/redux/child-reducers/common/helpers';
+import { getSearchQuery } from 'src/redux/store.utils';
 import { RoleBasedCustomButton } from 'src/security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
 
 export const TaskCategoryList: React.FC = () => {
@@ -323,7 +323,7 @@ export const TaskCategoryList: React.FC = () => {
 
       const finalUrl = `/expense/get-expense-category${queryParams}`;
 
-      const res = await api.get(finalUrl);
+      const res = await axios_base_api.get(finalUrl);
       return res.data.data;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to export CSV data';

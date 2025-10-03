@@ -2,12 +2,12 @@ import { action } from "typesafe-actions";
 import { ThunkAction } from "redux-thunk";
 import { IStoreState } from "src/redux/initialStoreState";
 import { AnyAction } from "redux";
-import { api } from "src/api/api";
+import axios_base_api from 'src/utils/axios-base-api';
 import { showMessage } from "src/redux/child-reducers/messages/messages.actions";
 import { IQueryParams } from "src/redux/child-reducers/common/common.types";
-import { getSearchQuery } from "src/redux/child-reducers/common/helpers";
+import { getSearchQuery } from 'src/redux/store.utils';
 import { IScheduleTask, IScheduleTaskState } from "./scheduleTask.types";
-import { uploadFile } from "src/helpers/uploadFile";
+import { uploadFile } from 'src/mui-components/FileUpload/utils/uploadFile';
 
 export const FETCH_SCHEDULE_TASK_LIST_PROGRESS =
   "FETCH_SCHEDULE_TASK_LIST_PROGRESS";
@@ -31,7 +31,7 @@ export const fetchScheduleTaskListAsync =
     try {
       dispatch(fetchScheduleTaskListProgress());
       const searchQuery = getSearchQuery(queryParams);
-      const res = await api.get(`/task/get-task-definition${searchQuery}`);
+      const res = await axios_base_api.get(`/task/get-task-definition${searchQuery}`);
       const data: IScheduleTask[] = res.data.data.TODO || [];
       const totalRecords = res.data.totalRecords;
 
@@ -67,7 +67,7 @@ export const upsertScheduleTaskAsync =
       //   data.uploadFile || "",
       //   asPayload
       // );
-      const res = await api.post("/task/upsert-task-definition", rest);
+      const res = await axios_base_api.post("/task/upsert-task-definition", rest);
       let message = "ScheduleTask saved successfully!";
       onCallback(true, res.data.data);
       dispatch(
@@ -105,7 +105,7 @@ export const fetchScheduleTaskAsync =
   async (dispatch, getState) => {
     try {
       dispatch(fetchScheduleTaskProgress());
-      const res = await api.get(`/quotes/get-products?product_uuid=${id}`);
+      const res = await axios_base_api.get(`/quotes/get-products?product_uuid=${id}`);
       const data: IScheduleTask[] = res.data.data;
       if (data.length > 0) {
         dispatch(fetchScheduleTaskSuccess(data[0]));

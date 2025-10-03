@@ -50,7 +50,7 @@ import {
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { useSelector } from 'react-redux';
-import { useAuth } from 'src/contexts/AuthProvider/AuthProvider';
+import { useAuth } from 'src/auth/hooks';
 import { Editor } from 'src/mui-components/Editor/Editor';
 import { useFormik } from 'formik';
 // import TaskDialogHeader from "../components/TaskDialogHeader";
@@ -60,7 +60,7 @@ import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultSt
 import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import { upsertTaskListItemAsync } from 'src/redux/child-reducers/taskList/taskListActions';
 import { useBillingCompanyContext } from 'src/providers';
-import { UserAutoSearchMultiSelectPopover } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
 import { EditableDatePicker } from 'src/mui-components/EditableDatePicker/EditableDatePicker';
 import { PriorityPopover } from 'src/mui-components/Priority/PriorityPopover';
 import SubtasksModule from './SubTaskModule';

@@ -3,8 +3,8 @@ import { ITaskCalender } from "./tasksCalender.types";
 import { ThunkAction } from "redux-thunk";
 import { IStoreState } from "src/redux/store.state";
 import { AnyAction } from "redux";
-import { api } from "src/api/api";
-import { showMessage } from "src/redux/child-reducers/messages/messagesActions";
+import axios_base_api from 'src/utils/axios-base-api';
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import moment from "moment";
 
 export const FETCH_TASKS_CALENDER_PROGRESS = "FETCH_TASKS_CALENDER_PROGRESS";
@@ -22,7 +22,7 @@ export const fetchTaskCalenderAysnc =
   async (dispatch, getState) => {
     try {
       dispatch(fetchTasksCalenderProgress());
-      const res = await api.get("/task/get-task-calender");
+      const res = await axios_base_api.get("/task/get-task-calender");
       let data: ITaskCalender[] = res.data.data;
       data = data.map((item) => {
         return {

@@ -75,7 +75,7 @@ import {
 } from 'src/constants/constants';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ChecklistIcon from '@mui/icons-material/Checklist';
-import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
+// import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { useFormik } from 'formik';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 // Using CSVExportPlugin instead
@@ -85,10 +85,10 @@ import FileServer from 'file-saver';
 import moment from 'moment';
 import { Flag } from '@mui/icons-material';
 import AddTaskIcon from '@mui/icons-material/AddTask';
-import { UserAutoSearchMultiSelect } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSearch';
+import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { UserAutoSearchMultiSelectPopover } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-import { useAuth } from 'src/contexts/AuthProvider/AuthProvider';
+import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+import { useAuth } from 'src/auth/hooks';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -852,12 +852,7 @@ export const TaskList: React.FC = () => {
         onRowCellRender: (value, row: ITaskListItem) => {
           const rowIndex = value.column.rowIndex;
           return (
-            <TaskStatusPopover
-              status={row.status}
-              size="medium"
-              options={TASK_STATUS_OPTIONS}
-              onChange={(val) => handleRowUpdate(rowIndex, 'status', val)}
-            />
+            <TaskStatusRenderer status={row.status} size="medium" />
           );
         },
       },

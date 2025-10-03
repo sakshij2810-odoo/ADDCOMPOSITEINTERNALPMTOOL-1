@@ -43,7 +43,7 @@ import {
 import { useBillingCompanyContext } from 'src/providers';
 import { useDispatchWrapper } from 'src/hooks';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
-import { UserAutoSearchMultiSelectPopover } from 'src/mui-components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { useSelector } from 'react-redux';
 import { initialTaksListItem, initialTaskListState } from 'src/redux/child-reducers/taskList/defaultState';
@@ -57,7 +57,8 @@ import { PriorityPopover } from 'src/mui-components/Priority/PriorityPopover';
 import { CustomDatePickerPopover } from 'src/mui-components/formsComponents/CustomDatePickerPopover';
 import { StatusBox } from 'src/mui-components/StatusEditor/StatusEditor';
 import { EditableTitleCell } from './EditableTitleCell';
-import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
+// import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
+import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
 
 // API Payload (match your backend)
 
@@ -464,12 +465,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 
                       {/* Status */}
                       <TableCell sx={{ py: 1, px: 1.5 }}>
-                        <TaskStatusPopover
-                          status={row.status}
-                          size="medium"
-                          options={TASK_STATUS_OPTIONS}
-                          onChange={(newStatus) => handleRowUpdate(index, 'status', newStatus)}
-                        />
+                        <TaskStatusRenderer status={row.status} size="medium" />
                       </TableCell>
 
                       {/* Assignee */}
