@@ -17,14 +17,14 @@ root.render(
   <StrictMode>
     <HelmetProvider>
       <Provider store={appStore}>
-        <AppConfigurationProvider>
-          <AppHeader />
-          <BrowserRouter>
-            <Suspense>
+        <BrowserRouter>
+          <AppConfigurationProvider>
+            <Suspense fallback={<div>Loading...</div>}>
+              <AppHeader />
               <App />
             </Suspense>
-          </BrowserRouter>
-        </AppConfigurationProvider>
+          </AppConfigurationProvider>
+        </BrowserRouter>
       </Provider>
     </HelmetProvider>
   </StrictMode>

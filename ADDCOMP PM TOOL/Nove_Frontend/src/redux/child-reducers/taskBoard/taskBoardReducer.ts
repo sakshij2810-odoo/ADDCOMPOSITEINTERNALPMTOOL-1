@@ -1,4 +1,4 @@
-import produce from "immer";
+import { produce } from "immer";
 import { IStoreState } from "src/redux/store.state";
 import { ILoadState as LoadState } from "src/redux/store.enums";
 import { initialTaskBoardState } from "./taskBoard.types";
