@@ -1,5 +1,4 @@
-import { ActionType } from "typesafe-actions";
-
-import * as Actions from "./taskBoardActions";
-
-export type TaskBoardActions = ActionType<typeof Actions>;
+export * from "./taskBoardActions";
+export * from "./taskBoardReducer";
+export * from "./taskBoard.types";
+export * from "./defaultState";
