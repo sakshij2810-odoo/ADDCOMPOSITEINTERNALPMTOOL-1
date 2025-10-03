@@ -1,6 +1,6 @@
 import produce from "immer";
 import { IStoreState } from "src/redux/initialStoreState";
-import { LoadState } from "src/constants/enums";
+import { ILoadState as LoadState } from "src/redux/store.enums";
 import { CLEAR_SCHEDULE_TASK_STATE, FETCH_SCHEDULE_TASK_FAILED, FETCH_SCHEDULE_TASK_LIST_FAILED, FETCH_SCHEDULE_TASK_LIST_PROGRESS, FETCH_SCHEDULE_TASK_LIST_SUCCESS, FETCH_SCHEDULE_TASK_PROGRESS, FETCH_SCHEDULE_TASK_SUCCESS } from "./scheduleTaskActions";
 import { CLEAR_SCHEDULE_TASK } from "./scheduleTaskActions";
 import { initialScheduleTaskState } from "./defaultState";

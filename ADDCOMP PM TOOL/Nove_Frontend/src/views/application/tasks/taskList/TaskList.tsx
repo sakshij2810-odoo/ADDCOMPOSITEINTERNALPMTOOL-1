@@ -32,7 +32,7 @@ import {
   CustomSwitch,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
-import { LoadState } from 'src/constants/enums';
+import { LoadState } from 'src/redux/store.enums';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';

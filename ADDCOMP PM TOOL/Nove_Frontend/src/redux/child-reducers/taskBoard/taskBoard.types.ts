@@ -1,5 +1,5 @@
 import { JSX } from "react/jsx-runtime";
-import { LoadState } from "src/constants/enums";
+import { ILoadState as LoadState } from "src/redux/store.enums";
 import { IAssignee } from "../taskList/taskList.types";
 
 export interface ITaskBoardState {

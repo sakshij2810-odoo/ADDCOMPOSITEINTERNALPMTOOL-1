@@ -32,7 +32,7 @@ import { PreviewRetainerDocumentDialog } from '../dialogs/PreviewRetainerDocumen
 import { ChooseLeadServiceDialog, ICreateLeadState } from './dialogs';
 import { useBoolean } from 'src/hooks/use-boolean';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/constants/enums';
+import { MODULE_KEYS } from 'src/redux/store.enums';
 import { LeadUploadButton } from '../components/LeadUploadButton';
 
 const PrivateLeadsTable = () => {

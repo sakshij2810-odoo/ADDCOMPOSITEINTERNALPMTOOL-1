@@ -26,7 +26,7 @@ import { AutoComplete } from 'src/components/AutoCompleteSearches/AutoComplete';
 import { StandadCard } from 'src/components/Cards';
 import { Editor } from 'src/components/editor';
 import { TemplateEditor } from 'src/components/TemplateEditor/TemplateEditor';
-import { MODULE_KEYS } from 'src/constants/enums';
+import { MODULE_KEYS } from 'src/redux/store.enums';
 import { ISelectOption } from 'src/constants/types';
 import {
   ControlledCustomSelect,

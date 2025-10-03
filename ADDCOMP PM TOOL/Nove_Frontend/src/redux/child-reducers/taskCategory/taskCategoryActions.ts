@@ -5,7 +5,7 @@ import { AnyAction } from "redux";
 import axios_base_api from "src/utils/axios-base-api";
 import { showMessage } from "src/redux/child-reducers/messages/messages.actions";
 import { IQueryParams } from "src/redux/child-reducers/common/common.types";
-import { getSearchQuery } from "src/redux/store.utils";
+import { getSearchQueryParams as getSearchQuery } from "src/redux/store.utils";
 import { uploadFile } from 'src/mui-components/FileUpload/utils/uploadFile';
 import { ITaskCategory, ITaskCategoryState } from "./taskCategory.types";
 

@@ -15,7 +15,7 @@ import { ICreateTemplate } from './templates.types';
 import axios_base_api, { server_base_endpoints } from 'src/utils/axios-base-api';
 import { showMessage } from '../messages';
 import { formatText } from 'src/helpers/formatText';
-import { TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
+import { TEMPLATE_RELATED_MODULE_ID } from 'src/redux/store.enums';
 import { ISelectOption } from 'src/constants/types';
 
 interface IFetchTemplateListArgs {

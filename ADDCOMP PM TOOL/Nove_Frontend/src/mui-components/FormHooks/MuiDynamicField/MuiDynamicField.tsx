@@ -3,7 +3,7 @@ import { IMuiltiLevelFieldProps, IMuiltiLevelFieldType } from './MuiDynamicField
 import { MuiFormFields } from '..'
 import { ISelectOption } from 'src/types/common'
 import { Checkbox, FormControlLabel } from '@mui/material'
-import { FILE_UPLOAD_KEYS } from 'src/constants/enums'
+import { FILE_UPLOAD_KEYS } from 'src/redux/store.enums'
 import { IDynamicStringObject } from 'src/types/IDynamicObject'
 import { isArray, isString } from 'lodash'
 

@@ -27,7 +27,7 @@ import { usePopover } from 'src/components/custom-popover';
 import { useRouter } from 'src/routes/hooks';
 import { CreateNewUserDialog } from './dialogs/CreateNewUserDialog';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/constants/enums';
+import { MODULE_KEYS } from 'src/redux/store.enums';
 
 const UserProfilesTable = () => {
   const [pagination, setPagination] = React.useState({

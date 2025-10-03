@@ -21,7 +21,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { usePopover } from 'src/components/custom-popover';
 import { useRouter } from 'src/routes/hooks';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/constants/enums';
+import { MODULE_KEYS } from 'src/redux/store.enums';
 
 const QuestionnaireTableView = () => {
   const [pagination, setPagination] = React.useState({

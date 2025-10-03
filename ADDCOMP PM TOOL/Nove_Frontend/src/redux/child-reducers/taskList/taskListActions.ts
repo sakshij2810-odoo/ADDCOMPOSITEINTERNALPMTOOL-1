@@ -9,8 +9,8 @@ import {
   showMessage,
 } from 'src/redux/child-reducers/messages/messages.actions';
 import { IQueryParams } from "src/redux/child-reducers/common/common.types";
-import { getSearchQuery } from 'src/redux/store.utils';
-import { uploadFile, uploadMultipleFiles } from 'src/mui-components/FileUpload/utils/uploadFile';
+import { getSearchQueryParams as getSearchQuery } from 'src/redux/store.utils';
+import { uploadFile } from 'src/mui-components/FileUpload/utils/uploadFile';
 import { ITaskListItem, ITaskListState } from "./taskList.types";
 import { omit } from "lodash";
 import { IProject } from "../projects/project.types";
@@ -312,11 +312,7 @@ export const upsertTaskListItemAsync =
         title: data.type_name?.split(" ").join("_"),
       };
 
-      const path = await uploadMultipleFiles(
-        data.upload_file || "",
-        "TASKS",
-        asPayload,
-      );
+      const path = data.upload_file;
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
       const res = await axios_base_api.post("/task/upsert-task", rest);
@@ -368,11 +364,7 @@ export const upsertSubTaskListItemAsync =
         title: data.type_name?.split(" ").join("_"),
       };
 
-      const path = await uploadMultipleFiles(
-        data.upload_file || "",
-        "TASKS",
-        asPayload,
-      );
+      const path = data.upload_file;
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
       const res = await axios_base_api.post("/task/upsert-task", rest);

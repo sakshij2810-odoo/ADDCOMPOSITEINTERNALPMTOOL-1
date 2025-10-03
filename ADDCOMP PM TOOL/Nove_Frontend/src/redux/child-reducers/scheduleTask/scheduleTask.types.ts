@@ -1,4 +1,4 @@
-import { LoadState } from "../../constants/enums";
+import { ILoadState as LoadState } from "../../constants/enums";
 
 export interface IScheduleTaskState {
   list: IScheduleTask[];

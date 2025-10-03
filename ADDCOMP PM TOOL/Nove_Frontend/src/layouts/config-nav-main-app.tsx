@@ -3,7 +3,7 @@ import { main_app_routes, paths } from 'src/routes/paths';
 import { CONFIG } from 'src/config-global';
 
 import { SvgColor } from 'src/components/svg-color';
-import { MODULE_KEYS } from 'src/constants/enums';
+import { MODULE_KEYS } from 'src/redux/store.enums';
 
 // ----------------------------------------------------------------------
 

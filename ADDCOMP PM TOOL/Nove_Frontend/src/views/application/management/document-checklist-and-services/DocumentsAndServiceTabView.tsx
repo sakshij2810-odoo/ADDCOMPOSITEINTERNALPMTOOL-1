@@ -10,7 +10,7 @@ import { main_app_routes } from 'src/routes/paths';
 import QuestionnaireTableView from './document-checklist/QuestionnaireTableView';
 import ServicesTableView from './services/ServicesTableView';
 import { ITab, useTabsSecurity } from 'src/security/hooks/useTabsSecurity';
-import { MODULE_KEYS } from 'src/constants/enums';
+import { MODULE_KEYS } from 'src/redux/store.enums';
 
 
 const TABS: ITab[] = [

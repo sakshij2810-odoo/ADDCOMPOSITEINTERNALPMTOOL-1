@@ -1,4 +1,4 @@
-import { LoadState } from "src/constants/enums";
+import { ILoadState as LoadState } from "src/redux/store.enums";
 
 export interface ITaskCategoryState {
   list: ITaskCategory[];

@@ -25,7 +25,7 @@ import TableCell from '@mui/material/TableCell';
 import { usePopover, CustomPopover } from 'src/components/custom-popover';
 import { UserQuickEditForm } from 'src/sections/user/user-quick-edit-form';
 import { MuiFormFields } from 'src/mui-components';
-import { FILE_UPLOAD_KEYS } from 'src/constants/enums';
+import { FILE_UPLOAD_KEYS } from 'src/redux/store.enums';
 import {
   clearQuestionsWithAnswersListStateSync,
   defaultAnswer,

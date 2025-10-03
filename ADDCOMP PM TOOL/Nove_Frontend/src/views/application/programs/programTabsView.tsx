@@ -11,7 +11,7 @@ import NOCCodesTableView from './noc-codes/NOCCodesTableView';
 import StudyProgramsTableView from './study-program/StudyProgramsTableView';
 import { useSearchParams } from 'react-router-dom';
 import { ITab, useTabsSecurity } from 'src/security/hooks/useTabsSecurity';
-import { MODULE_KEYS } from 'src/constants/enums';
+import { MODULE_KEYS } from 'src/redux/store.enums';
 
 const TABS: ITab[] = [
   {
