@@ -7,7 +7,7 @@ import { clearPrivateLeadsFullStateSync, clearSingleRetainerAgreementStateSync, 
 import { LoadingButton } from '@mui/lab'
 import { MuiFormFields } from 'src/mui-components/FormHooks'
 import { useParams, useRouter } from 'src/routes/hooks'
-import { ILoadState } from 'src/redux/store.enums'
+import { ILoadState } from 'src/constants/enums'
 import { RetainerDocumentsTable } from '../RetainerDocuments/RetainerDocuments'
 import { Button } from '@mui/material'
 import { PreviewRetainerAgreementDialog } from './dialogs/PreviewRetainerAgreementDialog'

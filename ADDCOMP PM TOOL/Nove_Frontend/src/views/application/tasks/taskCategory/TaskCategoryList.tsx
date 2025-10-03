@@ -19,7 +19,7 @@ import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from 'src/mui-components
 import { PageContainer } from 'src/components/container/PageContainer';
 import { CustomSelect } from 'src/mui-components/formsComponents';
 import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
-import { LoadState, MODULE_IDS } from 'src/redux/store.enums';
+import { LoadState, MODULE_IDS } from 'src/constants/enums';
 import { useDispatchWrapper } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';

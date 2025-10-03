@@ -9,7 +9,7 @@ import { Button, Typography } from '@mui/material';
 import { main_app_routes, paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useAppDispatch, useAppSelector } from 'src/redux';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
@@ -27,7 +27,7 @@ import { usePopover } from 'src/components/custom-popover';
 import { useRouter } from 'src/routes/hooks';
 import { CreateNewUserDialog } from './dialogs/CreateNewUserDialog';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/redux/store.enums';
+import { MODULE_KEYS } from 'src/constants/enums';
 
 const UserProfilesTable = () => {
   const [pagination, setPagination] = React.useState({

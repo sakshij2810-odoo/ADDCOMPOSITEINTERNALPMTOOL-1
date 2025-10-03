@@ -7,7 +7,7 @@ import { clearSingleCustomerStateSync, fetchSingleCustomerWithArgsAsync, IStoreS
 import { LoadingButton } from '@mui/lab'
 import { MuiFormFields } from 'src/mui-components/FormHooks'
 import { useParams, useRouter } from 'src/routes/hooks'
-import { ILoadState } from 'src/redux/store.enums'
+import { ILoadState } from 'src/constants/enums'
 import { AdditionalFamilyInformationView } from './components'
 import { CustomerPersonalHistoryView } from './components/CustomerPersonalHistory'
 import { CustomerRelativeInformationView } from './components/CustomerRelativeInformation'

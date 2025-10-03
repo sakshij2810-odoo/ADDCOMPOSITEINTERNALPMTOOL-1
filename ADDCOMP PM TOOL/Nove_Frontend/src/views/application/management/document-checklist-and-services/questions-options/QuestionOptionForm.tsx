@@ -25,7 +25,7 @@ import {
 import { LoadingButton } from '@mui/lab';
 import { MuiFormFields } from 'src/mui-components/FormHooks';
 import { useParams, useRouter } from 'src/routes/hooks';
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { main_app_routes } from 'src/routes/paths';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 

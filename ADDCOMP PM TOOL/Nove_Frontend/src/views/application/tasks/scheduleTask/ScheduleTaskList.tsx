@@ -10,7 +10,7 @@ import {
   MobileLogoRenderType,
   RenderType,
 } from 'src/mui-components/TableV1/interfaces/IDataTableProps';
-import { LoadState, MODULE_IDS } from 'src/redux/store.enums';
+import { LoadState, MODULE_IDS } from 'src/constants/enums';
 import { CustomSelect } from 'src/mui-components/formsComponents';
 import { Avatar, Box, Button, MenuItem, Typography } from '@mui/material';
 import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';

@@ -26,8 +26,7 @@ import { Search, Close, PersonAdd } from '@mui/icons-material';
 import { debounce } from 'lodash';
 import axios_base_api from 'src/utils/axios-base-api';
 import { IUser } from 'src/redux/UserProfileList/userProfile.types';
-import { useBillingCompanyContext } from 'src/providers';
-import { useAuth } from 'src/auth/hooks';
+import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { useLoggedInUserInfo } from 'src/hooks';
 import GroupIcon from '@mui/icons-material/Group';
 
@@ -67,7 +66,8 @@ export const UserAutoSearchMultiSelectPopover: React.FC<IUserAutoSearchMultiSele
   showClearIcon = true,
   maxAvatars = 4,
 }) => {
-  const { comapny } = useBillingCompanyContext();
+  // const { comapny } = useBillingCompanyContext();
+  const comapny = { customer_uuid: null };
   const { userInfo } = useAuth();
   const { email: loginedUserEmail } = useLoggedInUserInfo();
 

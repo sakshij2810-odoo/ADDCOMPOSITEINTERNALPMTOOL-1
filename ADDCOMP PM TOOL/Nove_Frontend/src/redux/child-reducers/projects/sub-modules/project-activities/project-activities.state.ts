@@ -1,7 +1,7 @@
 import moment from 'moment';
 import { IProjectActivity, IProjectActivityState } from './project-activities.types';
 import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 
 export const defaultProjectActivity: IProjectActivity = {
   project_uuid: null,

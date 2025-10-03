@@ -1,7 +1,7 @@
 /* eslint-disable import/no-cycle */
 /* eslint-disable perfectionist/sort-imports */
 /* eslint-disable @typescript-eslint/consistent-type-imports */
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import {
   IAutomationState,
   initialAutomationParentNode,

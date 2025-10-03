@@ -12,7 +12,7 @@ import {
   upsertComapanyInformationWithCallbackAsync,
 } from 'src/redux/child-reducers/configurations/comapany-info/comapany-info.actions';
 import { clearCompanyInformationStateSync } from 'src/redux/child-reducers/configurations/comapany-info/comapany-info.reducer';
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { main_app_routes } from 'src/routes/paths';
 
 const ManageCompanyInformation: React.FC = () => {

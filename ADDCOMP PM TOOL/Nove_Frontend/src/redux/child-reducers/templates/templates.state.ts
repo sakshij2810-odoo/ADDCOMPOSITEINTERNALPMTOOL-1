@@ -1,4 +1,4 @@
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { ICreateTemplate } from './templates.types';
 import { defaultExcelTemplateState } from './excel-template/excel-template.state';
 

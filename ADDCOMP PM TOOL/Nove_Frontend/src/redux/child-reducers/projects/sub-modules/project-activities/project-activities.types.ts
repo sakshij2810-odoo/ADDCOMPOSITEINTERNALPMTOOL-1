@@ -1,5 +1,5 @@
 import { IFileUpload } from 'src/mui-components/FileUpload/FileUpload.type';
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 
 export interface IProjectActivity {
   project_uuid: string | null;

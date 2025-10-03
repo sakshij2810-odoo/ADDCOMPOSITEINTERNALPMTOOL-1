@@ -32,7 +32,7 @@ import {
   CustomSwitch,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
-import { LoadState } from 'src/redux/store.enums';
+import { LoadState } from 'src/constants/enums';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
@@ -88,7 +88,7 @@ import AddTaskIcon from '@mui/icons-material/AddTask';
 import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-import { useAuth } from 'src/auth/hooks';
+import { useAuthContext as useAuth } from 'src/auth/hooks';
 
 // import { alpha } from "@mui/material/styles";
 

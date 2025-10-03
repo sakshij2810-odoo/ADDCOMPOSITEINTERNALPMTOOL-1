@@ -7,13 +7,16 @@ import React from 'react';
 import { IProject } from 'src/redux/child-reducers/projects/project.types';
 import { initialProject } from 'src/redux/child-reducers/projects/projects.state';
 import { IProjectAutoSearchProps } from './ProjectAutoSearch.types';
-import { useBillingCompanyContext } from 'src/providers';
 import axios_base_api from 'src/utils/axios-base-api';
 import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
 
 const INITIAL_STATE: IProject = initialProject;
 
-export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) => {
+export const ProjectAutoSearchV2 = ProjectAutoSearchV2;
+export const ProjectAutoSearch = ProjectAutoSearchV2;
+export { ProjectAutoSearchV2 as default };
+
+const _ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) => {
   const { label, value, onSelect, disabled, error, hideAddButton, placeholder = '' } = props;
 
   //   const [allProjects, setAllUsers] = React.useState<IUser[]>([]);
@@ -22,7 +25,8 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
   const [loading, setLoading] = React.useState<boolean>(false);
   const [search, setSearchText] = React.useState<string>('');
   const [openCreateUser, setOpenCreateUser] = React.useState<'QUICK' | 'FULL' | null>(null);
-  const { comapny } = useBillingCompanyContext();
+  // const { comapny } = useBillingCompanyContext();
+  const comapny = { customer_uuid: null };
 
   const fetchAllProjects = async () => {
     setLoading(true);

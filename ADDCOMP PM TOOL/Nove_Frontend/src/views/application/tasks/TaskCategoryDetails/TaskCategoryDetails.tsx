@@ -6,7 +6,7 @@ import { useDispatchWrapper } from 'src/hooks';
 import { useSelector } from 'react-redux';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
-import { LoadState } from 'src/redux/store.enums';
+import { LoadState } from 'src/constants/enums';
 import { useBillingCompanyContext } from 'src/providers';
 interface ITaskCategoryDetails {
   open: boolean;

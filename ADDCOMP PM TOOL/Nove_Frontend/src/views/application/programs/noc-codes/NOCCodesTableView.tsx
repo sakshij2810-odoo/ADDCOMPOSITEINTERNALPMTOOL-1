@@ -6,7 +6,7 @@ import React from 'react'
 
 import { Button } from '@mui/material';
 
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { DashboardContent } from 'src/layouts/dashboard'
 import { useAppDispatch, useAppSelector, useRecordCountStore } from 'src/redux';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';

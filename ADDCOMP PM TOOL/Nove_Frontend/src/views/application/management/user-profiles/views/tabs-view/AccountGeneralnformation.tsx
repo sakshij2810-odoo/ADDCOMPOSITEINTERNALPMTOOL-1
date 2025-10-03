@@ -20,7 +20,7 @@ import { UserBranchAutoSearch } from '../auto-search/UserBranchAutoSearch';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { SecurityRoleAutoSearch } from '../auto-search';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/redux/store.enums';
+import { MODULE_KEYS } from 'src/constants/enums';
 
 export const AccountGeneralnformation = () => {
   const { uuid } = useParams() as { uuid?: string };

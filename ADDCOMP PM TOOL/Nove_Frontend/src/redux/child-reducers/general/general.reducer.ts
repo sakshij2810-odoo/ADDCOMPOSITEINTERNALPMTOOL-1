@@ -5,7 +5,7 @@
 /* eslint-disable perfectionist/sort-imports */
 import { createSlice } from '@reduxjs/toolkit';
 
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import {
   fetchFilesAndFoldersFromS3BucketAsync,
   fetchRecordCountAsync,

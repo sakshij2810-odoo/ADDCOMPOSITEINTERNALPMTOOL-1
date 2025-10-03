@@ -9,7 +9,7 @@ import { Box, Button, MenuItem, MenuList, Typography } from '@mui/material';
 import { main_app_routes, paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { DashboardContent } from 'src/layouts/dashboard'
 import { useAppDispatch, useAppSelector, useRecordCountStore } from 'src/redux';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
@@ -32,7 +32,7 @@ import { PreviewRetainerDocumentDialog } from '../dialogs/PreviewRetainerDocumen
 import { ChooseLeadServiceDialog, ICreateLeadState } from './dialogs';
 import { useBoolean } from 'src/hooks/use-boolean';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/redux/store.enums';
+import { MODULE_KEYS } from 'src/constants/enums';
 import { LeadUploadButton } from '../components/LeadUploadButton';
 
 const PrivateLeadsTable = () => {

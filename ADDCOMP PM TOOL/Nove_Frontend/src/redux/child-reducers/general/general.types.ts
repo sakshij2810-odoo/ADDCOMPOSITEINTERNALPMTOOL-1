@@ -1,5 +1,5 @@
 /* eslint-disable import/no-cycle */
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { IPostWrapperWithCallback } from 'src/redux/store.types';
 
 // {

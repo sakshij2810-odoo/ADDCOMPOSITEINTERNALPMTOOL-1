@@ -50,7 +50,7 @@ import {
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { useSelector } from 'react-redux';
-import { useAuth } from 'src/auth/hooks';
+import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { Editor } from 'src/mui-components/Editor/Editor';
 import { useFormik } from 'formik';
 // import TaskDialogHeader from "../components/TaskDialogHeader";

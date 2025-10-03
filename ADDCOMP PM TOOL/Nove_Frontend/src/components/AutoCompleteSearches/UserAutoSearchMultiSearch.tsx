@@ -24,8 +24,7 @@ import { debounce } from 'lodash';
 import { CustomTextField } from 'src/mui-components/formsComponents';
 import axios_base_api from 'src/utils/axios-base-api';
 import { IUser } from 'src/redux/UserProfileList/userProfile.types';
-import { useBillingCompanyContext } from 'src/providers';
-import { useAuth } from 'src/auth/hooks';
+import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { useLoggedInUserInfo } from 'src/hooks';
 
 interface IUsers {
@@ -79,7 +78,8 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
   } = props;
   const { userInfo } = useAuth();
   const { email: loginedUserEmail } = useLoggedInUserInfo();
-  const { comapny } = useBillingCompanyContext();
+  // const { comapny } = useBillingCompanyContext();
+  const comapny = { customer_uuid: null };
   const theme = useTheme();
 
   const [usersList, setUsersList] = useState<IUsers[]>([]);

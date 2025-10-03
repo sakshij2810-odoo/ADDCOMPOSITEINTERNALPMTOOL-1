@@ -12,7 +12,7 @@ import { MuiFormFields } from 'src/mui-components';
 import { useFormik } from 'formik';
 import { Box } from '@mui/material';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/redux/store.enums';
+import { MODULE_KEYS } from 'src/constants/enums';
 
 
 export function AccountChangePassword() {

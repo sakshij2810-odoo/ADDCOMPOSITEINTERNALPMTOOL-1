@@ -5,7 +5,6 @@ import Autocomplete from '@mui/material/Autocomplete';
 import { ITaskCategory } from 'src/redux/child-reducers/taskCategory/taskCategory.types';
 import { initialTaskCategory } from 'src/redux/child-reducers/taskCategory/defaultState';
 import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
-import { useBillingCompanyContext } from 'src/providers';
 import axios_base_api from 'src/utils/axios-base-api';
 
 const INITIAL_STATE: ITaskCategory = initialTaskCategory;
@@ -36,7 +35,8 @@ export const TaskCategoryAutoSeach: React.FC<ITaskCategoryAutoSearchV2Props> = (
   const [loading, setLoading] = React.useState<boolean>(false);
   const [search, setSearchText] = React.useState<string>('');
 
-  const { comapny } = useBillingCompanyContext();
+  // const { comapny } = useBillingCompanyContext();
+  const comapny = { customer_uuid: null };
 
   const fetchCategories = async () => {
     setLoading(true);

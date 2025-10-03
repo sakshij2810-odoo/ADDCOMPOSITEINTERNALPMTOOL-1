@@ -1,4 +1,4 @@
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { IExcelTemplate } from './excel-template.types';
 
 export const defaultExcelTemplate: IExcelTemplate = {

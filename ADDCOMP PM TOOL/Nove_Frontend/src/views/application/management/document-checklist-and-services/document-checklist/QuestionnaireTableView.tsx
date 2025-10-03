@@ -7,7 +7,7 @@ import { Box, Button } from '@mui/material';
 
 import { main_app_routes, paths } from 'src/routes/paths';
 
-import { ILoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/constants/enums';
 import { DashboardContent } from 'src/layouts/dashboard'
 import { useAppDispatch, useAppSelector, useRecordCountStore } from 'src/redux';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
@@ -21,7 +21,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { usePopover } from 'src/components/custom-popover';
 import { useRouter } from 'src/routes/hooks';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/redux/store.enums';
+import { MODULE_KEYS } from 'src/constants/enums';
 
 const QuestionnaireTableView = () => {
   const [pagination, setPagination] = React.useState({
