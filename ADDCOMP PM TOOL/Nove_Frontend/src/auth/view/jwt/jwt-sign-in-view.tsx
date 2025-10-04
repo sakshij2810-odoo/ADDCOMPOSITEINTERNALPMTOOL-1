@@ -76,11 +76,7 @@ export function JwtSignInView() {
       console.log('🔐 [LOGIN] signInWithPassword completed');
       
       await checkUserSession?.();
-      console.log('🔐 [LOGIN] checkUserSession completed');
-      
-      console.log('🔐 [LOGIN] Navigating to:', queryParam || '/');
-      router.push(queryParam || '/');
-      console.log('🔐 [LOGIN] Navigation called');
+      console.log('🔐 [LOGIN] checkUserSession completed - GuestGuard will handle redirect');
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
