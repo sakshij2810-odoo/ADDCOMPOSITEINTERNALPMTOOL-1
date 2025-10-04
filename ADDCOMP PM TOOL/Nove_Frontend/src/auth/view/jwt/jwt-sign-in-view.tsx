@@ -75,6 +75,10 @@ export function JwtSignInView() {
       await signInWithPassword({ email: data.email, password: data.password });
       console.log('🔐 [LOGIN] signInWithPassword completed');
       
+      // Small delay to ensure localStorage writes complete
+      await new Promise(resolve => setTimeout(resolve, 200));
+      console.log('🔐 [LOGIN] LocalStorage flush complete');
+      
       // Force full page reload to reinitialize auth state
       console.log('🔐 [LOGIN] Forcing page reload to:', queryParam || '/');
       window.location.href = queryParam || '/';
