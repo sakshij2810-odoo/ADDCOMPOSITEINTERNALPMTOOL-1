@@ -64,11 +64,15 @@ export function AuthGuard({ children }: Props) {
 
 
   const checkPermissions = async (): Promise<void> => {
+    console.log('🛡️ [AUTH GUARD] Checking permissions:', { loading, authenticated, pathname });
+    
     if (loading) {
+      console.log('🛡️ [AUTH GUARD] Still loading, waiting...');
       return;
     }
 
     if (!authenticated) {
+      console.log('🛡️ [AUTH GUARD] User not authenticated, redirecting to login...');
       const { method } = CONFIG.auth;
 
       const signInPath = {
@@ -80,15 +84,18 @@ export function AuthGuard({ children }: Props) {
       }[method];
 
       const href = `${signInPath}?${createQueryString('returnTo', pathname)}`;
+      console.log('🛡️ [AUTH GUARD] Redirecting to:', href);
 
       router.replace(href);
       return;
     }
 
+    console.log('🛡️ [AUTH GUARD] User authenticated, allowing access');
     setIsChecking(false);
   };
 
   useEffect(() => {
+    console.log('🛡️ [AUTH GUARD] useEffect triggered:', { authenticated, loading, pathname });
     checkPermissions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, loading]);
