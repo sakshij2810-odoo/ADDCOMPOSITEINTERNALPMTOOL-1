@@ -75,15 +75,9 @@ export function JwtSignInView() {
       await signInWithPassword({ email: data.email, password: data.password });
       console.log('🔐 [LOGIN] signInWithPassword completed');
       
-      await checkUserSession?.();
-      console.log('🔐 [LOGIN] checkUserSession completed');
-      
-      // Small delay to ensure state updates propagate
-      await new Promise(resolve => setTimeout(resolve, 100));
-      console.log('🔐 [LOGIN] State propagation delay complete, navigating...');
-      
-      router.replace(queryParam || '/');
-      console.log('🔐 [LOGIN] Navigation triggered to:', queryParam || '/');
+      // Force full page reload to reinitialize auth state
+      console.log('🔐 [LOGIN] Forcing page reload to:', queryParam || '/');
+      window.location.href = queryParam || '/';
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
