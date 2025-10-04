@@ -20,6 +20,8 @@ export function GuestGuard({ children }: Props) {
   const searchParams = useSearchParams();
 
   const { loading, authenticated } = useAuthContext();
+  
+  console.log('🛡️ [GUEST GUARD] Component rendering:', { loading, authenticated });
 
   const [isChecking, setIsChecking] = useState<boolean>(true);
 
