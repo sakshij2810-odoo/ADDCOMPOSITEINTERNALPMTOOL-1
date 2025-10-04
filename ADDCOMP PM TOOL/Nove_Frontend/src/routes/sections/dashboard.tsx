@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 
 import { CONFIG } from 'src/config-global';
 import { DashboardLayout } from 'src/layouts/dashboard';
+import { privateLeadsRoute } from 'src/views/application/leads/private-leads/PrivateLeads.router';
 
 import { LoadingScreen } from 'src/components/loading-screen';
 
