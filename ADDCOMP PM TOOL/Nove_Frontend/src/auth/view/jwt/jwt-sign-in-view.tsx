@@ -73,10 +73,9 @@ export function JwtSignInView() {
     try {
       await signInWithPassword({ email: data.email, password: data.password });
       await checkUserSession?.();
-      if (!queryParam) {
-        router.push('/');
-      }
-      router.refresh();
+      
+      const returnTo = queryParam || '/';
+      router.push(returnTo);
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
