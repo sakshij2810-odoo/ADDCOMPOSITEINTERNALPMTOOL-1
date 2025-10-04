@@ -71,7 +71,8 @@ export function AuthProvider({ children }: Props) {
         
         console.log('✅ [AUTH PROVIDER] Setting authenticated state with user:', currentUserInfo.user_uuid);
         setState({ user: currentUserInfo, loading: false });
-        console.log('✅ [AUTH PROVIDER] State updated - user should now be authenticated');
+        console.log('✅ [AUTH PROVIDER] setState called with:', { user: currentUserInfo.user_uuid, loading: false });
+        console.log('✅ [AUTH PROVIDER] Current state after setState:', state);
       } else {
         console.log('❌ [AUTH PROVIDER] No valid session found, setting unauthenticated');
         setState({ user: null, loading: false });

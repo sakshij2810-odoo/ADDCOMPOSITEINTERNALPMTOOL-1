@@ -76,7 +76,14 @@ export function JwtSignInView() {
       console.log('🔐 [LOGIN] signInWithPassword completed');
       
       await checkUserSession?.();
-      console.log('🔐 [LOGIN] checkUserSession completed - GuestGuard will handle redirect');
+      console.log('🔐 [LOGIN] checkUserSession completed');
+      
+      // Small delay to ensure state updates propagate
+      await new Promise(resolve => setTimeout(resolve, 100));
+      console.log('🔐 [LOGIN] State propagation delay complete, navigating...');
+      
+      router.replace(queryParam || '/');
+      console.log('🔐 [LOGIN] Navigation triggered to:', queryParam || '/');
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
