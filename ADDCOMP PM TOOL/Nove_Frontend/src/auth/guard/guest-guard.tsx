@@ -26,19 +26,25 @@ export function GuestGuard({ children }: Props) {
   const returnTo = searchParams.get('returnTo') || CONFIG.auth.redirectPath;
 
   const checkPermissions = async (): Promise<void> => {
+    console.log('🛡️ [GUEST GUARD] Checking permissions:', { loading, authenticated, returnTo });
+    
     if (loading) {
+      console.log('🛡️ [GUEST GUARD] Still loading, waiting...');
       return;
     }
 
     if (authenticated) {
+      console.log('🛡️ [GUEST GUARD] User is authenticated, redirecting to:', returnTo);
       router.replace(returnTo);
       return;
     }
 
+    console.log('🛡️ [GUEST GUARD] User is not authenticated, showing login page');
     setIsChecking(false);
   };
 
   useEffect(() => {
+    console.log('🛡️ [GUEST GUARD] useEffect triggered:', { authenticated, loading });
     checkPermissions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated, loading]);

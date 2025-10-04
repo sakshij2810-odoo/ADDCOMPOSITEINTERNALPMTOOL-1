@@ -71,10 +71,16 @@ export function JwtSignInView() {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
+      console.log('🔐 [LOGIN] Starting login...');
       await signInWithPassword({ email: data.email, password: data.password });
-      await checkUserSession?.();
+      console.log('🔐 [LOGIN] signInWithPassword completed');
       
+      await checkUserSession?.();
+      console.log('🔐 [LOGIN] checkUserSession completed');
+      
+      console.log('🔐 [LOGIN] Navigating to:', queryParam || '/');
       router.push(queryParam || '/');
+      console.log('🔐 [LOGIN] Navigation called');
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
