@@ -1,0 +1,68 @@
+2chunk-I773Y2XN.js?v=dedfcf0a:903 Uncaught SyntaxError: The requested module '/src/redux/store.enums.ts' does not provide an export named 'LoadState' (at TaskCategoryDetails.tsx:9:10)Understand this error
+chunk-C5OBVPJO.js?v=dedfcf0a:14032 The above error occurred in the <Route.Provider> component:
+
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5OT7W4UT.js?v=dedfcf0a:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5OT7W4UT.js?v=dedfcf0a:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-J3EKFPTC.js?v=dedfcf0a:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2PNSPLJO.js?v=dedfcf0a:512:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-J3EKFPTC.js?v=dedfcf0a:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2PNSPLJO.js?v=dedfcf0a:512:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-J3EKFPTC.js?v=dedfcf0a:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2PNSPLJO.js?v=dedfcf0a:512:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5OT7W4UT.js?v=dedfcf0a:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx:70:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=dedfcf0a:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at DataTableV2Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:23:32)
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DP3VBYJD.js?v=dedfcf0a:1097:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-XZHMYZ6Y.js?v=dedfcf0a:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2PNSPLJO.js?v=dedfcf0a:835:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2PNSPLJO.js?v=dedfcf0a:943:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2PNSPLJO.js?v=dedfcf0a:1300:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-EJKNGZYG.js?v=dedfcf0a:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=dedfcf0a:720:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5OT7W4UT.js?v=dedfcf0a:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=dedfcf0a:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=dedfcf0a:1097:3)
+    at _a (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=dedfcf0a:624:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-C5OBVPJO.js?v=dedfcf0a:14032
+update.callback @ chunk-C5OBVPJO.js?v=dedfcf0a:14052
+callCallback @ chunk-C5OBVPJO.js?v=dedfcf0a:11248
+commitUpdateQueue @ chunk-C5OBVPJO.js?v=dedfcf0a:11265
+commitLayoutEffectOnFiber @ chunk-C5OBVPJO.js?v=dedfcf0a:17093
+commitLayoutMountEffects_complete @ chunk-C5OBVPJO.js?v=dedfcf0a:17980
+commitLayoutEffects_begin @ chunk-C5OBVPJO.js?v=dedfcf0a:17969
+commitLayoutEffects @ chunk-C5OBVPJO.js?v=dedfcf0a:17920
+commitRootImpl @ chunk-C5OBVPJO.js?v=dedfcf0a:19353
+commitRoot @ chunk-C5OBVPJO.js?v=dedfcf0a:19277
+finishConcurrentRender @ chunk-C5OBVPJO.js?v=dedfcf0a:18760
+performConcurrentWorkOnRoot @ chunk-C5OBVPJO.js?v=dedfcf0a:18718
+workLoop @ chunk-C5OBVPJO.js?v=dedfcf0a:197
+flushWork @ chunk-C5OBVPJO.js?v=dedfcf0a:176
+performWorkUntilDeadline @ chunk-C5OBVPJO.js?v=dedfcf0a:384Understand this error
+chunk-C5OBVPJO.js?v=dedfcf0a:19413 Uncaught SyntaxError: The requested module '/src/redux/store.enums.ts' does not provide an export named 'LoadState' (at TaskCategoryDetails.tsx:9:10)

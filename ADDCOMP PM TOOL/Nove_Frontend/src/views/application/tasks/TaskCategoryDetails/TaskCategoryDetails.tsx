@@ -6,7 +6,7 @@ import { useDispatchWrapper } from 'src/hooks';
 import { useSelector } from 'react-redux';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
-import { LoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { useBillingCompanyContext } from 'src/providers';
 interface ITaskCategoryDetails {
   open: boolean;
@@ -46,7 +46,7 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
     >
       <Divider />
       <PageLoader
-        loading={TaskCategoryLoading === LoadState.InProgress}
+        loading={TaskCategoryLoading === ILoadState.pending}
         error={error ? { message: error } : null}
       >
         <Box sx={{ marginTop: '10px' }}>
