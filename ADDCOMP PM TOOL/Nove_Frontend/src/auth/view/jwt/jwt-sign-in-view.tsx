@@ -69,12 +69,27 @@ export function JwtSignInView() {
     formState: { isSubmitting },
   } = methods;
 
+  // const onSubmit = handleSubmit(async (data) => {
+  //   try {
+  //     await signInWithPassword({ email: data.email, password: data.password });
+  //     await checkUserSession?.();
+  //     if (!queryParam) {
+  //       router.push("/")
+  //     }
+  //     router.refresh();
+  //   } catch (error) {
+  //     console.error(error);
+  //     setErrorMsg(typeof error === 'string' ? error : error.message);
+  //   }
+  // });
+
   const onSubmit = handleSubmit(async (data) => {
     try {
       await signInWithPassword({ email: data.email, password: data.password });
       await checkUserSession?.();
-      
+
       const returnTo = queryParam || '/';
+      console.log('returnTo ==>', returnTo);
       router.push(returnTo);
     } catch (error) {
       console.error(error);

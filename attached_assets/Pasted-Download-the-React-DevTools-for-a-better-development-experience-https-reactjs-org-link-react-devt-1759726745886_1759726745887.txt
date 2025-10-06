@@ -1,0 +1,131 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+project-activities.state.ts:15 Deprecation warning: moment().add(period, number) is deprecated. Please use moment().add(number, period). See http://momentjs.com/guides/#/warnings/add-inverted-param/ for more info.
+warn @ moment.js?v=9ae1a57b:198
+deprecateSimple @ moment.js?v=9ae1a57b:238
+(anonymous) @ moment.js?v=9ae1a57b:2588
+(anonymous) @ project-activities.state.ts:15Understand this warning
+react-google-places-autocomplete.js?v=9ae1a57b:1229 You are loading @emotion/react when it is already loaded. Running multiple instances may cause problems. This can happen if multiple versions are used, or if multiple builds of the same version are used.
+(anonymous) @ react-google-places-autocomplete.js?v=9ae1a57b:1229Understand this warning
+index.tsx:46 CONFIG.auth.skip ==> false
+ConfigurationProvider.tsx:32 🔍 [CONFIG] Cleared localStorage cache
+ConfigurationProvider.tsx:32 🔍 [CONFIG] Cleared localStorage cache
+SocketProvider.tsx:47 chatHookValues => []
+SocketProvider.tsx:47 chatHookValues => []
+store.hooks.ts:12 Selector unknown returned the root state when called. This can lead to unnecessary rerenders.
+Selectors that return the entire state are almost certainly a mistake, as they will cause a rerender whenever *anything* in state changes. {stack: 'Error\n    at https://e02710ab-ceaa-4596-baf5-4f5a3…ents/RMSnackbarDialog/RMSnackbarDialog.tsx:17:56)'}
+(anonymous) @ react-redux.js?v=9ae1a57b:229
+memoizedSelector @ react-redux.js?v=9ae1a57b:46
+getSnapshotWithSelector @ react-redux.js?v=9ae1a57b:74
+mountSyncExternalStore @ chunk-C5OBVPJO.js?v=9ae1a57b:11886
+useSyncExternalStore @ chunk-C5OBVPJO.js?v=9ae1a57b:12573
+useSyncExternalStore @ chunk-I773Y2XN.js?v=9ae1a57b:1120
+useSyncExternalStoreWithSelector3 @ react-redux.js?v=9ae1a57b:81
+useSelector2 @ react-redux.js?v=9ae1a57b:243
+useAppStore @ store.hooks.ts:12
+RMSnackbarDialog @ RMSnackbarDialog.tsx:11
+renderWithHooks @ chunk-C5OBVPJO.js?v=9ae1a57b:11548
+mountIndeterminateComponent @ chunk-C5OBVPJO.js?v=9ae1a57b:14926
+beginWork @ chunk-C5OBVPJO.js?v=9ae1a57b:15914
+beginWork$1 @ chunk-C5OBVPJO.js?v=9ae1a57b:19753
+performUnitOfWork @ chunk-C5OBVPJO.js?v=9ae1a57b:19198
+workLoopConcurrent @ chunk-C5OBVPJO.js?v=9ae1a57b:19189
+renderRootConcurrent @ chunk-C5OBVPJO.js?v=9ae1a57b:19164
+performConcurrentWorkOnRoot @ chunk-C5OBVPJO.js?v=9ae1a57b:18678
+workLoop @ chunk-C5OBVPJO.js?v=9ae1a57b:197
+flushWork @ chunk-C5OBVPJO.js?v=9ae1a57b:176
+performWorkUntilDeadline @ chunk-C5OBVPJO.js?v=9ae1a57b:384Understand this warning
+store.hooks.ts:12 Selector unknown returned the root state when called. This can lead to unnecessary rerenders.
+Selectors that return the entire state are almost certainly a mistake, as they will cause a rerender whenever *anything* in state changes. {stack: 'Error\n    at https://e02710ab-ceaa-4596-baf5-4f5a3…ents/RMSnackbarDialog/RMSnackbarDialog.tsx:17:56)'}
+(anonymous) @ react-redux.js?v=9ae1a57b:229
+memoizedSelector @ react-redux.js?v=9ae1a57b:46
+getSnapshotWithSelector @ react-redux.js?v=9ae1a57b:74
+mountSyncExternalStore @ chunk-C5OBVPJO.js?v=9ae1a57b:11886
+useSyncExternalStore @ chunk-C5OBVPJO.js?v=9ae1a57b:12573
+useSyncExternalStore @ chunk-I773Y2XN.js?v=9ae1a57b:1120
+useSyncExternalStoreWithSelector3 @ react-redux.js?v=9ae1a57b:81
+useSelector2 @ react-redux.js?v=9ae1a57b:243
+useAppStore @ store.hooks.ts:12
+RMSnackbarDialog @ RMSnackbarDialog.tsx:11
+renderWithHooks @ chunk-C5OBVPJO.js?v=9ae1a57b:11548
+mountIndeterminateComponent @ chunk-C5OBVPJO.js?v=9ae1a57b:14976
+beginWork @ chunk-C5OBVPJO.js?v=9ae1a57b:15914
+beginWork$1 @ chunk-C5OBVPJO.js?v=9ae1a57b:19753
+performUnitOfWork @ chunk-C5OBVPJO.js?v=9ae1a57b:19198
+workLoopConcurrent @ chunk-C5OBVPJO.js?v=9ae1a57b:19189
+renderRootConcurrent @ chunk-C5OBVPJO.js?v=9ae1a57b:19164
+performConcurrentWorkOnRoot @ chunk-C5OBVPJO.js?v=9ae1a57b:18678
+workLoop @ chunk-C5OBVPJO.js?v=9ae1a57b:197
+flushWork @ chunk-C5OBVPJO.js?v=9ae1a57b:176
+performWorkUntilDeadline @ chunk-C5OBVPJO.js?v=9ae1a57b:384Understand this warning
+SocketProvider.tsx:47 chatHookValues => []
+SocketProvider.tsx:47 chatHookValues => []
+SocketProvider.tsx:47 chatHookValues => []
+SocketProvider.tsx:47 chatHookValues => []
+ConfigurationProvider.tsx:51 🔍 [CONFIG] API Response: {success: true, message: 'Company information retrieved successfully', data: {…}}
+ConfigurationProvider.tsx:52 🔍 [CONFIG] Company Data: {id: 3, company_name: 'Addcomposites oy', preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', company_title: 'Additive Manufacturing for Lightweight Structural Components', …}
+ConfigurationProvider.tsx:53 🔍 [CONFIG] Preview Logo: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:54 🔍 [CONFIG] Preview Favicon: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:62 🔍 [CONFIG] Config Data: {companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+jwt-sign-in-view.tsx:50 queryParam ==> /
+jwt-sign-in-view.tsx:50 queryParam ==> /
+ConfigurationProvider.tsx:51 🔍 [CONFIG] API Response: {success: true, message: 'Company information retrieved successfully', data: {…}}
+ConfigurationProvider.tsx:52 🔍 [CONFIG] Company Data: {id: 3, company_name: 'Addcomposites oy', preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', company_title: 'Additive Manufacturing for Lightweight Structural Components', …}
+ConfigurationProvider.tsx:53 🔍 [CONFIG] Preview Logo: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:54 🔍 [CONFIG] Preview Favicon: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:62 🔍 [CONFIG] Config Data: {companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+jwt-sign-in-view.tsx:50 queryParam ==> /
+jwt-sign-in-view.tsx:50 queryParam ==> /
+action.ts:37 🔐 [FRONTEND] Starting login process for email: pravin.luthada@addcomposites.com
+action.ts:38 🔐 [FRONTEND] Making API call to: /api/v1/authentication/login
+action.ts:44 ✅ [FRONTEND] Login API response received: {success: true, data: {…}, error: null, timestamp: '2025-10-06T04:55:53.196Z'}
+action.ts:53 ✅ [FRONTEND] Login successful, saving user data: {id: '42513a61-205c-45e3-9fa4-a642b75bd516', email: 'pravin.luthada@addcomposites.com', name: 'Pravin Luthada', role: 'ADMIN', isActive: true, …}
+action.ts:61 ✅ [FRONTEND] Mapped user data: {id: '42513a61-205c-45e3-9fa4-a642b75bd516', email: 'pravin.luthada@addcomposites.com', name: 'Pravin Luthada', role: 'ADMIN', isActive: true, …}
+action.ts:64 ✅ [FRONTEND] User session saved successfully
+action.ts:194 🔍 [FRONTEND] Getting user info for UUID: 42513a61-205c-45e3-9fa4-a642b75bd516
+action.ts:195 🔍 [FRONTEND] Making API call to: /api/v1/user/get-user?status=ACTIVE&user_uuid=42513a61-205c-45e3-9fa4-a642b75bd516
+action.ts:202 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+jwt-sign-in-view.tsx:92 returnTo ==> /
+SocketProvider.tsx:35 ⚠️ Socket connection error: server error
+(anonymous) @ SocketProvider.tsx:35
+Emitter.emit @ socket__io-client.js?v=9ae1a57b:354
+onerror @ socket__io-client.js?v=9ae1a57b:2560
+Emitter.emit @ socket__io-client.js?v=9ae1a57b:354
+onError @ socket__io-client.js?v=9ae1a57b:3137
+Emitter.emit @ socket__io-client.js?v=9ae1a57b:354
+_onError @ socket__io-client.js?v=9ae1a57b:1597
+_onPacket @ socket__io-client.js?v=9ae1a57b:1376
+Emitter.emit @ socket__io-client.js?v=9ae1a57b:354
+onPacket @ socket__io-client.js?v=9ae1a57b:553
+callback @ socket__io-client.js?v=9ae1a57b:663
+onData @ socket__io-client.js?v=9ae1a57b:665
+Emitter.emit @ socket__io-client.js?v=9ae1a57b:354
+_onLoad @ socket__io-client.js?v=9ae1a57b:908
+xhr.onreadystatechange @ socket__io-client.js?v=9ae1a57b:851
+XMLHttpRequest.send
+_create @ socket__io-client.js?v=9ae1a57b:858
+_Request @ socket__io-client.js?v=9ae1a57b:798
+request @ socket__io-client.js?v=9ae1a57b:953
+doPoll @ socket__io-client.js?v=9ae1a57b:775
+_poll @ socket__io-client.js?v=9ae1a57b:646
+doOpen @ socket__io-client.js?v=9ae1a57b:607
+open @ socket__io-client.js?v=9ae1a57b:503
+_open @ socket__io-client.js?v=9ae1a57b:1328
+_SocketWithoutUpgrade @ socket__io-client.js?v=9ae1a57b:1289
+SocketWithUpgrade @ socket__io-client.js?v=9ae1a57b:1633
+Socket @ socket__io-client.js?v=9ae1a57b:1759
+open @ socket__io-client.js?v=9ae1a57b:3125
+connect @ socket__io-client.js?v=9ae1a57b:2321
+initializeSocket @ SocketProvider.utils.ts:18
+(anonymous) @ SocketProvider.tsx:22
+commitHookEffectListMount @ chunk-C5OBVPJO.js?v=9ae1a57b:16915
+commitPassiveMountOnFiber @ chunk-C5OBVPJO.js?v=9ae1a57b:18156
+commitPassiveMountEffects_complete @ chunk-C5OBVPJO.js?v=9ae1a57b:18129
+commitPassiveMountEffects_begin @ chunk-C5OBVPJO.js?v=9ae1a57b:18119
+commitPassiveMountEffects @ chunk-C5OBVPJO.js?v=9ae1a57b:18109
+flushPassiveEffectsImpl @ chunk-C5OBVPJO.js?v=9ae1a57b:19490
+flushPassiveEffects @ chunk-C5OBVPJO.js?v=9ae1a57b:19447
+(anonymous) @ chunk-C5OBVPJO.js?v=9ae1a57b:19328
+workLoop @ chunk-C5OBVPJO.js?v=9ae1a57b:197
+flushWork @ chunk-C5OBVPJO.js?v=9ae1a57b:176
+performWorkUntilDeadline @ chunk-C5OBVPJO.js?v=9ae1a57b:384Understand this error
+SocketProvider.tsx:35 ⚠️ Socket connection error: server error

@@ -43,6 +43,7 @@ const appLayoutContent = (
   </DashboardLayout>
 );
 
+console.log('CONFIG.auth.skip ==>', CONFIG.auth.skip);
 export function Router() {
   return useRoutes([
     {

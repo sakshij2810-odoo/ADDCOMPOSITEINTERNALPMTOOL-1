@@ -75,6 +75,30 @@ export const signInWithPassword = async ({ email, password }: SignInParams): Pro
 };
 
 /** **************************************
+ * Sign in
+ *************************************** */
+// export const signInWithPassword = async ({ email, password }: SignInParams): Promise<void> => {
+//   try {
+//     const params = { email, password };
+
+//     const res = await axios_base_api.post(server_base_endpoints.auth.sign_in, params);
+
+//     const { token: accessToken, user } = res.data.data;
+
+//     if (!accessToken) {
+//       throw new Error('Access token not found in response');
+//     }
+
+//     console.log('✅ [FRONTEND] res user data:', res);
+//     saveAuthUserIntoStorage(user);
+//     setSession(accessToken);
+//   } catch (error) {
+//     console.error('Error during sign in:', error);
+//     throw error;
+//   }
+// };
+
+/** **************************************
  * Sign up
  *************************************** */
 export const signUp = async ({

@@ -22,7 +22,11 @@ import { AppWidgetSummary } from '../app-widget-summary';
 import { AppCurrentDownload } from '../app-current-download';
 import { AppTopInstalledCountries } from '../app-top-installed-countries';
 import { useEffect, useState } from 'react';
-import { fetchGeneralRecordCountAsync, fetchGeneralRecordCountAsyncV2, fetchLatestLeadsAsync } from '../services/app-services.services';
+import {
+  fetchGeneralRecordCountAsync,
+  fetchGeneralRecordCountAsyncV2,
+  fetchLatestLeadsAsync,
+} from '../services/app-services.services';
 import { IPrivateLead } from 'src/redux';
 import { LatestLeadsDashboard } from '../LatestLeads.dashboard';
 
@@ -30,20 +34,26 @@ import { LatestLeadsDashboard } from '../LatestLeads.dashboard';
 
 export function OverviewAppView() {
   const { user } = useMockedUser();
-  const { user: { first_name, last_name } } = useAuthContext();
+  const {
+    user: { first_name, last_name },
+  } = useAuthContext();
+
+  console.log('✅ [OverviewAppView] render successfully:');
+
   const theme = useTheme();
   const [widgetCountResult, setWidgetCountResult] = useState<{
-    leads: { count: number, growth: number },
+    leads: { count: number; growth: number };
     customers: {
-      count: number,
-      growth: number
-    }, users: {
-      count: number,
-      growth: number
-    },
-    pending_invoices: { count: number, growth: number },
-    paid_invoices: { count: number, growth: number },
-    partially_paid_invoices: { count: number, growth: number },
+      count: number;
+      growth: number;
+    };
+    users: {
+      count: number;
+      growth: number;
+    };
+    pending_invoices: { count: number; growth: number };
+    paid_invoices: { count: number; growth: number };
+    partially_paid_invoices: { count: number; growth: number };
   }>({
     leads: { count: 0, growth: 0 },
     customers: { count: 0, growth: 0 },
@@ -51,32 +61,31 @@ export function OverviewAppView() {
     pending_invoices: { count: 0, growth: 0 },
     paid_invoices: { count: 0, growth: 0 },
     partially_paid_invoices: { count: 0, growth: 0 },
-  })
-  const [latestLeads, setLatestLeads] = useState<IPrivateLead[]>([])
+  });
+  const [latestLeads, setLatestLeads] = useState<IPrivateLead[]>([]);
 
   useEffect(() => {
     fetchGeneralRecordCountAsyncV2().then((result) => {
-      setWidgetCountResult(result)
-    })
+      setWidgetCountResult(result);
+    });
     fetchLatestLeadsAsync().then((result) => {
-      setLatestLeads(result)
-    })
-  }, [])
-
+      setLatestLeads(result);
+    });
+  }, []);
 
   return (
     <DashboardContent maxWidth="xl">
       <Grid container spacing={3}>
         <Grid xs={12} md={12}>
           <AppWelcome
-            title={`Welcome back 👋 \n ${(`${first_name} ${last_name || ""}`).trim()}`}
+            title={`Welcome back 👋 \n ${`${first_name} ${last_name || ''}`.trim()}`}
             // description="If you are going to use a passage of Lorem Ipsum, you need to be sure there isn't anything."
             img={<SeoIllustration hideBackground />}
-          // action={
-          //   <Button variant="contained" color="primary">
-          //     Go now
-          //   </Button>
-          // }
+            // action={
+            //   <Button variant="contained" color="primary">
+            //     Go now
+            //   </Button>
+            // }
           />
         </Grid>
 
