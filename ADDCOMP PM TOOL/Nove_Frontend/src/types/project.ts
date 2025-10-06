@@ -1,3 +1,5 @@
+import { IUserProfile } from 'src/redux';
+
 export interface IProject {
   project_uuid: string | null;
   id: string;
@@ -27,7 +29,7 @@ export interface IProject {
   insert_ts?: string;
 
   // Relations
-  projectManager?: IUser | null;
+  projectManager?: IUserProfile | null;
   client?: IClient | null;
   members: IProjectMember[];
   tasks: ITask[];
@@ -44,7 +46,7 @@ export interface IProjectMember {
   role: string;
   addedBy: string;
   addedAt: Date;
-  user: IUser;
+  user: IUserProfile;
 }
 
 export interface IClient {
@@ -74,26 +76,6 @@ export interface ITask {
   startedAt: Date | null;
   tags: string[];
   metadata: any;
-  createdAt: Date;
-  updatedAt: Date;
-  createdBy: string;
-  updatedBy: string;
-}
-
-export interface IUser {
-  id: string;
-  googleId: string;
-  email: string;
-  name: string;
-  firstName: string;
-  lastName: string;
-  avatarUrl: string;
-  role: UserRole;
-  department: string;
-  position: string;
-  phone: string;
-  isActive: boolean;
-  lastLoginAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
   createdBy: string;

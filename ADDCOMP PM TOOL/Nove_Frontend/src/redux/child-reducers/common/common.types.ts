@@ -1,6 +1,24 @@
+import { IFileUpload } from 'src/mui-components/FileUpload/FileUpload.type';
 import { ILoadState } from 'src/redux/store.enums';
 
 export interface ICommonState {
+  policies: {
+    list: IPolicies[];
+    loadState: ILoadState;
+  };
+  generalHistory: {
+    list: IGeneralHistory[];
+    loading: ILoadState;
+  };
+
+  activityComment: {
+    list: IActivityComment[];
+    loading: ILoadState;
+  };
+  recordCounts: {
+    list: IRecordCount[];
+    loading: ILoadState;
+  };
   columns: {
     loading: ILoadState;
     data: string[];
@@ -27,4 +45,36 @@ export interface IEndpointsState {
     [key: string]: string[];
   }; // Replace 'any' with your actual endpoint type if available
   error: string | null;
+}
+
+export interface IPolicies {
+  type: string;
+  subTypes: {
+    policy_id: number;
+    name: string;
+  }[];
+}
+
+export interface IGeneralHistory {
+  insert_ts: string;
+  [key: string]: any;
+}
+
+export interface IRecordCount {
+  status: string;
+  count: number;
+}
+
+export interface IActivityComment {
+  comment_t_uuid: string;
+  record_uuid: string;
+  table_name: string;
+  attachment: IFileUpload[];
+  comment_remark: string;
+  status: string;
+  created_by_name: string;
+  created_by_uuid: string;
+  modified_by_uuid: string;
+  create_ts: string;
+  insert_ts: string;
 }

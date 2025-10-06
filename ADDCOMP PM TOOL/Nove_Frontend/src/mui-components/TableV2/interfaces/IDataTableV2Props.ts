@@ -1,7 +1,7 @@
-import type { IDataTableV2TabsProps } from "../components/TableTabs/DataTableV2Tabs.types";
-import type { IDataTableV2DatePlugin } from "../preDefinedPlugins/DataTableV2Date/DataTableV2Date.types";
-import type { IDataTableV2DateSearchFilterPlugin } from "../preDefinedPlugins/SearchFilter/SearchFilter.types";
-import type { IDataTableV2ColumnsVisibilityPlugin } from "../preDefinedPlugins/DataTableV2ColumnsVisibility/DataTableV2ColumnsVisibility.types";
+import type { IDataTableV2TabsProps } from '../components/TableTabs/DataTableV2Tabs.types';
+import type { IDataTableV2DatePlugin } from '../preDefinedPlugins/DataTableV2Date/DataTableV2Date.types';
+import type { IDataTableV2DateSearchFilterPlugin } from '../preDefinedPlugins/SearchFilter/SearchFilter.types';
+import type { IDataTableV2ColumnsVisibilityPlugin } from '../preDefinedPlugins/DataTableV2ColumnsVisibility/DataTableV2ColumnsVisibility.types';
 
 export interface IDataTableV2Props {
   isPagination?: boolean;
@@ -14,7 +14,7 @@ export interface IDataTableV2Props {
   loaderSkeletonRows?: number;
   initialSortConfig?: IDataTableV2SortingConfig;
   /** Default mode is none */
-  selectionMode?: "none" | "single" | "multiple";
+  selectionMode?: 'none' | 'single' | 'multiple';
   tableCommandBarProps?: IDataTableV2CommandBar;
 
   masterColumns: IDataTableV2MasterColumn[];
@@ -59,10 +59,7 @@ export interface IDataTableV2MasterColumn {
   // isActionProcessing?: boolean;
   // actionProccessMatchValue?: string | number | null;
   // onColumnHeadingRender?: (value: IDataTableColumn) => React.ReactNode | void;
-  onRowCellRender?: (
-    value: ITableV2MasterRowInfo,
-    row: any
-  ) => React.ReactNode | void;
+  onRowCellRender?: (value: ITableV2MasterRowInfo, row: any) => React.ReactNode | void;
   onRowCellValueRender?: (value: string, row: any) => string;
   /** This click will work if user click link button or button if  render type is link button or button */
   onActionClick?: (rowData: any) => void;
@@ -99,10 +96,7 @@ export interface IDataTableV2DetailColumn {
   defaultValue?: string;
   turncateLength?: number;
   renderType: DataTableV2RowRenderType;
-  onRowCellRender?: (
-    value: ITableV2DetailRowInfo,
-    row: any
-  ) => React.ReactNode | void;
+  onRowCellRender?: (value: ITableV2DetailRowInfo, row: any) => React.ReactNode | void;
   onRowCellValueRender?: (value: string, row: any) => string;
   /** This click will work if user click link button or button if  render type is link button or button */
   onActionClick?: (rowData: any) => void;
@@ -110,7 +104,7 @@ export interface IDataTableV2DetailColumn {
 
 export interface IDataTableV2GroupBy {
   columName: string;
-  columnDataType: "string" | "array";
+  columnDataType: 'string' | 'array';
 }
 
 export enum DataTableV2RowRenderType {
@@ -151,7 +145,7 @@ export interface IDataTableV2DetailRowData {
   [key: string]: any;
   referenceRowIndex: number;
 }
-export type sortingType = "asc" | "desc";
+export type sortingType = 'asc' | 'desc';
 export interface IDataTableV2SortingConfig {
   [key: string]: {
     direction: sortingType;
@@ -168,8 +162,8 @@ export interface IDataTableV2CommandBarCustomPlugin {
   ) => React.ReactNode;
 }
 
-
 export interface IDataTableV2CommandBar {
+  customCommandBar?: React.ReactNode;
   preDefinedPlugins: {
     dateFilter?: IDataTableV2DatePlugin;
     refresh?: {

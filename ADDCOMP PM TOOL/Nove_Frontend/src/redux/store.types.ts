@@ -18,6 +18,7 @@ import type {
   ISecurityState,
   IServiceState,
   IStudyProgramState,
+  ITaskListState,
   ITemplateState,
 } from './child-reducers';
 import { ICommentState } from './child-reducers/comments';
@@ -26,7 +27,7 @@ import { IUserProfileState } from './child-reducers/user-profile';
 import { IBranchState } from './child-reducers/data-management';
 import { IAutomationState } from './child-reducers/settings/automation/automation.types';
 import { ICommonState } from './child-reducers/common';
-import { ITaskActivityState, IProjectActivityState } from './child-reducers';
+import { IProjectActivityState } from './child-reducers';
 
 export interface ISearchQueryParams {
   status?: string;
@@ -96,7 +97,7 @@ export interface IStoreState {
     branch: IBranchState;
   };
   tasks: {
-    taskActivities: ITaskActivityState;
+    taskList: ITaskListState;
   };
   projects: {
     projectActivities: IProjectActivityState;

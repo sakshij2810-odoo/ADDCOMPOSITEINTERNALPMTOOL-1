@@ -1,13 +1,11 @@
-/* eslint-disable import/no-cycle */
-/* eslint-disable @typescript-eslint/consistent-type-imports */
-import { ISecurityRoleGroup } from 'src/views/application/management/security/auto-search/SecurityRoleGroupAutoSearch';
-import { IUserProfile } from 'src/redux';
+import { ICountryState, ICustomer, ITaskCategory, IUserProfile } from 'src/redux';
+import { IProject } from 'src/types/project';
 
-type IRemoveDuplicateItems = ISecurityRoleGroup;
+type IRemoveDuplicateItems = ICustomer | IUserProfile | IProject | ITaskCategory | ICountryState;
 
 export const removeDuplicateItems = (options: IRemoveDuplicateItems[], key: string) => {
   // return options.filter((item, index) => options.indexOf(item) === index);
-  // @ts-ignore
+  //@ts-ignore
   return [...new Map(options.map((item) => [item[key], item])).values()];
 };
 

@@ -18,11 +18,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import {
-  StatusRenderer,
-  TaskStatus,
-  TaskStatusRenderer,
-} from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
+import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
 import { CustomChip } from 'src/mui-components/CustomChip';
 import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
@@ -34,7 +30,7 @@ import {
 } from 'src/mui-components/formsComponents';
 import { ILoadState } from 'src/redux/store.enums';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
-import { IStoreState } from 'src/redux/initialStoreState';
+
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
@@ -62,17 +58,13 @@ import {
   IDataTableV2MasterColumn,
   IDataTableV2Props,
 } from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
-import { DataTableV2CustomFilterCommandBar } from 'src/mui-components/TableV2/components/DataTableV2CommandBar/DataTableV2CustomFilterCommandBar';
+
 import { AddOutlined, Close, Paid } from '@mui/icons-material';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
-import { PageTitleBar } from 'src/mui-components/PageTitleBar/PageTitleBar';
+
 import ManageTaskDialog from './ManageTasksDialog';
 import { Download } from '@mui/icons-material';
-import {
-  statusOptions,
-  TABLE_CACHING_KEYS,
-  TASK_STATUS_OPTIONS,
-} from 'src/constants/constants';
+import { statusOptions, TABLE_CACHING_KEYS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ChecklistIcon from '@mui/icons-material/Checklist';
@@ -90,12 +82,14 @@ import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches/U
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
 import { useAuthContext as useAuth } from 'src/auth/hooks';
+import { IStoreState } from 'src/redux';
+import { ProjectAutoSearchV2, TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches';
 
 // import { alpha } from "@mui/material/styles";
 
 export const TaskList: React.FC = () => {
   const navigate = useNavigate();
-  const { userInfo } = useAuth();
+  const { user } = useAuth();
   const dispatch = useDispatchWrapper();
 
   const { company } = useBillingCompanyContext();
@@ -121,7 +115,7 @@ export const TaskList: React.FC = () => {
 
   // Check if current user is already assigned
   const isCurrentUserAssigned = assignTo.some(
-    (assignee) => assignee.assignee_uuid === userInfo.user.user_uuid
+    (assignee) => assignee.assignee_uuid === user.user_uuid
   );
 
   // const [pagination, setPagination] = useState<{
@@ -221,7 +215,7 @@ export const TaskList: React.FC = () => {
     isOtherPropertiesContainsData,
     resetState,
   } = useTableV2State({
-    filtersInitialState: { defaultDateRange: 'last3Months', selectedTab: '-1' },
+    filtersInitialState: { defaultDateRange: 'last90Days', selectedTab: '-1' },
     pagination: {
       pageNumber: 1,
       rowsInPerPage: 100,
@@ -459,7 +453,7 @@ export const TaskList: React.FC = () => {
     // totalRecords: totalRecords,
     rowsPerPageOptions: pagination.rowsInPerPage,
     extraFetchFactor: pagination.extraFetchFactor,
-    isDataLoading: loading !== ILoadState.Loaded,
+    isDataLoading: loading !== ILoadState.succeeded,
     uniqueRowKeyName: 'id',
     tableCommandBarProps: {
       customCommandBar: (
@@ -691,18 +685,16 @@ export const TaskList: React.FC = () => {
                     if (isCurrentUserAssigned) {
                       // Remove current user from assignee list
                       setAssignTo(
-                        assignTo.filter(
-                          (assignee) => assignee.assignee_uuid !== userInfo.user.user_uuid
-                        )
+                        assignTo.filter((assignee) => assignee.assignee_uuid !== user.user_uuid)
                       );
                     } else {
                       // Add current user to assignee list
                       setAssignTo([
                         ...assignTo,
                         {
-                          assignee_uuid: userInfo.user.user_uuid,
-                          assignee_name: userInfo.user.first_name + ' ' + userInfo.user.last_name,
-                          assignee_email: userInfo.user.email,
+                          assignee_uuid: user.user_uuid,
+                          assignee_name: user.first_name + ' ' + user.last_name,
+                          assignee_email: user.email,
                         },
                       ]);
                     }

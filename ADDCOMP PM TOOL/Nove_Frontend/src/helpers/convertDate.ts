@@ -1,72 +1,52 @@
-/* eslint-disable no-else-return */
-import moment from 'moment';
+import moment from "moment";
 import {
   STANDARD_APP_DATE_FORMAT,
   STANDARD_APP_DATE_TIME_FORMAT,
-  STANDARD_APP_TIME_FORMAT,
-} from '../utils/format-date-time';
+  STANDARD_APP_HOUR_MINUTE_FORMAT,
+} from "../constants/constants";
 
 export const convertDate = (targetDate: string) => {
   let date = new Date(targetDate);
 
   date = new Date(date.getTime() + date.getTimezoneOffset() * 60000);
-  console.log(`${date.getFullYear()}-0${date.getMonth()}-${date.getDate()}`);
-  console.log(date);
 
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 };
 
-export const formatDate = (date: string | null): string => {
-  if (date) {
-    return moment(date).format(STANDARD_APP_DATE_FORMAT);
-  } else {
-    return '--';
-  }
+export const formatDate = (date: string) => {
+  return moment(date).format(STANDARD_APP_DATE_FORMAT);
 };
 
-export const formatDateWithTime = (date: string | null) => {
-  if (date) {
-    return moment(date).format(STANDARD_APP_DATE_TIME_FORMAT);
-  } else {
-    return '--';
+export const formatDateWithTime = (date: string) => {
+  return moment(date).format(STANDARD_APP_DATE_TIME_FORMAT);
+};
+export const formatHoursMinutes = (time: string | null | undefined) => {
+  if (!time) {
+    return "--";
   }
+
+  const m = moment(time);
+  return m.isValid() ? m.format(STANDARD_APP_HOUR_MINUTE_FORMAT) : "--";
 };
 
-export const formatDateTimeWithLocale = (date: string | null) => {
-  if (date) {
-    return moment(date).format('MMM DD, yyyy hh:mm A');
-  } else {
-    return '--';
-  }
-};
+export const formatDuration = (decimalHours: string | number): string => {
+  if (!decimalHours && decimalHours !== 0) return "";
 
-export const formatTime = (date: string | null) => {
-  if (date) {
-    return moment(date).format(STANDARD_APP_TIME_FORMAT);
-  } else {
-    return '--';
-  }
-};
+  const num =
+    typeof decimalHours === "string" ? parseFloat(decimalHours) : decimalHours;
 
+  if (isNaN(num) || num < 0) return "";
 
+  const totalMinutes = Math.round(num * 60);
 
-export function calculateDurationFromDates(from: string, to: string): string {
-  const fromDate = moment(from)
-  const toDate = moment(to)
+  const days = Math.floor(totalMinutes / (24 * 60));
+  const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+  const minutes = totalMinutes % 60;
 
-  const years = toDate.diff(fromDate, "years")
-  const months = toDate.diff(fromDate.clone().add(years, "years"), "months")
+  let result = "";
+  if (days > 0) result += `${days}d`;
+  if (hours > 0) result += (result ? " " : "") + `${hours}h`;
+  if (minutes > 0) result += (result ? " " : "") + `${minutes}m`;
 
-  let parts: string[] = []
-  if (years > 0) parts.push(`${years} year${years > 1 ? "s" : ""}`)
-  if (months > 0) parts.push(`${months} month${months > 1 ? "s" : ""}`)
-
-  return parts.length > 0 ? parts.join(" ") : "0 months"
-}
-
-export const formatDuration = (duration: string | null): string => {
-  if (!duration || duration.trim() === '') {
-    return '--';
-  }
-  return duration;
+  return result || "0m";
 };
