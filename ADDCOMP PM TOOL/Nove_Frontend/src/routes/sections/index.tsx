@@ -45,7 +45,7 @@ const appLayoutContent = (
 
 console.log('CONFIG.auth.skip ==>', CONFIG.auth.skip);
 export function Router() {
-  return useRoutes([
+  const routes = useRoutes([
     {
       path: '/',
       element: CONFIG.auth.skip ? (
@@ -82,4 +82,7 @@ export function Router() {
     { path: main_app_routes.errors.error403, element: <Page403 /> },
     { path: '*', element: <Navigate to={main_app_routes.errors.error404} replace /> },
   ]);
+
+  console.log('🔄 [ROUTER] Current routes configuration');
+  return routes;
 }

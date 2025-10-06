@@ -27,6 +27,7 @@ import { DataTableV2Provider } from './mui-components/TableV2/context/DataTableV
 import { MuiLoadingDialog } from './rm-components/MuiLoadingDialog/MuiLoadingDialog';
 import { RMSnackbarDialog } from './rm-components/RMSnackbarDialog/RMSnackbarDialog';
 import { SocketProvider } from './providers/socket-provider';
+import { BillingCompanyProvider } from './providers/billing-company-context';
 
 // ----------------------------------------------------------------------
 
@@ -46,18 +47,20 @@ export default function App() {
         <SettingsProvider settings={defaultSettings}>
           <ThemeProvider>
             <AuthProvider>
-              <SocketProvider>
-                <DataTableV2Provider tableConfig={{ stickyHeader: true }}>
-                  <MotionLazy>
-                    <CheckoutProvider>
-                      <Snackbar />
-                      <ProgressBar />
-                      <SettingsDrawer />
-                      <Router />
-                    </CheckoutProvider>
-                  </MotionLazy>
-                </DataTableV2Provider>
-              </SocketProvider>
+              <BillingCompanyProvider>
+                <SocketProvider>
+                  <DataTableV2Provider tableConfig={{ stickyHeader: true }}>
+                    <MotionLazy>
+                      <CheckoutProvider>
+                        <Snackbar />
+                        <ProgressBar />
+                        <SettingsDrawer />
+                        <Router />
+                      </CheckoutProvider>
+                    </MotionLazy>
+                  </DataTableV2Provider>
+                </SocketProvider>
+              </BillingCompanyProvider>
             </AuthProvider>
             <RMSnackbarDialog />
             <MuiLoadingDialog />

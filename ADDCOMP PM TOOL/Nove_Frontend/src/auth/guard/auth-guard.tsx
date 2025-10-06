@@ -1,88 +1,40 @@
-import { useState, useEffect, useCallback } from 'react';
-
+import { useEffect } from 'react';
 import { paths } from 'src/routes/paths';
 import { useRouter, usePathname, useSearchParams } from 'src/routes/hooks';
-
 import { CONFIG } from 'src/config-global';
-
 import { SplashScreen } from 'src/components/loading-screen';
-
 import { useAuthContext } from '../hooks';
-
-// ----------------------------------------------------------------------
 
 type Props = {
   children: React.ReactNode;
 };
 
 export function AuthGuard({ children }: Props) {
-  console.log('🔒 [AUTH-GUARD] Component mounted');
-
   const router = useRouter();
-
   const pathname = usePathname();
-
   const searchParams = useSearchParams();
+  const authContext = useAuthContext();
 
-  const { authenticated, loading } = useAuthContext();
+  // Use the actual property names from your context
+  const isAuthenticated = authContext.authenticated;
+  const isLoading = authContext.loading;
 
-  console.log('🔒 [AUTH-GUARD] State:', { authenticated, loading, pathname });
+  console.log('🔐 [AUTH-GUARD] Auth context:', {
+    isAuthenticated,
+    isLoading,
+    fullContext: authContext,
+  });
 
-  const [isChecking, setIsChecking] = useState<boolean>(true);
-
-  // const createQueryString = useCallback((name: string, value: string) => {
-
-  //   const params = new URLSearchParams(searchParams.toString());
-  //   console.log("createQueryString params 1 ====>", {
-  //     name, value,
-  //     params: params.toString(),
-  //   })
-  //   params.set(name, value);
-  //   console.log("createQueryString params 2 ====>", params.toString())
-  //   return params.toString();
-  // }, [searchParams]);
-
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-
-      // Collect all query parameters except 'returnTo'
-      const childParams = new URLSearchParams();
-      params.forEach((val, key) => {
-        if (key !== name) {
-          // skip 'returnTo' itself
-          childParams.append(key, val);
-        }
-      });
-
-      // Build the new returnTo value
-      let returnToValue = value;
-      const childParamsString = childParams.toString();
-      if (childParamsString) {
-        returnToValue += `?${childParamsString}`;
-      }
-      // Clear original params and only set 'returnTo'
-      const finalParams = new URLSearchParams();
-      finalParams.set(name, returnToValue);
-
-      return finalParams.toString();
-    },
-    [searchParams]
-  );
-
-  const checkPermissions = async (): Promise<void> => {
-    console.log('🔒 [AUTH-GUARD] checkPermissions called', { loading, authenticated });
-
-    if (loading) {
-      console.log('🔒 [AUTH-GUARD] Still loading, returning...');
+  useEffect(() => {
+    if (isLoading) {
+      console.log('🔐 [AUTH-GUARD] Still loading...');
       return;
     }
 
-    if (!authenticated) {
-      console.log('🔒 [AUTH-GUARD] Not authenticated, redirecting to login');
+    if (!isAuthenticated) {
+      console.log('🔐 [AUTH-GUARD] Not authenticated, redirecting to login');
 
       const { method } = CONFIG.auth;
-
       const signInPath = {
         jwt: paths.auth.jwt.signIn,
         auth0: paths.auth.auth0.signIn,
@@ -91,27 +43,31 @@ export function AuthGuard({ children }: Props) {
         supabase: paths.auth.supabase.signIn,
       }[method];
 
-      const href = `${signInPath}?${createQueryString('returnTo', pathname)}`;
+      const returnTo = searchParams.toString()
+        ? `${pathname}?${searchParams.toString()}`
+        : pathname;
+
+      const href = `${signInPath}?returnTo=${encodeURIComponent(returnTo)}`;
+      console.log('🔐 [AUTH-GUARD] Redirecting to:', href);
 
       router.replace(href);
-      return;
     }
+  }, [isAuthenticated, isLoading, router, pathname, searchParams]);
 
-    setIsChecking(false);
-  };
-
-  useEffect(() => {
-    checkPermissions();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authenticated, loading]);
-
-  if (isChecking) {
-    console.log('🔒 [AUTH-GUARD] Still checking, showing SplashScreen');
-
+  // If still loading, show splash screen
+  if (isLoading) {
+    console.log('🔐 [AUTH-GUARD] Loading, showing splash screen');
     return <SplashScreen />;
   }
 
-  console.log('🔒 [AUTH-GUARD] Rendering children (DashboardLayout)');
+  // If not authenticated but loading is false, we're in a redirect state
+  if (!isAuthenticated) {
+    console.log(
+      '🔐 [AUTH-GUARD] Not authenticated but loading complete, showing splash screen during redirect'
+    );
+    return <SplashScreen />;
+  }
 
+  console.log('🔐 [AUTH-GUARD] User authenticated, rendering children');
   return <>{children}</>;
 }

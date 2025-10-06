@@ -1,8 +1,6 @@
 import { Helmet } from 'react-helmet-async';
-
 import { CONFIG } from 'src/config-global';
 import { useAppConfiguration } from 'src/providers';
-import { ImageTest } from 'src/components/ImageTest';
 
 import { OverviewAppView } from 'src/sections/overview/app/view';
 
