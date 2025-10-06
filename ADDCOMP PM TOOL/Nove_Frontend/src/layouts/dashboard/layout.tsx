@@ -49,6 +49,8 @@ export type DashboardLayoutProps = {
 };
 
 export function DashboardLayout({ sx, children, header, data }: DashboardLayoutProps) {
+  console.log('📐 [DASHBOARD-LAYOUT] Component mounted');
+
   const theme = useTheme();
 
   const mobileNavOpen = useBoolean();
@@ -61,9 +63,14 @@ export function DashboardLayout({ sx, children, header, data }: DashboardLayoutP
 
   const navData = data?.nav ?? useSecureMenuList();
 
+  console.log('📐 [DASHBOARD-LAYOUT] navData:', navData);
+  console.log('📐 [DASHBOARD-LAYOUT] Rendering layout with children');
+
   const isNavMini = settings.navLayout === 'mini';
   const isNavHorizontal = settings.navLayout === 'horizontal';
   const isNavVertical = isNavMini || settings.navLayout === 'vertical';
+
+  console.log('📐 [DASHBOARD-LAYOUT] Rendering Main component with children');
 
   return (
     <LayoutSection

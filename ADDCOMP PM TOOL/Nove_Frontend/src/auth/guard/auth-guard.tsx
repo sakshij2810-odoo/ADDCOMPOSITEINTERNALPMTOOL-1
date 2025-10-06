@@ -16,6 +16,8 @@ type Props = {
 };
 
 export function AuthGuard({ children }: Props) {
+  console.log('🔒 [AUTH-GUARD] Component mounted');
+
   const router = useRouter();
 
   const pathname = usePathname();
@@ -23,6 +25,8 @@ export function AuthGuard({ children }: Props) {
   const searchParams = useSearchParams();
 
   const { authenticated, loading } = useAuthContext();
+
+  console.log('🔒 [AUTH-GUARD] State:', { authenticated, loading, pathname });
 
   const [isChecking, setIsChecking] = useState<boolean>(true);
 
@@ -38,37 +42,45 @@ export function AuthGuard({ children }: Props) {
   //   return params.toString();
   // }, [searchParams]);
 
-  const createQueryString = useCallback((name: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
+  const createQueryString = useCallback(
+    (name: string, value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
 
-    // Collect all query parameters except 'returnTo'
-    const childParams = new URLSearchParams();
-    params.forEach((val, key) => {
-      if (key !== name) { // skip 'returnTo' itself
-        childParams.append(key, val);
+      // Collect all query parameters except 'returnTo'
+      const childParams = new URLSearchParams();
+      params.forEach((val, key) => {
+        if (key !== name) {
+          // skip 'returnTo' itself
+          childParams.append(key, val);
+        }
+      });
+
+      // Build the new returnTo value
+      let returnToValue = value;
+      const childParamsString = childParams.toString();
+      if (childParamsString) {
+        returnToValue += `?${childParamsString}`;
       }
-    });
+      // Clear original params and only set 'returnTo'
+      const finalParams = new URLSearchParams();
+      finalParams.set(name, returnToValue);
 
-    // Build the new returnTo value
-    let returnToValue = value;
-    const childParamsString = childParams.toString();
-    if (childParamsString) {
-      returnToValue += `?${childParamsString}`;
-    }
-    // Clear original params and only set 'returnTo'
-    const finalParams = new URLSearchParams();
-    finalParams.set(name, returnToValue);
-
-    return finalParams.toString();
-  }, [searchParams]);
-
+      return finalParams.toString();
+    },
+    [searchParams]
+  );
 
   const checkPermissions = async (): Promise<void> => {
+    console.log('🔒 [AUTH-GUARD] checkPermissions called', { loading, authenticated });
+
     if (loading) {
+      console.log('🔒 [AUTH-GUARD] Still loading, returning...');
       return;
     }
 
     if (!authenticated) {
+      console.log('🔒 [AUTH-GUARD] Not authenticated, redirecting to login');
+
       const { method } = CONFIG.auth;
 
       const signInPath = {
@@ -94,8 +106,12 @@ export function AuthGuard({ children }: Props) {
   }, [authenticated, loading]);
 
   if (isChecking) {
+    console.log('🔒 [AUTH-GUARD] Still checking, showing SplashScreen');
+
     return <SplashScreen />;
   }
+
+  console.log('🔒 [AUTH-GUARD] Rendering children (DashboardLayout)');
 
   return <>{children}</>;
 }

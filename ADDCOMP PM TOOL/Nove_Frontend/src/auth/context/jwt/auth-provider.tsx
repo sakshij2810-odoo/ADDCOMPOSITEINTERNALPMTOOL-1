@@ -28,15 +28,24 @@ export function AuthProvider({ children }: Props) {
   });
 
   const checkUserSession = useCallback(async () => {
+    console.log('🔐 [AUTH-PROVIDER] checkUserSession called');
     try {
       const accessToken = getAccessTokenFromStorage();
       const authUserInfo = getAuthUserFromStorage();
+      
+      console.log('🔐 [AUTH-PROVIDER] Retrieved from storage:', { 
+        hasToken: !!accessToken, 
+        tokenValid: accessToken ? isValidToken(accessToken) : false,
+        hasUserInfo: !!authUserInfo,
+        userInfo: authUserInfo
+      });
       
       if (accessToken && isValidToken(accessToken) && authUserInfo) {
         setSession(accessToken);
         
         // Check if user_uuid exists in stored auth data
         let userUuid = authUserInfo.user_uuid;
+        console.log('🔐 [AUTH-PROVIDER] User UUID:', userUuid);
         
         // If user_uuid is missing, try to extract it from the JWT token
         if (!userUuid) {
@@ -59,8 +68,10 @@ export function AuthProvider({ children }: Props) {
         // Update localStorage with the complete user info including user_uuid
         saveAuthUserIntoStorage(currentUserInfo);
         
+        console.log('🔐 [AUTH-PROVIDER] Setting authenticated state with user:', currentUserInfo);
         setState({ user: currentUserInfo, loading: false });
       } else {
+        console.log('🔐 [AUTH-PROVIDER] No valid session found, setting unauthenticated');
         setState({ user: null, loading: false });
       }
     } catch (error) {
@@ -79,6 +90,14 @@ export function AuthProvider({ children }: Props) {
   const checkAuthenticated = state.user?.user_uuid ? 'authenticated' : 'unauthenticated';
 
   const status = state.loading ? 'loading' : checkAuthenticated;
+
+  console.log('🔐 [AUTH-PROVIDER] Current auth state:', { 
+    hasUser: !!state.user, 
+    userUuid: state.user?.user_uuid,
+    loading: state.loading,
+    status,
+    authenticated: status === 'authenticated'
+  });
 
   const memoizedValue = useMemo(() => ({
     user: state.user
