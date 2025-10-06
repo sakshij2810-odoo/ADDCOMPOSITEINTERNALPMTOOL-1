@@ -89,9 +89,10 @@ export function JwtSignInView() {
       await checkUserSession?.();
 
       const returnTo = queryParam || '/';
-      console.log('🚀 [LOGIN] Login successful, navigating to:', returnTo);
+      console.log('🚀 [LOGIN] Login successful, redirecting to:', returnTo);
       
-      router.replace(returnTo);
+      // Force a full page redirect to ensure auth state is recognized
+      window.location.href = returnTo;
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
