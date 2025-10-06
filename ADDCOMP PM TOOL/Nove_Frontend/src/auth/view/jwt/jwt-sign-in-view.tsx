@@ -89,14 +89,9 @@ export function JwtSignInView() {
       await checkUserSession?.();
 
       const returnTo = queryParam || '/';
-      console.log('returnTo ==>', returnTo);
+      console.log('🚀 [LOGIN] Login successful, navigating to:', returnTo);
       
-      // Use setTimeout to ensure state update propagates before navigation
-      setTimeout(() => {
-        console.log('🚀 [LOGIN] Navigating to:', returnTo);
-        router.replace(returnTo);
-        console.log('🚀 [LOGIN] Navigation triggered');
-      }, 100);
+      router.replace(returnTo);
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
