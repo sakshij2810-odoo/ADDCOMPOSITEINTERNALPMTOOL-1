@@ -51,7 +51,8 @@ import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTask/sc
 import { getRandomColors } from 'src/helpers/getRandomColors';
 import { getBothInitials } from 'src/helpers/formatText';
 import moment from 'moment';
-import { STANDARD_APP_DATE_FORMAT, TASK_STATUS_OPTIONS } from 'src/constants/constants';
+import { TASK_STATUS_OPTIONS } from 'src/constants/constants';
+import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
 import ManageTaskDialog from './ManageTasksDialog';
 import { PriorityPopover } from 'src/mui-components/Priority/PriorityPopover';
 import { CustomDatePickerPopover } from 'src/mui-components/formsComponents/CustomDatePickerPopover';

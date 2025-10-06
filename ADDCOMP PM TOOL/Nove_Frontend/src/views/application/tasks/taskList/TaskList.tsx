@@ -32,7 +32,7 @@ import {
   CustomSwitch,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
-import { LoadState } from 'src/redux/store.enums';
+import { ILoadState } from 'src/redux/store.enums';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { IStoreState } from 'src/redux/initialStoreState';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
@@ -53,7 +53,8 @@ import { useBillingCompanyContext } from 'src/providers';
 import { formatDate, formatDuration } from 'src/helpers';
 import { getBothInitials } from 'src/helpers/formatText';
 // getRandomColors helper doesn't exist - using inline function
-const getRandomColors = (name: string) => `hsl(${(name?.charCodeAt(0) || 0) * 137.5 % 360}, 70%, 50%)`;
+const getRandomColors = (name: string) =>
+  `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
 import {
@@ -68,11 +69,11 @@ import { PageTitleBar } from 'src/mui-components/PageTitleBar/PageTitleBar';
 import ManageTaskDialog from './ManageTasksDialog';
 import { Download } from '@mui/icons-material';
 import {
-  STANDARD_APP_DATE_FORMAT,
   statusOptions,
   TABLE_CACHING_KEYS,
   TASK_STATUS_OPTIONS,
 } from 'src/constants/constants';
+import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ChecklistIcon from '@mui/icons-material/Checklist';
 // import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
@@ -850,9 +851,7 @@ export const TaskList: React.FC = () => {
         renderType: DataTableV2RowRenderType.CHIP_WARNING,
         onRowCellRender: (value, row: ITaskListItem) => {
           const rowIndex = value.column.rowIndex;
-          return (
-            <TaskStatusRenderer status={row.status} size="medium" />
-          );
+          return <TaskStatusRenderer status={row.status} size="medium" />;
         },
       },
       // {
