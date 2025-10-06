@@ -2,15 +2,21 @@ const { Pool } = require("pg");
 require("dotenv").config();
 
 // Database connection configuration
-const dbConfig = {
+const dbConfig = process.env.DATABASE_URL ? {
+  connectionString: process.env.DATABASE_URL,
+  ssl: false,
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
+} : {
   user: process.env.DB_USER || "sakshikalyanjadhav",
   host: process.env.DB_HOST || "localhost",
   database: process.env.DB_NAME || "pm_platform",
   password: process.env.DB_PASSWORD || "",
   port: process.env.DB_PORT || 5432,
-  max: 20, // Maximum number of clients in the pool
-  idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
-  connectionTimeoutMillis: 2000, // Return an error after 2 seconds if connection could not be established
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
 };
 
 // Create a connection pool

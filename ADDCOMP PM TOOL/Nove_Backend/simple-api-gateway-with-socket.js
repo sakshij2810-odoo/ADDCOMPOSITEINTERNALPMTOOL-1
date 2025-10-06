@@ -106,30 +106,33 @@ io.on("connection", (socket) => {
   console.log("🔌 [SOCKET] Client origin:", socket.handshake.headers.origin);
   console.log("🔌 [SOCKET] Client address:", socket.handshake.address);
 
+  // Immediately emit connected event for successful connection
+  socket.emit("connected", { success: true, socketId: socket.id });
+
   // Handle authentication
   socket.on("authenticate", (data) => {
     console.log("🔐 [SOCKET] Authentication request:", data);
-    // For now, just acknowledge the connection
     socket.emit("authenticated", { success: true, socketId: socket.id });
   });
 
   // Handle chat messages
   socket.on("send_message", (data) => {
     console.log("💬 [SOCKET] Message received:", data);
-    // Broadcast to all connected clients
-    io.emit("new_message", data);
+    io.emit("conversation:new_message", data);
   });
 
   // Handle user join
   socket.on("user_join", (data) => {
     console.log("👤 [SOCKET] User joined:", data);
     socket.broadcast.emit("user_joined", data);
+    socket.broadcast.emit("user_status", { user_uuid: data.user_uuid, isOnline: true, timestamp: new Date() });
   });
 
   // Handle user leave
   socket.on("user_leave", (data) => {
     console.log("👋 [SOCKET] User left:", data);
     socket.broadcast.emit("user_left", data);
+    socket.broadcast.emit("user_status", { user_uuid: data.user_uuid, isOnline: false, timestamp: new Date() });
   });
 
   // Handle disconnect

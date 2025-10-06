@@ -57,27 +57,26 @@ app.get("/api/v1/conversation/get-conversation", async (req, res) => {
         cm.create_ts as last_message_time,
         cm.attachment as last_message_attachment,
         ARRAY_AGG(DISTINCT jsonb_build_object(
-          'user_uuid', COALESCE(cp.participant_uuid, cm2.sender_uuid, cm2.receiver_uuid),
+          'user_uuid', cp_all.participant_uuid,
           'user_name', COALESCE(u.first_name || ' ' || COALESCE(u.last_name, ''), 'Unknown User'),
           'user_role', COALESCE(ur.role_value, 'EMPLOYEE'),
           'user_email', u.email,
           'avatar_url', u.photo,
           'phone_number', u.mobile,
           'status', 'online'
-        )) FILTER (WHERE COALESCE(cp.participant_uuid, cm2.sender_uuid, cm2.receiver_uuid) != $1) as participants
+        )) FILTER (WHERE cp_all.participant_uuid IS NOT NULL AND cp_all.participant_uuid != $1) as participants
       FROM conversations c
-      LEFT JOIN conversation_participants cp ON c.conversation_uuid = cp.conversation_uuid
-      LEFT JOIN conversation_messages cm2 ON c.conversation_uuid = cm2.conversation_uuid
+      INNER JOIN conversation_participants cp_self ON c.conversation_uuid = cp_self.conversation_uuid AND cp_self.participant_uuid = $1
+      LEFT JOIN conversation_participants cp_all ON c.conversation_uuid = cp_all.conversation_uuid
       LEFT JOIN conversation_messages cm ON c.conversation_uuid = cm.conversation_uuid 
         AND cm.create_ts = (
           SELECT MAX(create_ts) 
           FROM conversation_messages 
           WHERE conversation_uuid = c.conversation_uuid
         )
-      LEFT JOIN users u ON COALESCE(cp.participant_uuid, cm2.sender_uuid, cm2.receiver_uuid) = u.user_uuid
+      LEFT JOIN users u ON cp_all.participant_uuid = u.user_uuid
       LEFT JOIN user_roles ur ON u.role_uuid = ur.role_uuid
-      WHERE (cp.participant_uuid = $1 OR cm2.sender_uuid = $1 OR cm2.receiver_uuid = $1)
-        AND c.status = 'ACTIVE'
+      WHERE c.status = 'ACTIVE'
       GROUP BY c.conversation_uuid, c.conversation_name, cm.messages_uuid, cm.message, 
                cm.sender_uuid, cm.receiver_uuid, cm.create_ts, cm.attachment
       ORDER BY c.conversation_uuid, cm.create_ts DESC NULLS LAST
