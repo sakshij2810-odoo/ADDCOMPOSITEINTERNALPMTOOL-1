@@ -79,6 +79,7 @@ app.get("/health", (req, res) => {
       leads: "http://localhost:3006",
       analytics: "http://localhost:3007",
       security: "http://localhost:3008",
+      conversation: "http://localhost:3009",
     },
   });
 });
@@ -275,6 +276,9 @@ app.use("/api/v1/lead", createDirectProxy(3006));
 // Analytics Service Routes
 app.use("/api/v1/analytics", createDirectProxy(3007));
 
+// Conversation Service Routes
+app.use("/api/v1/conversation", createDirectProxy(3009));
+
 // General/Other Routes (for backward compatibility)
 app.use("/api/v1/general", createDirectProxy(3005)); // Using company service for general routes
 
@@ -304,6 +308,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`   Leads Service: http://localhost:3006`);
   console.log(`   Analytics Service: http://localhost:3007`);
   console.log(`   Security Service: http://localhost:3008`);
+  console.log(`   Conversation Service: http://localhost:3009`);
 });
 
 // Graceful shutdown
