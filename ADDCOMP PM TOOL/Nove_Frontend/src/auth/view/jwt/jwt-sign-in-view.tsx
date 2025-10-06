@@ -90,7 +90,11 @@ export function JwtSignInView() {
 
       const returnTo = queryParam || '/';
       console.log('returnTo ==>', returnTo);
-      router.push(returnTo);
+      
+      // Use setTimeout to ensure state update propagates before navigation
+      setTimeout(() => {
+        router.replace(returnTo);
+      }, 100);
     } catch (error) {
       console.error(error);
       setErrorMsg(typeof error === 'string' ? error : error.message);
