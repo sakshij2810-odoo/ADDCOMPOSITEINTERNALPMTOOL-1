@@ -48,7 +48,7 @@ export const defaultStoreState: IStoreState = {
 
   loadingAndSnackbar: defaultLoadingAndSnackbarState,
   configurations: {
-    comapny: defaultCompanyInformationState,
+    company: defaultCompanyInformationState,
   },
   management: {
     settings: {

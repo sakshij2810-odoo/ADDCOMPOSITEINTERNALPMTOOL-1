@@ -31,7 +31,7 @@ export interface IAddTodoTaskProps {
 export const AddTodoTask: React.FC<IAddTodoTaskProps> = (props) => {
   const { open, task, onAdd, onClose } = props;
   const loginedUserInfo = useLoggedInUserInfo();
-  const { comapny } = useBillingCompanyContext();
+  const { company } = useBillingCompanyContext();
 
   const [file, setFile] = React.useState<File | any>(null);
 

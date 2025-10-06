@@ -47,7 +47,7 @@ export const root_reducer = combineReducers({
   templates: templatesReducer,
   loadingAndSnackbar: loadingAndSnackbarReducer,
   configurations: combineReducers({
-    comapny: comapnyInformationReducer,
+    company: comapnyInformationReducer,
   }),
   management: combineReducers({
     settings: combineReducers({

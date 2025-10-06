@@ -88,9 +88,9 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 
   // onAdd,
 }) => {
-  const { comapny } = useBillingCompanyContext();
+  const { company } = useBillingCompanyContext();
   const theme = useTheme();
-  console.log('companyName', comapny.customer_name);
+  console.log('companyName', company.customer_name);
   const { subTaskList: subTasks, subTaskListLoading: loading } = useSelector(
     (storeState: IStoreState) => storeState.tasks.taskList
   );
@@ -122,8 +122,8 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
             ...values,
             type: values.type,
             ...(!values.task_uuid && {
-              billing_company_uuid: comapny.customer_uuid,
-              billing_company_name: comapny.customer_name as string,
+              billing_company_uuid: company.customer_uuid,
+              billing_company_name: company.customer_name as string,
               type_name: typeName,
               type_uuid: typeUuid,
             }),

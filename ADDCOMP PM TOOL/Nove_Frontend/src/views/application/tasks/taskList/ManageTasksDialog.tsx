@@ -101,7 +101,7 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
     error,
   } = useSelector((storeState: IStoreState) => storeState.comment.allComments);
   const dispatch = useDispatchWrapper();
-  const { comapny } = useBillingCompanyContext();
+  const { company } = useBillingCompanyContext();
   const { userInfo } = useAuth();
 
   const [editingDescription, setEditingDescription] = useState(false);
@@ -155,7 +155,7 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
     //   return errors;
     // },
     onSubmit: async (values) => {
-      if (comapny.customer_uuid && comapny.customer_name) {
+      if (company.customer_uuid && company.customer_name) {
         const finalValues = {
           ...values,
           title: editedTitle,
@@ -181,8 +181,8 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
             {
               ...finalValues,
               type: values.type,
-              billing_company_uuid: comapny.customer_uuid,
-              billing_company_name: comapny.customer_name,
+              billing_company_uuid: company.customer_uuid,
+              billing_company_name: company.customer_name,
               // }),
             },
             (isSuccess) => {

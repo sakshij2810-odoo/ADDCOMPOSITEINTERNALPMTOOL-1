@@ -66,8 +66,8 @@ export const UserAutoSearchMultiSelectPopover: React.FC<IUserAutoSearchMultiSele
   showClearIcon = true,
   maxAvatars = 4,
 }) => {
-  // const { comapny } = useBillingCompanyContext();
-  const comapny = { customer_uuid: null };
+  // const { company } = useBillingCompanyContext();
+  const company = { customer_uuid: null };
   const { userInfo } = useAuth();
   const { email: loginedUserEmail } = useLoggedInUserInfo();
 
@@ -143,7 +143,7 @@ export const UserAutoSearchMultiSelectPopover: React.FC<IUserAutoSearchMultiSele
             ...(search?.length > 0 && { columns: 'full_name', value: search }),
             pageNo: 1,
             itemPerPage: 1000,
-            billing_company_uuid: comapny?.customer_uuid,
+            billing_company_uuid: company?.customer_uuid,
             status: 'ACTIVE',
           },
         });

@@ -24,8 +24,8 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
     (storeState: IStoreState) => storeState.tasks.taskCategory
   );
   React.useEffect(() => {
-    if (customer.comapny.customer_uuid) {
-      dispatch(fetchTaskCategoryAsync(categoryUUID, customer.comapny.customer_uuid));
+    if (customer.company.customer_uuid) {
+      dispatch(fetchTaskCategoryAsync(categoryUUID, customer.company.customer_uuid));
     }
   }, [categoryUUID]);
   return (

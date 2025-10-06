@@ -21,16 +21,16 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
   const [loading, setLoading] = React.useState<boolean>(false);
   const [search, setSearchText] = React.useState<string>('');
   const [openCreateUser, setOpenCreateUser] = React.useState<'QUICK' | 'FULL' | null>(null);
-  // const { comapny } = useBillingCompanyContext();
-  const comapny = { customer_uuid: null };
+  // const { company } = useBillingCompanyContext();
+  const company = { customer_uuid: null };
 
   const fetchAllProjects = async () => {
     setLoading(true);
     try {
       let query = `status=ACTIVE&pageNo=1&itemPerPage=1000`; // you can paginate if too large
 
-      if (comapny.customer_uuid) {
-        query += `&billing_company_uuid=${comapny.customer_uuid}`;
+      if (company.customer_uuid) {
+        query += `&billing_company_uuid=${company.customer_uuid}`;
       }
 
       const res = await axios_base_api.get<{ data: IProject[] }>(`/project/get-project?${query}`);

@@ -35,15 +35,15 @@ export const TaskCategoryAutoSeach: React.FC<ITaskCategoryAutoSearchV2Props> = (
   const [loading, setLoading] = React.useState<boolean>(false);
   const [search, setSearchText] = React.useState<string>('');
 
-  // const { comapny } = useBillingCompanyContext();
-  const comapny = { customer_uuid: null };
+  // const { company } = useBillingCompanyContext();
+  const company = { customer_uuid: null };
 
   const fetchCategories = async () => {
     setLoading(true);
     try {
       let query = `status=ACTIVE&pageNo=1&itemPerPage=1000`;
-      if (comapny.customer_uuid) {
-        query += `&billing_company_uuid=${comapny.customer_uuid}`;
+      if (company.customer_uuid) {
+        query += `&billing_company_uuid=${company.customer_uuid}`;
       }
       const res = await axios_base_api.get<{ data: ITaskCategory[] }>(`/category/get-category?${query}`);
       setAllCategories(res.data.data);

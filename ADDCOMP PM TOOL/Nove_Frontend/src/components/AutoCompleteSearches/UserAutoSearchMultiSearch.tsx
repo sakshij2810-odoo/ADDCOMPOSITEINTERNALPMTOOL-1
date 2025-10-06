@@ -78,8 +78,8 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
   } = props;
   const { userInfo } = useAuth();
   const { email: loginedUserEmail } = useLoggedInUserInfo();
-  // const { comapny } = useBillingCompanyContext();
-  const comapny = { customer_uuid: null };
+  // const { company } = useBillingCompanyContext();
+  const company = { customer_uuid: null };
   const theme = useTheme();
 
   const [usersList, setUsersList] = useState<IUsers[]>([]);
@@ -106,7 +106,7 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
             ...(search?.length > 0 && { columns: 'full_name', value: search }),
             pageNo: 1,
             itemPerPage: 1000,
-            billing_company_uuid: comapny?.customer_uuid,
+            billing_company_uuid: company?.customer_uuid,
           },
         });
 

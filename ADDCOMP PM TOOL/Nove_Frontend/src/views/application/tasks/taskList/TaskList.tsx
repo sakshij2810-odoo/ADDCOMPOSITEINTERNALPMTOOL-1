@@ -97,7 +97,7 @@ export const TaskList: React.FC = () => {
   const { userInfo } = useAuth();
   const dispatch = useDispatchWrapper();
 
-  const { comapny } = useBillingCompanyContext();
+  const { company } = useBillingCompanyContext();
 
   // const [selectedTask, setSelectedTask] = React.useState<ITaskListItem | null>(
   //   null,
@@ -115,7 +115,6 @@ export const TaskList: React.FC = () => {
   const { list, totalRecords, loading } = useSelector(
     (storeState: IStoreState) => storeState.tasks.taskList
   );
-  const customer = useBillingCompanyContext();
 
   const [assignTo, setAssignTo] = React.useState<IAssignee[]>([]);
 
@@ -252,7 +251,7 @@ export const TaskList: React.FC = () => {
   };
 
   const fetchList = () => {
-    if (customer.comapny.customer_uuid) {
+    if (company.customer_uuid) {
       dispatch(
         fetchTaskListNewAsync(
           pagination.pageNumber,
@@ -260,7 +259,7 @@ export const TaskList: React.FC = () => {
           pagination.apiFetchRowCount,
           dateState.dates,
           searchState,
-          customer.comapny.customer_uuid,
+          company.customer_uuid,
           {
             ...debouncedSearchName,
             schedule_date: otherCustomStateProperties['schedule_date'] || '',
@@ -294,7 +293,7 @@ export const TaskList: React.FC = () => {
         dateState.dates,
         searchState, // filters from search bar
         debouncedSearchName, // advanced filters (project, category, etc.)
-        customer.comapny.customer_uuid, // billing company
+        company.customer_uuid, // billing company
         assignTo.map((assignee) => assignee.assignee_uuid), // assigned user
         async (data) => {
           if (data && data.length > 0) {
@@ -1137,6 +1136,7 @@ export const TaskList: React.FC = () => {
     fetchList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    company.customer_uuid,
     pagination,
     dateState.dates,
     searchState,

@@ -16,7 +16,7 @@ import { ILoadState } from 'src/redux/store.enums';
 import { main_app_routes } from 'src/routes/paths';
 
 const ManageCompanyInformation: React.FC = () => {
-  const { data, loading } = useAppSelector((state: IStoreState) => state.configurations.comapny);
+  const { data, loading } = useAppSelector((state: IStoreState) => state.configurations.company);
   const [logo, setLogo] = React.useState<File | null>(null);
   const [favIcon, setFavIcon] = React.useState<File | null>(null);
 

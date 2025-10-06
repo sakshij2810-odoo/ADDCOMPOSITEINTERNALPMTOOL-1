@@ -56,8 +56,8 @@ export const Board: React.FC = () => {
   );
   const [taskBoardState, setTaskBoardState] = useState<ITaskBaord>(initialTaskBoardState['data']);
   const dispatch = useDispatchWrapper();
-  const { comapny } = useBillingCompanyContext();
-  const billing_company_uuid = comapny.customer_uuid;
+  const { company } = useBillingCompanyContext();
+  const billing_company_uuid = company.customer_uuid;
   const location = useLocation();
   const taskStatus = location.state?.status || '-1';
 
@@ -221,7 +221,7 @@ export const Board: React.FC = () => {
   };
 
   const fetchList = () => {
-    if (customer.comapny.customer_uuid) {
+    if (customer.company.customer_uuid) {
       dispatch(
         fetchTaskbaordAsync(
           {
@@ -232,7 +232,7 @@ export const Board: React.FC = () => {
             toDate: date.toDate,
             projectName: selectedProject.project_name,
           },
-          customer.comapny.customer_uuid
+          customer.company.customer_uuid
         )
       );
     }
@@ -255,7 +255,7 @@ export const Board: React.FC = () => {
 
   React.useEffect(() => {
     const fetchTaskCount = async () => {
-      const data = await getTaskCount(customer.comapny.customer_uuid || '');
+      const data = await getTaskCount(customer.company.customer_uuid || '');
       setTaskCount(data);
     };
 

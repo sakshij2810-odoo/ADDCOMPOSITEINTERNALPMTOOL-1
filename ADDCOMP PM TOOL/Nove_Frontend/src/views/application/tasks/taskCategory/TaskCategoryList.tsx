@@ -183,7 +183,7 @@ export const TaskCategoryList: React.FC = () => {
                       columns: searchColumns,
                       value: search,
                     },
-                    customer.comapny.customer_uuid || ''
+                    customer.company.customer_uuid || ''
                   )
                 }
                 filePrefixName={'Task Category Report'}
@@ -294,7 +294,7 @@ export const TaskCategoryList: React.FC = () => {
   };
 
   const fetchList = () => {
-    if (customer.comapny.customer_uuid) {
+    if (customer.company.customer_uuid) {
       dispatch(
         fetchTaskCategoryListAsync(
           {
@@ -306,7 +306,7 @@ export const TaskCategoryList: React.FC = () => {
             fromDate: date.fromDate,
             toDate: date.toDate,
           },
-          customer.comapny.customer_uuid
+          customer.company.customer_uuid
         )
       );
     }

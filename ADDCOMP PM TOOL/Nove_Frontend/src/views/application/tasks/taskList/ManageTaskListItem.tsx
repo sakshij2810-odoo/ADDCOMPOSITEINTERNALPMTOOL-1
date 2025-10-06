@@ -44,7 +44,7 @@ export const ManageTaskListItem: React.FC<ManageTaskListItemProps> = (props) => 
   const dispatch = useDispatchWrapper();
   // const [file, setFile] = React.useState<File | null>(null);
   const loginedUserInfo = useLoggedInUserInfo();
-  const { comapny } = useBillingCompanyContext();
+  const { company } = useBillingCompanyContext();
 
   const customer = useBillingCompanyContext();
   const { values, errors, handleChange, handleSubmit, setValues, setFieldValue } = useFormik({
@@ -78,8 +78,8 @@ export const ManageTaskListItem: React.FC<ManageTaskListItemProps> = (props) => 
             ...values,
             type: 'project',
             ...(!values.task_uuid && {
-              billing_company_uuid: comapny.customer_uuid,
-              billing_company_name: comapny.customer_name,
+              billing_company_uuid: company.customer_uuid,
+              billing_company_name: company.customer_name,
             }),
           },
           (isSuccess) => {
@@ -110,8 +110,8 @@ export const ManageTaskListItem: React.FC<ManageTaskListItemProps> = (props) => 
   const { role_value } = useLoggedInUserInfo();
 
   React.useEffect(() => {
-    if (customer.comapny.customer_uuid && task.category_uuid) {
-      dispatch(fetchTaskCategoryAsync(values.category_uuid, customer.comapny.customer_uuid));
+    if (customer.company.customer_uuid && task.category_uuid) {
+      dispatch(fetchTaskCategoryAsync(values.category_uuid, customer.company.customer_uuid));
     }
   }, [values.category_uuid]);
 
@@ -120,12 +120,12 @@ export const ManageTaskListItem: React.FC<ManageTaskListItemProps> = (props) => 
     if (!values.billing_company_uuid) {
       newValues = {
         ...newValues,
-        billing_company_name: comapny.customer_name,
-        billing_company_uuid: comapny.customer_uuid as string,
+        billing_company_name: company.customer_name,
+        billing_company_uuid: company.customer_uuid as string,
       };
     }
     setValues(newValues);
-  }, [task, comapny]);
+  }, [task, company]);
 
   useEffect(() => {
     return () => {

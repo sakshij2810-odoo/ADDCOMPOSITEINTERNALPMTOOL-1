@@ -80,7 +80,7 @@ export interface IStoreState {
   templates: ITemplateState;
   loadingAndSnackbar: ILoadingAndSnackbarState;
   configurations: {
-    comapny: ICompanyInformationState;
+    company: ICompanyInformationState;
   };
   management: {
     settings: {

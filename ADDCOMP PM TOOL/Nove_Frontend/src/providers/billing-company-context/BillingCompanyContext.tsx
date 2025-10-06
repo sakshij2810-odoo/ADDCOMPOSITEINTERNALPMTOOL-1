@@ -7,7 +7,7 @@ interface BillingCompany {
 }
 
 interface BillingCompanyContextType {
-  comapny: BillingCompany;
+  company: BillingCompany;
 }
 
 const BillingCompanyContext = createContext<BillingCompanyContextType | undefined>(undefined);
@@ -16,7 +16,7 @@ export function BillingCompanyProvider({ children }: { children: ReactNode }) {
   const { user } = useAuthContext();
   
   const billingCompany: BillingCompanyContextType = {
-    comapny: {
+    company: {
       customer_uuid: user?.user_uuid || '',
       company_name: user?.branch_name || '',
     },
