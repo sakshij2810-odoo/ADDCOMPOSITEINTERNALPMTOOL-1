@@ -1,5 +1,5 @@
 import React from 'react';
-import { RightPanel } from 'src/mui-components/RightPanel';
+import { MuiRightPanel } from 'src/mui-components/RightPanel';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import { fetchTaskCategoryAsync } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
 import { useDispatchWrapper } from 'src/hooks';
@@ -29,12 +29,11 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
     }
   }, [categoryUUID]);
   return (
-    <RightPanel
+    <MuiRightPanel
       open={open}
       heading={'Category Details'}
       width="40%"
-      // isWrappedWithForm
-      // onFormSubmit={handleSubmit}
+      onClose={onClose}
       actionButtons={() => (
         <>
           <Stack direction={'row'} spacing={2}>
@@ -47,7 +46,7 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
     >
       <Divider />
       <PageLoader
-        loading={TaskCategoryLoading === ILoadState.InProgress}
+        loading={TaskCategoryLoading === LoadState.InProgress}
         error={error ? { message: error } : null}
       >
         <Box sx={{ marginTop: '10px' }}>
@@ -58,6 +57,6 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
           </Typography>
         </Box>
       </PageLoader>
-    </RightPanel>
+    </MuiRightPanel>
   );
 };
