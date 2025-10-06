@@ -63,3 +63,10 @@ export function calculateDurationFromDates(from: string, to: string): string {
 
   return parts.length > 0 ? parts.join(" ") : "0 months"
 }
+
+export const formatDuration = (duration: string | null): string => {
+  if (!duration || duration.trim() === '') {
+    return '--';
+  }
+  return duration;
+};
