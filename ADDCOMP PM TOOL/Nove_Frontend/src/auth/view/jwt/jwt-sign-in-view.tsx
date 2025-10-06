@@ -93,7 +93,9 @@ export function JwtSignInView() {
       
       // Use setTimeout to ensure state update propagates before navigation
       setTimeout(() => {
+        console.log('🚀 [LOGIN] Navigating to:', returnTo);
         router.replace(returnTo);
+        console.log('🚀 [LOGIN] Navigation triggered');
       }, 100);
     } catch (error) {
       console.error(error);
