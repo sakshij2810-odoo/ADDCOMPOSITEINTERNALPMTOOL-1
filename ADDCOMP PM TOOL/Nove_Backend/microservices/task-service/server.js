@@ -17,7 +17,7 @@ app.use(
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Request-ID"],
-  })
+  }),
 );
 
 // Rate limiting
@@ -51,50 +51,6 @@ app.get("/health", (req, res) => {
     port: PORT,
   });
 });
-
-// Mock tasks data
-const mockTasks = [
-  {
-    id: "task-1",
-    projectId: "project-1",
-    title: "Implement user authentication",
-    description: "Set up JWT-based authentication system",
-    status: "IN_PROGRESS",
-    priority: "HIGH",
-    taskType: "DEVELOPMENT",
-    assignedTo: "user-1",
-    dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "task-2",
-    projectId: "project-1",
-    title: "Design user interface",
-    description: "Create wireframes and mockups for the portal",
-    status: "TODO",
-    priority: "MEDIUM",
-    taskType: "DESIGN",
-    assignedTo: "user-4",
-    dueDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "task-3",
-    projectId: "project-2",
-    title: "Research new technologies",
-    description: "Investigate latest frameworks and tools",
-    status: "COMPLETED",
-    priority: "LOW",
-    taskType: "RESEARCH",
-    assignedTo: "user-2",
-    dueDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    completedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
 
 // Task routes
 app.get("/api/v1/tasks", (req, res) => {
@@ -156,7 +112,7 @@ app.get("/api/v1/daily-tasks", (req, res) => {
 
   if (userId) {
     filteredDailyTasks = filteredDailyTasks.filter(
-      (dt) => dt.userId === userId
+      (dt) => dt.userId === userId,
     );
   }
 
@@ -170,7 +126,7 @@ app.get("/api/v1/daily-tasks", (req, res) => {
 
   if (status) {
     filteredDailyTasks = filteredDailyTasks.filter(
-      (dt) => dt.status === status
+      (dt) => dt.status === status,
     );
   }
 
@@ -278,6 +234,6 @@ app.listen(PORT, () => {
   console.log(`📡 Health check: http://localhost:${PORT}/health`);
   console.log(`📝 Tasks endpoint: http://localhost:${PORT}/api/v1/tasks`);
   console.log(
-    `📅 Daily tasks endpoint: http://localhost:${PORT}/api/v1/daily-tasks`
+    `📅 Daily tasks endpoint: http://localhost:${PORT}/api/v1/daily-tasks`,
   );
 });
