@@ -1,0 +1,226 @@
+Looking at your code, I can see several issues in the TaskList.tsx file that are preventing the table from displaying data. Let me break down the main problems:
+
+Main Issues in TaskList.tsx:
+1. Data Structure Mismatch
+Your backend data structure doesn't match what the table expects. The backend returns:
+
+javascript
+{
+  "task_module_wise_id": 1,
+  "task_module_wise_uuid": "aaaf3f82-f102-42ad-abf8-36ed34af9205",
+  "task_name": "Implement User Authentication",
+  // ... other fields
+}
+But your table columns expect:
+
+javascript
+{
+  "task_uuid": "...",
+  "title": "...", 
+  "status": "...",
+  // ... other fields
+}
+2. Field Name Mismatches in Columns
+Fix the masterColumns configuration:
+
+javascript
+const masterColumns = [
+  {
+    key: 'view',
+    headerName: 'Actions',
+    fieldName: '',
+    isFirstColumnSticky: true,
+    width: '210px',
+    renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+    onRowCellRender: (value, row: any) => {
+      // Use task_module_wise_uuid instead of task_uuid
+      const hasSubtasks = row.is_expanded === 1;
+      
+      return (
+        <StandardTableActions
+          status={row.status as 'TODO'}
+          onDeleteClick={() => {
+            handleActiveInactiveItem({ ...row, status: 'ARCHIVE' });
+          }}
+          onEditClick={() => {
+            setSelectedTaskOne(row);
+          }}
+          onCommentClick={() => {
+            setOpenCommentDialog({
+              moduleUUID: row.task_module_wise_uuid, // CHANGED
+              contentName: row.task_name, // CHANGED
+            });
+          }}
+          onViewDetails={() => {
+            // You'll need to adjust this based on your category data
+            setOpenTaskCategoryDetailsDialog(row.category_uuid ? row.category_uuid : 'N/A');
+          }}
+          otherActions={hasSubtasks ? [
+            {
+              icon: AddTaskIcon,
+              onClick: () => {
+                setSubtaskDialog({
+                  open: true,
+                  task: row,
+                });
+              },
+              tooltip: 'View Subtasks',
+            },
+          ] : []}
+        />
+      );
+    },
+  },
+  {
+    key: 'status',
+    headerName: 'Status', 
+    fieldName: 'status', // This matches your backend
+    width: '180px',
+    renderType: DataTableV2RowRenderType.CHIP_WARNING,
+    // Remove the custom render for now to test basic display
+  },
+  {
+    key: 'title',
+    headerName: 'Title',
+    fieldName: 'task_name', // CHANGED: task_name instead of title
+    width: '250px',
+    renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+    onRowCellRender: (value, row: any) => {
+      const status = row.schedule_status?.toUpperCase() || 'UNFLAGGED';
+      const flagColor = STATUS_FLAG_COLORS[status] || '#9CA3AF';
+      
+      return (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Tooltip title={`${status} - Click to set due date`} arrow>
+            <IconButton
+              size="small"
+              onClick={() => handleFlagClick(row, value.column.rowIndex)}
+              sx={{ p: 0.5 }}
+            >
+              <Flag sx={{ fontSize: 20, color: flagColor, cursor: 'pointer' }} />
+            </IconButton>
+          </Tooltip>
+          <Typography sx={{ wordBreak: 'break-word', whiteSpace: 'normal', maxWidth: 180, fontSize: 14, lineHeight: 1 }}>
+            {row.task_name} {/* CHANGED */}
+          </Typography>
+        </Box>
+      );
+    },
+  },
+  {
+    key: 'assignee',
+    headerName: 'Assignee',
+    fieldName: 'assigned_to_name', // CHANGED: assigned_to_name instead of assignee.assignee_name
+    width: '200px',
+    renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+    onRowCellRender: (value, row: any) => {
+      // Create a mock assignee array from your data
+      const assignees = [{
+        assignee_uuid: row.assigned_to_uuid,
+        assignee_name: row.assigned_to_name,
+        assignee_email: '' // You might need to adjust this
+      }];
+      
+      return (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', width: '100%', gap: 1 }}>
+          {assignees.length === 1 ? (
+            <>
+              <Tooltip placement="top" title={assignees[0].assignee_name} arrow>
+                <Avatar sx={{ bgcolor: getRandomColors(assignees[0].assignee_name), width: 28, height: 28, fontSize: 12 }}>
+                  {getBothInitials(assignees[0].assignee_name)}
+                </Avatar>
+              </Tooltip>
+              <Box sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 120, fontSize: 12 }}>
+                {assignees[0].assignee_name}
+              </Box>
+            </>
+          ) : (
+            // ... rest of your assignee group code
+            <Typography>No assignee data</Typography>
+          )}
+        </Box>
+      );
+    },
+  },
+  {
+    key: 'priority',
+    headerName: 'Priority',
+    fieldName: 'task_priority', // CHANGED: task_priority instead of priority
+    width: '120px',
+    renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+    onRowCellRender: (value, row: any) => {
+      return <TaskStatusRenderer status={row.task_priority} />; // CHANGED
+    },
+  },
+  // ... update other columns similarly
+  {
+    key: 'due_date', 
+    headerName: 'Due Date',
+    fieldName: 'due_date', // This should match your backend
+    width: '120px',
+    renderType: DataTableV2RowRenderType.DATE_DARK_COLOR,
+  },
+  // Remove or comment out columns that don't exist in your backend data
+  // {
+  //   key: 'type_name',
+  //   headerName: 'Project Name',
+  //   fieldName: 'type_name', // This doesn't exist in your data
+  //   width: '120px',
+  //   renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+  // },
+];
+3. Add Debugging to Verify Data Flow
+Add this debugging to see what's happening:
+
+javascript
+// After your fetchList function
+console.log('Task list data:', list);
+console.log('Total records:', totalRecords);
+console.log('Loading state:', loading);
+
+// In your useEffect that fetches data
+useEffect(() => {
+  console.log('Fetching list with params:', {
+    company: company.customer_uuid,
+    pagination,
+    dateState: dateState.dates,
+    searchState,
+    assignTo: assignTo.map(assignee => assignee.assignee_uuid).join(','),
+    debouncedSearchName
+  });
+  fetchList();
+}, [
+  company.customer_uuid,
+  pagination,
+  dateState.dates,
+  searchState,
+  assignTo.map(assignee => assignee.assignee_uuid).join(','),
+  debouncedSearchName,
+]);
+4. Check Loading State
+Your loading state might be stuck. Change this:
+
+javascript
+// From:
+isDataLoading: loading !== ILoadState.succeeded,
+
+// To:
+isDataLoading: loading === ILoadState.pending,
+5. Simplify for Testing
+Temporarily simplify your table props to test basic functionality:
+
+javascript
+const taskListProps: IDataTableV2Props = {
+  isPagination: true,
+  totalRecords: totalRecords,
+  rowsPerPageOptions: [10, 25, 50],
+  isDataLoading: loading === ILoadState.pending,
+  uniqueRowKeyName: 'task_module_wise_uuid', // CHANGED
+  // ... rest of your props with corrected masterColumns
+};
+6. Verify Redux State
+Make sure your Redux state is properly structured. The issue might be in how you're storing the fetched data.
+
+The main difference from UserProfilesTable.tsx is that your user profiles likely have field names that match the table column configurations, while your task list data has different field names.
+
+Start by fixing the field name mismatches in your masterColumns configuration, and the table should start displaying data.

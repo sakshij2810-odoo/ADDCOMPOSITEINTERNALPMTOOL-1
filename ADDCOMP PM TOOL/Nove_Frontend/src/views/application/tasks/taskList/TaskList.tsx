@@ -78,10 +78,21 @@ import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { IStoreState } from 'src/redux';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { Flag, Download, Comment, Delete, AddTask as AddTaskIcon, FilterAltOff as FilterAltOffIcon, BorderColor as BorderColorIcon } from '@mui/icons-material';
+import {
+  Flag,
+  Download,
+  Comment,
+  Delete,
+  AddTask as AddTaskIcon,
+  FilterAltOff as FilterAltOffIcon,
+  BorderColor as BorderColorIcon,
+} from '@mui/icons-material';
 import { ProjectAutoSearchV2, TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches';
-
-
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
+import { Iconify } from 'src/components/iconify';
+import { MODULE_KEYS } from 'src/constants/enums';
+import { paths } from 'src/routes/paths';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -274,90 +285,46 @@ export const TaskList: React.FC = () => {
   };
 
   const realStatusValues = statusOptions
-    .filter((opt) => opt.value !== "-1" && opt.value !== "ALL_EXCEPT_COMPLETED")
+    .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
     .map((opt) => opt.value);
 
   const allExceptCompletedValues = statusOptions
     .filter(
       (opt) =>
-        opt.value !== "-1" &&
-        opt.value !== "ALL_EXCEPT_COMPLETED" &&
-        opt.value !== "COMPLETED",
+        opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED' && opt.value !== 'COMPLETED'
     )
     .map((opt) => opt.value);
 
   const handleStatusChange = (selectedValues: string[]) => {
     const lastSelected = selectedValues[selectedValues.length - 1];
 
-    const filteredValues = selectedValues.filter(
-      (v) => v !== "-1" && v !== "ALL_EXCEPT_COMPLETED",
-    );
+    const filteredValues = selectedValues.filter((v) => v !== '-1' && v !== 'ALL_EXCEPT_COMPLETED');
     const isAllSelected =
       realStatusValues.every((v) => filteredValues.includes(v)) &&
       filteredValues.length === realStatusValues.length;
 
-    if (lastSelected === "-1") {
+    if (lastSelected === '-1') {
       if (isAllSelected) {
-        handleOtherProperties("status")([]);
+        handleOtherProperties('status')([]);
       } else {
-        handleOtherProperties("status")(realStatusValues);
+        handleOtherProperties('status')(realStatusValues);
       }
-    } else if (lastSelected === "ALL_EXCEPT_COMPLETED") {
-      handleOtherProperties("status")(allExceptCompletedValues);
+    } else if (lastSelected === 'ALL_EXCEPT_COMPLETED') {
+      handleOtherProperties('status')(allExceptCompletedValues);
     } else {
-      handleOtherProperties("status")(filteredValues);
+      handleOtherProperties('status')(filteredValues);
     }
   };
 
-  const handleFlagClick = (task: ITaskListItem, rowIndex: number) => {
-    setFlagDialog({
-      open: true,
-      task,
-      rowIndex,
-    });
-  };
+  // const handleFlagClick = (task: ITaskListItem, rowIndex: number) => {
+  //   setFlagDialog({
+  //     open: true,
+  //     task,
+  //     rowIndex,
+  //   });
+  // };
 
-  const handleFlagDateSelect = (dateType: "today" | "tomorrow") => {
-    if (flagDialog.task && flagDialog.rowIndex !== -1) {
-      let selectedDate;
-
-      if (dateType === "today") {
-        selectedDate = moment().format("YYYY-MM-DD");
-      } else {
-        selectedDate = moment().add(1, "day").format("YYYY-MM-DD");
-      }
-
-      const currentDate = flagDialog.task.schedule_date;
-
-      if (currentDate !== selectedDate) {
-        handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
-      } else {
-        handleRowUpdate(flagDialog.rowIndex, "schedule_date", "");
-        setTimeout(() => {
-          handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
-        }, 0);
-      }
-
-      setFlagDialog({
-        open: false,
-        task: null,
-        rowIndex: -1,
-      });
-    }
-  };
-
-  const handleFlagDialogClose = () => {
-    setFlagDialog({
-      open: false,
-      task: null,
-      rowIndex: -1,
-    });
-  };
-
-  const handleAssigneeClick = (
-    event: React.MouseEvent<HTMLElement>,
-    assignees: IAssignee[],
-  ) => {
+  const handleAssigneeClick = (event: React.MouseEvent<HTMLElement>, assignees: IAssignee[]) => {
     setAssigneePopover({
       open: true,
       anchorEl: event.currentTarget,
@@ -373,89 +340,86 @@ export const TaskList: React.FC = () => {
     });
   };
 
-  const handleExportClick =
-    (masterColumns: IDataTableV2MasterColumn[]) => () => {
-      dispatch(
-        fetchtasklistdetailAsync(
-          dateState.dates,
-          searchState,
-          debouncedSearchName,
-          company.customer_uuid,
-          assignTo.map((assignee) => assignee.assignee_uuid),
-          async (data) => {
-            if (data && data.length > 0) {
-              const workbook = new Excel.Workbook();
-              const sheet = workbook.addWorksheet("Sheet1", {
-                views: [{ state: "frozen", ySplit: 1 }],
-              });
+  // const handleExportClick = (masterColumns: IDataTableV2MasterColumn[]) => () => {
+  //   dispatch(
+  //     fetchtasklistdetailAsync(
+  //       dateState.dates,
+  //       searchState,
+  //       debouncedSearchName,
+  //       company.customer_uuid,
+  //       assignTo.map((assignee) => assignee.assignee_uuid),
+  //       async (data) => {
+  //         if (data && data.length > 0) {
+  //           const workbook = new Excel.Workbook();
+  //           const sheet = workbook.addWorksheet('Sheet1', {
+  //             views: [{ state: 'frozen', ySplit: 1 }],
+  //           });
 
-              const exportColumns = [
-                { key: "status", headerName: "Status", width: 20 },
-                { key: "title", headerName: "Title", width: 45 },
-                { key: "priority", headerName: "Priority", width: 20 },
-                {
-                  key: "assignee",
-                  headerName: "Assign To",
-                  width: 30,
-                },
-                { key: "type_name", headerName: "Project Name", width: 30 },
-                {
-                  key: "project_manager",
-                  headerName: "Project Manager",
-                  width: 30,
-                },
-                {
-                  key: "category_name",
-                  headerName: "Task Category",
-                  width: 30,
-                },
-                {
-                  key: "estimated_time",
-                  headerName: "Estimated Time",
-                  width: 25,
-                },
-                {
-                  key: "expected_time",
-                  headerName: "Expected Time",
-                  width: 25,
-                },
-                { key: "create_ts", headerName: "Date of Task", width: 25 },
-                { key: "due_date", headerName: "Due Date", width: 25 },
-              ];
+  //           const exportColumns = [
+  //             { key: 'status', headerName: 'Status', width: 20 },
+  //             { key: 'title', headerName: 'Title', width: 45 },
+  //             { key: 'priority', headerName: 'Priority', width: 20 },
+  //             {
+  //               key: 'assignee',
+  //               headerName: 'Assign To',
+  //               width: 30,
+  //             },
+  //             { key: 'type_name', headerName: 'Project Name', width: 30 },
+  //             {
+  //               key: 'project_manager',
+  //               headerName: 'Project Manager',
+  //               width: 30,
+  //             },
+  //             {
+  //               key: 'category_name',
+  //               headerName: 'Task Category',
+  //               width: 30,
+  //             },
+  //             {
+  //               key: 'estimated_time',
+  //               headerName: 'Estimated Time',
+  //               width: 25,
+  //             },
+  //             {
+  //               key: 'expected_time',
+  //               headerName: 'Expected Time',
+  //               width: 25,
+  //             },
+  //             { key: 'create_ts', headerName: 'Date of Task', width: 25 },
+  //             { key: 'due_date', headerName: 'Due Date', width: 25 },
+  //           ];
 
-              sheet.columns = exportColumns.map((col) => ({
-                key: col.key,
-                width: col.width || 25,
-              }));
+  //           sheet.columns = exportColumns.map((col) => ({
+  //             key: col.key,
+  //             width: col.width || 25,
+  //           }));
 
-              const tableHeaderRow = exportColumns.map((col) => col.headerName);
-              sheet.addRow(tableHeaderRow);
-              sheet.getRow(1).font = { bold: true };
+  //           const tableHeaderRow = exportColumns.map((col) => col.headerName);
+  //           sheet.addRow(tableHeaderRow);
+  //           sheet.getRow(1).font = { bold: true };
 
-              data.forEach((rowData: any) => {
-                const row = exportColumns.map((col) => {
-                  if (col.key === "assignee") {
-                    if (Array.isArray(rowData.assignee)) {
-                      return rowData.assignee
-                        .map((a: any) => a.assignee_name)
-                        .join(", ");
-                    }
-                    return rowData.assignee?.assignee_name || "--";
-                  }
-                  return rowData[col.key];
-                });
+  //           data.forEach((rowData: any) => {
+  //             const row = exportColumns.map((col) => {
+  //               if (col.key === 'assignee') {
+  //                 if (Array.isArray(rowData.assignee)) {
+  //                   return rowData.assignee.map((a: any) => a.assignee_name).join(', ');
+  //                 }
+  //                 return rowData.assignee?.assignee_name || '--';
+  //               }
+  //               return rowData[col.key];
+  //             });
 
-                sheet.addRow(row);
-              });
+  //             sheet.addRow(row);
+  //           });
 
-              const buffer = await workbook.xlsx.writeBuffer();
-              const date = moment(new Date()).format(STANDARD_APP_DATE_FORMAT);
-              FileServer.saveAs(new Blob([buffer]), `Task-list-${date}.xlsx`);
-            }
-          },
-        ),
-      );
-    };
+  //           const buffer = await workbook.xlsx.writeBuffer();
+  //           const date = moment(new Date()).format(STANDARD_APP_DATE_FORMAT);
+  //           FileServer.saveAs(new Blob([buffer]), `Task-list-${date}.xlsx`);
+  //         }
+  //       }
+  //     )
+  //   );
+  // };
 
   const fetchList = () => {
     if (company.customer_uuid) {
@@ -477,23 +441,32 @@ export const TaskList: React.FC = () => {
     }
   };
 
-  const [subtaskDialog, setSubtaskDialog] = useState<{
-    open: boolean;
-    task: ITaskListItem | null;
-  }>({
-    open: false,
-    task: null,
-  });
+  // const [subtaskDialog, setSubtaskDialog] = useState<{
+  //   open: boolean;
+  //   task: ITaskListItem | null;
+  // }>({
+  //   open: false,
+  //   task: null,
+  // });
 
-  const [flagDialog, setFlagDialog] = useState<{
-    open: boolean;
-    task: ITaskListItem | null;
-    rowIndex: number;
-  }>({
-    open: false,
-    task: null,
-    rowIndex: -1,
-  });
+  // const [flagDialog, setFlagDialog] = useState<{
+  //   open: boolean;
+  //   task: ITaskListItem | null;
+  //   rowIndex: number;
+  // }>({
+  //   open: false,
+  //   task: null,
+  //   rowIndex: -1,
+  // });
+
+  const handleFlagDialogClose = () => {
+    setFlagDialog({
+      open: false,
+      task: null,
+      rowIndex: -1,
+    });
+  };
+
   const handleExportClick = (masterColumns: IDataTableV2MasterColumn[]) => () => {
     dispatch(
       fetchtasklistdetailAsync(
@@ -576,41 +549,41 @@ export const TaskList: React.FC = () => {
       )
     );
   };
-  const realStatusValues = statusOptions
-    .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
-    .map((opt) => opt.value);
+  // const realStatusValues = statusOptions
+  //   .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
+  //   .map((opt) => opt.value);
 
-  const allExceptCompletedValues = statusOptions
-    .filter(
-      (opt) =>
-        opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED' && opt.value !== 'COMPLETED'
-    )
-    .map((opt) => opt.value);
+  // const allExceptCompletedValues = statusOptions
+  //   .filter(
+  //     (opt) =>
+  //       opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED' && opt.value !== 'COMPLETED'
+  //   )
+  //   .map((opt) => opt.value);
 
-  const handleStatusChange = (selectedValues: string[]) => {
-    const lastSelected = selectedValues[selectedValues.length - 1];
+  // const handleStatusChange = (selectedValues: string[]) => {
+  //   const lastSelected = selectedValues[selectedValues.length - 1];
 
-    const filteredValues = selectedValues.filter((v) => v !== '-1' && v !== 'ALL_EXCEPT_COMPLETED');
-    const isAllSelected =
-      realStatusValues.every((v) => filteredValues.includes(v)) &&
-      filteredValues.length === realStatusValues.length;
+  //   const filteredValues = selectedValues.filter((v) => v !== '-1' && v !== 'ALL_EXCEPT_COMPLETED');
+  //   const isAllSelected =
+  //     realStatusValues.every((v) => filteredValues.includes(v)) &&
+  //     filteredValues.length === realStatusValues.length;
 
-    if (lastSelected === '-1') {
-      if (isAllSelected) {
-        // 👇 Already selected all → Deselect all
-        handleOtherProperties('status')([]);
-      } else {
-        // 👇 Not all selected → Select all real statuses
-        handleOtherProperties('status')(realStatusValues);
-      }
-    } else if (lastSelected === 'ALL_EXCEPT_COMPLETED') {
-      // 👇 User selected "All except completed" → Select all statuses except COMPLETED
-      handleOtherProperties('status')(allExceptCompletedValues);
-    } else {
-      // 👇 User selected/deselected individual items
-      handleOtherProperties('status')(filteredValues);
-    }
-  };
+  //   if (lastSelected === '-1') {
+  //     if (isAllSelected) {
+  //       // 👇 Already selected all → Deselect all
+  //       handleOtherProperties('status')([]);
+  //     } else {
+  //       // 👇 Not all selected → Select all real statuses
+  //       handleOtherProperties('status')(realStatusValues);
+  //     }
+  //   } else if (lastSelected === 'ALL_EXCEPT_COMPLETED') {
+  //     // 👇 User selected "All except completed" → Select all statuses except COMPLETED
+  //     handleOtherProperties('status')(allExceptCompletedValues);
+  //   } else {
+  //     // 👇 User selected/deselected individual items
+  //     handleOtherProperties('status')(filteredValues);
+  //   }
+  // };
 
   const handleFlagClick = (task: ITaskListItem, rowIndex: number) => {
     setFlagDialog({
@@ -619,6 +592,34 @@ export const TaskList: React.FC = () => {
       rowIndex,
     });
   };
+  // const handleFlagDateSelect = (dateType: "today" | "tomorrow") => {
+  //   if (flagDialog.task && flagDialog.rowIndex !== -1) {
+  //     let selectedDate;
+
+  //     if (dateType === "today") {
+  //       selectedDate = moment().format("YYYY-MM-DD");
+  //     } else {
+  //       selectedDate = moment().add(1, "day").format("YYYY-MM-DD");
+  //     }
+
+  //     const currentDate = flagDialog.task.schedule_date;
+
+  //     if (currentDate !== selectedDate) {
+  //       handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
+  //     } else {
+  //       handleRowUpdate(flagDialog.rowIndex, "schedule_date", "");
+  //       setTimeout(() => {
+  //         handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
+  //       }, 0);
+  //     }
+
+  //     setFlagDialog({
+  //       open: false,
+  //       task: null,
+  //       rowIndex: -1,
+  //     });
+  //   }
+  // };
 
   const handleFlagDateSelect = (dateType: 'today' | 'tomorrow') => {
     if (flagDialog.task && flagDialog.rowIndex !== -1) {
@@ -650,14 +651,6 @@ export const TaskList: React.FC = () => {
         rowIndex: -1,
       });
     }
-  };
-
-  const handleFlagDialogClose = () => {
-    setFlagDialog({
-      open: false,
-      task: null,
-      rowIndex: -1,
-    });
   };
 
   const taskListProps: IDataTableV2Props = {
@@ -954,12 +947,15 @@ export const TaskList: React.FC = () => {
             onRender: () => {
               return (
                 <Stack direction={'row'} spacing={1}>
-                  <Button
+                  {/* <Button
                     variant="contained"
                     size="medium"
                     onClick={handleToggleScheduleTaskOne}
                     startIcon={<AddOutlined />}
                   >
+                    Create Task
+                  </Button> */}
+                  <Button variant="contained" size="medium" onClick={handleToggleScheduleTaskOne}>
                     Create Task
                   </Button>
                 </Stack>
@@ -1056,12 +1052,13 @@ export const TaskList: React.FC = () => {
         onRowCellRender: (value, row: ITaskListItem) => {
           const rowIndex = value.column.rowIndex;
           return (
-            <TaskStatusPopover
-              status={row.status}
-              size="medium"
-              options={TASK_STATUS_OPTIONS}
-              onChange={(val) => handleRowUpdate(rowIndex, "status", val)}
-            />
+            <>{rowIndex}</>
+            // <TaskStatusPopover
+            //   status={row.status}
+            //   size="medium"
+            //   options={TASK_STATUS_OPTIONS}
+            //   onChange={(val) => handleRowUpdate(rowIndex, "status", val)}
+            // />
           );
         },
       },
@@ -1361,13 +1358,13 @@ export const TaskList: React.FC = () => {
 
   return (
     <DashboardContent metaTitle="Task List">
-      {/* <CustomBreadcrumbs
+      <CustomBreadcrumbs
         heading="Tasks List"
         links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
         action={
           <ButtonWithWriteAccess
             module={MODULE_KEYS.USERS}
-            component={RouterLink}
+            //  component={RouterLink}
             onClick={handleToggleScheduleTaskOne}
             variant="contained"
             startIcon={<Iconify icon="mingcute:add-line" />}
@@ -1376,9 +1373,9 @@ export const TaskList: React.FC = () => {
           </ButtonWithWriteAccess>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
-      /> */}
+      />
 
-      <DataTableV2 {...taskListProps} />
+      <DataTableV2 {...taskListProps} selectionMode="multiple" />
 
       {selectedTaskOne && (
         <ManageTaskDialog
@@ -1463,7 +1460,7 @@ export const TaskList: React.FC = () => {
       </Dialog>
 
       {/* Assignee Popover */}
-      <Popover
+      {/* <Popover
         open={assigneePopover.open}
         anchorEl={assigneePopover.anchorEl}
         onClose={handleAssigneePopoverClose}
@@ -1511,7 +1508,7 @@ export const TaskList: React.FC = () => {
             </Typography>
           )}
         </Box>
-      </Popover>
+      </Popover> */}
     </DashboardContent>
   );
 };
