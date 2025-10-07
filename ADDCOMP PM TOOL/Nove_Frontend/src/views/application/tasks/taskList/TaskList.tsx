@@ -118,6 +118,8 @@ export const TaskList: React.FC = () => {
     (storeState: IStoreState) => storeState.tasks.taskList
   );
 
+  console.log('Task list ...........', list);
+
   const [assignTo, setAssignTo] = React.useState<IAssignee[]>([]);
 
   // Check if current user is already assigned
@@ -475,7 +477,7 @@ export const TaskList: React.FC = () => {
                   label="Search Task"
                   placeholder="Search Task"
                   value={otherCustomStateProperties['title'] || ''}
-                  onChange={(e) => {
+                  onChange={(e: any) => {
                     handleOtherProperties('title')(e.target.value as string);
                   }}
                   InputProps={{
@@ -634,7 +636,7 @@ export const TaskList: React.FC = () => {
                     control={
                       <CustomSwitch
                         checked={Boolean(otherCustomStateProperties['schedule_date'])}
-                        onChange={(e) => {
+                        onChange={(e: any) => {
                           if (e.target.checked) {
                             handleOtherProperties('schedule_date')(
                               moment(new Date()).format('YYYY-MM-DD')
@@ -654,7 +656,7 @@ export const TaskList: React.FC = () => {
                       size="small"
                       sx={{ minWidth: 140 }}
                       value={otherCustomStateProperties['schedule_date']}
-                      onChange={(e) => handleOtherProperties('schedule_date')(e.target.value)}
+                      onChange={(e: any) => handleOtherProperties('schedule_date')(e.target.value)}
                     />
                   )}
                 </Box>
@@ -714,7 +716,7 @@ export const TaskList: React.FC = () => {
           },
           {
             key: 'download',
-            onRender: (masterColumns) => {
+            onRender: (masterColumns: any) => {
               return (
                 <>
                   <Tooltip title="Download">
@@ -1114,7 +1116,6 @@ export const TaskList: React.FC = () => {
 
   useEffect(() => {
     fetchList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     company.customer_uuid,
     pagination,

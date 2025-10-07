@@ -175,7 +175,12 @@ export interface IDataTableV2CommandBar {
   leftItems: {
     customPlugins?: IDataTableV2CommandBarCustomPlugin[];
   };
+
   rightItems: {
+    customPlugins?: IDataTableV2CommandBarCustomPlugin[];
+  };
+
+  afterRefreshItems?: {
     customPlugins?: IDataTableV2CommandBarCustomPlugin[];
   };
 }

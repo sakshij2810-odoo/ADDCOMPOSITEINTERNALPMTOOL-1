@@ -76,7 +76,7 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
     mode = 'default',
     buttonLabel = 'Assignee',
   } = props;
-  const { userInfo } = useAuth();
+  const { user } = useAuth();
   const { email: loginedUserEmail } = useLoggedInUserInfo();
   // const { company } = useBillingCompanyContext();
   const company = { customer_uuid: null };
@@ -138,12 +138,12 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
 
   const assignToMeOption: IUsers = useMemo(
     () => ({
-      user_uuid: userInfo?.user.user_uuid ?? 'current-user',
+      user_uuid: user.user_uuid ?? 'current-user',
       user_name: 'Assign to me',
       user_email: loginedUserEmail ?? '',
       _group: 'Assign to me',
     }),
-    [userInfo, loginedUserEmail]
+    [user, loginedUserEmail]
   );
 
   // Helper function to check if user is selected
@@ -221,7 +221,7 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
           v.user_uuid === assignToMeOption.user_uuid && v.user_name === 'Assign to me'
             ? {
                 ...v,
-                user_name: `${userInfo.user.first_name} ${userInfo.user.last_name ?? ''}`.trim(),
+                user_name: `${user.first_name} ${user.last_name ?? ''}`.trim(),
               }
             : v
         );
@@ -277,7 +277,7 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
         user.user_uuid === assignToMeOption.user_uuid && user.user_name === 'Assign to me'
           ? {
               ...user,
-              user_name: `${userInfo.user.first_name} ${userInfo.user.last_name ?? ''}`.trim(),
+              user_name: `${user.user_name}`.trim(),
             }
           : user;
       onSelect?.([...value, resolvedUser]);

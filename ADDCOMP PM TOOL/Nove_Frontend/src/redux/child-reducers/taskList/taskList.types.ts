@@ -1,5 +1,5 @@
-import { IFileUpload } from "../../components/FileUpload/FileUpload.type";
-import { ILoadState as LoadState } from "src/redux/store.enums";
+import { IFileUpload } from 'src/mui-components/FileUpload/FileUpload.type';
+import { ILoadState as LoadState } from 'src/redux/store.enums';
 
 export interface ITaskListState {
   list: ITaskListItem[];
@@ -21,14 +21,14 @@ export interface IAssignee {
 
 export interface ITaskListItem {
   task_uuid: string;
-  type: "project";
+  type: 'project';
   type_name: string;
   type_uuid: string;
   title: string;
   description: string | null;
   due_date: string | null;
   upload_file: IFileUpload[];
-  priority: "HIGH" | "MEDIUM" | "LOW";
+  priority: 'HIGH' | 'MEDIUM' | 'LOW';
   time_taken: string | null;
   estimated_time: string;
   schedule_date: string | null;
@@ -46,14 +46,14 @@ export interface ITaskListItem {
   billing_company_branch_uuid: string | null;
   billing_company_branch_name: string | null;
   status:
-    | "TODO"
-    | "PROGRESS"
-    | "HOLD"
-    | "COMPLETED"
-    | "ARCHIVE"
-    | "QC"
-    | "DEPLOYED"
-    | "READY_TO_PUBLISH";
+    | 'TODO'
+    | 'PROGRESS'
+    | 'HOLD'
+    | 'COMPLETED'
+    | 'ARCHIVE'
+    | 'QC'
+    | 'DEPLOYED'
+    | 'READY_TO_PUBLISH';
   is_expanded?: number;
   parent_uuid?: string; // Present only in subtasks
   subtasks?: ITaskListItem[]; // Recursive structure for nested subtasks
