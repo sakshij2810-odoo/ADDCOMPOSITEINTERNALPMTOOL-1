@@ -76,19 +76,12 @@ import moment from 'moment';
 
 import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { IStoreState } from 'src/redux';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
-import { MODULE_KEYS } from 'src/constants/enums';
-import { Iconify } from 'src/components/iconify';
-import { paths } from 'src/routes/paths';
-import { RouterLink } from 'src/routes/components';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import { Flag, Download, Comment, Delete, AddTask as AddTaskIcon, FilterAltOff as FilterAltOffIcon, BorderColor as BorderColorIcon } from '@mui/icons-material';
 import { ProjectAutoSearchV2, TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches';
-import { DataTableV2MobileFilter } from 'src/mui-components/TableV2/components/mobileDataTableV2CommandBar/MobileFilter';
-import { MobileTableActions } from 'src/components/MobileTableActions/MobileTableActions';
-import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
-import { TaskStatusPopover } from 'src/components/ActiveInActiveStatus/TaskStatusPopover';
+
+
 
 // import { alpha } from "@mui/material/styles";
 
