@@ -15,6 +15,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -59,38 +60,32 @@ import {
   IDataTableV2Props,
 } from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
 
-import { AddOutlined, Close, Paid } from '@mui/icons-material';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 
 import ManageTaskDialog from './ManageTasksDialog';
-import { Download } from '@mui/icons-material';
+
 import { statusOptions, TABLE_CACHING_KEYS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import ChecklistIcon from '@mui/icons-material/Checklist';
+
 // import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { useFormik } from 'formik';
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+
 // Using CSVExportPlugin instead
-import { CSVExportPlugin } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/CSVExportPlugin';
+
 import Excel from 'exceljs';
 import FileServer from 'file-saver';
 import moment from 'moment';
-import { Flag } from '@mui/icons-material';
-import AddTaskIcon from '@mui/icons-material/AddTask';
-import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
+
 import { useAuthContext as useAuth } from 'src/auth/hooks';
-import { IStoreState } from 'src/redux';
-import { ProjectAutoSearchV2, TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches';
+import { IStoreState, IUserProfile, useAppSelector } from 'src/redux';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
 import { MODULE_KEYS } from 'src/constants/enums';
 import { Iconify } from 'src/components/iconify';
-import { paths } from 'src/routes/paths';
+import { main_app_routes, paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 import { DashboardContent } from 'src/layouts/dashboard';
+import { Flag } from 'feather-icons-react';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -457,317 +452,45 @@ export const TaskList: React.FC = () => {
     });
   };
 
-  const taskListProps: IDataTableV2Props = {
+  const {
+    data: multipleDataArray,
+    count: totalCount,
+    loading: dataLoading,
+  } = useAppSelector(
+    (storeState: IStoreState) => storeState.management.userProfiles.user_profile_list
+  );
+
+  const tasksTableProps: IDataTableV2Props = {
     isPagination: true,
-    // totalRecords: totalRecords,
+    totalRecords: totalCount,
     rowsPerPageOptions: pagination.rowsInPerPage,
-    extraFetchFactor: pagination.extraFetchFactor,
-    isDataLoading: loading !== ILoadState.succeeded,
-    uniqueRowKeyName: 'task_uuid',
+    isDataLoading: dataLoading === ILoadState.pending,
     tableCommandBarProps: {
-      customCommandBar: (
-        // command bar filters
-        <Stack direction={'column'} spacing={1} width={'100%'}>
-          <Stack direction={'row'} width={'100%'} spacing={1}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <CustomTextField
-                  variant="outlined"
-                  fullWidth
-                  label="Search Task"
-                  placeholder="Search Task"
-                  value={otherCustomStateProperties['title'] || ''}
-                  onChange={(e: any) => {
-                    handleOtherProperties('title')(e.target.value as string);
-                  }}
-                  InputProps={{
-                    endAdornment: otherCustomStateProperties['title'] && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          size="small"
-                          onClick={() => {
-                            handleOtherProperties('title')('');
-                          }}
-                        >
-                          <Close fontSize="small" />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <ControlledCustomSelect
-                  label="Status"
-                  labelId="status"
-                  fullWidth
-                  sx={{ minWidth: '150px' }}
-                  multiple
-                  displayEmpty
-                  placeholder="Select Status"
-                  value={otherCustomStateProperties['status']}
-                  options={statusOptions}
-                  onChange={(e: any) => handleStatusChange(e.target.value)}
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <ProjectAutoSearchV2
-                  label="Projects"
-                  value={{
-                    project_name: otherCustomStateProperties.type_name || '',
-                    project_uuid: otherCustomStateProperties.type_uuid || '',
-                  }}
-                  onSelect={(newValue) => {
-                    setOtherCustomStateProperties('type_name', newValue.project_name);
-                    setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
-                  }}
-                  placeholder="Select Project"
-                  sx={{ minWidth: '200px' }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <TaskCategoryAutoSeach
-                  label="Categories"
-                  // labelId="categories"
-                  value={{
-                    category_name: otherCustomStateProperties.category_name || '',
-                    category_uuid: otherCustomStateProperties.category_uuid || '',
-                  }}
-                  onSelect={(newValue) => {
-                    setOtherCustomStateProperties('category_name', newValue.category_name);
-                    setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
-                  }}
-                  placeholder="Select Category"
-                  sx={{ minWidth: '200px' }}
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <UserAutoSearchMultiSelect
-                  label="Manager"
-                  value={{
-                    name: otherCustomStateProperties.project_manager || '',
-                    uuid: otherCustomStateProperties.project_manager_uuid || '',
-                  }}
-                  onSelect={(newValue) => {
-                    setOtherCustomStateProperties(
-                      'project_manager',
-                      `${newValue.first_name} ${newValue.last_name || ''}`.trim()
-                    );
-                    setOtherCustomStateProperties(
-                      'project_manager_uuid',
-                      newValue.user_uuid as string
-                    );
-                  }}
-                  placeholder="Select Manager"
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <UserAutoSearchMultiSelectPopover
-                  // mode="button"
-                  // buttonLabel="Assignee"
-                  label="Assignee"
-                  value={assignTo.map((assignee) => ({
-                    user_uuid: assignee.assignee_uuid,
-                    user_name: assignee.assignee_name,
-                    user_email: assignee.assignee_email,
-                  }))}
-                  onSelect={(newValue) => {
-                    setAssignTo([
-                      ...newValue.map((user) => ({
-                        assignee_uuid: user.user_uuid,
-                        assignee_name: user.user_name,
-                        assignee_email: user.user_email,
-                      })),
-                    ]);
-                  }}
-                  // iconMode={true}
-                  placeholder="Assignee"
-                />
-              </Grid>
-              {/* <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-
-              </Grid> */}
-            </Grid>
-            <Box>
-              <Tooltip title="Clear Filters">
-                <IconButton
-                  onClick={handleResetFilter}
-                  size="small"
-                  sx={{
-                    borderRadius: '5px',
-                    border: '1px solid #e0e0e0',
-                    backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
-                  }}
-                >
-                  <FilterAltOffIcon />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          </Stack>
-          {/* <Stack
-            direction={"row"}
-            alignItems={"center"}
-            spacing={1}
-            width={"100%"}
-          >
-            <Grid container spacing={2}>
-
-            </Grid>
-          </Stack> */}
-        </Stack>
-      ),
-      leftItems: {
-        customPlugins: [],
-      },
-
-      afterRefreshItems: {
-        customPlugins: [
-          {
-            key: 'dueDateCheckbox',
-            onRender: () => {
-              return (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                  <FormControlLabel
-                    sx={{
-                      m: 0,
-                      '.MuiFormControlLabel-label': { lineHeight: 1 },
-                    }}
-                    control={
-                      <CustomSwitch
-                        checked={Boolean(otherCustomStateProperties['schedule_date'])}
-                        onChange={(e: any) => {
-                          if (e.target.checked) {
-                            handleOtherProperties('schedule_date')(
-                              moment(new Date()).format('YYYY-MM-DD')
-                            );
-                          } else {
-                            handleOtherProperties('schedule_date')('');
-                          }
-                        }}
-                      />
-                    }
-                    label="Schedule Date"
-                  />
-
-                  {otherCustomStateProperties['schedule_date'] && (
-                    <CustomTextField
-                      type="date"
-                      size="small"
-                      sx={{ minWidth: 140 }}
-                      value={otherCustomStateProperties['schedule_date']}
-                      onChange={(e: any) => handleOtherProperties('schedule_date')(e.target.value)}
-                    />
-                  )}
-                </Box>
-              );
-            },
-          },
-          // {
-          //   key: "view",
-          //   onRender: () => {
-          //     return (
-          //       <FormControlLabel
-          //         control={
-          //           <CustomSwitch
-          //             checked={dialogv2}
-          //             onChange={() => {
-          //               setDialogV2(!dialogv2);
-          //             }}
-          //             name="gilad"
-          //           />
-          //         }
-          //         label="V2 Version"
-          //       />
-          //     );
-          //   },
-          // },
-          {
-            key: 'myTask',
-            onRender: () => {
-              return (
-                <Button
-                  variant="contained"
-                  size="small"
-                  color={isCurrentUserAssigned ? 'primary' : 'primary'}
-                  onClick={() => {
-                    if (isCurrentUserAssigned) {
-                      // Remove current user from assignee list
-                      setAssignTo(
-                        assignTo.filter((assignee) => assignee.assignee_uuid !== user.user_uuid)
-                      );
-                    } else {
-                      // Add current user to assignee list
-                      setAssignTo([
-                        ...assignTo,
-                        {
-                          assignee_uuid: user.user_uuid,
-                          assignee_name: user.first_name + ' ' + user.last_name,
-                          assignee_email: user.email,
-                        },
-                      ]);
-                    }
-                  }}
-                >
-                  {isCurrentUserAssigned ? 'My Tasks' : 'My Tasks'}
-                </Button>
-              );
-            },
-          },
-          {
-            key: 'download',
-            onRender: (masterColumns: any) => {
-              return (
-                <>
-                  <Tooltip title="Download">
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      onClick={handleExportClick(masterColumns)}
-                      disabled={false}
-                      sx={{
-                        ml: 1,
-                        minWidth: 'auto',
-                        padding: '8px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Download fontSize="small" />
-                    </Button>
-                  </Tooltip>
-                </>
-              );
-            },
-          },
-        ],
-      },
-
-      rightItems: {
-        customPlugins: [],
-      },
       preDefinedPlugins: {
-        dateFilter: { state: dateState, onChange: setDateState },
+        dateFilter: {
+          state: dateState,
+          onChange: setDateState,
+        },
         search: {
           state: searchState,
           onChange: setSearchState,
-          loadInitialFilterOncePopoverOpened: [
-            {
-              column: [],
-              logicalOperator: 'OR',
-              operator: 'CONTAINS',
-              value: '',
-            },
-          ],
         },
         columnVisibility: {
           columnVisibility: columnsConfig.columnVisibility,
           onChange: setColumnVisibility,
         },
-        refresh: { onClick: fetchList },
+        refresh: {
+          onClick: fetchList,
+        },
+      },
+      leftItems: {
+        customPlugins: [],
+      },
+      rightItems: {
+        customPlugins: [],
       },
     },
+
     masterColumns: [
       {
         key: 'view',
@@ -809,7 +532,7 @@ export const TaskList: React.FC = () => {
                 hasSubtasks
                   ? [
                       {
-                        icon: AddTaskIcon,
+                        icon: Flag,
                         onClick: () => {
                           console.log('Opening subtasks dialog for:', row.title);
                           setSubtaskDialog({
@@ -865,13 +588,7 @@ export const TaskList: React.FC = () => {
                   onClick={() => handleFlagClick(row, rowIndex)}
                   sx={{ p: 0.5 }}
                 >
-                  <Flag
-                    sx={{
-                      fontSize: 20,
-                      color: flagColor,
-                      cursor: 'pointer',
-                    }}
-                  />
+                  <Flag fontSize={20} color={flagColor} cursor={'pointer'} />
                 </IconButton>
               </Tooltip>
 
@@ -1108,10 +825,26 @@ export const TaskList: React.FC = () => {
         },
       },
     ],
+    // tableTabProps: {
+    //   selectedTab: tabs.selectedTab,
+    //   tabs: tabs.tabs,
+    //   onTabChange: (newSelectedTab) => {
+    //     console.log('newSelectedTab ===>', newSelectedTab);
+    //     setSelectedTab(newSelectedTab);
+    //   },
+    // },
+
     rows: list,
-    onPageChange: onPageChange,
-    onRowsPerPageChange: onRowsPerPageChange,
-    mobileColumns: [],
+
+    onPageChange: (newPageNumber) => {
+      // setPagination({ ...pagination, pageNumber: newPageNumber });
+    },
+    onRowsPerPageChange: (pageNumber, newRowsPerPage) => {
+      // setPagination({
+      //   pageNumber,
+      //   rowsPerPage: newRowsPerPage,
+      // });
+    },
   };
 
   useEffect(() => {
@@ -1133,38 +866,6 @@ export const TaskList: React.FC = () => {
 
   return (
     <DashboardContent metaTitle="Task List">
-      {/* <PageTitleBar
-        heading="Tasks"
-        rightHeading={
-          <Stack direction={"row"} spacing={1}>
-            <FormControlLabel
-              control={
-                <CustomSwitch
-                  checked={dialogv2}
-                  onChange={() => {
-                    setDialogV2(!dialogv2);
-                  }}
-                  name="gilad"
-                />
-              }
-              label="V2 Version"
-            />
-
-            <Button
-              variant="contained"
-              size="medium"
-              onClick={
-                dialogv2
-                  ? handleToggleScheduleTaskOne
-                  : handleToggleScheduleTask
-              }
-              startIcon={<AddOutlined />}
-            >
-              Create Task
-            </Button>
-          </Stack>
-        }
-      /> */}
       <CustomBreadcrumbs
         heading="Tasks List"
         links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
@@ -1182,7 +883,9 @@ export const TaskList: React.FC = () => {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <DataTableV2 {...taskListProps} />
+      {/* <DataTableV2 {...taskListProps} /> */}
+      <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
+
       {/* {selectedTask && (
         <ManageTaskListItem
           task={selectedTask}
