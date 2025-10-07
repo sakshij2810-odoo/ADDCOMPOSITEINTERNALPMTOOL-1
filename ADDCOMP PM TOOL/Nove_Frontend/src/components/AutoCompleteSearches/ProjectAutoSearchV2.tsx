@@ -1,16 +1,28 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import { Box, CircularProgress, Stack, Typography } from '@mui/material';
-import Autocomplete from '@mui/material/Autocomplete';
+
 import { debounce } from 'lodash';
 import React from 'react';
-import { IProject } from 'src/redux/child-reducers/projects/project.types';
-import { initialProject } from 'src/redux/child-reducers/projects/projects.state';
-import { IProjectAutoSearchProps } from './ProjectAutoSearch.types';
+
 import axios_base_api from 'src/utils/axios-base-api';
 import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
+import { IProject } from 'src/types/project';
+import { initialProject } from 'src/redux';
 
 const INITIAL_STATE: IProject = initialProject;
+
+export interface IProjectAutoSearchProps {
+  label?: string;
+  placeholder?: string;
+  sx?: any;
+  hideAddButton?: boolean;
+  value: {
+    project_name: string;
+    project_uuid: string;
+  };
+  onSelect: (data: IProject) => void;
+  disabled?: boolean;
+  error?: string;
+}
 
 export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) => {
   const { label, value, onSelect, disabled, error, hideAddButton, placeholder = '' } = props;
