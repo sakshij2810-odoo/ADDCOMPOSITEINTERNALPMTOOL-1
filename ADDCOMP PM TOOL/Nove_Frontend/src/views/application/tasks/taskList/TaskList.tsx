@@ -15,7 +15,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -67,7 +66,6 @@ import ManageTaskDialog from './ManageTasksDialog';
 import { statusOptions, TABLE_CACHING_KEYS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
 
-// import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { useFormik } from 'formik';
 
 // Using CSVExportPlugin instead
@@ -77,15 +75,20 @@ import FileServer from 'file-saver';
 import moment from 'moment';
 
 import { useAuthContext as useAuth } from 'src/auth/hooks';
-import { IStoreState, IUserProfile, useAppSelector } from 'src/redux';
+import { IStoreState } from 'src/redux';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
 import { MODULE_KEYS } from 'src/constants/enums';
 import { Iconify } from 'src/components/iconify';
-import { main_app_routes, paths } from 'src/routes/paths';
+import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { Flag } from 'feather-icons-react';
+import { Flag, Download, Comment, Delete, AddTask as AddTaskIcon, FilterAltOff as FilterAltOffIcon, BorderColor as BorderColorIcon } from '@mui/icons-material';
+import { ProjectAutoSearchV2, TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches';
+import { DataTableV2MobileFilter } from 'src/mui-components/TableV2/components/mobileDataTableV2CommandBar/MobileFilter';
+import { MobileTableActions } from 'src/components/MobileTableActions/MobileTableActions';
+import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UsersAutoSearch';
+import { TaskStatusPopover } from 'src/components/ActiveInActiveStatus/TaskStatusPopover';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -121,6 +124,34 @@ export const TaskList: React.FC = () => {
   const isCurrentUserAssigned = assignTo.some(
     (assignee) => assignee.assignee_uuid === user.user_uuid
   );
+
+  const [subtaskDialog, setSubtaskDialog] = useState<{
+    open: boolean;
+    task: ITaskListItem | null;
+  }>({
+    open: false,
+    task: null,
+  });
+
+  const [flagDialog, setFlagDialog] = useState<{
+    open: boolean;
+    task: ITaskListItem | null;
+    rowIndex: number;
+  }>({
+    open: false,
+    task: null,
+    rowIndex: -1,
+  });
+
+  const [assigneePopover, setAssigneePopover] = useState<{
+    open: boolean;
+    anchorEl: HTMLElement | null;
+    assignees: IAssignee[];
+  }>({
+    open: false,
+    anchorEl: null,
+    assignees: [],
+  });
 
   // const [pagination, setPagination] = useState<{
   //   pageNumber: number;
@@ -248,6 +279,190 @@ export const TaskList: React.FC = () => {
     setAssignTo([]);
     // setStatus("-1");
   };
+
+  const realStatusValues = statusOptions
+    .filter((opt) => opt.value !== "-1" && opt.value !== "ALL_EXCEPT_COMPLETED")
+    .map((opt) => opt.value);
+
+  const allExceptCompletedValues = statusOptions
+    .filter(
+      (opt) =>
+        opt.value !== "-1" &&
+        opt.value !== "ALL_EXCEPT_COMPLETED" &&
+        opt.value !== "COMPLETED",
+    )
+    .map((opt) => opt.value);
+
+  const handleStatusChange = (selectedValues: string[]) => {
+    const lastSelected = selectedValues[selectedValues.length - 1];
+
+    const filteredValues = selectedValues.filter(
+      (v) => v !== "-1" && v !== "ALL_EXCEPT_COMPLETED",
+    );
+    const isAllSelected =
+      realStatusValues.every((v) => filteredValues.includes(v)) &&
+      filteredValues.length === realStatusValues.length;
+
+    if (lastSelected === "-1") {
+      if (isAllSelected) {
+        handleOtherProperties("status")([]);
+      } else {
+        handleOtherProperties("status")(realStatusValues);
+      }
+    } else if (lastSelected === "ALL_EXCEPT_COMPLETED") {
+      handleOtherProperties("status")(allExceptCompletedValues);
+    } else {
+      handleOtherProperties("status")(filteredValues);
+    }
+  };
+
+  const handleFlagClick = (task: ITaskListItem, rowIndex: number) => {
+    setFlagDialog({
+      open: true,
+      task,
+      rowIndex,
+    });
+  };
+
+  const handleFlagDateSelect = (dateType: "today" | "tomorrow") => {
+    if (flagDialog.task && flagDialog.rowIndex !== -1) {
+      let selectedDate;
+
+      if (dateType === "today") {
+        selectedDate = moment().format("YYYY-MM-DD");
+      } else {
+        selectedDate = moment().add(1, "day").format("YYYY-MM-DD");
+      }
+
+      const currentDate = flagDialog.task.schedule_date;
+
+      if (currentDate !== selectedDate) {
+        handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
+      } else {
+        handleRowUpdate(flagDialog.rowIndex, "schedule_date", "");
+        setTimeout(() => {
+          handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
+        }, 0);
+      }
+
+      setFlagDialog({
+        open: false,
+        task: null,
+        rowIndex: -1,
+      });
+    }
+  };
+
+  const handleFlagDialogClose = () => {
+    setFlagDialog({
+      open: false,
+      task: null,
+      rowIndex: -1,
+    });
+  };
+
+  const handleAssigneeClick = (
+    event: React.MouseEvent<HTMLElement>,
+    assignees: IAssignee[],
+  ) => {
+    setAssigneePopover({
+      open: true,
+      anchorEl: event.currentTarget,
+      assignees,
+    });
+  };
+
+  const handleAssigneePopoverClose = () => {
+    setAssigneePopover({
+      open: false,
+      anchorEl: null,
+      assignees: [],
+    });
+  };
+
+  const handleExportClick =
+    (masterColumns: IDataTableV2MasterColumn[]) => () => {
+      dispatch(
+        fetchtasklistdetailAsync(
+          dateState.dates,
+          searchState,
+          debouncedSearchName,
+          company.customer_uuid,
+          assignTo.map((assignee) => assignee.assignee_uuid),
+          async (data) => {
+            if (data && data.length > 0) {
+              const workbook = new Excel.Workbook();
+              const sheet = workbook.addWorksheet("Sheet1", {
+                views: [{ state: "frozen", ySplit: 1 }],
+              });
+
+              const exportColumns = [
+                { key: "status", headerName: "Status", width: 20 },
+                { key: "title", headerName: "Title", width: 45 },
+                { key: "priority", headerName: "Priority", width: 20 },
+                {
+                  key: "assignee",
+                  headerName: "Assign To",
+                  width: 30,
+                },
+                { key: "type_name", headerName: "Project Name", width: 30 },
+                {
+                  key: "project_manager",
+                  headerName: "Project Manager",
+                  width: 30,
+                },
+                {
+                  key: "category_name",
+                  headerName: "Task Category",
+                  width: 30,
+                },
+                {
+                  key: "estimated_time",
+                  headerName: "Estimated Time",
+                  width: 25,
+                },
+                {
+                  key: "expected_time",
+                  headerName: "Expected Time",
+                  width: 25,
+                },
+                { key: "create_ts", headerName: "Date of Task", width: 25 },
+                { key: "due_date", headerName: "Due Date", width: 25 },
+              ];
+
+              sheet.columns = exportColumns.map((col) => ({
+                key: col.key,
+                width: col.width || 25,
+              }));
+
+              const tableHeaderRow = exportColumns.map((col) => col.headerName);
+              sheet.addRow(tableHeaderRow);
+              sheet.getRow(1).font = { bold: true };
+
+              data.forEach((rowData: any) => {
+                const row = exportColumns.map((col) => {
+                  if (col.key === "assignee") {
+                    if (Array.isArray(rowData.assignee)) {
+                      return rowData.assignee
+                        .map((a: any) => a.assignee_name)
+                        .join(", ");
+                    }
+                    return rowData.assignee?.assignee_name || "--";
+                  }
+                  return rowData[col.key];
+                });
+
+                sheet.addRow(row);
+              });
+
+              const buffer = await workbook.xlsx.writeBuffer();
+              const date = moment(new Date()).format(STANDARD_APP_DATE_FORMAT);
+              FileServer.saveAs(new Blob([buffer]), `Task-list-${date}.xlsx`);
+            }
+          },
+        ),
+      );
+    };
 
   const fetchList = () => {
     if (company.customer_uuid) {
@@ -452,45 +667,335 @@ export const TaskList: React.FC = () => {
     });
   };
 
-  const {
-    data: multipleDataArray,
-    count: totalCount,
-    loading: dataLoading,
-  } = useAppSelector(
-    (storeState: IStoreState) => storeState.management.userProfiles.user_profile_list
-  );
-
-  const tasksTableProps: IDataTableV2Props = {
+  const taskListProps: IDataTableV2Props = {
     isPagination: true,
-    totalRecords: totalCount,
+    // totalRecords: totalRecords,
     rowsPerPageOptions: pagination.rowsInPerPage,
-    isDataLoading: dataLoading === ILoadState.pending,
+    extraFetchFactor: pagination.extraFetchFactor,
+    isDataLoading: loading !== ILoadState.succeeded,
+    uniqueRowKeyName: 'task_uuid',
     tableCommandBarProps: {
+      customCommandBar: (
+        // command bar filters
+        <Stack direction={'column'} spacing={1} width={'100%'}>
+          <Stack direction={'row'} width={'100%'} spacing={1}>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+                <CustomTextField
+                  variant="outlined"
+                  fullWidth
+                  label="Search Task"
+                  placeholder="Search Task"
+                  value={otherCustomStateProperties['title'] || ''}
+                  onChange={(e: any) => {
+                    handleOtherProperties('title')(e.target.value as string);
+                  }}
+                  InputProps={{
+                    endAdornment: otherCustomStateProperties['title'] && (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          onClick={() => {
+                            handleOtherProperties('title')('');
+                          }}
+                        >
+                          {/* <Close fontSize="small" /> */}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+                <ControlledCustomSelect
+                  label="Status"
+                  labelId="status"
+                  fullWidth
+                  sx={{ minWidth: '150px' }}
+                  multiple
+                  displayEmpty
+                  placeholder="Select Status"
+                  value={otherCustomStateProperties['status']}
+                  options={statusOptions}
+                  onChange={(e: any) => handleStatusChange(e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+                {/* <ProjectAutoSearchV2
+                  label="Projects"
+                  value={{
+                    project_name: otherCustomStateProperties.type_name || '',
+                    project_uuid: otherCustomStateProperties.type_uuid || '',
+                  }}
+                  onSelect={(newValue) => {
+                    setOtherCustomStateProperties('type_name', newValue.project_name);
+                    setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
+                  }}
+                  placeholder="Select Project"
+                  sx={{ minWidth: '200px' }}
+                /> */}
+              </Grid>
+              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+                <TaskCategoryAutoSeach
+                  label="Categories"
+                  // labelId="categories"
+                  value={{
+                    category_name: otherCustomStateProperties.category_name || '',
+                    category_uuid: otherCustomStateProperties.category_uuid || '',
+                  }}
+                  onSelect={(newValue) => {
+                    setOtherCustomStateProperties('category_name', newValue.category_name);
+                    setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
+                  }}
+                  placeholder="Select Category"
+                  sx={{ minWidth: '200px' }}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+                {/* <UserAutoSearchMultiSelect
+                  label="Manager"
+                  value={{
+                    name: otherCustomStateProperties.project_manager || '',
+                    uuid: otherCustomStateProperties.project_manager_uuid || '',
+                  }}
+                  onSelect={(newValue) => {
+                    setOtherCustomStateProperties(
+                      'project_manager',
+                      `${newValue.first_name} ${newValue.last_name || ''}`.trim()
+                    );
+                    setOtherCustomStateProperties(
+                      'project_manager_uuid',
+                      newValue.user_uuid as string
+                    );
+                  }}
+                  placeholder="Select Manager"
+                /> */}
+              </Grid>
+              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+                {/* <UserAutoSearchMultiSelectPopover
+                  // mode="button"
+                  // buttonLabel="Assignee"
+                  label="Assignee"
+                  value={assignTo.map((assignee) => ({
+                    user_uuid: assignee.assignee_uuid,
+                    user_name: assignee.assignee_name,
+                    user_email: assignee.assignee_email,
+                  }))}
+                  onSelect={(newValue) => {
+                    setAssignTo([
+                      ...newValue.map((user) => ({
+                        assignee_uuid: user.user_uuid,
+                        assignee_name: user.user_name,
+                        assignee_email: user.user_email,
+                      })),
+                    ]);
+                  }}
+                  // iconMode={true}
+                  placeholder="Assignee"
+                /> */}
+              </Grid>
+              {/* <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+
+              </Grid> */}
+            </Grid>
+            <Box>
+              <Tooltip title="Clear Filters">
+                <IconButton
+                  onClick={handleResetFilter}
+                  size="small"
+                  sx={{
+                    borderRadius: '5px',
+                    border: '1px solid #e0e0e0',
+                    backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
+                  }}
+                >
+                  {/* <FilterAltOffIcon /> */}
+                </IconButton>
+              </Tooltip>
+            </Box>
+          </Stack>
+          {/* <Stack
+            direction={"row"}
+            alignItems={"center"}
+            spacing={1}
+            width={"100%"}
+          >
+            <Grid container spacing={2}>
+
+            </Grid>
+          </Stack> */}
+        </Stack>
+      ),
+      leftItems: {
+        customPlugins: [],
+      },
+
+      afterRefreshItems: {
+        customPlugins: [
+          {
+            key: 'dueDateCheckbox',
+            onRender: () => {
+              return (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <FormControlLabel
+                    sx={{
+                      m: 0,
+                      '.MuiFormControlLabel-label': { lineHeight: 1 },
+                    }}
+                    control={
+                      <CustomSwitch
+                        checked={Boolean(otherCustomStateProperties['schedule_date'])}
+                        onChange={(e: any) => {
+                          if (e.target.checked) {
+                            handleOtherProperties('schedule_date')(
+                              moment(new Date()).format('YYYY-MM-DD')
+                            );
+                          } else {
+                            handleOtherProperties('schedule_date')('');
+                          }
+                        }}
+                      />
+                    }
+                    label="Schedule Date"
+                  />
+
+                  {otherCustomStateProperties['schedule_date'] && (
+                    <CustomTextField
+                      type="date"
+                      size="small"
+                      sx={{ minWidth: 140 }}
+                      value={otherCustomStateProperties['schedule_date']}
+                      onChange={(e: any) => handleOtherProperties('schedule_date')(e.target.value)}
+                    />
+                  )}
+                </Box>
+              );
+            },
+          },
+          // {
+          //   key: "view",
+          //   onRender: () => {
+          //     return (
+          //       <FormControlLabel
+          //         control={
+          //           <CustomSwitch
+          //             checked={dialogv2}
+          //             onChange={() => {
+          //               setDialogV2(!dialogv2);
+          //             }}
+          //             name="gilad"
+          //           />
+          //         }
+          //         label="V2 Version"
+          //       />
+          //     );
+          //   },
+          // },
+          {
+            key: 'myTask',
+            onRender: () => {
+              return (
+                <Button
+                  variant="contained"
+                  size="small"
+                  color={isCurrentUserAssigned ? 'primary' : 'primary'}
+                  onClick={() => {
+                    if (isCurrentUserAssigned) {
+                      // Remove current user from assignee list
+                      setAssignTo(
+                        assignTo.filter((assignee) => assignee.assignee_uuid !== user.user_uuid)
+                      );
+                    } else {
+                      // Add current user to assignee list
+                      setAssignTo([
+                        ...assignTo,
+                        {
+                          assignee_uuid: user.user_uuid,
+                          assignee_name: user.first_name + ' ' + user.last_name,
+                          assignee_email: user.email,
+                        },
+                      ]);
+                    }
+                  }}
+                >
+                  {isCurrentUserAssigned ? 'My Tasks' : 'My Tasks'}
+                </Button>
+              );
+            },
+          },
+          {
+            key: 'download',
+            onRender: (masterColumns: any) => {
+              return (
+                <>
+                  <Tooltip title="Download">
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={handleExportClick(masterColumns)}
+                      disabled={false}
+                      sx={{
+                        ml: 1,
+                        minWidth: 'auto',
+                        padding: '8px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Download fontSize="small" />
+                    </Button>
+                  </Tooltip>
+                </>
+              );
+            },
+          },
+        ],
+      },
+
+      rightItems: {
+        customPlugins: [
+          {
+            key: 'createTask',
+            onRender: () => {
+              return (
+                <Stack direction={'row'} spacing={1}>
+                  <Button
+                    variant="contained"
+                    size="medium"
+                    onClick={handleToggleScheduleTaskOne}
+                    startIcon={<AddOutlined />}
+                  >
+                    Create Task
+                  </Button>
+                </Stack>
+              );
+            },
+          },
+        ],
+      },
       preDefinedPlugins: {
-        dateFilter: {
-          state: dateState,
-          onChange: setDateState,
-        },
+        dateFilter: { state: dateState, onChange: setDateState },
         search: {
           state: searchState,
           onChange: setSearchState,
+          loadInitialFilterOncePopoverOpened: [
+            {
+              column: [],
+              logicalOperator: 'OR',
+              operator: 'CONTAINS',
+              value: '',
+            },
+          ],
         },
         columnVisibility: {
           columnVisibility: columnsConfig.columnVisibility,
           onChange: setColumnVisibility,
         },
-        refresh: {
-          onClick: fetchList,
-        },
-      },
-      leftItems: {
-        customPlugins: [],
-      },
-      rightItems: {
-        customPlugins: [],
+        refresh: { onClick: fetchList },
       },
     },
-
     masterColumns: [
       {
         key: 'view',
@@ -532,7 +1037,7 @@ export const TaskList: React.FC = () => {
                 hasSubtasks
                   ? [
                       {
-                        icon: Flag,
+                        icon: AddTaskIcon,
                         onClick: () => {
                           console.log('Opening subtasks dialog for:', row.title);
                           setSubtaskDialog({
@@ -557,7 +1062,14 @@ export const TaskList: React.FC = () => {
         renderType: DataTableV2RowRenderType.CHIP_WARNING,
         onRowCellRender: (value, row: ITaskListItem) => {
           const rowIndex = value.column.rowIndex;
-          return <TaskStatusRenderer status={row.status} />;
+          return (
+            <TaskStatusPopover
+              status={row.status}
+              size="medium"
+              options={TASK_STATUS_OPTIONS}
+              onChange={(val) => handleRowUpdate(rowIndex, "status", val)}
+            />
+          );
         },
       },
       // {
@@ -588,7 +1100,13 @@ export const TaskList: React.FC = () => {
                   onClick={() => handleFlagClick(row, rowIndex)}
                   sx={{ p: 0.5 }}
                 >
-                  <Flag fontSize={20} color={flagColor} cursor={'pointer'} />
+                  <Flag
+                    sx={{
+                      fontSize: 20,
+                      color: flagColor,
+                      cursor: 'pointer',
+                    }}
+                  />
                 </IconButton>
               </Tooltip>
 
@@ -825,26 +1343,10 @@ export const TaskList: React.FC = () => {
         },
       },
     ],
-    // tableTabProps: {
-    //   selectedTab: tabs.selectedTab,
-    //   tabs: tabs.tabs,
-    //   onTabChange: (newSelectedTab) => {
-    //     console.log('newSelectedTab ===>', newSelectedTab);
-    //     setSelectedTab(newSelectedTab);
-    //   },
-    // },
-
     rows: list,
-
-    onPageChange: (newPageNumber) => {
-      // setPagination({ ...pagination, pageNumber: newPageNumber });
-    },
-    onRowsPerPageChange: (pageNumber, newRowsPerPage) => {
-      // setPagination({
-      //   pageNumber,
-      //   rowsPerPage: newRowsPerPage,
-      // });
-    },
+    onPageChange: onPageChange,
+    onRowsPerPageChange: onRowsPerPageChange,
+    // mobileColumns: [],
   };
 
   useEffect(() => {
@@ -866,7 +1368,7 @@ export const TaskList: React.FC = () => {
 
   return (
     <DashboardContent metaTitle="Task List">
-      <CustomBreadcrumbs
+      {/* <CustomBreadcrumbs
         heading="Tasks List"
         links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
         action={
@@ -881,19 +1383,10 @@ export const TaskList: React.FC = () => {
           </ButtonWithWriteAccess>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
-      />
+      /> */}
 
-      {/* <DataTableV2 {...taskListProps} /> */}
-      <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
+      <DataTableV2 {...taskListProps} />
 
-      {/* {selectedTask && (
-        <ManageTaskListItem
-          task={selectedTask}
-          onAdd={handleAddTask}
-          onClose={() => setSelectedTask(null)}
-          setLoading={setSaveLoading}
-        />
-      )} */}
       {selectedTaskOne && (
         <ManageTaskDialog
           task={selectedTaskOne}
@@ -975,6 +1468,57 @@ export const TaskList: React.FC = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Assignee Popover */}
+      <Popover
+        open={assigneePopover.open}
+        anchorEl={assigneePopover.anchorEl}
+        onClose={handleAssigneePopoverClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'left',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'left',
+        }}
+      >
+        <Box sx={{ p: 2, minWidth: 200 }}>
+          <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
+            Assignees
+          </Typography>
+          {assigneePopover.assignees.length > 0 ? (
+            <Stack spacing={1}>
+              {assigneePopover.assignees.map((assignee: IAssignee) => (
+                <Box
+                  key={assignee.assignee_uuid}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
+                  <Avatar
+                    sx={{
+                      bgcolor: getRandomColors(assignee.assignee_name),
+                      width: 24,
+                      height: 24,
+                      fontSize: 10,
+                    }}
+                  >
+                    {getBothInitials(assignee.assignee_name)}
+                  </Avatar>
+                  <Typography variant="body2">{assignee.assignee_name}</Typography>
+                </Box>
+              ))}
+            </Stack>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No assignees
+            </Typography>
+          )}
+        </Box>
+      </Popover>
     </DashboardContent>
   );
 };
