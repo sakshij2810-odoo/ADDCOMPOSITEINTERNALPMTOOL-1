@@ -1,32 +1,36 @@
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable react/jsx-curly-brace-presence */
-import React from "react";
+import React from 'react';
 
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import ContentPasteSearchOutlinedIcon from "@mui/icons-material/ContentPasteSearchOutlined";
-import { ContentCopyOutlined, Delete, Download, Email, SettingsBackupRestore } from "@mui/icons-material";
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import ContentPasteSearchOutlinedIcon from '@mui/icons-material/ContentPasteSearchOutlined';
 import {
-  Box,
-  CircularProgress,
-  Stack,
-  Tooltip,
-  Typography,
-  IconButton
-} from "@mui/material";
+  ContentCopyOutlined,
+  Delete,
+  Download,
+  Email,
+  SettingsBackupRestore,
+  Visibility,
+} from '@mui/icons-material';
 
-import { Iconify } from "src/components/iconify";
 
-import { Dialog } from "../Dialogs/Dialog";
-import { ContextMenu } from "../ContextMenu/ContextMenu";
+import { Box, CircularProgress, Stack, Tooltip, Typography, IconButton } from '@mui/material';
+import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
 
-import type { IStandardTableActionsProps } from "./StandardTableActions.types";
+import { Iconify } from 'src/components/iconify';
+
+import { Dialog } from '../Dialogs/Dialog';
+import { ContextMenu } from '../ContextMenu/ContextMenu';
+
+import type { IStandardTableActionsProps } from './StandardTableActions.types';
 // import { CommentsSideBar } from "../CommentsSideBar/CommentsSideBar";
 // import { HistorySideBar } from "../HistorySideBar/HistorySideBar";
 
-export const StandardTableActions: React.FC<IStandardTableActionsProps> = (
-  props
-) => {
+export const StandardTableActions: React.FC<IStandardTableActionsProps> = (props) => {
   const {
+    status,
+    onCommentClick,
+    onViewDetails,
     onViewClick,
     onEditClick,
     onDownLoadClick,
@@ -39,9 +43,10 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (
     more,
     commentBoxTypeId,
     historyCompData,
-    onCreateClick
+    onCreateClick,
+     otherActions,
+    
   } = props;
-
 
   return (
     <>
@@ -50,17 +55,36 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (
         justifyContent={'center'}
         sx={{
           svg: {
-            cursor: "pointer",
+            cursor: 'pointer',
           },
         }}
       >
         {/* {historyCompData && <HistorySideBar module_code={historyCompData.module_code}  />} */}
 
-
         {/* {commentBoxTypeId && <CommentsSideBar typeId={commentBoxTypeId} />} */}
-
+        {otherActions &&
+          otherActions.map((action, index) => (
+            <Box key={index} onClick={action.onClick}>
+              <Tooltip title={action.tooltip}>
+                <action.icon color="primary" />
+              </Tooltip>
+            </Box>
+          ))}
+        {onCommentClick && (
+          <Box onClick={onCommentClick}>
+            <Tooltip title="Activity">
+              <AssignmentTurnedInIcon color="primary" fontSize="medium" />
+            </Tooltip>
+          </Box>
+        )}
+        {onViewDetails && (
+          <Box onClick={onViewDetails}>
+            <Tooltip title="View Details">
+              <Visibility color="primary" />
+            </Tooltip>
+          </Box>
+        )}
         {onViewClick && (
-
           <IconButton onClick={onViewClick}>
             <Tooltip title="View">
               <VisibilityIcon color="primary" />
@@ -69,10 +93,7 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (
         )}
         {onEditClick && (
           <Tooltip title="Quick Edit" placement="top" arrow>
-            <IconButton
-              color={'default'}
-              onClick={onEditClick}
-            >
+            <IconButton color={'default'} onClick={onEditClick}>
               <Iconify icon="solar:pen-bold" />
             </IconButton>
           </Tooltip>
@@ -100,7 +121,7 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (
         )}
         {onDownLoadClick && (
           <IconButton onClick={!downloadLoading ? onDownLoadClick : undefined} color={'default'}>
-            <Tooltip title="Download" >
+            <Tooltip title="Download">
               <Download color="primary" />
             </Tooltip>
           </IconButton>
@@ -111,7 +132,6 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (
               <Iconify icon="material-symbols:add" />
             </IconButton>
           </Tooltip>
-
         )}
         {onDeleteClick && (
           <Tooltip title="Delete">
@@ -131,17 +151,12 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (
         {more && <ContextMenu menuOptions={more.menuItems}></ContextMenu>}
       </Stack>
       {downloadLoading && (
-        <Dialog
-          open={downloadLoading || false}
-          size="sm"
-          onClose={() => { }}
-          title=""
-        >
+        <Dialog open={downloadLoading || false} size="sm" onClose={() => {}} title="">
           <Stack
-            minHeight={"200px"}
-            justifyContent={"center"}
-            direction={"column"}
-            alignItems={"center"}
+            minHeight={'200px'}
+            justifyContent={'center'}
+            direction={'column'}
+            alignItems={'center'}
           >
             <CircularProgress size={40} />
             <Typography variant="h3" marginTop={2}>

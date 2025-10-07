@@ -84,6 +84,12 @@ import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSea
 import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { IStoreState } from 'src/redux';
 import { ProjectAutoSearchV2, TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
+import { MODULE_KEYS } from 'src/constants/enums';
+import { Iconify } from 'src/components/iconify';
+import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -843,7 +849,7 @@ export const TaskList: React.FC = () => {
         renderType: DataTableV2RowRenderType.CHIP_WARNING,
         onRowCellRender: (value, row: ITaskListItem) => {
           const rowIndex = value.column.rowIndex;
-          return <TaskStatusRenderer status={row.status} size="medium" />;
+          return <TaskStatusRenderer status={row.status} />;
         },
       },
       // {
@@ -1175,7 +1181,22 @@ export const TaskList: React.FC = () => {
           </Stack>
         }
       /> */}
-      <Typography>tesk</Typography>
+      <CustomBreadcrumbs
+        heading="Tasks List"
+        links={[{ name: 'Users', href: paths.dashboard.users }, { name: 'List' }]}
+        action={
+          <ButtonWithWriteAccess
+            module={MODULE_KEYS.USERS}
+            component={RouterLink}
+            onClick={handleToggleScheduleTaskOne}
+            variant="contained"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+          >
+            Create New Task
+          </ButtonWithWriteAccess>
+        }
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
 
       <DataTableV2 {...taskListProps} />
       {/* {selectedTask && (
