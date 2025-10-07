@@ -883,6 +883,137 @@ app.put("/api/v1/task/update-task/:uuid", async (req, res) => {
   }
 });
 
+// Upsert task endpoint (create or update)
+app.post("/api/v1/task/upsert-task", async (req, res) => {
+  console.log("📝 [TASK SERVICE] Upsert task request received");
+  console.log("📝 [TASK SERVICE] Request body:", req.body);
+
+  try {
+    const taskData = req.body;
+    const taskUuid = taskData.task_module_wise_uuid;
+
+    let task;
+
+    if (taskUuid) {
+      // Update existing task
+      const existingTask = await prisma.taskModuleWise.findUnique({
+        where: { task_module_wise_uuid: taskUuid },
+      });
+
+      if (existingTask) {
+        // Remove fields that shouldn't be updated
+        delete taskData.create_ts;
+
+        task = await prisma.taskModuleWise.update({
+          where: { task_module_wise_uuid: taskUuid },
+          data: {
+            ...taskData,
+            insert_ts: new Date(),
+          },
+        });
+        console.log("✅ [TASK SERVICE] Task updated:", task.task_module_wise_uuid);
+      } else {
+        // Create new task if UUID doesn't exist
+        const taskCode = generateTaskCode();
+        task = await prisma.taskModuleWise.create({
+          data: {
+            ...taskData,
+            task_module_wise_uuid: taskUuid,
+            task_module_wise_code: taskCode,
+            create_ts: new Date(),
+            insert_ts: new Date(),
+          },
+        });
+        console.log("✅ [TASK SERVICE] New task created:", task.task_module_wise_uuid);
+      }
+    } else {
+      // Create new task without UUID
+      const newUuid = uuidv4();
+      const taskCode = generateTaskCode();
+
+      task = await prisma.taskModuleWise.create({
+        data: {
+          ...taskData,
+          task_module_wise_uuid: newUuid,
+          task_module_wise_code: taskCode,
+          create_ts: new Date(),
+          insert_ts: new Date(),
+        },
+      });
+      console.log("✅ [TASK SERVICE] New task created:", task.task_module_wise_uuid);
+    }
+
+    res.json({
+      message: "Task saved successfully",
+      data: task,
+    });
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] Upsert task error:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Internal server error",
+      },
+    });
+  }
+});
+
+// AI Task Assignment endpoint
+app.get("/api/v1/task/assign-task-with-ai", async (req, res) => {
+  console.log("🤖 [TASK SERVICE] AI task assignment request received");
+  console.log("🤖 [TASK SERVICE] Query params:", req.query);
+
+  try {
+    const { project_uuid, prompt } = req.query;
+
+    if (!project_uuid || !prompt) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: "MISSING_PARAMETERS",
+          message: "project_uuid and prompt are required",
+        },
+      });
+    }
+
+    // For now, create a task based on the prompt
+    // In the future, this could integrate with an AI service
+    const newUuid = uuidv4();
+    const taskCode = generateTaskCode();
+
+    const task = await prisma.taskModuleWise.create({
+      data: {
+        task_module_wise_uuid: newUuid,
+        task_module_wise_code: taskCode,
+        module_reference_code_or_id: project_uuid,
+        type_name: prompt,
+        task_name: prompt,
+        status: "TODO",
+        priority: "MEDIUM",
+        create_ts: new Date(),
+        insert_ts: new Date(),
+      },
+    });
+
+    console.log("✅ [TASK SERVICE] AI task created:", task.task_module_wise_uuid);
+
+    res.json({
+      message: "Task assigned successfully",
+      data: task,
+    });
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] AI task assignment error:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Internal server error",
+      },
+    });
+  }
+});
+
 // Delete task endpoint
 app.delete("/api/v1/task/delete-task/:uuid", async (req, res) => {
   console.log("📝 [TASK SERVICE] Delete task request received");

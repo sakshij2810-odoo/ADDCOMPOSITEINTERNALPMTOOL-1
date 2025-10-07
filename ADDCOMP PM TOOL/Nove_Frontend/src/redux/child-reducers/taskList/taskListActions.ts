@@ -44,7 +44,7 @@ export const fetchTaskListAsync =
 
       const searchQuery = getSearchQuery(queryParams);
 
-      let url = `/task/get-task-list${searchQuery}`;
+      let url = `/api/v1/task/get-task-list${searchQuery}`;
       if (billing_company_uuid) {
         url += `&billing_company_uuid=${billing_company_uuid}`;
       }
@@ -113,7 +113,7 @@ export const fetchTaskListNewAsync =
           allFilters.push(filterObj);
         }
       }
-      let finalUrl = `/task/get-task-list?pageNo=${pageNumber}&pageLimit=${limit}&itemPerPage=${rowsInPerPage}&from_date=${date.fromDate}&to_date=${date.toDate}`;
+      let finalUrl = `/api/v1/task/get-task-list?pageNo=${pageNumber}&pageLimit=${limit}&itemPerPage=${rowsInPerPage}&from_date=${date.fromDate}&to_date=${date.toDate}`;
       if (allFilters.length > 0) {
         const encoded = encodeURIComponent(JSON.stringify(allFilters, null, 2));
         finalUrl += `&advanceFilter=${encoded}`;
@@ -180,7 +180,7 @@ export const fetchSubTaskListAsync =
 
       const searchQuery = `&pageNo=1&itemPerPage=1000`;
 
-      let url = `/task/get-task-list?parent_uuid=${parentUuid}${searchQuery}`;
+      let url = `/api/v1/task/get-task-list?parent_uuid=${parentUuid}${searchQuery}`;
 
       const res = await axios_base_api.get(url);
       const data: ITaskListItem[] = res.data.data;
@@ -218,7 +218,7 @@ export const fetchSingleTaskListAsync =
     try {
       dispatch(fetchSingleTaskListProgress());
 
-      let url = `/task/get-task-list?task_uuid=${taskUuid}`;
+      let url = `/api/v1/task/get-task-list?task_uuid=${taskUuid}`;
       const res = await axios_base_api.get(url);
       const data = res.data.data;
       if (data && data.length > 0) {
@@ -265,7 +265,7 @@ export const fetchProjectTaskListAsync =
 
       const searchQuery = getSearchQuery(queryParams);
 
-      let url = `/task/get-task-list${searchQuery}`;
+      let url = `/api/v1/task/get-task-list${searchQuery}`;
       if (billing_company_uuid) {
         url += `&billing_company_uuid=${billing_company_uuid}`;
       }
@@ -315,7 +315,7 @@ export const upsertTaskListItemAsync =
       const path = data.upload_file;
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await axios_base_api.post("/task/upsert-task", rest);
+      const res = await axios_base_api.post("/api/v1/task/upsert-task", rest);
       let message = deleteTask
         ? "Task deleted successfully!"
         : "Task saved successfully!";
@@ -367,7 +367,7 @@ export const upsertSubTaskListItemAsync =
       const path = data.upload_file;
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await axios_base_api.post("/task/upsert-task", rest);
+      const res = await axios_base_api.post("/api/v1/task/upsert-task", rest);
       let message = "Task saved successfully!";
       onCallback(true, res.data.data);
       dispatch(upsertProjectSubTaskSuccess(res.data.data));
@@ -438,7 +438,7 @@ export const fetchtasklistdetailAsync =
       }
 
       // ✅ Build URL for export (large dataset)
-      let finalUrl = `/task/get-task-list?pageNo=1&itemPerPage=100000&from_date=${date.fromDate}&to_date=${date.toDate}`;
+      let finalUrl = `/api/v1/task/get-task-list?pageNo=1&itemPerPage=100000&from_date=${date.fromDate}&to_date=${date.toDate}`;
 
       if (allFilters.length > 0) {
         const encoded = encodeURIComponent(JSON.stringify(allFilters, null, 2));
@@ -482,7 +482,7 @@ export const upsertTaskWithAiAsync =
   async (dispatch, getState) => {
     try {
       const res = await axios_base_api.get(
-        `/task/assign-task-with-ai?project_uuid=${project_uuid}&prompt=${title}`,
+        `/api/v1/task/assign-task-with-ai?project_uuid=${project_uuid}&prompt=${title}`,
       );
       let message = "Task saved successfully!";
       onCallback(true, res.data.data);

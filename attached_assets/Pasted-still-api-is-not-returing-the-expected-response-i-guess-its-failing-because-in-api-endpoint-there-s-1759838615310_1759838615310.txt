@@ -1,0 +1,25 @@
+still api is not returing the expected response, i guess its failing because in api endpoint there's no /api/v1 mentioned as you can see in iamge, please add it properly , check the task service , remove/delete all files which are using mock task data, as we now have data in database
+
+Request URL
+https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/task/get-task-list?pageNo=1&pageLimit=101&itemPerPage=100&from_date=2025-07-09&to_date=2025-10-07&advanceFilter=%5B%0A%20%20%7B%0A%20%20%20%20%22column%22%3A%20%5B%0A%20%20%20%20%20%20%22status%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22operator%22%3A%20%22IN%22%2C%0A%20%20%20%20%22value%22%3A%20%5B%0A%20%20%20%20%20%20%22TODO%22%2C%0A%20%20%20%20%20%20%22PROGRESS%22%2C%0A%20%20%20%20%20%20%22HOLD%22%2C%0A%20%20%20%20%20%20%22CANCELLED%22%2C%0A%20%20%20%20%20%20%22QC%22%2C%0A%20%20%20%20%20%20%22READY_TO_PUBLISH%22%2C%0A%20%20%20%20%20%20%22DEPLOYED%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22logicalOperator%22%3A%20%22AND%22%0A%20%20%7D%0A%5D&billing_company_uuid=42513a61-205c-45e3-9fa4-a642b75bd516
+Request Method
+GET
+Status Code
+304 Not Modified
+Remote Address
+34.93.221.142:443
+Referrer Policy
+strict-origin-when-cross-origin
+
+expected api =>
+
+Request URL
+https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/task/get-task-list?pageNo=1&pageLimit=101&itemPerPage=100&from_date=2025-07-09&to_date=2025-10-07&advanceFilter=%5B%0A%20%20%7B%0A%20%20%20%20%22column%22%3A%20%5B%0A%20%20%20%20%20%20%22status%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22operator%22%3A%20%22IN%22%2C%0A%20%20%20%20%22value%22%3A%20%5B%0A%20%20%20%20%20%20%22TODO%22%2C%0A%20%20%20%20%20%20%22PROGRESS%22%2C%0A%20%20%20%20%20%20%22HOLD%22%2C%0A%20%20%20%20%20%20%22CANCELLED%22%2C%0A%20%20%20%20%20%20%22QC%22%2C%0A%20%20%20%20%20%20%22READY_TO_PUBLISH%22%2C%0A%20%20%20%20%20%20%22DEPLOYED%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22logicalOperator%22%3A%20%22AND%22%0A%20%20%7D%0A%5D&billing_company_uuid=42513a61-205c-45e3-9fa4-a642b75bd516
+Request Method
+GET
+Status Code
+304 Not Modified
+Remote Address
+34.93.221.142:443
+Referrer Policy
+strict-origin-when-cross-origin
