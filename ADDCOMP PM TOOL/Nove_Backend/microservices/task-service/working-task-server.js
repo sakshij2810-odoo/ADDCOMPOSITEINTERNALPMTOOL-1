@@ -699,10 +699,8 @@ app.get("/api/v1/task/get-task-list", async (req, res) => {
       }
     }
 
-    // Add billing company filter
-    if (billing_company_uuid) {
-      whereClause.billing_company_uuid = billing_company_uuid;
-    }
+    // Note: billing_company_uuid filter removed - field doesn't exist in schema
+    // Tasks can be filtered by created_by_uuid if needed
 
     // Add assignee filter
     if (assignee_uuid) {

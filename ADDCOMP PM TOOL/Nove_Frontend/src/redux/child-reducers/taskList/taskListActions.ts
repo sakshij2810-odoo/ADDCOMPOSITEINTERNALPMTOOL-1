@@ -45,9 +45,6 @@ export const fetchTaskListAsync =
       const searchQuery = getSearchQuery(queryParams);
 
       let url = `/api/v1/task/get-task-list${searchQuery}`;
-      if (billing_company_uuid) {
-        url += `&billing_company_uuid=${billing_company_uuid}`;
-      }
       if (projectName && projectName.length > 0) {
         url += `&project_uuid=${projectName}`;
       }
@@ -117,9 +114,6 @@ export const fetchTaskListNewAsync =
       if (allFilters.length > 0) {
         const encoded = encodeURIComponent(JSON.stringify(allFilters, null, 2));
         finalUrl += `&advanceFilter=${encoded}`;
-      }
-      if (billing_company_uuid) {
-        finalUrl += `&billing_company_uuid=${billing_company_uuid}`;
       }
       // if (projectName && projectName.length > 0) {
       //   finalUrl += `&project_uuid=${projectName}`;
