@@ -66,6 +66,15 @@ export const useTableV2State = ({
 }: IDatatableV2State) => {
   const { getCachedDataByKey, saveDataInCache } = useDataTableV2Context();
 
+  const initialData = {
+    filtersInitialState,
+    columnsConfig,
+    pagination,
+    cachingFilters,
+    masterColumnResize,
+    otherCustomStateProperties,
+  };
+
   const [state, setState] = React.useState({
     dateState: {
       rangeType: filtersInitialState.defaultDateRange || 'last28Days',
@@ -81,6 +90,9 @@ export const useTableV2State = ({
     columnsConfig: {
       columnVisibility: {},
     },
+    pagination: pagination,
+    masterColumnResize: masterColumnResize,
+    otherCustomStateProperties: otherCustomStateProperties || {},
   });
 
   const updateStateInCache = (newSate: any) => {

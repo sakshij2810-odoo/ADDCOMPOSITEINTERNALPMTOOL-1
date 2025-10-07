@@ -1,7 +1,6 @@
-import { useAuthContext } from "src/auth/hooks";
-
+import { useAuthContext } from 'src/auth/hooks';
 
 export const useLoggedInUserInfo = () => {
-  const userInfo = useAuthContext().userInfo.user;
+  const userInfo = useAuthContext().user;
   return userInfo;
 };
