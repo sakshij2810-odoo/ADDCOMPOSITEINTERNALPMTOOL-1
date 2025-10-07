@@ -11,7 +11,7 @@ import {
 import { IQueryParams } from "src/redux/child-reducers/common/common.types";
 import { getSearchQueryParams as getSearchQuery } from 'src/redux/store.utils';
 import { uploadFile } from 'src/mui-components/FileUpload/utils/uploadFile';
-import { ITaskListItem, ITaskListState } from "./taskList.types";
+import { ITaskListItem, ITaskListState, IAssignee } from "./taskList.types";
 import { omit } from "lodash";
 import { IProject } from "../projects/project.types";
 import { IDatatableV2AdvancedSearchFilter } from "../../components/TableV2/preDefinedPlugins/SearchFilter/SearchFilter.types";
@@ -19,6 +19,71 @@ import { generateAdvanceFilterQuery } from "../../hooks/useAdvanceFilterQuery";
 import { IFileUpload } from "../../components/FileUpload/FileUpload.type";
 import { getUniqueId } from "src/helpers";
 import { IDataTableV2DateState } from "../../components/TableV2/preDefinedPlugins/DataTableV2Date/DataTableV2Date.types";
+
+// Mapper utility to transform backend task data to frontend ITaskListItem interface
+const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
+  // Transform upload files to IFileUpload[] format
+  const attachments: IFileUpload[] = [];
+  const uploadFiles = backendTask.upload_file;
+  
+  // Handle different upload file formats: null, string, or array
+  let filePathsArray: string[] = [];
+  if (uploadFiles) {
+    if (typeof uploadFiles === 'string') {
+      filePathsArray = [uploadFiles];
+    } else if (Array.isArray(uploadFiles)) {
+      filePathsArray = uploadFiles;
+    }
+  }
+  
+  for (const item of filePathsArray) {
+    attachments.push({
+      file: null,
+      key: getUniqueId(),
+      path: item,
+      type: "LOCAL",
+    });
+  }
+  
+  return {
+    task_uuid: backendTask.task_module_wise_uuid || backendTask.task_uuid || '',
+    type: backendTask.module_name === 'PROJECT' ? 'project' : 'project',
+    type_name: backendTask.type_name || backendTask.module_name || '',
+    type_uuid: backendTask.module_reference_code_or_id || backendTask.type_uuid || '',
+    title: backendTask.task_name || backendTask.title || '',
+    description: backendTask.description || null,
+    due_date: backendTask.due_date || null,
+    upload_file: attachments,
+    priority: backendTask.task_priority || backendTask.priority || 'MEDIUM',
+    time_taken: backendTask.time_taken || null,
+    estimated_time: backendTask.estimated_time || '0',
+    schedule_date: backendTask.schedule_date || null,
+    schedule_status: backendTask.schedule_status || 'UNFLAGGED',
+    expected_time: backendTask.expected_time || '0',
+    category_name: backendTask.category_name || null,
+    category_uuid: backendTask.category_uuid || null,
+    project_manager: backendTask.project_manager || null,
+    project_manager_uuid: backendTask.project_manager_uuid || null,
+    assignee: backendTask.assignee || (backendTask.assigned_to_uuid ? [{
+      assignee_uuid: backendTask.assigned_to_uuid,
+      assignee_name: backendTask.assigned_to_name || 'Unknown',
+      assignee_email: backendTask.assigned_to_email || ''
+    }] : []),
+    created_by_name: backendTask.created_by_name || null,
+    created_by_uuid: backendTask.created_by_uuid || null,
+    billing_company_uuid: backendTask.billing_company_uuid || null,
+    billing_company_name: backendTask.billing_company_name || null,
+    billing_company_branch_uuid: backendTask.billing_company_branch_uuid || null,
+    billing_company_branch_name: backendTask.billing_company_branch_name || null,
+    status: backendTask.status || 'TODO',
+    is_expanded: backendTask.is_expanded || 0,
+    parent_uuid: backendTask.parent_uuid,
+    subtasks: backendTask.subtasks,
+    create_ts: backendTask.create_ts || backendTask.date_created,
+    insert_ts: backendTask.insert_ts,
+    rowId: backendTask.task_module_wise_uuid || backendTask.task_uuid || backendTask.rowId
+  };
+};
 
 export const FETCH_TASK_LIST_PROGRESS = "FETCH_TASK_LIST_PROGRESS";
 export const FETCH_TASK_LIST_SUCCESS = "FETCH_TASK_LIST_SUCCESS";
@@ -52,7 +117,8 @@ export const fetchTaskListAsync =
         url += `&assignee_uuid=${JSON.stringify(assignTo)}`;
       }
       const res = await axios_base_api.get(url);
-      const data: ITaskListItem[] = res.data.data;
+      const rawData: any[] = res.data.data;
+      const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
       dispatch(fetchTaskListSuccess(data, totalRecords));
@@ -122,27 +188,11 @@ export const fetchTaskListNewAsync =
         finalUrl += `&assignee_uuid=${assignTo.join(",")}`;
       }
       const res = await axios_base_api.get(finalUrl);
-      const data: ITaskListItem[] = res.data.data;
+      const rawData: any[] = res.data.data;
+      const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
-      const updatedTasks = data.map((task: any) => {
-        const attachments: IFileUpload[] = [];
-        for (const item of (task.upload_file || []) as any) {
-          attachments.push({
-            file: null,
-            key: getUniqueId(), // Generate a unique key for each file
-            path: item,
-            type: "LOCAL",
-          });
-        }
-        return {
-          ...task,
-          task_uuid: task.task_module_wise_uuid || task.task_uuid,
-          upload_file: attachments,
-        };
-      });
-
-      dispatch(fetchTaskListSuccess(updatedTasks, totalRecords));
+      dispatch(fetchTaskListSuccess(data, totalRecords));
     } catch (err: any) {
       dispatch(fetchTaskListFailed());
       dispatch(
@@ -178,7 +228,8 @@ export const fetchSubTaskListAsync =
       let url = `/api/v1/task/get-task-list?parent_uuid=${parentUuid}${searchQuery}`;
 
       const res = await axios_base_api.get(url);
-      const data: ITaskListItem[] = res.data.data;
+      const rawData: any[] = res.data.data;
+      const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
       dispatch(fetchSubTaskListSuccess(data, totalRecords));
@@ -215,9 +266,10 @@ export const fetchSingleTaskListAsync =
 
       let url = `/api/v1/task/get-task-list?task_uuid=${taskUuid}`;
       const res = await axios_base_api.get(url);
-      const data = res.data.data;
-      if (data && data.length > 0) {
-        dispatch(fetchSingleTaskListSuccess(data[0]));
+      const rawData = res.data.data;
+      if (rawData && rawData.length > 0) {
+        const mappedTask = mapBackendTaskToFrontend(rawData[0]);
+        dispatch(fetchSingleTaskListSuccess(mappedTask));
       } else {
         dispatch(fetchSingleTaskListFailed());
       }
@@ -268,7 +320,8 @@ export const fetchProjectTaskListAsync =
         url += `&project_uuid=${taskId}`;
       }
       const res = await axios_base_api.get(url);
-      const data: ITaskListItem[] = res.data.data;
+      const rawData: any[] = res.data.data;
+      const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
       dispatch(fetchProjectTaskListSuccess(data, totalRecords));
@@ -450,7 +503,8 @@ export const fetchtasklistdetailAsync =
 
       // ✅ Fetch tasks
       const res = await axios_base_api.get(finalUrl);
-      const data: ITaskListItem[] = res.data.data;
+      const rawData: any[] = res.data.data;
+      const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
 
       onCallback(data);
     } catch (err: any) {
