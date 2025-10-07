@@ -463,7 +463,7 @@ export const TaskList: React.FC = () => {
     rowsPerPageOptions: pagination.rowsInPerPage,
     extraFetchFactor: pagination.extraFetchFactor,
     isDataLoading: loading !== ILoadState.succeeded,
-    uniqueRowKeyName: 'id',
+    uniqueRowKeyName: 'task_module_wise_uuid',
     tableCommandBarProps: {
       customCommandBar: (
         // command bar filters
