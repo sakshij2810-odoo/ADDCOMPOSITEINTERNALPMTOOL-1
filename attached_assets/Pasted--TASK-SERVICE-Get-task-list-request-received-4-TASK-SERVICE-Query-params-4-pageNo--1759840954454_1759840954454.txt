@@ -1,0 +1,55 @@
+📝 [TASK SERVICE] Get task list request received
+[4] 📝 [TASK SERVICE] Query params: {
+[4]   pageNo: '1',
+[4]   pageLimit: '101',
+[4]   itemPerPage: '100',
+[4]   from_date: '2025-07-09',
+[4]   to_date: '2025-10-07',
+[4]   advanceFilter: '[\n' +
+[4]     '  {\n' +
+[4]     '    "column": [\n' +
+[4]     '      "status"\n' +
+[4]     '    ],\n' +
+[4]     '    "operator": "IN",\n' +
+[4]     '    "value": [\n' +
+[4]     '      "TODO",\n' +
+[4]     '      "PROGRESS",\n' +
+[4]     '      "HOLD",\n' +
+[4]     '      "CANCELLED",\n' +
+[4]     '      "QC",\n' +
+[4]     '      "READY_TO_PUBLISH",\n' +
+[4]     '      "DEPLOYED"\n' +
+[4]     '    ],\n' +
+[4]     '    "logicalOperator": "AND"\n' +
+[4]     '  }\n' +
+[4]     ']'
+[4] }
+[4] ❌ [TASK SERVICE] Get task list error: PrismaClientKnownRequestError: 
+[4] Invalid `prisma.taskModuleWise.count()` invocation in
+[4] /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/working-task-server.js:759:54
+[4] [4] /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/working-task-server.js:759:54
+[4] 
+[4]   756 const take = parseInt(pageLimit || itemPerPage);
+[4]   757 
+[4]   758 // Get total count
+[4] → 759 const totalRecords = await prisma.taskModuleWise.count(
+[4] The table `public.task_module_wise` does not exist in the current database.
+[4]     at $n.handleRequestError (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:121:7315)
+[4]     at $n.handleAndLogRequestError (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:121:6623)
+[4]     at $n.request (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:121:6307)
+[4]     at async l (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:130:9633)
+[4]     at async /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/working-task-server.js:759:26 {
+[4]   code: 'P2021',
+[4]   clientVersion: '5.22.0',
+[4]   meta: { modelName: 'TaskModuleWise', table: 'public.task_module_wise' }
+[4] }
+[0] ✅ [GATEWAY] Response from port 3004: 500
+[0] 📋 [GATEWAY] Response headers: {
+[0]   'x-powered-by': 'Express',
+[0]   'access-control-allow-origin': '*',
+[0]   'content-type': 'application/json; charset=utf-8',
+[0]   'content-length': '85',
+[0]   etag: 'W/"55-c9g3KjAejkp1OxjX9PjTJMVVbFQ"',
+[0]   date: 'Tue, 07 Oct 2025 12:42:07 GMT',
+[0]   connection: 'close'
+[0] }
