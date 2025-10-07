@@ -663,6 +663,136 @@ app.get("/api/v1/tasks/get-task-module-wise", async (req, res) => {
   }
 });
 
+// Get task list with advanced filtering (Frontend compatibility endpoint)
+app.get("/api/v1/task/get-task-list", async (req, res) => {
+  console.log("📝 [TASK SERVICE] Get task list request received");
+  console.log("📝 [TASK SERVICE] Query params:", req.query);
+  
+  try {
+    const {
+      from_date,
+      to_date,
+      pageNo = 1,
+      itemPerPage = 10,
+      pageLimit,
+      advanceFilter,
+      billing_company_uuid,
+      assignee_uuid,
+      task_uuid,
+      parent_uuid,
+      project_uuid,
+    } = req.query;
+
+    // Build where clause
+    const whereClause = {};
+
+    // Add date filters if provided
+    if (from_date || to_date) {
+      whereClause.create_ts = {};
+      if (from_date) {
+        whereClause.create_ts.gte = new Date(from_date);
+      }
+      if (to_date) {
+        const endDate = new Date(to_date);
+        endDate.setDate(endDate.getDate() + 1);
+        whereClause.create_ts.lte = endDate;
+      }
+    }
+
+    // Add billing company filter
+    if (billing_company_uuid) {
+      whereClause.billing_company_uuid = billing_company_uuid;
+    }
+
+    // Add assignee filter
+    if (assignee_uuid) {
+      const assigneeArray = typeof assignee_uuid === 'string' 
+        ? assignee_uuid.split(',').map(id => id.trim())
+        : [assignee_uuid];
+      
+      whereClause.OR = assigneeArray.map(uuid => ({
+        assigned_to_uuid: { contains: uuid }
+      }));
+    }
+
+    // Add task UUID filter (for single task fetch)
+    if (task_uuid) {
+      whereClause.task_module_wise_uuid = task_uuid;
+    }
+
+    // Add parent UUID filter (for subtasks)
+    if (parent_uuid) {
+      whereClause.parent_uuid = parent_uuid;
+    }
+
+    // Add project UUID filter
+    if (project_uuid) {
+      whereClause.module_reference_code_or_id = project_uuid;
+    }
+
+    // Parse and add advanced filters if provided
+    if (advanceFilter) {
+      try {
+        const filters = JSON.parse(decodeURIComponent(advanceFilter));
+        
+        filters.forEach(filter => {
+          const column = filter.column[0];
+          const operator = filter.operator;
+          const value = filter.value;
+          
+          if (operator === 'IN' && Array.isArray(value)) {
+            whereClause[column] = { in: value };
+          } else if (operator === 'CONTAINS') {
+            whereClause[column] = { contains: value, mode: 'insensitive' };
+          } else if (operator === 'EQUALS') {
+            whereClause[column] = value;
+          }
+        });
+      } catch (error) {
+        console.error("❌ [TASK SERVICE] Error parsing advanceFilter:", error);
+      }
+    }
+
+    // Calculate pagination
+    const skip = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    const take = parseInt(pageLimit || itemPerPage);
+
+    // Get total count
+    const totalRecords = await prisma.taskModuleWise.count({
+      where: whereClause,
+    });
+
+    // Get tasks with pagination
+    const tasks = await prisma.taskModuleWise.findMany({
+      where: whereClause,
+      skip,
+      take,
+      orderBy: { create_ts: "desc" },
+    });
+
+    console.log(
+      "✅ [TASK SERVICE] Task list retrieved successfully, count:",
+      tasks.length
+    );
+
+    res.json({
+      message: "Task List: ",
+      totalRecords,
+      currentRecords: tasks.length,
+      data: tasks,
+    });
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] Get task list error:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Internal server error",
+      },
+    });
+  }
+});
+
 // Get task by UUID endpoint
 app.get("/api/v1/task/get-task/:uuid", async (req, res) => {
   console.log("📝 [TASK SERVICE] Get task by UUID request received");

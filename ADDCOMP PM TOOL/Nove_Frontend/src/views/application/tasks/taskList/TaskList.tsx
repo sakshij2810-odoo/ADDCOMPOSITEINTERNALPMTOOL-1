@@ -90,6 +90,7 @@ import { MODULE_KEYS } from 'src/constants/enums';
 import { Iconify } from 'src/components/iconify';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
+import { DashboardContent } from 'src/layouts/dashboard';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -742,25 +743,7 @@ export const TaskList: React.FC = () => {
       },
 
       rightItems: {
-        customPlugins: [
-          {
-            key: 'view',
-            onRender: () => {
-              return (
-                <Stack direction={'row'} spacing={1}>
-                  <Button
-                    variant="contained"
-                    size="medium"
-                    onClick={handleToggleScheduleTaskOne}
-                    startIcon={<AddOutlined />}
-                  >
-                    Create Task
-                  </Button>
-                </Stack>
-              );
-            },
-          },
-        ],
+        customPlugins: [],
       },
       preDefinedPlugins: {
         dateFilter: { state: dateState, onChange: setDateState },
@@ -1148,7 +1131,7 @@ export const TaskList: React.FC = () => {
   }, []);
 
   return (
-    <PageContainer title="Task list" description="this is inner page">
+    <DashboardContent metaTitle="Task List">
       {/* <PageTitleBar
         heading="Tasks"
         rightHeading={
@@ -1183,7 +1166,7 @@ export const TaskList: React.FC = () => {
       /> */}
       <CustomBreadcrumbs
         heading="Tasks List"
-        links={[{ name: 'Users', href: paths.dashboard.users }, { name: 'List' }]}
+        links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
         action={
           <ButtonWithWriteAccess
             module={MODULE_KEYS.USERS}
@@ -1288,6 +1271,6 @@ export const TaskList: React.FC = () => {
           </Button>
         </DialogActions>
       </Dialog>
-    </PageContainer>
+    </DashboardContent>
   );
 };
