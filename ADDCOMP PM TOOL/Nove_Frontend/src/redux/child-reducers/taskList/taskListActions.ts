@@ -125,7 +125,7 @@ export const fetchTaskListNewAsync =
       const data: ITaskListItem[] = res.data.data;
       const totalRecords = res.data.totalRecords;
 
-      const updatedTasks = data.map((task) => {
+      const updatedTasks = data.map((task: any) => {
         const attachments: IFileUpload[] = [];
         for (const item of (task.upload_file || []) as any) {
           attachments.push({
@@ -137,6 +137,7 @@ export const fetchTaskListNewAsync =
         }
         return {
           ...task,
+          task_uuid: task.task_module_wise_uuid || task.task_uuid,
           upload_file: attachments,
         };
       });
