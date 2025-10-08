@@ -899,10 +899,10 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
     taskData.sub_module_name = requestData.sub_module_name || requestData.type_name || 'GENERAL';
     taskData.task_type = requestData.task_type || 'TASK';
     
-    // Map optional fields that exist in database
+    // Map optional fields that exist in database (using exact database column names)
     if (requestData.description) taskData.description = requestData.description;
     if (requestData.status) taskData.status = requestData.status;
-    if (requestData.priority) taskData.priority = requestData.priority;
+    if (requestData.priority) taskData.task_priority = requestData.priority; // Map priority -> task_priority
     if (requestData.due_date) taskData.due_date = requestData.due_date;
     if (requestData.upload_file !== undefined) taskData.file_upload = requestData.upload_file;
     if (requestData.created_by_name) taskData.created_by_name = requestData.created_by_name;
