@@ -1177,14 +1177,14 @@ export const TaskList: React.FC = () => {
   }, [
     company.customer_uuid,
     pagination,
-    dateState.dates,
+    date.dates,
     searchState,
-    assignTo.map((assignee) => assignee.assignee_uuid).join(','),
+    assignTo.map((assignee )=> assignee.assignee_uuid)).join(','),
     debouncedSearchName,
   ]);
 
   useEffect(() => {
-return () => {
+    return () => {
       dispatch(clearScheduleTaskState());
     };
   }, []);
