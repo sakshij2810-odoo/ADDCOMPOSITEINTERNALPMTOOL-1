@@ -23,16 +23,9 @@ import {
   LinearProgress,
   Divider,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import FlagIcon from '@mui/icons-material/Flag';
-import AssignmentIcon from '@mui/icons-material/Assignment';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import ScheduleIcon from '@mui/icons-material/Schedule';
-import PersonIcon from '@mui/icons-material/Person';
+
+import { Schedule, Assignment, Person, Flag, Add } from '@mui/icons-material';
+
 import { useFormik } from 'formik';
 import {
   clearSubTaskListItem,
@@ -44,22 +37,20 @@ import { useBillingCompanyContext } from 'src/providers';
 import { useDispatchWrapper } from 'src/hooks';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-import { IStoreState } from 'src/redux/initialStoreState';
+
 import { useSelector } from 'react-redux';
-import { initialTaksListItem, initialTaskListState } from 'src/redux/child-reducers/taskList/defaultState';
-import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
-import { getRandomColors } from 'src/helpers/getRandomColors';
-import { getBothInitials } from 'src/helpers/formatText';
-import moment from 'moment';
-import { TASK_STATUS_OPTIONS } from 'src/constants/constants';
-import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
+import {
+  initialTaksListItem,
+  initialTaskListState,
+} from 'src/redux/child-reducers/taskList/defaultState';
+
 import ManageTaskDialog from './ManageTasksDialog';
-import { PriorityPopover } from 'src/mui-components/Priority/PriorityPopover';
-import { CustomDatePickerPopover } from 'src/mui-components/formsComponents/CustomDatePickerPopover';
-import { StatusBox } from 'src/mui-components/StatusEditor/StatusEditor';
-import { EditableTitleCell } from './EditableTitleCell';
+
 // import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
+import { IStoreState } from 'src/redux';
+import { PriorityPopover } from 'src/components/PriorityPopover/PriorityPopover';
+import { CustomDatePickerPopover } from 'src/components/formsComponents/CustomDatePickerPopover';
 
 // API Payload (match your backend)
 
@@ -91,7 +82,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 }) => {
   const { company } = useBillingCompanyContext();
   const theme = useTheme();
-  console.log('companyName', company.customer_name);
+
   const { subTaskList: subTasks, subTaskListLoading: loading } = useSelector(
     (storeState: IStoreState) => storeState.tasks.taskList
   );
@@ -124,7 +115,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
             type: values.type,
             ...(!values.task_uuid && {
               billing_company_uuid: company.customer_uuid,
-              billing_company_name: company.customer_name as string,
+              billing_company_name: company.company_name,
               type_name: typeName,
               type_uuid: typeUuid,
             }),
@@ -241,7 +232,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
         }}
       >
         <Stack direction="row" alignItems="center" spacing={2}>
-          <AssignmentIcon color="primary" sx={{ fontSize: 28 }} />
+          <Assignment color="primary" sx={{ fontSize: 28 }} />
           <Box>
             <Typography variant="h6" fontWeight={600} color="text.primary">
               Subtasks
@@ -262,7 +253,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
           {totalCount === 0 && !inputMode && (
             <Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
               <Button
-                startIcon={<AddIcon />}
+                startIcon={<Add />}
                 onClick={beginAdd}
                 variant="text"
                 sx={{
@@ -328,7 +319,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                     }}
                   >
                     <Stack direction="row" alignItems="center" spacing={1}>
-                      <AssignmentIcon sx={{ fontSize: 20 }} />
+                      <Assignment sx={{ fontSize: 20 }} />
                       <span>Task Name</span>
                     </Stack>
                   </TableCell>
@@ -341,7 +332,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                     }}
                   >
                     <Stack direction="row" alignItems="center" spacing={1}>
-                      <FlagIcon sx={{ fontSize: 20 }} />
+                      <Flag sx={{ fontSize: 20 }} />
                       <span>Status</span>
                     </Stack>
                   </TableCell>
@@ -355,7 +346,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                     }}
                   >
                     <Stack direction="row" alignItems="center" spacing={1} justifyContent="center">
-                      <PersonIcon sx={{ fontSize: 20 }} />
+                      <Person sx={{ fontSize: 20 }} />
                       <span>Assignee</span>
                     </Stack>
                   </TableCell>
@@ -368,7 +359,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                     }}
                   >
                     <Stack direction="row" alignItems="center" spacing={1}>
-                      <FlagIcon sx={{ fontSize: 20 }} />
+                      <Flag sx={{ fontSize: 20 }} />
                       <span>Priority</span>
                     </Stack>
                   </TableCell>
@@ -381,7 +372,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                     }}
                   >
                     <Stack direction="row" alignItems="center" spacing={1}>
-                      <ScheduleIcon sx={{ fontSize: 20 }} />
+                      <Schedule sx={{ fontSize: 20 }} />
                       <span>Due Date</span>
                     </Stack>
                   </TableCell>
@@ -466,7 +457,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 
                       {/* Status */}
                       <TableCell sx={{ py: 1, px: 1.5 }}>
-                        <TaskStatusRenderer status={row.status} size="medium" />
+                        <TaskStatusRenderer status={row.status} />
                       </TableCell>
 
                       {/* Assignee */}
@@ -564,7 +555,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                         }}
                       >
                         <Stack direction="row" alignItems="center" spacing={2}>
-                          <AddIcon color="primary" />
+                          <Add color="primary" />
                           <TextField
                             name="title"
                             variant="outlined"
@@ -641,7 +632,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                 <TableRow>
                   <TableCell colSpan={5} sx={{ py: 1, px: 2 }}>
                     <Button
-                      startIcon={<AddIcon />}
+                      startIcon={<Add />}
                       fullWidth
                       onClick={beginAdd}
                       // variant="outlined"

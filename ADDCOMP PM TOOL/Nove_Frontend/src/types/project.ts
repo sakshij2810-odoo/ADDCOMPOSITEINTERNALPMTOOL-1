@@ -1,54 +1,5 @@
 import { IUserProfile } from 'src/redux';
 
-export interface IProject {
-  project_uuid: string | null;
-  id: string;
-  name: string;
-  description: string;
-  status: ProjectStatus;
-  priority: Priority;
-  projectType: ProjectType;
-  startDate: Date | null;
-  endDate: Date | null;
-  estimatedDays: number | null;
-  actualDays: number | null;
-  budget: number | null;
-  actualCost: number | null;
-  projectManagerId: string;
-  clientId: string;
-  googleDriveFolderId: string;
-  googleCalendarId: string;
-  googleChatSpaceId: string;
-  tags: string[];
-  metadata: any;
-  createdAt: Date;
-  updatedAt: Date;
-  createdBy: string;
-  updatedBy: string;
-  create_ts?: string;
-  insert_ts?: string;
-
-  // Relations
-  projectManager?: IUserProfile | null;
-  client?: IClient | null;
-  members: IProjectMember[];
-  tasks: ITask[];
-  _count: {
-    tasks: number;
-    members: number;
-  };
-}
-
-export interface IProjectMember {
-  id: string;
-  projectId: string;
-  userId: string;
-  role: string;
-  addedBy: string;
-  addedAt: Date;
-  user: IUserProfile;
-}
-
 export interface IClient {
   id: string;
   name: string;

@@ -1,15 +1,12 @@
 import React from 'react';
 import { Box, Typography, Stack, IconButton } from '@mui/material';
 import { DescriptionOutlined, PictureAsPdfOutlined, Add } from '@mui/icons-material';
+
+import { downLoadFile, getFileNameFromUrl, previewFile } from 'src/mui-components/FileUpload/utils';
+import { previewMSGFile } from 'src/components/FileUpload/utils/previewMSGFile';
+import FullScreenDropZone from 'src/components/FileUpload/FullScreenDropZone';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
-import { previewMSGFile } from 'src/mui-components/FileUpload/utils/previewMSGFile';
-import {
-  downLoadFile,
-  getFileNameFromUrl,
-  previewFile,
-} from 'src/mui-components/FileUpload/utils';
-import { api } from 'src/api/api';
-import FullScreenDropZone from 'src/mui-components/FileUpload/FullScreenDropZone';
+import axios_base_api from 'src/utils/axios-base-api';
 
 interface TaskFileUploadProps {
   files: any[];
@@ -40,7 +37,7 @@ const TaskFileUpload: React.FC<TaskFileUploadProps> = ({ files, onFilesChange, o
     console.log('customDownloadFile - Starting custom download for:', filePath, fileName);
 
     try {
-      const response = await api.post(
+      const response = await axios_base_api.post(
         '/general/download-files',
         {
           type: '',
