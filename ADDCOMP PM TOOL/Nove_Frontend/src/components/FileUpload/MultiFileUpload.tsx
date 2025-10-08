@@ -7,8 +7,8 @@ import {
   Theme,
   Tooltip,
   Typography,
-} from "@mui/material";
-import React from "react";
+} from '@mui/material';
+import React from 'react';
 import {
   DeleteOutline,
   DeleteOutlined,
@@ -17,13 +17,13 @@ import {
   FileUploadOutlined,
   InsertDriveFileOutlined,
   InsertPhoto,
-} from "@mui/icons-material";
-import { useDispatchWrapper } from "../../hooks";
-import { showMessage } from "../../redux/messages/messagesActions";
-import { IFileUpload } from "./FileUpload.type";
-import produce from "immer";
-import { downLoadFile, getFileNameFromUrl } from "./utils";
-import { getUniqueId } from "../../helpers";
+} from '@mui/icons-material';
+import { useDispatchWrapper } from '../../hooks';
+import { IFileUpload } from './FileUpload.type';
+import { produce } from 'immer';
+import { downLoadFile, getFileNameFromUrl } from './utils';
+import { getUniqueId } from '../../helpers';
+import { showMessage } from 'src/redux';
 
 interface MultiFileUploadProps {
   heading?: string;
@@ -36,9 +36,9 @@ interface MultiFileUploadProps {
 
 export const MultiFileUpload: React.FC<MultiFileUploadProps> = (props) => {
   const {
-    heading = "",
+    heading = '',
     value = [],
-    placeholder = "Drop files here or click to browse",
+    placeholder = 'Drop files here or click to browse',
     disabled = false,
     deleteDisabled = false,
     onChange,
@@ -49,7 +49,7 @@ export const MultiFileUpload: React.FC<MultiFileUploadProps> = (props) => {
     if (files && files.length > 0) {
       const newFiles: IFileUpload[] = Array.from(files).map((file) => ({
         key: getUniqueId(),
-        type: "LOCAL",
+        type: 'LOCAL',
         file: file,
         name: file.name,
         path: null,
@@ -71,7 +71,7 @@ export const MultiFileUpload: React.FC<MultiFileUploadProps> = (props) => {
     if (files && files.length > 0) {
       const newFiles: IFileUpload[] = Array.from(files).map((file) => ({
         key: getUniqueId(),
-        type: "LOCAL",
+        type: 'LOCAL',
         file: file,
         name: file.name,
         path: null,
@@ -94,8 +94,8 @@ export const MultiFileUpload: React.FC<MultiFileUploadProps> = (props) => {
         minHeight="100px"
         sx={{
           opacity: disabled ? 0.4 : 1,
-          cursor: disabled ? "not-allowed" : "pointer",
-          "&:hover": {
+          cursor: disabled ? 'not-allowed' : 'pointer',
+          '&:hover': {
             backgroundColor: (theme) => theme.palette.grey[50],
           },
         }}
@@ -103,20 +103,15 @@ export const MultiFileUpload: React.FC<MultiFileUploadProps> = (props) => {
         onDrop={handleDrop}
       >
         <input
-          style={{ display: "none" }}
+          style={{ display: 'none' }}
           id="multi-file-upload"
           type="file"
           multiple
           disabled={disabled}
           onChange={onMultiFileChange}
         />
-        <label htmlFor="multi-file-upload" style={{ cursor: "pointer" }}>
-          <Stack
-            direction="column"
-            justifyContent="center"
-            alignItems="center"
-            spacing={1}
-          >
+        <label htmlFor="multi-file-upload" style={{ cursor: 'pointer' }}>
+          <Stack direction="column" justifyContent="center" alignItems="center" spacing={1}>
             <FileUploadOutlined sx={{ fontSize: 40 }} />
             <Typography variant="h6" fontWeight={500}>
               {placeholder}
@@ -125,11 +120,7 @@ export const MultiFileUpload: React.FC<MultiFileUploadProps> = (props) => {
         </label>
       </Stack>
 
-      <FileList
-        files={value}
-        onChange={onChange}
-        deleteDisabled={deleteDisabled}
-      />
+      <FileList files={value} onChange={onChange} deleteDisabled={deleteDisabled} />
     </Box>
   );
 };
@@ -140,20 +131,16 @@ interface FileListProps {
   deleteDisabled?: boolean;
 }
 
-const FileList: React.FC<FileListProps> = ({
-  files,
-  onChange,
-  deleteDisabled,
-}) => {
+const FileList: React.FC<FileListProps> = ({ files, onChange, deleteDisabled }) => {
   const dispatch = useDispatchWrapper();
   const [loading, setLoading] = React.useState<number | null>(null);
 
   const handleDownloadFile = (row: IFileUpload, index: number) => async () => {
     if (row.file) {
       const downloadLink = URL.createObjectURL(row.file);
-      const a = document.createElement("a");
+      const a = document.createElement('a');
       a.href = downloadLink;
-      a.download = row.file.name || "download";
+      a.download = row.file.name || 'download';
       a.click();
       URL.revokeObjectURL(downloadLink);
       return;
@@ -166,10 +153,10 @@ const FileList: React.FC<FileListProps> = ({
       } catch (err) {
         dispatch(
           showMessage({
-            displayAs: "snackbar",
-            message: "Something went wrong!",
-            type: "error",
-          }),
+            displayAs: 'snackbar',
+            message: 'Something went wrong!',
+            type: 'error',
+          })
         );
       } finally {
         setLoading(null);
@@ -189,45 +176,39 @@ const FileList: React.FC<FileListProps> = ({
       {files.map((item, index) => {
         const fileName = item.file
           ? item.file.name
-          : item.name || getFileNameFromUrl(item.path || "");
+          : item.name || getFileNameFromUrl(item.path || '');
 
         return (
           <Paper
             key={item.key}
             elevation={0}
             sx={{
-              position: "relative",
-              border: "1px solid #e0e0e0",
-              borderRadius: "8px",
-              transition: "box-shadow 0.2s",
-              "&:hover": {
-                boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
-                ".file-actions": {
+              position: 'relative',
+              border: '1px solid #e0e0e0',
+              borderRadius: '8px',
+              transition: 'box-shadow 0.2s',
+              '&:hover': {
+                boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
+                '.file-actions': {
                   opacity: 1,
                 },
               },
             }}
           >
-            <Stack
-              direction="row"
-              height="80px"
-              alignItems="center"
-              px={2}
-              spacing={2}
-            >
+            <Stack direction="row" height="80px" alignItems="center" px={2} spacing={2}>
               {/* File Icon */}
               <Box
                 sx={{
-                  display: "flex",
-                  color: "#5f6368",
-                  minWidth: "48px",
-                  justifyContent: "center",
+                  display: 'flex',
+                  color: '#5f6368',
+                  minWidth: '48px',
+                  justifyContent: 'center',
                 }}
               >
-                {item.file?.type?.startsWith("image/") ? (
-                  <InsertPhoto fontSize="large" sx={{ color: "#f44336" }} />
+                {item.file?.type?.startsWith('image/') ? (
+                  <InsertPhoto fontSize="large" sx={{ color: '#f44336' }} />
                 ) : (
-                  <Description fontSize="large" sx={{ color: "#1a73e8" }} />
+                  <Description fontSize="large" sx={{ color: '#1a73e8' }} />
                 )}
               </Box>
 
@@ -237,10 +218,10 @@ const FileList: React.FC<FileListProps> = ({
                 sx={{
                   flex: 1,
                   fontWeight: 500,
-                  color: "#202124",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
+                  color: '#202124',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {fileName}
@@ -251,11 +232,11 @@ const FileList: React.FC<FileListProps> = ({
                 <LinearProgress
                   color="primary"
                   sx={{
-                    position: "absolute",
+                    position: 'absolute',
                     bottom: 0,
                     left: 0,
                     right: 0,
-                    height: "2px",
+                    height: '2px',
                   }}
                 />
               )}
@@ -267,8 +248,8 @@ const FileList: React.FC<FileListProps> = ({
                 className="file-actions"
                 sx={{
                   opacity: 0,
-                  transition: "opacity 0.2s",
-                  pointerEvents: loading === index ? "none" : "auto",
+                  transition: 'opacity 0.2s',
+                  pointerEvents: loading === index ? 'none' : 'auto',
                 }}
               >
                 <IconButton
@@ -277,7 +258,7 @@ const FileList: React.FC<FileListProps> = ({
                   disabled={loading === index}
                 >
                   <Tooltip title="Download">
-                    <Download fontSize="small" sx={{ color: "#5f6368" }} />
+                    <Download fontSize="small" sx={{ color: '#5f6368' }} />
                   </Tooltip>
                 </IconButton>
 
@@ -287,7 +268,7 @@ const FileList: React.FC<FileListProps> = ({
                   disabled={deleteDisabled || loading === index}
                 >
                   <Tooltip title="Delete">
-                    <DeleteOutline fontSize="small" sx={{ color: "#5f6368" }} />
+                    <DeleteOutline fontSize="small" sx={{ color: '#5f6368' }} />
                   </Tooltip>
                 </IconButton>
               </Stack>

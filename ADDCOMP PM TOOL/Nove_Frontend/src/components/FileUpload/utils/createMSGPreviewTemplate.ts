@@ -1,31 +1,30 @@
-function escapeHTML(text: string = ""): string {
+function escapeHTML(text: string = ''): string {
   return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 
 export const createMSGPreviewTemplate = (msg: any) => {
-  const senderName = escapeHTML(msg?.senderName ?? "Unknown Sender");
-  const senderEmail = escapeHTML(msg?.senderEmail ?? "");
-  const subject = escapeHTML(msg?.subject ?? "No Subject");
+  const senderName = escapeHTML(msg?.senderName ?? 'Unknown Sender');
+  const senderEmail = escapeHTML(msg?.senderEmail ?? '');
+  const subject = escapeHTML(msg?.subject ?? 'No Subject');
 
   const recipients = (msg?.recipients ?? [])
     .map((r: any) => `${escapeHTML(r.name)} (${escapeHTML(r.email)})`)
-    .join(", ");
+    .join(', ');
 
-  const bodyContent =
-    msg?.bodyHTML || `<p>${escapeHTML(msg?.body ?? "No message content.")}</p>`;
+  const bodyContent = msg?.bodyHTML || `<p>${escapeHTML(msg?.body ?? 'No message content.')}</p>`;
 
   const attachments = (msg?.attachments ?? [])
     .map((att: any) => {
-      const name = escapeHTML(att?.name ?? "Unnamed file");
-      const url = att?.url ?? "#";
+      const name = escapeHTML(att?.name ?? 'Unnamed file');
+      const url = att?.url ?? '#';
       return `<li>${name}</li>`;
     })
-    .join("");
+    .join('');
 
   const attachmentsSection = attachments
     ? `
@@ -35,7 +34,7 @@ export const createMSGPreviewTemplate = (msg: any) => {
         <ul>${attachments}</ul>
       </div>
     `
-    : "";
+    : '';
 
   const htmlContent = `
     <html>

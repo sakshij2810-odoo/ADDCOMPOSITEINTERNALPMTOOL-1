@@ -12,25 +12,11 @@
   @param {?Boolean} endianness DataStream.BIG_ENDIAN or DataStream.LITTLE_ENDIAN (the default).
   */
 
-let define
-  (function (root, factory) {
-    if (typeof define === 'function' && define.amd) {
-        // AMD
-        define(factory);
-    } else if (typeof exports === 'object') {
-        // Node, CommonJS-like
-        module.exports = factory();
-    } else {
-        // Browser globals (root is window)
-        root.DataStream = factory();
-    }
-}(this, function () {
-
-    var DataStream = function (arrayBuffer, byteOffset, endianness) {
+var DataStream = function (arrayBuffer, byteOffset, endianness) {
         this._byteOffset = byteOffset || 0;
         if (arrayBuffer instanceof ArrayBuffer) {
             this.buffer = arrayBuffer;
-        } else if (typeof arrayBuffer == "object") {
+        } else if (typeof arrayBuffer == 'object') {
             this.dataView = arrayBuffer;
             if (byteOffset) {
                 this._byteOffset += byteOffset;
@@ -64,7 +50,7 @@ let define
      */
     DataStream.prototype.save = function (filename) {
         var blob = new Blob(this.buffer);
-        var URL = (window.webkitURL || window.URL);
+        var URL = window.webkitURL || window.URL;
         if (URL && URL.createObjectURL) {
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
@@ -73,7 +59,7 @@ let define
             a.click();
             URL.revokeObjectURL(url);
         } else {
-            throw("DataStream.save: Can't create object URL.");
+            throw "DataStream.save: Can't create object URL.";
         }
     };
 
@@ -96,18 +82,17 @@ let define
      @type {boolean}
      */
     DataStream.prototype._dynamicSize = true;
-    Object.defineProperty(DataStream.prototype, 'dynamicSize',
-        {
-            get: function () {
-                return this._dynamicSize;
-            },
-            set: function (v) {
-                if (!v) {
-                    this._trimAlloc();
-                }
-                this._dynamicSize = v;
+    Object.defineProperty(DataStream.prototype, 'dynamicSize', {
+        get: function () {
+            return this._dynamicSize;
+        },
+        set: function (v) {
+            if (!v) {
+                this._trimAlloc();
             }
-        });
+            this._dynamicSize = v;
+        },
+    });
 
     /**
      Virtual byte length of the DataStream backing buffer.
@@ -121,65 +106,61 @@ let define
      Returns the byte length of the DataStream object.
      @type {number}
      */
-    Object.defineProperty(DataStream.prototype, 'byteLength',
-        {
-            get: function () {
-                return this._byteLength - this._byteOffset;
-            }
-        });
+    Object.defineProperty(DataStream.prototype, 'byteLength', {
+        get: function () {
+            return this._byteLength - this._byteOffset;
+        },
+    });
 
     /**
      Set/get the backing ArrayBuffer of the DataStream object.
      The setter updates the DataView to point to the new buffer.
      @type {Object}
      */
-    Object.defineProperty(DataStream.prototype, 'buffer',
-        {
-            get: function () {
-                this._trimAlloc();
-                return this._buffer;
-            },
-            set: function (v) {
-                this._buffer = v;
-                this._dataView = new DataView(this._buffer, this._byteOffset);
-                this._byteLength = this._buffer.byteLength;
-            }
-        });
+    Object.defineProperty(DataStream.prototype, 'buffer', {
+        get: function () {
+            this._trimAlloc();
+            return this._buffer;
+        },
+        set: function (v) {
+            this._buffer = v;
+            this._dataView = new DataView(this._buffer, this._byteOffset);
+            this._byteLength = this._buffer.byteLength;
+        },
+    });
 
     /**
      Set/get the byteOffset of the DataStream object.
      The setter updates the DataView to point to the new byteOffset.
      @type {number}
      */
-    Object.defineProperty(DataStream.prototype, 'byteOffset',
-        {
-            get: function () {
-                return this._byteOffset;
-            },
-            set: function (v) {
-                this._byteOffset = v;
-                this._dataView = new DataView(this._buffer, this._byteOffset);
-                this._byteLength = this._buffer.byteLength;
-            }
-        });
+    Object.defineProperty(DataStream.prototype, 'byteOffset', {
+        get: function () {
+            return this._byteOffset;
+        },
+        set: function (v) {
+            this._byteOffset = v;
+            this._dataView = new DataView(this._buffer, this._byteOffset);
+            this._byteLength = this._buffer.byteLength;
+        },
+    });
 
     /**
      Set/get the backing DataView of the DataStream object.
      The setter updates the buffer and byteOffset to point to the DataView values.
      @type {Object}
      */
-    Object.defineProperty(DataStream.prototype, 'dataView',
-        {
-            get: function () {
-                return this._dataView;
-            },
-            set: function (v) {
-                this._byteOffset = v.byteOffset;
-                this._buffer = v.buffer;
-                this._dataView = new DataView(this._buffer, this._byteOffset);
-                this._byteLength = this._byteOffset + v.byteLength;
-            }
-        });
+    Object.defineProperty(DataStream.prototype, 'dataView', {
+        get: function () {
+            return this._dataView;
+        },
+        set: function (v) {
+            this._byteOffset = v.byteOffset;
+            this._buffer = v.buffer;
+            this._dataView = new DataView(this._buffer, this._byteOffset);
+            this._byteLength = this._byteOffset + v.byteLength;
+        },
+    });
 
     /**
      Internal function to resize the DataStream buffer when required.
@@ -240,7 +221,7 @@ let define
      */
     DataStream.prototype.seek = function (pos) {
         var npos = Math.max(0, Math.min(this.byteLength, pos));
-        this.position = (isNaN(npos) || !isFinite(npos)) ? 0 : npos;
+        this.position = isNaN(npos) || !isFinite(npos) ? 0 : npos;
     };
 
     /**
@@ -250,7 +231,7 @@ let define
      @return {boolean} True if the seek pointer is at the end of the buffer.
      */
     DataStream.prototype.isEof = function () {
-        return (this.position >= this.byteLength);
+        return this.position >= this.byteLength;
     };
 
     /**
@@ -413,11 +394,15 @@ let define
      @return {Object} The read Int32Array.
      */
     DataStream.prototype.readInt32Array = function (length, e) {
-        length = length == null ? (this.byteLength - this.position / 4) : length;
+        length = length == null ? this.byteLength - this.position / 4 : length;
         var arr = new Int32Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         DataStream.arrayToNative(arr, e == null ? this.endianness : e);
         this.position += arr.byteLength;
         return arr;
@@ -431,11 +416,15 @@ let define
      @return {Object} The read Int16Array.
      */
     DataStream.prototype.readInt16Array = function (length, e) {
-        length = length == null ? (this.byteLength - this.position / 2) : length;
+        length = length == null ? this.byteLength - this.position / 2 : length;
         var arr = new Int16Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         DataStream.arrayToNative(arr, e == null ? this.endianness : e);
         this.position += arr.byteLength;
         return arr;
@@ -449,11 +438,15 @@ let define
      @return {Object} The read Int8Array.
      */
     DataStream.prototype.readInt8Array = function (length) {
-        length = length == null ? (this.byteLength - this.position) : length;
+        length = length == null ? this.byteLength - this.position : length;
         var arr = new Int8Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         this.position += arr.byteLength;
         return arr;
     };
@@ -466,11 +459,15 @@ let define
      @return {Object} The read Uint32Array.
      */
     DataStream.prototype.readUint32Array = function (length, e) {
-        length = length == null ? (this.byteLength - this.position / 4) : length;
+        length = length == null ? this.byteLength - this.position / 4 : length;
         var arr = new Uint32Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         DataStream.arrayToNative(arr, e == null ? this.endianness : e);
         this.position += arr.byteLength;
         return arr;
@@ -484,11 +481,15 @@ let define
      @return {Object} The read Uint16Array.
      */
     DataStream.prototype.readUint16Array = function (length, e) {
-        length = length == null ? (this.byteLength - this.position / 2) : length;
+        length = length == null ? this.byteLength - this.position / 2 : length;
         var arr = new Uint16Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         DataStream.arrayToNative(arr, e == null ? this.endianness : e);
         this.position += arr.byteLength;
         return arr;
@@ -502,11 +503,15 @@ let define
      @return {Object} The read Uint8Array.
      */
     DataStream.prototype.readUint8Array = function (length) {
-        length = length == null ? (this.byteLength - this.position) : length;
+        length = length == null ? this.byteLength - this.position : length;
         var arr = new Uint8Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         this.position += arr.byteLength;
         return arr;
     };
@@ -519,11 +524,15 @@ let define
      @return {Object} The read Float64Array.
      */
     DataStream.prototype.readFloat64Array = function (length, e) {
-        length = length == null ? (this.byteLength - this.position / 8) : length;
+        length = length == null ? this.byteLength - this.position / 8 : length;
         var arr = new Float64Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         DataStream.arrayToNative(arr, e == null ? this.endianness : e);
         this.position += arr.byteLength;
         return arr;
@@ -537,11 +546,15 @@ let define
      @return {Object} The read Float32Array.
      */
     DataStream.prototype.readFloat32Array = function (length, e) {
-        length = length == null ? (this.byteLength - this.position / 4) : length;
+        length = length == null ? this.byteLength - this.position / 4 : length;
         var arr = new Float32Array(length);
-        DataStream.memcpy(arr.buffer, 0,
-            this.buffer, this.byteOffset + this.position,
-            length * arr.BYTES_PER_ELEMENT);
+        DataStream.memcpy(
+            arr.buffer,
+            0,
+            this.buffer,
+            this.byteOffset + this.position,
+            length * arr.BYTES_PER_ELEMENT
+        );
         DataStream.arrayToNative(arr, e == null ? this.endianness : e);
         this.position += arr.byteLength;
         return arr;
@@ -555,11 +568,17 @@ let define
      */
     DataStream.prototype.writeInt32Array = function (arr, e) {
         this._realloc(arr.length * 4);
-        if (arr instanceof Int32Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Int32Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapInt32Array(arr.length, e);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -576,11 +595,17 @@ let define
      */
     DataStream.prototype.writeInt16Array = function (arr, e) {
         this._realloc(arr.length * 2);
-        if (arr instanceof Int16Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Int16Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapInt16Array(arr.length, e);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -596,11 +621,17 @@ let define
      */
     DataStream.prototype.writeInt8Array = function (arr) {
         this._realloc(arr.length * 1);
-        if (arr instanceof Int8Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Int8Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapInt8Array(arr.length);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -617,11 +648,17 @@ let define
      */
     DataStream.prototype.writeUint32Array = function (arr, e) {
         this._realloc(arr.length * 4);
-        if (arr instanceof Uint32Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Uint32Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapUint32Array(arr.length, e);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -638,11 +675,17 @@ let define
      */
     DataStream.prototype.writeUint16Array = function (arr, e) {
         this._realloc(arr.length * 2);
-        if (arr instanceof Uint16Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Uint16Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapUint16Array(arr.length, e);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -658,11 +701,17 @@ let define
      */
     DataStream.prototype.writeUint8Array = function (arr) {
         this._realloc(arr.length * 1);
-        if (arr instanceof Uint8Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Uint8Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapUint8Array(arr.length);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -679,11 +728,17 @@ let define
      */
     DataStream.prototype.writeFloat64Array = function (arr, e) {
         this._realloc(arr.length * 8);
-        if (arr instanceof Float64Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Float64Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapFloat64Array(arr.length, e);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -700,11 +755,17 @@ let define
      */
     DataStream.prototype.writeFloat32Array = function (arr, e) {
         this._realloc(arr.length * 4);
-        if (arr instanceof Float32Array &&
-            this.byteOffset + this.position % arr.BYTES_PER_ELEMENT == 0) {
-            DataStream.memcpy(this._buffer, this.byteOffset + this.position,
-                arr.buffer, 0,
-                arr.byteLength);
+        if (
+            arr instanceof Float32Array &&
+            this.byteOffset + (this.position % arr.BYTES_PER_ELEMENT) == 0
+        ) {
+            DataStream.memcpy(
+                this._buffer,
+                this.byteOffset + this.position,
+                arr.buffer,
+                0,
+                arr.byteLength
+            );
             this.mapFloat32Array(arr.length, e);
         } else {
             for (var i = 0; i < arr.length; i++) {
@@ -712,7 +773,6 @@ let define
             }
         }
     };
-
 
     /**
      Reads a 32-bit int from the DataStream with the desired endianness.
@@ -782,7 +842,6 @@ let define
         return this.readInt8();
     };
 
-
     /**
      Reads a 32-bit unsigned int from the DataStream with the desired endianness.
 
@@ -841,7 +900,6 @@ let define
         this.position += 8;
         return v;
     };
-
 
     /**
      Writes a 32-bit int to the DataStream with the desired endianness.
@@ -1019,7 +1077,7 @@ let define
      @return {string} String created from the character codes.
      **/
     DataStream.createStringFromArray = function (array) {
-        var str = "";
+        var str = '';
         for (var i = 0; i < array.length; i++) {
             str += String.fromCharCode(array[i]);
         }
@@ -1091,7 +1149,9 @@ let define
      @return {Object} The read struct. Null if failed to read struct.
      */
     DataStream.prototype.readStruct = function (structDefinition) {
-        var struct = {}, t, v;
+        var struct = {},
+            t,
+            v;
         var p = this.position;
         for (var i = 0; i < structDefinition.length; i += 2) {
             t = structDefinition[i + 1];
@@ -1162,10 +1222,12 @@ let define
      @return {string} The read string.
      */
     DataStream.prototype.readString = function (length, encoding) {
-        if (encoding == null || encoding == "ASCII") {
-            return DataStream.createStringFromArray(this.mapUint8Array(length == null ? this.byteLength - this.position : length));
+        if (encoding == null || encoding == 'ASCII') {
+            return DataStream.createStringFromArray(
+                this.mapUint8Array(length == null ? this.byteLength - this.position : length)
+            );
         } else {
-            return (new TextDecoder(encoding)).decode(this.mapUint8Array(length));
+            return new TextDecoder(encoding).decode(this.mapUint8Array(length));
         }
     };
 
@@ -1178,7 +1240,7 @@ let define
      @param {?number} length The number of characters to write.
      */
     DataStream.prototype.writeString = function (s, encoding, length) {
-        if (encoding == null || encoding == "ASCII") {
+        if (encoding == null || encoding == 'ASCII') {
             if (length != null) {
                 var i = 0;
                 var len = Math.min(s.length, length);
@@ -1194,10 +1256,9 @@ let define
                 }
             }
         } else {
-            this.writeUint8Array((new TextEncoder(encoding)).encode(s.substring(0, length)));
+            this.writeUint8Array(new TextEncoder(encoding).encode(s.substring(0, length)));
         }
     };
-
 
     /**
      Read null-terminated string of desired length from the DataStream. Truncates
@@ -1213,7 +1274,7 @@ let define
         if (length != null) {
             len = Math.min(length, blen);
         }
-        for (var i = 0; i < len && u8[i] != 0; i++) ; // find first zero byte
+        for (var i = 0; i < len && u8[i] != 0; i++); // find first zero byte
         var s = DataStream.createStringFromArray(this.mapUint8Array(i));
         if (length != null) {
             this.position += len - i;
@@ -1261,20 +1322,20 @@ let define
      @return {?Object} Returns the object on successful read, null on unsuccessful.
      */
     DataStream.prototype.readType = function (t, struct) {
-        if (typeof t == "function") {
+        if (typeof t == 'function') {
             return t(this, struct);
-        } else if (typeof t == "object" && !(t instanceof Array)) {
+        } else if (typeof t == 'object' && !(t instanceof Array)) {
             return t.get(this, struct);
         } else if (t instanceof Array && t.length != 3) {
             return this.readStruct(t, struct);
         }
         var v = null;
         var lengthOverride = null;
-        var charset = "ASCII";
+        var charset = 'ASCII';
         var pos = this.position;
         var len;
         if (typeof t == 'string' && /:/.test(t)) {
-            var tp = t.split(":");
+            var tp = t.split(':');
             t = tp[0];
             len = tp[1];
 
@@ -1289,12 +1350,11 @@ let define
             }
         }
         if (typeof t == 'string' && /,/.test(t)) {
-            var tp = t.split(",");
+            var tp = t.split(',');
             t = tp[0];
             charset = parseInt(tp[1]);
         }
         switch (t) {
-
             case 'uint8':
                 v = this.readUint8();
                 break;
@@ -1391,7 +1451,7 @@ let define
                     } else {
                         length = parseInt(len);
                     }
-                    if (typeof ta == "string") {
+                    if (typeof ta == 'string') {
                         var tap = ta.replace(/(le|be)$/, '');
                         var endianness = null;
                         if (/le$/.test(ta)) {
@@ -1447,7 +1507,6 @@ let define
                         }
                     } else {
                         if (len == '*') {
-                         
                             //this.buffer;
                             while (true) {
                                 var p = this.position;
@@ -1504,21 +1563,21 @@ let define
      @param {Object} struct Struct to pass to write callback functions.
      */
     DataStream.prototype.writeType = function (t, v, struct) {
-        if (typeof t == "function") {
+        if (typeof t == 'function') {
             return t(this, v);
-        } else if (typeof t == "object" && !(t instanceof Array)) {
+        } else if (typeof t == 'object' && !(t instanceof Array)) {
             return t.set(this, v, struct);
         }
         var lengthOverride = null;
-        var charset = "ASCII";
+        var charset = 'ASCII';
         var pos = this.position;
-        if (typeof(t) == 'string' && /:/.test(t)) {
-            var tp = t.split(":");
+        if (typeof t == 'string' && /:/.test(t)) {
+            var tp = t.split(':');
             t = tp[0];
             lengthOverride = parseInt(tp[1]);
         }
         if (typeof t == 'string' && /,/.test(t)) {
-            var tp = t.split(",");
+            var tp = t.split(',');
             t = tp[0];
             charset = parseInt(tp[1]);
         }
@@ -1627,5 +1686,4 @@ let define
         }
     };
 
-    return DataStream;
-}));
+export default DataStream;

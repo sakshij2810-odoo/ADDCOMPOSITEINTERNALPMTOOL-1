@@ -7,7 +7,7 @@ export interface IFileUploadProps {
   onMultiChange?: (data: IFileUpload[]) => void;
   onChange?: (file: File) => void;
   onDelete?: () => void;
-  uploadType?: "IMAGE" | "PDF" | "EXCEL";
+  uploadType?: 'IMAGE' | 'PDF' | 'EXCEL';
   accept?: string;
   isBuffer?: boolean;
   uniqueKey?: string;
@@ -15,7 +15,7 @@ export interface IFileUploadProps {
 
 export interface IFileUpload {
   key: string;
-  type: "LOCAL" | "SERVER";
+  type: 'LOCAL' | 'SERVER';
   path: string | null;
   file: File | null;
   previewPath?: string;

@@ -18,7 +18,6 @@ import {
   InputAdornment,
   Alert,
   AlertTitle,
-  CategoryRounded,
 } from '@mui/material';
 
 import {
@@ -34,6 +33,7 @@ import {
   Pause,
   PlayArrow,
   AssignmentRounded,
+  CategoryRounded,
 } from '@mui/icons-material';
 
 import { ITaskListItem } from 'src/redux';

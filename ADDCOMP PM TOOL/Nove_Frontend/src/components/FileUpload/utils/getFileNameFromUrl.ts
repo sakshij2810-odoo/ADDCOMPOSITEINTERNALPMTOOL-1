@@ -8,9 +8,9 @@ export const getFileNameFromUrl = (path: string) => {
 
     return filename;
   }
-  return "N/A";
+  return 'N/A';
 };
 
 export const getFileExtensionFromUrl = (url: string) => {
-  return url.split(".").pop() || "";
+  return url.split('.').pop() || '';
 };

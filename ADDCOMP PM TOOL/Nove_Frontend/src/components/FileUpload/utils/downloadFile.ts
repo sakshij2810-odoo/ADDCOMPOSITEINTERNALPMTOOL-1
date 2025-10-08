@@ -1,33 +1,30 @@
-import { api } from "../../../api/api";
-import {
-  getFileExtensionFromUrl,
-  getFileNameFromUrl,
-} from "./getFileNameFromUrl";
+import axios_base_api from 'src/utils/axios-base-api';
+import { getFileExtensionFromUrl, getFileNameFromUrl } from './getFileNameFromUrl';
 
 export const downLoadFile = async (fileName: string | null) => {
   if (fileName) {
-    const res = await api.post(
-      "/general/download-files",
+    const res = await axios_base_api.post(
+      '/general/download-files',
       {
-        type: "",
+        type: '',
         keys: [fileName],
       },
       {
-        responseType: "arraybuffer",
-      },
+        responseType: 'arraybuffer',
+      }
     );
     console.log(res);
     // const buffer = Buffer.from(res.data);
     const blob = new Blob([res.data], {
-      type: "application/" + getFileExtensionFromUrl(fileName),
+      type: 'application/' + getFileExtensionFromUrl(fileName),
     });
     // const blob = new Blob([res.data], { type: "application/octet-stream" });
     const url = window.URL.createObjectURL(blob);
 
     // Create a link element and simulate a click to trigger the download
-    const link = document.createElement("a");
+    const link = document.createElement('a');
     link.href = url;
-    link.setAttribute("download", getFileNameFromUrl(fileName)); // Set the desired file name and extension
+    link.setAttribute('download', getFileNameFromUrl(fileName)); // Set the desired file name and extension
     document.body.appendChild(link);
     link.click();
 

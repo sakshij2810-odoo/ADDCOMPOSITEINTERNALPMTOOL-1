@@ -1,28 +1,27 @@
-import { api } from "../../../api/api";
-import { getUniqueId } from "../../../helpers";
-import { IFileUpload } from "../FileUpload.type";
+import axios_base_api from 'src/utils/axios-base-api';
+import { IFileUpload } from '../FileUpload.type';
 
 export const uploadMultipleFile = async (
   files: IFileUpload[],
   module_name: string,
   asPayload: {
     [key: string]: string | number | null;
-  },
+  }
 ) => {
   let filesCount = 0;
   const formdata = new FormData();
   for (let file of files) {
     if (file.file) {
       filesCount++;
-      formdata.append("files", file.file);
+      formdata.append('files', file.file);
     }
   }
-  formdata.append("module_name", module_name);
-  formdata.append("as_payload", JSON.stringify(asPayload));
+  formdata.append('module_name', module_name);
+  formdata.append('as_payload', JSON.stringify(asPayload));
   if (filesCount === 0) {
     return { files, paths: files.map((item) => item.path) };
   }
-  const res = await api.post("/general/upload", formdata);
+  const res = await axios_base_api.post('/general/upload', formdata);
   const data: string[] = res.data.data;
   const finalList = [];
   let i = 0;
@@ -51,28 +50,28 @@ export const uploadMultipleFile = async (
 
 export const mergeFiles = async (files: IFileUpload[]) => {
   let filesCount = 0;
-  let fileName = "";
+  let fileName = '';
 
   const formdata = new FormData();
   for (let file of files) {
     if (filesCount === 0) {
-      fileName = file.name || "";
+      fileName = file.name || '';
     }
     if (file.file) {
       filesCount++;
-      formdata.append("files", file.file);
+      formdata.append('files', file.file);
     }
   }
   if (filesCount === 0) {
     return { files, paths: files.map((item) => item.path) };
   }
-  const res = await api.post("/general/merge-pdfs", formdata, {
-    responseType: "arraybuffer",
+  const res = await axios_base_api.post('/general/merge-pdfs', formdata, {
+    responseType: 'arraybuffer',
   });
-  const blob = new Blob([res.data], { type: "application/pdf" });
+  const blob = new Blob([res.data], { type: 'application/pdf' });
 
   // Create a File from the Blob with the specified file name
-  const file = new File([blob], fileName, { type: "application/pdf" });
+  const file = new File([blob], fileName, { type: 'application/pdf' });
 
   return {
     file,
