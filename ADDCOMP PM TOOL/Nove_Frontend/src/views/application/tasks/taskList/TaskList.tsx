@@ -227,14 +227,12 @@ export const TaskList: React.FC = () => {
     };
     setValues(updated);
 
-    // console.log("updated", updated);
-    // console.log("values", values);
-
     setSaveLoading(true);
     dispatch(
       upsertTaskListItemAsync({ ...updated[index], [field]: value }, (isSuccess) => {
         if (isSuccess) {
           setSaveLoading(false);
+          fetchList();
         }
       })
     );
@@ -462,18 +460,31 @@ export const TaskList: React.FC = () => {
         selectedDate = moment().add(1, 'day').format('YYYY-MM-DD'); // always tomorrow
       }
 
-      const currentDate = flagDialog.task.schedule_date;
+      // Update the task with both schedule_date and schedule_status
+      const updated = [...list];
+      updated[flagDialog.rowIndex] = {
+        ...updated[flagDialog.rowIndex],
+        schedule_date: selectedDate,
+        schedule_status: 'ACTIVE', // Set to ACTIVE when today or tomorrow is selected
+      };
+      setValues(updated);
 
-      if (currentDate !== selectedDate) {
-        // normal update
-        handleRowUpdate(flagDialog.rowIndex, 'schedule_date', selectedDate);
-      } else {
-        // force update if date is same
-        handleRowUpdate(flagDialog.rowIndex, 'schedule_date', '');
-        setTimeout(() => {
-          handleRowUpdate(flagDialog.rowIndex, 'schedule_date', selectedDate);
-        }, 0);
-      }
+      setSaveLoading(true);
+      dispatch(
+        upsertTaskListItemAsync(
+          {
+            ...updated[flagDialog.rowIndex],
+            schedule_date: selectedDate,
+            schedule_status: 'ACTIVE',
+          },
+          (isSuccess) => {
+            if (isSuccess) {
+              setSaveLoading(false);
+              fetchList();
+            }
+          }
+        )
+      );
 
       // Close the dialog
       setFlagDialog({

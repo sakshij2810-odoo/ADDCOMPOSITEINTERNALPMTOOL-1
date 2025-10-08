@@ -917,6 +917,10 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
     if (requestData.date_completed) taskData.date_completed = requestData.date_completed;
     if (requestData.time_completed) taskData.time_completed = requestData.time_completed;
     
+    // Handle schedule fields
+    if (requestData.schedule_date !== undefined) taskData.schedule_date = requestData.schedule_date;
+    if (requestData.schedule_status !== undefined) taskData.schedule_status = requestData.schedule_status;
+    
     // Handle assignee - convert to assigned_to fields
     if (requestData.assignee && Array.isArray(requestData.assignee) && requestData.assignee.length > 0) {
       taskData.assigned_to_uuid = requestData.assignee[0].assignee_uuid;
