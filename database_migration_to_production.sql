@@ -9,6 +9,13 @@
 -- =====================================================
 
 -- =====================================================
+-- STEP 0: ENABLE REQUIRED EXTENSIONS
+-- =====================================================
+
+-- Enable pgcrypto extension for gen_random_uuid() function
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- =====================================================
 -- STEP 1: CREATE MISSING TABLES
 -- =====================================================
 
@@ -129,37 +136,72 @@ CREATE TABLE IF NOT EXISTS task_user_taskboard (
 -- =====================================================
 
 -- Constraints for conversation_messages
-ALTER TABLE conversation_messages 
-  ADD CONSTRAINT conversation_messages_conversation_uuid_fkey 
-  FOREIGN KEY (conversation_uuid) REFERENCES conversations(conversation_uuid);
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'conversation_messages_conversation_uuid_fkey') THEN
+    ALTER TABLE conversation_messages 
+      ADD CONSTRAINT conversation_messages_conversation_uuid_fkey 
+      FOREIGN KEY (conversation_uuid) REFERENCES conversations(conversation_uuid);
+  END IF;
+END $$;
 
 -- Constraints for conversation_participants
-ALTER TABLE conversation_participants 
-  ADD CONSTRAINT conversation_participants_conversation_uuid_fkey 
-  FOREIGN KEY (conversation_uuid) REFERENCES conversations(conversation_uuid);
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'conversation_participants_conversation_uuid_fkey') THEN
+    ALTER TABLE conversation_participants 
+      ADD CONSTRAINT conversation_participants_conversation_uuid_fkey 
+      FOREIGN KEY (conversation_uuid) REFERENCES conversations(conversation_uuid);
+  END IF;
+END $$;
 
-ALTER TABLE conversation_participants 
-  ADD CONSTRAINT conversation_participants_conversation_uuid_participant_uui_key 
-  UNIQUE (conversation_uuid, participant_uuid);
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'conversation_participants_conversation_uuid_participant_uui_key') THEN
+    ALTER TABLE conversation_participants 
+      ADD CONSTRAINT conversation_participants_conversation_uuid_participant_uui_key 
+      UNIQUE (conversation_uuid, participant_uuid);
+  END IF;
+END $$;
 
 -- Constraints for task_assignees
-ALTER TABLE task_assignees 
-  ADD CONSTRAINT task_assignees_task_uuid_fkey 
-  FOREIGN KEY (task_uuid) REFERENCES task_user_taskboard(task_uuid);
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'task_assignees_task_uuid_fkey') THEN
+    ALTER TABLE task_assignees 
+      ADD CONSTRAINT task_assignees_task_uuid_fkey 
+      FOREIGN KEY (task_uuid) REFERENCES task_user_taskboard(task_uuid);
+  END IF;
+END $$;
 
 -- Constraints for task_module_wise
-ALTER TABLE task_module_wise 
-  ADD CONSTRAINT task_module_wise_task_module_wise_code_key 
-  UNIQUE (task_module_wise_code);
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'task_module_wise_task_module_wise_code_key') THEN
+    ALTER TABLE task_module_wise 
+      ADD CONSTRAINT task_module_wise_task_module_wise_code_key 
+      UNIQUE (task_module_wise_code);
+  END IF;
+END $$;
 
-ALTER TABLE task_module_wise 
-  ADD CONSTRAINT task_module_wise_task_module_wise_uuid_key 
-  UNIQUE (task_module_wise_uuid);
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'task_module_wise_task_module_wise_uuid_key') THEN
+    ALTER TABLE task_module_wise 
+      ADD CONSTRAINT task_module_wise_task_module_wise_uuid_key 
+      UNIQUE (task_module_wise_uuid);
+  END IF;
+END $$;
 
 -- Constraints for task_user_taskboard
-ALTER TABLE task_user_taskboard 
-  ADD CONSTRAINT task_user_taskboard_task_uuid_key 
-  UNIQUE (task_uuid);
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'task_user_taskboard_task_uuid_key') THEN
+    ALTER TABLE task_user_taskboard 
+      ADD CONSTRAINT task_user_taskboard_task_uuid_key 
+      UNIQUE (task_uuid);
+  END IF;
+END $$;
 
 -- =====================================================
 -- STEP 3: INSERT DATA FROM DEVELOPMENT
