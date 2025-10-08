@@ -316,14 +316,6 @@ export const TaskList: React.FC = () => {
     }
   };
 
-  // const handleFlagClick = (task: ITaskListItem, rowIndex: number) => {
-  //   setFlagDialog({
-  //     open: true,
-  //     task,
-  //     rowIndex,
-  //   });
-  // };
-
   const handleAssigneeClick = (event: React.MouseEvent<HTMLElement>, assignees: IAssignee[]) => {
     setAssigneePopover({
       open: true,
@@ -339,87 +331,6 @@ export const TaskList: React.FC = () => {
       assignees: [],
     });
   };
-
-  // const handleExportClick = (masterColumns: IDataTableV2MasterColumn[]) => () => {
-  //   dispatch(
-  //     fetchtasklistdetailAsync(
-  //       dateState.dates,
-  //       searchState,
-  //       debouncedSearchName,
-  //       company.customer_uuid,
-  //       assignTo.map((assignee) => assignee.assignee_uuid),
-  //       async (data) => {
-  //         if (data && data.length > 0) {
-  //           const workbook = new Excel.Workbook();
-  //           const sheet = workbook.addWorksheet('Sheet1', {
-  //             views: [{ state: 'frozen', ySplit: 1 }],
-  //           });
-
-  //           const exportColumns = [
-  //             { key: 'status', headerName: 'Status', width: 20 },
-  //             { key: 'title', headerName: 'Title', width: 45 },
-  //             { key: 'priority', headerName: 'Priority', width: 20 },
-  //             {
-  //               key: 'assignee',
-  //               headerName: 'Assign To',
-  //               width: 30,
-  //             },
-  //             { key: 'type_name', headerName: 'Project Name', width: 30 },
-  //             {
-  //               key: 'project_manager',
-  //               headerName: 'Project Manager',
-  //               width: 30,
-  //             },
-  //             {
-  //               key: 'category_name',
-  //               headerName: 'Task Category',
-  //               width: 30,
-  //             },
-  //             {
-  //               key: 'estimated_time',
-  //               headerName: 'Estimated Time',
-  //               width: 25,
-  //             },
-  //             {
-  //               key: 'expected_time',
-  //               headerName: 'Expected Time',
-  //               width: 25,
-  //             },
-  //             { key: 'create_ts', headerName: 'Date of Task', width: 25 },
-  //             { key: 'due_date', headerName: 'Due Date', width: 25 },
-  //           ];
-
-  //           sheet.columns = exportColumns.map((col) => ({
-  //             key: col.key,
-  //             width: col.width || 25,
-  //           }));
-
-  //           const tableHeaderRow = exportColumns.map((col) => col.headerName);
-  //           sheet.addRow(tableHeaderRow);
-  //           sheet.getRow(1).font = { bold: true };
-
-  //           data.forEach((rowData: any) => {
-  //             const row = exportColumns.map((col) => {
-  //               if (col.key === 'assignee') {
-  //                 if (Array.isArray(rowData.assignee)) {
-  //                   return rowData.assignee.map((a: any) => a.assignee_name).join(', ');
-  //                 }
-  //                 return rowData.assignee?.assignee_name || '--';
-  //               }
-  //               return rowData[col.key];
-  //             });
-
-  //             sheet.addRow(row);
-  //           });
-
-  //           const buffer = await workbook.xlsx.writeBuffer();
-  //           const date = moment(new Date()).format(STANDARD_APP_DATE_FORMAT);
-  //           FileServer.saveAs(new Blob([buffer]), `Task-list-${date}.xlsx`);
-  //         }
-  //       }
-  //     )
-  //   );
-  // };
 
   const fetchList = () => {
     if (company.customer_uuid) {
@@ -440,24 +351,6 @@ export const TaskList: React.FC = () => {
       );
     }
   };
-
-  // const [subtaskDialog, setSubtaskDialog] = useState<{
-  //   open: boolean;
-  //   task: ITaskListItem | null;
-  // }>({
-  //   open: false,
-  //   task: null,
-  // });
-
-  // const [flagDialog, setFlagDialog] = useState<{
-  //   open: boolean;
-  //   task: ITaskListItem | null;
-  //   rowIndex: number;
-  // }>({
-  //   open: false,
-  //   task: null,
-  //   rowIndex: -1,
-  // });
 
   const handleFlagDialogClose = () => {
     setFlagDialog({
@@ -549,41 +442,6 @@ export const TaskList: React.FC = () => {
       )
     );
   };
-  // const realStatusValues = statusOptions
-  //   .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
-  //   .map((opt) => opt.value);
-
-  // const allExceptCompletedValues = statusOptions
-  //   .filter(
-  //     (opt) =>
-  //       opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED' && opt.value !== 'COMPLETED'
-  //   )
-  //   .map((opt) => opt.value);
-
-  // const handleStatusChange = (selectedValues: string[]) => {
-  //   const lastSelected = selectedValues[selectedValues.length - 1];
-
-  //   const filteredValues = selectedValues.filter((v) => v !== '-1' && v !== 'ALL_EXCEPT_COMPLETED');
-  //   const isAllSelected =
-  //     realStatusValues.every((v) => filteredValues.includes(v)) &&
-  //     filteredValues.length === realStatusValues.length;
-
-  //   if (lastSelected === '-1') {
-  //     if (isAllSelected) {
-  //       // 👇 Already selected all → Deselect all
-  //       handleOtherProperties('status')([]);
-  //     } else {
-  //       // 👇 Not all selected → Select all real statuses
-  //       handleOtherProperties('status')(realStatusValues);
-  //     }
-  //   } else if (lastSelected === 'ALL_EXCEPT_COMPLETED') {
-  //     // 👇 User selected "All except completed" → Select all statuses except COMPLETED
-  //     handleOtherProperties('status')(allExceptCompletedValues);
-  //   } else {
-  //     // 👇 User selected/deselected individual items
-  //     handleOtherProperties('status')(filteredValues);
-  //   }
-  // };
 
   const handleFlagClick = (task: ITaskListItem, rowIndex: number) => {
     setFlagDialog({
@@ -592,34 +450,6 @@ export const TaskList: React.FC = () => {
       rowIndex,
     });
   };
-  // const handleFlagDateSelect = (dateType: "today" | "tomorrow") => {
-  //   if (flagDialog.task && flagDialog.rowIndex !== -1) {
-  //     let selectedDate;
-
-  //     if (dateType === "today") {
-  //       selectedDate = moment().format("YYYY-MM-DD");
-  //     } else {
-  //       selectedDate = moment().add(1, "day").format("YYYY-MM-DD");
-  //     }
-
-  //     const currentDate = flagDialog.task.schedule_date;
-
-  //     if (currentDate !== selectedDate) {
-  //       handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
-  //     } else {
-  //       handleRowUpdate(flagDialog.rowIndex, "schedule_date", "");
-  //       setTimeout(() => {
-  //         handleRowUpdate(flagDialog.rowIndex, "schedule_date", selectedDate);
-  //       }, 0);
-  //     }
-
-  //     setFlagDialog({
-  //       open: false,
-  //       task: null,
-  //       rowIndex: -1,
-  //     });
-  //   }
-  // };
 
   const handleFlagDateSelect = (dateType: 'today' | 'tomorrow') => {
     if (flagDialog.task && flagDialog.rowIndex !== -1) {
@@ -653,13 +483,11 @@ export const TaskList: React.FC = () => {
     }
   };
 
-  const taskListProps: IDataTableV2Props = {
+  const tasksTableProps: IDataTableV2Props = {
     isPagination: true,
-    // totalRecords: totalRecords,
+    // totalRecords: totalCount,
     rowsPerPageOptions: pagination.rowsInPerPage,
-    extraFetchFactor: pagination.extraFetchFactor,
-    isDataLoading: loading !== ILoadState.succeeded,
-    uniqueRowKeyName: 'task_uuid',
+    // isDataLoading: dataLoading === ILoadState.pending,
     tableCommandBarProps: {
       customCommandBar: (
         // command bar filters
@@ -945,21 +773,7 @@ export const TaskList: React.FC = () => {
           {
             key: 'createTask',
             onRender: () => {
-              return (
-                <Stack direction={'row'} spacing={1}>
-                  {/* <Button
-                    variant="contained"
-                    size="medium"
-                    onClick={handleToggleScheduleTaskOne}
-                    startIcon={<AddOutlined />}
-                  >
-                    Create Task
-                  </Button> */}
-                  <Button variant="contained" size="medium" onClick={handleToggleScheduleTaskOne}>
-                    Create Task
-                  </Button>
-                </Stack>
-              );
+              return <Stack direction={'row'} spacing={1}></Stack>;
             },
           },
         ],
@@ -1333,10 +1147,18 @@ export const TaskList: React.FC = () => {
         },
       },
     ],
+    // tableTabProps: {
+    //   selectedTab: tabs.selectedTab,
+    //   tabs: tabs.tabs,
+    //   onTabChange: (newSelectedTab) => {
+    //     console.log('newSelectedTab ===>', newSelectedTab);
+    //     setSelectedTab(newSelectedTab);
+    //   },
+    // },
+
     rows: list,
     onPageChange: onPageChange,
     onRowsPerPageChange: onRowsPerPageChange,
-    // mobileColumns: [],
   };
 
   useEffect(() => {
@@ -1375,7 +1197,7 @@ export const TaskList: React.FC = () => {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <DataTableV2 {...taskListProps} selectionMode="multiple" />
+      <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
 
       {selectedTaskOne && (
         <ManageTaskDialog
