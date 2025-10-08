@@ -95,7 +95,7 @@ export const TaskCategoryAutoSearchPopover: React.FC<ITaskCategoryAutoSearchPopo
         setLoading(false);
       }
     }, 300),
-    [comapny.customer_uuid]
+    [company.customer_uuid]
   );
 
   useEffect(() => {
@@ -197,7 +197,7 @@ export const TaskCategoryAutoSearchPopover: React.FC<ITaskCategoryAutoSearchPopo
         </Box>
 
         <List sx={{ maxHeight: 280, overflow: 'auto', py: 0 }}>
-          {categories.map((cat) => (
+          {categories?.map((cat) => (
             <ListItem key={cat.category_uuid} disablePadding>
               <ListItemButton
                 onClick={() => {
@@ -222,7 +222,7 @@ export const TaskCategoryAutoSearchPopover: React.FC<ITaskCategoryAutoSearchPopo
               </ListItemButton>
             </ListItem>
           ))}
-          {!loading && categories.length === 0 && (
+          {!loading && categories?.length === 0 && (
             <Box p={2}>
               <Typography variant="body2" color="textSecondary">
                 No categories found

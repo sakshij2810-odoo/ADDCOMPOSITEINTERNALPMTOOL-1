@@ -181,7 +181,7 @@ export const ProjectAutoSearchPopover: React.FC<IProjectAutoSearchProps> = ({
         </Box>
 
         <List sx={{ maxHeight: 280, overflow: 'auto', py: 0 }}>
-          {projects.map((project) => (
+          {projects?.map((project) => (
             <ListItem key={project.project_uuid} disablePadding>
               <ListItemButton
                 onClick={() => {
@@ -206,7 +206,7 @@ export const ProjectAutoSearchPopover: React.FC<IProjectAutoSearchProps> = ({
               </ListItemButton>
             </ListItem>
           ))}
-          {!loading && projects.length === 0 && (
+          {!loading && projects?.length === 0 && (
             <Box p={2}>
               <Typography variant="body2" color="textSecondary">
                 No projects found

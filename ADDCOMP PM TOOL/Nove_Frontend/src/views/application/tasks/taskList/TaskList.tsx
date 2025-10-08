@@ -1184,7 +1184,7 @@ export const TaskList: React.FC = () => {
   ]);
 
   useEffect(() => {
-    return () => {
+return () => {
       dispatch(clearScheduleTaskState());
     };
   }, []);
