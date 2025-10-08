@@ -1,0 +1,124 @@
+[0]   connection: 'close'
+[0] }
+[4] 📝 [TASK SERVICE] Upsert task request received
+[4] 📝 [TASK SERVICE] Request body: {
+[4]   task_uuid: 'c6a791ee-7663-4c25-bffa-26248e8f6440',
+[4]   type: 'project',
+[4]   type_name: 'PROJECT',
+[4]   type_uuid: '',
+[4]   title: 'Create Dashboard Mockups',
+[4]   description: 'Design new dashboard layout with analytics',
+[4]   due_date: '2025-10-20',
+[4]   upload_file: [],
+[4]   priority: 'MEDIUM',
+[4]   estimated_time: '0',
+[4]   schedule_date: null,
+[4]   schedule_status: 'UNFLAGGED',
+[4]   expected_time: '0',
+[4]   category_name: null,
+[4]   category_uuid: null,
+[4]   project_manager: null,
+[4]   project_manager_uuid: null,
+[4]   assignee: [
+[4]     {
+[4]       assignee_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516',
+[4]       assignee_name: 'Pravin Luthada',
+[4]       assignee_email: ''
+[4]     }
+[4]   ],
+[4]   created_by_name: 'Pravin Luthada',
+[4]   created_by_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516',
+[4]   billing_company_uuid: null,
+[4]   billing_company_name: null,
+[4]   billing_company_branch_uuid: null,
+[4]   billing_company_branch_name: null,
+[4]   status: 'HOLD',
+[4]   is_expanded: 0
+[4] }
+[4] ❌ [TASK SERVICE] Upsert task error: PrismaClientValidationError: 
+[4] Invalid `prisma.taskModuleWise.update()` invocation in
+[4] /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/working-task-server.js:933:44
+[4] 
+[4]   930 // Remove fields that shouldn't be updated
+[4]   931 delete taskData.create_ts;
+[4]   932 
+[4] → 933 task = await prisma.taskModuleWise.update({
+[4]         where: {
+[4]           task_module_wise_uuid: "c6a791ee-7663-4c25-bffa-26248e8f6440"
+[4]         },
+[4]         data: {
+[4]           type: "project",
+[4]           ~~~~
+[4]           type_name: "PROJECT",
+[4]           type_uuid: "",
+[4]           title: "Create Dashboard Mockups",
+[4]           description: "Design new dashboard layout with analytics",
+[4]           due_date: "2025-10-20",
+[4]           upload_file: [],
+[4]           priority: "MEDIUM",
+[4]           estimated_time: "0",
+[4]           schedule_date: null,
+[4]           schedule_status: "UNFLAGGED",
+[4]           expected_time: "0",
+[4]           category_name: null,
+[4]           category_uuid: null,
+[4]           project_manager: null,
+[4]           project_manager_uuid: null,
+[4]           assignee: [
+[4]             {
+[4]               assignee_uuid: "42513a61-205c-45e3-9fa4-a642b75bd516",
+[4]               assignee_name: "Pravin Luthada",
+[4]               assignee_email: ""
+[4]             }
+[4]           ],
+[4]           created_by_name: "Pravin Luthada",
+[4]           created_by_uuid: "42513a61-205c-45e3-9fa4-a642b75bd516",
+[4]           billing_company_uuid: null,
+[4]           billing_company_name: null,
+[4]           billing_company_branch_uuid: null,
+[4]           billing_company_branch_name: null,
+[4]           status: "HOLD",
+[4]           is_expanded: 0,
+[4]           task_module_wise_uuid: "c6a791ee-7663-4c25-bffa-26248e8f6440",
+[4]           module_name: "PROJECT",
+[4]           task_name: "Create Dashboard Mockups",
+[4]           sub_module_name: "PROJECT",
+[4]           task_type: "TASK",
+[4]           insert_ts: new Date("2025-10-08T11:49:11.123Z"),
+[4]       ?   task_module_wise_code?: String | StringFieldUpdateOperationsInput,
+[4]       ?   module_reference_column?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   module_reference_code_or_id?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   task_completed_date?: DateTime | NullableDateTimeFieldUpdateOperationsInput | Null,
+[4]       ?   task_priority?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   assigned_to_uuid?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   assigned_to_name?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   modified_by_uuid?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   modified_by_name?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   file_upload?: NullableJsonNullValueInput | Json,
+[4]       ?   date_created?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   due_time?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   date_completed?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   time_completed?: String | NullableStringFieldUpdateOperationsInput | Null,
+[4]       ?   create_ts?: DateTime | DateTimeFieldUpdateOperationsInput
+[4]         }
+[4]       })
+[4] 
+[4] Unknown argument `type`. Available options are marked with ?.
+[4]     at wn (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:29:1363)
+[4]     at $n.handleRequestError (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:121:6958)
+[4]     at $n.handleAndLogRequestError (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:121:6623)
+[4]     at $n.request (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:121:6307)
+[4]     at async l (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/node_modules/@prisma/client/runtime/library.js:130:9633)
+[4]     at async /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service/working-task-server.js:933:16 {
+[4]   clientVersion: '5.22.0'
+[4] }
+[0] ✅ [GATEWAY] Response from port 3004: 500
+[0] 📋 [GATEWAY] Response headers: {
+[0]   'x-powered-by': 'Express',
+[0]   'access-control-allow-origin': '*',
+[0]   'content-type': 'application/json; charset=utf-8',
+[0]   'content-length': '85',
+[0]   etag: 'W/"55-c9g3KjAejkp1OxjX9PjTJMVVbFQ"',
+[0]   date: 'Wed, 08 Oct 2025 11:49:11 GMT',
+[0]   connection: 'close'
+[0] }
