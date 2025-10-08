@@ -22,6 +22,12 @@ export default defineConfig({
     //   },
     // }),
   ],
+  optimizeDeps: {
+    include: ['@tinymce/tinymce-react', 'juice'],
+    esbuildOptions: {
+      target: 'esnext',
+    },
+  },
   resolve: {
     alias: [
       {
