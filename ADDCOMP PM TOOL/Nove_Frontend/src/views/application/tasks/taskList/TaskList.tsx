@@ -1190,10 +1190,10 @@ export const TaskList: React.FC = () => {
   }, []);
 
   return (
-    <DashboardContent metaTitle="Task Listkkkkk">
+    <DashboardContent metaTitle="Task List">
       <CustomBreadcrumbs
-        heading="Tasks Listkkkkk"
-        links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task Listkkkk' }]}
+        heading="Tasks List"
+        links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
         action={
           <ButtonWithWriteAccess
             module={MODULE_KEYS.USERS}

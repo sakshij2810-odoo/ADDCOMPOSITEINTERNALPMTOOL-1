@@ -14,6 +14,14 @@ import {
   useTheme,
   useMediaQuery,
 } from '@mui/material';
+import {
+  ArrowForward,
+  Edit as EditIcon,
+  MoreVert as MoreVertIcon,
+  ThumbUp as ThumbUpIcon,
+  AddReaction as AddReactionIcon,
+  Reply as ReplyIcon,
+} from '@mui/icons-material';
 import React, { useState } from 'react';
 
 import { ICommentField } from './CommentField.types';
@@ -24,6 +32,19 @@ import moment from 'moment';
 
 import { useSelector } from 'react-redux';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
+import {
+  clearCommentListAsync,
+  defaultComment,
+  fetchCommentListAsync,
+  IComment,
+  ILoadState,
+  IStoreState,
+  upsertSingleCommentAsync,
+} from 'src/redux';
+import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
+import { error_message } from 'src/constants/constants';
+import { sortCommentsByDate } from 'src/helpers/sortUtils';
+import { EditorV2 } from 'src/components/EditorV2/EditorV2';
 
 // Emoji data for reactions
 const EMOJI_REACTIONS = [
@@ -69,7 +90,7 @@ export const CustomCommentFieldV2: React.FC<ICommentField & { onCancel?: () => v
     data: commentList,
     loading,
     error,
-  } = useSelector((storeState: IStoreState) => storeState.comment.allComments);
+  } = useSelector((storeState: IStoreState) => storeState.comments.allComments);
 
   const [comments, setComments] = useState<IComment[]>([]);
   const [filteredComments, setFilteredComments] = useState<IComment[]>([]);
@@ -374,10 +395,7 @@ export const CustomCommentFieldV2: React.FC<ICommentField & { onCancel?: () => v
   };
 
   return (
-    <PageLoader
-      loading={loading === LoadState.InProgress}
-      error={error ? { message: error } : null}
-    >
+    <PageLoader loading={loading === ILoadState.pending} error={error ? { message: error } : null}>
       <Box
         sx={{
           maxWidth: '100%',
@@ -437,7 +455,7 @@ export const CustomCommentFieldV2: React.FC<ICommentField & { onCancel?: () => v
                 Add a comment...
               </Typography>
               <IconButton size="small" sx={{ color: 'text.secondary' }}>
-                <ArrowForwardIcon fontSize="small" />
+                <ArrowForward fontSize="small" />
               </IconButton>
             </Box>
           ) : (
@@ -497,7 +515,7 @@ export const CustomCommentFieldV2: React.FC<ICommentField & { onCancel?: () => v
                     overflow: 'hidden',
                   }}
                 >
-                  <Editor
+                  <EditorV2
                     content={values.comment_remark || ''}
                     onChange={(content) => setValues({ ...values, comment_remark: content })}
                   />
@@ -718,7 +736,7 @@ export const CustomCommentFieldV2: React.FC<ICommentField & { onCancel?: () => v
                             mb: 2,
                           }}
                         >
-                          <Editor
+                          <EditorV2
                             content={editContent || ''}
                             onChange={(content) => setEditContent(content)}
                           />

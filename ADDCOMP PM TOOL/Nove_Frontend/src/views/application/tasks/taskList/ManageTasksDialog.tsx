@@ -79,7 +79,7 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
     data: commentList,
     loading,
     error,
-  } = useSelector((storeState: IStoreState) => storeState.comments.all_comments);
+  } = useSelector((storeState: IStoreState) => storeState.comments.allComments);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
   const { user } = useAuth();

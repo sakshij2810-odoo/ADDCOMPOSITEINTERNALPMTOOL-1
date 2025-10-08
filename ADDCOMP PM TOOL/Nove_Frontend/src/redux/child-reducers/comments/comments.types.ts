@@ -1,29 +1,28 @@
-import { ILoadState } from "src/redux/store.enums";
-
-export type ICommentModule = "LEAD"
+import { ILoadState } from 'src/redux/store.enums';
 
 export interface IComment {
-    comment_t_uuid?: string;
-    module_uuid: string;
-    module_name: ICommentModule | null;
+    comment_t_uuid: null;
+    record_uuid: string;
+    table_name: string;
     comment_remark: string;
-
-    status: "ACTIVE" | "INACTIVE";
-
-    created_by_name?: string | null;
-    created_by_uuid?: string | null;
+    created_by_name: string;
+    created_by_uuid: string | null;
+    modified_by_name: string | null;
+    modified_by_uuid: string | null;
+    status: 'ACTIVE' | 'INACTIVE';
     create_ts?: string;
     insert_ts?: string;
+    user_name?: string;
 }
 
 export interface ICommentState {
-    all_comments: {
+    allComments: {
         loading: ILoadState;
         data: IComment[];
-        count: number;
+        totalRecords: number;
         error: string | null;
     };
-    single_comment: {
+    singleComment: {
         loading: ILoadState;
         data: IComment;
         error: string | null;

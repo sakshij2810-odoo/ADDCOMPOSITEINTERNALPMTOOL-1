@@ -1,22 +1,27 @@
-import { ILoadState } from "src/redux/store.enums";
-import { IComment, ICommentState } from "./comments.types";
+import { ILoadState } from 'src/redux/store.enums';
+import { IComment, ICommentState } from './comments.types';
 
 export const defaultComment: IComment = {
-    module_uuid: "",
-    module_name: null,
-    comment_remark: "",
-    status: "ACTIVE",
+    comment_t_uuid: null,
+    record_uuid: '',
+    table_name: 'Enquiry',
+    comment_remark: '',
+    created_by_name: '',
+    created_by_uuid: null,
+    modified_by_name: null,
+    modified_by_uuid: null,
+    status: 'ACTIVE',
 };
 
 export const defaultCommentState: ICommentState = {
-    all_comments: {
-        loading: ILoadState.idle,
+    allComments: {
+        loading: ILoadState.pending,
         data: [],
-        count: 0,
+        totalRecords: 0,
         error: null,
     },
-    single_comment: {
-        loading: ILoadState.idle,
+    singleComment: {
+        loading: ILoadState.pending,
         data: defaultComment,
         error: null,
     },
