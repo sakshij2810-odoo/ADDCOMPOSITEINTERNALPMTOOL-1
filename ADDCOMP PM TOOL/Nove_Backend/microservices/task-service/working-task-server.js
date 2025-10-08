@@ -887,33 +887,40 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
   console.log("📝 [TASK SERVICE] Request body:", req.body);
 
   try {
-    // Map frontend fields to backend database fields
-    const taskData = { ...req.body };
+    const requestData = { ...req.body };
     
-    // Map task_uuid to task_module_wise_uuid
-    if (taskData.task_uuid && !taskData.task_module_wise_uuid) {
-      taskData.task_module_wise_uuid = taskData.task_uuid;
-      delete taskData.task_uuid;
-    }
+    // Build taskData with only valid database fields
+    const taskData = {};
     
-    // Map type_name to module_name (required field)
-    if (taskData.type_name && !taskData.module_name) {
-      taskData.module_name = taskData.type_name;
-    }
+    // Map and set required fields
+    taskData.task_module_wise_uuid = requestData.task_uuid || requestData.task_module_wise_uuid;
+    taskData.module_name = requestData.type_name || requestData.module_name || 'PROJECT';
+    taskData.task_name = requestData.title || requestData.task_name;
+    taskData.sub_module_name = requestData.sub_module_name || requestData.type_name || 'GENERAL';
+    taskData.task_type = requestData.task_type || 'TASK';
     
-    // Map title to task_name (required field)
-    if (taskData.title && !taskData.task_name) {
-      taskData.task_name = taskData.title;
-    }
+    // Map optional fields that exist in database
+    if (requestData.description) taskData.description = requestData.description;
+    if (requestData.status) taskData.status = requestData.status;
+    if (requestData.priority) taskData.priority = requestData.priority;
+    if (requestData.due_date) taskData.due_date = requestData.due_date;
+    if (requestData.upload_file !== undefined) taskData.file_upload = requestData.upload_file;
+    if (requestData.created_by_name) taskData.created_by_name = requestData.created_by_name;
+    if (requestData.created_by_uuid) taskData.created_by_uuid = requestData.created_by_uuid;
+    if (requestData.modified_by_name) taskData.modified_by_name = requestData.modified_by_name;
+    if (requestData.modified_by_uuid) taskData.modified_by_uuid = requestData.modified_by_uuid;
+    if (requestData.module_reference_column) taskData.module_reference_column = requestData.module_reference_column;
+    if (requestData.module_reference_code_or_id) taskData.module_reference_code_or_id = requestData.module_reference_code_or_id;
+    if (requestData.task_completed_date) taskData.task_completed_date = requestData.task_completed_date;
+    if (requestData.date_created) taskData.date_created = requestData.date_created;
+    if (requestData.due_time) taskData.due_time = requestData.due_time;
+    if (requestData.date_completed) taskData.date_completed = requestData.date_completed;
+    if (requestData.time_completed) taskData.time_completed = requestData.time_completed;
     
-    // Set sub_module_name if not present (required field)
-    if (!taskData.sub_module_name) {
-      taskData.sub_module_name = taskData.type_name || 'GENERAL';
-    }
-    
-    // Set task_type if not present (required field)
-    if (!taskData.task_type) {
-      taskData.task_type = 'TASK';
+    // Handle assignee - convert to assigned_to fields
+    if (requestData.assignee && Array.isArray(requestData.assignee) && requestData.assignee.length > 0) {
+      taskData.assigned_to_uuid = requestData.assignee[0].assignee_uuid;
+      taskData.assigned_to_name = requestData.assignee[0].assignee_name;
     }
     
     const taskUuid = taskData.task_module_wise_uuid;
