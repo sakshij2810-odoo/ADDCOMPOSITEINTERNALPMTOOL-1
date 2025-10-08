@@ -93,6 +93,7 @@ import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAc
 import { Iconify } from 'src/components/iconify';
 import { MODULE_KEYS } from 'src/constants/enums';
 import { paths } from 'src/routes/paths';
+import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -866,13 +867,12 @@ export const TaskList: React.FC = () => {
         onRowCellRender: (value, row: ITaskListItem) => {
           const rowIndex = value.column.rowIndex;
           return (
-            <>{rowIndex}</>
-            // <TaskStatusPopover
-            //   status={row.status}
-            //   size="medium"
-            //   options={TASK_STATUS_OPTIONS}
-            //   onChange={(val) => handleRowUpdate(rowIndex, "status", val)}
-            // />
+            <TaskStatusPopover
+              status={row.status}
+              size="medium"
+              options={TASK_STATUS_OPTIONS}
+              onChange={(val) => handleRowUpdate(rowIndex, 'status', val)}
+            />
           );
         },
       },
@@ -1179,10 +1179,10 @@ export const TaskList: React.FC = () => {
   }, []);
 
   return (
-    <DashboardContent metaTitle="Task List">
+    <DashboardContent metaTitle="Task Listkkkkk">
       <CustomBreadcrumbs
-        heading="Tasks List"
-        links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
+        heading="Tasks Listkkkkk"
+        links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task Listkkkk' }]}
         action={
           <ButtonWithWriteAccess
             module={MODULE_KEYS.USERS}

@@ -887,7 +887,35 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
   console.log("📝 [TASK SERVICE] Request body:", req.body);
 
   try {
-    const taskData = req.body;
+    // Map frontend fields to backend database fields
+    const taskData = { ...req.body };
+    
+    // Map task_uuid to task_module_wise_uuid
+    if (taskData.task_uuid && !taskData.task_module_wise_uuid) {
+      taskData.task_module_wise_uuid = taskData.task_uuid;
+      delete taskData.task_uuid;
+    }
+    
+    // Map type_name to module_name (required field)
+    if (taskData.type_name && !taskData.module_name) {
+      taskData.module_name = taskData.type_name;
+    }
+    
+    // Map title to task_name (required field)
+    if (taskData.title && !taskData.task_name) {
+      taskData.task_name = taskData.title;
+    }
+    
+    // Set sub_module_name if not present (required field)
+    if (!taskData.sub_module_name) {
+      taskData.sub_module_name = taskData.type_name || 'GENERAL';
+    }
+    
+    // Set task_type if not present (required field)
+    if (!taskData.task_type) {
+      taskData.task_type = 'TASK';
+    }
+    
     const taskUuid = taskData.task_module_wise_uuid;
 
     let task;
