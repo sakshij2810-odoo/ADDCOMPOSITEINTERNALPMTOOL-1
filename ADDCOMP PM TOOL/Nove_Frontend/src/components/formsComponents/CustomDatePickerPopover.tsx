@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Stack, IconButton, Typography } from '@mui/material';
 import { Close, CalendarToday } from '@mui/icons-material';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
 
 type CustomDatePickerProps = {
