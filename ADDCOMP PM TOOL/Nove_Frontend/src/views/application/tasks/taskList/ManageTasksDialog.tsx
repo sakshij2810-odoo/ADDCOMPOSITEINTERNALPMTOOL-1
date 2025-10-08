@@ -1,4 +1,4 @@
-import React, { ComponentType, useState } from 'react';
+import React, { ComponentType, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +28,9 @@ import {
   InputAdornment,
   Tooltip,
   DialogActions,
-} from '@mui/material';
+  AppBar,
+  Toolbar,
+} from "@mui/material";
 import {
   Edit,
   Assignment,
@@ -46,76 +48,59 @@ import {
   Share,
   ContentCopy,
   AccountTree,
-} from '@mui/icons-material';
-import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
-import { IStoreState } from 'src/redux/initialStoreState';
-import { useSelector } from 'react-redux';
-import { useAuthContext as useAuth } from 'src/auth/hooks';
-import { Editor } from 'src/mui-components/Editor/Editor';
-import { useFormik } from 'formik';
-// import TaskDialogHeader from "../components/TaskDialogHeader";
-// import TaskDialogHeader from 'src/views/application/project/components/TaskDialogHeader';
-import { error_message, SCHEDULE_STATUS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
-import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
-import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
-import { upsertTaskListItemAsync } from 'src/redux/child-reducers/taskList/taskListActions';
-import { useBillingCompanyContext } from 'src/providers';
-import { UserAutoSearchMultiSelectPopover } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSelectPopover';
-import { EditableDatePicker } from 'src/mui-components/EditableDatePicker/EditableDatePicker';
-import { PriorityPopover } from 'src/mui-components/Priority/PriorityPopover';
-import SubtasksModule from './SubTaskModule';
-import { ExpectedTimePopover } from 'src/mui-components/ExpectedTimePopover/ExpectedTimePopover';
-import { ProjectAutoSearchPopover } from 'src/mui-components/Popovers/ProjectAutoSearchPopover';
-import { StatusBox } from 'src/mui-components/StatusEditor/StatusEditor';
-import { TaskCategoryAutoSearchPopover } from 'src/mui-components/Popovers/TaskCategoryAutoSearchPopover';
-import { CustomCommentFieldV2 } from '../../Comments/CommentFieldV2';
-import { FileUploadV2 } from 'src/mui-components/FileUpload/FileUploadV2';
-import { ControlledCustomSelect } from 'src/mui-components/formsComponents';
-import TaskFileUpload from './TaskFileUpload';
-import { ParentTaskSearchPopover } from 'src/mui-components/Popovers/ParentTaskSearchPopover';
-import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded';
-import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
-// Using CustomBreadcrumbsProps instead
-import type { BreadcrumbsLinkProps } from 'src/components/custom-breadcrumbs/types';
-// Old IBreadcrumbProps replaced with BreadcrumbsLinkProps
-// import { IBreadcrumbProps } from 'src/layout/fullLayout/breadcrumb/IBreadcrumbProps';
-// import { TaskDetailContent } from 'src/mui-components/TaskDetailContent';
+} from "@mui/icons-material";
+import { useDispatchWrapper } from "src/hooks";
+import { IStoreState } from "src/redux";
+import { useSelector } from "react-redux";
+import { useAuthContext as useAuth } from "src/auth/hooks";
+import { useFormik } from "formik";
+import { initialTaksListItem } from "src/redux/child-reducers/taskList/defaultState";
+import { ITaskListItem } from "src/redux/child-reducers/taskList/taskList.types";
+import { upsertTaskListItemAsync } from "src/redux/child-reducers/taskList/taskListActions";
+import { useBillingCompanyContext } from "src/providers";
 
 interface TaskDetailDialogProps {
   task: ITaskListItem;
   onAdd: () => void;
   onClose: () => void;
   setLoading: (loading: boolean) => void;
-  type?: 'Task' | 'Subtask';
+  type?: "Task" | "Subtask";
 }
 
 const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
-  const { task, onAdd, onClose, setLoading, type = 'Task' } = props;
+  const { task, onAdd, onClose, setLoading, type = "Task" } = props;
 
-  const isUpdate = task.task_uuid !== '';
+  const isUpdate = task.task_uuid !== "";
   const hasSubtasks = task.is_expanded === 1;
 
   const {
     data: commentList,
     loading,
     error,
-  } = useSelector((storeState: IStoreState) => storeState.comment.allComments);
+  } = useSelector((storeState: IStoreState) => storeState.comments.all_comments);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
-  const { userInfo } = useAuth();
+  const { user } = useAuth();
 
   const [editingDescription, setEditingDescription] = useState(false);
-  const [localTitle, setLocalTitle] = useState(task?.title || '');
+  const [localTitle, setLocalTitle] = useState(task?.title || "");
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
   const [showError, setShowError] = React.useState<any>(null);
   const [editorVisible, setEditorVisible] = React.useState(false);
   const [isCommentExpanded, setIsCommentExpanded] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
-  const [shareLink, setShareLink] = useState('');
+  const [shareLink, setShareLink] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
 
-  const { values, errors, handleChange, handleSubmit, setValues, setFieldValue } = useFormik({
+  const {
+    values,
+    errors,
+    handleChange,
+    handleSubmit,
+    setValues,
+    setFieldValue,
+  } = useFormik({
     initialValues: task
       ? { ...task, upload_file: task?.upload_file || [] }
       : { ...initialTaksListItem, upload_file: [] },
@@ -155,7 +140,7 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
     //   return errors;
     // },
     onSubmit: async (values) => {
-      if (company.customer_uuid && company.customer_name) {
+      if (company.customer_uuid && company.company_name) {
         const finalValues = {
           ...values,
           title: editedTitle,
@@ -182,8 +167,7 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
               ...finalValues,
               type: values.type,
               billing_company_uuid: company.customer_uuid,
-              billing_company_name: company.customer_name,
-              // }),
+              billing_company_name: company.company_name || '',
             },
             (isSuccess) => {
               if (isSuccess) {
@@ -212,7 +196,7 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
   // ];
 
   React.useEffect(() => {
-    setLocalTitle(task?.title || '');
+    setLocalTitle(task?.title || "");
   }, [task]);
 
   const handleDescriptionSave = () => {
@@ -221,12 +205,12 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
 
   const [editMode, setEditMode] = useState(!task?.title);
 
-  const [editedTitle, setEditedTitle] = useState(task?.title || '');
+  const [editedTitle, setEditedTitle] = useState(task?.title || "");
   const [hover, setHover] = useState(false);
   const [tab, setTab] = useState(0);
 
   const handleBlur = () => {
-    if (editedTitle.trim() === '') {
+    if (editedTitle.trim() === "") {
       setEditMode(true);
     } else {
       setEditMode(false);
@@ -234,16 +218,17 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter' && editedTitle.trim() !== '') {
+    if (event.key === "Enter" && editedTitle.trim() !== "") {
       setEditMode(false);
     }
   };
 
   // Share functionality
   const handleShareClick = () => {
-    if (task?.task_uuid) {
+    if (task?.task_uuid && task.task_uuid !== "") {
+      // For existing tasks, generate the actual task URL
       const baseUrl = window.location.origin;
-      const taskUrl = `${baseUrl}/${type === 'Task' ? 'task' : 'subtask'}/${task.task_uuid}`;
+      const taskUrl = `${baseUrl}/${type === "Task" ? "task" : "subtask"}/${task.task_uuid}`;
       setShareLink(taskUrl);
       setShareDialogOpen(true);
     }
@@ -255,11 +240,11 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy link: ', err);
+      console.error("Failed to copy link: ", err);
     }
   };
 
-  console.log('values', values);
+  console.log("values", values);
 
   return (
     <>
@@ -267,38 +252,80 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
         open={!!task}
         onClose={onClose}
         fullWidth
-        maxWidth={false} // removes the built-in breakpoint limit
+        maxWidth={false}
         PaperProps={{
           sx: {
-            width: '95vw', // or any value you want
-            maxWidth: '1800px', // absolute max width
-            height: '90vh',
-            maxHeight: '900px',
-            display: 'flex',
-            flexDirection: 'column',
+            width: { xs: "100vw", md: "90vw" },
+            maxWidth: { xs: "100vw", md: "1200px", lg: "1800px" },
+            height: { xs: "100vh", md: "90vh" },
+            maxHeight: { xs: "100vh", md: "900px" },
+            display: "flex",
+            flexDirection: "column",
+            m: { xs: 0, md: 2 },
+            borderRadius: { xs: 0, md: 1 },
           },
         }}
       >
         <form
           onSubmit={handleSubmit}
-          style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+          style={{ height: "100%", display: "flex", flexDirection: "column" }}
         >
           <DialogTitle>
-            {isUpdate ? 'Edit Task' : 'Create Task'}
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <Typography variant="h6">{isUpdate ? "Edit Task" : "Create Task"}</Typography>
+              <IconButton onClick={onClose}>
+                <Close />
+              </IconButton>
+            </Stack>
           </DialogTitle>
 
           <DialogContent
             sx={{
-              p: 4,
+              p: { xs: 2, sm: 3, md: 4 },
               flex: 1,
-              height: '100%', // Ensure DialogContent stretches fully
+              height: "100%",
+              overflow: "auto",
+              pb: { xs: 10, md: 4 },
+              "&::-webkit-scrollbar": {
+                width: "6px",
+              },
+              "&::-webkit-scrollbar-track": {
+                background: "#f1f1f1",
+              },
+              "&::-webkit-scrollbar-thumb": {
+                background: "#c1c1c1",
+                borderRadius: "3px",
+              },
             }}
           >
-            {/* TaskDetailContent component missing - needs to be implemented */}
             <Box>
-              <Typography variant="body2">Task details content will be displayed here</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Task details content will be displayed here once TaskDetailContent component is implemented.
+              </Typography>
             </Box>
           </DialogContent>
+
+          <DialogActions sx={{ p: 2, borderTop: 1, borderColor: "divider" }}>
+            {isUpdate && (
+              <Button
+                variant="outlined"
+                startIcon={<Share />}
+                onClick={handleShareClick}
+              >
+                Share
+              </Button>
+            )}
+            <Button variant="outlined" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={() => handleSubmit()}
+              type="submit"
+            >
+              {isUpdate ? "Update" : "Create"}
+            </Button>
+          </DialogActions>
         </form>
       </Dialog>
       {showError && (
@@ -306,12 +333,16 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
           open={true}
           autoHideDuration={5000}
           onClose={() => setShowError(null)}
-          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+          anchorOrigin={{ vertical: "top", horizontal: "center" }}
         >
-          <Alert onClose={() => setShowError(null)} severity="error" sx={{ width: '600px' }}>
+          <Alert
+            onClose={() => setShowError(null)}
+            severity="error"
+            sx={{ width: "600px" }}
+          >
             <List dense sx={{ p: 0 }}>
               {Object.keys(showError).map((key, index) => {
-                const value = showError[key as 'assignee'];
+                const value = showError[key as "assignee"];
                 return (
                   <ListItem key={index} sx={{ py: 0 }}>
                     <ListItemText primary={`${value}`} />
@@ -327,100 +358,3 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
 };
 
 export default ManageTaskDialog;
-
-export const ToggleButtonsGroup: React.FC<{
-  value: string;
-  options: { label: string; value: string; disabled?: boolean }[];
-  onChange: (value: string) => void;
-  sx?: SxProps<Theme> | undefined;
-}> = ({ value, options, sx, onChange }) => {
-  return (
-    <Stack
-      p={1}
-      pl={2}
-      pr={2}
-      direction={'row'}
-      spacing={2}
-      width={'fit-content'}
-      sx={{ border: 1, borderRadius: '5px', borderColor: 'divider', ...sx }}
-    >
-      {options.map((item, index) => {
-        return (
-          <ToggleButton
-            text={item.label}
-            isSelected={item.value === value}
-            onClick={() => onChange(item.value)}
-            disabled={item.disabled}
-          />
-        );
-      })}
-    </Stack>
-  );
-};
-
-export const ToggleButton: React.FC<{
-  text: string;
-  isSelected: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}> = ({ text, isSelected, onClick, disabled = false }) => {
-  const theme = useTheme();
-
-  return (
-    <Stack
-      direction={'row'}
-      alignItems={'center'}
-      justifyContent={'center'}
-      onClick={disabled ? () => {} : onClick}
-      sx={
-        isSelected
-          ? {
-              cursor: 'pointer',
-              borderRadius: '5px',
-              backgroundColor: theme.palette.primary.main,
-              p: 0.5,
-              pl: 1.5,
-              pr: 1.5,
-              color: '#fff',
-              opacity: disabled ? 0.5 : 1,
-            }
-          : { cursor: 'pointer', opacity: disabled ? 0.5 : 1 }
-      }
-    >
-      <Typography variant="body1" fontWeight={500} fontSize={'1rem'}>
-        {text}
-      </Typography>
-    </Stack>
-  );
-};
-
-export const valueBoxStyles = (isActive = false) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: 1,
-  width: '50%',
-  m: 1,
-  px: 2,
-  py: 1,
-  borderRadius: 2,
-  backgroundColor: isActive ? '#F0F0F0' : 'transparent',
-  transition: 'background-color 0.2s ease',
-  '&:hover': { backgroundColor: isActive ? '#F0F0F0' : '#f0f0f0' },
-});
-
-export const OptionItem: React.FC<{
-  Icon: ComponentType<SvgIconProps>;
-  text: string;
-}> = ({ Icon, text }) => {
-  const theme = useTheme();
-  return (
-    <>
-      <Stack direction={'row'} spacing={1}>
-        <Icon sx={{ color: theme.palette.grey[700] }} />
-        <Typography variant="body2" fontSize={'1rem'} fontWeight={500}>
-          {text}
-        </Typography>
-      </Stack>
-    </>
-  );
-};
