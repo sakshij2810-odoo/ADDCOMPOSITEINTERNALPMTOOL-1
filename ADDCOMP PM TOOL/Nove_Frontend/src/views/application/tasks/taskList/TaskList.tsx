@@ -1177,9 +1177,9 @@ export const TaskList: React.FC = () => {
   }, [
     company.customer_uuid,
     pagination,
-    date.dates,
+    dateState.dates,
     searchState,
-    assignTo.map((assignee )=> assignee.assignee_uuid)).join(','),
+    assignTo.map((assignee) => assignee.assignee_uuid).join(','),
     debouncedSearchName,
   ]);
 

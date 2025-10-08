@@ -129,7 +129,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
         const cached = searchCache.current.get(q)!;
         setTasks(cached.tasks);
         setTotalRecords(cached.totalRecords);
-        setHasMore(cached.tasks?.length < cached.totalRecords);
+        setHasMore(cached.tasks.length < cached.totalRecords);
         return;
       }
 
@@ -173,7 +173,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
         }
 
         setTotalRecords(total);
-        setHasMore(tasks?.length + newTasks?.length < total);
+        setHasMore(tasks.length + newTasks.length < total);
         setPage(pageNumber);
       } catch (err) {
         console.error('Failed to fetch tasks:', err);
@@ -182,7 +182,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
         setLoadingMore(false);
       }
     }, 300),
-    [company.customer_uuid, tasks?.length, value?.project_uuid]
+    [company.customer_uuid, tasks.length, value?.project_uuid]
   );
 
   const handleScroll = useCallback(
@@ -204,7 +204,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
             `/task/get-task-list?task_uuid=${value.parent_uuid}`
           );
           const data: ITaskListItem[] = res.data.data;
-          if (data && data?.length > 0) {
+          if (data && data.length > 0) {
             setSelectedTask(data[0]);
           } else {
             setSelectedTask(null);
@@ -520,7 +520,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
           <List sx={{ py: 0 }}>
             {tasks
               .filter((task) => !currentTaskUuid || task.task_uuid !== currentTaskUuid)
-              ?.map((task) => (
+              .map((task) => (
                 <ListItem key={task.task_uuid} disablePadding>
                   <ListItemButton
                     onClick={() => {
@@ -576,7 +576,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
                             color={getPriorityColor(task.priority) as any}
                             sx={{ fontSize: '0.7rem', height: 18 }}
                           />
-                          {task.assignee && task.assignee?.length > 0 && (
+                          {task.assignee && task.assignee.length > 0 && (
                             <Box
                               sx={{
                                 display: 'flex',
@@ -617,7 +617,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
                                   <Tooltip
                                     title={
                                       <Box>
-                                        {task.assignee?.map((assignee, index) => (
+                                        {task.assignee.map((assignee, index) => (
                                           <Typography key={index} variant="caption" display="block">
                                             {assignee.assignee_name}
                                           </Typography>
@@ -637,7 +637,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
                                         },
                                       }}
                                     >
-                                      {task.assignee?.map((assignee, index) => (
+                                      {task.assignee.map((assignee, index) => (
                                         <Avatar
                                           key={index}
                                           sx={{
@@ -653,8 +653,8 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
                                     </AvatarGroup>
                                   </Tooltip>
                                   <Typography variant="caption" color="text.secondary">
-                                    {task.assignee?.length} assignee
-                                    {task.assignee?.length > 1 ? 's' : ''}
+                                    {task.assignee.length} assignee
+                                    {task.assignee.length > 1 ? 's' : ''}
                                   </Typography>
                                 </Box>
                               )}
@@ -673,7 +673,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
               </Box>
             )}
 
-            {!loading && tasks?.length === 0 && (
+            {!loading && tasks.length === 0 && (
               <Box p={2}>
                 <Typography variant="body2" color="textSecondary" textAlign="center">
                   No tasks found
@@ -681,7 +681,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
               </Box>
             )}
 
-            {!hasMore && tasks?.length > 0 && (
+            {!hasMore && tasks.length > 0 && (
               <Box p={1}>
                 <Typography
                   variant="caption"
