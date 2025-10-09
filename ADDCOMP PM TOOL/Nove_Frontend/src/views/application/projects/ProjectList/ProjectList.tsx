@@ -55,8 +55,10 @@ export const ProjectList: React.FC = () => {
   const [searchText, setSearchText] = useState('');
 
   const { list, totalRecords, loading, error } = useSelector(
-    (storeState: IStoreState) => storeState.projects
+    (storeState: IStoreState) => storeState.projects.projectList
   );
+
+  console.log('list...........', list);
   const { state, setSearchState, onPageChange, onRowsPerPageChange } = useTableV2State({
     filtersInitialState: { defaultDateRange: 'last90Days', selectedTab: '-1' },
     pagination: {
