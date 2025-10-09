@@ -1,41 +1,24 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
-import { Dispatch } from 'redux';
-import { createAction } from 'typesafe-actions';
-import { ILoadState } from 'src/redux/store.enums';
 import { IProject } from './projects.types';
 
-// Action types
-export const SET_PROJECTS_LOADING = 'SET_PROJECTS_LOADING';
-export const SET_PROJECTS_LIST = 'SET_PROJECTS_LIST';
-export const SET_PROJECT_LOADING = 'SET_PROJECT_LOADING';
-export const SET_SINGLE_PROJECT = 'SET_SINGLE_PROJECT';
-export const SET_PROJECTS_ERROR = 'SET_PROJECTS_ERROR';
-export const CLEAR_PROJECTS_ERROR = 'CLEAR_PROJECTS_ERROR';
+// ========== ASYNC THUNKS ==========
 
-// Action creators
-export const setProjectsLoading = createAction(SET_PROJECTS_LOADING)<ILoadState>();
-export const setProjectsList = createAction(SET_PROJECTS_LIST)<{
-  list: IProject[];
-  totalRecords: number;
-}>();
-export const setProjectLoading = createAction(SET_PROJECT_LOADING)<ILoadState>();
-export const setSingleProject = createAction(SET_SINGLE_PROJECT)<IProject>();
-export const setProjectsError = createAction(SET_PROJECTS_ERROR)<string>();
-export const clearProjectsError = createAction(CLEAR_PROJECTS_ERROR)();
-
-// Async action to fetch all projects
-export const fetchProjectsAsync = (params: {
-  pageNo?: number;
-  itemPerPage?: number;
-  status?: string;
-  search?: string;
-  billing_company_uuid?: string;
-  project_manager_uuid?: string;
-}) => {
-  return async (dispatch: Dispatch) => {
+// Fetch all projects with query params
+export const fetchProjectsAsync = createAsyncThunk<
+  { list: IProject[]; totalRecords: number },
+  {
+    pageNo?: number;
+    itemPerPage?: number;
+    status?: string;
+    search?: string;
+    billing_company_uuid?: string;
+    project_manager_uuid?: string;
+  }
+>(
+  'projects/fetchProjectsAsync',
+  async (params, thunkAPI) => {
     try {
-      dispatch(setProjectsLoading(ILoadState.pending));
-
       const queryParams = new URLSearchParams();
       if (params.pageNo) queryParams.append('pageNo', params.pageNo.toString());
       if (params.itemPerPage) queryParams.append('itemPerPage', params.itemPerPage.toString());
@@ -49,54 +32,46 @@ export const fetchProjectsAsync = (params: {
       const response = await axios.get(`/api/v1/project/get-projects?${queryParams.toString()}`);
 
       if (response.data.success) {
-        dispatch(
-          setProjectsList({
-            list: response.data.data || [],
-            totalRecords: response.data.totalRecords || 0,
-          })
-        );
-        dispatch(setProjectsLoading(ILoadState.succeeded));
+        return {
+          list: response.data.data || [],
+          totalRecords: response.data.totalRecords || 0,
+        };
       } else {
-        dispatch(setProjectsError(response.data.message || 'Failed to fetch projects'));
-        dispatch(setProjectsLoading(ILoadState.failed));
+        return thunkAPI.rejectWithValue(response.data.message || 'Failed to fetch projects');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Fetch projects error:', error);
-      dispatch(setProjectsError(error.message || 'Failed to fetch projects'));
-      dispatch(setProjectsLoading(ILoadState.failed));
+      return thunkAPI.rejectWithValue(error.message || 'Failed to fetch projects');
     }
-  };
-};
+  }
+);
 
-// Async action to fetch a single project
-export const fetchSingleProjectAsync = (project_uuid: string) => {
-  return async (dispatch: Dispatch) => {
+// Fetch a single project
+export const fetchSingleProjectAsync = createAsyncThunk<IProject, string>(
+  'projects/fetchSingleProjectAsync',
+  async (project_uuid, thunkAPI) => {
     try {
-      dispatch(setProjectLoading(ILoadState.pending));
-
       const response = await axios.get(`/api/v1/project/get-project?project_uuid=${project_uuid}`);
 
       if (response.data.success && response.data.data && response.data.data.length > 0) {
-        dispatch(setSingleProject(response.data.data[0]));
-        dispatch(setProjectLoading(ILoadState.succeeded));
+        return response.data.data[0];
       } else {
-        dispatch(setProjectsError(response.data.message || 'Project not found'));
-        dispatch(setProjectLoading(ILoadState.failed));
+        return thunkAPI.rejectWithValue(response.data.message || 'Project not found');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Fetch single project error:', error);
-      dispatch(setProjectsError(error.message || 'Failed to fetch project'));
-      dispatch(setProjectLoading(ILoadState.failed));
+      return thunkAPI.rejectWithValue(error.message || 'Failed to fetch project');
     }
-  };
-};
+  }
+);
 
-// Async action to create a new project
-export const createProjectAsync = (
-  projectData: Partial<IProject>,
-  callback?: (success: boolean, project?: IProject) => void
-) => {
-  return async (dispatch: Dispatch) => {
+// Create a new project
+export const createProjectAsync = createAsyncThunk<
+  IProject,
+  { projectData: Partial<IProject>; callback?: (success: boolean, project?: IProject) => void }
+>(
+  'projects/createProjectAsync',
+  async ({ projectData, callback }, thunkAPI) => {
     try {
       const response = await axios.post(`/api/v1/project/create-project`, projectData);
 
@@ -108,32 +83,40 @@ export const createProjectAsync = (
         }
 
         // Refresh the projects list
-        dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }) as any);
+        thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+
+        return response.data.data[0];
       } else {
         console.error('❌ [PROJECTS REDUX] Create project failed:', response.data.message);
-        dispatch(setProjectsError(response.data.message || 'Failed to create project'));
-
+        
         if (callback) {
           callback(false);
         }
+        
+        return thunkAPI.rejectWithValue(response.data.message || 'Failed to create project');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Create project error:', error);
-      dispatch(setProjectsError(error.message || 'Failed to create project'));
-
+      
       if (callback) {
         callback(false);
       }
+      
+      return thunkAPI.rejectWithValue(error.message || 'Failed to create project');
     }
-  };
-};
+  }
+);
 
-// Async action to update a project
-export const updateProjectAsync = (
-  projectData: Partial<IProject> & { project_uuid: string },
-  callback?: (success: boolean, project?: IProject) => void
-) => {
-  return async (dispatch: Dispatch) => {
+// Update a project
+export const updateProjectAsync = createAsyncThunk<
+  IProject,
+  {
+    projectData: Partial<IProject> & { project_uuid: string };
+    callback?: (success: boolean, project?: IProject) => void;
+  }
+>(
+  'projects/updateProjectAsync',
+  async ({ projectData, callback }, thunkAPI) => {
     try {
       const response = await axios.put(`/api/v1/project/update-project`, projectData);
 
@@ -145,29 +128,37 @@ export const updateProjectAsync = (
         }
 
         // Refresh the projects list
-        dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }) as any);
+        thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+
+        return response.data.data[0];
       } else {
         console.error('❌ [PROJECTS REDUX] Update project failed:', response.data.message);
-        dispatch(setProjectsError(response.data.message || 'Failed to update project'));
-
+        
         if (callback) {
           callback(false);
         }
+        
+        return thunkAPI.rejectWithValue(response.data.message || 'Failed to update project');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Update project error:', error);
-      dispatch(setProjectsError(error.message || 'Failed to update project'));
-
+      
       if (callback) {
         callback(false);
       }
+      
+      return thunkAPI.rejectWithValue(error.message || 'Failed to update project');
     }
-  };
-};
+  }
+);
 
-// Async action to delete a project
-export const deleteProjectAsync = (project_uuid: string, callback?: (success: boolean) => void) => {
-  return async (dispatch: Dispatch) => {
+// Delete a project
+export const deleteProjectAsync = createAsyncThunk<
+  void,
+  { project_uuid: string; callback?: (success: boolean) => void }
+>(
+  'projects/deleteProjectAsync',
+  async ({ project_uuid, callback }, thunkAPI) => {
     try {
       const response = await axios.delete(
         `/api/v1/project/delete-project?project_uuid=${project_uuid}`
@@ -181,22 +172,32 @@ export const deleteProjectAsync = (project_uuid: string, callback?: (success: bo
         }
 
         // Refresh the projects list
-        dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }) as any);
+        thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+
+        return;
       } else {
         console.error('❌ [PROJECTS REDUX] Delete project failed:', response.data.message);
-        dispatch(setProjectsError(response.data.message || 'Failed to delete project'));
-
+        
         if (callback) {
           callback(false);
         }
+        
+        return thunkAPI.rejectWithValue(response.data.message || 'Failed to delete project');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Delete project error:', error);
-      dispatch(setProjectsError(error.message || 'Failed to delete project'));
-
+      
       if (callback) {
         callback(false);
       }
+      
+      return thunkAPI.rejectWithValue(error.message || 'Failed to delete project');
     }
-  };
-};
+  }
+);
+
+// ========== SYNCHRONOUS ACTIONS (will be exported from slice) ==========
+// These will be defined in the reducer slice:
+// - clearProjectsError
+// - clearSingleProject
+// - clearProjectsList
