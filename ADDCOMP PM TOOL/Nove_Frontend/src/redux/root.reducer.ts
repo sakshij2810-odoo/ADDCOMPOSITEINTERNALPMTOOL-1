@@ -15,6 +15,7 @@ import {
   messagesReducer,
   nocCodesReducer,
   projectActivitiesReducer,
+  projectsReducer,
   questionnaireReducer,
   securityReducer,
   servicesReducer,
@@ -72,5 +73,6 @@ export const root_reducer = combineReducers({
   }),
   projects: combineReducers({
     projectActivities: projectActivitiesReducer,
+    projectsList: projectsReducer,
   }),
 });
