@@ -3,11 +3,12 @@ import { IProjectState } from './projects.types';
 import { initialProjectState } from './projects.state';
 import * as projectsActions from './projects.actions';
 import { ILoadState } from 'src/redux/store.enums';
+import { IStoreState } from 'src/redux/store.types';
 
 export type ProjectsAction = ActionType<typeof projectsActions>;
 
 export const projectsReducer = (
-  state: IProjectState = initialProjectState,
+  state: IStoreState['projectList'] = initialProjectState,
   action: ProjectsAction
 ): IProjectState => {
   switch (action.type) {

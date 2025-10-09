@@ -14,8 +14,8 @@ export interface IFileUpload {
   path: string | null;
   file: File | null;
   name?: string;
+  type?: string;
 }
-
 
 export interface IFileUploadV2Props {
   height?: string;
@@ -31,5 +31,5 @@ export interface IFileUploadV2Props {
   actionButton?: {
     text: string;
     onClick?: () => void;
-  }
+  };
 }

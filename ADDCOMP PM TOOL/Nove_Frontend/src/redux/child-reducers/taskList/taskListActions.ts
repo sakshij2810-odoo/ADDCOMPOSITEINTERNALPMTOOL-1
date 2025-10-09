@@ -1,31 +1,31 @@
-import { action } from "typesafe-actions";
-import { ThunkAction } from "redux-thunk";
-import { IStoreState } from "src/redux/store.state";
-import { AnyAction } from "redux";
+import { action } from 'typesafe-actions';
+import { ThunkAction } from 'redux-thunk';
+
+import { AnyAction } from 'redux';
 import axios_base_api from 'src/utils/axios-base-api';
 import {
   saveLoaderCompleted,
   saveLoaderProgress,
   showMessage,
 } from 'src/redux/child-reducers/messages/messages.actions';
-import { IQueryParams } from "src/redux/child-reducers/common/common.types";
+
 import { getSearchQueryParams as getSearchQuery } from 'src/redux/store.utils';
-import { uploadFile } from 'src/mui-components/FileUpload/utils/uploadFile';
-import { ITaskListItem, ITaskListState, IAssignee } from "./taskList.types";
-import { omit } from "lodash";
-import { IProject } from "../projects/project.types";
-import { IDatatableV2AdvancedSearchFilter } from "../../components/TableV2/preDefinedPlugins/SearchFilter/SearchFilter.types";
-import { generateAdvanceFilterQuery } from "../../hooks/useAdvanceFilterQuery";
-import { IFileUpload } from "../../components/FileUpload/FileUpload.type";
-import { getUniqueId } from "src/helpers";
-import { IDataTableV2DateState } from "../../components/TableV2/preDefinedPlugins/DataTableV2Date/DataTableV2Date.types";
+import { ITaskListItem, ITaskListState, IAssignee } from './taskList.types';
+import { omit } from 'lodash';
+
+import { getUniqueId } from 'src/helpers';
+import { IFileUpload } from 'src/mui-components/FileUpload/FileUpload.type';
+import { ISearchQueryParamsV2, IStoreState } from 'src/redux/store.types';
+import { IDataTableV2DateState } from 'src/mui-components/TableV2/preDefinedPlugins/DataTableV2Date/DataTableV2Date.types';
+import { IDatatableV2AdvancedSearchFilter } from 'src/mui-components/TableV2/preDefinedPlugins/SearchFilter/SearchFilter.types';
+import { IProject } from '../projects';
 
 // Mapper utility to transform backend task data to frontend ITaskListItem interface
 const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
   // Transform upload files to IFileUpload[] format
   const attachments: IFileUpload[] = [];
   const uploadFiles = backendTask.upload_file;
-  
+
   // Handle different upload file formats: null, string, or array
   let filePathsArray: string[] = [];
   if (uploadFiles) {
@@ -35,16 +35,16 @@ const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
       filePathsArray = uploadFiles;
     }
   }
-  
+
   for (const item of filePathsArray) {
     attachments.push({
       file: null,
       key: getUniqueId(),
       path: item,
-      type: "LOCAL",
+      type: 'LOCAL',
     });
   }
-  
+
   return {
     task_uuid: backendTask.task_module_wise_uuid || backendTask.task_uuid || '',
     type: backendTask.module_name === 'PROJECT' ? 'project' : 'project',
@@ -64,11 +64,17 @@ const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
     category_uuid: backendTask.category_uuid || null,
     project_manager: backendTask.project_manager || null,
     project_manager_uuid: backendTask.project_manager_uuid || null,
-    assignee: backendTask.assignee || (backendTask.assigned_to_uuid ? [{
-      assignee_uuid: backendTask.assigned_to_uuid,
-      assignee_name: backendTask.assigned_to_name || 'Unknown',
-      assignee_email: backendTask.assigned_to_email || ''
-    }] : []),
+    assignee:
+      backendTask.assignee ||
+      (backendTask.assigned_to_uuid
+        ? [
+            {
+              assignee_uuid: backendTask.assigned_to_uuid,
+              assignee_name: backendTask.assigned_to_name || 'Unknown',
+              assignee_email: backendTask.assigned_to_email || '',
+            },
+          ]
+        : []),
     created_by_name: backendTask.created_by_name || null,
     created_by_uuid: backendTask.created_by_uuid || null,
     billing_company_uuid: backendTask.billing_company_uuid || null,
@@ -81,27 +87,25 @@ const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
     subtasks: backendTask.subtasks,
     create_ts: backendTask.create_ts || backendTask.date_created,
     insert_ts: backendTask.insert_ts,
-    rowId: backendTask.task_module_wise_uuid || backendTask.task_uuid || backendTask.rowId
+    rowId: backendTask.task_module_wise_uuid || backendTask.task_uuid || backendTask.rowId,
   };
 };
 
-export const FETCH_TASK_LIST_PROGRESS = "FETCH_TASK_LIST_PROGRESS";
-export const FETCH_TASK_LIST_SUCCESS = "FETCH_TASK_LIST_SUCCESS";
-export const FETCH_TASK_LIST_FAILED = "FETCH_TASK_LIST_FAILED";
+export const FETCH_TASK_LIST_PROGRESS = 'FETCH_TASK_LIST_PROGRESS';
+export const FETCH_TASK_LIST_SUCCESS = 'FETCH_TASK_LIST_SUCCESS';
+export const FETCH_TASK_LIST_FAILED = 'FETCH_TASK_LIST_FAILED';
 
 export const fetchTaskListProgress = () => action(FETCH_TASK_LIST_PROGRESS);
-export const fetchTaskListSuccess = (
-  data: ITaskListState["list"],
-  totalRecords: number,
-) => action(FETCH_TASK_LIST_SUCCESS, { data, totalRecords });
+export const fetchTaskListSuccess = (data: ITaskListState['list'], totalRecords: number) =>
+  action(FETCH_TASK_LIST_SUCCESS, { data, totalRecords });
 export const fetchTaskListFailed = () => action(FETCH_TASK_LIST_FAILED);
 
 export const fetchTaskListAsync =
   (
-    queryParams: IQueryParams,
+    queryParams: ISearchQueryParamsV2,
     billing_company_uuid: string,
     projectName?: string,
-    assignTo?: string[],
+    assignTo?: string[]
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
@@ -126,10 +130,10 @@ export const fetchTaskListAsync =
       dispatch(fetchTaskListFailed());
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     }
   };
@@ -138,11 +142,11 @@ export const fetchTaskListNewAsync =
     pageNumber: number,
     rowsInPerPage: number,
     limit: number,
-    date: IDataTableV2DateState["dates"],
+    date: IDataTableV2DateState['dates'],
     searchValue: IDatatableV2AdvancedSearchFilter,
     billing_company_uuid: string,
     searchState: { [key: string]: any },
-    assignTo?: string[],
+    assignTo?: string[]
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
@@ -152,10 +156,10 @@ export const fetchTaskListNewAsync =
 
       if (status && status.length > 0) {
         allFilters.push({
-          column: ["status"],
-          operator: "IN",
+          column: ['status'],
+          operator: 'IN',
           value: status,
-          logicalOperator: "AND",
+          logicalOperator: 'AND',
         });
       }
       // searchValue may already be an array of filter objects
@@ -163,15 +167,15 @@ export const fetchTaskListNewAsync =
         allFilters.push(...searchValue);
       }
       for (const [key, value] of Object.entries(restSearchState)) {
-        if (value !== "" && value !== null) {
+        if (value !== '' && value !== null) {
           let filterObj = {
             column: [key],
-            operator: "CONTAINS",
+            operator: 'CONTAINS',
             value,
-            logicalOperator: "AND",
+            logicalOperator: 'AND',
           };
-          if (key === "transaction_date") {
-            filterObj.value = value + "-";
+          if (key === 'transaction_date') {
+            filterObj.value = value + '-';
           }
           allFilters.push(filterObj);
         }
@@ -185,7 +189,7 @@ export const fetchTaskListNewAsync =
       //   finalUrl += `&project_uuid=${projectName}`;
       // }
       if (assignTo && assignTo.length > 0) {
-        finalUrl += `&assignee_uuid=${assignTo.join(",")}`;
+        finalUrl += `&assignee_uuid=${assignTo.join(',')}`;
       }
       const res = await axios_base_api.get(finalUrl);
       const rawData: any[] = res.data.data;
@@ -197,24 +201,21 @@ export const fetchTaskListNewAsync =
       dispatch(fetchTaskListFailed());
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     }
   };
 
-export const FETCH_SUB_TASK_LIST_PROGRESS = "FETCH_SUB_TASK_LIST_PROGRESS";
-export const FETCH_SUB_TASK_LIST_SUCCESS = "FETCH_SUB_TASK_LIST_SUCCESS";
-export const FETCH_SUB_TASK_LIST_FAILED = "FETCH_SUB_TASK_LIST_FAILED";
+export const FETCH_SUB_TASK_LIST_PROGRESS = 'FETCH_SUB_TASK_LIST_PROGRESS';
+export const FETCH_SUB_TASK_LIST_SUCCESS = 'FETCH_SUB_TASK_LIST_SUCCESS';
+export const FETCH_SUB_TASK_LIST_FAILED = 'FETCH_SUB_TASK_LIST_FAILED';
 
-export const fetchSubTaskListProgress = () =>
-  action(FETCH_SUB_TASK_LIST_PROGRESS);
-export const fetchSubTaskListSuccess = (
-  data: ITaskListState["list"],
-  totalRecords: number,
-) => action(FETCH_SUB_TASK_LIST_SUCCESS, { data, totalRecords });
+export const fetchSubTaskListProgress = () => action(FETCH_SUB_TASK_LIST_PROGRESS);
+export const fetchSubTaskListSuccess = (data: ITaskListState['list'], totalRecords: number) =>
+  action(FETCH_SUB_TASK_LIST_SUCCESS, { data, totalRecords });
 export const fetchSubTaskListFailed = () => action(FETCH_SUB_TASK_LIST_FAILED);
 
 export const fetchSubTaskListAsync =
@@ -237,29 +238,25 @@ export const fetchSubTaskListAsync =
       dispatch(fetchSubTaskListFailed());
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     }
   };
 
-export const FETCH_SINGLE_TASK_PROGRESS = "FETCH_SINGLE_TASK_PROGRESS";
-export const FETCH_SINGLE_TASK_SUCCESS = "FETCH_SINGLE_TASK_SUCCESS";
-export const FETCH_SINGLE_TASK_FAILED = "FETCH_SINGLE_TASK_FAILED";
+export const FETCH_SINGLE_TASK_PROGRESS = 'FETCH_SINGLE_TASK_PROGRESS';
+export const FETCH_SINGLE_TASK_SUCCESS = 'FETCH_SINGLE_TASK_SUCCESS';
+export const FETCH_SINGLE_TASK_FAILED = 'FETCH_SINGLE_TASK_FAILED';
 
-export const fetchSingleTaskListProgress = () =>
-  action(FETCH_SINGLE_TASK_PROGRESS);
+export const fetchSingleTaskListProgress = () => action(FETCH_SINGLE_TASK_PROGRESS);
 export const fetchSingleTaskListSuccess = (data: ITaskListItem) =>
   action(FETCH_SINGLE_TASK_SUCCESS, { data });
 export const fetchSingleTaskListFailed = () => action(FETCH_SINGLE_TASK_FAILED);
 
 export const fetchSingleTaskListAsync =
-  (
-    taskUuid: string,
-    type: "task" | "subtask",
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
+  (taskUuid: string, type: 'task' | 'subtask'): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
       dispatch(fetchSingleTaskListProgress());
@@ -277,34 +274,28 @@ export const fetchSingleTaskListAsync =
       dispatch(fetchSingleTaskListFailed());
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     }
   };
 
-export const FETCH_PROJECT_TASK_LIST_PROGRESS =
-  "FETCH_PROJECT_TASK_LIST_PROGRESS";
-export const FETCH_PROJECT_TASK_LIST_SUCCESS =
-  "FETCH_PROJECT_TASK_LIST_SUCCESS";
-export const FETCH_PROJECT_TASK_LIST_FAILED = "FETCH_PROJECT_TASK_LIST_FAILED";
+export const FETCH_PROJECT_TASK_LIST_PROGRESS = 'FETCH_PROJECT_TASK_LIST_PROGRESS';
+export const FETCH_PROJECT_TASK_LIST_SUCCESS = 'FETCH_PROJECT_TASK_LIST_SUCCESS';
+export const FETCH_PROJECT_TASK_LIST_FAILED = 'FETCH_PROJECT_TASK_LIST_FAILED';
 
-export const fetchProjectTaskListProgress = () =>
-  action(FETCH_PROJECT_TASK_LIST_PROGRESS);
-export const fetchProjectTaskListSuccess = (
-  data: ITaskListState["list"],
-  totalRecords: number,
-) => action(FETCH_PROJECT_TASK_LIST_SUCCESS, { data, totalRecords });
-export const fetchProjectTaskListFailed = () =>
-  action(FETCH_PROJECT_TASK_LIST_FAILED);
+export const fetchProjectTaskListProgress = () => action(FETCH_PROJECT_TASK_LIST_PROGRESS);
+export const fetchProjectTaskListSuccess = (data: ITaskListState['list'], totalRecords: number) =>
+  action(FETCH_PROJECT_TASK_LIST_SUCCESS, { data, totalRecords });
+export const fetchProjectTaskListFailed = () => action(FETCH_PROJECT_TASK_LIST_FAILED);
 
 export const fetchProjectTaskListAsync =
   (
-    queryParams: IQueryParams,
+    queryParams: ISearchQueryParamsV2,
     billing_company_uuid: string,
-    taskId: string,
+    taskId: string
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
@@ -329,15 +320,15 @@ export const fetchProjectTaskListAsync =
       dispatch(fetchProjectTaskListFailed());
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     }
   };
 
-export const UPSERT_PROJECT_TASK_SUCCESS = "UPSERT_PROJECT_TASK_SUCCESS";
+export const UPSERT_PROJECT_TASK_SUCCESS = 'UPSERT_PROJECT_TASK_SUCCESS';
 
 export const upsertProjectTaskSuccess = (data: ITaskListItem) =>
   action(UPSERT_PROJECT_TASK_SUCCESS, data);
@@ -346,51 +337,48 @@ export const upsertTaskListItemAsync =
   (
     data: ITaskListItem,
     onCallback: (isSuccess: boolean, TaskListItem?: ITaskListItem) => void,
-    deleteTask?: boolean,
+    deleteTask?: boolean
     // file?: any | null,
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
       const keysToOmit =
-        data.status === "COMPLETED"
-          ? ["create_ts", "insert_ts", "rowId"]
-          : ["create_ts", "insert_ts", "rowId", "time_taken"];
+        data.status === 'COMPLETED'
+          ? ['create_ts', 'insert_ts', 'rowId']
+          : ['create_ts', 'insert_ts', 'rowId', 'time_taken'];
 
       const asPayload = {
-        title: data.type_name?.split(" ").join("_"),
+        title: data.type_name?.split(' ').join('_'),
       };
 
       const path = data.upload_file;
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await axios_base_api.post("/api/v1/task/upsert-task", rest);
-      let message = deleteTask
-        ? "Task deleted successfully!"
-        : "Task saved successfully!";
+      const res = await axios_base_api.post('/api/v1/task/upsert-task', rest);
+      let message = deleteTask ? 'Task deleted successfully!' : 'Task saved successfully!';
       onCallback(true, res.data.data);
       dispatch(upsertProjectTaskSuccess(res.data.data));
       dispatch(
         showMessage({
-          type: "success",
-          displayAs: "snackbar",
+          type: 'success',
+          displayAs: 'snackbar',
           message: message,
-        }),
+        })
       );
     } catch (err: any) {
       onCallback(true);
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     } finally {
       dispatch(saveLoaderCompleted());
     }
   };
-export const UPSERT_PROJECT_SUB_TASK_SUCCESS =
-  "UPSERT_PROJECT_SUB_TASK_SUCCESS";
+export const UPSERT_PROJECT_SUB_TASK_SUCCESS = 'UPSERT_PROJECT_SUB_TASK_SUCCESS';
 
 export const upsertProjectSubTaskSuccess = (data: ITaskListItem) =>
   action(UPSERT_PROJECT_SUB_TASK_SUCCESS, data);
@@ -398,54 +386,54 @@ export const upsertProjectSubTaskSuccess = (data: ITaskListItem) =>
 export const upsertSubTaskListItemAsync =
   (
     data: ITaskListItem,
-    onCallback: (isSuccess: boolean, TaskListItem?: ITaskListItem) => void,
+    onCallback: (isSuccess: boolean, TaskListItem?: ITaskListItem) => void
     // file?: any | null,
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
       const keysToOmit =
-        data.status === "COMPLETED"
-          ? ["create_ts", "insert_ts", "rowId"]
-          : ["create_ts", "insert_ts", "rowId", "time_taken"];
+        data.status === 'COMPLETED'
+          ? ['create_ts', 'insert_ts', 'rowId']
+          : ['create_ts', 'insert_ts', 'rowId', 'time_taken'];
 
       const asPayload = {
-        title: data.type_name?.split(" ").join("_"),
+        title: data.type_name?.split(' ').join('_'),
       };
 
       const path = data.upload_file;
 
       const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await axios_base_api.post("/api/v1/task/upsert-task", rest);
-      let message = "Task saved successfully!";
+      const res = await axios_base_api.post('/api/v1/task/upsert-task', rest);
+      let message = 'Task saved successfully!';
       onCallback(true, res.data.data);
       dispatch(upsertProjectSubTaskSuccess(res.data.data));
       dispatch(
         showMessage({
-          type: "success",
-          displayAs: "snackbar",
+          type: 'success',
+          displayAs: 'snackbar',
           message: message,
-        }),
+        })
       );
     } catch (err: any) {
       onCallback(false);
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     }
   };
 
 export const fetchtasklistdetailAsync =
   (
-    date: IDataTableV2DateState["dates"],
+    date: IDataTableV2DateState['dates'],
     searchValue: IDatatableV2AdvancedSearchFilter,
     searchState: { [key: string]: any },
     billing_company_uuid: string,
     assignTo: string[] | undefined,
-    onCallback: (data: ITaskListItem[]) => void,
+    onCallback: (data: ITaskListItem[]) => void
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch) => {
     try {
@@ -457,10 +445,10 @@ export const fetchtasklistdetailAsync =
       // ✅ Handle status filter
       if (status && status.length > 0) {
         allFilters.push({
-          column: ["status"],
-          operator: "IN",
+          column: ['status'],
+          operator: 'IN',
           value: status,
-          logicalOperator: "AND",
+          logicalOperator: 'AND',
         });
       }
 
@@ -471,15 +459,15 @@ export const fetchtasklistdetailAsync =
 
       // ✅ Handle other searchState fields
       for (const [key, value] of Object.entries(restSearchState)) {
-        if (value !== "" && value !== null) {
+        if (value !== '' && value !== null) {
           let filterObj = {
             column: [key],
-            operator: "CONTAINS",
+            operator: 'CONTAINS',
             value,
-            logicalOperator: "AND",
+            logicalOperator: 'AND',
           };
-          if (key === "transaction_date") {
-            filterObj.value = value + "-";
+          if (key === 'transaction_date') {
+            filterObj.value = value + '-';
           }
           allFilters.push(filterObj);
         }
@@ -498,7 +486,7 @@ export const fetchtasklistdetailAsync =
       }
 
       if (assignTo && assignTo.length > 0) {
-        finalUrl += `&assignee_uuid=${assignTo.join(",")}`;
+        finalUrl += `&assignee_uuid=${assignTo.join(',')}`;
       }
 
       // ✅ Fetch tasks
@@ -511,11 +499,10 @@ export const fetchtasklistdetailAsync =
       onCallback([]);
       dispatch(
         showMessage({
-          type: "error",
-          message:
-            err.response?.data?.message || "Failed to fetch task details",
-          displayAs: "snackbar",
-        }),
+          type: 'error',
+          message: err.response?.data?.message || 'Failed to fetch task details',
+          displayAs: 'snackbar',
+        })
       );
     } finally {
       dispatch(saveLoaderCompleted());
@@ -526,40 +513,39 @@ export const upsertTaskWithAiAsync =
   (
     title: string,
     project_uuid: string,
-    onCallback: (isSuccess: boolean, TaskListItem?: IProject) => void,
+    onCallback: (isSuccess: boolean, TaskListItem?: IProject) => void
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {
     try {
       const res = await axios_base_api.get(
-        `/api/v1/task/assign-task-with-ai?project_uuid=${project_uuid}&prompt=${title}`,
+        `/api/v1/task/assign-task-with-ai?project_uuid=${project_uuid}&prompt=${title}`
       );
-      let message = "Task saved successfully!";
+      let message = 'Task saved successfully!';
       onCallback(true, res.data.data);
       dispatch(
         showMessage({
-          type: "success",
-          displayAs: "snackbar",
+          type: 'success',
+          displayAs: 'snackbar',
           message: message,
-        }),
+        })
       );
     } catch (err: any) {
       onCallback(false);
       dispatch(
         showMessage({
-          type: "error",
+          type: 'error',
           message: err.response.data.message,
-          displayAs: "snackbar",
-        }),
+          displayAs: 'snackbar',
+        })
       );
     }
   };
 
-export const CLEAR_TASK_LIST_ITEM = "CLEAR_TASK_LIST_ITEM";
+export const CLEAR_TASK_LIST_ITEM = 'CLEAR_TASK_LIST_ITEM';
 export const clearTaskListItem = () => action(CLEAR_TASK_LIST_ITEM);
-export const CLEAR_SUB_TASK_LIST_ITEM = "CLEAR_SUB_TASK_LIST_ITEM";
+export const CLEAR_SUB_TASK_LIST_ITEM = 'CLEAR_SUB_TASK_LIST_ITEM';
 export const clearSubTaskListItem = () => action(CLEAR_SUB_TASK_LIST_ITEM);
-export const CLEAR_TASK_LIST_STATE = "CLEAR_TASK_LIST_STATE";
+export const CLEAR_TASK_LIST_STATE = 'CLEAR_TASK_LIST_STATE';
 export const clearTaskListState = () => action(CLEAR_TASK_LIST_STATE);
-export const CLEAR_SINGLE_TASK_LIST_ITEM = "CLEAR_SINGLE_TASK_LIST_ITEM";
-export const clearSingleTaskListItem = () =>
-  action(CLEAR_SINGLE_TASK_LIST_ITEM);
+export const CLEAR_SINGLE_TASK_LIST_ITEM = 'CLEAR_SINGLE_TASK_LIST_ITEM';
+export const clearSingleTaskListItem = () => action(CLEAR_SINGLE_TASK_LIST_ITEM);

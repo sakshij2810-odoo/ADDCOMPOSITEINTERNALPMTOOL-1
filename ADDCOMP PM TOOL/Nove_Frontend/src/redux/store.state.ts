@@ -21,6 +21,7 @@ import {
   initialTaskBoardState,
   initialTaskCalenderState,
   initialScheduleTaskState,
+  initialProjectState,
 } from './child-reducers';
 
 import { defaultCommentState } from './child-reducers/comments';
@@ -63,12 +64,14 @@ export const defaultStoreState: IStoreState = {
   dataManagement: {
     branch: defaultBranchState,
   },
+  projects: {
+    projectList: initialProjectState,
+  },
   tasks: {
-    taskActivities: defaultTaskActivityState,
     taskList: initialTaskListState,
-    taskCategory: initialTaskCategoryState,
-    taskBoard: initialTaskBoardState,
-    taskCalender: initialTaskCalenderState,
-    scheduleTask: initialScheduleTaskState,
+    // taskCategory: initialTaskCategoryState,
+    // taskBoard: initialTaskBoardState,
+    // taskCalender: initialTaskCalenderState,
+    // scheduleTask: initialScheduleTaskState,
   },
 };

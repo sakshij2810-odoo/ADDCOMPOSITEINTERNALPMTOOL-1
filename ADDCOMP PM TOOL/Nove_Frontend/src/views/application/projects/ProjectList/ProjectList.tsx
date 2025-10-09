@@ -50,15 +50,14 @@ export const ProjectList: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useDispatchWrapper();
 
+  const { list, totalRecords, loading } = useSelector(
+    (storeState: IStoreState) => storeState.projects.projectList
+  );
+
   const [selectedProject, setSelectedProject] = useState<IProject | null>(null);
   const [openProjectDialog, setOpenProjectDialog] = useState(false);
   const [searchText, setSearchText] = useState('');
 
-  const { list, totalRecords, loading, error } = useSelector(
-    (storeState: IStoreState) => storeState.projects.projectList
-  );
-
-  console.log('list...........', list);
   const { state, setSearchState, onPageChange, onRowsPerPageChange } = useTableV2State({
     filtersInitialState: { defaultDateRange: 'last90Days', selectedTab: '-1' },
     pagination: {
@@ -74,7 +73,6 @@ export const ProjectList: React.FC = () => {
 
   const { pagination } = state;
 
-  
   const fetchProjects = () => {
     dispatch(
       fetchProjectsAsync({
