@@ -32,7 +32,7 @@ import {
   fetchSubTaskListAsync,
   upsertSubTaskListItemAsync,
   upsertTaskListItemAsync,
-} from 'src/redux/child-reducers/taskList/taskListActions';
+} from 'src/redux/child-reducers/taskList/taskList.actions';
 import { useBillingCompanyContext } from 'src/providers';
 import { useDispatchWrapper } from 'src/hooks';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
@@ -42,7 +42,7 @@ import { useSelector } from 'react-redux';
 import {
   initialTaksListItem,
   initialTaskListState,
-} from 'src/redux/child-reducers/taskList/defaultState';
+} from 'src/redux/child-reducers/taskList/taskList.state';
 
 import ManageTaskDialog from './ManageTasksDialog';
 

@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Assignment } from '@mui/icons-material';
 import { useSelector } from 'react-redux';
-import { IStoreState } from '../../redux/initialStoreState';
-import { ITaskListItem } from '../../redux/taskList/taskList.types';
-import { useDispatchWrapper } from '../../hooks';
+import { IStoreState } from 'src/redux';
+import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
+import { useDispatchWrapper } from 'src/hooks';
 import {
   clearSingleTaskListItem,
   fetchSingleTaskListAsync,
   upsertTaskListItemAsync,
-} from '../../redux/taskList/taskListActions';
+} from 'src/redux/child-reducers/taskList/taskList.actions';
 import { useFormik } from 'formik';
 import { useBillingCompanyContext } from '../../providers/BillingCompanyProvider';
 import { PageContainer } from '../../components/container/PageContainer';

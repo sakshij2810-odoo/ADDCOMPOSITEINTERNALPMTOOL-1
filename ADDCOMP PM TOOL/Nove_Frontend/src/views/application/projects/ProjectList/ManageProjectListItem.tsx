@@ -19,12 +19,12 @@ import {
 import { error_message, statusOptions } from 'src/constants/constants';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { fetchTaskCategoryAsync } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
-import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
+import { initialTaksListItem } from 'src/redux/child-reducers/taskList/taskList.state';
 import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import {
   clearTaskListItem,
   upsertTaskListItemAsync,
-} from 'src/redux/child-reducers/taskList/taskListActions';
+} from 'src/redux/child-reducers/taskList/taskList.actions';
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useBillingCompanyContext } from 'src/providers';
 import { uploadMultipleFile } from 'src/mui-components/FileUpload/utils';
