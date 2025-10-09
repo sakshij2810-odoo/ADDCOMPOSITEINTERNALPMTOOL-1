@@ -75,7 +75,10 @@ async function importProjectsFromExcel() {
         
         // Check for duplicates
         const normalizedName = displayName.toLowerCase().trim();
-        const normalizedId = projectId?.toString().toLowerCase().trim();
+        // Normalize project ID to match database format (PROJ-00086)
+        const normalizedId = projectId ? 
+          `proj-${String(projectId).padStart(5, '0')}`.toLowerCase() : 
+          null;
         
         if (existingProjectNames.has(normalizedName)) {
           console.log(`⏭️ Row ${i + 1}: Skipping duplicate project name: "${displayName}"`);
@@ -84,7 +87,7 @@ async function importProjectsFromExcel() {
         }
         
         if (normalizedId && existingProjectIds.has(normalizedId)) {
-          console.log(`⏭️ Row ${i + 1}: Skipping duplicate project ID: "${projectId}"`);
+          console.log(`⏭️ Row ${i + 1}: Skipping duplicate project ID: "${projectId}" (normalized: ${normalizedId})`);
           skipped++;
           continue;
         }
