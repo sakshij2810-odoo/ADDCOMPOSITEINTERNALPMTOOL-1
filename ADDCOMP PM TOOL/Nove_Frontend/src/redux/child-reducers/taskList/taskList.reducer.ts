@@ -2,7 +2,7 @@ import { produce } from 'immer';
 
 import { ILoadState as LoadState } from 'src/redux/store.enums';
 
-import { initialTaskListState } from './defaultState';
+import { initialTaskListState } from './taskList.state';
 import {
   CLEAR_SINGLE_TASK_LIST_ITEM,
   CLEAR_SUB_TASK_LIST_ITEM,
@@ -22,7 +22,7 @@ import {
   FETCH_TASK_LIST_SUCCESS,
   UPSERT_PROJECT_SUB_TASK_SUCCESS,
   UPSERT_PROJECT_TASK_SUCCESS,
-} from './taskListActions';
+} from './taskList.actions';
 import { TaskListActions } from '.';
 import { IStoreState } from 'src/redux/store.types';
 

@@ -1,10 +1,10 @@
 import { ActionType } from 'typesafe-actions';
 
-import * as Actions from './taskListActions';
+import * as Actions from './taskList.actions';
 
 export type TaskListActions = ActionType<typeof Actions>;
 
-export * from './taskListActions';
-export * from './taskLIstReducer';
+export * from './taskList.actions';
+export * from './taskList.reducer';
 export * from './taskList.types';
-export * from './defaultState';
+export * from './taskList.state';
