@@ -79,11 +79,11 @@ export const ProjectList: React.FC = () => {
 
   const fetchProjects = () => {
     dispatch(
-      fetchProjectsAsync(
-        pagination.pageNumber,
-        pagination.rowsInPerPage,
-        searchText
-      )
+      fetchProjectsAsync({
+        pageNo: pagination.pageNumber,
+        itemPerPage: pagination.rowsInPerPage,
+        search: searchText,
+      }) as any
     );
   };
 
