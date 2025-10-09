@@ -1,105 +1,58 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { ILoadState } from 'src/redux/store.enums';
+import { ActionType, getType } from 'typesafe-actions';
+import { IProjectState } from './projects.types';
 import { initialProjectState } from './projects.state';
-import {
-  fetchProjectsAsync,
-  fetchSingleProjectAsync,
-  createProjectAsync,
-  updateProjectAsync,
-  deleteProjectAsync,
-} from './projects.actions';
+import * as projectsActions from './projects.actions';
+import { ILoadState } from 'src/redux/store.enums';
+import { IStoreState } from 'src/redux/store.types';
 
-const projectsSlice = createSlice({
-  name: 'projects',
-  initialState: initialProjectState,
-  reducers: {
-    // Synchronous actions
-    clearProjectsError: (state) => {
-      state.error = null;
-    },
-    clearSingleProject: (state) => {
-      state.project = null;
-      state.projectLoading = ILoadState.pending;
-    },
-    clearProjectsList: (state) => {
-      state.list = [];
-      state.totalRecords = 0;
-      state.loading = ILoadState.pending;
-    },
-  },
-  extraReducers: (builder) => {
-    // ========== fetchProjectsAsync ==========
-    builder.addCase(fetchProjectsAsync.pending, (state) => {
-      state.loading = ILoadState.pending;
-    });
-    builder.addCase(fetchProjectsAsync.fulfilled, (state, action) => {
-      state.loading = ILoadState.succeeded;
-      state.list = action.payload.list;
-      state.totalRecords = action.payload.totalRecords;
-      state.error = null;
-    });
-    builder.addCase(fetchProjectsAsync.rejected, (state, action) => {
-      state.loading = ILoadState.failed;
-      state.error = action.payload as string;
-    });
+export type ProjectsAction = ActionType<typeof projectsActions>;
 
-    // ========== fetchSingleProjectAsync ==========
-    builder.addCase(fetchSingleProjectAsync.pending, (state) => {
-      state.projectLoading = ILoadState.pending;
-    });
-    builder.addCase(fetchSingleProjectAsync.fulfilled, (state, action) => {
-      state.projectLoading = ILoadState.succeeded;
-      state.project = action.payload;
-      state.error = null;
-    });
-    builder.addCase(fetchSingleProjectAsync.rejected, (state, action) => {
-      state.projectLoading = ILoadState.failed;
-      state.error = action.payload as string;
-    });
+export const projectsReducer = (
+  state: IStoreState['projectList'] = initialProjectState,
+  action: ProjectsAction
+): IProjectState => {
+  switch (action.type) {
+    case getType(projectsActions.setProjectsLoading):
+      return {
+        ...state,
+        loading: action.payload,
+      };
 
-    // ========== createProjectAsync ==========
-    builder.addCase(createProjectAsync.pending, (state) => {
-      state.loading = ILoadState.pending;
-    });
-    builder.addCase(createProjectAsync.fulfilled, (state, action) => {
-      state.loading = ILoadState.succeeded;
-      state.error = null;
-      // The list will be refreshed by the auto-dispatched fetchProjectsAsync
-    });
-    builder.addCase(createProjectAsync.rejected, (state, action) => {
-      state.loading = ILoadState.failed;
-      state.error = action.payload as string;
-    });
+    case getType(projectsActions.setProjectsList):
+      return {
+        ...state,
+        list: action.payload.list,
+        totalRecords: action.payload.totalRecords,
+        loading: ILoadState.pending,
+      };
 
-    // ========== updateProjectAsync ==========
-    builder.addCase(updateProjectAsync.pending, (state) => {
-      state.loading = ILoadState.pending;
-    });
-    builder.addCase(updateProjectAsync.fulfilled, (state, action) => {
-      state.loading = ILoadState.succeeded;
-      state.error = null;
-      // The list will be refreshed by the auto-dispatched fetchProjectsAsync
-    });
-    builder.addCase(updateProjectAsync.rejected, (state, action) => {
-      state.loading = ILoadState.failed;
-      state.error = action.payload as string;
-    });
+    case getType(projectsActions.setProjectLoading):
+      return {
+        ...state,
+        projectLoading: action.payload,
+      };
 
-    // ========== deleteProjectAsync ==========
-    builder.addCase(deleteProjectAsync.pending, (state) => {
-      state.loading = ILoadState.pending;
-    });
-    builder.addCase(deleteProjectAsync.fulfilled, (state) => {
-      state.loading = ILoadState.succeeded;
-      state.error = null;
-      // The list will be refreshed by the auto-dispatched fetchProjectsAsync
-    });
-    builder.addCase(deleteProjectAsync.rejected, (state, action) => {
-      state.loading = ILoadState.failed;
-      state.error = action.payload as string;
-    });
-  },
-});
+    case getType(projectsActions.setSingleProject):
+      return {
+        ...state,
+        project: action.payload,
+        projectLoading: ILoadState.succeeded,
+      };
 
-export const projectsReducer = projectsSlice.reducer;
-export const { clearProjectsError, clearSingleProject, clearProjectsList } = projectsSlice.actions;
+    case getType(projectsActions.setProjectsError):
+      return {
+        ...state,
+        error: action.payload,
+        loading: ILoadState.failed,
+      };
+
+    case getType(projectsActions.clearProjectsError):
+      return {
+        ...state,
+        error: null,
+      };
+
+    default:
+      return state;
+  }
+};
