@@ -23,12 +23,15 @@ import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { useFormik } from 'formik';
 import { initialProject } from 'src/redux/child-reducers/projects/projects.state';
 import { IProject } from 'src/redux/child-reducers/projects/projects.types';
-import { createProjectAsync, updateProjectAsync } from 'src/redux/child-reducers/projects/projects.actions';
+import {
+  createProjectAsync,
+  updateProjectAsync,
+} from 'src/redux/child-reducers/projects/projects.actions';
 import { ILoadState } from 'src/redux/store.enums';
 import { PageContainer } from 'src/components/container/PageContainer';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
+import { UsersAutoSearchByRole } from '../../management/user-profiles';
 
 interface ManageProjectsProps {
   open: boolean;
@@ -45,17 +48,16 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
 }) => {
   const dispatch = useDispatchWrapper();
   const { user } = useAuth();
-  
-  const {
-    loading: reduxLoading,
-    error: reduxError,
-  } = useSelector((storeState: IStoreState) => storeState.projects.projectsList);
+
+  const { loading: reduxLoading, error: reduxError } = useSelector(
+    (storeState: IStoreState) => storeState.projects.projectList
+  );
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isUpdate = !!project?.project_uuid;
-  const isReduxLoading = reduxLoading === ILoadState.loading;
+  const isReduxLoading = reduxLoading === ILoadState.pending;
   const isAnyLoading = loading || isReduxLoading;
 
   const formik = useFormik({
@@ -188,8 +190,8 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
             </Grid>
 
             {/* Project Manager */}
-            <Grid item xs={12} md={6}>
-              <UsersAutoSearch
+            {/* <Grid item xs={12} md={6}>
+              <UsersAutoSearchByRole
                 label="Project Manager *"
                 value={
                   formik.values.project_manager_uuid
@@ -214,16 +216,14 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
                   formik.touched.project_manager_uuid &&
                   Boolean(formik.errors.project_manager_uuid)
                 }
-                helperText={
-                  formik.touched.project_manager_uuid && formik.errors.project_manager_uuid
-                }
+             
                 multiSearch={false}
               />
-            </Grid>
+            </Grid> */}
 
             {/* Finance Manager */}
-            <Grid item xs={12} md={6}>
-              <UsersAutoSearch
+            {/* <Grid item xs={12} md={6}>
+              <UsersAutoSearchByRole
                 label="Finance Manager"
                 value={
                   formik.values.finance_manager_uuid
@@ -246,7 +246,7 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
                 }}
                 multiSearch={false}
               />
-            </Grid>
+            </Grid> */}
 
             {/* Start Date */}
             <Grid item xs={12} md={6}>
@@ -254,7 +254,10 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
                 label="Start Date"
                 value={formik.values.start_date ? dayjs(formik.values.start_date) : null}
                 onChange={(newValue) => {
-                  formik.setFieldValue('start_date', newValue ? newValue.format('YYYY-MM-DD') : null);
+                  formik.setFieldValue(
+                    'start_date',
+                    newValue ? newValue.format('YYYY-MM-DD') : null
+                  );
                 }}
                 slotProps={{
                   textField: {

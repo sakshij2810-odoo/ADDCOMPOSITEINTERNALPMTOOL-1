@@ -14,6 +14,7 @@ import type {
   IMessagesState,
   INocCodeState,
   IPrivateLeadState,
+  IProjectState,
   IQuestionnaireState,
   ISecurityState,
   IServiceState,
@@ -27,7 +28,6 @@ import { IUserProfileState } from './child-reducers/user-profile';
 import { IBranchState } from './child-reducers/data-management';
 import { IAutomationState } from './child-reducers/settings/automation/automation.types';
 import { ICommonState } from './child-reducers/common';
-import { IProjectActivityState } from './child-reducers';
 
 export interface ISearchQueryParams {
   status?: string;
@@ -100,7 +100,7 @@ export interface IStoreState {
     taskList: ITaskListState;
   };
   projects: {
-    projectActivities: IProjectActivityState;
+    projectList: IProjectState;
   };
 }
 

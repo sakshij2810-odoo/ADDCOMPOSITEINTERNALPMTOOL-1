@@ -17,6 +17,7 @@ export const initialProject: IProject = {
   billing_company_name: null,
   project_id: '',
   title: '',
+  created_by_name: '',
 };
 
 export const initialProjectState: IProjectState = {

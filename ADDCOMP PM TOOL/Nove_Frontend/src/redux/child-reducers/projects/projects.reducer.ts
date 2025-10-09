@@ -22,7 +22,7 @@ export const projectsReducer = (
         ...state,
         list: action.payload.list,
         totalRecords: action.payload.totalRecords,
-        loading: ILoadState.loaded,
+        loading: ILoadState.pending,
       };
 
     case getType(projectsActions.setProjectLoading):
@@ -35,14 +35,14 @@ export const projectsReducer = (
       return {
         ...state,
         project: action.payload,
-        projectLoading: ILoadState.loaded,
+        projectLoading: ILoadState.succeeded,
       };
 
     case getType(projectsActions.setProjectsError):
       return {
         ...state,
         error: action.payload,
-        loading: ILoadState.error,
+        loading: ILoadState.failed,
       };
 
     case getType(projectsActions.clearProjectsError):

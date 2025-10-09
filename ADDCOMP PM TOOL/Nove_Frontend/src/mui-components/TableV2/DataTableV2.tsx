@@ -3,31 +3,28 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-else-return */
 /* eslint-disable perfectionist/sort-imports */
-import React from "react";
-import { Avatar, Box, Button, Typography } from "@mui/material";
-import { ArrowDownward, ArrowUpward, SyncAlt } from "@mui/icons-material";
-import { Label } from "src/components/label";
+import React from 'react';
+import { Avatar, Box, Button, Typography } from '@mui/material';
+import { ArrowDownward, ArrowUpward, SyncAlt } from '@mui/icons-material';
+import { Label } from 'src/components/label';
 import type {
   IDataTableV2DetailColumn,
   IDataTableV2DetailRowData,
   IDataTableV2FormattedData,
   IDataTableV2MasterColumn,
   IDataTableV2Props,
-  IDataTableV2SortingConfig
-} from "./interfaces/IDataTableV2Props";
-import {
-  DataTableV2RowRenderType
-} from "./interfaces/IDataTableV2Props";
-import { useTableV2 } from "./hooks/useTableV2";
-import { RenderTableV2 } from "./components/RenderTableV2/RenderTableV2";
-import { CustomLightTypography } from "../formsComponents";
-import type { ISortingConfig } from "../TableV1/interfaces/IDataTableProps";
-import { DataTableV2CommandBar } from "./components/DataTableV2CommandBar/DataTableV2CommandBar";
-import { formatDate, formatDateWithTime, truncate } from "../../helpers";
+  IDataTableV2SortingConfig,
+} from './interfaces/IDataTableV2Props';
+import { DataTableV2RowRenderType } from './interfaces/IDataTableV2Props';
+import { useTableV2 } from './hooks/useTableV2';
+import { RenderTableV2 } from './components/RenderTableV2/RenderTableV2';
+import { CustomLightTypography } from '../formsComponents';
+import type { ISortingConfig } from '../TableV1/interfaces/IDataTableProps';
+import { DataTableV2CommandBar } from './components/DataTableV2CommandBar/DataTableV2CommandBar';
+import { formatDate, formatDateWithTime, truncate } from '../../helpers';
 
 export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
   const {
-
     detailColumns = [],
     isDataLoading = false,
     rows,
@@ -40,77 +37,66 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
     totalRecords,
     initialSortConfig,
     onRowsPerPageChange,
-    selectionMode = "none",
+    selectionMode = 'none',
     onPageChange,
     tableCommandBarProps,
     tableTabProps,
     onSelection,
-    uniqueRowKeyName = "",
+    uniqueRowKeyName = '',
     onRowClick,
-    onRowDoubleClick
+    onRowDoubleClick,
   } = props;
 
-  const [sortingConfig, setSortingConfig] =
-    React.useState<IDataTableV2SortingConfig>(initialSortConfig || {});
-
+  const [sortingConfig, setSortingConfig] = React.useState<IDataTableV2SortingConfig>(
+    initialSortConfig || {}
+  );
 
   const masterColumns = React.useMemo(() => {
-
-    return props.masterColumns.filter((x) => {
-      if (tableCommandBarProps && tableCommandBarProps.preDefinedPlugins.columnVisibility) {
-        const { columnVisibility } = tableCommandBarProps.preDefinedPlugins.columnVisibility;
+    return props?.masterColumns?.filter((x) => {
+      if (tableCommandBarProps && tableCommandBarProps.preDefinedPlugins?.columnVisibility) {
+        const { columnVisibility } = tableCommandBarProps.preDefinedPlugins?.columnVisibility;
         if (x.fieldName in columnVisibility) {
           if (columnVisibility[x.fieldName]) {
             return true;
           }
-          return false
-        }
-        else if (x.isHidden !== undefined && x.isHidden === true) {
+          return false;
+        } else if (x.isHidden !== undefined && x.isHidden === true) {
           return false;
         }
-      }
-
-      else if (x.isHidden !== undefined && x.isHidden === true) {
+      } else if (x.isHidden !== undefined && x.isHidden === true) {
         return false;
       }
       return true;
     });
-  }, [props.masterColumns, tableCommandBarProps?.preDefinedPlugins.columnVisibility])
+  }, [props.masterColumns, tableCommandBarProps?.preDefinedPlugins?.columnVisibility]);
 
-
-  const { tableRows, originalRows, isGroupBy, selectType, selectedRows, handleSelectAllRows, handleSelectRow } = useTableV2(
-    uniqueRowKeyName,
-    rows,
-    sortingConfig,
-    groupBy,
-    detailColumns
-  );
+  const {
+    tableRows,
+    originalRows,
+    isGroupBy,
+    selectType,
+    selectedRows,
+    handleSelectAllRows,
+    handleSelectRow,
+  } = useTableV2(uniqueRowKeyName, rows, sortingConfig, groupBy, detailColumns);
 
   const renderIcon = (columnKey: string) => {
     const hasKey = sortingConfig[columnKey];
 
     if (hasKey) {
-      if (hasKey.direction === "asc") {
-        return (
-          <ArrowDownward
-            sx={{ fontSize: "15px", color: "rgba(99 115 129)" }}
-          />
-        );
+      if (hasKey.direction === 'asc') {
+        return <ArrowDownward sx={{ fontSize: '15px', color: 'rgba(99 115 129)' }} />;
       } else {
-        return (
-          <ArrowUpward
-            sx={{ fontSize: "15px", color: "rgba(99 115 129)" }}
-          />
-        );
+        return <ArrowUpward sx={{ fontSize: '15px', color: 'rgba(99 115 129)' }} />;
       }
     }
 
     return (
       <SyncAlt
         sx={{
-          transform: "rotate(90deg)",
-          fontSize: "15px",
-          color: "rgba(99 115 129)",
+          transform: 'rotate(90deg)',
+          fontSize: '15px',
+          color: 'rgba(99 115 129)',
         }}
       />
     );
@@ -137,18 +123,14 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
         <Box
           display="flex"
           alignContent="center"
-          sx={{ cursor: "pointer" }}
+          sx={{ cursor: 'pointer' }}
           onClick={handleSort(column.key, column.fieldName)}
         >
-          <Typography
-            variant="body2"
-            width="100%"
-            fontWeight="500"
-          >
+          <Typography variant="body2" width="100%" fontWeight="500">
             {column.headerName}
           </Typography>
           {column.enableSorting && (
-            <Box sx={{ mt: "1px", ml: "2px" }}>{renderIcon(column.key)}</Box>
+            <Box sx={{ mt: '1px', ml: '2px' }}>{renderIcon(column.key)}</Box>
           )}
         </Box>
       );
@@ -192,16 +174,16 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
       if (customizedValue !== 0) {
         customizedValue =
           !customizedValue ||
-            customizedValue === "" ||
-            customizedValue === "null" ||
-            customizedValue === "undefined"
-            ? "--"
+          customizedValue === '' ||
+          customizedValue === 'null' ||
+          customizedValue === 'undefined'
+            ? '--'
             : customizedValue;
       }
 
       if (column.onRowCellRender) {
         return (
-          <Box sx={{ textWrap: "wrap" }}>
+          <Box sx={{ textWrap: 'wrap' }}>
             <>
               {column.onRowCellRender(
                 {
@@ -224,7 +206,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
         switch (column.renderType) {
           case DataTableV2RowRenderType.TEXT_DARK:
             return (
-              <CustomLightTypography variant="body1" sx={{ textWrap: "wrap" }}>
+              <CustomLightTypography variant="body1" sx={{ textWrap: 'wrap' }}>
                 {column.turncateLength
                   ? truncate(customizedValue, column.turncateLength)
                   : customizedValue}
@@ -232,55 +214,46 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             );
           case DataTableV2RowRenderType.DATE:
             return (
-              <CustomLightTypography variant="body1" sx={{ textWrap: "wrap" }}>
+              <CustomLightTypography variant="body1" sx={{ textWrap: 'wrap' }}>
                 {formatDate(value)}
               </CustomLightTypography>
             );
 
           case DataTableV2RowRenderType.DATE_TIME:
             return (
-              <CustomLightTypography variant="body1" sx={{ textWrap: "wrap" }}>
+              <CustomLightTypography variant="body1" sx={{ textWrap: 'wrap' }}>
                 {formatDateWithTime(value)}
               </CustomLightTypography>
             );
           case DataTableV2RowRenderType.DATE_DARK_COLOR:
             return (
-              <CustomLightTypography variant="body1" sx={{ textWrap: "wrap" }}>
+              <CustomLightTypography variant="body1" sx={{ textWrap: 'wrap' }}>
                 {formatDate(value)}
               </CustomLightTypography>
             );
 
           case DataTableV2RowRenderType.DATE_TIME_DARK_COLOR:
             return (
-              <CustomLightTypography variant="body1" sx={{ textWrap: "wrap" }}>
+              <CustomLightTypography variant="body1" sx={{ textWrap: 'wrap' }}>
                 {formatDateWithTime(value)}
               </CustomLightTypography>
             );
 
           case DataTableV2RowRenderType.CHIP_SUCCESS:
             return (
-              <Label
-                variant="soft"
-                color="success"
-              >
+              <Label variant="soft" color="success">
                 {customizedValue}
               </Label>
             );
           case DataTableV2RowRenderType.CHIP_ERROR:
             return (
-              <Label
-                variant="soft"
-                color="error"
-              >
+              <Label variant="soft" color="error">
                 {customizedValue}
               </Label>
             );
           case DataTableV2RowRenderType.CHIP_WARNING:
             return (
-              <Label
-                variant="soft"
-                color="warning"
-              >
+              <Label variant="soft" color="warning">
                 {customizedValue}
               </Label>
             );
@@ -290,30 +263,24 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
                 src={value}
                 alt={value}
                 sx={{
-                  height: "50px",
-                  width: "50px",
+                  height: '50px',
+                  width: '50px',
                 }}
               />
             );
           case DataTableV2RowRenderType.IMAGE:
-            return (
-              <img
-                src={value}
-                alt={value}
-                style={{ width: 100, height: 100 }}
-              />
-            );
+            return <img src={value} alt={value} style={{ width: 100, height: 100 }} />;
 
           case DataTableV2RowRenderType.HREF_BLANK:
             return (
-              <a href={value} target="_blank" rel="noreferrer" style={{ textWrap: "wrap" }}>
+              <a href={value} target="_blank" rel="noreferrer" style={{ textWrap: 'wrap' }}>
                 {column.defaultValue}
               </a>
             );
 
           case DataTableV2RowRenderType.HREF_SELF:
             return (
-              <a href={value} target="_self" rel="noreferrer" style={{ textWrap: "wrap" }}>
+              <a href={value} target="_self" rel="noreferrer" style={{ textWrap: 'wrap' }}>
                 {column.defaultValue}
               </a>
             );
@@ -322,10 +289,10 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             return (
               <Avatar
                 sx={{
-                  width: "35px",
-                  height: "35px",
-                  color: "#fff",
-                  ml: "-8px",
+                  width: '35px',
+                  height: '35px',
+                  color: '#fff',
+                  ml: '-8px',
                   mr: 2,
                 }}
               >
@@ -348,7 +315,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             return (
               <Button
                 variant="contained"
-                sx={{ width: "100%" }}
+                sx={{ width: '100%' }}
                 onClick={() => {
                   if (column.onActionClick) {
                     column.onActionClick(row);
@@ -361,7 +328,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
           case DataTableV2RowRenderType.BUTTON_OUTLINED:
             return (
               <Button
-                sx={{ width: "100%" }}
+                sx={{ width: '100%' }}
                 variant="contained"
                 onClick={() => {
                   if (column.onActionClick) {
@@ -374,7 +341,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             );
           default:
             return (
-              <Typography variant="body1" sx={{ textWrap: "wrap" }}>
+              <Typography variant="body1" sx={{ textWrap: 'wrap' }}>
                 {column.turncateLength
                   ? truncate(customizedValue, column.turncateLength)
                   : customizedValue}
@@ -398,10 +365,10 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
       if (customizedValue !== 0) {
         customizedValue =
           !customizedValue ||
-            customizedValue === "" ||
-            customizedValue === "null" ||
-            customizedValue === "undefined"
-            ? "--"
+          customizedValue === '' ||
+          customizedValue === 'null' ||
+          customizedValue === 'undefined'
+            ? '--'
             : customizedValue;
       }
 
@@ -432,9 +399,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             );
           case DataTableV2RowRenderType.DATE:
             return (
-              <CustomLightTypography variant="body1">
-                {formatDate(value)}
-              </CustomLightTypography>
+              <CustomLightTypography variant="body1">{formatDate(value)}</CustomLightTypography>
             );
 
           case DataTableV2RowRenderType.DATE_TIME:
@@ -445,9 +410,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             );
           case DataTableV2RowRenderType.DATE_DARK_COLOR:
             return (
-              <CustomLightTypography variant="body1">
-                {formatDate(value)}
-              </CustomLightTypography>
+              <CustomLightTypography variant="body1">{formatDate(value)}</CustomLightTypography>
             );
 
           case DataTableV2RowRenderType.DATE_TIME_DARK_COLOR:
@@ -459,28 +422,19 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
 
           case DataTableV2RowRenderType.CHIP_SUCCESS:
             return (
-              <Label
-                variant="soft"
-                color="success"
-              >
+              <Label variant="soft" color="success">
                 {customizedValue}
               </Label>
             );
           case DataTableV2RowRenderType.CHIP_ERROR:
             return (
-              <Label
-                variant="soft"
-                color="error"
-              >
+              <Label variant="soft" color="error">
                 {customizedValue}
               </Label>
             );
           case DataTableV2RowRenderType.CHIP_WARNING:
             return (
-              <Label
-                variant="soft"
-                color="error"
-              >
+              <Label variant="soft" color="error">
                 {customizedValue}
               </Label>
             );
@@ -490,19 +444,13 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
                 src={value}
                 alt={value}
                 sx={{
-                  height: "50px",
-                  width: "50px",
+                  height: '50px',
+                  width: '50px',
                 }}
               />
             );
           case DataTableV2RowRenderType.IMAGE:
-            return (
-              <img
-                src={value}
-                alt={value}
-                style={{ width: 100, height: 100 }}
-              />
-            );
+            return <img src={value} alt={value} style={{ width: 100, height: 100 }} />;
 
           case DataTableV2RowRenderType.HREF_BLANK:
             return (
@@ -522,10 +470,10 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             return (
               <Avatar
                 sx={{
-                  width: "35px",
-                  height: "35px",
-                  color: "#fff",
-                  ml: "-8px",
+                  width: '35px',
+                  height: '35px',
+                  color: '#fff',
+                  ml: '-8px',
                   mr: 2,
                 }}
               >
@@ -548,7 +496,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
             return (
               <Button
                 variant="contained"
-                sx={{ width: "100%" }}
+                sx={{ width: '100%' }}
                 onClick={() => {
                   if (column.onActionClick) {
                     column.onActionClick(row);
@@ -561,7 +509,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
           case DataTableV2RowRenderType.BUTTON_OUTLINED:
             return (
               <Button
-                sx={{ width: "100%" }}
+                sx={{ width: '100%' }}
                 variant="contained"
                 onClick={() => {
                   if (column.onActionClick) {
@@ -589,38 +537,35 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
   const handleSort = (columnKey: string, fieldName: string) => () => {
     const finalSortConfig: ISortingConfig = {};
     if (sortingConfig[columnKey]) {
-      if (sortingConfig[columnKey].direction === "asc") {
+      if (sortingConfig[columnKey].direction === 'asc') {
         finalSortConfig[columnKey] = {
-          direction: "desc",
+          direction: 'desc',
           filedName: fieldName,
         };
       } else {
         finalSortConfig[columnKey] = {
-          direction: "asc",
+          direction: 'asc',
           filedName: fieldName,
         };
       }
     } else {
       finalSortConfig[columnKey] = {
-        direction: "asc",
+        direction: 'asc',
         filedName: fieldName,
       };
     }
     setSortingConfig({ ...finalSortConfig });
   };
 
-
-
   React.useEffect(() => {
     if (onSelection) {
-      onSelection(selectType === "AllPages", selectedRows);
+      onSelection(selectType === 'AllPages', selectedRows);
     }
   }, [selectType, selectedRows]);
 
   return (
     <>
-      {tableCommandBarProps &&
-
+      {tableCommandBarProps && (
         <DataTableV2CommandBar
           detailColumns={detailColumns}
           masterColumns={masterColumns}
@@ -630,8 +575,7 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
           tableTabsProps={tableTabProps}
           tableCommandBarProps={tableCommandBarProps}
         />
-
-      }
+      )}
       <RenderTableV2
         masterColumns={masterColumns}
         detailColumns={detailColumns}

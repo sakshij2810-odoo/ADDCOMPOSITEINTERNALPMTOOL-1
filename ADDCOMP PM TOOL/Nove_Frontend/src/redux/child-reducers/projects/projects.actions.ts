@@ -34,19 +34,19 @@ export const fetchProjectsAsync = (params: {
 }) => {
   return async (dispatch: Dispatch) => {
     try {
-      dispatch(setProjectsLoading(ILoadState.loading));
+      dispatch(setProjectsLoading(ILoadState.pending));
 
       const queryParams = new URLSearchParams();
       if (params.pageNo) queryParams.append('pageNo', params.pageNo.toString());
       if (params.itemPerPage) queryParams.append('itemPerPage', params.itemPerPage.toString());
       if (params.status) queryParams.append('status', params.status);
       if (params.search) queryParams.append('search', params.search);
-      if (params.billing_company_uuid) queryParams.append('billing_company_uuid', params.billing_company_uuid);
-      if (params.project_manager_uuid) queryParams.append('project_manager_uuid', params.project_manager_uuid);
+      if (params.billing_company_uuid)
+        queryParams.append('billing_company_uuid', params.billing_company_uuid);
+      if (params.project_manager_uuid)
+        queryParams.append('project_manager_uuid', params.project_manager_uuid);
 
-      const response = await axios.get(
-        `/api/v1/project/get-projects?${queryParams.toString()}`
-      );
+      const response = await axios.get(`/api/v1/project/get-projects?${queryParams.toString()}`);
 
       if (response.data.success) {
         dispatch(
@@ -55,15 +55,15 @@ export const fetchProjectsAsync = (params: {
             totalRecords: response.data.totalRecords || 0,
           })
         );
-        dispatch(setProjectsLoading(ILoadState.loaded));
+        dispatch(setProjectsLoading(ILoadState.succeeded));
       } else {
         dispatch(setProjectsError(response.data.message || 'Failed to fetch projects'));
-        dispatch(setProjectsLoading(ILoadState.error));
+        dispatch(setProjectsLoading(ILoadState.failed));
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Fetch projects error:', error);
       dispatch(setProjectsError(error.message || 'Failed to fetch projects'));
-      dispatch(setProjectsLoading(ILoadState.error));
+      dispatch(setProjectsLoading(ILoadState.failed));
     }
   };
 };
@@ -72,23 +72,21 @@ export const fetchProjectsAsync = (params: {
 export const fetchSingleProjectAsync = (project_uuid: string) => {
   return async (dispatch: Dispatch) => {
     try {
-      dispatch(setProjectLoading(ILoadState.loading));
+      dispatch(setProjectLoading(ILoadState.pending));
 
-      const response = await axios.get(
-        `/api/v1/project/get-project?project_uuid=${project_uuid}`
-      );
+      const response = await axios.get(`/api/v1/project/get-project?project_uuid=${project_uuid}`);
 
       if (response.data.success && response.data.data && response.data.data.length > 0) {
         dispatch(setSingleProject(response.data.data[0]));
-        dispatch(setProjectLoading(ILoadState.loaded));
+        dispatch(setProjectLoading(ILoadState.succeeded));
       } else {
         dispatch(setProjectsError(response.data.message || 'Project not found'));
-        dispatch(setProjectLoading(ILoadState.error));
+        dispatch(setProjectLoading(ILoadState.failed));
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Fetch single project error:', error);
       dispatch(setProjectsError(error.message || 'Failed to fetch project'));
-      dispatch(setProjectLoading(ILoadState.error));
+      dispatch(setProjectLoading(ILoadState.failed));
     }
   };
 };
@@ -100,24 +98,21 @@ export const createProjectAsync = (
 ) => {
   return async (dispatch: Dispatch) => {
     try {
-      const response = await axios.post(
-        `/api/v1/project/create-project`,
-        projectData
-      );
+      const response = await axios.post(`/api/v1/project/create-project`, projectData);
 
       if (response.data.success) {
         console.log('✅ [PROJECTS REDUX] Project created successfully');
-        
+
         if (callback) {
           callback(true, response.data.data[0]);
         }
-        
+
         // Refresh the projects list
         dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }) as any);
       } else {
         console.error('❌ [PROJECTS REDUX] Create project failed:', response.data.message);
         dispatch(setProjectsError(response.data.message || 'Failed to create project'));
-        
+
         if (callback) {
           callback(false);
         }
@@ -125,7 +120,7 @@ export const createProjectAsync = (
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Create project error:', error);
       dispatch(setProjectsError(error.message || 'Failed to create project'));
-      
+
       if (callback) {
         callback(false);
       }
@@ -140,24 +135,21 @@ export const updateProjectAsync = (
 ) => {
   return async (dispatch: Dispatch) => {
     try {
-      const response = await axios.put(
-        `/api/v1/project/update-project`,
-        projectData
-      );
+      const response = await axios.put(`/api/v1/project/update-project`, projectData);
 
       if (response.data.success) {
         console.log('✅ [PROJECTS REDUX] Project updated successfully');
-        
+
         if (callback) {
           callback(true, response.data.data[0]);
         }
-        
+
         // Refresh the projects list
         dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }) as any);
       } else {
         console.error('❌ [PROJECTS REDUX] Update project failed:', response.data.message);
         dispatch(setProjectsError(response.data.message || 'Failed to update project'));
-        
+
         if (callback) {
           callback(false);
         }
@@ -165,7 +157,7 @@ export const updateProjectAsync = (
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Update project error:', error);
       dispatch(setProjectsError(error.message || 'Failed to update project'));
-      
+
       if (callback) {
         callback(false);
       }
@@ -174,10 +166,7 @@ export const updateProjectAsync = (
 };
 
 // Async action to delete a project
-export const deleteProjectAsync = (
-  project_uuid: string,
-  callback?: (success: boolean) => void
-) => {
+export const deleteProjectAsync = (project_uuid: string, callback?: (success: boolean) => void) => {
   return async (dispatch: Dispatch) => {
     try {
       const response = await axios.delete(
@@ -186,17 +175,17 @@ export const deleteProjectAsync = (
 
       if (response.data.success) {
         console.log('✅ [PROJECTS REDUX] Project deleted successfully');
-        
+
         if (callback) {
           callback(true);
         }
-        
+
         // Refresh the projects list
         dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }) as any);
       } else {
         console.error('❌ [PROJECTS REDUX] Delete project failed:', response.data.message);
         dispatch(setProjectsError(response.data.message || 'Failed to delete project'));
-        
+
         if (callback) {
           callback(false);
         }
@@ -204,7 +193,7 @@ export const deleteProjectAsync = (
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Delete project error:', error);
       dispatch(setProjectsError(error.message || 'Failed to delete project'));
-      
+
       if (callback) {
         callback(false);
       }

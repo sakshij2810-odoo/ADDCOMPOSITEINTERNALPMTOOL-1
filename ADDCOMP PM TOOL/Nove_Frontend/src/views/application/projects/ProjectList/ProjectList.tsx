@@ -7,6 +7,7 @@ import {
   Tooltip,
   Typography,
   Grid,
+  FormControlLabel,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -14,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { CustomChip } from 'src/mui-components/CustomChip';
 import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
-import { CustomTextField } from 'src/mui-components/formsComponents';
+import { CustomSwitch, CustomTextField } from 'src/mui-components/formsComponents';
 import { ILoadState } from 'src/redux/store.enums';
 import { useDispatchWrapper } from 'src/hooks';
 import { IStoreState } from 'src/redux';
@@ -36,9 +37,9 @@ import { TABLE_CACHING_KEYS } from 'src/constants/constants';
 import { formatDate } from 'src/helpers';
 import { ManageProjects } from './ManageProjects';
 import { IProject } from 'src/redux/child-reducers/projects/projects.types';
-import { 
-  fetchProjectsAsync, 
-  deleteProjectAsync 
+import {
+  fetchProjectsAsync,
+  deleteProjectAsync,
 } from 'src/redux/child-reducers/projects/projects.actions';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 
@@ -54,15 +55,9 @@ export const ProjectList: React.FC = () => {
   const [searchText, setSearchText] = useState('');
 
   const { list, totalRecords, loading, error } = useSelector(
-    (storeState: IStoreState) => storeState.projects.projectsList
+    (storeState: IStoreState) => storeState.projects
   );
-
-  const {
-    state,
-    setSearchState,
-    onPageChange,
-    onRowsPerPageChange,
-  } = useTableV2State({
+  const { state, setSearchState, onPageChange, onRowsPerPageChange } = useTableV2State({
     filtersInitialState: { defaultDateRange: 'last90Days', selectedTab: '-1' },
     pagination: {
       pageNumber: 1,
@@ -77,6 +72,7 @@ export const ProjectList: React.FC = () => {
 
   const { pagination } = state;
 
+  
   const fetchProjects = () => {
     dispatch(
       fetchProjectsAsync({
@@ -131,34 +127,198 @@ export const ProjectList: React.FC = () => {
     rowsPerPageOptions: pagination.rowsInPerPage,
     tableCommandBarProps: {
       customCommandBar: (
-        <Stack direction={'column'} spacing={1} width={'100%'}>
-          <Stack direction={'row'} width={'100%'} spacing={1}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <CustomTextField
-                  variant="outlined"
-                  fullWidth
-                  label="Search Projects"
-                  placeholder="Search by name or ID"
-                  value={searchText}
-                  onChange={(e: any) => setSearchText(e.target.value)}
-                />
-              </Grid>
-            </Grid>
-          </Stack>
-        </Stack>
+        // command bar filters
+        // <Stack direction={'column'} spacing={1} width={'100%'}>
+        //   <Stack direction={'row'} width={'100%'} spacing={1}>
+        //     <Grid container spacing={2}>
+        //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+        //         <CustomTextField
+        //           variant="outlined"
+        //           fullWidth
+        //           label="Search Task"
+        //           placeholder="Search Task"
+        //           value={otherCustomStateProperties['title'] || ''}
+        //           onChange={(e: any) => {
+        //             handleOtherProperties('title')(e.target.value as string);
+        //           }}
+        //           InputProps={{
+        //             endAdornment: otherCustomStateProperties['title'] && (
+        //               <InputAdornment position="end">
+        //                 <IconButton
+        //                   size="small"
+        //                   onClick={() => {
+        //                     handleOtherProperties('title')('');
+        //                   }}
+        //                 >
+        //                   {/* <Close fontSize="small" /> */}
+        //                 </IconButton>
+        //               </InputAdornment>
+        //             ),
+        //           }}
+        //         />
+        //       </Grid>
+        //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+        //         <ControlledCustomSelect
+        //           label="Status"
+        //           labelId="status"
+        //           fullWidth
+        //           sx={{ minWidth: '150px' }}
+        //           multiple
+        //           displayEmpty
+        //           placeholder="Select Status"
+        //           value={otherCustomStateProperties['status']}
+        //           options={statusOptions}
+        //           onChange={(e: any) => handleStatusChange(e.target.value)}
+        //         />
+        //       </Grid>
+        //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+        //         {/* <ProjectAutoSearchV2
+        //           label="Projects"
+        //           value={{
+        //             project_name: otherCustomStateProperties.type_name || '',
+        //             project_uuid: otherCustomStateProperties.type_uuid || '',
+        //           }}
+        //           onSelect={(newValue) => {
+        //             setOtherCustomStateProperties('type_name', newValue.project_name);
+        //             setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
+        //           }}
+        //           placeholder="Select Project"
+        //           sx={{ minWidth: '200px' }}
+        //         /> */}
+        //       </Grid>
+        //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+        //         <TaskCategoryAutoSeach
+        //           label="Categories"
+        //           // labelId="categories"
+        //           value={{
+        //             category_name: otherCustomStateProperties.category_name || '',
+        //             category_uuid: otherCustomStateProperties.category_uuid || '',
+        //           }}
+        //           onSelect={(newValue) => {
+        //             setOtherCustomStateProperties('category_name', newValue.category_name);
+        //             setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
+        //           }}
+        //           placeholder="Select Category"
+        //           sx={{ minWidth: '200px' }}
+        //         />
+        //       </Grid>
+
+        //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+        //         {/* <UserAutoSearchMultiSelect
+        //           label="Manager"
+        //           value={{
+        //             name: otherCustomStateProperties.project_manager || '',
+        //             uuid: otherCustomStateProperties.project_manager_uuid || '',
+        //           }}
+        //           onSelect={(newValue) => {
+        //             setOtherCustomStateProperties(
+        //               'project_manager',
+        //               `${newValue.first_name} ${newValue.last_name || ''}`.trim()
+        //             );
+        //             setOtherCustomStateProperties(
+        //               'project_manager_uuid',
+        //               newValue.user_uuid as string
+        //             );
+        //           }}
+        //           placeholder="Select Manager"
+        //         /> */}
+        //       </Grid>
+        //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+        //         {/* <UserAutoSearchMultiSelectPopover
+        //           // mode="button"
+        //           // buttonLabel="Assignee"
+        //           label="Assignee"
+        //           value={assignTo.map((assignee) => ({
+        //             user_uuid: assignee.assignee_uuid,
+        //             user_name: assignee.assignee_name,
+        //             user_email: assignee.assignee_email,
+        //           }))}
+        //           onSelect={(newValue) => {
+        //             setAssignTo([
+        //               ...newValue.map((user) => ({
+        //                 assignee_uuid: user.user_uuid,
+        //                 assignee_name: user.user_name,
+        //                 assignee_email: user.user_email,
+        //               })),
+        //             ]);
+        //           }}
+        //           // iconMode={true}
+        //           placeholder="Assignee"
+        //         /> */}
+        //       </Grid>
+        //       {/* <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+
+        //       </Grid> */}
+        //     </Grid>
+        //     <Box>
+        //       <Tooltip title="Clear Filters">
+        //         <IconButton
+        //           onClick={handleResetFilter}
+        //           size="small"
+        //           sx={{
+        //             borderRadius: '5px',
+        //             border: '1px solid #e0e0e0',
+        //             backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
+        //           }}
+        //         >
+        //           {/* <FilterAltOffIcon /> */}
+        //         </IconButton>
+        //       </Tooltip>
+        //     </Box>
+        //   </Stack>
+        //   {/* <Stack
+        //     direction={"row"}
+        //     alignItems={"center"}
+        //     spacing={1}
+        //     width={"100%"}
+        //   >
+        //     <Grid container spacing={2}>
+
+        //     </Grid>
+        //   </Stack> */}
+        // </Stack>
+        <></>
       ),
       leftItems: {
         customPlugins: [],
       },
+
       afterRefreshItems: {
         customPlugins: [],
       },
+
       rightItems: {
-        customPlugins: [],
+        customPlugins: [
+          {
+            key: 'createTask',
+            onRender: () => {
+              return <Stack direction={'row'} spacing={1}></Stack>;
+            },
+          },
+        ],
+      },
+      preDefinedPlugins: {
+        // dateFilter: { state: dateState, onChange: setDateState },
+        // search: {
+        //   state: searchState,
+        //   onChange: setSearchState,
+        //   loadInitialFilterOncePopoverOpened: [
+        //     {
+        //       column: [],
+        //       logicalOperator: 'OR',
+        //       operator: 'CONTAINS',
+        //       value: '',
+        //     },
+        //   ],
+        // },
+        // columnVisibility: {
+        //   columnVisibility: columnsConfig.columnVisibility,
+        //   onChange: setColumnVisibility,
+        // },
+        // refresh: { onClick: fetchList },
       },
     },
-    columns: [
+    masterColumns: [
       {
         key: 'actions',
         headerName: 'Actions',
@@ -168,10 +328,8 @@ export const ProjectList: React.FC = () => {
         onRowCellRender: (value, row: IProject) => {
           return (
             <StandardTableActions
-              onEdit={() => handleEditProject(row)}
-              onDelete={() => handleDeleteProject(row)}
-              editIcon={<BorderColorIcon />}
-              deleteIcon={<Delete />}
+              onEditClick={() => handleEditProject(row)}
+              onDeleteClick={() => handleDeleteProject(row)}
             />
           );
         },
@@ -354,11 +512,7 @@ export const ProjectList: React.FC = () => {
         width: '180px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: IProject) => {
-          return (
-            <Typography variant="body2">
-              {row.billing_company_name || '--'}
-            </Typography>
-          );
+          return <Typography variant="body2">{row.billing_company_name || '--'}</Typography>;
         },
       },
       {
@@ -388,11 +542,7 @@ export const ProjectList: React.FC = () => {
         width: '150px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: IProject) => {
-          return (
-            <Typography variant="body2">
-              {row.created_by_name || '--'}
-            </Typography>
-          );
+          return <Typography variant="body2">{row.created_by_name || '--'}</Typography>;
         },
       },
       {
@@ -443,7 +593,7 @@ export const ProjectList: React.FC = () => {
         />
       )}
 
-      {loading === ILoadState.loading && <LoadingDialog open={true} />}
+      {/* {loading === ILoadState.pending && <LoadingDialog open={true} />} */}
     </DashboardContent>
   );
 };

@@ -14,7 +14,6 @@ import {
   loadingAndSnackbarReducer,
   messagesReducer,
   nocCodesReducer,
-  projectActivitiesReducer,
   projectsReducer,
   questionnaireReducer,
   securityReducer,
@@ -72,7 +71,6 @@ export const root_reducer = combineReducers({
     scheduleTask: scheduleTaskReducer,
   }),
   projects: combineReducers({
-    projectActivities: projectActivitiesReducer,
     projectsList: projectsReducer,
   }),
 });

@@ -25,6 +25,7 @@ export interface IProject {
   billing_company_name: string | null;
   project_id: string;
   title?: string | null;
+  created_by_name: string;
 
   // real only
   create_ts?: string;
