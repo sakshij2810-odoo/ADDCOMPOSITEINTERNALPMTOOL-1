@@ -194,12 +194,13 @@ export const TaskList: React.FC = () => {
   const handleActiveInactiveItem = (data: ITaskListItem) => {
     if (role_value !== 'USER') {
       dispatch(
-        upsertTaskListItemAsync({ ...data, type: 'project' }, (isSuccess) => {
-          if (isSuccess) {
+        upsertTaskListItemAsync({
+          task: { ...data, type: 'project' },
+          onSuccess: () => {
             fetchList();
-          }
-          setSelectedTaskOne(null);
-          setSaveLoading(false);
+            setSelectedTaskOne(null);
+            setSaveLoading(false);
+          },
         })
       );
     } else {
@@ -229,11 +230,12 @@ export const TaskList: React.FC = () => {
 
     setSaveLoading(true);
     dispatch(
-      upsertTaskListItemAsync({ ...updated[index], [field]: value }, (isSuccess) => {
-        if (isSuccess) {
+      upsertTaskListItemAsync({
+        task: { ...updated[index], [field]: value },
+        onSuccess: () => {
           setSaveLoading(false);
           fetchList();
-        }
+        },
       })
     );
   };
@@ -334,19 +336,19 @@ export const TaskList: React.FC = () => {
   const fetchList = () => {
     if (company.customer_uuid) {
       dispatch(
-        fetchTaskListNewAsync(
-          pagination.pageNumber,
-          pagination.rowsInPerPage,
-          pagination.apiFetchRowCount,
-          dateState.dates,
-          searchState,
-          company.customer_uuid,
-          {
+        fetchTaskListNewAsync({
+          pageNumber: pagination.pageNumber,
+          rowsInPerPage: pagination.rowsInPerPage,
+          limit: pagination.apiFetchRowCount,
+          date: dateState.dates,
+          searchValue: searchState,
+          billing_company_uuid: company.customer_uuid,
+          searchState: {
             ...debouncedSearchName,
             schedule_date: otherCustomStateProperties['schedule_date'] || '',
           },
-          assignTo.map((assignee) => assignee.assignee_uuid)
-        )
+          assignTo: assignTo.map((assignee) => assignee.assignee_uuid),
+        })
       );
     }
   };
@@ -359,87 +361,96 @@ export const TaskList: React.FC = () => {
     });
   };
 
-  const handleExportClick = (masterColumns: IDataTableV2MasterColumn[]) => () => {
-    dispatch(
-      fetchtasklistdetailAsync(
-        dateState.dates,
-        searchState, // filters from search bar
-        debouncedSearchName, // advanced filters (project, category, etc.)
-        company.customer_uuid, // billing company
-        assignTo.map((assignee) => assignee.assignee_uuid), // assigned user
-        async (data) => {
-          if (data && data.length > 0) {
-            const workbook = new Excel.Workbook();
-            const sheet = workbook.addWorksheet('Sheet1', {
-              views: [{ state: 'frozen', ySplit: 1 }], // freeze header row
-            });
+  const handleExportClick = (masterColumns: IDataTableV2MasterColumn[]) => async () => {
+    try {
+      const result = await dispatch(
+        fetchtasklistdetailAsync({
+          pageNumber: pagination.pageNumber,
+          rowsInPerPage: pagination.rowsInPerPage,
+          limit: pagination.apiFetchRowCount,
+          date: dateState.dates,
+          searchValue: searchState,
+          billing_company_uuid: company.customer_uuid,
+          searchState: debouncedSearchName,
+          assignTo: assignTo.map((assignee) => assignee.assignee_uuid),
+        })
+      ).unwrap();
 
-            const exportColumns = [
-              { key: 'status', headerName: 'Status', width: 20 },
-              { key: 'title', headerName: 'Title', width: 45 },
-              { key: 'priority', headerName: 'Priority', width: 20 },
-              {
-                key: 'assignee',
-                headerName: 'Assign To',
-                width: 30,
-              },
-              { key: 'type_name', headerName: 'Project Name', width: 30 },
-              {
-                key: 'project_manager',
-                headerName: 'Project Manager',
-                width: 30,
-              },
-              {
-                key: 'category_name',
-                headerName: 'Task Category',
-                width: 30,
-              },
-              {
-                key: 'estimated_time',
-                headerName: 'Estimated Time',
-                width: 25,
-              },
-              {
-                key: 'expected_time',
-                headerName: 'Expected Time',
-                width: 25,
-              },
-              { key: 'create_ts', headerName: 'Date of Task', width: 25 },
-              { key: 'due_date', headerName: 'Due Date', width: 25 },
-            ];
+      const data = result.data;
 
-            // Step 2: Set Excel columns
-            sheet.columns = exportColumns.map((col) => ({
-              key: col.key,
-              width: col.width || 25,
-            }));
+      if (data && data.length > 0) {
+        const workbook = new Excel.Workbook();
+        const sheet = workbook.addWorksheet('Sheet1', {
+          views: [{ state: 'frozen', ySplit: 1 }], // freeze header row
+        });
 
-            //Add header row
-            const tableHeaderRow = exportColumns.map((col) => col.headerName);
-            sheet.addRow(tableHeaderRow);
-            sheet.getRow(1).font = { bold: true };
+        const exportColumns = [
+          { key: 'status', headerName: 'Status', width: 20 },
+          { key: 'title', headerName: 'Title', width: 45 },
+          { key: 'priority', headerName: 'Priority', width: 20 },
+          {
+            key: 'assignee',
+            headerName: 'Assign To',
+            width: 30,
+          },
+          { key: 'type_name', headerName: 'Project Name', width: 30 },
+          {
+            key: 'project_manager',
+            headerName: 'Project Manager',
+            width: 30,
+          },
+          {
+            key: 'category_name',
+            headerName: 'Task Category',
+            width: 30,
+          },
+          {
+            key: 'estimated_time',
+            headerName: 'Estimated Time',
+            width: 25,
+          },
+          {
+            key: 'expected_time',
+            headerName: 'Expected Time',
+            width: 25,
+          },
+          { key: 'create_ts', headerName: 'Date of Task', width: 25 },
+          { key: 'due_date', headerName: 'Due Date', width: 25 },
+        ];
 
-            data.forEach((rowData: any) => {
-              const row = exportColumns.map((col) => {
-                if (col.key === 'assignee') {
-                  if (Array.isArray(rowData.assignee)) {
-                    return rowData.assignee.map((a: any) => a.assignee_name).join(', ');
-                  }
-                  return rowData.assignee?.assignee_name || '--';
-                }
-                return rowData[col.key];
-              });
+        // Step 2: Set Excel columns
+        sheet.columns = exportColumns.map((col) => ({
+          key: col.key,
+          width: col.width || 25,
+        }));
 
-              sheet.addRow(row);
-            });
-            // Save Excel file
-            const buffer = await workbook.xlsx.writeBuffer();
-            const date = moment(new Date()).format(STANDARD_APP_DATE_FORMAT);
-            FileServer.saveAs(new Blob([buffer]), `Task-list-${date}.xlsx`);
-          }
-        }
-      )
-    );
+        //Add header row
+        const tableHeaderRow = exportColumns.map((col) => col.headerName);
+        sheet.addRow(tableHeaderRow);
+        sheet.getRow(1).font = { bold: true };
+
+        data.forEach((rowData: any) => {
+          const row = exportColumns.map((col) => {
+            if (col.key === 'assignee') {
+              if (Array.isArray(rowData.assignee)) {
+                return rowData.assignee.map((a: any) => a.assignee_name).join(', ');
+              }
+              return rowData.assignee?.assignee_name || '--';
+            }
+            return rowData[col.key];
+          });
+
+          sheet.addRow(row);
+        });
+        // Save Excel file
+        const buffer = await workbook.xlsx.writeBuffer();
+        const date = moment(new Date()).format(STANDARD_APP_DATE_FORMAT);
+        FileServer.saveAs(new Blob([buffer]), `Task-list-${date}.xlsx`);
+      }
+    } catch (error) {
+      // Error already handled by the thunk's error dispatch
+      console.error('Export failed:', error);
+    }
   };
 
   const handleFlagClick = (task: ITaskListItem, rowIndex: number) => {
@@ -471,19 +482,17 @@ export const TaskList: React.FC = () => {
 
       setSaveLoading(true);
       dispatch(
-        upsertTaskListItemAsync(
-          {
+        upsertTaskListItemAsync({
+          task: {
             ...updated[flagDialog.rowIndex],
             schedule_date: selectedDate,
             schedule_status: 'ACTIVE',
           },
-          (isSuccess) => {
-            if (isSuccess) {
-              setSaveLoading(false);
-              fetchList();
-            }
-          }
-        )
+          onSuccess: () => {
+            setSaveLoading(false);
+            fetchList();
+          },
+        })
       );
 
       // Close the dialog
