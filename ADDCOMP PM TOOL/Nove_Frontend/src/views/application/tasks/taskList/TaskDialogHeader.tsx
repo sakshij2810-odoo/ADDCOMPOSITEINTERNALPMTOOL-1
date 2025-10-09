@@ -11,7 +11,6 @@ import {
   useTheme,
 } from '@mui/material';
 import { Assignment, Close, Share } from '@mui/icons-material';
-
 import { useDispatch } from 'react-redux';
 import { showMessage } from 'src/redux';
 
@@ -125,7 +124,7 @@ const TaskDialogHeader = ({
               pb: 0.1,
               borderBottom:
                 !editMode && hover
-                  ? (theme: any) => `2px solid ${theme.palette.primary.main}`
+                  ? (theme) => `2px solid ${theme.palette.primary.main}`
                   : '2px solid transparent',
               minWidth: 0, // Allow text to wrap
             }}
@@ -133,7 +132,7 @@ const TaskDialogHeader = ({
             {editMode ? (
               <TextField
                 value={editedTitle}
-                onChange={(e: any) => setEditedTitle?.(e.target.value)}
+                onChange={(e) => setEditedTitle?.(e.target.value)}
                 onBlur={handleBlur}
                 onKeyDown={handleKeyDown}
                 autoFocus

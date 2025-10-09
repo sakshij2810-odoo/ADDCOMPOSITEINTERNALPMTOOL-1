@@ -35,19 +35,20 @@ export const main_app_routes = {
       analytics: `${ROOTS.MAIN}/dashboard/analytics`,
       notifications: `${ROOTS.MAIN}/dashboard/notifications`,
     },
+
     // Project Management routes
     projects: {
       root: `${ROOTS.MAIN}/projects`,
+      projectList: `${ROOTS.MAIN}/projects/projects-list`,
       create: `${ROOTS.MAIN}/projects/create`,
       detail: `${ROOTS.MAIN}/projects/:id`,
       edit: `${ROOTS.MAIN}/projects/:id/edit`,
-      tasks: `${ROOTS.MAIN}/projects/:id/tasks`,
-      gantt: `${ROOTS.MAIN}/projects/:id/gantt`,
-      resources: `${ROOTS.MAIN}/projects/:id/resources`,
-      timeline: `${ROOTS.MAIN}/projects/:id/timeline`,
-      analytics: `${ROOTS.MAIN}/projects/:id/analytics`,
-      settings: `${ROOTS.MAIN}/projects/:id/settings`,
-      archive: `${ROOTS.MAIN}/projects/:id/archive`,
+      board: `${ROOTS.MAIN}/projects/board`,
+      calendar: `${ROOTS.MAIN}/projects/calendar`,
+      templates: `${ROOTS.MAIN}/projects/templates`,
+      bulkEdit: `${ROOTS.MAIN}/projects/bulk-edit`,
+      projectActivities: `${ROOTS.MAIN}/projects/projects-activities`,
+      management: `${ROOTS.MAIN}/projects/management`,
     },
     // Task Management routes
     tasks: {

@@ -58,8 +58,8 @@ import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultSt
 import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import { upsertTaskListItemAsync } from 'src/redux/child-reducers/taskList/taskListActions';
 import { useBillingCompanyContext } from 'src/providers';
-import TaskDialogHeader from '../../project/components/TaskDialogHeader';
 import { TaskDetailContent } from './TaskDetailContent';
+import TaskDialogHeader from './TaskDialogHeader';
 
 interface TaskDetailDialogProps {
   task: ITaskListItem;

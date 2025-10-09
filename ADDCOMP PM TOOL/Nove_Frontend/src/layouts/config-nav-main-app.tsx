@@ -148,11 +148,33 @@ export const appNavbarMenuData: INavbarMenu[] = [
         icon: ICONS.projects,
         allowFullAccess: true,
         modules: [],
+        children: [
+          {
+            title: 'Project List',
+            path: main_app_routes.app.projects.projectList,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Project Board',
+            path: main_app_routes.app.projects.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+
+          {
+            title: 'Task Calender',
+            path: main_app_routes.app.projects.calendar,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+        ],
       },
       {
         title: 'Tasks',
         path: main_app_routes.app.tasks.root,
         icon: ICONS.course,
+        allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
           {

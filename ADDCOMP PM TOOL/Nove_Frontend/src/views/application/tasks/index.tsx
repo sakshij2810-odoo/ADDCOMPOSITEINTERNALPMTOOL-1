@@ -1,11 +1,21 @@
 import { lazy } from 'react';
 import { main_app_routes } from 'src/routes/paths';
 
-const TaskList = lazy(() => import('./taskList/TaskList').then(module => ({ default: module.TaskList })));
-const TaskBoard = lazy(() => import('./TaskBoard/TasksBoard').then(module => ({ default: module.TaskBoard })));
-const ScheduleTaskList = lazy(() => import('./scheduleTask/ScheduleTaskList').then(module => ({ default: module.ScheduleTaskList })));
-const TaskCategoryList = lazy(() => import('./taskCategory/TaskCategoryList').then(module => ({ default: module.TaskCategoryList })));
-const TaskCalender = lazy(() => import('./TaskCalender/TaskCalender').then(module => ({ default: module.TaskCalender })));
+const TaskList = lazy(() =>
+  import('./taskList/TaskList').then((module) => ({ default: module.TaskList }))
+);
+const TaskBoard = lazy(() =>
+  import('./TaskBoard/TasksBoard').then((module) => ({ default: module.TaskBoard }))
+);
+const ScheduleTaskList = lazy(() =>
+  import('./scheduleTask/ScheduleTaskList').then((module) => ({ default: module.ScheduleTaskList }))
+);
+const TaskCategoryList = lazy(() =>
+  import('./taskCategory/TaskCategoryList').then((module) => ({ default: module.TaskCategoryList }))
+);
+const TaskCalender = lazy(() =>
+  import('./TaskCalender/TaskCalender').then((module) => ({ default: module.TaskCalender }))
+);
 
 export const tasksRoutes = [
   {
