@@ -1,1 +1,1 @@
-export * from "./comapany-info"
+export * from "./company-info"

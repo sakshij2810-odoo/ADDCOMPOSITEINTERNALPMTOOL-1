@@ -1,5 +1,5 @@
 import { ILoadState } from 'src/redux/store.enums';
-import { ICompanyInformation, ICompanyInformationState } from './comapany-info.types';
+import { ICompanyInformation, ICompanyInformationState } from './company-info.types';
 
 export const defaultCompanyInformation: ICompanyInformation = {
   company_uuid: null,

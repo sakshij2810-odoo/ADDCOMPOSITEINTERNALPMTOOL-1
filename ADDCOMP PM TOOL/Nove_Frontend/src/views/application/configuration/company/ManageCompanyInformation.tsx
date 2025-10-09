@@ -8,10 +8,10 @@ import { ImageUpload } from 'src/components/ImageUpload/ImageUpload';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import { IStoreState, useAppDispatch, useAppSelector } from 'src/redux';
 import {
-  fetchComapanyInformationAsync,
-  upsertComapanyInformationWithCallbackAsync,
-} from 'src/redux/child-reducers/configurations/comapany-info/comapany-info.actions';
-import { clearCompanyInformationStateSync } from 'src/redux/child-reducers/configurations/comapany-info/comapany-info.reducer';
+  fetchCompanyInformationAsync,
+  upsertCompanyInformationWithCallbackAsync,
+} from 'src/redux/child-reducers/configurations/company-info/company-info.actions';
+import { clearCompanyInformationStateSync } from 'src/redux/child-reducers/configurations/company-info/company-info.reducer';
 import { ILoadState } from 'src/redux/store.enums';
 import { main_app_routes } from 'src/routes/paths';
 
@@ -34,7 +34,7 @@ const ManageCompanyInformation: React.FC = () => {
     initialValues: data,
     onSubmit: (values) => {
       dispatch(
-        upsertComapanyInformationWithCallbackAsync({
+        upsertCompanyInformationWithCallbackAsync({
           payload: values,
           documents: {
             logo: logo,
@@ -64,7 +64,7 @@ const ManageCompanyInformation: React.FC = () => {
   // };
 
   React.useEffect(() => {
-    dispatch(fetchComapanyInformationAsync());
+    dispatch(fetchCompanyInformationAsync());
   }, []);
 
   React.useEffect(() => {

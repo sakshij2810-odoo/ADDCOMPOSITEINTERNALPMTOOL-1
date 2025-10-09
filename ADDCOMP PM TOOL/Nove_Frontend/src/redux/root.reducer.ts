@@ -3,7 +3,7 @@ import { combineReducers } from 'redux';
 
 import {
   branchReducer,
-  comapnyInformationReducer,
+  companyInformationReducer,
   commentsReducer,
   crsDrawsReducer,
   customerAutomationReducer,
@@ -47,7 +47,7 @@ export const root_reducer = combineReducers({
   templates: templatesReducer,
   loadingAndSnackbar: loadingAndSnackbarReducer,
   configurations: combineReducers({
-    company: comapnyInformationReducer,
+    company: companyInformationReducer,
   }),
   management: combineReducers({
     settings: combineReducers({

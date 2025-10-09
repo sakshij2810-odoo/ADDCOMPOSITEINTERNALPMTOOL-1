@@ -1,9 +1,9 @@
 import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/constants/enums';
 import { IDynamicFileObject } from 'src/types/IDynamicObject';
-import { ICompanyInformation } from './comapany-info.types';
+import { ICompanyInformation } from './company-info.types';
 import { uploadFile } from 'src/mui-components/FileUpload/utils';
 
-export const uplaodCompanyDocuments = async (
+export const uploadCompanyDocuments = async (
   documents: IDynamicFileObject,
   data: ICompanyInformation
 ): Promise<ICompanyInformation> => {

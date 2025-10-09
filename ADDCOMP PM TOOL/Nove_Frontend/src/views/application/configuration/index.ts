@@ -1,3 +1,3 @@
-import { comapnyRoute } from "./company/Comapny.router";
+import { companyRoute } from "./company/Company.router";
 
-export const configurationRoutes = comapnyRoute
+export const configurationRoutes = companyRoute

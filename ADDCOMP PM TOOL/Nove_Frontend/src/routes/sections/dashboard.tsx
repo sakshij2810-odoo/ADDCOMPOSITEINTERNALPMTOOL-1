@@ -8,7 +8,7 @@ import { privateLeadsRoute } from 'src/views/application/leads/private-leads/Pri
 import { LoadingScreen } from 'src/components/loading-screen';
 
 import { AuthGuard } from 'src/auth/guard';
-import { comapnyRoute } from 'src/views/application/configuration/company/Comapny.router';
+import { companyRoute } from 'src/views/application/configuration/company/Company.router';
 import { userProfilesRoutes } from 'src/views/application/management/user-profiles/UserProfiles.router';
 import { leadsRoutes } from 'src/views/application/leads';
 import { managementRoutes } from 'src/pages/dashboard/management';
@@ -98,7 +98,7 @@ export const dashboardRoutes = [
       { path: 'file', element: <OverviewFilePage /> },
       { path: 'course', element: <OverviewCoursePage /> },
       ...leadsRoutes,
-      ...comapnyRoute,
+      ...companyRoute,
       ...userProfilesRoutes,
       ...managementRoutes,
       ...appSecurityRoutes,
