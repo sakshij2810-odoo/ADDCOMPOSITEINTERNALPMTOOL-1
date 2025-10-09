@@ -29,7 +29,12 @@ The system follows a **microservices architecture** with a React-based frontend 
 - **Primary Database**: PostgreSQL with Prisma ORM
 - **Schema Pattern**: Fact/dimension tables for analytics
 - **Security Model**: Role-based access with module-level permissions
-- **Key Tables**: `user_roles`, `module_security`, `latest_role_group`
+- **Key Tables**: `user_roles`, `module_security`, `latest_role_group`, `task_module_wise`, `project_fact`
+- **Consistency Fields**: All fact tables include standardized tracking fields:
+  - `created_by_uuid`, `created_by_name` - User who created the record
+  - `modified_by_uuid`, `modified_by_name` - User who last modified the record
+  - `status` - Record status (ACTIVE, INACTIVE, etc.)
+  - `create_ts`, `insert_ts` - Timestamp tracking
 
 ### Frontend Architecture
 
@@ -104,6 +109,7 @@ The system follows a **microservices architecture** with a React-based frontend 
 - **Vite**: Frontend build tool and development server
 - **Docker**: Containerization (configuration present)
 - **Kong**: API Gateway (configuration present)
+- **xlsx**: Excel file parsing for data imports
 
 ## Third-party Integrations
 
