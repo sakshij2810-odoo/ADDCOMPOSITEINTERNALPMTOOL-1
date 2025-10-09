@@ -56,7 +56,7 @@ import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { useFormik } from 'formik';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/taskList.state';
 import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
-import { upsertTaskListItemAsync } from 'src/redux/child-reducers/taskList/taskList.actions';
+import { upsertTaskListItemAsync } from 'src/redux/child-reducers/taskList';
 import { useBillingCompanyContext } from 'src/providers';
 import { TaskDetailContent } from './TaskDetailContent';
 import TaskDialogHeader from './TaskDialogHeader';

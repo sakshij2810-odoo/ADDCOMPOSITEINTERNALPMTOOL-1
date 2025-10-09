@@ -24,7 +24,7 @@ import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types'
 import {
   clearTaskListItem,
   upsertTaskListItemAsync,
-} from 'src/redux/child-reducers/taskList/taskList.actions';
+} from 'src/redux/child-reducers/taskList';
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useBillingCompanyContext } from 'src/providers';
 import { uploadMultipleFile } from 'src/mui-components/FileUpload/utils';

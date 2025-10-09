@@ -39,7 +39,7 @@ import {
   fetchtasklistdetailAsync,
   fetchTaskListNewAsync,
   upsertTaskListItemAsync,
-} from 'src/redux/child-reducers/taskList/taskList.actions';
+} from 'src/redux/child-reducers/taskList';
 // TODO: CommentFieldRightPanel component needs to be created
 // import { CommentFieldRightPanel } from '../../Comments';
 import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';

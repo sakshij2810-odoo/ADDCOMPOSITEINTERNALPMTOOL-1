@@ -32,7 +32,7 @@ import {
   fetchSubTaskListAsync,
   upsertSubTaskListItemAsync,
   upsertTaskListItemAsync,
-} from 'src/redux/child-reducers/taskList/taskList.actions';
+} from 'src/redux/child-reducers/taskList';
 import { useBillingCompanyContext } from 'src/providers';
 import { useDispatchWrapper } from 'src/hooks';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
