@@ -33,13 +33,13 @@ import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
-import { initialTaksListItem } from 'src/redux/child-reducers/taskList/defaultState';
+import { initialTaksListItem } from 'src/redux/child-reducers/taskList/taskList.state';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
 import {
   fetchtasklistdetailAsync,
   fetchTaskListNewAsync,
   upsertTaskListItemAsync,
-} from 'src/redux/child-reducers/taskList/taskListActions';
+} from 'src/redux/child-reducers/taskList/taskList.actions';
 // TODO: CommentFieldRightPanel component needs to be created
 // import { CommentFieldRightPanel } from '../../Comments';
 import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';
