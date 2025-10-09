@@ -2,22 +2,26 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 import { IProject } from './projects.types';
 
-// ========== ASYNC THUNKS ==========
+// ========== Async Thunk Actions ==========
 
-// Fetch all projects with query params
-export const fetchProjectsAsync = createAsyncThunk<
-  { list: IProject[]; totalRecords: number },
-  {
-    pageNo?: number;
-    itemPerPage?: number;
-    status?: string;
-    search?: string;
-    billing_company_uuid?: string;
-    project_manager_uuid?: string;
-  }
->(
-  'projects/fetchProjectsAsync',
-  async (params, thunkAPI) => {
+interface FetchProjectsParams {
+  pageNo?: number;
+  itemPerPage?: number;
+  status?: string;
+  search?: string;
+  billing_company_uuid?: string;
+  project_manager_uuid?: string;
+}
+
+interface FetchProjectsResponse {
+  list: IProject[];
+  totalRecords: number;
+}
+
+// Fetch all projects
+export const fetchProjectsAsync = createAsyncThunk<FetchProjectsResponse, FetchProjectsParams>(
+  'projects/fetchProjects',
+  async (params, { rejectWithValue }) => {
     try {
       const queryParams = new URLSearchParams();
       if (params.pageNo) queryParams.append('pageNo', params.pageNo.toString());
@@ -37,128 +41,91 @@ export const fetchProjectsAsync = createAsyncThunk<
           totalRecords: response.data.totalRecords || 0,
         };
       } else {
-        return thunkAPI.rejectWithValue(response.data.message || 'Failed to fetch projects');
+        return rejectWithValue(response.data.message || 'Failed to fetch projects');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Fetch projects error:', error);
-      return thunkAPI.rejectWithValue(error.message || 'Failed to fetch projects');
+      return rejectWithValue(error.message || 'Failed to fetch projects');
     }
   }
 );
 
-// Fetch a single project
+// Fetch single project
 export const fetchSingleProjectAsync = createAsyncThunk<IProject, string>(
-  'projects/fetchSingleProjectAsync',
-  async (project_uuid, thunkAPI) => {
+  'projects/fetchSingleProject',
+  async (project_uuid, { rejectWithValue }) => {
     try {
       const response = await axios.get(`/api/v1/project/get-project?project_uuid=${project_uuid}`);
 
       if (response.data.success && response.data.data && response.data.data.length > 0) {
         return response.data.data[0];
       } else {
-        return thunkAPI.rejectWithValue(response.data.message || 'Project not found');
+        return rejectWithValue(response.data.message || 'Project not found');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Fetch single project error:', error);
-      return thunkAPI.rejectWithValue(error.message || 'Failed to fetch project');
+      return rejectWithValue(error.message || 'Failed to fetch project');
     }
   }
 );
 
-// Create a new project
-export const createProjectAsync = createAsyncThunk<
-  IProject,
-  { projectData: Partial<IProject>; callback?: (success: boolean, project?: IProject) => void }
->(
-  'projects/createProjectAsync',
-  async ({ projectData, callback }, thunkAPI) => {
+// Create project
+export const createProjectAsync = createAsyncThunk<IProject, Partial<IProject>>(
+  'projects/createProject',
+  async (projectData, { dispatch, rejectWithValue }) => {
     try {
       const response = await axios.post(`/api/v1/project/create-project`, projectData);
 
       if (response.data.success) {
         console.log('✅ [PROJECTS REDUX] Project created successfully');
 
-        if (callback) {
-          callback(true, response.data.data[0]);
-        }
-
         // Refresh the projects list
-        thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+        dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
 
         return response.data.data[0];
       } else {
         console.error('❌ [PROJECTS REDUX] Create project failed:', response.data.message);
-        
-        if (callback) {
-          callback(false);
-        }
-        
-        return thunkAPI.rejectWithValue(response.data.message || 'Failed to create project');
+        return rejectWithValue(response.data.message || 'Failed to create project');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Create project error:', error);
-      
-      if (callback) {
-        callback(false);
-      }
-      
-      return thunkAPI.rejectWithValue(error.message || 'Failed to create project');
+      return rejectWithValue(error.message || 'Failed to create project');
     }
   }
 );
 
-// Update a project
+// Update project
 export const updateProjectAsync = createAsyncThunk<
   IProject,
-  {
-    projectData: Partial<IProject> & { project_uuid: string };
-    callback?: (success: boolean, project?: IProject) => void;
-  }
+  Partial<IProject> & { project_uuid: string }
 >(
-  'projects/updateProjectAsync',
-  async ({ projectData, callback }, thunkAPI) => {
+  'projects/updateProject',
+  async (projectData, { dispatch, rejectWithValue }) => {
     try {
       const response = await axios.put(`/api/v1/project/update-project`, projectData);
 
       if (response.data.success) {
         console.log('✅ [PROJECTS REDUX] Project updated successfully');
 
-        if (callback) {
-          callback(true, response.data.data[0]);
-        }
-
         // Refresh the projects list
-        thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+        dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
 
         return response.data.data[0];
       } else {
         console.error('❌ [PROJECTS REDUX] Update project failed:', response.data.message);
-        
-        if (callback) {
-          callback(false);
-        }
-        
-        return thunkAPI.rejectWithValue(response.data.message || 'Failed to update project');
+        return rejectWithValue(response.data.message || 'Failed to update project');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Update project error:', error);
-      
-      if (callback) {
-        callback(false);
-      }
-      
-      return thunkAPI.rejectWithValue(error.message || 'Failed to update project');
+      return rejectWithValue(error.message || 'Failed to update project');
     }
   }
 );
 
-// Delete a project
-export const deleteProjectAsync = createAsyncThunk<
-  void,
-  { project_uuid: string; callback?: (success: boolean) => void }
->(
-  'projects/deleteProjectAsync',
-  async ({ project_uuid, callback }, thunkAPI) => {
+// Delete project
+export const deleteProjectAsync = createAsyncThunk<void, string>(
+  'projects/deleteProject',
+  async (project_uuid, { dispatch, rejectWithValue }) => {
     try {
       const response = await axios.delete(
         `/api/v1/project/delete-project?project_uuid=${project_uuid}`
@@ -167,37 +134,15 @@ export const deleteProjectAsync = createAsyncThunk<
       if (response.data.success) {
         console.log('✅ [PROJECTS REDUX] Project deleted successfully');
 
-        if (callback) {
-          callback(true);
-        }
-
         // Refresh the projects list
-        thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
-
-        return;
+        dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
       } else {
         console.error('❌ [PROJECTS REDUX] Delete project failed:', response.data.message);
-        
-        if (callback) {
-          callback(false);
-        }
-        
-        return thunkAPI.rejectWithValue(response.data.message || 'Failed to delete project');
+        return rejectWithValue(response.data.message || 'Failed to delete project');
       }
     } catch (error: any) {
       console.error('❌ [PROJECTS REDUX] Delete project error:', error);
-      
-      if (callback) {
-        callback(false);
-      }
-      
-      return thunkAPI.rejectWithValue(error.message || 'Failed to delete project');
+      return rejectWithValue(error.message || 'Failed to delete project');
     }
   }
 );
-
-// ========== SYNCHRONOUS ACTIONS (will be exported from slice) ==========
-// These will be defined in the reducer slice:
-// - clearProjectsError
-// - clearSingleProject
-// - clearProjectsList
