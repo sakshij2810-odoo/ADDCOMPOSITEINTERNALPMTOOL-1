@@ -1,24 +1,14 @@
-import { action } from 'typesafe-actions';
-import { ThunkAction } from 'redux-thunk';
-
-import { AnyAction } from 'redux';
+import { createAsyncThunk } from '@reduxjs/toolkit';
 import axios_base_api from 'src/utils/axios-base-api';
-import {
-  saveLoaderCompleted,
-  saveLoaderProgress,
-  showMessage,
-} from 'src/redux/child-reducers/messages/messages.actions';
-
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { getSearchQueryParams as getSearchQuery } from 'src/redux/store.utils';
-import { ITaskListItem, ITaskListState, IAssignee } from './taskList.types';
+import { ITaskListItem, IAssignee } from './taskList.types';
 import { omit } from 'lodash';
-
 import { getUniqueId } from 'src/helpers';
 import { IFileUpload } from 'src/mui-components/FileUpload/FileUpload.type';
-import { ISearchQueryParamsV2, IStoreState } from 'src/redux/store.types';
+import { ISearchQueryParamsV2 } from 'src/redux/store.types';
 import { IDataTableV2DateState } from 'src/mui-components/TableV2/preDefinedPlugins/DataTableV2Date/DataTableV2Date.types';
 import { IDatatableV2AdvancedSearchFilter } from 'src/mui-components/TableV2/preDefinedPlugins/SearchFilter/SearchFilter.types';
-import { IProject } from '../projects';
 
 // Mapper utility to transform backend task data to frontend ITaskListItem interface
 const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
@@ -91,66 +81,99 @@ const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
   };
 };
 
-export const FETCH_TASK_LIST_PROGRESS = 'FETCH_TASK_LIST_PROGRESS';
-export const FETCH_TASK_LIST_SUCCESS = 'FETCH_TASK_LIST_SUCCESS';
-export const FETCH_TASK_LIST_FAILED = 'FETCH_TASK_LIST_FAILED';
+// Mapper utility to transform frontend task data to backend format
+const mapFrontendTaskToBackend = (frontendTask: ITaskListItem) => {
+  const assignee_uuids = frontendTask.assignee?.map((a) => a.assignee_uuid) || [];
+  const uploadFilePaths = frontendTask.upload_file?.map((file) => file.path) || [];
 
-export const fetchTaskListProgress = () => action(FETCH_TASK_LIST_PROGRESS);
-export const fetchTaskListSuccess = (data: ITaskListState['list'], totalRecords: number) =>
-  action(FETCH_TASK_LIST_SUCCESS, { data, totalRecords });
-export const fetchTaskListFailed = () => action(FETCH_TASK_LIST_FAILED);
+  return {
+    task_module_wise_uuid: frontendTask.task_uuid || null,
+    task_name: frontendTask.title,
+    module_name: frontendTask.type_name,
+    module_reference_code_or_id: frontendTask.type_uuid,
+    description: frontendTask.description,
+    due_date: frontendTask.due_date,
+    upload_file: uploadFilePaths,
+    task_priority: frontendTask.priority,
+    time_taken: frontendTask.time_taken,
+    estimated_time: frontendTask.estimated_time,
+    schedule_date: frontendTask.schedule_date,
+    schedule_status: frontendTask.schedule_status,
+    expected_time: frontendTask.expected_time,
+    category_uuid: frontendTask.category_uuid,
+    project_manager_uuid: frontendTask.project_manager_uuid,
+    assignee_uuids,
+    billing_company_uuid: frontendTask.billing_company_uuid,
+    billing_company_branch_uuid: frontendTask.billing_company_branch_uuid,
+    status: frontendTask.status,
+    parent_uuid: frontendTask.parent_uuid,
+  };
+};
 
-export const fetchTaskListAsync =
-  (
-    queryParams: ISearchQueryParamsV2,
-    billing_company_uuid: string,
-    projectName?: string,
-    assignTo?: string[]
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+// ========== ASYNC THUNKS ==========
+
+// Fetch task list with query params
+export const fetchTaskListAsync = createAsyncThunk<
+  { data: ITaskListItem[]; totalRecords: number },
+  {
+    queryParams: ISearchQueryParamsV2;
+    billing_company_uuid: string;
+    projectName?: string;
+    assignTo?: string[];
+  }
+>(
+  'taskList/fetchTaskListAsync',
+  async ({ queryParams, billing_company_uuid, projectName, assignTo }, thunkAPI) => {
     try {
-      dispatch(fetchTaskListProgress());
-
       const searchQuery = getSearchQuery(queryParams);
-
       let url = `/api/v1/task/get-task-list${searchQuery}`;
+      
       if (projectName && projectName.length > 0) {
         url += `&project_uuid=${projectName}`;
       }
       if (assignTo && assignTo.length > 0) {
         url += `&assignee_uuid=${JSON.stringify(assignTo)}`;
       }
+      
       const res = await axios_base_api.get(url);
       const rawData: any[] = res.data.data;
       const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
-      dispatch(fetchTaskListSuccess(data, totalRecords));
+      return { data, totalRecords };
     } catch (err: any) {
-      dispatch(fetchTaskListFailed());
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to fetch task list',
           displayAs: 'snackbar',
         })
       );
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to fetch task list');
     }
-  };
-export const fetchTaskListNewAsync =
-  (
-    pageNumber: number,
-    rowsInPerPage: number,
-    limit: number,
-    date: IDataTableV2DateState['dates'],
-    searchValue: IDatatableV2AdvancedSearchFilter,
-    billing_company_uuid: string,
-    searchState: { [key: string]: any },
-    assignTo?: string[]
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+  }
+);
+
+// Fetch task list with advanced filtering (new version)
+export const fetchTaskListNewAsync = createAsyncThunk<
+  { data: ITaskListItem[]; totalRecords: number },
+  {
+    pageNumber: number;
+    rowsInPerPage: number;
+    limit: number;
+    date: IDataTableV2DateState['dates'];
+    searchValue: IDatatableV2AdvancedSearchFilter;
+    billing_company_uuid: string;
+    searchState: { [key: string]: any };
+    assignTo?: string[];
+  }
+>(
+  'taskList/fetchTaskListNewAsync',
+  async (
+    { pageNumber, rowsInPerPage, limit, date, searchValue, billing_company_uuid, searchState, assignTo },
+    thunkAPI
+  ) => {
     try {
-      dispatch(fetchTaskListProgress());
       const { status, ...restSearchState } = searchState || {};
       const allFilters: any[] = [];
 
@@ -162,10 +185,11 @@ export const fetchTaskListNewAsync =
           logicalOperator: 'AND',
         });
       }
-      // searchValue may already be an array of filter objects
+
       if (searchValue && searchValue.length > 0) {
         allFilters.push(...searchValue);
       }
+
       for (const [key, value] of Object.entries(restSearchState)) {
         if (value !== '' && value !== null) {
           let filterObj = {
@@ -180,269 +204,210 @@ export const fetchTaskListNewAsync =
           allFilters.push(filterObj);
         }
       }
+
       let finalUrl = `/api/v1/task/get-task-list?pageNo=${pageNumber}&pageLimit=${limit}&itemPerPage=${rowsInPerPage}&from_date=${date.fromDate}&to_date=${date.toDate}`;
+      
       if (allFilters.length > 0) {
         const encoded = encodeURIComponent(JSON.stringify(allFilters, null, 2));
         finalUrl += `&advanceFilter=${encoded}`;
       }
-      // if (projectName && projectName.length > 0) {
-      //   finalUrl += `&project_uuid=${projectName}`;
-      // }
+      
       if (assignTo && assignTo.length > 0) {
         finalUrl += `&assignee_uuid=${assignTo.join(',')}`;
       }
+
       const res = await axios_base_api.get(finalUrl);
       const rawData: any[] = res.data.data;
       const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
-      dispatch(fetchTaskListSuccess(data, totalRecords));
+      return { data, totalRecords };
     } catch (err: any) {
-      dispatch(fetchTaskListFailed());
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to fetch task list',
           displayAs: 'snackbar',
         })
       );
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to fetch task list');
     }
-  };
+  }
+);
 
-export const FETCH_SUB_TASK_LIST_PROGRESS = 'FETCH_SUB_TASK_LIST_PROGRESS';
-export const FETCH_SUB_TASK_LIST_SUCCESS = 'FETCH_SUB_TASK_LIST_SUCCESS';
-export const FETCH_SUB_TASK_LIST_FAILED = 'FETCH_SUB_TASK_LIST_FAILED';
-
-export const fetchSubTaskListProgress = () => action(FETCH_SUB_TASK_LIST_PROGRESS);
-export const fetchSubTaskListSuccess = (data: ITaskListState['list'], totalRecords: number) =>
-  action(FETCH_SUB_TASK_LIST_SUCCESS, { data, totalRecords });
-export const fetchSubTaskListFailed = () => action(FETCH_SUB_TASK_LIST_FAILED);
-
-export const fetchSubTaskListAsync =
-  (parentUuid: string): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+// Fetch subtask list
+export const fetchSubTaskListAsync = createAsyncThunk<
+  { data: ITaskListItem[]; totalRecords: number },
+  { parent_uuid: string }
+>(
+  'taskList/fetchSubTaskListAsync',
+  async ({ parent_uuid }, thunkAPI) => {
     try {
-      dispatch(fetchSubTaskListProgress());
-
-      const searchQuery = `&pageNo=1&itemPerPage=1000`;
-
-      let url = `/api/v1/task/get-task-list?parent_uuid=${parentUuid}${searchQuery}`;
-
-      const res = await axios_base_api.get(url);
+      const res = await axios_base_api.get(`/api/v1/task/get-subtask-list?parent_uuid=${parent_uuid}`);
       const rawData: any[] = res.data.data;
       const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
-      dispatch(fetchSubTaskListSuccess(data, totalRecords));
+      return { data, totalRecords };
     } catch (err: any) {
-      dispatch(fetchSubTaskListFailed());
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to fetch subtask list',
           displayAs: 'snackbar',
         })
       );
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to fetch subtask list');
     }
-  };
+  }
+);
 
-export const FETCH_SINGLE_TASK_PROGRESS = 'FETCH_SINGLE_TASK_PROGRESS';
-export const FETCH_SINGLE_TASK_SUCCESS = 'FETCH_SINGLE_TASK_SUCCESS';
-export const FETCH_SINGLE_TASK_FAILED = 'FETCH_SINGLE_TASK_FAILED';
-
-export const fetchSingleTaskListProgress = () => action(FETCH_SINGLE_TASK_PROGRESS);
-export const fetchSingleTaskListSuccess = (data: ITaskListItem) =>
-  action(FETCH_SINGLE_TASK_SUCCESS, { data });
-export const fetchSingleTaskListFailed = () => action(FETCH_SINGLE_TASK_FAILED);
-
-export const fetchSingleTaskListAsync =
-  (taskUuid: string, type: 'task' | 'subtask'): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+// Fetch single task
+export const fetchSingleTaskListAsync = createAsyncThunk<
+  ITaskListItem,
+  { task_uuid: string; type: string }
+>(
+  'taskList/fetchSingleTaskListAsync',
+  async ({ task_uuid, type }, thunkAPI) => {
     try {
-      dispatch(fetchSingleTaskListProgress());
+      const res = await axios_base_api.get(`/api/v1/task/get-task?task_uuid=${task_uuid}&type=${type}`);
+      const backendTask = res.data.data;
+      const data: ITaskListItem = mapBackendTaskToFrontend(backendTask);
 
-      let url = `/api/v1/task/get-task-list?task_uuid=${taskUuid}`;
-      const res = await axios_base_api.get(url);
-      const rawData = res.data.data;
-      if (rawData && rawData.length > 0) {
-        const mappedTask = mapBackendTaskToFrontend(rawData[0]);
-        dispatch(fetchSingleTaskListSuccess(mappedTask));
-      } else {
-        dispatch(fetchSingleTaskListFailed());
-      }
+      return data;
     } catch (err: any) {
-      dispatch(fetchSingleTaskListFailed());
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to fetch task',
           displayAs: 'snackbar',
         })
       );
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to fetch task');
     }
-  };
+  }
+);
 
-export const FETCH_PROJECT_TASK_LIST_PROGRESS = 'FETCH_PROJECT_TASK_LIST_PROGRESS';
-export const FETCH_PROJECT_TASK_LIST_SUCCESS = 'FETCH_PROJECT_TASK_LIST_SUCCESS';
-export const FETCH_PROJECT_TASK_LIST_FAILED = 'FETCH_PROJECT_TASK_LIST_FAILED';
-
-export const fetchProjectTaskListProgress = () => action(FETCH_PROJECT_TASK_LIST_PROGRESS);
-export const fetchProjectTaskListSuccess = (data: ITaskListState['list'], totalRecords: number) =>
-  action(FETCH_PROJECT_TASK_LIST_SUCCESS, { data, totalRecords });
-export const fetchProjectTaskListFailed = () => action(FETCH_PROJECT_TASK_LIST_FAILED);
-
-export const fetchProjectTaskListAsync =
-  (
-    queryParams: ISearchQueryParamsV2,
-    billing_company_uuid: string,
-    taskId: string
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+// Fetch project task list
+export const fetchProjectTaskListAsync = createAsyncThunk<
+  { data: ITaskListItem[]; totalRecords: number },
+  { project_uuid: string }
+>(
+  'taskList/fetchProjectTaskListAsync',
+  async ({ project_uuid }, thunkAPI) => {
     try {
-      dispatch(fetchProjectTaskListProgress());
-
-      const searchQuery = getSearchQuery(queryParams);
-
-      let url = `/api/v1/task/get-task-list${searchQuery}`;
-      if (billing_company_uuid) {
-        url += `&billing_company_uuid=${billing_company_uuid}`;
-      }
-      if (taskId) {
-        url += `&project_uuid=${taskId}`;
-      }
-      const res = await axios_base_api.get(url);
+      const res = await axios_base_api.get(`/api/v1/task/get-task-list?project_uuid=${project_uuid}`);
       const rawData: any[] = res.data.data;
       const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
       const totalRecords = res.data.totalRecords;
 
-      dispatch(fetchProjectTaskListSuccess(data, totalRecords));
+      return { data, totalRecords };
     } catch (err: any) {
-      dispatch(fetchProjectTaskListFailed());
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to fetch project tasks',
           displayAs: 'snackbar',
         })
       );
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to fetch project tasks');
     }
-  };
+  }
+);
 
-export const UPSERT_PROJECT_TASK_SUCCESS = 'UPSERT_PROJECT_TASK_SUCCESS';
-
-export const upsertProjectTaskSuccess = (data: ITaskListItem) =>
-  action(UPSERT_PROJECT_TASK_SUCCESS, data);
-
-export const upsertTaskListItemAsync =
-  (
-    data: ITaskListItem,
-    onCallback: (isSuccess: boolean, TaskListItem?: ITaskListItem) => void,
-    deleteTask?: boolean
-    // file?: any | null,
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+// Upsert task
+export const upsertTaskListItemAsync = createAsyncThunk<
+  ITaskListItem,
+  { task: ITaskListItem; onSuccess?: () => void }
+>(
+  'taskList/upsertTaskListItemAsync',
+  async ({ task, onSuccess }, thunkAPI) => {
     try {
-      const keysToOmit =
-        data.status === 'COMPLETED'
-          ? ['create_ts', 'insert_ts', 'rowId']
-          : ['create_ts', 'insert_ts', 'rowId', 'time_taken'];
+      const backendPayload = mapFrontendTaskToBackend(task);
+      const res = await axios_base_api.post('/api/v1/task/upsert-task', backendPayload);
+      const updatedTask = mapBackendTaskToFrontend(res.data.data);
 
-      const asPayload = {
-        title: data.type_name?.split(' ').join('_'),
-      };
-
-      const path = data.upload_file;
-
-      const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await axios_base_api.post('/api/v1/task/upsert-task', rest);
-      let message = deleteTask ? 'Task deleted successfully!' : 'Task saved successfully!';
-      onCallback(true, res.data.data);
-      dispatch(upsertProjectTaskSuccess(res.data.data));
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'success',
+          message: 'Task saved successfully',
           displayAs: 'snackbar',
-          message: message,
         })
       );
+
+      if (onSuccess) onSuccess();
+      return updatedTask;
     } catch (err: any) {
-      onCallback(true);
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to save task',
           displayAs: 'snackbar',
         })
       );
-    } finally {
-      dispatch(saveLoaderCompleted());
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to save task');
     }
-  };
-export const UPSERT_PROJECT_SUB_TASK_SUCCESS = 'UPSERT_PROJECT_SUB_TASK_SUCCESS';
+  }
+);
 
-export const upsertProjectSubTaskSuccess = (data: ITaskListItem) =>
-  action(UPSERT_PROJECT_SUB_TASK_SUCCESS, data);
-
-export const upsertSubTaskListItemAsync =
-  (
-    data: ITaskListItem,
-    onCallback: (isSuccess: boolean, TaskListItem?: ITaskListItem) => void
-    // file?: any | null,
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+// Upsert subtask
+export const upsertSubTaskListItemAsync = createAsyncThunk<
+  ITaskListItem,
+  { task: ITaskListItem; onSuccess?: () => void }
+>(
+  'taskList/upsertSubTaskListItemAsync',
+  async ({ task, onSuccess }, thunkAPI) => {
     try {
-      const keysToOmit =
-        data.status === 'COMPLETED'
-          ? ['create_ts', 'insert_ts', 'rowId']
-          : ['create_ts', 'insert_ts', 'rowId', 'time_taken'];
+      const backendPayload = mapFrontendTaskToBackend(task);
+      const res = await axios_base_api.post('/api/v1/task/upsert-subtask', backendPayload);
+      const updatedTask = mapBackendTaskToFrontend(res.data.data);
 
-      const asPayload = {
-        title: data.type_name?.split(' ').join('_'),
-      };
-
-      const path = data.upload_file;
-
-      const rest = omit({ ...data, upload_file: path }, keysToOmit);
-      const res = await axios_base_api.post('/api/v1/task/upsert-task', rest);
-      let message = 'Task saved successfully!';
-      onCallback(true, res.data.data);
-      dispatch(upsertProjectSubTaskSuccess(res.data.data));
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'success',
+          message: 'Subtask saved successfully',
           displayAs: 'snackbar',
-          message: message,
         })
       );
+
+      if (onSuccess) onSuccess();
+      return updatedTask;
     } catch (err: any) {
-      onCallback(false);
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to save subtask',
           displayAs: 'snackbar',
         })
       );
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to save subtask');
     }
-  };
+  }
+);
 
-export const fetchtasklistdetailAsync =
-  (
-    date: IDataTableV2DateState['dates'],
-    searchValue: IDatatableV2AdvancedSearchFilter,
-    searchState: { [key: string]: any },
-    billing_company_uuid: string,
-    assignTo: string[] | undefined,
-    onCallback: (data: ITaskListItem[]) => void
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch) => {
+// Fetch task list detail
+export const fetchtasklistdetailAsync = createAsyncThunk<
+  { data: ITaskListItem[]; totalRecords: number },
+  {
+    pageNumber: number;
+    rowsInPerPage: number;
+    limit: number;
+    date: IDataTableV2DateState['dates'];
+    searchValue: IDatatableV2AdvancedSearchFilter;
+    billing_company_uuid: string;
+    searchState: { [key: string]: any };
+    assignTo?: string[];
+  }
+>(
+  'taskList/fetchtasklistdetailAsync',
+  async (
+    { pageNumber, rowsInPerPage, limit, date, searchValue, billing_company_uuid, searchState, assignTo },
+    thunkAPI
+  ) => {
     try {
-      dispatch(saveLoaderProgress());
-
       const { status, ...restSearchState } = searchState || {};
       const allFilters: any[] = [];
 
-      // ✅ Handle status filter
       if (status && status.length > 0) {
         allFilters.push({
           column: ['status'],
@@ -452,12 +417,10 @@ export const fetchtasklistdetailAsync =
         });
       }
 
-      // ✅ Add advanced filters
       if (searchValue && searchValue.length > 0) {
         allFilters.push(...searchValue);
       }
 
-      // ✅ Handle other searchState fields
       for (const [key, value] of Object.entries(restSearchState)) {
         if (value !== '' && value !== null) {
           let filterObj = {
@@ -473,79 +436,78 @@ export const fetchtasklistdetailAsync =
         }
       }
 
-      // ✅ Build URL for export (large dataset)
-      let finalUrl = `/api/v1/task/get-task-list?pageNo=1&itemPerPage=100000&from_date=${date.fromDate}&to_date=${date.toDate}`;
-
+      let finalUrl = `/api/v1/task/get-task-list-details?pageNo=${pageNumber}&pageLimit=${limit}&itemPerPage=${rowsInPerPage}&from_date=${date.fromDate}&to_date=${date.toDate}`;
+      
       if (allFilters.length > 0) {
         const encoded = encodeURIComponent(JSON.stringify(allFilters, null, 2));
         finalUrl += `&advanceFilter=${encoded}`;
       }
-
-      if (billing_company_uuid) {
-        finalUrl += `&billing_company_uuid=${billing_company_uuid}`;
-      }
-
+      
       if (assignTo && assignTo.length > 0) {
         finalUrl += `&assignee_uuid=${assignTo.join(',')}`;
       }
 
-      // ✅ Fetch tasks
       const res = await axios_base_api.get(finalUrl);
       const rawData: any[] = res.data.data;
       const data: ITaskListItem[] = rawData.map(mapBackendTaskToFrontend);
+      const totalRecords = res.data.totalRecords;
 
-      onCallback(data);
+      return { data, totalRecords };
     } catch (err: any) {
-      onCallback([]);
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response?.data?.message || 'Failed to fetch task details',
+          message: err.response?.data?.message || 'Failed to fetch task list details',
           displayAs: 'snackbar',
         })
       );
-    } finally {
-      dispatch(saveLoaderCompleted());
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to fetch task list details');
     }
-  };
+  }
+);
 
-export const upsertTaskWithAiAsync =
-  (
-    title: string,
-    project_uuid: string,
-    onCallback: (isSuccess: boolean, TaskListItem?: IProject) => void
-  ): ThunkAction<void, IStoreState, {}, AnyAction> =>
-  async (dispatch, getState) => {
+// Upsert task with AI
+export const upsertTaskWithAiAsync = createAsyncThunk<
+  ITaskListItem,
+  { task: ITaskListItem; aiPrompt: string; onSuccess?: () => void }
+>(
+  'taskList/upsertTaskWithAiAsync',
+  async ({ task, aiPrompt, onSuccess }, thunkAPI) => {
     try {
-      const res = await axios_base_api.get(
-        `/api/v1/task/assign-task-with-ai?project_uuid=${project_uuid}&prompt=${title}`
-      );
-      let message = 'Task saved successfully!';
-      onCallback(true, res.data.data);
-      dispatch(
+      const backendPayload = {
+        ...mapFrontendTaskToBackend(task),
+        ai_prompt: aiPrompt,
+      };
+      
+      const res = await axios_base_api.post('/api/v1/task/upsert-task-with-ai', backendPayload);
+      const updatedTask = mapBackendTaskToFrontend(res.data.data);
+
+      thunkAPI.dispatch(
         showMessage({
           type: 'success',
+          message: 'Task created with AI successfully',
           displayAs: 'snackbar',
-          message: message,
         })
       );
+
+      if (onSuccess) onSuccess();
+      return updatedTask;
     } catch (err: any) {
-      onCallback(false);
-      dispatch(
+      thunkAPI.dispatch(
         showMessage({
           type: 'error',
-          message: err.response.data.message,
+          message: err.response?.data?.message || 'Failed to create task with AI',
           displayAs: 'snackbar',
         })
       );
+      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to create task with AI');
     }
-  };
+  }
+);
 
-export const CLEAR_TASK_LIST_ITEM = 'CLEAR_TASK_LIST_ITEM';
-export const clearTaskListItem = () => action(CLEAR_TASK_LIST_ITEM);
-export const CLEAR_SUB_TASK_LIST_ITEM = 'CLEAR_SUB_TASK_LIST_ITEM';
-export const clearSubTaskListItem = () => action(CLEAR_SUB_TASK_LIST_ITEM);
-export const CLEAR_TASK_LIST_STATE = 'CLEAR_TASK_LIST_STATE';
-export const clearTaskListState = () => action(CLEAR_TASK_LIST_STATE);
-export const CLEAR_SINGLE_TASK_LIST_ITEM = 'CLEAR_SINGLE_TASK_LIST_ITEM';
-export const clearSingleTaskListItem = () => action(CLEAR_SINGLE_TASK_LIST_ITEM);
+// ========== SYNCHRONOUS ACTIONS (will be exported from slice) ==========
+// These will be defined in the reducer slice:
+// - clearTaskListItem
+// - clearSubTaskListItem
+// - clearTaskListState
+// - clearSingleTaskListItem

@@ -1,170 +1,177 @@
-import { produce } from 'immer';
-
-import { ILoadState as LoadState } from 'src/redux/store.enums';
-
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { ILoadState } from 'src/redux/store.enums';
 import { initialTaskListState } from './taskList.state';
 import {
-  CLEAR_SINGLE_TASK_LIST_ITEM,
-  CLEAR_SUB_TASK_LIST_ITEM,
-  CLEAR_TASK_LIST_ITEM,
-  CLEAR_TASK_LIST_STATE,
-  FETCH_PROJECT_TASK_LIST_FAILED,
-  FETCH_PROJECT_TASK_LIST_PROGRESS,
-  FETCH_PROJECT_TASK_LIST_SUCCESS,
-  FETCH_SINGLE_TASK_FAILED,
-  FETCH_SINGLE_TASK_PROGRESS,
-  FETCH_SINGLE_TASK_SUCCESS,
-  FETCH_SUB_TASK_LIST_FAILED,
-  FETCH_SUB_TASK_LIST_PROGRESS,
-  FETCH_SUB_TASK_LIST_SUCCESS,
-  FETCH_TASK_LIST_FAILED,
-  FETCH_TASK_LIST_PROGRESS,
-  FETCH_TASK_LIST_SUCCESS,
-  UPSERT_PROJECT_SUB_TASK_SUCCESS,
-  UPSERT_PROJECT_TASK_SUCCESS,
+  fetchTaskListAsync,
+  fetchTaskListNewAsync,
+  fetchSubTaskListAsync,
+  fetchSingleTaskListAsync,
+  fetchProjectTaskListAsync,
+  upsertTaskListItemAsync,
+  upsertSubTaskListItemAsync,
+  fetchtasklistdetailAsync,
+  upsertTaskWithAiAsync,
 } from './taskList.actions';
-import { TaskListActions } from '.';
-import { IStoreState } from 'src/redux/store.types';
 
-export const taskListReducer = (
-  state: IStoreState['taskList'] = initialTaskListState,
-  action: TaskListActions
-) => {
-  switch (action.type) {
-    case FETCH_TASK_LIST_PROGRESS: {
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.pending;
-      });
-      return newState;
-    }
-    case FETCH_TASK_LIST_SUCCESS: {
-      const { data, totalRecords } = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.pending;
-        draftState.list = data;
-        draftState.totalRecords = totalRecords;
-      });
-      return newState;
-    }
-    case FETCH_TASK_LIST_FAILED: {
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.pending;
-      });
-      return newState;
-    }
-    case FETCH_PROJECT_TASK_LIST_PROGRESS: {
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.pending;
-      });
-      return newState;
-    }
-    case FETCH_PROJECT_TASK_LIST_SUCCESS: {
-      const { data, totalRecords } = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.succeeded;
-        draftState.list = data;
-        draftState.totalRecords = totalRecords;
-      });
-      return newState;
-    }
-    case FETCH_PROJECT_TASK_LIST_FAILED: {
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.pending;
-      });
-      return newState;
-    }
-
-    case UPSERT_PROJECT_TASK_SUCCESS: {
-      const data = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.succeeded;
-        draftState.list = draftState.list.map((row) => {
-          if (row.task_uuid === data.task_uuid) return data;
-          return row;
-        });
-      });
-      return newState;
-    }
-    case UPSERT_PROJECT_SUB_TASK_SUCCESS: {
-      const data = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.succeeded;
-        draftState.subTaskList = draftState.subTaskList.map((row) => {
-          if (row.task_uuid === data.task_uuid) return data;
-          return row;
-        });
-      });
-      return newState;
-    }
-
-    case FETCH_SUB_TASK_LIST_PROGRESS: {
-      const newState = produce(state, (draftState) => {
-        draftState.subTaskListLoading = LoadState.pending;
-      });
-      return newState;
-    }
-    case FETCH_SUB_TASK_LIST_SUCCESS: {
-      const { data, totalRecords } = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.subTaskListLoading = LoadState.succeeded;
-        draftState.subTaskList = data;
-        draftState.subTaskListTotalRecords = totalRecords;
-      });
-      return newState;
-    }
-    case FETCH_SUB_TASK_LIST_FAILED: {
-      const newState = produce(state, (draftState) => {
-        draftState.subTaskListLoading = LoadState.pending;
-      });
-      return newState;
-    }
-
-    case FETCH_SINGLE_TASK_PROGRESS: {
-      const newState = produce(state, (draftState) => {
-        draftState.TaskListLoading = LoadState.pending;
-      });
-      return newState;
-    }
-    case FETCH_SINGLE_TASK_SUCCESS: {
-      const { data } = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.TaskListLoading = LoadState.succeeded;
-        draftState.TaskListItem = data;
-      });
-      return newState;
-    }
-    case FETCH_SINGLE_TASK_FAILED: {
-      const newState = produce(state, (draftState) => {
-        draftState.TaskListLoading = LoadState.pending;
-      });
-      return newState;
-    }
-    case CLEAR_SINGLE_TASK_LIST_ITEM: {
-      const newState = produce(state, (draftState) => {
-        draftState.TaskListLoading = LoadState.pending;
-        draftState.TaskListItem = initialTaskListState['TaskListItem'];
-      });
-      return newState;
-    }
-    case CLEAR_TASK_LIST_ITEM: {
-      const newState = produce(state, (draftState) => {
-        draftState.TaskListLoading = LoadState.pending;
-        draftState.list = initialTaskListState['list'];
-      });
-      return newState;
-    }
-    case CLEAR_SUB_TASK_LIST_ITEM: {
-      const newState = produce(state, (draftState) => {
-        draftState.subTaskListLoading = LoadState.pending;
-        draftState.subTaskList = initialTaskListState['subTaskList'];
-      });
-      return newState;
-    }
-    case CLEAR_TASK_LIST_STATE: {
+const taskListSlice = createSlice({
+  name: 'taskList',
+  initialState: initialTaskListState,
+  reducers: {
+    // Synchronous actions
+    clearTaskListItem: (state) => {
+      state.loading = ILoadState.pending;
+      state.list = initialTaskListState.list;
+    },
+    clearSubTaskListItem: (state) => {
+      state.subTaskListLoading = ILoadState.pending;
+      state.subTaskList = initialTaskListState.subTaskList;
+    },
+    clearTaskListState: () => {
       return initialTaskListState;
-    }
-    default: {
-      return state;
-    }
-  }
-};
+    },
+    clearSingleTaskListItem: (state) => {
+      state.TaskListLoading = ILoadState.pending;
+      state.TaskListItem = initialTaskListState.TaskListItem;
+    },
+  },
+  extraReducers: (builder) => {
+    // ========== fetchTaskListAsync ==========
+    builder.addCase(fetchTaskListAsync.pending, (state) => {
+      state.loading = ILoadState.pending;
+    });
+    builder.addCase(fetchTaskListAsync.fulfilled, (state, action) => {
+      state.loading = ILoadState.succeeded;
+      state.list = action.payload.data;
+      state.totalRecords = action.payload.totalRecords;
+    });
+    builder.addCase(fetchTaskListAsync.rejected, (state) => {
+      state.loading = ILoadState.failed;
+    });
+
+    // ========== fetchTaskListNewAsync ==========
+    builder.addCase(fetchTaskListNewAsync.pending, (state) => {
+      state.loading = ILoadState.pending;
+    });
+    builder.addCase(fetchTaskListNewAsync.fulfilled, (state, action) => {
+      state.loading = ILoadState.succeeded;
+      state.list = action.payload.data;
+      state.totalRecords = action.payload.totalRecords;
+    });
+    builder.addCase(fetchTaskListNewAsync.rejected, (state) => {
+      state.loading = ILoadState.failed;
+    });
+
+    // ========== fetchSubTaskListAsync ==========
+    builder.addCase(fetchSubTaskListAsync.pending, (state) => {
+      state.subTaskListLoading = ILoadState.pending;
+    });
+    builder.addCase(fetchSubTaskListAsync.fulfilled, (state, action) => {
+      state.subTaskListLoading = ILoadState.succeeded;
+      state.subTaskList = action.payload.data;
+      state.subTaskListTotalRecords = action.payload.totalRecords;
+    });
+    builder.addCase(fetchSubTaskListAsync.rejected, (state) => {
+      state.subTaskListLoading = ILoadState.failed;
+    });
+
+    // ========== fetchSingleTaskListAsync ==========
+    builder.addCase(fetchSingleTaskListAsync.pending, (state) => {
+      state.TaskListLoading = ILoadState.pending;
+    });
+    builder.addCase(fetchSingleTaskListAsync.fulfilled, (state, action) => {
+      state.TaskListLoading = ILoadState.succeeded;
+      state.TaskListItem = action.payload;
+    });
+    builder.addCase(fetchSingleTaskListAsync.rejected, (state) => {
+      state.TaskListLoading = ILoadState.failed;
+    });
+
+    // ========== fetchProjectTaskListAsync ==========
+    builder.addCase(fetchProjectTaskListAsync.pending, (state) => {
+      state.loading = ILoadState.pending;
+    });
+    builder.addCase(fetchProjectTaskListAsync.fulfilled, (state, action) => {
+      state.loading = ILoadState.succeeded;
+      state.list = action.payload.data;
+      state.totalRecords = action.payload.totalRecords;
+    });
+    builder.addCase(fetchProjectTaskListAsync.rejected, (state) => {
+      state.loading = ILoadState.failed;
+    });
+
+    // ========== upsertTaskListItemAsync ==========
+    builder.addCase(upsertTaskListItemAsync.pending, (state) => {
+      state.loading = ILoadState.pending;
+    });
+    builder.addCase(upsertTaskListItemAsync.fulfilled, (state, action) => {
+      state.loading = ILoadState.succeeded;
+      // Update or add the task in the list
+      const taskIndex = state.list.findIndex((task) => task.task_uuid === action.payload.task_uuid);
+      if (taskIndex >= 0) {
+        state.list[taskIndex] = action.payload;
+      } else {
+        state.list.push(action.payload);
+      }
+    });
+    builder.addCase(upsertTaskListItemAsync.rejected, (state) => {
+      state.loading = ILoadState.failed;
+    });
+
+    // ========== upsertSubTaskListItemAsync ==========
+    builder.addCase(upsertSubTaskListItemAsync.pending, (state) => {
+      state.subTaskListLoading = ILoadState.pending;
+    });
+    builder.addCase(upsertSubTaskListItemAsync.fulfilled, (state, action) => {
+      state.subTaskListLoading = ILoadState.succeeded;
+      // Update or add the subtask in the list
+      const subtaskIndex = state.subTaskList.findIndex((task) => task.task_uuid === action.payload.task_uuid);
+      if (subtaskIndex >= 0) {
+        state.subTaskList[subtaskIndex] = action.payload;
+      } else {
+        state.subTaskList.push(action.payload);
+      }
+    });
+    builder.addCase(upsertSubTaskListItemAsync.rejected, (state) => {
+      state.subTaskListLoading = ILoadState.failed;
+    });
+
+    // ========== fetchtasklistdetailAsync ==========
+    builder.addCase(fetchtasklistdetailAsync.pending, (state) => {
+      state.loading = ILoadState.pending;
+    });
+    builder.addCase(fetchtasklistdetailAsync.fulfilled, (state, action) => {
+      state.loading = ILoadState.succeeded;
+      state.list = action.payload.data;
+      state.totalRecords = action.payload.totalRecords;
+    });
+    builder.addCase(fetchtasklistdetailAsync.rejected, (state) => {
+      state.loading = ILoadState.failed;
+    });
+
+    // ========== upsertTaskWithAiAsync ==========
+    builder.addCase(upsertTaskWithAiAsync.pending, (state) => {
+      state.loading = ILoadState.pending;
+    });
+    builder.addCase(upsertTaskWithAiAsync.fulfilled, (state, action) => {
+      state.loading = ILoadState.succeeded;
+      // Update or add the task in the list
+      const taskIndex = state.list.findIndex((task) => task.task_uuid === action.payload.task_uuid);
+      if (taskIndex >= 0) {
+        state.list[taskIndex] = action.payload;
+      } else {
+        state.list.push(action.payload);
+      }
+    });
+    builder.addCase(upsertTaskWithAiAsync.rejected, (state) => {
+      state.loading = ILoadState.failed;
+    });
+  },
+});
+
+export const taskListReducer = taskListSlice.reducer;
+export const {
+  clearTaskListItem,
+  clearSubTaskListItem,
+  clearTaskListState,
+  clearSingleTaskListItem,
+} = taskListSlice.actions;
