@@ -49,8 +49,8 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
   const dispatch = useDispatchWrapper();
   const { user } = useAuth();
 
-  const { loading: reduxLoading, error: reduxError } = useSelector(
-    (storeState: IStoreState) => storeState.projects.projectList
+  const { list, totalRecords, loading: reduxLoading, error: reduxError } = useSelector(
+    (storeState: IStoreState) => storeState.projects.projectsList
   );
 
   const [loading, setLoading] = useState(false);
@@ -84,26 +84,32 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
 
       if (isUpdate) {
         dispatch(
-          updateProjectAsync(projectData as any, (success, updatedProject) => {
-            setLoading(false);
-            if (success) {
-              onSuccess?.();
-              onClose();
-            } else {
-              setError('Failed to update project');
-            }
+          updateProjectAsync({
+            projectData: projectData as any,
+            callback: (success, updatedProject) => {
+              setLoading(false);
+              if (success) {
+                onSuccess?.();
+                onClose();
+              } else {
+                setError('Failed to update project');
+              }
+            },
           })
         );
       } else {
         dispatch(
-          createProjectAsync(projectData, (success, newProject) => {
-            setLoading(false);
-            if (success) {
-              onSuccess?.();
-              onClose();
-            } else {
-              setError('Failed to create project');
-            }
+          createProjectAsync({
+            projectData: projectData,
+            callback: (success, newProject) => {
+              setLoading(false);
+              if (success) {
+                onSuccess?.();
+                onClose();
+              } else {
+                setError('Failed to create project');
+              }
+            },
           })
         );
       }

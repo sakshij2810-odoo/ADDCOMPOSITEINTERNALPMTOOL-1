@@ -65,7 +65,7 @@ export const defaultStoreState: IStoreState = {
     branch: defaultBranchState,
   },
   projects: {
-    projectList: initialProjectState,
+    projectsList: initialProjectState, // Changed from projectList to projectsList
   },
   tasks: {
     taskList: initialTaskListState,

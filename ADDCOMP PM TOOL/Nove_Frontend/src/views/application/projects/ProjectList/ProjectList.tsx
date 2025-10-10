@@ -51,7 +51,7 @@ export const ProjectList: React.FC = () => {
   const dispatch = useDispatchWrapper();
 
   const { list, totalRecords, loading } = useSelector(
-    (storeState: IStoreState) => storeState.projects.projectList
+    (storeState: IStoreState) => storeState.projects.projectsList
   );
 
   const [selectedProject, setSelectedProject] = useState<IProject | null>(null);
@@ -96,17 +96,20 @@ export const ProjectList: React.FC = () => {
   const handleDeleteProject = (project: IProject) => {
     if (window.confirm(`Are you sure you want to delete "${project.project_name}"?`)) {
       dispatch(
-        deleteProjectAsync(project.project_uuid, (isSuccess) => {
-          if (isSuccess) {
-            dispatch(
-              showMessage({
-                displayAs: 'snackbar',
-                message: 'Project deleted successfully',
-                type: 'success',
-              })
-            );
-            fetchProjects();
-          }
+        deleteProjectAsync({
+          project_uuid: project.project_uuid,
+          callback: (isSuccess) => {
+            if (isSuccess) {
+              dispatch(
+                showMessage({
+                  displayAs: 'snackbar',
+                  message: 'Project deleted successfully',
+                  type: 'success',
+                })
+              );
+              fetchProjects();
+            }
+          },
         })
       );
     }

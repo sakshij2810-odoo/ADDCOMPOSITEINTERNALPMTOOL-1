@@ -1,6 +1,7 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { ILoadState } from 'src/redux/store.enums';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { IProjectState } from './projects.types';
 import { initialProjectState } from './projects.state';
+import { ILoadState } from 'src/redux/store.enums';
 import {
   fetchProjectsAsync,
   fetchSingleProjectAsync,
@@ -14,23 +15,36 @@ const projectsSlice = createSlice({
   initialState: initialProjectState,
   reducers: {
     // Synchronous actions
+    setProjectsLoading: (state, action: PayloadAction<ILoadState>) => {
+      state.loading = action.payload;
+    },
+    setProjectLoading: (state, action: PayloadAction<ILoadState>) => {
+      state.projectLoading = action.payload;
+    },
+    setProjectsError: (state, action: PayloadAction<string>) => {
+      state.error = action.payload;
+      state.loading = ILoadState.failed;
+    },
     clearProjectsError: (state) => {
       state.error = null;
     },
+    clearProjectsList: (state) => {
+      state.list = initialProjectState.list;
+      state.totalRecords = initialProjectState.totalRecords;
+    },
     clearSingleProject: (state) => {
-      state.project = null;
+      state.project = initialProjectState.project;
       state.projectLoading = ILoadState.pending;
     },
-    clearProjectsList: (state) => {
-      state.list = [];
-      state.totalRecords = 0;
-      state.loading = ILoadState.pending;
+    clearProjectsState: () => {
+      return initialProjectState;
     },
   },
   extraReducers: (builder) => {
     // ========== fetchProjectsAsync ==========
     builder.addCase(fetchProjectsAsync.pending, (state) => {
       state.loading = ILoadState.pending;
+      state.error = null;
     });
     builder.addCase(fetchProjectsAsync.fulfilled, (state, action) => {
       state.loading = ILoadState.succeeded;
@@ -46,6 +60,7 @@ const projectsSlice = createSlice({
     // ========== fetchSingleProjectAsync ==========
     builder.addCase(fetchSingleProjectAsync.pending, (state) => {
       state.projectLoading = ILoadState.pending;
+      state.error = null;
     });
     builder.addCase(fetchSingleProjectAsync.fulfilled, (state, action) => {
       state.projectLoading = ILoadState.succeeded;
@@ -60,11 +75,12 @@ const projectsSlice = createSlice({
     // ========== createProjectAsync ==========
     builder.addCase(createProjectAsync.pending, (state) => {
       state.loading = ILoadState.pending;
+      state.error = null;
     });
-    builder.addCase(createProjectAsync.fulfilled, (state, action) => {
+    builder.addCase(createProjectAsync.fulfilled, (state) => {
       state.loading = ILoadState.succeeded;
       state.error = null;
-      // The list will be refreshed by the auto-dispatched fetchProjectsAsync
+      // Note: The projects list is refreshed via fetchProjectsAsync in the thunk
     });
     builder.addCase(createProjectAsync.rejected, (state, action) => {
       state.loading = ILoadState.failed;
@@ -74,11 +90,12 @@ const projectsSlice = createSlice({
     // ========== updateProjectAsync ==========
     builder.addCase(updateProjectAsync.pending, (state) => {
       state.loading = ILoadState.pending;
+      state.error = null;
     });
-    builder.addCase(updateProjectAsync.fulfilled, (state, action) => {
+    builder.addCase(updateProjectAsync.fulfilled, (state) => {
       state.loading = ILoadState.succeeded;
       state.error = null;
-      // The list will be refreshed by the auto-dispatched fetchProjectsAsync
+      // Note: The projects list is refreshed via fetchProjectsAsync in the thunk
     });
     builder.addCase(updateProjectAsync.rejected, (state, action) => {
       state.loading = ILoadState.failed;
@@ -88,11 +105,12 @@ const projectsSlice = createSlice({
     // ========== deleteProjectAsync ==========
     builder.addCase(deleteProjectAsync.pending, (state) => {
       state.loading = ILoadState.pending;
+      state.error = null;
     });
     builder.addCase(deleteProjectAsync.fulfilled, (state) => {
       state.loading = ILoadState.succeeded;
       state.error = null;
-      // The list will be refreshed by the auto-dispatched fetchProjectsAsync
+      // Note: The projects list is refreshed via fetchProjectsAsync in the thunk
     });
     builder.addCase(deleteProjectAsync.rejected, (state, action) => {
       state.loading = ILoadState.failed;
@@ -102,4 +120,12 @@ const projectsSlice = createSlice({
 });
 
 export const projectsReducer = projectsSlice.reducer;
-export const { clearProjectsError, clearSingleProject, clearProjectsList } = projectsSlice.actions;
+export const {
+  setProjectsLoading,
+  setProjectLoading,
+  setProjectsError,
+  clearProjectsError,
+  clearProjectsList,
+  clearSingleProject,
+  clearProjectsState,
+} = projectsSlice.actions;

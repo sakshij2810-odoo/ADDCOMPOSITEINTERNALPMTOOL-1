@@ -100,7 +100,7 @@ export interface IStoreState {
     taskList: ITaskListState;
   };
   projects: {
-    projectList: IProjectState;
+    projectsList: IProjectState;
   };
 }
 
