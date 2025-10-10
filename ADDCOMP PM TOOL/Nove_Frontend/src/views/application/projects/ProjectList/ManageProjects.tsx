@@ -196,7 +196,7 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
             </Grid>
 
             {/* Legal Entity */}
-            <Grid item xs={12} md={6}>
+            {/* <Grid item xs={12} md={6}>
               <TextField
                 fullWidth
                 label="Legal Entity"
@@ -204,7 +204,7 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
                 value={formik.values.legal_entity || ''}
                 onChange={formik.handleChange}
               />
-            </Grid>
+            </Grid> */}
 
             {/* Status */}
             <Grid item xs={12} md={6}>

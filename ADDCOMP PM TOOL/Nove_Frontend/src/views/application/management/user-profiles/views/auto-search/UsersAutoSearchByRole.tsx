@@ -59,7 +59,7 @@ export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) =
 
   return (
     <>
-      {label && <CustomFormLabel>{label}</CustomFormLabel>}
+     
       <Autocomplete
         options={usersList}
         sx={{
@@ -87,6 +87,7 @@ export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) =
         renderInput={(params) => (
           <CustomTextField
             {...params}
+            label={label}
             fullWidth
             value={value}
             disabled={disabled}
