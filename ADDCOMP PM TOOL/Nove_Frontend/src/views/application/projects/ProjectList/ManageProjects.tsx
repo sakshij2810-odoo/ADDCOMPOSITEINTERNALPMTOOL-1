@@ -49,9 +49,12 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
   const dispatch = useDispatchWrapper();
   const { user } = useAuth();
 
-  const { list, totalRecords, loading: reduxLoading, error: reduxError } = useSelector(
-    (storeState: IStoreState) => storeState.projects.projectsList
-  );
+  const {
+    list,
+    totalRecords,
+    loading: reduxLoading,
+    error: reduxError,
+  } = useSelector((storeState: IStoreState) => storeState.projects.projectsList);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -160,9 +163,9 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
             <Grid item xs={12} md={6}>
               <TextField
                 fullWidth
-                label="Title"
-                name="title"
-                value={formik.values.title || ''}
+                label="Project Manager"
+                name="project_manager_name"
+                value={formik.values.project_manager_name || ''}
                 onChange={formik.handleChange}
               />
             </Grid>
