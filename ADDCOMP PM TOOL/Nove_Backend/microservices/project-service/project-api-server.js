@@ -564,8 +564,8 @@ app.post("/api/v1/project/upsert-project", async (req, res) => {
     let isUpdate = false;
     let existingProject = null;
 
-    // Check if project_uuid is provided and exists
-    if (project_uuid) {
+    // Check if project_uuid is provided and exists (not empty string)
+    if (project_uuid && project_uuid.trim() !== "") {
       const checkQuery = "SELECT project_uuid, project_id FROM project_fact WHERE project_uuid = $1";
       const checkResult = await pool.query(checkQuery, [project_uuid]);
       

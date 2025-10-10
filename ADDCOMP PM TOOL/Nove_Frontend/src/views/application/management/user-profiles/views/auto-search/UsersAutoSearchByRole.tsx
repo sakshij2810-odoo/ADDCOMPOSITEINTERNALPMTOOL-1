@@ -2,8 +2,8 @@
 import React from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import { defaultUserProfile, IUserProfile } from 'src/redux';
-import { CustomFormLabel, CustomTextField } from 'src/mui-components/formsComponents';
 import axios_base_api from 'src/utils/axios-base-api';
+import { TextField } from '@mui/material';
 
 const INITIAL_STATE: IUserProfile = defaultUserProfile;
 
@@ -59,13 +59,12 @@ export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) =
 
   return (
     <>
-     
       <Autocomplete
         options={usersList}
         sx={{
           '.MuiOutlinedInput-root': {
-            paddingTop: '2px',
-            paddingBottom: '2px',
+            paddingTop: '8px',
+            paddingBottom: '8px',
             fontSize: '0.8rem',
             color: 'rgb(38, 38, 38)',
           },
@@ -85,7 +84,7 @@ export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) =
           }
         }}
         renderInput={(params) => (
-          <CustomTextField
+          <TextField
             {...params}
             label={label}
             fullWidth

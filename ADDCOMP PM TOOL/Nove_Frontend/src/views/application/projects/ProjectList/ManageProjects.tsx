@@ -177,14 +177,14 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
             <Grid item xs={12} md={6}>
               <UsersAutoSearchByRole
                 label="Project Manager *"
-                value={formik.values.project_manager_uuid || ''}
+                value={formik.values.project_manager_uuid ?? ''}
                 onSelect={(selectedUser: any) => {
                   if (selectedUser && selectedUser.user_uuid) {
                     formik.setFieldValue('project_manager_uuid', selectedUser.user_uuid);
                     formik.setFieldValue('project_manager_name', selectedUser.full_name || `${selectedUser.first_name} ${selectedUser.last_name || ''}`);
                   } else {
-                    formik.setFieldValue('project_manager_uuid', '');
-                    formik.setFieldValue('project_manager_name', '');
+                    formik.setFieldValue('project_manager_uuid', null);
+                    formik.setFieldValue('project_manager_name', null);
                   }
                 }}
                 error={
