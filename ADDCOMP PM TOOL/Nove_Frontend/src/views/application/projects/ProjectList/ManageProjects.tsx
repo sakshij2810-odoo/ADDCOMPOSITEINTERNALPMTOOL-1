@@ -23,9 +23,7 @@ import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { useFormik } from 'formik';
 import { initialProject } from 'src/redux/child-reducers/projects/projects.state';
 import { IProject } from 'src/redux/child-reducers/projects/projects.types';
-import {
-  upsertProjectAsync,
-} from 'src/redux/child-reducers/projects/projects.actions';
+import { upsertProjectAsync } from 'src/redux/child-reducers/projects/projects.actions';
 import { ILoadState } from 'src/redux/store.enums';
 import { PageContainer } from 'src/components/container/PageContainer';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -80,17 +78,35 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
     onSubmit: async (values) => {
       console.log('🚀 [MANAGE PROJECTS] Form submitted with values:', values);
       console.log('🔍 [MANAGE PROJECTS] Is update:', isUpdate);
-      
+
       setLoading(true);
       setError(null);
 
       const projectData = {
         ...values,
         project_uuid: values.project_uuid || undefined,
-        estimated_days: values.estimated_days !== '' && values.estimated_days !== null && values.estimated_days !== undefined ? Number(values.estimated_days) : null,
-        actual_days: values.actual_days !== '' && values.actual_days !== null && values.actual_days !== undefined ? Number(values.actual_days) : null,
-        budget: values.budget !== '' && values.budget !== null && values.budget !== undefined ? Number(values.budget) : null,
-        actual_cost: values.actual_cost !== '' && values.actual_cost !== null && values.actual_cost !== undefined ? Number(values.actual_cost) : null,
+        estimated_days:
+          values.estimated_days !== '' &&
+          values.estimated_days !== null &&
+          values.estimated_days !== undefined
+            ? Number(values.estimated_days)
+            : null,
+        actual_days:
+          values.actual_days !== '' &&
+          values.actual_days !== null &&
+          values.actual_days !== undefined
+            ? Number(values.actual_days)
+            : null,
+        budget:
+          values.budget !== '' && values.budget !== null && values.budget !== undefined
+            ? Number(values.budget)
+            : null,
+        actual_cost:
+          values.actual_cost !== '' &&
+          values.actual_cost !== null &&
+          values.actual_cost !== undefined
+            ? Number(values.actual_cost)
+            : null,
       };
 
       dispatch(
@@ -99,7 +115,10 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
           callback: (success, upsertedProject) => {
             setLoading(false);
             if (success) {
-              console.log(`✅ [MANAGE PROJECTS] Project ${isUpdate ? 'updated' : 'created'} successfully:`, upsertedProject);
+              console.log(
+                `✅ [MANAGE PROJECTS] Project ${isUpdate ? 'updated' : 'created'} successfully:`,
+                upsertedProject
+              );
               onSuccess?.();
               onClose();
             } else {
@@ -113,6 +132,7 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
     },
   });
 
+  console.log('values.....', formik.values);
   useEffect(() => {
     if (!open) {
       formik.resetForm();
@@ -411,7 +431,7 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
               console.log('📝 [MANAGE PROJECTS] Formik errors:', formik.errors);
               console.log('👆 [MANAGE PROJECTS] Formik touched:', formik.touched);
               console.log('✅ [MANAGE PROJECTS] Formik isValid:', formik.isValid);
-              
+
               // Mark all fields as touched to show validation errors
               if (Object.keys(formik.errors).length > 0) {
                 formik.setTouched({
