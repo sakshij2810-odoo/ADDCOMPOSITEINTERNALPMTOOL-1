@@ -24,8 +24,7 @@ import { useFormik } from 'formik';
 import { initialProject } from 'src/redux/child-reducers/projects/projects.state';
 import { IProject } from 'src/redux/child-reducers/projects/projects.types';
 import {
-  createProjectAsync,
-  updateProjectAsync,
+  upsertProjectAsync,
 } from 'src/redux/child-reducers/projects/projects.actions';
 import { ILoadState } from 'src/redux/store.enums';
 import { PageContainer } from 'src/components/container/PageContainer';
@@ -89,37 +88,23 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
         actual_cost: values.actual_cost !== '' && values.actual_cost !== null && values.actual_cost !== undefined ? Number(values.actual_cost) : null,
       };
 
-      if (isUpdate) {
-        dispatch(
-          updateProjectAsync({
-            projectData: projectData as any,
-            callback: (success, updatedProject) => {
-              setLoading(false);
-              if (success) {
-                onSuccess?.();
-                onClose();
-              } else {
-                setError('Failed to update project');
-              }
-            },
-          })
-        );
-      } else {
-        dispatch(
-          createProjectAsync({
-            projectData: projectData,
-            callback: (success, newProject) => {
-              setLoading(false);
-              if (success) {
-                onSuccess?.();
-                onClose();
-              } else {
-                setError('Failed to create project');
-              }
-            },
-          })
-        );
-      }
+      dispatch(
+        upsertProjectAsync({
+          projectData: projectData,
+          callback: (success, upsertedProject) => {
+            setLoading(false);
+            if (success) {
+              console.log(`✅ [MANAGE PROJECTS] Project ${isUpdate ? 'updated' : 'created'} successfully:`, upsertedProject);
+              onSuccess?.();
+              onClose();
+            } else {
+              const errorMsg = `Failed to ${isUpdate ? 'update' : 'create'} project`;
+              console.error(`❌ [MANAGE PROJECTS] ${errorMsg}`);
+              setError(errorMsg);
+            }
+          },
+        })
+      );
     },
   });
 
