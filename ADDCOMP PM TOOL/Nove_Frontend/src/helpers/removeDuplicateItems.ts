@@ -1,5 +1,4 @@
-import { ICountryState, ICustomer, ITaskCategory, IUserProfile } from 'src/redux';
-import { IProject } from 'src/types/project';
+import { ICountryState, ICustomer, IProject, ITaskCategory, IUserProfile } from 'src/redux';
 
 type IRemoveDuplicateItems = ICustomer | IUserProfile | IProject | ITaskCategory | ICountryState;
 

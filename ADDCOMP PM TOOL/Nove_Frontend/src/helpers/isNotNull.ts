@@ -1,4 +1,32 @@
-import { IQuoteLayout } from "../redux/quote";
+export interface IQuoteLayout {
+  title: string;
+  description: string;
+  attachment: string;
+  items: IQuoteLayoutItem[];
+  discount_average: number;
+  price: number;
+  total: number;
+}
+
+export interface IQuoteLayoutItem {
+  product_uuid: string;
+  product_name: string;
+  product_type: string;
+  product_code: string;
+  description: string;
+  code_no: string;
+  length: number | null;
+  width: number | null;
+  height: number | null;
+  metal: string;
+  wood: string;
+  acrylic: string;
+  quantity: number;
+  price: number;
+  discount: number;
+  total: number;
+  attachment: string;
+}
 
 export const isNotNull = (value: string | number | null | undefined) => {
   return Number(value) || 0;
@@ -10,7 +38,7 @@ export const calculateDiscount = (amount: number, tax: number) => {
 
 export const calculateDiscountV2 = (
   amount: string | number | null | undefined,
-  tax: string | number | null | undefined,
+  tax: string | number | null | undefined
 ) => {
   let discount = (isNotNull(amount) * isNotNull(tax)) / 100;
   let remainingAmount = isNotNull(amount) - discount;
@@ -23,7 +51,7 @@ export const calculateTax = (amount: number, tax: number) => {
 
 export const calculateTaxV2 = (
   amount: string | number | null | undefined,
-  tax: string | number | null | undefined,
+  tax: string | number | null | undefined
 ) => {
   return (isNotNull(amount) * isNotNull(tax)) / 100;
 };
@@ -77,26 +105,20 @@ export const CalculateAllDiscounts = ({
 
   let discountedValue = 0;
   if (isNotNull(discount) > 0) {
-    discountedValue = calculateDiscount(
-      allProductsAmountTotal,
-      isNotNull(discount),
-    );
+    discountedValue = calculateDiscount(allProductsAmountTotal, isNotNull(discount));
     allProductsAmountTotal -= discountedValue;
   }
   let additionalDiscountValue = 0;
   if (isNotNull(additionalDiscount) > 0) {
     additionalDiscountValue = calculateDiscount(
       allProductsAmountTotal,
-      isNotNull(additionalDiscount),
+      isNotNull(additionalDiscount)
     );
     allProductsAmountTotal -= additionalDiscountValue;
   }
   let specialDiscountValue = 0;
   if (isNotNull(specialDiscount) > 0) {
-    specialDiscountValue = calculateDiscount(
-      allProductsAmountTotal,
-      isNotNull(specialDiscount),
-    );
+    specialDiscountValue = calculateDiscount(allProductsAmountTotal, isNotNull(specialDiscount));
     allProductsAmountTotal -= specialDiscountValue;
   }
 
@@ -114,7 +136,7 @@ export const CalculateAllDiscounts = ({
 
   let totalAmountAfterTax =
     allProductsAmountTotal + totalGSTTax + totalCustomDuty + totalLabourCess;
-  if (roundOffCheck === "Y") {
+  if (roundOffCheck === 'Y') {
     allProductsAmountTotal = Math.round(allProductsAmountTotal);
     totalAmountAfterTax = Math.round(totalAmountAfterTax);
   }
@@ -136,5 +158,5 @@ export const CalculateAllDiscounts = ({
 export function displayPriceFormat(value: string | number | null) {
   return isNotNull(value)
     .toString()
-    .replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ",");
+    .replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
 }

@@ -156,22 +156,21 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
 
       setLoading(true);
       dispatch(
-        upsertTaskListItemAsync(
-          {
+        upsertTaskListItemAsync({
+          task: {
             ...finalValues,
             type: values.type,
-            ...(!values.task_uuid && company.customer_uuid && {
-              billing_company_uuid: company.customer_uuid,
-              billing_company_name: company.company_name || '',
-            }),
+            ...(!values.task_uuid &&
+              company.customer_uuid && {
+                billing_company_uuid: company.customer_uuid,
+                billing_company_name: company.company_name || '',
+              }),
           },
-          (isSuccess) => {
-            if (isSuccess) {
-              onAdd();
-            }
+          onSuccess: () => {
+            onAdd();
             setLoading(false);
-          }
-        )
+          },
+        })
       );
     },
   });

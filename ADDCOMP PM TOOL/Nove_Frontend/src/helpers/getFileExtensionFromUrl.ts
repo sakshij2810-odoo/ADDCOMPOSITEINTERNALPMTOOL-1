@@ -1,3 +1,3 @@
 export const getFileExtensionFromUrl = (url: string) => {
-  return url.split(".").pop() || "";
+  return url.split('.').pop() || '';
 };
