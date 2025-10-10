@@ -65,6 +65,8 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
   const formik = useFormik({
     initialValues: project || initialProject,
     enableReinitialize: true,
+    validateOnChange: true,
+    validateOnBlur: true,
     validate: (values) => {
       const errors: any = {};
       if (!values.project_name) {
@@ -76,6 +78,9 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
       return errors;
     },
     onSubmit: async (values) => {
+      console.log('🚀 [MANAGE PROJECTS] Form submitted with values:', values);
+      console.log('🔍 [MANAGE PROJECTS] Is update:', isUpdate);
+      
       setLoading(true);
       setError(null);
 
@@ -401,6 +406,20 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
             variant="contained"
             disabled={isAnyLoading}
             startIcon={isAnyLoading && <CircularProgress size={20} />}
+            onClick={() => {
+              console.log('🔘 [MANAGE PROJECTS] Submit button clicked');
+              console.log('📝 [MANAGE PROJECTS] Formik errors:', formik.errors);
+              console.log('👆 [MANAGE PROJECTS] Formik touched:', formik.touched);
+              console.log('✅ [MANAGE PROJECTS] Formik isValid:', formik.isValid);
+              
+              // Mark all fields as touched to show validation errors
+              if (Object.keys(formik.errors).length > 0) {
+                formik.setTouched({
+                  project_name: true,
+                  project_manager_uuid: true,
+                });
+              }
+            }}
           >
             {isAnyLoading ? 'Saving...' : isUpdate ? 'Update Project' : 'Create Project'}
           </Button>
