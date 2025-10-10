@@ -520,6 +520,229 @@ app.put("/api/v1/project/update-project", async (req, res) => {
   }
 });
 
+// Upsert project (Create or Update)
+app.post("/api/v1/project/upsert-project", async (req, res) => {
+  try {
+    const {
+      project_uuid,
+      project_name,
+      title,
+      legal_entity,
+      project_manager_uuid,
+      project_manager_name,
+      finance_manager_uuid,
+      finance_manager_name,
+      status = "ACTIVE",
+      start_date,
+      end_date,
+      remarks,
+      billing_company_uuid,
+      billing_company_name,
+      estimated_days,
+      actual_days,
+      budget,
+      actual_cost,
+      client_uuid,
+      client_name,
+      google_drive_folder_id,
+      google_calendar_id,
+      google_chat_space_id,
+      tags,
+      metadata,
+    } = req.body;
+
+    const user_uuid = req.headers["auth-user-uuid"] || req.headers["x-user-id"];
+    const user_name = req.headers["auth-user-name"] || "System";
+
+    // Validation
+    if (!project_name) {
+      return res.status(400).json(
+        createApiResponse(false, "Project name is required", null)
+      );
+    }
+
+    let isUpdate = false;
+    let existingProject = null;
+
+    // Check if project_uuid is provided and exists
+    if (project_uuid) {
+      const checkQuery = "SELECT project_uuid, project_id FROM project_fact WHERE project_uuid = $1";
+      const checkResult = await pool.query(checkQuery, [project_uuid]);
+      
+      if (checkResult.rows.length > 0) {
+        isUpdate = true;
+        existingProject = checkResult.rows[0];
+      }
+    }
+
+    let result;
+
+    if (isUpdate) {
+      // UPDATE existing project
+      console.log(`🔄 [PROJECT SERVICE] Upserting (UPDATE) project: ${project_uuid}`);
+      
+      const updateQuery = `
+        UPDATE project_fact
+        SET
+          project_name = COALESCE($1, project_name),
+          title = COALESCE($2, title),
+          legal_entity = COALESCE($3, legal_entity),
+          project_manager_uuid = COALESCE($4, project_manager_uuid),
+          project_manager_name = COALESCE($5, project_manager_name),
+          finance_manager_uuid = COALESCE($6, finance_manager_uuid),
+          finance_manager_name = COALESCE($7, finance_manager_name),
+          status = COALESCE($8, status),
+          start_date = COALESCE($9, start_date),
+          end_date = COALESCE($10, end_date),
+          remarks = COALESCE($11, remarks),
+          billing_company_uuid = COALESCE($12, billing_company_uuid),
+          billing_company_name = COALESCE($13, billing_company_name),
+          estimated_days = COALESCE($14, estimated_days),
+          actual_days = COALESCE($15, actual_days),
+          budget = COALESCE($16, budget),
+          actual_cost = COALESCE($17, actual_cost),
+          client_uuid = COALESCE($18, client_uuid),
+          client_name = COALESCE($19, client_name),
+          google_drive_folder_id = COALESCE($20, google_drive_folder_id),
+          google_calendar_id = COALESCE($21, google_calendar_id),
+          google_chat_space_id = COALESCE($22, google_chat_space_id),
+          tags = COALESCE($23, tags),
+          metadata = COALESCE($24, metadata),
+          modified_by_uuid = $25,
+          modified_by_name = $26
+        WHERE project_uuid = $27
+        RETURNING *
+      `;
+
+      const updateValues = [
+        project_name,
+        title,
+        legal_entity,
+        project_manager_uuid,
+        project_manager_name,
+        finance_manager_uuid,
+        finance_manager_name,
+        status,
+        start_date,
+        end_date,
+        remarks,
+        billing_company_uuid,
+        billing_company_name,
+        estimated_days,
+        actual_days,
+        budget,
+        actual_cost,
+        client_uuid,
+        client_name,
+        google_drive_folder_id,
+        google_calendar_id,
+        google_chat_space_id,
+        tags,
+        metadata,
+        user_uuid,
+        user_name,
+        project_uuid,
+      ];
+
+      result = await pool.query(updateQuery, updateValues);
+      console.log(`✅ [PROJECT SERVICE] Updated project: ${result.rows[0].project_name}`);
+
+    } else {
+      // CREATE new project
+      console.log(`🆕 [PROJECT SERVICE] Upserting (CREATE) new project: ${project_name}`);
+      
+      // Generate project ID
+      const project_id = await generateProjectId();
+
+      const createQuery = `
+        INSERT INTO project_fact (
+          project_id,
+          project_name,
+          title,
+          legal_entity,
+          project_manager_uuid,
+          project_manager_name,
+          finance_manager_uuid,
+          finance_manager_name,
+          status,
+          start_date,
+          end_date,
+          remarks,
+          billing_company_uuid,
+          billing_company_name,
+          estimated_days,
+          actual_days,
+          budget,
+          actual_cost,
+          client_uuid,
+          client_name,
+          google_drive_folder_id,
+          google_calendar_id,
+          google_chat_space_id,
+          tags,
+          metadata,
+          created_by_uuid,
+          created_by_name,
+          modified_by_uuid,
+          modified_by_name
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29)
+        RETURNING *
+      `;
+
+      const createValues = [
+        project_id,
+        project_name,
+        title,
+        legal_entity,
+        project_manager_uuid,
+        project_manager_name,
+        finance_manager_uuid,
+        finance_manager_name,
+        status,
+        start_date,
+        end_date,
+        remarks,
+        billing_company_uuid,
+        billing_company_name,
+        estimated_days,
+        actual_days,
+        budget,
+        actual_cost,
+        client_uuid,
+        client_name,
+        google_drive_folder_id,
+        google_calendar_id,
+        google_chat_space_id,
+        tags,
+        metadata,
+        user_uuid,
+        user_name,
+        user_uuid,
+        user_name,
+      ];
+
+      result = await pool.query(createQuery, createValues);
+      console.log(`✅ [PROJECT SERVICE] Created project: ${project_name} (${project_id})`);
+    }
+
+    res.status(isUpdate ? 200 : 201).json(
+      createApiResponse(
+        true,
+        isUpdate ? "Project updated successfully" : "Project created successfully",
+        result.rows,
+        1,
+        1
+      )
+    );
+  } catch (error) {
+    console.error("❌ [PROJECT SERVICE] Upsert project error:", error);
+    res.status(500).json(
+      createApiResponse(false, "Internal server error", null)
+    );
+  }
+});
+
 // Delete project (soft delete - set status to INACTIVE)
 app.delete("/api/v1/project/delete-project", async (req, res) => {
   try {
