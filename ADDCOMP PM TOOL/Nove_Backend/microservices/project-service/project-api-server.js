@@ -136,6 +136,17 @@ app.get("/api/v1/project/get-projects", async (req, res) => {
         p.modified_by_name,
         p.create_ts,
         p.insert_ts,
+        p.estimated_days,
+        p.actual_days,
+        p.budget,
+        p.actual_cost,
+        p.client_uuid,
+        p.client_name,
+        p.google_drive_folder_id,
+        p.google_calendar_id,
+        p.google_chat_space_id,
+        p.tags,
+        p.metadata,
         p.create_ts::text as "rowId"
       FROM project_fact p
       ${whereClause}
@@ -201,6 +212,17 @@ app.get("/api/v1/project/get-project", async (req, res) => {
         p.modified_by_name,
         p.create_ts,
         p.insert_ts,
+        p.estimated_days,
+        p.actual_days,
+        p.budget,
+        p.actual_cost,
+        p.client_uuid,
+        p.client_name,
+        p.google_drive_folder_id,
+        p.google_calendar_id,
+        p.google_chat_space_id,
+        p.tags,
+        p.metadata,
         p.create_ts::text as "rowId"
       FROM project_fact p
       WHERE p.project_uuid = $1
@@ -250,6 +272,17 @@ app.post("/api/v1/project/create-project", async (req, res) => {
       remarks,
       billing_company_uuid,
       billing_company_name,
+      estimated_days,
+      actual_days,
+      budget,
+      actual_cost,
+      client_uuid,
+      client_name,
+      google_drive_folder_id,
+      google_calendar_id,
+      google_chat_space_id,
+      tags,
+      metadata,
     } = req.body;
 
     const user_uuid = req.headers["auth-user-uuid"] || req.headers["x-user-id"];
@@ -281,11 +314,22 @@ app.post("/api/v1/project/create-project", async (req, res) => {
         remarks,
         billing_company_uuid,
         billing_company_name,
+        estimated_days,
+        actual_days,
+        budget,
+        actual_cost,
+        client_uuid,
+        client_name,
+        google_drive_folder_id,
+        google_calendar_id,
+        google_chat_space_id,
+        tags,
+        metadata,
         created_by_uuid,
         created_by_name,
         modified_by_uuid,
         modified_by_name
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29)
       RETURNING *
     `;
 
@@ -304,6 +348,17 @@ app.post("/api/v1/project/create-project", async (req, res) => {
       remarks,
       billing_company_uuid,
       billing_company_name,
+      estimated_days,
+      actual_days,
+      budget,
+      actual_cost,
+      client_uuid,
+      client_name,
+      google_drive_folder_id,
+      google_calendar_id,
+      google_chat_space_id,
+      tags,
+      metadata,
       user_uuid,
       user_name,
       user_uuid,
@@ -349,6 +404,17 @@ app.put("/api/v1/project/update-project", async (req, res) => {
       remarks,
       billing_company_uuid,
       billing_company_name,
+      estimated_days,
+      actual_days,
+      budget,
+      actual_cost,
+      client_uuid,
+      client_name,
+      google_drive_folder_id,
+      google_calendar_id,
+      google_chat_space_id,
+      tags,
+      metadata,
     } = req.body;
 
     const user_uuid = req.headers["auth-user-uuid"] || req.headers["x-user-id"];
@@ -386,9 +452,20 @@ app.put("/api/v1/project/update-project", async (req, res) => {
         remarks = COALESCE($11, remarks),
         billing_company_uuid = COALESCE($12, billing_company_uuid),
         billing_company_name = COALESCE($13, billing_company_name),
-        modified_by_uuid = $14,
-        modified_by_name = $15
-      WHERE project_uuid = $16
+        estimated_days = COALESCE($14, estimated_days),
+        actual_days = COALESCE($15, actual_days),
+        budget = COALESCE($16, budget),
+        actual_cost = COALESCE($17, actual_cost),
+        client_uuid = COALESCE($18, client_uuid),
+        client_name = COALESCE($19, client_name),
+        google_drive_folder_id = COALESCE($20, google_drive_folder_id),
+        google_calendar_id = COALESCE($21, google_calendar_id),
+        google_chat_space_id = COALESCE($22, google_chat_space_id),
+        tags = COALESCE($23, tags),
+        metadata = COALESCE($24, metadata),
+        modified_by_uuid = $25,
+        modified_by_name = $26
+      WHERE project_uuid = $27
       RETURNING *
     `;
 
@@ -406,6 +483,17 @@ app.put("/api/v1/project/update-project", async (req, res) => {
       remarks,
       billing_company_uuid,
       billing_company_name,
+      estimated_days,
+      actual_days,
+      budget,
+      actual_cost,
+      client_uuid,
+      client_name,
+      google_drive_folder_id,
+      google_calendar_id,
+      google_chat_space_id,
+      tags,
+      metadata,
       user_uuid,
       user_name,
       project_uuid,

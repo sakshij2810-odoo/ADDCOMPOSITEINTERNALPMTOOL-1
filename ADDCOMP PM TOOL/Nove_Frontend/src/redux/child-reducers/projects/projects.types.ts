@@ -27,6 +27,25 @@ export interface IProject {
   title?: string | null;
   created_by_name: string;
 
+  // Financial tracking fields
+  estimated_days?: number | null;
+  actual_days?: number | null;
+  budget?: number | null;
+  actual_cost?: number | null;
+
+  // Client information
+  client_uuid?: string | null;
+  client_name?: string | null;
+
+  // Google integration fields
+  google_drive_folder_id?: string | null;
+  google_calendar_id?: string | null;
+  google_chat_space_id?: string | null;
+
+  // Categorization and metadata
+  tags?: string[] | null;
+  metadata?: any | null;
+
   // real only
   create_ts?: string;
   insert_ts?: string;
