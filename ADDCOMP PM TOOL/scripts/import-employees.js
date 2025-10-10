@@ -329,13 +329,15 @@ async function importEmployees() {
 
     console.log('🚀 Starting employee import...\n');
 
+    // Get the current max user_fact_unique_id
+    const maxIdResult = await client.query('SELECT COALESCE(MAX(user_fact_unique_id), 0) as max_id FROM users');
+    let nextUniqueId = maxIdResult.rows[0].max_id + 1;
+    console.log(`📊 Starting from user_fact_unique_id: ${nextUniqueId}\n`);
+
     // First pass: Create all employees with basic info
     const employeeMap = new Map();
     
     for (const emp of csvData) {
-      const userUuid = generateUUID(emp.email);
-      employeeMap.set(emp.full_name, userUuid);
-      
       // Split name into first and last
       const nameParts = emp.full_name.split(' ');
       const firstName = nameParts[0];
@@ -349,8 +351,11 @@ async function importEmployees() {
         [emp.email]
       );
 
+      let actualUserUuid;
+
       if (existing.rows.length > 0) {
         console.log(`   ⚠️  User already exists, updating...`);
+        actualUserUuid = existing.rows[0].user_uuid;
         
         await client.query(`
           UPDATE users SET
@@ -377,10 +382,12 @@ async function importEmployees() {
           emp.email
         ]);
       } else {
-        console.log(`   ✅ Creating new user...`);
+        console.log(`   ✅ Creating new user with ID ${nextUniqueId}...`);
+        const userUuid = generateUUID(emp.email);
         
-        await client.query(`
+        const insertResult = await client.query(`
           INSERT INTO users (
+            user_fact_unique_id,
             user_uuid,
             email,
             password_hash,
@@ -397,8 +404,10 @@ async function importEmployees() {
             tags,
             created_by_uuid,
             created_by_name
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+          RETURNING user_uuid
         `, [
+          nextUniqueId++,
           userUuid,
           emp.email,
           '$2b$10$defaulthash', // Default password hash, should be changed on first login
@@ -416,7 +425,12 @@ async function importEmployees() {
           'system',
           'System Import'
         ]);
+        actualUserUuid = insertResult.rows[0].user_uuid;
       }
+      
+      // Store the ACTUAL UUID (from database) in the map
+      employeeMap.set(emp.full_name, actualUserUuid);
+      console.log(`   🔑 UUID: ${actualUserUuid}`);
     }
 
     console.log('\n🔗 Updating manager and coach relationships...\n');
