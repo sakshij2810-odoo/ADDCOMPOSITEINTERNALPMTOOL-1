@@ -84,7 +84,7 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
 
       const projectData = {
         ...values,
-        project_uuid: values.project_uuid || undefined,
+        project_uuid: values.project_uuid ?? null,
         estimated_days:
           values.estimated_days !== '' &&
           values.estimated_days !== null &&

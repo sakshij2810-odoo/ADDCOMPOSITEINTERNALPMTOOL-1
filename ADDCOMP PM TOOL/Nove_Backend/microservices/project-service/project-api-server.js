@@ -30,21 +30,44 @@ const createApiResponse = (success, message, data = null, totalRecords = 0, curr
   };
 };
 
-// Generate project ID
+// Generate project ID with uniqueness check
 const generateProjectId = async () => {
   const prefix = "PROJ";
-  const result = await pool.query(
-    "SELECT project_id FROM project_fact ORDER BY project_fact_id DESC LIMIT 1"
-  );
-  
-  if (result.rows.length === 0) {
-    return `${prefix}-00001`;
+  let attempts = 0;
+  const maxAttempts = 10;
+
+  while (attempts < maxAttempts) {
+    const result = await pool.query(
+      "SELECT project_id FROM project_fact ORDER BY project_fact_id DESC LIMIT 1"
+    );
+    
+    let newNumber;
+    if (result.rows.length === 0) {
+      newNumber = "00001";
+    } else {
+      const lastId = result.rows[0].project_id;
+      const lastNumber = parseInt(lastId.split("-")[1]);
+      newNumber = (lastNumber + 1 + attempts).toString().padStart(5, "0");
+    }
+    
+    const newProjectId = `${prefix}-${newNumber}`;
+    
+    // Check if this ID already exists
+    const checkResult = await pool.query(
+      "SELECT project_id FROM project_fact WHERE project_id = $1",
+      [newProjectId]
+    );
+    
+    if (checkResult.rows.length === 0) {
+      return newProjectId;
+    }
+    
+    attempts++;
   }
   
-  const lastId = result.rows[0].project_id;
-  const lastNumber = parseInt(lastId.split("-")[1]);
-  const newNumber = (lastNumber + 1).toString().padStart(5, "0");
-  return `${prefix}-${newNumber}`;
+  // Fallback: use timestamp-based ID if all attempts fail
+  const timestamp = Date.now().toString().slice(-5);
+  return `${prefix}-${timestamp}`;
 };
 
 // Health check
