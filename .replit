@@ -110,5 +110,5 @@ externalPort = 8008
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["bash", "-c", "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm start & cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm start -- --port 5000 --host 0.0.0.0"]
-build = ["npm", "run", "build:skip-ts"]
+run = ["node", "production-start.js"]
+build = ["sh", "-c", "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build:skip-ts"]

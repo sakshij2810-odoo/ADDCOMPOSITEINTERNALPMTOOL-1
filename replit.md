@@ -134,6 +134,32 @@ The `users` table has been expanded with 7 new fields for employee management an
 - **Kong**: API Gateway (configuration present)
 - **xlsx**: Excel file parsing for data imports
 
+### Production Deployment Strategy
+
+**Deployment Target**: Replit Autoscale (single external port model)
+
+**Architecture**:
+- Frontend serves on port 5000 (externally exposed via port 80)
+- Backend microservices run on internal ports (3000-3009)
+- Frontend proxies API requests to backend gateway via `/api/v1` → `http://localhost:3000`
+
+**Deployment Script**: `production-start.js` orchestrates all services:
+1. Starts all backend microservices sequentially (1 second intervals)
+2. Waits for backend initialization
+3. Starts frontend with Vite preview server on port 5000
+4. Frontend proxies all `/api/v1` requests to API Gateway on port 3000
+5. Handles graceful shutdown with proper cleanup
+
+**Build Process**:
+- Frontend: `npm run build:skip-ts` (builds to `dist/` directory)
+- Backend: No build required (Node.js services run directly)
+
+**Key Configuration**:
+- Vite config includes proxy rules for `/api/v1` → `http://localhost:3000`
+- Only port 5000 externally exposed (mapped to port 80 in production)
+- All backend-to-backend communication uses internal localhost URLs
+- Preview server configured with proper allowed hosts for Replit domains
+
 ## Third-party Integrations
 
 - **Addcomposites oy API**: Integration with existing company systems
