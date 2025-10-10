@@ -29,7 +29,7 @@ import {
   clearScheduleTask,
   upsertScheduleTaskAsync,
 } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
-import { ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
+import { ProjectAutoSearch, ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 import { FileUpload } from 'src/mui-components/FileUpload/FileUpload';
 import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSeach';
 
@@ -380,7 +380,7 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
             fullWidth
             value={values.task_time}
             onChange={(newValue) => {
-              setFieldValue('task_time', moment(newValue).format(STANDARD_APP_TWENTY_FOUR_HOUR_FORMAT));
+              setFieldValue('task_time', newValue.format(STANDARD_APP_TWENTY_FOUR_HOUR_FORMAT));
             }}
           />
         </Grid>
@@ -400,7 +400,7 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 project_manager_uuid: newValue.project_manager_uuid,
               });
             }}
-            error={errors.type_uuid}
+         
           />
         </Grid>
         <Grid item xs={12} lg={12}>
@@ -417,7 +417,7 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 category_uuid: newValue.category_uuid,
               });
             }}
-            error={errors.category_uuid}
+          
           />
         </Grid>
         <Grid item xs={12} lg={12}>
