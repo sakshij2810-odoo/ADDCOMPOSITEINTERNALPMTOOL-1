@@ -44,6 +44,21 @@ The `project_fact` table has been expanded with 11 new fields for enhanced proje
 - **Google Integrations**: `google_drive_folder_id` (text), `google_calendar_id` (text), `google_chat_space_id` (text)
 - **Metadata**: `tags` (text[]), `metadata` (jsonb)
 
+#### Users Table Extended Fields (October 2025)
+The `users` table has been expanded with 7 new fields for employee management and organizational hierarchy:
+- **Company Information**: `company` (text) - Organization/company name
+- **Manager Relationship**: `manager_uuid` (text), `manager_name` (text) - Employee's direct manager
+- **Coach Relationship**: `coach_uuid` (text), `coach_name` (text) - Employee's assigned coach/mentor
+- **Activity Tracking**: `next_activity_deadline` (timestamp) - Upcoming activity or task deadline
+- **Tags**: `tags` (text) - Employee tags and labels
+
+**Employee Import Feature**:
+- Script location: `ADDCOMP PM TOOL/scripts/import-employees.js`
+- Validation script: `ADDCOMP PM TOOL/scripts/validate-employee-relationships.sql`
+- Imports employee CSV data with automatic UUID generation and relationship mapping
+- Handles existing users by updating their information while preserving database UUIDs
+- Validates manager/coach relationships to ensure referential integrity
+
 ### Frontend Architecture
 
 - **Framework**: React 18 with TypeScript
