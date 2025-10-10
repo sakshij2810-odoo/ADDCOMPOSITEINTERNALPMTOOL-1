@@ -151,6 +151,51 @@ export const updateProjectAsync = createAsyncThunk<
   }
 });
 
+// Async action to upsert a project (create or update)
+export const upsertProjectAsync = createAsyncThunk<
+  IProject,
+  {
+    projectData: Partial<IProject>;
+    callback?: (success: boolean, project?: IProject) => void;
+  }
+>('projects/upsertProjectAsync', async ({ projectData, callback }, thunkAPI) => {
+  try {
+    const backendPayload = projectData;
+    const response = await axios.post(`/api/v1/project/upsert-project`, backendPayload);
+
+    if (response.data.success) {
+      const isUpdate = !!projectData.project_uuid;
+      console.log(`✅ [PROJECTS REDUX] Project ${isUpdate ? 'updated' : 'created'} successfully via upsert`);
+      const upsertedProject = response.data.data[0];
+
+      if (callback) {
+        callback(true, upsertedProject);
+      }
+
+      // Refresh the projects list
+      thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+
+      return upsertedProject;
+    } else {
+      console.error('❌ [PROJECTS REDUX] Upsert project failed:', response.data.message);
+
+      if (callback) {
+        callback(false);
+      }
+
+      return thunkAPI.rejectWithValue(response.data.message || 'Failed to upsert project');
+    }
+  } catch (error: any) {
+    console.error('❌ [PROJECTS REDUX] Upsert project error:', error);
+
+    if (callback) {
+      callback(false);
+    }
+
+    return thunkAPI.rejectWithValue(error.message || 'Failed to upsert project');
+  }
+});
+
 // Async action to delete a project
 export const deleteProjectAsync = createAsyncThunk<
   string,
