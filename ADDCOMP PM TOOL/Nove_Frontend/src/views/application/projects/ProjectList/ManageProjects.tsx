@@ -173,14 +173,25 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
               />
             </Grid>
 
-            {/* Title */}
+            {/* Project Manager */}
             <Grid item xs={12} md={6}>
-              <TextField
-                fullWidth
-                label="Project Manager"
-                name="project_manager_name"
-                value={formik.values.project_manager_name || ''}
-                onChange={formik.handleChange}
+              <UsersAutoSearchByRole
+                label="Project Manager *"
+                value={formik.values.project_manager_uuid || ''}
+                onSelect={(selectedUser: any) => {
+                  if (selectedUser && selectedUser.user_uuid) {
+                    formik.setFieldValue('project_manager_uuid', selectedUser.user_uuid);
+                    formik.setFieldValue('project_manager_name', selectedUser.full_name || `${selectedUser.first_name} ${selectedUser.last_name || ''}`);
+                  } else {
+                    formik.setFieldValue('project_manager_uuid', '');
+                    formik.setFieldValue('project_manager_name', '');
+                  }
+                }}
+                error={
+                  formik.touched.project_manager_uuid &&
+                  Boolean(formik.errors.project_manager_uuid)
+                }
+                helperText={formik.touched.project_manager_uuid && formik.errors.project_manager_uuid as string}
               />
             </Grid>
 
@@ -211,65 +222,6 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
                 <MenuItem value="ON_HOLD">On Hold</MenuItem>
               </TextField>
             </Grid>
-
-            {/* Project Manager */}
-            {/* <Grid item xs={12} md={6}>
-              <UsersAutoSearchByRole
-                label="Project Manager *"
-                value={
-                  formik.values.project_manager_uuid
-                    ? [
-                        {
-                          user_uuid: formik.values.project_manager_uuid,
-                          full_name: formik.values.project_manager_name || '',
-                        },
-                      ]
-                    : []
-                }
-                onChange={(selectedUsers: any[]) => {
-                  if (selectedUsers && selectedUsers.length > 0) {
-                    formik.setFieldValue('project_manager_uuid', selectedUsers[0].user_uuid);
-                    formik.setFieldValue('project_manager_name', selectedUsers[0].full_name);
-                  } else {
-                    formik.setFieldValue('project_manager_uuid', '');
-                    formik.setFieldValue('project_manager_name', '');
-                  }
-                }}
-                error={
-                  formik.touched.project_manager_uuid &&
-                  Boolean(formik.errors.project_manager_uuid)
-                }
-             
-                multiSearch={false}
-              />
-            </Grid> */}
-
-            {/* Finance Manager */}
-            {/* <Grid item xs={12} md={6}>
-              <UsersAutoSearchByRole
-                label="Finance Manager"
-                value={
-                  formik.values.finance_manager_uuid
-                    ? [
-                        {
-                          user_uuid: formik.values.finance_manager_uuid,
-                          full_name: formik.values.finance_manager_name || '',
-                        },
-                      ]
-                    : []
-                }
-                onChange={(selectedUsers: any[]) => {
-                  if (selectedUsers && selectedUsers.length > 0) {
-                    formik.setFieldValue('finance_manager_uuid', selectedUsers[0].user_uuid);
-                    formik.setFieldValue('finance_manager_name', selectedUsers[0].full_name);
-                  } else {
-                    formik.setFieldValue('finance_manager_uuid', '');
-                    formik.setFieldValue('finance_manager_name', '');
-                  }
-                }}
-                multiSearch={false}
-              />
-            </Grid> */}
 
             {/* Start Date */}
             <Grid item xs={12} md={6}>
