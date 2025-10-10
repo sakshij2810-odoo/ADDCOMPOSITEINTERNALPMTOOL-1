@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Chip, Grid, MenuItem, Select } from '@mui/material';
 import { Formik, useFormik } from 'formik';
 import moment, { weekdays } from 'moment';
-import { IScheduleTask } from 'src/redux/child-reducers/scheduleTask.types';
+
 import { initialScheduleTask } from 'src/redux/child-reducers/scheduleTask/defaultState';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
@@ -160,7 +160,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
             fullWidth
             value={values.title}
             error={errors.title ? true : false}
-            helperText={errors.title}
             onChange={handleChange}
           />
         </Grid>
@@ -176,7 +175,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
             multiline
             rows={4}
             error={errors.description ? true : false}
-            helperText={errors.description}
             onChange={handleChange}
           />
         </Grid>
@@ -200,7 +198,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
               };
             })}
             error={errors.type ? true : false}
-            helperText={errors.type}
           />
         </Grid>
         {values.task_type === 'yearly' && (
@@ -223,7 +220,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 };
               })}
               error={errors.type ? true : false}
-              helperText={errors.type}
             />
           </Grid>
         )}
@@ -277,7 +273,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 };
               })}
               error={errors.type ? true : false}
-              helperText={errors.type}
             />
           </Grid>
         )}
@@ -301,7 +296,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 };
               })}
               error={errors.type ? true : false}
-              helperText={errors.type}
             />
           </Grid>
         )}
@@ -376,7 +370,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
               fullWidth
               value={values.task_interval}
               error={errors.task_interval ? true : false}
-              helperText={errors.task_interval}
               onChange={handleChange}
             />
           </Grid>
@@ -387,7 +380,7 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
             fullWidth
             value={values.task_time}
             onChange={(newValue) => {
-              setFieldValue('task_time', newValue.format(STANDARD_APP_TWENTY_FOUR_HOUR_FORMAT));
+              setFieldValue('task_time', moment(newValue).format(STANDARD_APP_TWENTY_FOUR_HOUR_FORMAT));
             }}
           />
         </Grid>

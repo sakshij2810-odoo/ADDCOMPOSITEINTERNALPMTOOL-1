@@ -1,13 +1,13 @@
-import { Avatar, Box, Stack, Typography } from '@mui/material'
-import React from 'react'
-import { IComment } from 'src/redux'
-import { fDate } from 'src/utils/format-time'
+import { Avatar, Box, Stack, Typography } from '@mui/material';
+import React from 'react';
+import { IComment } from 'src/redux';
+import { fDate } from 'src/utils/format-time';
 
 interface ISingleCommentDetailsPoprs {
-  comment: IComment
+  comment: IComment;
 }
 export const SingleCommentDetails: React.FC<ISingleCommentDetailsPoprs> = ({ comment }) => {
-  const { created_by_name, comment_remark, create_ts } = comment
+  const { created_by_name, comment_remark, create_ts } = comment;
   return (
     <Box
       sx={{
@@ -15,15 +15,12 @@ export const SingleCommentDetails: React.FC<ISingleCommentDetailsPoprs> = ({ com
         display: 'flex',
         position: 'relative',
         // ...(hasReply && { pl: 8 }),
-        borderBottom: (theme) => `solid 1px ${theme.vars.palette.divider}`
+        borderBottom: (theme) => `solid 1px ${theme.vars.palette.divider}`,
       }}
     >
-      <Avatar alt={created_by_name || ""} src={""} sx={{ mr: 2, width: 48, height: 48 }} />
+      <Avatar alt={created_by_name || ''} src={''} sx={{ mr: 2, width: 48, height: 48 }} />
 
-      <Stack
-        flexGrow={1}
-        sx={{ pb: 3 }}
-      >
+      <Stack flexGrow={1} sx={{ pb: 3 }}>
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
           {created_by_name}
         </Typography>
@@ -47,7 +44,6 @@ export const SingleCommentDetails: React.FC<ISingleCommentDetailsPoprs> = ({ com
           </Box>
         )} */}
       </Stack>
-
     </Box>
-  )
-}
+  );
+};

@@ -1,35 +1,34 @@
-import { Divider, Stack, Typography } from '@mui/material'
-import React, { useEffect } from 'react'
-import { AddNewCommentFrom } from './compoents/AddNewCommentFrom'
-import { defaultComment, fetchMultipleCommentsWithArgsAsync, ICommentModule, IStoreState, useAppDispatch, useAppSelector } from 'src/redux';
+import { Divider, Stack, Typography } from '@mui/material';
+import React, { useEffect } from 'react';
+import { AddNewCommentFrom } from './compoents/AddNewCommentFrom';
+import {
+    defaultComment,
+    fetchMultipleCommentsWithArgsAsync,
+    ICommentModule,
+    IStoreState,
+    useAppDispatch,
+    useAppSelector,
+} from 'src/redux';
 import { CommentsList } from './compoents/CommentsList';
 
-
 export interface ICommentModuleProps {
-    module_uuid: string
-    module_name: ICommentModule
+    module_uuid: string;
+    module_name: ICommentModule;
 }
 
-export const CommentModule: React.FC<ICommentModuleProps> = ({
-    module_uuid, module_name
-}) => {
-
+export const CommentModule: React.FC<ICommentModuleProps> = ({ module_uuid, module_name }) => {
     const dispatch = useAppDispatch();
 
     const {
         data: multipleDataArray,
         count: totalCount,
-        loading: dataLoading
-    } = useAppSelector((storeState: IStoreState) => storeState.comments.all_comments);
-
+        loading: dataLoading,
+    } = useAppSelector((storeState: IStoreState) => storeState.comments.allComments);
 
     useEffect(() => {
-        if (!module_uuid) return
-        dispatch(fetchMultipleCommentsWithArgsAsync(module_uuid))
-    }, [module_uuid])
-
-
-
+        if (!module_uuid) return;
+        dispatch(fetchMultipleCommentsWithArgsAsync(module_uuid));
+    }, [module_uuid]);
 
     return (
         <div>
@@ -45,5 +44,5 @@ export const CommentModule: React.FC<ICommentModuleProps> = ({
 
             <CommentsList comments={multipleDataArray} />
         </div>
-    )
-}
+    );
+};

@@ -1,56 +1,57 @@
 import { LoadingButton } from '@mui/lab';
 import { IconButton, Stack } from '@mui/material';
 import { useFormik } from 'formik';
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import { Iconify } from 'src/components/iconify';
 import { MuiFormFields } from 'src/mui-components';
-import { defaultComment, ICommentModule, upsertSingleCommentWithCallbackAsync, useAppDispatch } from 'src/redux';
+import {
+    defaultComment,
+    ICommentModule,
+    upsertSingleCommentWithCallbackAsync,
+    useAppDispatch,
+} from 'src/redux';
 
 export interface IAddNewCommentFromProps {
-    module_uuid: string
-    module_name: ICommentModule
+    module_uuid: string;
+    module_name: ICommentModule;
 }
 
 export const AddNewCommentFrom: React.FC<IAddNewCommentFromProps> = ({
-    module_uuid, module_name
+    module_uuid,
+    module_name,
 }) => {
-    const [saveLoading, setSaveLoading] = useState(false)
-    const dispatch = useAppDispatch()
+    const [saveLoading, setSaveLoading] = useState(false);
+    const dispatch = useAppDispatch();
 
-    const {
-        values,
-        errors,
-        isSubmitting,
-        setValues,
-        setFieldValue,
-        handleChange,
-        handleSubmit
-    } = useFormik({
-        initialValues: {
-            ...defaultComment,
-            module_uuid,
-            module_name
-        },
-        validate: values => {
-            let errors: any = {}
-            if (!values.comment_remark) {
-                errors.comment_remark = "*This is required field"
-            }
-            return errors
-        },
-        onSubmit: values => {
-            setSaveLoading(true)
-            dispatch(upsertSingleCommentWithCallbackAsync({
-                payload: values, onSuccess(isSuccess, data) {
-                    if (isSuccess) {
-                        setFieldValue("comment_remark", "")
-                    }
-                    setSaveLoading(false)
-                },
-            }))
-        },
-    });
-
+    const { values, errors, isSubmitting, setValues, setFieldValue, handleChange, handleSubmit } =
+        useFormik({
+            initialValues: {
+                ...defaultComment,
+                module_uuid,
+                module_name,
+            },
+            validate: (values) => {
+                let errors: any = {};
+                if (!values.comment_remark) {
+                    errors.comment_remark = '*This is required field';
+                }
+                return errors;
+            },
+            onSubmit: (values) => {
+                setSaveLoading(true);
+                dispatch(
+                    upsertSingleCommentWithCallbackAsync({
+                        payload: values,
+                        onSuccess(isSuccess, data) {
+                            if (isSuccess) {
+                                setFieldValue('comment_remark', '');
+                            }
+                            setSaveLoading(false);
+                        },
+                    })
+                );
+            },
+        });
 
     return (
         <form onSubmit={handleSubmit}>
@@ -64,7 +65,7 @@ export const AddNewCommentFrom: React.FC<IAddNewCommentFromProps> = ({
                     onChange={handleChange}
                 />
 
-                <Stack direction="row" alignItems="center" justifyContent={"flex-end"}>
+                <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
                     {/* <Stack direction="row" alignItems="center" flexGrow={1}>
                         <IconButton>
                             <Iconify icon="solar:gallery-add-bold" />
@@ -85,5 +86,5 @@ export const AddNewCommentFrom: React.FC<IAddNewCommentFromProps> = ({
                 </Stack>
             </Stack>
         </form>
-    )
-}
+    );
+};
