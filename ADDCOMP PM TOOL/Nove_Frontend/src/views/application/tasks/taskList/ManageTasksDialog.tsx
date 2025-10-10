@@ -135,44 +135,44 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
     //   return errors;
     // },
     onSubmit: async (values) => {
-      if (company.customer_uuid && company.company_name) {
-        const finalValues = {
-          ...values,
-          title: editedTitle,
-          // Ensure upload_file is always an array with proper format
-          upload_file: (values.upload_file || []).map((file: any) => {
-            if (file instanceof File) {
-              // Convert File objects to a format that can be serialized
-              return {
-                name: file.name,
-                size: file.size,
-                type: file.type,
-                lastModified: file.lastModified,
-                // Add any other properties your server expects
-              };
-            }
-            return file;
-          }),
-        };
+      const finalValues = {
+        ...values,
+        title: editedTitle,
+        // Ensure upload_file is always an array with proper format
+        upload_file: (values.upload_file || []).map((file: any) => {
+          if (file instanceof File) {
+            // Convert File objects to a format that can be serialized
+            return {
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              lastModified: file.lastModified,
+              // Add any other properties your server expects
+            };
+          }
+          return file;
+        }),
+      };
 
-        setLoading(true);
-        dispatch(
-          upsertTaskListItemAsync(
-            {
-              ...finalValues,
-              type: values.type,
+      setLoading(true);
+      dispatch(
+        upsertTaskListItemAsync(
+          {
+            ...finalValues,
+            type: values.type,
+            ...(!values.task_uuid && company.customer_uuid && {
               billing_company_uuid: company.customer_uuid,
               billing_company_name: company.company_name || '',
-            },
-            (isSuccess) => {
-              if (isSuccess) {
-                onAdd();
-              }
-              setLoading(false);
+            }),
+          },
+          (isSuccess) => {
+            if (isSuccess) {
+              onAdd();
             }
-          )
-        );
-      }
+            setLoading(false);
+          }
+        )
+      );
     },
   });
 
