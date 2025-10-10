@@ -26,7 +26,7 @@ The system follows a **microservices architecture** with a React-based frontend 
 
 ### Database Design
 
-- **Primary Database**: PostgreSQL with Prisma ORM
+- **Primary Database**: PostgreSQL with raw SQL queries (via pg Pool)
 - **Schema Pattern**: Fact/dimension tables for analytics
 - **Security Model**: Role-based access with module-level permissions
 - **Key Tables**: `user_roles`, `module_security`, `latest_role_group`, `task_module_wise`, `project_fact`
@@ -35,6 +35,14 @@ The system follows a **microservices architecture** with a React-based frontend 
   - `modified_by_uuid`, `modified_by_name` - User who last modified the record
   - `status` - Record status (ACTIVE, INACTIVE, etc.)
   - `create_ts`, `insert_ts` - Timestamp tracking
+
+#### Project Fact Table Extended Fields (October 2025)
+The `project_fact` table has been expanded with 11 new fields for enhanced project tracking:
+- **Financial Tracking**: `budget` (numeric), `actual_cost` (numeric)
+- **Timeline Tracking**: `estimated_days` (integer), `actual_days` (integer)
+- **Client Management**: `client_uuid` (text), `client_name` (text)
+- **Google Integrations**: `google_drive_folder_id` (text), `google_calendar_id` (text), `google_chat_space_id` (text)
+- **Metadata**: `tags` (text[]), `metadata` (jsonb)
 
 ### Frontend Architecture
 

@@ -519,6 +519,64 @@ export const ProjectList: React.FC = () => {
         },
       },
       {
+        key: 'client_name',
+        headerName: 'Client',
+        fieldName: 'client_name',
+        width: '150px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: IProject) => {
+          return <Typography variant="body2">{row.client_name || '--'}</Typography>;
+        },
+      },
+      {
+        key: 'budget',
+        headerName: 'Budget',
+        fieldName: 'budget',
+        width: '120px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: IProject) => {
+          return (
+            <Typography variant="body2">
+              {row.budget !== null && row.budget !== undefined ? `€${Number(row.budget).toLocaleString()}` : '--'}
+            </Typography>
+          );
+        },
+      },
+      {
+        key: 'actual_cost',
+        headerName: 'Actual Cost',
+        fieldName: 'actual_cost',
+        width: '120px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: IProject) => {
+          return (
+            <Typography variant="body2">
+              {row.actual_cost !== null && row.actual_cost !== undefined ? `€${Number(row.actual_cost).toLocaleString()}` : '--'}
+            </Typography>
+          );
+        },
+      },
+      {
+        key: 'estimated_days',
+        headerName: 'Est. Days',
+        fieldName: 'estimated_days',
+        width: '100px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: IProject) => {
+          return <Typography variant="body2">{row.estimated_days !== null && row.estimated_days !== undefined ? row.estimated_days : '--'}</Typography>;
+        },
+      },
+      {
+        key: 'actual_days',
+        headerName: 'Actual Days',
+        fieldName: 'actual_days',
+        width: '100px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: IProject) => {
+          return <Typography variant="body2">{row.actual_days !== null && row.actual_days !== undefined ? row.actual_days : '--'}</Typography>;
+        },
+      },
+      {
         key: 'start_date',
         headerName: 'Start Date',
         fieldName: 'start_date',

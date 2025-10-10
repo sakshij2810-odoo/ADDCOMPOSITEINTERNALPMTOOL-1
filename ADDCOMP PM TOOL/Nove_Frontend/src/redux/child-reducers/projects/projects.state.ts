@@ -18,6 +18,17 @@ export const initialProject: IProject = {
   project_id: '',
   title: '',
   created_by_name: '',
+  estimated_days: null,
+  actual_days: null,
+  budget: null,
+  actual_cost: null,
+  client_uuid: null,
+  client_name: null,
+  google_drive_folder_id: null,
+  google_calendar_id: null,
+  google_chat_space_id: null,
+  tags: null,
+  metadata: null,
 };
 
 export const initialProjectState: IProjectState = {

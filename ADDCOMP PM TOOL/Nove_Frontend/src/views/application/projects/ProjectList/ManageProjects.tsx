@@ -83,6 +83,10 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
       const projectData = {
         ...values,
         project_uuid: values.project_uuid || undefined,
+        estimated_days: values.estimated_days !== '' && values.estimated_days !== null && values.estimated_days !== undefined ? Number(values.estimated_days) : null,
+        actual_days: values.actual_days !== '' && values.actual_days !== null && values.actual_days !== undefined ? Number(values.actual_days) : null,
+        budget: values.budget !== '' && values.budget !== null && values.budget !== undefined ? Number(values.budget) : null,
+        actual_cost: values.actual_cost !== '' && values.actual_cost !== null && values.actual_cost !== undefined ? Number(values.actual_cost) : null,
       };
 
       if (isUpdate) {
@@ -289,6 +293,102 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
                     fullWidth: true,
                   },
                 }}
+              />
+            </Grid>
+
+            {/* Client Name */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                label="Client Name"
+                name="client_name"
+                value={formik.values.client_name || ''}
+                onChange={formik.handleChange}
+              />
+            </Grid>
+
+            {/* Estimated Days */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                type="number"
+                label="Estimated Days"
+                name="estimated_days"
+                value={formik.values.estimated_days ?? ''}
+                onChange={formik.handleChange}
+                inputProps={{ min: 0 }}
+              />
+            </Grid>
+
+            {/* Actual Days */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                type="number"
+                label="Actual Days"
+                name="actual_days"
+                value={formik.values.actual_days ?? ''}
+                onChange={formik.handleChange}
+                inputProps={{ min: 0 }}
+              />
+            </Grid>
+
+            {/* Budget */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                type="number"
+                label="Budget (€)"
+                name="budget"
+                value={formik.values.budget ?? ''}
+                onChange={formik.handleChange}
+                inputProps={{ min: 0, step: 0.01 }}
+              />
+            </Grid>
+
+            {/* Actual Cost */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                type="number"
+                label="Actual Cost (€)"
+                name="actual_cost"
+                value={formik.values.actual_cost ?? ''}
+                onChange={formik.handleChange}
+                inputProps={{ min: 0, step: 0.01 }}
+              />
+            </Grid>
+
+            {/* Google Drive Folder ID */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                label="Google Drive Folder ID"
+                name="google_drive_folder_id"
+                value={formik.values.google_drive_folder_id || ''}
+                onChange={formik.handleChange}
+              />
+            </Grid>
+
+            {/* Google Calendar ID */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                label="Google Calendar ID"
+                name="google_calendar_id"
+                value={formik.values.google_calendar_id || ''}
+                onChange={formik.handleChange}
+              />
+            </Grid>
+
+            {/* Google Chat Space ID */}
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                label="Google Chat Space ID"
+                name="google_chat_space_id"
+                value={formik.values.google_chat_space_id || ''}
+                onChange={formik.handleChange}
               />
             </Grid>
 
