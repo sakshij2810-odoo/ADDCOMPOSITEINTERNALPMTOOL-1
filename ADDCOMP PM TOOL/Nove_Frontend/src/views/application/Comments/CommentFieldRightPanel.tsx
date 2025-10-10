@@ -1,9 +1,9 @@
-import React from "react";
-import { ICommentFieldRightPanel } from "./CommentField.types";
-import { Button, Divider, Grid, Stack, IconButton } from "@mui/material";
-import { RightPanel } from "../../components/RightPanel";
-import { CustomCommentField } from "./CommentField";
-import CloseIcon from "@mui/icons-material/Close";
+import React from 'react';
+import { ICommentFieldRightPanel } from './CommentField.types';
+import { Button, Divider, Grid, Stack, IconButton } from '@mui/material';
+import { CustomCommentField } from './CommentField';
+import CloseIcon from '@mui/icons-material/Close';
+import { RightPanel } from 'src/components/RightPanel';
 
 export const CommentFieldRightPanel: React.FC<ICommentFieldRightPanel> = ({
   open,
@@ -13,17 +13,13 @@ export const CommentFieldRightPanel: React.FC<ICommentFieldRightPanel> = ({
   moduleUUID,
 }) => {
   return (
-    <RightPanel
-      open={open}
-      onClose={onClose}
-      heading={contentName + "Comments"}
-    >
+    <RightPanel open={open} onClose={onClose} heading={contentName + 'Comments'}>
       {/* Add the close button here */}
       <IconButton
         aria-label="close"
         onClick={onClose}
         sx={{
-          position: "absolute",
+          position: 'absolute',
           right: 8,
           top: 8,
           color: (theme) => theme.palette.grey[500],

@@ -29,9 +29,14 @@ import {
   clearScheduleTask,
   upsertScheduleTaskAsync,
 } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
-import { ProjectAutoSearch, ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
+import {
+  ProjectAutoSearch,
+  ProjectAutoSearchV2,
+} from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 import { FileUpload } from 'src/mui-components/FileUpload/FileUpload';
 import { TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches/TaskCategoryAutoSeach';
+import { UsersAutoSearchByRole } from '../../management/user-profiles';
+import { IScheduleTask } from 'src/redux';
 
 export interface IManageScheduleTask {
   task: IScheduleTask;
@@ -376,13 +381,13 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
         )}
         <Grid item xs={12} md={12}>
           <CustomFormLabel>Time</CustomFormLabel>
-          <CustomTimePicker
+          {/* <CustomTimePicker
             fullWidth
             value={values.task_time}
             onChange={(newValue) => {
               setFieldValue('task_time', newValue.format(STANDARD_APP_TWENTY_FOUR_HOUR_FORMAT));
             }}
-          />
+          /> */}
         </Grid>
         <Grid item xs={12} lg={12}>
           <ProjectAutoSearch
@@ -400,7 +405,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 project_manager_uuid: newValue.project_manager_uuid,
               });
             }}
-         
           />
         </Grid>
         <Grid item xs={12} lg={12}>
@@ -417,11 +421,10 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 category_uuid: newValue.category_uuid,
               });
             }}
-          
           />
         </Grid>
         <Grid item xs={12} lg={12}>
-          <UsersAutoSearch
+          <UsersAutoSearchByRole
             label="Assigned To"
             value={{
               name: values.assigned_to_uuid as string,
@@ -434,7 +437,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
                 assigned_to_uuid: newValue.user_uuid as string,
               });
             }}
-            error={errors.assigned_to_uuid}
           />
         </Grid>
         <Grid item xs={12} lg={12}>
@@ -456,7 +458,6 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
               };
             })}
             error={errors.priority ? true : false}
-            helperText={errors.priority}
           />
         </Grid>
         {/* <Grid item xs={12} lg={12}>

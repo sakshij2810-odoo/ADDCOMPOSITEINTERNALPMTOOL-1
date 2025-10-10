@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, Theme } from '@mui/material';
+import { Breadcrumbs, Card, CardContent, Theme } from '@mui/material';
 //@ts-ignore
 import { Calendar, Views, momentLocalizer } from 'react-big-calendar';
 import moment from 'moment';
@@ -7,16 +7,21 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './Calender.css';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 // Using CustomBreadcrumbs instead
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+
 // Old Breadcrumb replaced with CustomBreadcrumbs
 // import { Breadcrumb } from 'src/layout/fullLayout/breadcrumb/Breadcrumb';
 import { makeStyles } from '@mui/styles';
 import { useSelector } from 'react-redux';
-import { IStoreState } from 'src/redux/initialStoreState';
-import { LoadState } from 'src/redux/store.enums';
+
 import { useDispatchWrapper } from 'src/hooks';
 import { fetchTaskCalenderAysnc } from 'src/redux/child-reducers/taskCalender/tasksCalenderActions';
 import { PageContainer } from 'src/components/container/PageContainer';
+import { ILoadState, IStoreState } from 'src/redux';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
+import { paths } from 'src/routes/paths';
+import { MODULE_KEYS } from 'src/constants/enums';
+import { Iconify } from 'src/components/iconify';
 
 const useStyles = makeStyles((theme: Theme) => ({
   calendar: {
@@ -50,7 +55,9 @@ export const TaskCalender: React.FC = () => {
       title: 'task-calender',
     },
   ];
-  const { list, loading } = useSelector((storeState: IStoreState) => storeState.calender);
+  const { list, loading } = useSelector(
+    (storeState: IStoreState) => storeState.calender.calenderList
+  );
   const dispatch = useDispatchWrapper();
   const classes = useStyles();
 
@@ -59,9 +66,25 @@ export const TaskCalender: React.FC = () => {
   }, []);
 
   return (
-    <PageLoader loading={loading === ILoadState.InProgress}>
+    <PageLoader loading={loading === ILoadState.pending}>
       <PageContainer title="Task Calender" description="this is inner page">
-        <Breadcrumb title="Tasks Calender" items={BCrumb} />
+        <CustomBreadcrumbs
+          heading="Tasks Calender"
+          links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
+          action={
+            <ButtonWithWriteAccess
+              module={MODULE_KEYS.USERS}
+              //  component={RouterLink}
+              onClick={() => {}}
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+            >
+              Create New Task
+            </ButtonWithWriteAccess>
+          }
+          sx={{ mb: { xs: 3, md: 5 } }}
+        />
+
         <Card>
           <CardContent>
             <Calendar

@@ -8,9 +8,9 @@ import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { editTaskbaordAync } from 'src/redux/child-reducers/taskBoard/taskBoardActions';
-import { CommentFieldRightPanel } from 'src/sections/Comment/CommentModule';
 import { TaskCategoryDetailsDialog } from '../../../TaskCategoryDetails/TaskCategoryDetails';
 import { AddTodoTask } from '../../AddTodoTask/AddTodoTask';
+import { CommentFieldRightPanel } from 'src/views/application/Comments';
 
 export interface IBoardCard {
   varaint: 'TODO' | 'PROGRESS' | 'HOLD' | 'COMPLETED';

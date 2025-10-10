@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useDispatchWrapper } from 'src/hooks';
 import { useSelector } from 'react-redux';
-import { IStoreState } from 'src/redux/initialStoreState';
 import React, { useEffect, useState } from 'react';
 import { IScheduleTask } from 'src/redux/child-reducers/scheduleTask/scheduleTask.types';
 import { useDateFilter } from 'src/mui-components/TableV1/hooks/useDateFilter';
@@ -10,7 +9,6 @@ import {
   MobileLogoRenderType,
   RenderType,
 } from 'src/mui-components/TableV1/interfaces/IDataTableProps';
-import { LoadState, MODULE_IDS } from 'src/redux/store.enums';
 import { CustomSelect } from 'src/mui-components/formsComponents';
 import { Avatar, Box, Button, MenuItem, Typography } from '@mui/material';
 import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
@@ -27,7 +25,6 @@ import {
   upsertScheduleTaskAsync,
 } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
 import { PageContainer } from 'src/components/container/PageContainer';
-import { StandardCard } from 'src/components/Cards';
 import { DataTable } from 'src/mui-components/TableV1/DataTable';
 import { ManageScheduleTask } from './ManageScheduleTask';
 import { initialScheduleTask } from 'src/redux/child-reducers/scheduleTask/defaultState';
@@ -37,6 +34,8 @@ import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
 import { CustomChip } from 'src/mui-components/CustomChip';
 import { TaskCategoryDetailsDialog } from '../TaskCategoryDetails/TaskCategoryDetails';
 import { RoleBasedCustomButton } from 'src/security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
+import { ILoadState, IStoreState } from 'src/redux';
+import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 
 export const ScheduleTaskList: React.FC = () => {
   const navigate = useNavigate();
@@ -49,7 +48,7 @@ export const ScheduleTaskList: React.FC = () => {
   );
 
   const { list, totalRecords, loading } = useSelector(
-    (storeState: IStoreState) => storeState.tasks.scheduleTask
+    (storeState: IStoreState) => storeState.tasks.taskList
   );
 
   const [status, setStatus] = useState<IScheduleTask['status'] | '-1'>('TODO');
@@ -103,7 +102,7 @@ export const ScheduleTaskList: React.FC = () => {
     isPagination: true,
     totalRecords: totalRecords,
     rowsPerPageOptions: pagination.rowsPerPage,
-    isDataLoading: loading !== ILoadState.Loaded,
+    isDataLoading: loading !== ILoadState.succeeded,
     uniqueRowKeyName: 'id',
     tableCommandBarProps: {
       leftItems: {
@@ -352,7 +351,7 @@ export const ScheduleTaskList: React.FC = () => {
   }, []);
   return (
     <PageContainer title="Schedule Task list" description="this is inner page">
-      <StandardCard>
+      <MuiStandardCard>
         <Box
           display={'flex'}
           justifyContent={'space-between'}
@@ -365,7 +364,7 @@ export const ScheduleTaskList: React.FC = () => {
             Schedule Task List
           </Typography>
           <RoleBasedCustomButton
-            moduleId={MODULE_IDS.SCHEDULE_TASK}
+            //   moduleId={MODULE_IDS.SCHEDULE_TASK}
             variant="contained"
             onClick={handleToggleScheduleTask}
           >
@@ -374,7 +373,7 @@ export const ScheduleTaskList: React.FC = () => {
         </Box>
 
         <DataTable {...scheduleTaskProps} />
-      </StandardCard>
+      </MuiStandardCard>
       {selectedTask && (
         <ManageScheduleTask
           task={selectedTask}

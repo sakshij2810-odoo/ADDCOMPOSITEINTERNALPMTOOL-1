@@ -4,10 +4,11 @@ import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import { fetchTaskCategoryAsync } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
 import { useDispatchWrapper } from 'src/hooks';
 import { useSelector } from 'react-redux';
-import { IStoreState } from 'src/redux/initialStoreState';
+
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { ILoadState } from 'src/redux/store.enums';
 import { useBillingCompanyContext } from 'src/providers';
+import { IStoreState } from 'src/redux';
 interface ITaskCategoryDetails {
   open: boolean;
   categoryUUID: string;
@@ -29,21 +30,7 @@ export const TaskCategoryDetailsDialog: React.FC<ITaskCategoryDetails> = ({
     }
   }, [categoryUUID]);
   return (
-    <MuiRightPanel
-      open={open}
-      heading={'Category Details'}
-      width="40%"
-      onClose={onClose}
-      actionButtons={() => (
-        <>
-          <Stack direction={'row'} spacing={2}>
-            <Button variant="contained" type="button" onClick={onClose}>
-              Close
-            </Button>
-          </Stack>
-        </>
-      )}
-    >
+    <MuiRightPanel open={open} heading={'Category Details'} width="40%" onClose={onClose}>
       <Divider />
       <PageLoader
         loading={TaskCategoryLoading === ILoadState.pending}

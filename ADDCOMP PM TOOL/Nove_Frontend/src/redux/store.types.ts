@@ -16,9 +16,11 @@ import type {
   IPrivateLeadState,
   IProjectState,
   IQuestionnaireState,
+  IScheduleTaskState,
   ISecurityState,
   IServiceState,
   IStudyProgramState,
+  ITaskCategoryState,
   ITaskListState,
   ITemplateState,
 } from './child-reducers';
@@ -98,9 +100,14 @@ export interface IStoreState {
   };
   tasks: {
     taskList: ITaskListState;
+    taskCategory: ITaskCategoryState;
+    scheduleTask: IScheduleTaskState;
   };
   projects: {
     projectsList: IProjectState;
+  };
+  calender: {
+    calenderList: ITaskListState;
   };
 }
 

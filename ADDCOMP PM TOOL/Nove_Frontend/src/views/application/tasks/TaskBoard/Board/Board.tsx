@@ -5,13 +5,13 @@ import { BoardCard } from '../components/BoardCard/BoardCard';
 import { BoardCardHeader } from '../components/BoardCardHeader/BoardCardHeader';
 // import { formatDate } from "../../../../helpers";
 import { useSelector } from 'react-redux';
-import { StandardCard } from 'src/components/Cards';
+
 import { PageContainer } from 'src/components/container/PageContainer';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
-import { LoadState } from 'src/redux/store.enums';
+
 import { useDispatchWrapper } from 'src/hooks';
-import { IStoreState } from 'src/redux/initialStoreState';
+
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import {
   ITaskBaord,
@@ -29,12 +29,13 @@ import { CustomSelect } from 'src/mui-components/formsComponents';
 import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
 import moment from 'moment';
 import { useDateFilter } from 'src/mui-components/TableV1/hooks/useDateFilter';
-import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
 import { RefreshPlugin } from 'src/mui-components/TableV1/plugins';
 import { useLocation } from 'react-router-dom';
 import { useBillingCompanyContext } from 'src/providers';
 import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
+import { ILoadState, IStoreState } from 'src/redux';
+import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 
 export const boardOptions = {
   containerClass: 'board',
@@ -51,9 +52,7 @@ export const boardOptions = {
 };
 
 export const Board: React.FC = () => {
-  const { data: tasksBoardData, loading } = useSelector(
-    (storeState: IStoreState) => storeState.tasks.taskBoard
-  );
+  const { list, loading } = useSelector((storeState: IStoreState) => storeState.tasks.taskList);
   const [taskBoardState, setTaskBoardState] = useState<ITaskBaord>(initialTaskBoardState['data']);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
@@ -72,7 +71,7 @@ export const Board: React.FC = () => {
   React.useEffect(() => {
     setStatus(taskStatus);
   }, [taskStatus]);
-  const { date, type, handleDateSelectChange, dateDropdownList, setDate, setType } = useDateFilter({
+  const { date, type, handleDateSelectChange, dateDropdownList, setDate } = useDateFilter({
     defaultType: 'allTimes',
   });
   const [assignTo, setAssignTo] = React.useState({
@@ -247,23 +246,23 @@ export const Board: React.FC = () => {
   //   dispatch(fetchTaskbaordAsync());
   // }, []);
 
-  React.useEffect(() => {
-    setTaskBoardState(tasksBoardData);
-  }, [tasksBoardData]);
+  // React.useEffect(() => {
+  //   setTaskBoardState(list);
+  // }, [list]);
 
   // fetch task count
 
-  React.useEffect(() => {
-    const fetchTaskCount = async () => {
-      const data = await getTaskCount(customer.company.customer_uuid || '');
-      setTaskCount(data);
-    };
+  // React.useEffect(() => {
+  //   const fetchTaskCount = async () => {
+  //     const data = await getTaskCount(customer.company.customer_uuid || '');
+  //     setTaskCount(data);
+  //   };
 
-    fetchTaskCount();
-  }, [tasksBoardData]);
+  //   fetchTaskCount();
+  // }, [tasksBoardData]);
 
   return (
-    <PageLoader loading={loading === LoadState.InProgress}>
+    <PageLoader loading={loading === ILoadState.pending}>
       <Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'space-between' }}>
         <Grid item xs={12} md={4}>
           <ProjectAutoSearch
@@ -315,7 +314,7 @@ export const Board: React.FC = () => {
               )}
             </Stack>
             <Box sx={{ minWidth: '150px' }}>
-              <UserAutoSearchMultiSelect
+              {/* <UserAutoSearchMultiSelect
                 value={{
                   name: assignTo.name,
                   uuid: assignTo.uuid,
@@ -327,14 +326,14 @@ export const Board: React.FC = () => {
                   });
                 }}
                 placeholder="Assign to"
-              />
+              /> */}
             </Box>
             <RefreshPlugin onClick={fetchList} />
           </Stack>
         </Grid>
       </Grid>
       <PageContainer title={'Task Board'} description="this is inner page">
-        <StandardCard sx={{ minHeight: '80vh' }}>
+        <MuiStandardCard sx={{ minHeight: '80vh' }}>
           <DragDropContext onDragEnd={handleDragEnd}>
             <Grid container spacing={2}>
               <Grid item xs={14} md={3}>
@@ -526,7 +525,7 @@ export const Board: React.FC = () => {
               </Grid>
             </Grid>
           </DragDropContext>
-        </StandardCard>
+        </MuiStandardCard>
       </PageContainer>
     </PageLoader>
   );

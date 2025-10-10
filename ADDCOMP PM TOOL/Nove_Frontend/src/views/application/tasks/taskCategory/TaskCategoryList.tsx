@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { StatusRenderer } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
-import { StandardCard } from 'src/components/Cards';
+
 import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
 import { DataTable } from 'src/mui-components/TableV1/DataTable';
@@ -19,9 +19,9 @@ import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from 'src/mui-components
 import { PageContainer } from 'src/components/container/PageContainer';
 import { CustomSelect } from 'src/mui-components/formsComponents';
 import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
-import { LoadState, MODULE_IDS } from 'src/redux/store.enums';
+
 import { useDispatchWrapper } from 'src/hooks';
-import { IStoreState } from 'src/redux/initialStoreState';
+
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { IScheduleTask } from 'src/redux/child-reducers/scheduleTask/scheduleTask.types';
 import { initialTaskCategory } from 'src/redux/child-reducers/taskCategory/defaultState';
@@ -35,9 +35,11 @@ import { ManageTaskCategory } from './ManageTaskCategory';
 // import { useBillingCompanyContext } from 'src/providers';
 import { ICSVDataFormat } from 'src/mui-components/TableV1/plugins/CSVExportPlugin/interfaces/ICSVExportPluginProps';
 import axios_base_api from 'src/utils/axios-base-api';
-import { IQueryParams } from 'src/redux/child-reducers/common/common.types';
+
 import { getSearchQueryParams as getSearchQuery } from 'src/redux/store.utils';
 import { RoleBasedCustomButton } from 'src/security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton';
+import { ILoadState, ISearchQueryParamsV2, IStoreState } from 'src/redux';
+import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 
 export const TaskCategoryList: React.FC = () => {
   const navigate = useNavigate();
@@ -86,7 +88,7 @@ export const TaskCategoryList: React.FC = () => {
     isPagination: true,
     totalRecords: totalRecords,
     rowsPerPageOptions: pagination.rowsPerPage,
-    isDataLoading: loading !== ILoadState.Loaded,
+    isDataLoading: loading !== ILoadState.succeeded,
     uniqueRowKeyName: 'id',
     tableCommandBarProps: {
       leftItems: {
@@ -150,44 +152,45 @@ export const TaskCategoryList: React.FC = () => {
           {
             key: 'csvExport',
             onRender: () => (
-              <CSVNew
-                columns={[
-                  {
-                    columnName: 'expense_category_name',
-                    fieldName: 'expense_category_name',
-                    width: 20,
-                  },
-                  {
-                    columnName: 'category_manager_name',
-                    fieldName: 'category_manager_name',
-                    width: 20,
-                  },
-                  {
-                    columnName: 'billing_company_name',
-                    fieldName: 'billing_company_name',
-                    width: 20,
-                  },
+              <></>
+              // <CSVNew
+              //   columns={[
+              //     {
+              //       columnName: 'expense_category_name',
+              //       fieldName: 'expense_category_name',
+              //       width: 20,
+              //     },
+              //     {
+              //       columnName: 'category_manager_name',
+              //       fieldName: 'category_manager_name',
+              //       width: 20,
+              //     },
+              //     {
+              //       columnName: 'billing_company_name',
+              //       fieldName: 'billing_company_name',
+              //       width: 20,
+              //     },
 
-                  {
-                    columnName: 'status',
-                    fieldName: 'status',
-                    width: 20,
-                  },
-                ]}
-                onExportButtonClick={() =>
-                  fetchCategoryData(
-                    {
-                      status,
-                      page: pagination.pageNumber,
-                      rowsPerPage: pagination.rowsPerPage,
-                      columns: searchColumns,
-                      value: search,
-                    },
-                    customer.company.customer_uuid || ''
-                  )
-                }
-                filePrefixName={'Task Category Report'}
-              />
+              //     {
+              //       columnName: 'status',
+              //       fieldName: 'status',
+              //       width: 20,
+              //     },
+              //   ]}
+              //   onExportButtonClick={() =>
+              //     fetchCategoryData(
+              //       {
+              //         status,
+              //         page: pagination.pageNumber,
+              //         rowsPerPage: pagination.rowsPerPage,
+              //         columns: searchColumns,
+              //         value: search,
+              //       },
+              //       customer.company.customer_uuid || ''
+              //     )
+              //   }
+              //   filePrefixName={'Task Category Report'}
+              // />
             ),
           },
           {
@@ -246,9 +249,6 @@ export const TaskCategoryList: React.FC = () => {
               onDeleteClick={() => {
                 handleActiveInactiveItem({ ...row, status: 'INACTIVE' });
               }}
-              onReactiveClick={() => {
-                handleActiveInactiveItem({ ...row, status: 'ACTIVE' });
-              }}
               onEditClick={() => {
                 setSelectedCategory(row);
               }}
@@ -294,25 +294,25 @@ export const TaskCategoryList: React.FC = () => {
   };
 
   const fetchList = () => {
-    if (customer.company.customer_uuid) {
-      dispatch(
-        fetchTaskCategoryListAsync(
-          {
-            status: status,
-            page: pagination.pageNumber,
-            rowsPerPage: pagination.rowsPerPage,
-            columns: searchColumns,
-            value: search,
-            fromDate: date.fromDate,
-            toDate: date.toDate,
-          },
-          customer.company.customer_uuid
-        )
-      );
-    }
+    // if (customer.company.customer_uuid) {
+    // dispatch(
+    //   fetchTaskCategoryListAsync(
+    //     {
+    //       status: status,
+    //       page: pagination.pageNumber,
+    //       rowsPerPage: pagination.rowsPerPage,
+    //       columns: searchColumns,
+    //       value: search,
+    //       fromDate: date.fromDate,
+    //       toDate: date.toDate,
+    //     },
+    //     // customer.company.customer_uuid
+    //   )
+    // );
+    // }
   };
   const fetchCategoryData = async (
-    queryParams: IQueryParams,
+    queryParams: ISearchQueryParamsV2,
     billing_company_uuid: string
   ): Promise<ICSVDataFormat[]> => {
     try {
@@ -343,7 +343,7 @@ export const TaskCategoryList: React.FC = () => {
   }, []);
   return (
     <PageContainer title="Task Category" description="this is inner page">
-      <StandardCard>
+      <MuiStandardCard>
         <Box
           display={'flex'}
           justifyContent={'space-between'}
@@ -356,7 +356,7 @@ export const TaskCategoryList: React.FC = () => {
             Task Category List
           </Typography>
           <RoleBasedCustomButton
-            moduleId={MODULE_IDS.TASK_CATEGORY}
+            // moduleId={MODULE_IDS.TASK_CATEGORY}
             variant="contained"
             onClick={handleToggleScheduleTask}
           >
@@ -365,7 +365,7 @@ export const TaskCategoryList: React.FC = () => {
         </Box>
 
         <DataTable {...taskCategoryProps} />
-      </StandardCard>
+      </MuiStandardCard>
       {selectedCategory && (
         <ManageTaskCategory
           category={selectedCategory}

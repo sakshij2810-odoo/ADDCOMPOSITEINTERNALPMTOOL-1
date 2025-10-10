@@ -1,48 +1,46 @@
-import { Box, Typography, Button } from "@mui/material";
-import React, { useState } from "react";
+import { Box, Typography, Button } from '@mui/material';
+import React, { useState } from 'react';
+
+import { ICommentField, filter_comment_options } from './CommentField.types';
+import { useFormik } from 'formik';
+import { object, string } from 'yup';
+
+import moment from 'moment';
+
+import { useSelector } from 'react-redux';
+
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import CloseIcon from '@mui/icons-material/Close';
+import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import {
-  ControlledCustomSelect,
-  CustomTextField,
-} from "../../components/formsComponents";
-import {
-  IComment,
   clearCommentListAsync,
   defaultComment,
   fetchCommentListAsync,
+  IComment,
+  ILoadState,
+  IStoreState,
   upsertSingleCommentAsync,
-} from "../../redux/comments";
-import { ICommentField, filter_comment_options } from "./CommentField.types";
-import { useFormik } from "formik";
-import { object, string } from "yup";
-import { error_message } from "../../constants/constants";
-import moment from "moment";
-import { useDispatchWrapper, useLoggedInUserInfo } from "../../hooks";
-import { useSelector } from "react-redux";
-import { IStoreState } from "../../redux/initialStoreState";
-import FilterAltIcon from "@mui/icons-material/FilterAlt";
-import CloseIcon from "@mui/icons-material/Close";
-import { PageLoader } from "../../components/PageLoader/PageLoader";
-import { LoadState } from "../../constants/enums";
-import { sortCommentsByDate } from "../../helpers/sortUtils";
+} from 'src/redux';
+import { error_message } from 'src/constants/constants';
+import { sortCommentsByDate } from 'src/helpers/sortUtils';
+import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
+import { ControlledCustomSelect, CustomTextField } from 'src/mui-components/formsComponents';
 
-export const CustomCommentField: React.FC<ICommentField> = ({
-  moduleUUID,
-  moduleName,
-}) => {
-  console.log("moduleUUID...", moduleUUID);
-  console.log("moduleName...", moduleName);
+export const CustomCommentField: React.FC<ICommentField> = ({ moduleUUID, moduleName }) => {
+  console.log('moduleUUID...', moduleUUID);
+  console.log('moduleName...', moduleName);
   const dispatch = useDispatchWrapper();
   const { first_name, last_name, user_uuid } = useLoggedInUserInfo();
   const {
     data: commentList,
     loading,
     error,
-  } = useSelector((storeState: IStoreState) => storeState.comment.allComments);
+  } = useSelector((storeState: IStoreState) => storeState.comments.allComments);
 
   const [comments, setComments] = useState<IComment[]>([]);
   const [filteredComments, setFilteredComments] = useState<IComment[]>([]);
   const [showFilterSelect, setShowFilterSelect] = useState<boolean>(false);
-  const [filterBy, setFilterBy] = useState<string>("");
+  const [filterBy, setFilterBy] = useState<string>('');
 
   const { values, errors, handleChange, handleSubmit, setValues } = useFormik({
     initialValues: {
@@ -59,7 +57,7 @@ export const CustomCommentField: React.FC<ICommentField> = ({
             ...values,
             record_uuid: moduleUUID,
             table_name: moduleName,
-            created_by_name: first_name + " " + last_name,
+            created_by_name: first_name + ' ' + last_name,
           },
           (isSuccess, newComment) => {
             if (isSuccess && newComment) {
@@ -69,25 +67,19 @@ export const CustomCommentField: React.FC<ICommentField> = ({
               // setFilteredComments([newComment, ...filteredComments]);
 
               // Create new arrays with the new comment and sort them
-              const updatedComments = sortCommentsByDate([
-                newComment,
-                ...comments,
-              ]);
-              const updatedFilteredComments = sortCommentsByDate([
-                newComment,
-                ...filteredComments,
-              ]);
+              const updatedComments = sortCommentsByDate([newComment, ...comments]);
+              const updatedFilteredComments = sortCommentsByDate([newComment, ...filteredComments]);
 
               setComments(updatedComments);
               setFilteredComments(updatedFilteredComments);
             }
-          },
-        ),
+          }
+        )
       );
     },
   });
 
-  console.log("values....", values);
+  console.log('values....', values);
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -106,7 +98,7 @@ export const CustomCommentField: React.FC<ICommentField> = ({
 
   const handleFilterIconClick = () => {
     if (showFilterSelect) {
-      setFilterBy("");
+      setFilterBy('');
       setFilteredComments(comments);
     }
     setShowFilterSelect(!showFilterSelect);
@@ -136,15 +128,8 @@ export const CustomCommentField: React.FC<ICommentField> = ({
   }, [commentList]);
 
   return (
-    <PageLoader
-      loading={loading === LoadState.InProgress}
-      error={error ? { message: error } : null}
-    >
-      <Box
-        display="flex"
-        flexDirection="column"
-        sx={{ borderRadius: 1, padding: 2, gap: 1 }}
-      >
+    <PageLoader loading={loading === ILoadState.pending} error={error ? { message: error } : null}>
+      <Box display="flex" flexDirection="column" sx={{ borderRadius: 1, padding: 2, gap: 1 }}>
         <Box
           // component="form"
           component="div"
@@ -185,9 +170,9 @@ export const CustomCommentField: React.FC<ICommentField> = ({
         {comments.length > 1 && (
           <Box
             sx={{
-              display: "flex",
-              justifyContent: "flex-end",
-              alignItems: "center",
+              display: 'flex',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
             }}
           >
             {showFilterSelect && (
@@ -199,19 +184,17 @@ export const CustomCommentField: React.FC<ICommentField> = ({
                 size="small"
                 placeholder="Select Module"
                 value={filterBy}
-                onChange={(evt) =>
-                  handleFilterChange(evt.target.value as string)
-                }
+                onChange={(evt) => handleFilterChange(evt.target.value as string)}
               />
             )}
             {showFilterSelect ? (
               <CloseIcon
-                sx={{ color: "#f56942", cursor: "pointer", fontSize: 32 }}
+                sx={{ color: '#f56942', cursor: 'pointer', fontSize: 32 }}
                 onClick={handleFilterIconClick}
               />
             ) : (
               <FilterAltIcon
-                sx={{ color: "#f56942", cursor: "pointer", fontSize: 32 }}
+                sx={{ color: '#f56942', cursor: 'pointer', fontSize: 32 }}
                 onClick={handleFilterIconClick}
               />
             )}
@@ -227,10 +210,10 @@ export const CustomCommentField: React.FC<ICommentField> = ({
               gap={2}
               key={idx}
               sx={{
-                padding: "10px 15px",
+                padding: '10px 15px',
                 borderRadius: 2.5,
-                boxShadow: "0px 2px 5px #c6c6c6",
-                position: "relative",
+                boxShadow: '0px 2px 5px #c6c6c6',
+                position: 'relative',
               }}
             >
               <Typography
@@ -238,32 +221,32 @@ export const CustomCommentField: React.FC<ICommentField> = ({
                 fontSize={12}
                 fontWeight={700}
                 sx={{
-                  position: "absolute",
+                  position: 'absolute',
                   right: 5,
                   top: 5,
-                  background: "#f56942",
+                  background: '#f56942',
                   borderRadius: 2,
                   paddingInline: 1,
-                  color: "#f7f7f7",
+                  color: '#f7f7f7',
                 }}
               >
                 {value.table_name}
               </Typography>
               <Box
                 sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                   minHeight: 40,
                   minWidth: 40,
 
                   borderRadius: 20,
-                  background: "#f56942",
+                  background: '#f56942',
                   fontWeight: 600,
-                  color: "#fff",
+                  color: '#fff',
                 }}
               >
-                {value.created_by_name ? value.created_by_name.charAt(0) : ""}
+                {value.created_by_name ? value.created_by_name.charAt(0) : ''}
               </Box>
               <Box>
                 <Typography variant="body1" fontWeight={500}>

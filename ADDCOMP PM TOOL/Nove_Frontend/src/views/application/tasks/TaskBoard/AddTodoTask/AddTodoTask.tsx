@@ -4,7 +4,6 @@ import moment from 'moment';
 import React from 'react';
 import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 import { TaskCategoryAutoSearchPopover } from 'src/components/Popovers/TaskCategoryAutoSearchPopover';
-import { UsersAutoSearch } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { FileUpload } from 'src/components/FileUpload/FileUpload';
 import {
