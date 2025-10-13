@@ -64,9 +64,9 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
 
   React.useEffect(() => {
     if (search.length === 0) {
-      setFilteredOptions(allProjects);
+      setFilteredOptions(Array.isArray(allProjects) ? allProjects : []);
     } else {
-      const filtered = allProjects.filter((project) =>
+      const filtered = (Array.isArray(allProjects) ? allProjects : []).filter((project) =>
         `${project.project_name}`.toLowerCase().includes(search.toLowerCase())
       );
       console.log('filtered options innner', filtered);
@@ -93,9 +93,9 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
   //     }
   //   }, [value, allProjects]);
   React.useEffect(() => {
-    if (value?.project_uuid && allProjects.length > 0) {
+    if (value?.project_uuid && Array.isArray(allProjects) && allProjects.length > 0) {
       const existsInAll = allProjects.find((p) => p.project_uuid === value.project_uuid);
-      const existsInFiltered = filteredOptions.find((p) => p.project_uuid === value.project_uuid);
+      const existsInFiltered = (Array.isArray(filteredOptions) ? filteredOptions : []).find((p) => p.project_uuid === value.project_uuid);
 
       if (!existsInAll && !existsInFiltered) {
         setFilteredOptions((prev) => [
@@ -116,7 +116,7 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
   };
 
   const selectedValue = React.useMemo(() => {
-    return allProjects.find((option) => option.project_uuid === value?.project_uuid) || null;
+    return (Array.isArray(allProjects) ? allProjects : []).find((option) => option.project_uuid === value?.project_uuid) || null;
   }, [allProjects, value]);
 
   console.log('filtered options outer', filteredOptions);
