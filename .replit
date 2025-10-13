@@ -97,7 +97,7 @@ localPort = 38107
 externalPort = 8008
 
 [[ports]]
-localPort = 42943
+localPort = 43039
 externalPort = 8081
 
 [deployment]

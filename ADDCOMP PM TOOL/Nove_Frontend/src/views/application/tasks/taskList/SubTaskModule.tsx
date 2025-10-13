@@ -98,9 +98,10 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
   // const [loading, setLoading] = React.useState<boolean>(false);
   const dispatch = useDispatchWrapper();
 
-  const { values, errors, handleChange, handleSubmit, setValues, setFieldValue } = useFormik({
+  const { values, errors, handleChange, handleSubmit, setValues, setFieldValue, resetForm } = useFormik({
     initialValues:
       editIdx !== null ? subtasks[editIdx] : { ...defaultSubtask, parent_uuid: parentTaskUuid },
+    enableReinitialize: true,
     validate: (values) => {
       const errors: any = {};
       if (!values.title) errors.title = 'Title is required';
@@ -124,8 +125,11 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
             // After successful save, fetch subtasks again to refresh Redux store
             dispatch(fetchSubTaskListAsync({ parent_uuid: parentTaskUuid }));
             setInputMode(false); // close the add form if open
+            setEditIdx(null); // reset edit index
             setTempTask({ ...defaultSubtask });
             setSaveLoading(false);
+            // Reset formik form to default values
+            resetForm({ values: { ...defaultSubtask, parent_uuid: parentTaskUuid } });
           }
         })
       );
