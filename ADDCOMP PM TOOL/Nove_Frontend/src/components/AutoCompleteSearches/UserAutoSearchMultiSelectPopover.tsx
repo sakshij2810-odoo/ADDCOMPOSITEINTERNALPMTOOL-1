@@ -148,7 +148,8 @@ export const UserAutoSearchMultiSelectPopover: React.FC<IUserAutoSearchMultiSele
           },
         });
 
-        const data: IUsers[] = res.data.data.map((user: IUser) => ({
+        const apiData = Array.isArray(res.data.data) ? res.data.data : [];
+        const data: IUsers[] = apiData.map((user: IUser) => ({
           user_uuid: user.user_uuid,
           user_name: `${user.first_name} ${user.last_name ?? ''}`.trim(),
           user_email: user.email,

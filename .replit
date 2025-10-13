@@ -96,10 +96,6 @@ externalPort = 8080
 localPort = 38107
 externalPort = 8008
 
-[[ports]]
-localPort = 45201
-externalPort = 8081
-
 [deployment]
 deploymentTarget = "autoscale"
 run = ["node", "production-start.js"]
