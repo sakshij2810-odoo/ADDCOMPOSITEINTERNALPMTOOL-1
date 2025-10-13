@@ -2378,6 +2378,30 @@ export const STATUS_CONFIG: Record<
     bgColor: '#DCFCE7', // light green (already good)
     textColor: '#1a1a1a',
   },
+  INACTIVE: {
+    label: 'Inactive',
+    color: '#6B7280',
+    bgColor: '#F3F4F6', // light gray
+    textColor: '#1a1a1a',
+  },
+  ON_HOLD: {
+    label: 'On Hold',
+    color: '#F59E0B',
+    bgColor: '#FEF3C7', // light amber
+    textColor: '#1a1a1a',
+  },
+  CANCELLED: {
+    label: 'Cancelled',
+    color: '#DC2626',
+    bgColor: '#FEE2E2', // light red
+    textColor: '#1a1a1a',
+  },
+  'SUNIL SPACE': {
+    label: 'Sunil Space',
+    color: '#8B5CF6',
+    bgColor: '#EDE9FE', // light purple
+    textColor: '#1a1a1a',
+  },
   // ARCHIVE: {
   //   label: "Archive",
   //   color: "#4B5563",
@@ -2403,6 +2427,16 @@ export const TASK_STATUS_OPTIONS = [
   },
   { label: 'DEPLOYED', value: 'DEPLOYED', group: '', color: '#5e936c' },
 ];
+
+export const PROJECT_STATUS_OPTIONS = [
+  { label: 'ACTIVE', value: 'ACTIVE', group: 'Active', color: '#22C55E' },
+  { label: 'INACTIVE', value: 'INACTIVE', group: 'Inactive', color: '#9CA3AF' },
+  { label: 'ON_HOLD', value: 'ON_HOLD', group: 'Active', color: '#F59E0B' },
+  { label: 'COMPLETED', value: 'COMPLETED', group: 'Completed', color: '#3B82F6' },
+  { label: 'CANCELLED', value: 'CANCELLED', group: 'Cancelled', color: '#EF4444' },
+  { label: 'SUNIL SPACE', value: 'SUNIL SPACE', group: 'Custom', color: '#8B5CF6' },
+];
+
 export const SCHEDULE_STATUS = [
   { label: 'Unflagged', value: 'UNFLAGGED', color: '#9CA3AF' },
   { label: 'Planned', value: 'PLANNED', color: '#3B82F6' },

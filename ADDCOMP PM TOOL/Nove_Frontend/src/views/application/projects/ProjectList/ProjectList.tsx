@@ -33,15 +33,17 @@ import {
   IDataTableV2Props,
 } from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
-import { TABLE_CACHING_KEYS } from 'src/constants/constants';
+import { TABLE_CACHING_KEYS, PROJECT_STATUS_OPTIONS } from 'src/constants/constants';
 import { formatDate } from 'src/helpers';
 import { ManageProjects } from './ManageProjects';
 import { IProject } from 'src/redux/child-reducers/projects/projects.types';
 import {
   fetchProjectsAsync,
   deleteProjectAsync,
+  upsertProjectAsync,
 } from 'src/redux/child-reducers/projects/projects.actions';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
+import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -123,6 +125,26 @@ export const ProjectList: React.FC = () => {
   const handleProjectSuccess = () => {
     fetchProjects();
     handleProjectDialogClose();
+  };
+
+  const handleProjectStatusUpdate = (project: IProject, newStatus: string) => {
+    dispatch(
+      upsertProjectAsync({
+        project: { ...project, status: newStatus },
+        callback: (isSuccess) => {
+          if (isSuccess) {
+            dispatch(
+              showMessage({
+                displayAs: 'snackbar',
+                message: 'Project status updated successfully',
+                type: 'success',
+              })
+            );
+            fetchProjects();
+          }
+        },
+      })
+    );
   };
 
   const projectsTableProps: IDataTableV2Props = {
@@ -341,21 +363,15 @@ export const ProjectList: React.FC = () => {
         key: 'status',
         headerName: 'Status',
         fieldName: 'status',
-        width: '120px',
+        width: '180px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: IProject) => {
-          const statusColors: Record<string, any> = {
-            ACTIVE: 'success',
-            INACTIVE: 'default',
-            COMPLETED: 'info',
-            CANCELLED: 'error',
-            ON_HOLD: 'warning',
-          };
           return (
-            <CustomChip
-              color={statusColors[row.status] || 'default'}
-              content={row.status}
-              size="small"
+            <TaskStatusPopover
+              status={row.status}
+              size="medium"
+              options={PROJECT_STATUS_OPTIONS}
+              onChange={(newStatus) => handleProjectStatusUpdate(row, newStatus)}
             />
           );
         },
