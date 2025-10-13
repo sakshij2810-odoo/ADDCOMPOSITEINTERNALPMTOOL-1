@@ -264,14 +264,6 @@ const ManageTaskDialog: React.FC<TaskDetailDialogProps> = (props) => {
           onSubmit={handleSubmit}
           style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
         >
-          <DialogTitle>
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography variant="h6">{isUpdate ? 'Edit Task' : 'Create Task'}</Typography>
-              <IconButton onClick={onClose}>
-                <Close />
-              </IconButton>
-            </Stack>
-          </DialogTitle>
           <form
             onSubmit={handleSubmit}
             style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
