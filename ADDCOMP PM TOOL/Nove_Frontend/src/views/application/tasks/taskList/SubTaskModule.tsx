@@ -109,8 +109,8 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
     onSubmit: async (values) => {
       setSaveLoading(true);
       dispatch(
-        upsertSubTaskListItemAsync(
-          {
+        upsertSubTaskListItemAsync({
+          task: {
             ...values,
             type: values.type,
             ...(!values.task_uuid && {
@@ -120,16 +120,14 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
               type_uuid: typeUuid,
             }),
           },
-          (isSuccess) => {
-            if (isSuccess) {
-              // After successful save, fetch subtasks again to refresh Redux store
-              dispatch(fetchSubTaskListAsync({ parent_uuid: parentTaskUuid }));
-              setInputMode(false); // close the add form if open
-              setTempTask({ ...defaultSubtask });
-            }
+          onSuccess: () => {
+            // After successful save, fetch subtasks again to refresh Redux store
+            dispatch(fetchSubTaskListAsync({ parent_uuid: parentTaskUuid }));
+            setInputMode(false); // close the add form if open
+            setTempTask({ ...defaultSubtask });
             setSaveLoading(false);
           }
-        )
+        })
       );
     },
   });
@@ -146,18 +144,16 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 
     // API call to upsert the updated row
     dispatch(
-      upsertSubTaskListItemAsync(
-        {
+      upsertSubTaskListItemAsync({
+        task: {
           ...updated[index],
           [field]: value, // ensure latest field value is included
         },
-        (isSuccess: boolean) => {
-          if (isSuccess) {
-            // Optionally refresh full list (comment out if you trust local state)
-            // dispatch(fetchSubTaskListAsync(parentTaskUuid));
-          }
+        onSuccess: () => {
+          // Optionally refresh full list (comment out if you trust local state)
+          // dispatch(fetchSubTaskListAsync({ parent_uuid: parentTaskUuid }));
         }
-      )
+      })
     );
   };
 

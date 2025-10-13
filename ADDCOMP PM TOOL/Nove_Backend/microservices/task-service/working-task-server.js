@@ -949,6 +949,134 @@ app.put("/api/v1/task/update-task/:uuid", async (req, res) => {
   }
 });
 
+// Upsert subtask endpoint (alias for upsert-task with parent_uuid)
+app.post("/api/v1/task/upsert-subtask", async (req, res) => {
+  console.log("📝 [TASK SERVICE] Upsert subtask request received");
+  console.log("📝 [TASK SERVICE] Request body:", req.body);
+
+  try {
+    const requestData = { ...req.body };
+    
+    // Build taskData with only valid database fields
+    const taskData = {};
+    
+    // Map and set required fields
+    taskData.task_module_wise_uuid = requestData.task_uuid || requestData.task_module_wise_uuid;
+    taskData.module_name = requestData.type_name || requestData.module_name || 'PROJECT';
+    taskData.task_name = requestData.title || requestData.task_name;
+    taskData.sub_module_name = requestData.sub_module_name || requestData.type_name || 'GENERAL';
+    taskData.task_type = requestData.task_type || 'SUBTASK';
+    
+    // Map optional fields that exist in database (using exact database column names)
+    if (requestData.description) taskData.description = requestData.description;
+    if (requestData.status) taskData.status = requestData.status;
+    if (requestData.priority) taskData.task_priority = requestData.priority; // Map priority -> task_priority
+    if (requestData.due_date) taskData.due_date = requestData.due_date;
+    if (requestData.upload_file !== undefined) taskData.file_upload = requestData.upload_file;
+    if (requestData.created_by_name) taskData.created_by_name = requestData.created_by_name;
+    if (requestData.created_by_uuid) taskData.created_by_uuid = requestData.created_by_uuid;
+    if (requestData.modified_by_name) taskData.modified_by_name = requestData.modified_by_name;
+    if (requestData.modified_by_uuid) taskData.modified_by_uuid = requestData.modified_by_uuid;
+    if (requestData.module_reference_column) taskData.module_reference_column = requestData.module_reference_column;
+    if (requestData.module_reference_code_or_id) taskData.module_reference_code_or_id = requestData.module_reference_code_or_id;
+    if (requestData.task_completed_date) taskData.task_completed_date = requestData.task_completed_date;
+    if (requestData.date_created) taskData.date_created = requestData.date_created;
+    if (requestData.due_time) taskData.due_time = requestData.due_time;
+    if (requestData.date_completed) taskData.date_completed = requestData.date_completed;
+    if (requestData.time_completed) taskData.time_completed = requestData.time_completed;
+    
+    // Handle schedule fields
+    if (requestData.schedule_date !== undefined) taskData.schedule_date = requestData.schedule_date;
+    if (requestData.schedule_status !== undefined) taskData.schedule_status = requestData.schedule_status;
+    
+    // Handle parent_uuid for subtasks (REQUIRED for subtasks)
+    if (requestData.parent_uuid) {
+      taskData.parent_uuid = requestData.parent_uuid;
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: "MISSING_PARENT_UUID",
+          message: "parent_uuid is required for subtasks",
+        },
+      });
+    }
+    
+    // Handle assignee - convert to assigned_to fields
+    if (requestData.assignee && Array.isArray(requestData.assignee) && requestData.assignee.length > 0) {
+      taskData.assigned_to_uuid = requestData.assignee[0].assignee_uuid;
+      taskData.assigned_to_name = requestData.assignee[0].assignee_name;
+    }
+    
+    const taskUuid = taskData.task_module_wise_uuid;
+
+    let task;
+
+    if (taskUuid) {
+      // Update existing subtask
+      const existingTask = await prisma.taskModuleWise.findUnique({
+        where: { task_module_wise_uuid: taskUuid },
+      });
+
+      if (existingTask) {
+        // Remove fields that shouldn't be updated
+        delete taskData.create_ts;
+
+        task = await prisma.taskModuleWise.update({
+          where: { task_module_wise_uuid: taskUuid },
+          data: {
+            ...taskData,
+            insert_ts: new Date(),
+          },
+        });
+        console.log("✅ [TASK SERVICE] Subtask updated:", task.task_module_wise_uuid);
+      } else {
+        // Create new subtask if UUID doesn't exist
+        const taskCode = generateTaskCode();
+        task = await prisma.taskModuleWise.create({
+          data: {
+            ...taskData,
+            task_module_wise_uuid: taskUuid,
+            task_module_wise_code: taskCode,
+            create_ts: new Date(),
+            insert_ts: new Date(),
+          },
+        });
+        console.log("✅ [TASK SERVICE] New subtask created:", task.task_module_wise_uuid);
+      }
+    } else {
+      // Create new subtask without UUID
+      const newUuid = uuidv4();
+      const taskCode = generateTaskCode();
+
+      task = await prisma.taskModuleWise.create({
+        data: {
+          ...taskData,
+          task_module_wise_uuid: newUuid,
+          task_module_wise_code: taskCode,
+          create_ts: new Date(),
+          insert_ts: new Date(),
+        },
+      });
+      console.log("✅ [TASK SERVICE] New subtask created:", task.task_module_wise_uuid);
+    }
+
+    res.json({
+      message: "Subtask saved successfully",
+      data: task,
+    });
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] Upsert subtask error:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Internal server error",
+      },
+    });
+  }
+});
+
 // Upsert task endpoint (create or update)
 app.post("/api/v1/task/upsert-task", async (req, res) => {
   console.log("📝 [TASK SERVICE] Upsert task request received");
@@ -988,6 +1116,9 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
     // Handle schedule fields
     if (requestData.schedule_date !== undefined) taskData.schedule_date = requestData.schedule_date;
     if (requestData.schedule_status !== undefined) taskData.schedule_status = requestData.schedule_status;
+    
+    // Handle parent_uuid for subtasks
+    if (requestData.parent_uuid) taskData.parent_uuid = requestData.parent_uuid;
     
     // Handle assignee - convert to assigned_to fields
     if (requestData.assignee && Array.isArray(requestData.assignee) && requestData.assignee.length > 0) {
