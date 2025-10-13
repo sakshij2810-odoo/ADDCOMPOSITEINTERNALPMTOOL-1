@@ -791,6 +791,74 @@ app.get("/api/v1/task/get-task-list", async (req, res) => {
   }
 });
 
+// Get subtask list endpoint (dedicated endpoint for subtasks)
+app.get("/api/v1/task/get-subtask-list", async (req, res) => {
+  console.log("📝 [TASK SERVICE] Get subtask list request received");
+  console.log("📝 [TASK SERVICE] Query params:", req.query);
+  
+  try {
+    const {
+      parent_uuid,
+      pageNo = 1,
+      itemPerPage = 100,
+    } = req.query;
+
+    // Validate parent_uuid is provided
+    if (!parent_uuid) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "parent_uuid is required",
+        },
+      });
+    }
+
+    // Build where clause for subtasks
+    const whereClause = {
+      parent_uuid: parent_uuid,
+    };
+
+    // Calculate pagination
+    const skip = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    const take = parseInt(itemPerPage);
+
+    // Get total count
+    const totalRecords = await prisma.taskModuleWise.count({
+      where: whereClause,
+    });
+
+    // Get subtasks with pagination
+    const subtasks = await prisma.taskModuleWise.findMany({
+      where: whereClause,
+      skip,
+      take,
+      orderBy: { create_ts: "desc" },
+    });
+
+    console.log(
+      "✅ [TASK SERVICE] Subtask list retrieved successfully, count:",
+      subtasks.length
+    );
+
+    res.json({
+      message: "Subtask List retrieved successfully",
+      totalRecords,
+      currentRecords: subtasks.length,
+      data: subtasks,
+    });
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] Get subtask list error:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Internal server error",
+      },
+    });
+  }
+});
+
 // Get task by UUID endpoint
 app.get("/api/v1/task/get-task/:uuid", async (req, res) => {
   console.log("📝 [TASK SERVICE] Get task by UUID request received");
