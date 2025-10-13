@@ -127,8 +127,7 @@ export const updateProjectAsync = createAsyncThunk<
         callback(true, updatedProject);
       }
 
-      // Refresh the projects list
-      thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+      // Note: List refresh is handled by the component callback to avoid duplicate API calls
 
       return updatedProject;
     } else {
@@ -172,8 +171,7 @@ export const upsertProjectAsync = createAsyncThunk<
         callback(true, upsertedProject);
       }
 
-      // Refresh the projects list
-      thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+      // Note: List refresh is handled by the component callback to avoid duplicate API calls
 
       return upsertedProject;
     } else {
@@ -216,8 +214,7 @@ export const deleteProjectAsync = createAsyncThunk<
         callback(true);
       }
 
-      // Refresh the projects list
-      thunkAPI.dispatch(fetchProjectsAsync({ pageNo: 1, itemPerPage: 10 }));
+      // Note: List refresh is handled by the component callback to avoid duplicate API calls
 
       return project_uuid;
     } else {
