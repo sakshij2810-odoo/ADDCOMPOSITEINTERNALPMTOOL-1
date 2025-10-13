@@ -92,7 +92,8 @@ export const TaskStatusPopover: React.FC<IActiveInActiveStatusProps> = ({
     handleClose();
   };
 
-  const filteredOptions = options.filter((opt) =>
+  const safeOptions = Array.isArray(options) ? options : [];
+  const filteredOptions = safeOptions.filter((opt) =>
     opt.label.toLowerCase().includes(search.toLowerCase())
   );
 
