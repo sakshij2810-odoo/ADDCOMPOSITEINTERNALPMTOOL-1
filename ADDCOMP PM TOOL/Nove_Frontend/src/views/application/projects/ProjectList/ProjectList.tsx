@@ -130,7 +130,7 @@ export const ProjectList: React.FC = () => {
   const handleProjectStatusUpdate = (project: IProject, newStatus: string) => {
     dispatch(
       upsertProjectAsync({
-        project: { ...project, status: newStatus },
+        projectData: { ...project, status: newStatus },
         callback: (isSuccess) => {
           if (isSuccess) {
             dispatch(

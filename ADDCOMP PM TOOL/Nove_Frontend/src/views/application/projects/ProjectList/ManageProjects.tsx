@@ -132,7 +132,6 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
     },
   });
 
-  console.log('values.....', formik.values);
   useEffect(() => {
     if (!open) {
       formik.resetForm();
@@ -143,15 +142,6 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <form onSubmit={formik.handleSubmit}>
-        <DialogTitle>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="h6">{isUpdate ? 'Edit Project' : 'Create Project'}</Typography>
-            <IconButton onClick={onClose} size="small">
-              <Close />
-            </IconButton>
-          </Stack>
-        </DialogTitle>
-
         <DialogContent>
           {(error || reduxError) && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -181,17 +171,23 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({
                 onSelect={(selectedUser: any) => {
                   if (selectedUser && selectedUser.user_uuid) {
                     formik.setFieldValue('project_manager_uuid', selectedUser.user_uuid);
-                    formik.setFieldValue('project_manager_name', selectedUser.full_name || `${selectedUser.first_name} ${selectedUser.last_name || ''}`);
+                    formik.setFieldValue(
+                      'project_manager_name',
+                      selectedUser.full_name ||
+                        `${selectedUser.first_name} ${selectedUser.last_name || ''}`
+                    );
                   } else {
                     formik.setFieldValue('project_manager_uuid', null);
                     formik.setFieldValue('project_manager_name', null);
                   }
                 }}
                 error={
-                  formik.touched.project_manager_uuid &&
-                  Boolean(formik.errors.project_manager_uuid)
+                  formik.touched.project_manager_uuid && Boolean(formik.errors.project_manager_uuid)
                 }
-                helperText={formik.touched.project_manager_uuid && formik.errors.project_manager_uuid as string}
+                helperText={
+                  formik.touched.project_manager_uuid &&
+                  (formik.errors.project_manager_uuid as string)
+                }
               />
             </Grid>
 
