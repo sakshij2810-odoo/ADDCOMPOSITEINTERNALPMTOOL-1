@@ -51,7 +51,7 @@ export const EditorV2: React.FC<IEditorV2Props> = ({ content, readonly, onChange
       }}
     >
       <TinymceEditor
-        tinymceScriptSrc="/tinymce/tinymce.min.js"
+        tinymceScriptSrc="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.4/tinymce.min.js"
         licenseKey="gpl"
         onInit={(_evt, editor) => {
           editorRef.current = editor;
