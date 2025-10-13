@@ -38,23 +38,33 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
   const [openCreateUser, setOpenCreateUser] = React.useState<'QUICK' | 'FULL' | null>(null);
   // const { company } = useBillingCompanyContext();
   const company = { customer_uuid: null };
+  const requestIdRef = React.useRef<number>(0);
 
-  const fetchAllProjects = async () => {
+  const fetchAllProjects = async (searchTerm: string = '') => {
+    const currentRequestId = ++requestIdRef.current;
     setLoading(true);
     try {
-      let query = `status=ACTIVE&pageNo=1&itemPerPage=1000`; // you can paginate if too large
+      let query = `status=ACTIVE&pageNo=1&itemPerPage=50`;
 
       if (company.customer_uuid) {
         query += `&billing_company_uuid=${company.customer_uuid}`;
       }
 
+      if (searchTerm.trim()) {
+        query += `&search=${encodeURIComponent(searchTerm)}`;
+      }
+
       const res = await axios_base_api.get<{ data: IProject[] }>(`/project/get-project?${query}`);
-      setAllProjects(res.data.data);
-      //   setFilteredOptions(res.data.data);
+      
+      if (currentRequestId === requestIdRef.current) {
+        setAllProjects(res.data.data);
+      }
     } catch (err) {
-      console.error('Failed to fetch users:', err);
+      console.error('Failed to fetch projects:', err);
     } finally {
-      setLoading(false);
+      if (currentRequestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -62,17 +72,45 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
     fetchAllProjects();
   }, []);
 
+  const debouncedSearch = React.useMemo(
+    () =>
+      debounce((searchTerm: string) => {
+        fetchAllProjects(searchTerm);
+      }, 500),
+    []
+  );
+
+  const prevSearchLengthRef = React.useRef<number>(0);
+
+  React.useEffect(() => {
+    const prevLength = prevSearchLengthRef.current;
+    const currentLength = search.length;
+
+    if (currentLength >= 2) {
+      debouncedSearch(search);
+    } else if (currentLength < 2 && prevLength >= 2) {
+      fetchAllProjects();
+    }
+
+    prevSearchLengthRef.current = currentLength;
+    
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [search]);
+
   React.useEffect(() => {
     if (search.length === 0) {
       setFilteredOptions(Array.isArray(allProjects) ? allProjects : []);
-    } else {
+    } else if (search.length === 1) {
       const filtered = (Array.isArray(allProjects) ? allProjects : []).filter((project) =>
         `${project.project_name}`.toLowerCase().includes(search.toLowerCase())
       );
-      console.log('filtered options innner', filtered);
       setFilteredOptions(filtered);
+    } else {
+      setFilteredOptions(Array.isArray(allProjects) ? allProjects : []);
     }
-  }, [search, allProjects]);
+  }, [allProjects, search]);
 
   //   React.useEffect(() => {
   //     if (value?.project_uuid && allProjects.length > 0) {
@@ -172,7 +210,7 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
           autoComplete
           includeInputInList
           onFocus={() => {
-            if (!allProjects.length) fetchAllProjects();
+            if (!allProjects.length && !loading) fetchAllProjects();
           }}
           onInputChange={(event, newInputValue, reason) => {
             setSearchText(newInputValue);
