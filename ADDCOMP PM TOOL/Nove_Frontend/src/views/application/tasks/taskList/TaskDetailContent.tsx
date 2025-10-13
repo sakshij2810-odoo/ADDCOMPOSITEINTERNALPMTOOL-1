@@ -45,7 +45,7 @@ import { TabPanel } from 'src/components/Tabs/TabPanel';
 import { EditorV2 } from 'src/components/EditorV2/EditorV2';
 import { StatusBox } from 'src/components/StatusEditor/StatusEditor';
 import { SCHEDULE_STATUS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
-import { ProjectAutoSearchPopover } from 'src/components/Popovers/ProjectAutoSearchPopover';
+import { ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 import { ParentTaskSearchPopover } from 'src/components/Popovers/ParentTaskSearchPopover';
 import { TaskCategoryAutoSearchPopover } from 'src/components/Popovers/TaskCategoryAutoSearchPopover';
 import { EditableDatePicker } from 'src/components/EditableDatePicker/EditableDatePicker';
@@ -618,7 +618,7 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                       >
                         <OptionItem Icon={AssignmentRounded} text="Project" />
                         <Box width="100%">
-                          <ProjectAutoSearchPopover
+                          <ProjectAutoSearchV2
                             value={{
                               project_uuid: values.type_uuid,
                               project_name: values.type_name,
@@ -1303,7 +1303,7 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                     >
                       <OptionItem Icon={AssignmentRounded} text="Projects" />
                       <Box width={{ xs: '100%', sm: '62%' }}>
-                        <ProjectAutoSearchPopover
+                        <ProjectAutoSearchV2
                           label="Select Project"
                           value={{
                             project_name: values.type_name,
