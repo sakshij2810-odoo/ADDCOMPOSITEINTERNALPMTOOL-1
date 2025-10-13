@@ -1,0 +1,67 @@
+chunk-GJBVD5LX.js?v=7e90d9e6:14032 The above error occurred in the <ParentTaskSearchPopover> component:
+
+    at ParentTaskSearchPopover (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/Popovers/ParentTaskSearchPopover.tsx:20:43)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=7e90d9e6:2226:22)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=7e90d9e6:2226:22)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DDAEMNCH.js?v=7e90d9e6:517:19)
+    at TaskDetailContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/tasks/taskList/TaskDetailContent.tsx?t=1760353213862:80:37)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at DialogContent2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DHR7OSUL.js?v=7e90d9e6:91:17)
+    at form
+    at form
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-EGVP4AZQ.js?v=7e90d9e6:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NJ4BRBBL.js?v=7e90d9e6:477:49
+    at Transition2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JL6GAIV6.js?v=7e90d9e6:76:30)
+    at Fade2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-PJOGW5IO.js?v=7e90d9e6:53:17)
+    at FocusTrap (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-WBEWQ26S.js?v=7e90d9e6:306:5)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/nod
+logCapturedError	@	chunk-GJBVD5LX.js?v=7e90d9e6:14032
+update.callback	@	chunk-GJBVD5LX.js?v=7e90d9e6:14052
+callCallback	@	chunk-GJBVD5LX.js?v=7e90d9e6:11248
+commitUpdateQueue	@	chunk-GJBVD5LX.js?v=7e90d9e6:11265
+commitLayoutEffectOnFiber	@	chunk-GJBVD5LX.js?v=7e90d9e6:17093
+commitLayoutMountEffects_complete	@	chunk-GJBVD5LX.js?v=7e90d9e6:17980
+commitLayoutEffects_begin	@	chunk-GJBVD5LX.js?v=7e90d9e6:17969
+commitLayoutEffects	@	chunk-GJBVD5LX.js?v=7e90d9e6:17920
+commitRootImpl	@	chunk-GJBVD5LX.js?v=7e90d9e6:19353
+commitRoot	@	chunk-GJBVD5LX.js?v=7e90d9e6:19277
+finishConcurrentRender	@	chunk-GJBVD5LX.js?v=7e90d9e6:18760
+performConcurrentWorkOnRoot	@	chunk-GJBVD5LX.js?v=7e90d9e6:18718
+workLoop	@	chunk-GJBVD5LX.js?v=7e90d9e6:197
+flushWork	@	chunk-GJBVD5LX.js?v=7e90d9e6:176
+performWorkUntilDeadline	@	chunk-GJBVD5LX.js?v=7e90d9e6:384
+chunk-GJBVD5LX.js?v=7e90d9e6:19413 Uncaught TypeError: Cannot read properties of undefined (reading 'filter')
+    at ParentTaskSearchPopover (ParentTaskSearchPopover.tsx:522:16)

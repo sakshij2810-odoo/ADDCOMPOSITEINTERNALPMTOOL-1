@@ -518,7 +518,7 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
           onScroll={handleScroll}
         >
           <List sx={{ py: 0 }}>
-            {tasks
+            {(Array.isArray(tasks) ? tasks : [])
               .filter((task) => !currentTaskUuid || task.task_uuid !== currentTaskUuid)
               ?.map((task) => (
                 <ListItem key={task.task_uuid} disablePadding>
