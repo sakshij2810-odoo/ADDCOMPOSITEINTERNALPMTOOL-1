@@ -123,7 +123,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
           (isSuccess) => {
             if (isSuccess) {
               // After successful save, fetch subtasks again to refresh Redux store
-              dispatch(fetchSubTaskListAsync(parentTaskUuid));
+              dispatch(fetchSubTaskListAsync({ parent_uuid: parentTaskUuid }));
               setInputMode(false); // close the add form if open
               setTempTask({ ...defaultSubtask });
             }
@@ -178,7 +178,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 
   const fetchList = () => {
     if (parentTaskUuid) {
-      dispatch(fetchSubTaskListAsync(parentTaskUuid));
+      dispatch(fetchSubTaskListAsync({ parent_uuid: parentTaskUuid }));
     }
   };
 
