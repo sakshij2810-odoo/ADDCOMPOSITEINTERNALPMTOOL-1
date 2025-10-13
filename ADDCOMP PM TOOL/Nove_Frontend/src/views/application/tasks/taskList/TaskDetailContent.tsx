@@ -338,7 +338,7 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                         Add description
                       </Typography>
                     </Box>
-                  ) : editingDescription || (values && values.description !== undefined) ? (
+                  ) : (
                     <>
                       {/* Editor */}
                       <Box
@@ -355,43 +355,12 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                           mb: 1,
                         }}
                       >
-                        {values &&
-                        (typeof values.description === 'string' || editingDescription) ? (
-                          <EditorV2
-                            content={values.description || ''}
-                            onChange={(val) => setFieldValue('description', val)}
-                          />
-                        ) : (
-                          <Box
-                            sx={{
-                              minHeight: { xs: 100, md: 150 },
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              border: '1px solid #ccc',
-                              borderRadius: 1,
-                            }}
-                          >
-                            <Typography variant="body2" color="text.secondary">
-                              Initializing editor...
-                            </Typography>
-                          </Box>
-                        )}
+                        <EditorV2
+                          content={values?.description || ''}
+                          onChange={(val) => setFieldValue('description', val)}
+                        />
                       </Box>
                     </>
-                  ) : (
-                    <Box
-                      sx={{
-                        minHeight: { xs: 100, md: 150 },
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Typography variant="body2" color="text.secondary">
-                        Loading...
-                      </Typography>
-                    </Box>
                   )}
                 </Box>
 
@@ -1059,7 +1028,7 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                       Add description
                     </Typography>
                   </Box>
-                ) : editingDescription || (values && values.description !== undefined) ? (
+                ) : (
                   <>
                     {/* Editor */}
                     <Box
@@ -1076,42 +1045,12 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                         mb: 1,
                       }}
                     >
-                      {values && (typeof values.description === 'string' || editingDescription) ? (
-                        <EditorV2
-                          content={values.description || ''}
-                          onChange={(val) => setFieldValue('description', val)}
-                        />
-                      ) : (
-                        <Box
-                          sx={{
-                            minHeight: 150,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            border: '1px solid #ccc',
-                            borderRadius: 1,
-                          }}
-                        >
-                          <Typography variant="body2" color="text.secondary">
-                            Initializing editor...
-                          </Typography>
-                        </Box>
-                      )}
+                      <EditorV2
+                        content={values?.description || ''}
+                        onChange={(val) => setFieldValue('description', val)}
+                      />
                     </Box>
                   </>
-                ) : (
-                  <Box
-                    sx={{
-                      minHeight: 150,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Typography variant="body2" color="text.secondary">
-                      Loading...
-                    </Typography>
-                  </Box>
                 )}
               </Box>
 
