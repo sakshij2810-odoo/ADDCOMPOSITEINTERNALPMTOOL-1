@@ -25,6 +25,7 @@ model TaskModuleWise {
   created_by_name             String?   @db.VarChar(255)
   modified_by_uuid            String?   @db.VarChar(255)
   modified_by_name            String?   @db.VarChar(255)
+  parent_uuid                 String?   @db.VarChar(255)
   task_type                   String    @db.VarChar(50)
   status                      String    @default("ACTIVE") @db.VarChar(50)
   file_upload                 Json?
