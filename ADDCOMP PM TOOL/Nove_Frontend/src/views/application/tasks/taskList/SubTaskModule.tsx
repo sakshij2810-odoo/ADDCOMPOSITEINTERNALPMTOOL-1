@@ -479,7 +479,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                           }}
                         >
                           <UserAutoSearchMultiSelectPopover
-                            value={row?.assignee?.map((asgn: IAssignee) => ({
+                            value={(Array.isArray(row?.assignee) ? row.assignee : []).map((asgn: IAssignee) => ({
                               user_uuid: asgn.assignee_uuid,
                               user_name: asgn.assignee_name,
                               user_email: asgn.assignee_email,
