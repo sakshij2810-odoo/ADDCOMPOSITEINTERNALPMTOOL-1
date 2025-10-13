@@ -66,3 +66,8 @@ export interface IProjectFormData {
   clientId: string;
   tags: string[];
 }
+export interface IProject {
+  project_uuid: string;
+  project_name: string;
+  [key: string]: any; // optional fallback if structure varies
+}
