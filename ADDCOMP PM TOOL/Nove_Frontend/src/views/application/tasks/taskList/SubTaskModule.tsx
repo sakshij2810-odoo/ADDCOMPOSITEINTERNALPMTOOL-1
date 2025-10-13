@@ -214,8 +214,9 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
   };
 
   // Calculate completion percentage
-  const completedCount = subTasks.filter((t) => t.status === 'COMPLETED').length;
-  const totalCount = subTasks.length;
+  const safeSubTasks = Array.isArray(subTasks) ? subTasks : [];
+  const completedCount = safeSubTasks.filter((t) => t.status === 'COMPLETED').length;
+  const totalCount = safeSubTasks.length;
   const completionPercentage = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (

@@ -52,6 +52,10 @@ export default defineConfig({
       '.pike.replit.dev', // Allow Pike domains (newer Replit infrastructure)
       'localhost', // Allow localhost for local development
     ].filter(Boolean), // Filter out any undefined values
+    watch: {
+      usePolling: true, // Use polling instead of file watchers to avoid system limit issues
+      interval: 1000, // Poll every second
+    },
     proxy: {
       // Proxy all API calls to our local API Gateway
       '/api/v1': {
