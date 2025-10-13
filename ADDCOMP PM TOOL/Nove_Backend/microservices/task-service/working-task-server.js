@@ -1002,10 +1002,19 @@ app.post("/api/v1/task/upsert-subtask", async (req, res) => {
       });
     }
     
-    // Handle assignee - convert to assigned_to fields
+    // Handle assignee - convert to assigned_to fields (Replace "current-user" with actual user)
     if (requestData.assignee && Array.isArray(requestData.assignee) && requestData.assignee.length > 0) {
-      taskData.assigned_to_uuid = requestData.assignee[0].assignee_uuid;
-      taskData.assigned_to_name = requestData.assignee[0].assignee_name;
+      const assigneeUuid = requestData.assignee[0].assignee_uuid;
+      const assigneeName = requestData.assignee[0].assignee_name;
+      
+      // Replace "current-user" placeholder with actual logged-in user
+      if (assigneeUuid === 'current-user') {
+        taskData.assigned_to_uuid = requestData.created_by_uuid || requestData.modified_by_uuid;
+        taskData.assigned_to_name = requestData.created_by_name || requestData.modified_by_name;
+      } else {
+        taskData.assigned_to_uuid = assigneeUuid;
+        taskData.assigned_to_name = assigneeName;
+      }
     }
     
     const taskUuid = taskData.task_module_wise_uuid;
@@ -1120,10 +1129,19 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
     // Handle parent_uuid for subtasks
     if (requestData.parent_uuid) taskData.parent_uuid = requestData.parent_uuid;
     
-    // Handle assignee - convert to assigned_to fields
+    // Handle assignee - convert to assigned_to fields (Replace "current-user" with actual user)
     if (requestData.assignee && Array.isArray(requestData.assignee) && requestData.assignee.length > 0) {
-      taskData.assigned_to_uuid = requestData.assignee[0].assignee_uuid;
-      taskData.assigned_to_name = requestData.assignee[0].assignee_name;
+      const assigneeUuid = requestData.assignee[0].assignee_uuid;
+      const assigneeName = requestData.assignee[0].assignee_name;
+      
+      // Replace "current-user" placeholder with actual logged-in user
+      if (assigneeUuid === 'current-user') {
+        taskData.assigned_to_uuid = requestData.created_by_uuid || requestData.modified_by_uuid;
+        taskData.assigned_to_name = requestData.created_by_name || requestData.modified_by_name;
+      } else {
+        taskData.assigned_to_uuid = assigneeUuid;
+        taskData.assigned_to_name = assigneeName;
+      }
     }
     
     const taskUuid = taskData.task_module_wise_uuid;

@@ -51,6 +51,7 @@ import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/Acti
 import { IStoreState } from 'src/redux';
 import { PriorityPopover } from 'src/components/PriorityPopover/PriorityPopover';
 import { CustomDatePickerPopover } from 'src/components/formsComponents/CustomDatePickerPopover';
+import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 
 // API Payload (match your backend)
 
@@ -453,7 +454,12 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 
                       {/* Status */}
                       <TableCell sx={{ py: 1, px: 1.5 }}>
-                        <TaskStatusRenderer status={row.status} />
+                        <TaskStatusPopover
+                          status={row.status}
+                          onStatusChange={(newStatus) => {
+                            handleRowUpdate(index, 'status', newStatus);
+                          }}
+                        />
                       </TableCell>
 
                       {/* Assignee */}
