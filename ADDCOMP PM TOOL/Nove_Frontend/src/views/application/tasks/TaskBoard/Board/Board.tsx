@@ -242,13 +242,9 @@ export const Board: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, status, assignTo, date, selectedProject]);
 
-  // React.useEffect(() => {
-  //   dispatch(fetchTaskbaordAsync());
-  // }, []);
-
-  // React.useEffect(() => {
-  //   setTaskBoardState(list);
-  // }, [list]);
+  React.useEffect(() => {
+    setTaskBoardState(list);
+  }, [list]);
 
   // fetch task count
 
