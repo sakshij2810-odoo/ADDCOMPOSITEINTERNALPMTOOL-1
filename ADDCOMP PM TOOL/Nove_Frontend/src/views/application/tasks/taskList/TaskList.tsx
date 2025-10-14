@@ -514,148 +514,135 @@ export const TaskList: React.FC = () => {
     // isDataLoading: dataLoading === ILoadState.pending,
     tableCommandBarProps: {
       customCommandBar: (
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          spacing={2}
+        <Box
           sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
             flexWrap: 'wrap',
-            rowGap: 2,
             mb: 1,
           }}
         >
-          {/* LEFT SECTION: Filters */}
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={2}
-            sx={{ flexWrap: 'wrap', rowGap: 2, flex: 1 }}
-          >
-            <CustomTextField
-              variant="outlined"
-              label="Search Task"
-              placeholder="Search Task"
+          <CustomTextField
+            variant="outlined"
+            label="Search Task"
+            placeholder="Search Task"
+            size="small"
+            value={otherCustomStateProperties['title'] || ''}
+            onChange={(e) => {
+              handleOtherProperties('title')(e.target.value as string);
+            }}
+            sx={{ minWidth: 240 }}
+            InputProps={{
+              endAdornment: otherCustomStateProperties['title'] && (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    onClick={() => {
+                      handleOtherProperties('title')('');
+                    }}
+                  >
+                    <Close fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+
+          <ControlledCustomSelect
+            label="Status"
+            labelId="status"
+            sx={{ minWidth: 160 }}
+            multiple
+            displayEmpty
+            placeholder="Select Status"
+            value={otherCustomStateProperties['status']}
+            options={statusOptions}
+            onChange={(e: any) => handleStatusChange(e.target.value)}
+          />
+
+          <ProjectAutoSearchV2
+            label="Projects"
+            value={{
+              project_name: otherCustomStateProperties.type_name || '',
+              project_uuid: otherCustomStateProperties.type_uuid || '',
+            }}
+            onSelect={(newValue) => {
+              setOtherCustomStateProperties('type_name', newValue.project_name);
+              setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
+            }}
+            placeholder="Select Project"
+            sx={{ minWidth: 180 }}
+          />
+
+          <TaskCategoryAutoSeach
+            label="Categories"
+            value={{
+              category_name: otherCustomStateProperties.category_name || '',
+              category_uuid: otherCustomStateProperties.category_uuid || '',
+            }}
+            onSelect={(newValue) => {
+              setOtherCustomStateProperties('category_name', newValue.category_name);
+              setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
+            }}
+            placeholder="Select Category"
+            sx={{ minWidth: 180 }}
+          />
+
+          <UsersAutoSearchByRole
+            label="Manager"
+            value={{
+              name: otherCustomStateProperties.project_manager || '',
+              uuid: otherCustomStateProperties.project_manager_uuid || '',
+            }}
+            onSelect={(newValue) => {
+              setOtherCustomStateProperties(
+                'project_manager',
+                `${newValue.first_name} ${newValue.last_name || ''}`.trim()
+              );
+              setOtherCustomStateProperties(
+                'project_manager_uuid',
+                newValue.user_uuid as string
+              );
+            }}
+            sx={{ minWidth: 180 }}
+          />
+
+          <UserAutoSearchMultiSelectPopover
+            label="Assignee"
+            value={assignTo.map((assignee) => ({
+              user_uuid: assignee.assignee_uuid,
+              user_name: assignee.assignee_name,
+              user_email: assignee.assignee_email,
+            }))}
+            onSelect={(newValue) => {
+              setAssignTo([
+                ...newValue.map((user) => ({
+                  assignee_uuid: user.user_uuid,
+                  assignee_name: user.user_name,
+                  assignee_email: user.user_email,
+                })),
+              ]);
+            }}
+            placeholder="Assignee"
+            sx={{ minWidth: 180 }}
+          />
+
+          <Tooltip title="Clear Filters">
+            <IconButton
+              onClick={handleResetFilter}
               size="small"
-              value={otherCustomStateProperties['title'] || ''}
-              onChange={(e) => {
-                handleOtherProperties('title')(e.target.value as string);
+              color={isOtherPropertiesContainsData ? 'warning' : 'default'}
+              sx={{
+                borderRadius: '5px',
+                border: '1px solid #e0e0e0',
+                backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
               }}
-              sx={{ minWidth: 240 }}
-              InputProps={{
-                endAdornment: otherCustomStateProperties['title'] && (
-                  <InputAdornment position="end">
-                    <IconButton
-                      size="small"
-                      onClick={() => {
-                        handleOtherProperties('title')('');
-                      }}
-                    >
-                      <Close fontSize="small" />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-
-            <ControlledCustomSelect
-              label="Status"
-              labelId="status"
-              sx={{ minWidth: 160 }}
-              multiple
-              displayEmpty
-              placeholder="Select Status"
-              value={otherCustomStateProperties['status']}
-              options={statusOptions}
-              onChange={(e: any) => handleStatusChange(e.target.value)}
-            />
-
-            <ProjectAutoSearchV2
-              label="Projects"
-              value={{
-                project_name: otherCustomStateProperties.type_name || '',
-                project_uuid: otherCustomStateProperties.type_uuid || '',
-              }}
-              onSelect={(newValue) => {
-                setOtherCustomStateProperties('type_name', newValue.project_name);
-                setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
-              }}
-              placeholder="Select Project"
-              sx={{ minWidth: 180 }}
-            />
-
-            <TaskCategoryAutoSeach
-              label="Categories"
-              value={{
-                category_name: otherCustomStateProperties.category_name || '',
-                category_uuid: otherCustomStateProperties.category_uuid || '',
-              }}
-              onSelect={(newValue) => {
-                setOtherCustomStateProperties('category_name', newValue.category_name);
-                setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
-              }}
-              placeholder="Select Category"
-              sx={{ minWidth: 180 }}
-            />
-
-            <UsersAutoSearchByRole
-              label="Manager"
-              value={{
-                name: otherCustomStateProperties.project_manager || '',
-                uuid: otherCustomStateProperties.project_manager_uuid || '',
-              }}
-              onSelect={(newValue) => {
-                setOtherCustomStateProperties(
-                  'project_manager',
-                  `${newValue.first_name} ${newValue.last_name || ''}`.trim()
-                );
-                setOtherCustomStateProperties(
-                  'project_manager_uuid',
-                  newValue.user_uuid as string
-                );
-              }}
-              sx={{ minWidth: 180 }}
-            />
-          </Stack>
-
-          {/* RIGHT SECTION: Assignee & Clear Filter Action */}
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <UserAutoSearchMultiSelectPopover
-              label="Assignee"
-              value={assignTo.map((assignee) => ({
-                user_uuid: assignee.assignee_uuid,
-                user_name: assignee.assignee_name,
-                user_email: assignee.assignee_email,
-              }))}
-              onSelect={(newValue) => {
-                setAssignTo([
-                  ...newValue.map((user) => ({
-                    assignee_uuid: user.user_uuid,
-                    assignee_name: user.user_name,
-                    assignee_email: user.user_email,
-                  })),
-                ]);
-              }}
-              placeholder="Assignee"
-              sx={{ minWidth: 180 }}
-            />
-
-            <Tooltip title="Clear Filters">
-              <IconButton
-                onClick={handleResetFilter}
-                size="small"
-                color={isOtherPropertiesContainsData ? 'warning' : 'default'}
-                sx={{
-                  borderRadius: '5px',
-                  border: '1px solid #e0e0e0',
-                  backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
-                }}
-              >
-                <FilterAltOffIcon />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        </Stack>
+            >
+              <FilterAltOffIcon />
+            </IconButton>
+          </Tooltip>
+        </Box>
       ),
       leftItems: {
         customPlugins: [],
