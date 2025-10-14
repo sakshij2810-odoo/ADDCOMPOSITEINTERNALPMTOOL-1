@@ -47,6 +47,7 @@ import {
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 import Close from '@mui/icons-material/Close';
+import { UserAutoSearchMultiSelect } from 'src/views/application/management/user-profiles/views/auto-search/UserAutoSearchMultiSelect';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -95,12 +96,16 @@ export const ProjectList: React.FC = () => {
   const safeOtherProps = otherCustomStateProperties || {};
 
   const fetchProjects = () => {
+    const projectName = safeOtherProps['project_name'] || '';
+    const projectManagerUuid = safeOtherProps['project_manager_uuid'] || '';
+    
     dispatch(
       fetchProjectsAsync({
         pageNo: pagination.pageNumber,
         itemPerPage: pagination.rowsInPerPage,
-        search: searchText,
+        search: projectName || searchText,
         status: status !== '-1' ? status : undefined,
+        project_manager_uuid: projectManagerUuid || undefined,
       }) as any
     );
   };
@@ -198,26 +203,29 @@ export const ProjectList: React.FC = () => {
             </Grid>
 
             <Grid item xs={12} md={2}>
-              <CustomTextField
-                variant="outlined"
-                fullWidth
+              <UserAutoSearchMultiSelect
                 label="Project Manager"
                 placeholder="Project Manager"
-                value={safeOtherProps['project_manager_name'] || ''}
-                onChange={(e) =>
-                  handleOtherProperties('project_manager_name')(e.target.value as string)
+                value={
+                  safeOtherProps['project_manager_uuid'] && safeOtherProps['project_manager_name']
+                    ? [
+                        {
+                          user_uuid: safeOtherProps['project_manager_uuid'],
+                          user_name: safeOtherProps['project_manager_name'],
+                          user_email: '',
+                        },
+                      ]
+                    : []
                 }
-                InputProps={{
-                  endAdornment: safeOtherProps['project_manager_name'] && (
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        onClick={() => handleOtherProperties('project_manager_name')('')}
-                      >
-                        <Close fontSize="small" />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
+                onSelect={(selectedUsers) => {
+                  if (selectedUsers.length > 0) {
+                    const selectedUser = selectedUsers[0];
+                    handleOtherProperties('project_manager_uuid')(selectedUser.user_uuid);
+                    handleOtherProperties('project_manager_name')(selectedUser.user_name);
+                  } else {
+                    handleOtherProperties('project_manager_uuid')('');
+                    handleOtherProperties('project_manager_name')('');
+                  }
                 }}
               />
             </Grid>
@@ -594,7 +602,7 @@ export const ProjectList: React.FC = () => {
 
   useEffect(() => {
     fetchProjects();
-  }, [pagination.pageNumber, pagination.rowsInPerPage, searchText, status, safeOtherProps['project_name'], safeOtherProps['project_manager_name']]);
+  }, [pagination.pageNumber, pagination.rowsInPerPage, searchText, status, safeOtherProps['project_name'], safeOtherProps['project_manager_uuid']]);
 
   return (
     <DashboardContent metaTitle="Project List">
