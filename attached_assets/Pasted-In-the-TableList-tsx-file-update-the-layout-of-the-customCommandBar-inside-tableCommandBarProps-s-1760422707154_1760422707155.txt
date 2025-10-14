@@ -1,0 +1,67 @@
+In the TableList.tsx file, update the layout of the customCommandBar (inside tableCommandBarProps) so that all filter components — Search Task, Status, Projects, Categories, Manager, and Assignee — are perfectly aligned horizontally in a single row, matching the layout shown in the EdgeNRoots (expected) screenshot.
+
+Requirements:
+
+Use Material UI’s Stack and Box for layout.
+
+The filters should have consistent spacing (spacing={2}) and vertical alignment (alignItems="center").
+
+On smaller screens, filters should wrap (flexWrap="wrap").
+
+The Assignee selector and the clear filter icon button should align to the right, before the “+ Create Task” button.
+
+Inputs/dropdowns should have fixed min-widths for consistent alignment:
+
+Search: 240px
+
+Status: 160px
+
+Project, Category, Manager, Assignee: 180px each
+
+Add sx styling for responsive control and spacing.
+
+Use justifyContent="space-between" to balance left and right groups.
+
+Example structure:
+
+import { Stack, Box, TextField, Button, IconButton } from "@mui/material";
+import ClearIcon from "@mui/icons-material/Clear";
+
+const customCommandBar = (
+  <Stack
+    direction="row"
+    alignItems="center"
+    justifyContent="space-between"
+    spacing={2}
+    sx={{
+      flexWrap: "wrap",
+      rowGap: 2,
+      mb: 2,
+    }}
+  >
+    {/* LEFT SECTION: Filters */}
+    <Stack
+      direction="row"
+      alignItems="center"
+      spacing={2}
+      sx={{ flexWrap: "wrap", rowGap: 2 }}
+    >
+      <TextField label="Search Task" variant="outlined" size="small" sx={{ minWidth: 240 }} />
+      <StatusDropdown sx={{ minWidth: 160 }} />
+      <ProjectDropdown sx={{ minWidth: 180 }} />
+      <CategoryDropdown sx={{ minWidth: 180 }} />
+      <ManagerDropdown sx={{ minWidth: 180 }} />
+      <AssigneeDropdown sx={{ minWidth: 180 }} />
+    </Stack>
+
+    {/* RIGHT SECTION: Actions */}
+    <Stack direction="row" alignItems="center" spacing={1}>
+      <IconButton color="warning">
+        <ClearIcon />
+      </IconButton>
+      <Button variant="contained" color="primary">
+        + Create Task
+      </Button>
+    </Stack>
+  </Stack>
+);
