@@ -62,7 +62,14 @@ export const ProjectList: React.FC = () => {
   const [openProjectDialog, setOpenProjectDialog] = useState(false);
   const [searchText, setSearchText] = useState('');
 
-  const { state, setSearchState, onPageChange, onRowsPerPageChange } = useTableV2State({
+  const { 
+    state, 
+    setSearchState, 
+    otherCustomStateProperties, 
+    setOtherCustomStateProperties, 
+    onPageChange, 
+    onRowsPerPageChange 
+  } = useTableV2State({
     filtersInitialState: { defaultDateRange: 'last90Days', selectedTab: '-1' },
     pagination: {
       pageNumber: 1,
@@ -76,6 +83,10 @@ export const ProjectList: React.FC = () => {
   });
 
   const { pagination } = state;
+
+  const handleOtherProperties = (key: string) => (value: any) => {
+    setOtherCustomStateProperties((prev: any) => ({ ...prev, [key]: value }));
+  };
 
   const fetchProjects = () => {
     dispatch(
@@ -129,7 +140,7 @@ export const ProjectList: React.FC = () => {
     handleProjectDialogClose();
   };
 
-  const handleProjectStatusUpdate = (project: IProject, newStatus: string) => {
+  const handleProjectStatusUpdate = (project: IProject, newStatus: 'ACTIVE' | 'INACTIVE') => {
     dispatch(
       upsertProjectAsync({
         projectData: { ...project, status: newStatus },
