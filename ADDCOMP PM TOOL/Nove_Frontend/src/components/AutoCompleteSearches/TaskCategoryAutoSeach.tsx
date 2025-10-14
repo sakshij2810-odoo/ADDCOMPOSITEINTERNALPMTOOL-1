@@ -45,9 +45,7 @@ export const TaskCategoryAutoSeach: React.FC<ITaskCategoryAutoSearchV2Props> = (
       if (company.customer_uuid) {
         query += `&billing_company_uuid=${company.customer_uuid}`;
       }
-      const res = await axios_base_api.get<{ data: ITaskCategory[] }>(
-        `/category/get-category?${query}`
-      );
+      const res = await axios_base_api.get<{ data: ITaskCategory[] }>(`/category/get-category?${query}`);
       setAllCategories(res.data.data);
     } catch (err) {
       console.error('Failed to fetch task categories:', err);
@@ -96,7 +94,7 @@ export const TaskCategoryAutoSeach: React.FC<ITaskCategoryAutoSearchV2Props> = (
   };
 
   const selectedValue = React.useMemo(() => {
-    return allCategories?.find((option) => option.category_uuid === value?.category_uuid) || null;
+    return allCategories.find((option) => option.category_uuid === value?.category_uuid) || null;
   }, [allCategories, value]);
 
   return (

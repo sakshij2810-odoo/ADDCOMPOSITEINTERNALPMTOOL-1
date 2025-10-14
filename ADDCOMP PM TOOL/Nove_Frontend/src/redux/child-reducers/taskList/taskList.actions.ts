@@ -385,40 +385,6 @@ export const upsertSubTaskListItemAsync = createAsyncThunk<
   }
 );
 
-// Delete subtask
-export const deleteSubTaskListItemAsync = createAsyncThunk<
-  string,
-  { task_uuid: string; onSuccess?: () => void; onError?: () => void }
->(
-  'taskList/deleteSubTaskListItemAsync',
-  async ({ task_uuid, onSuccess, onError }, thunkAPI) => {
-    try {
-      await axios_base_api.delete(`/api/v1/task/delete-task/${task_uuid}`);
-
-      thunkAPI.dispatch(
-        showMessage({
-          type: 'success',
-          message: 'Subtask deleted successfully',
-          displayAs: 'snackbar',
-        })
-      );
-
-      if (onSuccess) onSuccess();
-      return task_uuid;
-    } catch (err: any) {
-      thunkAPI.dispatch(
-        showMessage({
-          type: 'error',
-          message: err.response?.data?.message || 'Failed to delete subtask',
-          displayAs: 'snackbar',
-        })
-      );
-      if (onError) onError();
-      return thunkAPI.rejectWithValue(err.response?.data?.message || 'Failed to delete subtask');
-    }
-  }
-);
-
 // Fetch task list detail
 export const fetchtasklistdetailAsync = createAsyncThunk<
   { data: ITaskListItem[]; totalRecords: number },

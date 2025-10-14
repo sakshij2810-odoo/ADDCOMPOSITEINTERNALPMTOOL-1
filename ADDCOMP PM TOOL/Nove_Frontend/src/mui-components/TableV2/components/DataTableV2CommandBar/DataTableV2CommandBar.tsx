@@ -1,29 +1,23 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React from 'react';
+import React from "react";
 
-import Card from '@mui/material/Card';
-import { Box, Stack } from '@mui/material';
-import { borderColor, useTheme } from '@mui/system';
-import { DataTableV2Tabs } from '../TableTabs/DataTableV2Tabs';
-import { DataTableV2Date } from '../../preDefinedPlugins/DataTableV2Date/DataTableV2Date';
-import { DataTableV2SearchFilter } from '../../preDefinedPlugins/SearchFilter/SearchFilter';
-import { DatatableV2Refresh } from '../../preDefinedPlugins/DataTableV2Refresh/DataTableV2Refresh';
-import { DataTableV2ColumnsVisibility } from '../../preDefinedPlugins/DataTableV2ColumnsVisibility/DataTableV2ColumnsVisibility';
+import Card from "@mui/material/Card";
+import { Box, Stack } from "@mui/material";
 
-import type { IDataTableV2CommandBarProps } from './DataTableV2CommandBar.types';
+import { DataTableV2Tabs } from "../TableTabs/DataTableV2Tabs";
+import { DataTableV2Date } from "../../preDefinedPlugins/DataTableV2Date/DataTableV2Date";
+import { DataTableV2SearchFilter } from "../../preDefinedPlugins/SearchFilter/SearchFilter";
+import { DatatableV2Refresh } from "../../preDefinedPlugins/DataTableV2Refresh/DataTableV2Refresh";
+import { DataTableV2ColumnsVisibility } from "../../preDefinedPlugins/DataTableV2ColumnsVisibility/DataTableV2ColumnsVisibility";
 
-export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (props) => {
-  const { preDefinedPlugins, leftItems, rightItems, customCommandBar } = props.tableCommandBarProps;
-  const {
-    masterColumns,
-    originalMasterColumns,
-    detailColumns = [],
-    items,
-    tableTabsProps,
-    rows,
-  } = props;
+import type { IDataTableV2CommandBarProps } from "./DataTableV2CommandBar.types";
 
-  const theme = useTheme();
+export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (
+  props
+) => {
+  const { preDefinedPlugins, leftItems, rightItems } =
+    props.tableCommandBarProps;
+  const { masterColumns, originalMasterColumns, detailColumns = [], items, tableTabsProps, rows } = props;
 
   const renderLeftItems = React.useMemo(() => {
     const { customPlugins } = leftItems;
@@ -31,7 +25,13 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
 
     if (customPlugins) {
       customPlugins.forEach((customPlugin) => {
-        leftNodes.push(<Box>{customPlugin.onRender(masterColumns, detailColumns, items)}</Box>);
+        leftNodes.push(
+          <Box
+
+          >
+            {customPlugin.onRender(masterColumns, detailColumns, items)}
+          </Box>
+        );
       });
     }
 
@@ -44,7 +44,14 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
 
     if (customPlugins) {
       customPlugins.forEach((customPlugin) => {
-        rightNodes.push(<Box>{customPlugin.onRender(masterColumns, detailColumns, items)}</Box>);
+        rightNodes.push(
+          <Box
+
+
+          >
+            {customPlugin.onRender(masterColumns, detailColumns, items)}
+          </Box>
+        );
       });
     }
 
@@ -56,8 +63,8 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
       sx={{
         marginBottom: 0,
         border: 0,
-        borderRadius: '20px',
-        boxShadow: 'rgba(0, 0, 0, 0.1) 0px 2px 10px',
+        borderRadius: "20px",
+        boxShadow: "rgba(0, 0, 0, 0.1) 0px 2px 10px",
         borderBottomLeftRadius: 0,
         borderBottomRightRadius: 0,
         padding: 0,
@@ -70,32 +77,6 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
         </Box>
       )}
 
-      {customCommandBar && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            padding: 0.8,
-            paddingBottom: 0.4,
-            [theme.breakpoints.up('md')]: {
-              padding: 1,
-              paddingBottom: 0.8,
-            },
-            [theme.breakpoints.up('lg')]: {
-              padding: 2,
-              paddingBottom: 1.3,
-            },
-            [theme.breakpoints.up('xl')]: {
-              padding: 3,
-              paddingBottom: 1.5,
-            },
-          }}
-        >
-          {customCommandBar}
-        </Box>
-      )}
       <Stack padding={2} paddingBottom={1.5} direction="row" flexWrap="wrap" spacing={1.5}>
         {renderLeftItems}
         {preDefinedPlugins.dateFilter && (
@@ -108,18 +89,12 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
         )}
         {preDefinedPlugins.search && (
           <Box>
-            <DataTableV2SearchFilter
-              {...preDefinedPlugins.search}
-              masterColumns={originalMasterColumns}
-            />
+            <DataTableV2SearchFilter {...preDefinedPlugins.search} masterColumns={originalMasterColumns} />
           </Box>
         )}
         {preDefinedPlugins.columnVisibility && (
           <Box>
-            <DataTableV2ColumnsVisibility
-              {...preDefinedPlugins.columnVisibility}
-              masterColumns={originalMasterColumns}
-            />
+            <DataTableV2ColumnsVisibility {...preDefinedPlugins.columnVisibility} masterColumns={originalMasterColumns} />
           </Box>
         )}
         {preDefinedPlugins.refresh && (

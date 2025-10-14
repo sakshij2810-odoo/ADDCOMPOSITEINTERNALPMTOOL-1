@@ -9,7 +9,6 @@ import {
   fetchProjectTaskListAsync,
   upsertTaskListItemAsync,
   upsertSubTaskListItemAsync,
-  deleteSubTaskListItemAsync,
   fetchtasklistdetailAsync,
   upsertTaskWithAiAsync,
 } from './taskList.actions';
@@ -133,19 +132,6 @@ const taskListSlice = createSlice({
       }
     });
     builder.addCase(upsertSubTaskListItemAsync.rejected, (state) => {
-      state.subTaskListLoading = ILoadState.failed;
-    });
-
-    // ========== deleteSubTaskListItemAsync ==========
-    builder.addCase(deleteSubTaskListItemAsync.pending, (state) => {
-      state.subTaskListLoading = ILoadState.pending;
-    });
-    builder.addCase(deleteSubTaskListItemAsync.fulfilled, (state, action) => {
-      state.subTaskListLoading = ILoadState.succeeded;
-      // Remove the deleted subtask from the list
-      state.subTaskList = state.subTaskList.filter((task) => task.task_uuid !== action.payload);
-    });
-    builder.addCase(deleteSubTaskListItemAsync.rejected, (state) => {
       state.subTaskListLoading = ILoadState.failed;
     });
 

@@ -15,9 +15,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-
-import { AddOutlined, Close, Paid, WarningAmber } from '@mui/icons-material';
-
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -90,18 +87,13 @@ import {
   FilterAltOff as FilterAltOffIcon,
   BorderColor as BorderColorIcon,
 } from '@mui/icons-material';
-import {
-  ProjectAutoSearchV2,
-  TaskCategoryAutoSeach,
-  UserAutoSearchMultiSelectPopover,
-} from 'src/components/AutoCompleteSearches';
+import { ProjectAutoSearchV2, TaskCategoryAutoSeach } from 'src/components/AutoCompleteSearches';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
 import { Iconify } from 'src/components/iconify';
 import { MODULE_KEYS } from 'src/constants/enums';
 import { paths } from 'src/routes/paths';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
-import { UsersAutoSearchByRole } from '../../management/user-profiles';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -530,7 +522,7 @@ export const TaskList: React.FC = () => {
                   label="Search Task"
                   placeholder="Search Task"
                   value={otherCustomStateProperties['title'] || ''}
-                  onChange={(e) => {
+                  onChange={(e: any) => {
                     handleOtherProperties('title')(e.target.value as string);
                   }}
                   InputProps={{
@@ -542,7 +534,7 @@ export const TaskList: React.FC = () => {
                             handleOtherProperties('title')('');
                           }}
                         >
-                          <Close fontSize="small" />
+                          {/* <Close fontSize="small" /> */}
                         </IconButton>
                       </InputAdornment>
                     ),
@@ -564,7 +556,7 @@ export const TaskList: React.FC = () => {
                 />
               </Grid>
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <ProjectAutoSearchV2
+                {/* <ProjectAutoSearchV2
                   label="Projects"
                   value={{
                     project_name: otherCustomStateProperties.type_name || '',
@@ -576,7 +568,7 @@ export const TaskList: React.FC = () => {
                   }}
                   placeholder="Select Project"
                   sx={{ minWidth: '200px' }}
-                />
+                /> */}
               </Grid>
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
                 <TaskCategoryAutoSeach
@@ -596,7 +588,7 @@ export const TaskList: React.FC = () => {
               </Grid>
 
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <UsersAutoSearchByRole
+                {/* <UserAutoSearchMultiSelect
                   label="Manager"
                   value={{
                     name: otherCustomStateProperties.project_manager || '',
@@ -612,10 +604,11 @@ export const TaskList: React.FC = () => {
                       newValue.user_uuid as string
                     );
                   }}
-                />
+                  placeholder="Select Manager"
+                /> */}
               </Grid>
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <UserAutoSearchMultiSelectPopover
+                {/* <UserAutoSearchMultiSelectPopover
                   // mode="button"
                   // buttonLabel="Assignee"
                   label="Assignee"
@@ -635,7 +628,7 @@ export const TaskList: React.FC = () => {
                   }}
                   // iconMode={true}
                   placeholder="Assignee"
-                />
+                /> */}
               </Grid>
               {/* <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
 
@@ -652,7 +645,7 @@ export const TaskList: React.FC = () => {
                     backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
                   }}
                 >
-                  <FilterAltOffIcon />
+                  {/* <FilterAltOffIcon /> */}
                 </IconButton>
               </Tooltip>
             </Box>

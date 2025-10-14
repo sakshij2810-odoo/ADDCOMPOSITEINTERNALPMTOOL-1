@@ -31,7 +31,6 @@ import {
   clearSubTaskListItem,
   fetchSubTaskListAsync,
   upsertSubTaskListItemAsync,
-  deleteSubTaskListItemAsync,
   upsertTaskListItemAsync,
 } from 'src/redux/child-reducers/taskList';
 import { useBillingCompanyContext } from 'src/providers';
@@ -191,20 +190,9 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
   const cancelAdd = () => setInputMode(false);
 
   const handleDelete = (idx: number) => {
-    const taskToDelete = subtasks[idx];
-    if (!taskToDelete?.task_uuid) return;
-
-    dispatch(
-      deleteSubTaskListItemAsync({
-        task_uuid: taskToDelete.task_uuid,
-        onSuccess: () => {
-          dispatch(fetchSubTaskListAsync({ parent_uuid: parentTaskUuid }));
-        },
-        onError: () => {
-          // Error message already shown by Redux action
-        }
-      })
-    );
+    const updated = [...subtasks];
+    updated.splice(idx, 1);
+    setSubtasks(updated);
   };
 
   const completedStatuses = ['COMPLETED', 'DEPLOYED', 'READY_TO_PUBLISH'];
