@@ -276,6 +276,9 @@ export const ProjectList: React.FC = () => {
         search: {
           state: searchState,
           onChange: setSearchState,
+          onSearch: (filters) => {
+            fetchProjects();
+          },
           loadInitialFilterOncePopoverOpened: [
             {
               column: ['project_name'],
