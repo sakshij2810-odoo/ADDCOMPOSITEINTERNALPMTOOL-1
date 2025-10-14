@@ -519,8 +519,9 @@ export const TaskList: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 2,
-            flexWrap: 'wrap',
+            flexWrap: 'nowrap',
             mb: 1,
+            overflowX: 'auto',
           }}
         >
           <CustomTextField
