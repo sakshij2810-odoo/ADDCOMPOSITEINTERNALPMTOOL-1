@@ -30,11 +30,13 @@ const CustomPopper = (props: PopperProps) => (
     <Popper {...props} style={{ width: 'auto', minWidth: 200, ...props.style }} placement="bottom-start" />
 );
 
-// Filter options based on `label`
+// Filter options based on `label` - using includes for more flexible matching
 const filterOptions = (options: IUser[], state: { inputValue: string }) => {
     const input = state.inputValue.trim().toLowerCase();
+    if (!input) return options;
     return options.filter((option) =>
-        option.user_name.toLowerCase().startsWith(input)
+        option.user_name.toLowerCase().includes(input) || 
+        option.user_email?.toLowerCase().includes(input)
     );
 };
 export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
@@ -88,9 +90,17 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
         }
     }, [inputValue, fetchUsersAsync]);
 
-    // React.useEffect(() => {
-    //     getValue();
-    // }, [value]);
+    // Ensure selected values are always in the options list
+    useEffect(() => {
+        if (value && value.length > 0) {
+            const missingUsers = value.filter(
+                selectedUser => !usersList.some(u => u.user_uuid === selectedUser.user_uuid)
+            );
+            if (missingUsers.length > 0) {
+                setUsersList(prev => [...prev, ...missingUsers]);
+            }
+        }
+    }, [value, usersList]);
 
     console.log("UserAutoSearchMultiSelect => ", usersList)
 
@@ -101,19 +111,19 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
                 size="small"
                 disabled={disabled}
                 disableCloseOnSelect
-                options={usersList}
+                options={usersList || []}
                 PopperComponent={CustomPopper}
-                filterOptions={filterOptions} // ✅ Search enabled
+                filterOptions={filterOptions}
                 getOptionLabel={(option) => option?.user_name || ""}
                 isOptionEqualToValue={(option, val) => option.user_uuid === val.user_uuid}
 
                 inputValue={inputValue}
                 onInputChange={(_, newInput) => setInputValue(newInput)}
 
-                value={value}
+                value={value || []}
                 onChange={(_, newValue) => onSelect && onSelect(newValue)}
                 renderOption={(props, option, { selected }) => (
-                    <li {...props}>
+                    <li {...props} key={option.user_uuid}>
                         <Checkbox
                             style={{ marginRight: 8 }}
                             checked={selected}
