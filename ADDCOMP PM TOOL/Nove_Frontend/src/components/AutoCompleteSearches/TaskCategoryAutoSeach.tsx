@@ -114,7 +114,7 @@ export const TaskCategoryAutoSeach: React.FC<ITaskCategoryAutoSearchV2Props> = (
           id="task-category-autosearch"
           fullWidth
           disabled={disabled || loading}
-          options={filteredOptions}
+          options={filteredOptions || []}
           value={selectedValue}
           loading={loading}
           filterOptions={(x) => x}
