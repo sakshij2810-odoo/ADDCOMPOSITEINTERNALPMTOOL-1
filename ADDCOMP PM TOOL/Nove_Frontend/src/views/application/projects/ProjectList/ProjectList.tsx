@@ -8,6 +8,7 @@ import {
   Typography,
   Grid,
   FormControlLabel,
+  InputAdornment,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -44,7 +45,6 @@ import {
 } from 'src/redux/child-reducers/projects/projects.actions';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
-import { InputAdornment } from '@mui/material';
 import Close from '@mui/icons-material/Close';
 
 const getRandomColors = (name: string) =>
@@ -395,11 +395,6 @@ export const ProjectList: React.FC = () => {
     tableCommandBarProps: {
       customCommandBar: (
         <>
-          <DataTableV2CustomFilterCommandBar
-            hasFilterApplied={isOtherPropertiesContainsData}
-            onClearFilterClick={handleResetFilter}
-          />
-
           <Grid container spacing={2}>
             <Grid item xs={12} md={2}>
               <CustomTextField
