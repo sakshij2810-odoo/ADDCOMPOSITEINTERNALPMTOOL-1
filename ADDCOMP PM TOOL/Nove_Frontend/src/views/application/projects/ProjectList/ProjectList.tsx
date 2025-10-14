@@ -100,6 +100,7 @@ export const ProjectList: React.FC = () => {
         pageNo: pagination.pageNumber,
         itemPerPage: pagination.rowsInPerPage,
         search: searchText,
+        status: status !== '-1' ? status : undefined,
       }) as any
     );
   };
@@ -590,7 +591,7 @@ export const ProjectList: React.FC = () => {
 
   useEffect(() => {
     fetchProjects();
-  }, [pagination.pageNumber, pagination.rowsInPerPage, searchText]);
+  }, [pagination.pageNumber, pagination.rowsInPerPage, searchText, status, safeOtherProps['project_name'], safeOtherProps['project_manager_name']]);
 
   return (
     <DashboardContent metaTitle="Project List">
