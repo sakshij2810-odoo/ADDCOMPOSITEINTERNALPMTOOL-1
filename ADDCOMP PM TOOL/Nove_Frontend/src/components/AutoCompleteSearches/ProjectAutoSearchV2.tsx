@@ -210,12 +210,12 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
           autoComplete
           includeInputInList
           onFocus={() => {
-            if (!allProjects.length && !loading) fetchAllProjects();
+            if ((!allProjects || allProjects.length === 0) && !loading) fetchAllProjects();
           }}
           onInputChange={(event, newInputValue, reason) => {
             setSearchText(newInputValue);
             if (reason === 'clear') {
-              setFilteredOptions(allProjects);
+              setFilteredOptions(allProjects || []);
             }
           }}
           onChange={(event: React.ChangeEvent<{}>, newValue: IProject | null) => {
