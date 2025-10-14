@@ -71,7 +71,7 @@ export const ProjectAutoSearchPopover: React.FC<IProjectAutoSearchProps> = ({
           query += `&columns=project_name&value=${encodeURIComponent(searchTerm)}`;
         }
 
-        const res = await axios_base_api.get<{ data: IProject[] }>(`/project/get-project?${query}`);
+        const res = await axios_base_api.get<{ data: IProject[] }>(`/api/v1/project/get-projects?${query}`);
         searchCache.current.set(q, res.data.data);
         setProjects(res.data.data);
       } catch (err) {

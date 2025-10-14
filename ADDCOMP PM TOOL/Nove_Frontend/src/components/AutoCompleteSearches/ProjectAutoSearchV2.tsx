@@ -54,7 +54,7 @@ export const ProjectAutoSearchV2: React.FC<IProjectAutoSearchProps> = (props) =>
         query += `&search=${encodeURIComponent(searchTerm)}`;
       }
 
-      const res = await axios_base_api.get<{ data: IProject[] }>(`/project/get-project?${query}`);
+      const res = await axios_base_api.get<{ data: IProject[] }>(`/api/v1/project/get-projects?${query}`);
       
       if (currentRequestId === requestIdRef.current) {
         setAllProjects(res.data.data);
