@@ -234,8 +234,12 @@ export const ProjectList: React.FC = () => {
                 placeholder="Select status"
               >
                 <MenuItem value="-1">All</MenuItem>
-                <MenuItem value="ACTIVE">ACTIVE</MenuItem>
-                <MenuItem value="INACTIVE">INACTIVE</MenuItem>
+                <MenuItem value="ACTIVE">Active</MenuItem>
+                <MenuItem value="COMPLETED">Completed</MenuItem>
+                <MenuItem value="ON_HOLD">On Hold</MenuItem>
+                <MenuItem value="CANCELLED">Cancelled</MenuItem>
+                <MenuItem value="KHANG SPACE">Khang Space</MenuItem>
+                <MenuItem value="SUNIL SPACE">Sunil Space</MenuItem>
               </CustomSelect>
             </Grid>
           </Grid>
