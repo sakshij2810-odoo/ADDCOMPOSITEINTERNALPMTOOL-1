@@ -85,6 +85,9 @@ const UserProfilesTable = () => {
     rowsPerPageOptions: pagination.rowsPerPage,
     isDataLoading: dataLoading === ILoadState.pending,
     tableCommandBarProps: {
+      // customCommandBar:{
+      //   <Stack direction={'column'} spacing={1} width={'100%'}></Stack>
+      // },
       preDefinedPlugins: {
         dateFilter: {
           state: dateState,
