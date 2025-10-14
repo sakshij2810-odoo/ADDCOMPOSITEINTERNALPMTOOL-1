@@ -74,6 +74,8 @@ const ParamsPage = lazy(() => import('src/pages/dashboard/params'));
 const BlankPage = lazy(() => import('src/pages/dashboard/blank'));
 // Task Management
 const TaskManagementPage = lazy(() => import('src/pages/task/task-management'));
+// Projects
+const ProjectsPage = lazy(() => import('src/pages/dashboard/projects'));
 
 // ----------------------------------------------------------------------
 
@@ -183,6 +185,8 @@ export const dashboardRoutes = [
       { path: 'blank', element: <BlankPage /> },
       // Task Management
       { path: 'tasks/management', element: <TaskManagementPage /> },
+      // Projects
+      { path: 'projects', element: <ProjectsPage /> },
     ],
   },
 ];

@@ -1,0 +1,40 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import axios_base_api from 'src/utils/axios-base-api';
+import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
+import moment from 'moment';
+import { ITaskCalender } from './tasksCalender.types';
+
+// Mapper utility to transform backend calendar data to frontend format
+const mapBackendCalendarToFrontend = (backendItem: any): ITaskCalender => {
+  return {
+    task_uuid: backendItem.task_uuid,
+    title: backendItem.title,
+    start: moment(backendItem.start, 'YYYY-M-DTHH:mm:ss').toDate(),
+    end: moment(backendItem.end, 'YYYY-M-DTHH:mm:ss').toDate(),
+  };
+};
+
+// Fetch task calendar async thunk
+export const fetchTaskCalenderAsync = createAsyncThunk(
+  'tasksCalender/fetchTaskCalenderAsync',
+  async (_, thunkAPI) => {
+    try {
+      const res = await axios_base_api.get('/task/get-ta');
+      const rawData: any[] = res.data.data;
+      const data: ITaskCalender[] = rawData.map(mapBackendCalendarToFrontend);
+
+      return data;
+    } catch (err: any) {
+      thunkAPI.dispatch(
+        showMessage({
+          type: 'error',
+          message: err.response?.data?.message || 'Failed to fetch task calendar',
+          displayAs: 'snackbar',
+        })
+      );
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.message || 'Failed to fetch task calendar'
+      );
+    }
+  }
+);

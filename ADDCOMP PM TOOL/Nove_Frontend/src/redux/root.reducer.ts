@@ -19,7 +19,6 @@ import {
   securityReducer,
   servicesReducer,
   studyProgramsReducer,
-  taskActivitiesReducer,
   templatesReducer,
   userProfileReducer,
   taskListReducer,

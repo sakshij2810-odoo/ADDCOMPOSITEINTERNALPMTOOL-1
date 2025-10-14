@@ -152,21 +152,91 @@ export const ProjectList: React.FC = () => {
     rowsPerPageOptions: pagination.rowsInPerPage,
     tableCommandBarProps: {
       customCommandBar: (
-        // command bar filters
+          <>
+            <DataTableV2CustomFilterCommandBar
+              hasFilterApplied={isOtherPropertiesContainsData}
+              onClearFilterClick={handleResetFilter}
+            >
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={2}>
+                  <CustomTextField
+                    variant="outlined"
+                    fullWidth
+                    label="Project Name"
+                    placeholder="Project Name"
+                    value={otherCustomStateProperties["project_name"] || ""}
+                    onChange={(e) => {
+                      handleOtherProperties("project_name")(
+                        e.target.value as string,
+                      );
+                    }}
+                    InputProps={{
+                      endAdornment: otherCustomStateProperties[
+                        "project_name"
+                      ] && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              handleOtherProperties("project_name")("");
+                            }}
+                          >
+                            <Close fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={2}>
+                  <CustomTextField
+                    variant="outlined"
+                    fullWidth
+                    label="Project Manager"
+                    placeholder="Project Manager"
+                    value={
+                      otherCustomStateProperties["project_manager_name"] || ""
+                    }
+                    onChange={(e) => {
+                      handleOtherProperties("project_manager_name")(
+                        e.target.value as string,
+                      );
+                    }}
+                    InputProps={{
+                      endAdornment: otherCustomStateProperties[
+                        "project_manager_name"
+                      ] && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              handleOtherProperties("project_manager_name")("");
+                            }}
+                          >
+                            <Close fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={2}>
+        
+        {/* {/* // command bar filters
         // <Stack direction={'column'} spacing={1} width={'100%'}>
         //   <Stack direction={'row'} width={'100%'} spacing={1}>
         //     <Grid container spacing={2}>
         //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-        //         <CustomTextField
-        //           variant="outlined"
+        //         <CustomTextField */}
+        {/* //           variant="outlined"
         //           fullWidth
         //           label="Search Task"
         //           placeholder="Search Task"
         //           value={otherCustomStateProperties['title'] || ''}
-        //           onChange={(e: any) => {
-        //             handleOtherProperties('title')(e.target.value as string);
+        //           onChange={(e: any) => { */}
+        {/* //             handleOtherProperties('title')(e.target.value as string);
         //           }}
-        //           InputProps={{
+        //           InputProps={{ */
         //             endAdornment: otherCustomStateProperties['title'] && (
         //               <InputAdornment position="end">
         //                 <IconButton
@@ -301,7 +371,7 @@ export const ProjectList: React.FC = () => {
 
         //     </Grid>
         //   </Stack> */}
-        // </Stack>
+        // </Stack> */}
         <></>
       ),
       leftItems: {

@@ -1,8 +1,8 @@
-import { ILoadState as LoadState } from "src/redux/store.enums";
+import { ILoadState } from 'src/redux/store.enums';
 
 export interface ITaskCalenderState {
   list: ITaskCalender[];
-  loading: LoadState;
+  loading: ILoadState;
 }
 
 export interface ITaskCalender {
@@ -11,8 +11,3 @@ export interface ITaskCalender {
   start: any;
   end: any;
 }
-
-export const initialTaskCalenderState: ITaskCalenderState = {
-  list: [],
-  loading: LoadState.NotLoaded,
-};

@@ -13,7 +13,6 @@ import {
   defaultSecurityState,
   defaultServiceState,
   defaultStudyProgramState,
-  defaultTaskActivityState,
   initialMessagesState,
   initialTemplateState,
   initialTaskListState,
