@@ -534,7 +534,7 @@ export const TaskList: React.FC = () => {
             onChange={(e) => {
               handleOtherProperties('title')(e.target.value as string);
             }}
-            sx={{ minWidth: 240 }}
+            sx={{ width: 200 }}
             InputProps={{
               endAdornment: otherCustomStateProperties['title'] && (
                 <InputAdornment position="end">
@@ -554,7 +554,7 @@ export const TaskList: React.FC = () => {
           <ControlledCustomSelect
             label="Status"
             labelId="status"
-            sx={{ minWidth: 160 }}
+            sx={{ width: 140 }}
             multiple
             displayEmpty
             placeholder="Select Status"
@@ -574,7 +574,7 @@ export const TaskList: React.FC = () => {
               setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
             }}
             placeholder="Select Project"
-            sx={{ minWidth: 180 }}
+            sx={{ width: 140 }}
           />
 
           <TaskCategoryAutoSeach
@@ -588,7 +588,7 @@ export const TaskList: React.FC = () => {
               setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
             }}
             placeholder="Select Category"
-            sx={{ minWidth: 180 }}
+            sx={{ width: 140 }}
           />
 
           <UsersAutoSearchByRole
@@ -607,7 +607,7 @@ export const TaskList: React.FC = () => {
                 newValue.user_uuid as string
               );
             }}
-            sx={{ minWidth: 180 }}
+            sx={{ width: 140 }}
           />
 
           <UserAutoSearchMultiSelectPopover
@@ -626,7 +626,7 @@ export const TaskList: React.FC = () => {
               setOtherCustomStateProperties('assignees', updatedAssignees);
             }}
             placeholder="Assignee"
-            sx={{ minWidth: 180 }}
+            sx={{ width: 140 }}
           />
           {/* <UserAutoSearchMultiSelectPopover
             label="Assignee"
