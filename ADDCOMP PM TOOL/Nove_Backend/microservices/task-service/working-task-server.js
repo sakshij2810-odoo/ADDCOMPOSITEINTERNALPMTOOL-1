@@ -733,10 +733,23 @@ app.get("/api/v1/task/get-task-list", async (req, res) => {
       try {
         const filters = JSON.parse(decodeURIComponent(advanceFilter));
         
+        // Field mapping from frontend to database
+        const fieldMapping = {
+          'title': 'task_name',
+          'assignee': 'assigned_to_name',
+          'priority': 'task_priority',
+        };
+        
         filters.forEach(filter => {
-          const column = filter.column[0];
+          const frontendColumn = filter.column[0];
+          const column = fieldMapping[frontendColumn] || frontendColumn;
           const operator = filter.operator;
           const value = filter.value;
+          
+          // Skip empty values for CONTAINS/EQUALS operators
+          if ((operator === 'CONTAINS' || operator === 'EQUALS') && value === '') {
+            return;
+          }
           
           if (operator === 'IN' && Array.isArray(value)) {
             whereClause[column] = { in: value };

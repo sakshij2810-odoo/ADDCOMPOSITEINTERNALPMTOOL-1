@@ -20,6 +20,7 @@ import type {
   ISecurityState,
   IServiceState,
   IStudyProgramState,
+  ITaskCalenderState,
   ITaskCategoryState,
   ITaskListState,
   ITemplateState,
@@ -107,7 +108,7 @@ export interface IStoreState {
     projectsList: IProjectState;
   };
   calender: {
-    calenderList: ITaskListState;
+    calenderList: ITaskCalenderState;
   };
 }
 

@@ -1,16 +1,16 @@
-import { produce } from "immer";
-import { IStoreState } from "src/redux/store.state";
-import { ILoadState as LoadState } from "src/redux/store.enums";
-import { initialTaskCalenderState } from "./tasksCalender.types";
-import { TasksCalenderActions } from ".";
+import { produce } from 'immer';
+import { IStoreState } from 'src/redux/store.state';
+import { ILoadState as LoadState } from 'src/redux/store.enums';
+import { initialTaskCalenderState } from './tasksCalender.types';
+import { TasksCalenderActions } from '.';
 import {
   FETCH_TASKS_CALENDER_FAILED,
   FETCH_TASKS_CALENDER_PROGRESS,
   FETCH_TASKS_CALENDER_SUCCESS,
-} from "./tasksCalenderActions";
+} from './tasksCalenderActions';
 
 export const tasksCalenderReducer = (
-  state: IStoreState["calender"] = initialTaskCalenderState,
+  state: IStoreState['calender'] = initialTaskCalenderState,
   action: TasksCalenderActions
 ) => {
   switch (action.type) {
