@@ -518,7 +518,7 @@ export const TaskList: React.FC = () => {
           sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: 2,
+            gap: 1,
             flexWrap: 'nowrap',
             mb: 1,
             overflowX: 'auto',
