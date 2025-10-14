@@ -55,9 +55,7 @@ export const TaskCalender: React.FC = () => {
       title: 'task-calender',
     },
   ];
-  const { list, loading } = useSelector(
-    (storeState: IStoreState) => storeState.calender.calenderList
-  );
+  const { list, loading } = useSelector((storeState: IStoreState) => storeState.tasks.calenderList);
   const dispatch = useDispatchWrapper();
   const classes = useStyles();
 

@@ -102,6 +102,13 @@ import { UsersAutoSearchByRole } from '../../management/user-profiles';
 
 // import { alpha } from "@mui/material/styles";
 
+
+import { debounce } from "lodash";
+
+const debouncedUpdate = debounce((updatedState) => {
+  setOtherCustomStateProperties(updatedState);
+}, 500);
+
 export const TaskList: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -609,7 +616,7 @@ export const TaskList: React.FC = () => {
             sx={{ minWidth: 180 }}
           />
 
-          <UserAutoSearchMultiSelectPopover
+          {/* <UserAutoSearchMultiSelectPopover
             label="Assignee"
             value={assignTo.map((assignee) => ({
               user_uuid: assignee.assignee_uuid,
@@ -627,7 +634,31 @@ export const TaskList: React.FC = () => {
             }}
             placeholder="Assignee"
             sx={{ minWidth: 180 }}
+          /> */}
+          <UserAutoSearchMultiSelectPopover
+            label="Assignee"
+            value={otherCustomStateProperties.assignees.map((assignee) => ({
+              user_uuid: assignee.assignee_uuid,
+              user_name: assignee.assignee_name,
+              user_email: assignee.assignee_email,
+            }))}
+            onSelect={(newValue) => {
+              const updatedAssignees = newValue.map((user) => ({
+                assignee_uuid: user.user_uuid,
+                assignee_name: user.user_name,
+                assignee_email: user.user_email,
+              }));
+
+              debouncedUpdate({
+                ...otherCustomStateProperties,
+                assignees: updatedAssignees,
+              });
+            }}
+            placeholder="Assignee"
+            sx={{ minWidth: 180 }}
           />
+
+          
 
           <Tooltip title="Clear Filters">
             <IconButton

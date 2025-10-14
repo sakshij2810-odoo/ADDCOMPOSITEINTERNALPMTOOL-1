@@ -69,9 +69,9 @@ export const defaultStoreState: IStoreState = {
   },
   tasks: {
     taskList: initialTaskListState,
-    // taskCategory: initialTaskCategoryState,
-    // taskBoard: initialTaskBoardState,
-    // taskCalender: initialTaskCalenderState,
-    // scheduleTask: initialScheduleTaskState,
+    taskCategory: initialTaskCategoryState,
+    taskBoard: initialTaskBoardState,
+    scheduleTask: initialScheduleTaskState,
+    calenderList: initialTaskCalenderState,
   },
 };

@@ -63,12 +63,11 @@ export const root_reducer = combineReducers({
     branch: branchReducer,
   }),
   tasks: combineReducers({
-    taskActivities: taskActivitiesReducer,
     taskList: taskListReducer,
     taskCategory: taskCategoryReducer,
     taskBoard: tasksBoardReducer,
-    taskCalender: tasksCalenderReducer,
     scheduleTask: scheduleTaskReducer,
+    calenderList: tasksCalenderReducer,
   }),
   projects: combineReducers({
     projectsList: projectsReducer,

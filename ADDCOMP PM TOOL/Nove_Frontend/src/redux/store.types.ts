@@ -20,6 +20,7 @@ import type {
   ISecurityState,
   IServiceState,
   IStudyProgramState,
+  ITaskBoardState,
   ITaskCalenderState,
   ITaskCategoryState,
   ITaskListState,
@@ -102,13 +103,12 @@ export interface IStoreState {
   tasks: {
     taskList: ITaskListState;
     taskCategory: ITaskCategoryState;
+    taskBoard: ITaskBoardState;
     scheduleTask: IScheduleTaskState;
+    calenderList: ITaskCalenderState;
   };
   projects: {
     projectsList: IProjectState;
-  };
-  calender: {
-    calenderList: ITaskCalenderState;
   };
 }
 
