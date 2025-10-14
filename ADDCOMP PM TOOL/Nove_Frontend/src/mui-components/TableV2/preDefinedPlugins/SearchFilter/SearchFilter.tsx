@@ -76,8 +76,8 @@ export const DataTableV2SearchFilter: React.FC<
   const [columns, setColumns] = React.useState<any>([]);
   const isShowAllChecked =
     showMyRecordsButton &&
-    state.length > 0 &&
-    state[0].column.includes(showMyRecordsButton.columnName);
+    state?.length > 0 &&
+    state[0]?.column.includes(showMyRecordsButton.columnName);
 
   const id = canBeOpen ? "data-table-v2-search-transition-popper" : undefined;
 
@@ -102,7 +102,7 @@ export const DataTableV2SearchFilter: React.FC<
     const newOpen = !open;
     if (newOpen) {
       let initialColumns: IDatatableV2AdvancedSearchFilter = [];
-      if (loadInitialFilterOncePopoverOpened && state.length === 0) {
+      if (loadInitialFilterOncePopoverOpened && (state?.length || 0) === 0) {
         initialColumns = loadInitialFilterOncePopoverOpened;
       } else {
         initialColumns = [
@@ -114,7 +114,7 @@ export const DataTableV2SearchFilter: React.FC<
           },
         ];
       }
-      setSearchFilterState(state.length > 0 ? state : initialColumns);
+      setSearchFilterState((state?.length || 0) > 0 ? state : initialColumns);
     } else {
       setSearchFilterState([]);
     }
@@ -232,7 +232,7 @@ export const DataTableV2SearchFilter: React.FC<
   const isMutpileFilters = searchFilterState.length > 1;
 
   return (
-    <Badge badgeContent={state.length} color="primary">
+    <Badge badgeContent={state?.length || 0} color="primary">
       <Button variant="text" aria-describedby={id} onClick={handleClick}>
         <Stack direction="row" spacing={1} alignItems="center">
           <FilterList sx={{ color: "#637381", fontSize: 25 }} />
