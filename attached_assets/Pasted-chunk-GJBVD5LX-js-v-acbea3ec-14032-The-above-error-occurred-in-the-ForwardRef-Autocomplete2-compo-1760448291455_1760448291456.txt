@@ -1,0 +1,61 @@
+chunk-GJBVD5LX.js?v=acbea3ec:14032 The above error occurred in the <ForwardRef(Autocomplete2)> component:
+
+    at Autocomplete2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2L7FJUEJ.js?v=acbea3ec:1405:17)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:2662:24)
+    at TaskCategoryAutoSeach (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/AutoCompleteSearches/TaskCategoryAutoSeach.tsx:19:41)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=acbea3ec:2226:22)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=acbea3ec:2226:22)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-6UNUKOS6.js?v=acbea3ec:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Card2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-25FZAOPZ.js?v=acbea3ec:75:17)
+    at DataTableV2CommandBar (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/DataTableV2CommandBar/DataTableV2CommandBar.tsx:22:82)
+    at DataTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/DataTableV2.tsx:23:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1842:19)
+    at DashboardContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:42:36)
+    at TaskList (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/tasks/taskList/TaskList.tsx:61:22)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chu
+chunk-GJBVD5LX.js?v=acbea3ec:9129 Uncaught TypeError: Cannot read properties of undefined (reading 'filter')
+    at useAutocomplete (chunk-2L7FJUEJ.js?v=acbea3ec:262:13)
+    at Autocomplete2 (chunk-2L7FJUEJ.js?v=acbea3ec:1481:7)
+    at renderWithHooks (chunk-GJBVD5LX.js?v=acbea3ec:11548:26)
+    at updateForwardRef (chunk-GJBVD5LX.js?v=acbea3ec:14325:28)
+    at beginWork (chunk-GJBVD5LX.js?v=acbea3ec:15946:22)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=acbea3ec:19753:22)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=acbea3ec:19198:20)
+    at workLoopSync (chunk-GJBVD5LX.js?v=acbea3ec:19137:13)
+    at renderRootSync (chunk-GJBVD5LX.js?v=acbea3ec:19116:15)
+    at recoverFromConcurrentError (chunk-GJBVD5LX.js?v=acbea3ec:18736:28)
+SocketProvider.tsx:49 🧹 Cleaning up socket connection
+y-webrtc.js?v=acbea3ec:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+﻿
+

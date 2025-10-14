@@ -740,14 +740,28 @@ app.get("/api/v1/task/get-task-list", async (req, res) => {
           'priority': 'task_priority',
         };
         
+        // Fields that should be skipped (don't exist in task schema)
+        const skipFields = ['type_uuid', 'project_manager_uuid', 'category_uuid', 'assignees'];
+        
         filters.forEach(filter => {
           const frontendColumn = filter.column[0];
+          
+          // Skip fields that don't exist in task schema
+          if (skipFields.includes(frontendColumn)) {
+            return;
+          }
+          
           const column = fieldMapping[frontendColumn] || frontendColumn;
           const operator = filter.operator;
           const value = filter.value;
           
           // Skip empty values for CONTAINS/EQUALS operators
           if ((operator === 'CONTAINS' || operator === 'EQUALS') && value === '') {
+            return;
+          }
+          
+          // Skip empty arrays for CONTAINS/IN operators
+          if (Array.isArray(value) && value.length === 0) {
             return;
           }
           
