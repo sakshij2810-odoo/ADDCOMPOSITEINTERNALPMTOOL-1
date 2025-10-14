@@ -1,0 +1,567 @@
+://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:62 🔍 [CONFIG] Config Data: {companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+action.ts:202 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+auth-provider.tsx:71 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 49, user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', email: 'gayatrimundada111@gmail.com', status: 'ACTIVE', created_by_uuid: null, …}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', loading: false, status: 'authenticated', authenticated: true}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', loading: false, status: 'authenticated', authenticated: true}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:90 ⏸️ Socket not connected yet, but rendering children anyway
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:90 ⏸️ Socket not connected yet, but rendering children anyway
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (3) [{…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (3) [{…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+SocketProvider.tsx:22 🔄 Initializing socket for user: f23cdcbc-0561-463e-8b45-d680d2161c19
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', appSocket: 'null', isConnecting: true, connectionError: null, connected: false}
+SocketProvider.tsx:77 🔄 Socket connecting...
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', appSocket: 'null', isConnecting: true, connectionError: null, connected: false}
+SocketProvider.tsx:77 🔄 Socket connecting...
+SocketProvider.tsx:41 ⚠️ Socket connection error: server error
+(anonymous) @ SocketProvider.tsx:41
+Emitter.emit @ socket__io-client.js?v=acbea3ec:354
+onerror @ socket__io-client.js?v=acbea3ec:2560
+Emitter.emit @ socket__io-client.js?v=acbea3ec:354
+onError @ socket__io-client.js?v=acbea3ec:3137
+Emitter.emit @ socket__io-client.js?v=acbea3ec:354
+_onError @ socket__io-client.js?v=acbea3ec:1597
+_onPacket @ socket__io-client.js?v=acbea3ec:1376
+Emitter.emit @ socket__io-client.js?v=acbea3ec:354
+onPacket @ socket__io-client.js?v=acbea3ec:553
+callback @ socket__io-client.js?v=acbea3ec:663
+onData @ socket__io-client.js?v=acbea3ec:665
+Emitter.emit @ socket__io-client.js?v=acbea3ec:354
+_onLoad @ socket__io-client.js?v=acbea3ec:908
+xhr.onreadystatechange @ socket__io-client.js?v=acbea3ec:851
+XMLHttpRequest.send
+_create @ socket__io-client.js?v=acbea3ec:858
+_Request @ socket__io-client.js?v=acbea3ec:798
+request @ socket__io-client.js?v=acbea3ec:953
+doPoll @ socket__io-client.js?v=acbea3ec:775
+_poll @ socket__io-client.js?v=acbea3ec:646
+doOpen @ socket__io-client.js?v=acbea3ec:607
+open @ socket__io-client.js?v=acbea3ec:503
+_open @ socket__io-client.js?v=acbea3ec:1328
+_SocketWithoutUpgrade @ socket__io-client.js?v=acbea3ec:1289
+SocketWithUpgrade @ socket__io-client.js?v=acbea3ec:1633
+Socket @ socket__io-client.js?v=acbea3ec:1759
+open @ socket__io-client.js?v=acbea3ec:3125
+connect @ socket__io-client.js?v=acbea3ec:2321
+initializeSocket @ SocketProvider.utils.ts:18
+(anonymous) @ SocketProvider.tsx:26
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=acbea3ec:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=acbea3ec:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=acbea3ec:19447
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18868
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=acbea3ec:9119
+commitRootImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19432
+commitRoot @ chunk-GJBVD5LX.js?v=acbea3ec:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=acbea3ec:18783
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18718
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+action.ts:202 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+auth-provider.tsx:71 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 49, user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', email: 'gayatrimundada111@gmail.com', status: 'ACTIVE', created_by_uuid: null, …}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', loading: false, status: 'authenticated', authenticated: true}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', loading: false, status: 'authenticated', authenticated: true}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', appSocket: 'null', isConnecting: false, connectionError: 'server error', connected: false}
+SocketProvider.tsx:83 ❌ Socket connection failed: server error
+SocketProvider @ SocketProvider.tsx:83
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+updateFunctionComponent @ chunk-GJBVD5LX.js?v=acbea3ec:14582
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15924
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'f23cdcbc-0561-463e-8b45-d680d2161c19', appSocket: 'null', isConnecting: false, connectionError: 'server error', connected: false}
+SocketProvider.tsx:83 ❌ Socket connection failed: server error
+SocketProvider @ SocketProvider.tsx:83
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+updateFunctionComponent @ chunk-GJBVD5LX.js?v=acbea3ec:14587
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15924
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (3) [{…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (3) [{…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+DataTableV2CommandBar.tsx:100 Warning: Each child in a list should have a unique "key" prop.
+
+Check the render method of `DataTableV2CommandBar`. See https://reactjs.org/link/warning-keys for more information.
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at DataTableV2CommandBar (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/DataTableV2CommandBar/DataTableV2CommandBar.tsx:22:82)
+    at DataTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/DataTableV2.tsx:23:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1842:19)
+    at DashboardContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:42:36)
+    at ProjectList (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/projects/ProjectList/ProjectList.tsx?t=1760439925221:38:22)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx?t=1760439925221:65:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=acbea3ec:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-RJHUWP2N.js?v=acbea3ec:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-L75EQSA2.js?v=acbea3ec:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NLMTRJ26.js?v=acbea3ec:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=acbea3ec:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx?t=1760439925221:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=acbea3ec:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=acbea3ec:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=acbea3ec:624:5)
+printWarning @ react_jsx-dev-runtime.js?v=acbea3ec:64
+error @ react_jsx-dev-runtime.js?v=acbea3ec:48
+validateExplicitKey @ react_jsx-dev-runtime.js?v=acbea3ec:724
+validateChildKeys @ react_jsx-dev-runtime.js?v=acbea3ec:737
+jsxWithValidation @ react_jsx-dev-runtime.js?v=acbea3ec:846
+DataTableV2CommandBar @ DataTableV2CommandBar.tsx:100
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=acbea3ec:14926
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15914
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19189
+renderRootConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19164
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+chunk-2OWUH3DH.js?v=acbea3ec:405 Using kebab-case for css properties in objects is not supported. Did you mean MozAppearance?
+processStyleValue3 @ chunk-2OWUH3DH.js?v=acbea3ec:405
+createStringFromObject @ chunk-2OWUH3DH.js?v=acbea3ec:265
+handleInterpolation @ chunk-2OWUH3DH.js?v=acbea3ec:217
+createStringFromObject @ chunk-2OWUH3DH.js?v=acbea3ec:278
+handleInterpolation @ chunk-2OWUH3DH.js?v=acbea3ec:217
+handleInterpolation @ chunk-2OWUH3DH.js?v=acbea3ec:224
+serializeStyles @ chunk-2OWUH3DH.js?v=acbea3ec:308
+(anonymous) @ chunk-VK4K5RJM.js?v=acbea3ec:133
+(anonymous) @ chunk-2OWUH3DH.js?v=acbea3ec:478
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+updateForwardRef @ chunk-GJBVD5LX.js?v=acbea3ec:14325
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15946
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19189
+renderRootConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19164
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+chunk-2OWUH3DH.js?v=acbea3ec:405 Using kebab-case for css properties in objects is not supported. Did you mean WebkitAppearance?
+processStyleValue3 @ chunk-2OWUH3DH.js?v=acbea3ec:405
+createStringFromObject @ chunk-2OWUH3DH.js?v=acbea3ec:265
+handleInterpolation @ chunk-2OWUH3DH.js?v=acbea3ec:217
+createStringFromObject @ chunk-2OWUH3DH.js?v=acbea3ec:278
+handleInterpolation @ chunk-2OWUH3DH.js?v=acbea3ec:217
+handleInterpolation @ chunk-2OWUH3DH.js?v=acbea3ec:224
+serializeStyles @ chunk-2OWUH3DH.js?v=acbea3ec:308
+(anonymous) @ chunk-VK4K5RJM.js?v=acbea3ec:133
+(anonymous) @ chunk-2OWUH3DH.js?v=acbea3ec:478
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+updateForwardRef @ chunk-GJBVD5LX.js?v=acbea3ec:14325
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15946
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19189
+renderRootConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19164
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+SearchFilter.tsx:235 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at DataTableV2SearchFilter (SearchFilter.tsx:235:32)
+    at renderWithHooks (chunk-GJBVD5LX.js?v=acbea3ec:11548:26)
+    at mountIndeterminateComponent (chunk-GJBVD5LX.js?v=acbea3ec:14926:21)
+    at beginWork (chunk-GJBVD5LX.js?v=acbea3ec:15914:22)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=acbea3ec:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=acbea3ec:3699:24)
+    at invokeGuardedCallback (chunk-GJBVD5LX.js?v=acbea3ec:3733:39)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=acbea3ec:19765:15)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=acbea3ec:19198:20)
+    at workLoopConcurrent (chunk-GJBVD5LX.js?v=acbea3ec:19189:13)
+DataTableV2SearchFilter @ SearchFilter.tsx:235
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=acbea3ec:14926
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15914
+callCallback2 @ chunk-GJBVD5LX.js?v=acbea3ec:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=acbea3ec:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=acbea3ec:3733
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19765
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19189
+renderRootConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19164
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+RenderTableV2.tsx:183 Warning: Each child in a list should have a unique "key" prop.
+
+Check the render method of `RenderTableV2`. See https://reactjs.org/link/warning-keys for more information.
+    at DataTableV2Cell (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/RenderTableV2/RenderTableV2.tsx:584:13)
+    at RenderTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/RenderTableV2/RenderTableV2.tsx:23:13)
+    at DataTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/DataTableV2.tsx:23:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1842:19)
+    at DashboardContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:42:36)
+    at ProjectList (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/projects/ProjectList/ProjectList.tsx?t=1760439925221:38:22)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx?t=1760439925221:65:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=acbea3ec:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-RJHUWP2N.js?v=acbea3ec:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-L75EQSA2.js?v=acbea3ec:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NLMTRJ26.js?v=acbea3ec:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=acbea3ec:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx?t=1760439925221:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=acbea3ec:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=acbea3ec:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=acbea3ec:624:5)
+printWarning @ react_jsx-dev-runtime.js?v=acbea3ec:64
+error @ react_jsx-dev-runtime.js?v=acbea3ec:48
+validateExplicitKey @ react_jsx-dev-runtime.js?v=acbea3ec:724
+validateChildKeys @ react_jsx-dev-runtime.js?v=acbea3ec:737
+jsxWithValidation @ react_jsx-dev-runtime.js?v=acbea3ec:846
+RenderTableV2 @ RenderTableV2.tsx:183
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=acbea3ec:14926
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15914
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19189
+renderRootConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19164
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+chunk-GJBVD5LX.js?v=acbea3ec:521 Warning: validateDOMNesting(...): <td> cannot appear as a child of <div>.
+    at td
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at TableCell2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-74EBACI2.js?v=acbea3ec:140:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at TablePagination2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-W45I3I7P.js?v=acbea3ec:384:17)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-6UNUKOS6.js?v=acbea3ec:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Card2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-25FZAOPZ.js?v=acbea3ec:75:17)
+    at RenderTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/RenderTableV2/RenderTableV2.tsx:23:13)
+    at DataTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/DataTableV2.tsx:23:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1842:19)
+    at DashboardContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:42:36)
+    at ProjectList (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/projects/ProjectList/ProjectList.tsx?t=1760439925221:38:22)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx?t=1760439925221:65:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=acbea3ec:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-RJHUWP2N.js?v=acbea3ec:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-L75EQSA2.js?v=acbea3ec:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NLMTRJ26.js?v=acbea3ec:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=acbea3ec:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx?t=1760439925221:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=acbea3ec:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=acbea3ec:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=acbea3ec:624:5)
+printWarning @ chunk-GJBVD5LX.js?v=acbea3ec:521
+error @ chunk-GJBVD5LX.js?v=acbea3ec:505
+validateDOMNesting @ chunk-GJBVD5LX.js?v=acbea3ec:8254
+createInstance @ chunk-GJBVD5LX.js?v=acbea3ec:8328
+completeWork @ chunk-GJBVD5LX.js?v=acbea3ec:16290
+completeUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19224
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19206
+workLoopConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19189
+renderRootConcurrent @ chunk-GJBVD5LX.js?v=acbea3ec:19164
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18678
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+SearchFilter.tsx:235 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at DataTableV2SearchFilter (SearchFilter.tsx:235:32)
+    at renderWithHooks (chunk-GJBVD5LX.js?v=acbea3ec:11548:26)
+    at mountIndeterminateComponent (chunk-GJBVD5LX.js?v=acbea3ec:14926:21)
+    at beginWork (chunk-GJBVD5LX.js?v=acbea3ec:15914:22)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=acbea3ec:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=acbea3ec:3699:24)
+    at invokeGuardedCallback (chunk-GJBVD5LX.js?v=acbea3ec:3733:39)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=acbea3ec:19765:15)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=acbea3ec:19198:20)
+    at workLoopSync (chunk-GJBVD5LX.js?v=acbea3ec:19137:13)
+DataTableV2SearchFilter @ SearchFilter.tsx:235
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=acbea3ec:14926
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15914
+callCallback2 @ chunk-GJBVD5LX.js?v=acbea3ec:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=acbea3ec:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=acbea3ec:3733
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19765
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=acbea3ec:18736
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18684
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+chunk-GJBVD5LX.js?v=acbea3ec:14032 The above error occurred in the <DataTableV2SearchFilter> component:
+
+    at DataTableV2SearchFilter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/preDefinedPlugins/SearchFilter/SearchFilter.tsx:61:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-6UNUKOS6.js?v=acbea3ec:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Card2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-25FZAOPZ.js?v=acbea3ec:75:17)
+    at DataTableV2CommandBar (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/DataTableV2CommandBar/DataTableV2CommandBar.tsx:22:82)
+    at DataTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/DataTableV2.tsx:23:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1842:19)
+    at DashboardContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:42:36)
+    at ProjectList (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/projects/ProjectList/ProjectList.tsx?t=1760439925221:38:22)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx?t=1760439925221:65:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=acbea3ec:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-RJHUWP2N.js?v=acbea3ec:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-L75EQSA2.js?v=acbea3ec:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NLMTRJ26.js?v=acbea3ec:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=acbea3ec:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx?t=1760439925221:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=acbea3ec:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=acbea3ec:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=acbea3ec:624:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-GJBVD5LX.js?v=acbea3ec:14032
+update.callback @ chunk-GJBVD5LX.js?v=acbea3ec:14052
+callCallback @ chunk-GJBVD5LX.js?v=acbea3ec:11248
+commitUpdateQueue @ chunk-GJBVD5LX.js?v=acbea3ec:11265
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:17093
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:17969
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=acbea3ec:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19353
+commitRoot @ chunk-GJBVD5LX.js?v=acbea3ec:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=acbea3ec:18760
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18718
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+chunk-GJBVD5LX.js?v=acbea3ec:19413 Uncaught TypeError: Cannot read properties of undefined (reading 'length')
+    at DataTableV2SearchFilter (SearchFilter.tsx:235:32)
+    at renderWithHooks (chunk-GJBVD5LX.js?v=acbea3ec:11548:26)
+    at mountIndeterminateComponent (chunk-GJBVD5LX.js?v=acbea3ec:14926:21)
+    at beginWork (chunk-GJBVD5LX.js?v=acbea3ec:15914:22)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=acbea3ec:19753:22)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=acbea3ec:19198:20)
+    at workLoopSync (chunk-GJBVD5LX.js?v=acbea3ec:19137:13)
+    at renderRootSync (chunk-GJBVD5LX.js?v=acbea3ec:19116:15)
+    at recoverFromConcurrentError (chunk-GJBVD5LX.js?v=acbea3ec:18736:28)
+    at performConcurrentWorkOnRoot (chunk-GJBVD5LX.js?v=acbea3ec:18684:30)
+DataTableV2SearchFilter @ SearchFilter.tsx:235
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=acbea3ec:14926
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15914
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=acbea3ec:18736
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18684
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+SocketProvider.tsx:49 🧹 Cleaning up socket connection
+ydoc.ts:11 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=acbea3ec:2661
+WebsocketClient @ y-webrtc.js?v=acbea3ec:2734
+SignalingConn @ y-webrtc.js?v=acbea3ec:3500
+(anonymous) @ y-webrtc.js?v=acbea3ec:3643
+setIfUndefined @ chunk-3Y2XTF2S.js?v=acbea3ec:13
+(anonymous) @ y-webrtc.js?v=acbea3ec:3643
+connect @ y-webrtc.js?v=acbea3ec:3642
+WebrtcProvider @ y-webrtc.js?v=acbea3ec:3621
+(anonymous) @ ydoc.ts:11Understand this error
+y-webrtc.js?v=acbea3ec:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=acbea3ec:2661Understand this error
