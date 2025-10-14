@@ -99,16 +99,26 @@ export const ProjectList: React.FC = () => {
     const projectName = safeOtherProps['project_name'] || '';
     const projectManagerUuid = safeOtherProps['project_manager_uuid'] || '';
     
+    // Extract search value from searchState if present
+    const searchFilters = searchState?.filters || [];
+    const projectNameFilter = searchFilters.find((f: any) => f.column?.includes('project_name'));
+    const searchValue = projectNameFilter?.value || '';
+    
     dispatch(
       fetchProjectsAsync({
         pageNo: pagination.pageNumber,
         itemPerPage: pagination.rowsInPerPage,
-        search: projectName || searchText,
+        search: searchValue || projectName || searchText,
         status: status !== '-1' ? status : undefined,
         project_manager_uuid: projectManagerUuid || undefined,
       }) as any
     );
   };
+
+  // Trigger fetch when filters change
+  useEffect(() => {
+    fetchProjects();
+  }, [pagination.pageNumber, pagination.rowsInPerPage, status, safeOtherProps]);
 
   const handleCreateProject = () => {
     setSelectedProject(null);
