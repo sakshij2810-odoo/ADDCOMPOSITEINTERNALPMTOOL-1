@@ -85,8 +85,10 @@ export const ProjectList: React.FC = () => {
   const { pagination } = state;
 
   const handleOtherProperties = (key: string) => (value: any) => {
-    setOtherCustomStateProperties((prev: any) => ({ ...prev, [key]: value }));
+    setOtherCustomStateProperties((prev: any) => ({ ...(prev || {}), [key]: value }));
   };
+
+  const safeOtherProps = otherCustomStateProperties || {};
 
   const fetchProjects = () => {
     dispatch(
@@ -413,10 +415,10 @@ export const ProjectList: React.FC = () => {
                 fullWidth
                 label="Project Name"
                 placeholder="Project Name"
-                value={otherCustomStateProperties['project_name'] || ''}
+                value={safeOtherProps['project_name'] || ''}
                 onChange={(e) => handleOtherProperties('project_name')(e.target.value as string)}
                 InputProps={{
-                  endAdornment: otherCustomStateProperties['project_name'] && (
+                  endAdornment: safeOtherProps['project_name'] && (
                     <InputAdornment position="end">
                       <IconButton
                         size="small"
@@ -436,12 +438,12 @@ export const ProjectList: React.FC = () => {
                 fullWidth
                 label="Project Manager"
                 placeholder="Project Manager"
-                value={otherCustomStateProperties['project_manager_name'] || ''}
+                value={safeOtherProps['project_manager_name'] || ''}
                 onChange={(e) =>
                   handleOtherProperties('project_manager_name')(e.target.value as string)
                 }
                 InputProps={{
-                  endAdornment: otherCustomStateProperties['project_manager_name'] && (
+                  endAdornment: safeOtherProps['project_manager_name'] && (
                     <InputAdornment position="end">
                       <IconButton
                         size="small"
