@@ -407,43 +407,43 @@ export const ProjectList: React.FC = () => {
     rowsPerPageOptions: pagination.rowsInPerPage,
     tableCommandBarProps: {
       customCommandBar: (
-        <>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={2}>
-              <CustomTextField
-                variant="outlined"
-                fullWidth
-                label="Project Name"
-                placeholder="Project Name"
-                value={safeOtherProps['project_name'] || ''}
-                onChange={(e) => handleOtherProperties('project_name')(e.target.value as string)}
-                InputProps={{
-                  endAdornment: safeOtherProps['project_name'] && (
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        onClick={() => handleOtherProperties('project_name')('')}
-                      >
-                        <Close fontSize="small" />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Grid>
+        <Grid container spacing={2}>
+          {/* Project Name Filter */}
+          <Grid item xs={12} md={2}>
+            <CustomTextField
+              variant="outlined"
+              fullWidth
+              label="Project Name"
+              placeholder="Project Name"
+              value={safeOtherProps['project_name'] || ''}
+              onChange={(e) => handleOtherProperties('project_name')(e.target.value)}
+              InputProps={{
+                endAdornment: safeOtherProps['project_name'] ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={() => handleOtherProperties('project_name')('')}
+                    >
+                      <Close fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              }}
+            />
+          </Grid>
 
-            <Grid item xs={12} md={2}>
+          {/* Project Manager Filter */}
+          <Grid item xs={12} md={4} container spacing={1}>
+            <Grid item xs={12} md={6}>
               <CustomTextField
                 variant="outlined"
                 fullWidth
                 label="Project Manager"
                 placeholder="Project Manager"
                 value={safeOtherProps['project_manager_name'] || ''}
-                onChange={(e) =>
-                  handleOtherProperties('project_manager_name')(e.target.value as string)
-                }
+                onChange={(e) => handleOtherProperties('project_manager_name')(e.target.value)}
                 InputProps={{
-                  endAdornment: safeOtherProps['project_manager_name'] && (
+                  endAdornment: safeOtherProps['project_manager_name'] ? (
                     <InputAdornment position="end">
                       <IconButton
                         size="small"
@@ -452,30 +452,63 @@ export const ProjectList: React.FC = () => {
                         <Close fontSize="small" />
                       </IconButton>
                     </InputAdornment>
-                  ),
+                  ) : null,
                 }}
               />
             </Grid>
-          </Grid>
-        </>
-      ),
-      leftItems: {
-        customPlugins: [],
-      },
-      afterRefreshItems: {
-        customPlugins: [],
-      },
 
+            <Grid item xs={12} md={6}>
+              <CustomSelect
+                fullWidth
+                sx={{ minWidth: '100%' }}
+                value={status}
+                onChange={(e) => {
+                  const value = e.target.value as string;
+                  setStatus(value as IProject['status'] | '-1');
+                }}
+                displayEmpty
+                placeholder="Select status"
+              >
+                <MenuItem value="-1">All</MenuItem>
+                <MenuItem value="ACTIVE">ACTIVE</MenuItem>
+                <MenuItem value="INACTIVE">INACTIVE</MenuItem>
+              </CustomSelect>
+            </Grid>
+          </Grid>
+        </Grid>
+      ),
+      leftItems: { customPlugins: [] },
+      afterRefreshItems: { customPlugins: [] },
       rightItems: {
         customPlugins: [
           {
             key: 'createTask',
-            onRender: () => {
-              return <Stack direction={'row'} spacing={1}></Stack>;
-            },
+            onRender: () => <Stack direction="row" spacing={1}>{/* Add button here */}</Stack>,
           },
         ],
       },
+      preDefinedPlugins: {
+        columnVisibility: {
+          columnVisibility: columnsConfig.columnVisibility,
+          onChange: setColumnVisibility,
+        },
+        search: {
+          state: searchState,
+          onChange: setSearchState,
+          loadInitialFilterOncePopoverOpened: [
+            {
+              column: ['name_of_guest'],
+              logicalOperator: 'AND',
+              operator: 'CONTAINS',
+              value: '',
+            },
+          ],
+        },
+        refresh: { onClick: () => fetchList() },
+      },
+    },
+  };
+
       preDefinedPlugins: {
         // dateFilter: { state: dateState, onChange: setDateState },
         // search: {
