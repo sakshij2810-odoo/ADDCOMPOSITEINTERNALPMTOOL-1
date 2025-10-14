@@ -9,6 +9,7 @@ import {
   Grid,
   FormControlLabel,
   InputAdornment,
+  MenuItem,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -16,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { CustomChip } from 'src/mui-components/CustomChip';
 import LoadingDialog from 'src/mui-components/Dialogs/LoadingDialog';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
-import { CustomSwitch, CustomTextField } from 'src/mui-components/formsComponents';
+import { CustomSwitch, CustomTextField, CustomSelect } from 'src/mui-components/formsComponents';
 import { ILoadState } from 'src/redux/store.enums';
 import { useDispatchWrapper } from 'src/hooks';
 import { IStoreState } from 'src/redux';
@@ -61,9 +62,12 @@ export const ProjectList: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<IProject | null>(null);
   const [openProjectDialog, setOpenProjectDialog] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [status, setStatus] = useState<IProject['status'] | '-1'>('-1');
+  const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
 
   const { 
     state, 
+    searchState,
     setSearchState, 
     otherCustomStateProperties, 
     setOtherCustomStateProperties, 
@@ -162,246 +166,6 @@ export const ProjectList: React.FC = () => {
     );
   };
 
-  // const projectsTableProps: IDataTableV2Props = {
-  //   isPagination: true,
-  // // rowsPerPageOptions: pagination.rowsInPerPage,
-  // // tableCommandBarProps: {
-  // //   customCommandBar: (
-  // //       <>
-  // //         <DataTableV2CustomFilterCommandBar
-  // //           hasFilterApplied={isOtherPropertiesContainsData}
-  // //           onClearFilterClick={handleResetFilter}     rowsPerPageOptions: pagination.rowsInPerPage,     tableCommandBarProps: {
-  //   customCommandBar: (
-  //     <>
-  //       <DataTableV2CustomFilterCommandBar
-  //         hasFilterApplied={isOtherPropertiesContainsData}
-  //         onClearFilterClick={handleResetFilter}
-  //        />
-
-  //           <Grid container spacing={2}>
-  //             <Grid item xs={12} md={2}>
-  //               <CustomTextField
-  //                 variant="outlined"
-  //                 fullWidth
-  //                 label="Project Name"
-  //                 placeholder="Project Name"
-  //                 value={otherCustomStateProperties["project_name"] || ""}
-  //                 onChange={(e) => {
-  //                   handleOtherProperties("project_name")(
-  //                     e.target.value as string,
-  //                   );
-  //                 }}
-  //                 InputProps={{
-  //                   endAdornment: otherCustomStateProperties[
-  //                     "project_name"
-  //                   ] && (
-  //                     <InputAdornment position="end">
-  //                       <IconButton
-  //                         size="small"
-  //                         onClick={() => {
-  //                           handleOtherProperties("project_name")("");
-  //                         }}
-  //                       >
-  //                         <Close fontSize="small" />
-  //                       </IconButton>
-  //                     </InputAdornment>
-  //                   ),
-  //                 }}
-  //               />
-  //             </Grid>
-  //             <Grid item xs={12} md={2}>
-  //               <CustomTextField
-  //                 variant="outlined"
-  //                 fullWidth
-  //                 label="Project Manager"
-  //                 placeholder="Project Manager"
-  //                 value={
-  //                   otherCustomStateProperties["project_manager_name"] || ""
-  //                 }
-  //                 onChange={(e) => {
-  //                   handleOtherProperties("project_manager_name")(
-  //                     e.target.value as string,
-  //                   );
-  //                 }}
-  //                 InputProps={{
-  //                   endAdornment: otherCustomStateProperties[
-  //                     "project_manager_name"
-  //                   ] && (
-  //                     <InputAdornment position="end">
-  //                       <IconButton
-  //                         size="small"
-  //                         onClick={() => {
-  //                           handleOtherProperties("project_manager_name")("");
-  //                         }}
-  //                       >
-  //                         <Close fontSize="small" />
-  //                       </IconButton>
-  //                     </InputAdornment>
-  //                   ),
-  //                 }}
-  //               />
-  //             </Grid>
-  //             <Grid item xs={12} md={2}>
-
-  //     {/* {/* // command bar filters
-  //     // <Stack direction={'column'} spacing={1} width={'100%'}>
-  //     //   <Stack direction={'row'} width={'100%'} spacing={1}>
-  //     //     <Grid container spacing={2}>
-  //     //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-  //     //         <CustomTextField */}
-  //     {/* //           variant="outlined"
-  //     //           fullWidth
-  //     //           label="Search Task"
-  //     //           placeholder="Search Task"
-  //     //           value={otherCustomStateProperties['title'] || ''}
-  //     //           onChange={(e: any) => { */}
-  //     {/* //             handleOtherProperties('title')(e.target.value as string);
-  //     //           }}
-  //     //           InputProps={{ */
-  //     //             endAdornment: otherCustomStateProperties['title'] && (
-  //     //               <InputAdornment position="end">
-  //     //                 <IconButton
-  //     //                   size="small"
-  //     //                   onClick={() => {
-  //     //                     handleOtherProperties('title')('');
-  //     //                   }}
-  //     //                 >
-  //     //                   {/* <Close fontSize="small" /> */}
-  //     //                 </IconButton>
-  //     //               </InputAdornment>
-  //     //             ),
-  //     //           }}
-  //     //         />
-  //     //       </Grid>
-  //     //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-  //     //         <ControlledCustomSelect
-  //     //           label="Status"
-  //     //           labelId="status"
-  //     //           fullWidth
-  //     //           sx={{ minWidth: '150px' }}
-  //     //           multiple
-  //     //           displayEmpty
-  //     //           placeholder="Select Status"
-  //     //           value={otherCustomStateProperties['status']}
-  //     //           options={statusOptions}
-  //     //           onChange={(e: any) => handleStatusChange(e.target.value)}
-  //     //         />
-  //     //       </Grid>
-  //     //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-  //     //         {/* <ProjectAutoSearchV2
-  //     //           label="Projects"
-  //     //           value={{
-  //     //             project_name: otherCustomStateProperties.type_name || '',
-  //     //             project_uuid: otherCustomStateProperties.type_uuid || '',
-  //     //           }}
-  //     //           onSelect={(newValue) => {
-  //     //             setOtherCustomStateProperties('type_name', newValue.project_name);
-  //     //             setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
-  //     //           }}
-  //     //           placeholder="Select Project"
-  //     //           sx={{ minWidth: '200px' }}
-  //     //         /> */}
-  //     //       </Grid>
-  //     //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-  //     //         <TaskCategoryAutoSeach
-  //     //           label="Categories"
-  //     //           // labelId="categories"
-  //     //           value={{
-  //     //             category_name: otherCustomStateProperties.category_name || '',
-  //     //             category_uuid: otherCustomStateProperties.category_uuid || '',
-  //     //           }}
-  //     //           onSelect={(newValue) => {
-  //     //             setOtherCustomStateProperties('category_name', newValue.category_name);
-  //     //             setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
-  //     //           }}
-  //     //           placeholder="Select Category"
-  //     //           sx={{ minWidth: '200px' }}
-  //     //         />
-  //     //       </Grid>
-
-  //     //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-  //     //         {/* <UserAutoSearchMultiSelect
-  //     //           label="Manager"
-  //     //           value={{
-  //     //             name: otherCustomStateProperties.project_manager || '',
-  //     //             uuid: otherCustomStateProperties.project_manager_uuid || '',
-  //     //           }}
-  //     //           onSelect={(newValue) => {
-  //     //             setOtherCustomStateProperties(
-  //     //               'project_manager',
-  //     //               `${newValue.first_name} ${newValue.last_name || ''}`.trim()
-  //     //             );
-  //     //             setOtherCustomStateProperties(
-  //     //               'project_manager_uuid',
-  //     //               newValue.user_uuid as string
-  //     //             );
-  //     //           }}
-  //     //           placeholder="Select Manager"
-  //     //         /> */}
-  //     //       </Grid>
-  //     //       <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-  //     //         {/* <UserAutoSearchMultiSelectPopover
-  //     //           // mode="button"
-  //     //           // buttonLabel="Assignee"
-  //     //           label="Assignee"
-  //     //           value={assignTo.map((assignee) => ({
-  //     //             user_uuid: assignee.assignee_uuid,
-  //     //             user_name: assignee.assignee_name,
-  //     //             user_email: assignee.assignee_email,
-  //     //           }))}
-  //     //           onSelect={(newValue) => {
-  //     //             setAssignTo([
-  //     //               ...newValue.map((user) => ({
-  //     //                 assignee_uuid: user.user_uuid,
-  //     //                 assignee_name: user.user_name,
-  //     //                 assignee_email: user.user_email,
-  //     //               })),
-  //     //             ]);
-  //     //           }}
-  //     //           // iconMode={true}
-  //     //           placeholder="Assignee"
-  //     //         /> */}
-  //     //       </Grid>
-  //     //       {/* <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-
-  //     //       </Grid> */}
-  //     //     </Grid>
-  //     //     <Box>
-  //     //       <Tooltip title="Clear Filters">
-  //     //         <IconButton
-  //     //           onClick={handleResetFilter}
-  //     //           size="small"
-  //     //           sx={{
-  //     //             borderRadius: '5px',
-  //     //             border: '1px solid #e0e0e0',
-  //     //             backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
-  //     //           }}
-  //     //         >
-  //     //           {/* <FilterAltOffIcon /> */}
-  //     //         </IconButton>
-  //     //       </Tooltip>
-  //     //     </Box>
-  //     //   </Stack>
-  //     //   {/* <Stack
-  //     //     direction={"row"}
-  //     //     alignItems={"center"}
-  //     //     spacing={1}
-  //     //     width={"100%"}
-  //     //   >
-  //     //     <Grid container spacing={2}>
-
-  //     //     </Grid>
-  //          // </Stack> */}
-  //         // </Stack> */}
-  //       </>
-  //     ),
-  //    leftItems: {
-  //      customPlugins: [],
-  //       },
-
-  //   afterRefreshItems: {
-  //     customPlugins: [],
-  //   },
   const projectsTableProps: IDataTableV2Props = {
     isPagination: true,
     rowsPerPageOptions: pagination.rowsInPerPage,
@@ -455,65 +219,25 @@ export const ProjectList: React.FC = () => {
                   ),
                 }}
               />
+            </Grid>
+
+            <Grid item xs={12} md={2}>
               <CustomSelect
-                            fullWidth
-                            sx={{ minWidth: "10%", ml: 1 }}
-                            value={status}
-                            onChange={(e) => {
-                              const value = e.target.value as string;
-                              setStatus(value as IProject["status"] | "-1");
-                            }}
-                            displayEmpty
-                            placeholder="Select status"
-                          >
-                            <MenuItem value="-1">All</MenuItem>
-                            <MenuItem value="ACTIVE">ACTIVE</MenuItem>
-                            <MenuItem value="Inactive">INACTIVE</MenuItem>
-                          </CustomSelect>
-                        </Grid>
-                      </Grid>
-                    </DataTableV2CustomFilterCommandBar>
-                  </>
-                ),
-                leftItems: {
-                  customPlugins: [],
-                },
-                rightItems: {
-                  customPlugins: [],
-                },
-                preDefinedPlugins: {
-                  // dateFilter: {
-                  // 	state: dateState,
-                  // 	onChange: setDateState,
-                  // },
-                  columnVisibility: {
-                    columnVisibility: columnsConfig.columnVisibility,
-                    onChange: setColumnVisibility,
-                  },
-
-                  search: {
-                    state: searchState,
-                    onChange: setSearchState,
-                    loadInitialFilterOncePopoverOpened: [
-                      {
-                        column: ["name_of_guest"],
-                        logicalOperator: "AND",
-                        operator: "CONTAINS",
-                        value: "",
-                      },
-                    ],
-                  },
-
-                  refresh: {
-                    onClick: () => {
-                      fetchList();
-                    },
-                  },
-                },
-              },
+                fullWidth
+                value={status}
+                onChange={(e) => {
+                  const value = e.target.value as string;
+                  setStatus(value as IProject['status'] | '-1');
+                }}
+                displayEmpty
+                placeholder="Select status"
+              >
+                <MenuItem value="-1">All</MenuItem>
+                <MenuItem value="ACTIVE">ACTIVE</MenuItem>
+                <MenuItem value="INACTIVE">INACTIVE</MenuItem>
+              </CustomSelect>
             </Grid>
           </Grid>
-          
         </>
       ),
       leftItems: {
@@ -522,11 +246,10 @@ export const ProjectList: React.FC = () => {
       afterRefreshItems: {
         customPlugins: [],
       },
-
       rightItems: {
         customPlugins: [
           {
-            key: 'createTask',
+            key: 'createProject',
             onRender: () => {
               return <Stack direction={'row'} spacing={1}></Stack>;
             },
@@ -534,24 +257,27 @@ export const ProjectList: React.FC = () => {
         ],
       },
       preDefinedPlugins: {
-        // dateFilter: { state: dateState, onChange: setDateState },
-        // search: {
-        //   state: searchState,
-        //   onChange: setSearchState,
-        //   loadInitialFilterOncePopoverOpened: [
-        //     {
-        //       column: [],
-        //       logicalOperator: 'OR',
-        //       operator: 'CONTAINS',
-        //       value: '',
-        //     },
-        //   ],
-        // },
-        // columnVisibility: {
-        //   columnVisibility: columnsConfig.columnVisibility,
-        //   onChange: setColumnVisibility,
-        // },
-        // refresh: { onClick: fetchList },
+        columnVisibility: {
+          columnVisibility: columnVisibility,
+          onChange: setColumnVisibility,
+        },
+        search: {
+          state: searchState,
+          onChange: setSearchState,
+          loadInitialFilterOncePopoverOpened: [
+            {
+              column: ['project_name'],
+              logicalOperator: 'AND',
+              operator: 'CONTAINS',
+              value: '',
+            },
+          ],
+        },
+        refresh: {
+          onClick: () => {
+            fetchProjects();
+          },
+        },
       },
     },
     masterColumns: [
