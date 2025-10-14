@@ -1,0 +1,60 @@
+Request URL
+https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/task/get-task-list?pageNo=1&pageLimit=101&itemPerPage=100&from_date=2025-07-16&to_date=2025-10-14&advanceFilter=%5B%0A%20%20%7B%0A%20%20%20%20%22column%22%3A%20%5B%0A%20%20%20%20%20%20%22status%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22operator%22%3A%20%22IN%22%2C%0A%20%20%20%20%22value%22%3A%20%5B%0A%20%20%20%20%20%20%22TODO%22%2C%0A%20%20%20%20%20%20%22PROGRESS%22%2C%0A%20%20%20%20%20%20%22HOLD%22%2C%0A%20%20%20%20%20%20%22CANCELLED%22%2C%0A%20%20%20%20%20%20%22QC%22%2C%0A%20%20%20%20%20%20%22READY_TO_PUBLISH%22%2C%0A%20%20%20%20%20%20%22DEPLOYED%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22logicalOperator%22%3A%20%22AND%22%0A%20%20%7D%2C%0A%20%20%7B%0A%20%20%20%20%22column%22%3A%20%5B%0A%20%20%20%20%20%20%22assignees%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22operator%22%3A%20%22CONTAINS%22%2C%0A%20%20%20%20%22value%22%3A%20%5B%5D%2C%0A%20%20%20%20%22logicalOperator%22%3A%20%22AND%22%0A%20%20%7D%0A%5D
+Request Method
+GET
+Status Code
+500 Internal Server Error
+Remote Address
+34.93.221.142:443
+Referrer Policy
+strict-origin-when-cross-origin
+access-control-allow-credentials
+true
+access-control-allow-origin
+*
+content-length
+85
+content-type
+application/json; charset=utf-8
+date
+Tue, 14 Oct 2025 12:56:27 GMT
+etag
+W/"55-c9g3KjAejkp1OxjX9PjTJMVVbFQ"
+replit-cluster
+pike
+vary
+Origin
+x-powered-by
+Express
+x-robots-tag
+none, noindex, noarchive, nofollow, nositelinkssearchbox, noimageindex
+x-robots-tag
+none, noindex, noarchive, nofollow, nositelinkssearchbox, noimageindex
+accept
+application/json, text/plain, */*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-US,en;q=0.9,hi;q=0.8
+auth-token
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJmMjNjZGNiYy0wNTYxLTQ2M2UtOGI0NS1kNjgwZDIxNjFjMTkiLCJlbWFpbCI6ImdheWF0cmltdW5kYWRhMTExQGdtYWlsLmNvbSIsInJvbGUiOiJFTVBMT1lFRSIsImlhdCI6MTc2MDM0NzQwNSwiZXhwIjoxNzYwNDMzODA1fQ.xmiR_DZWXgyaQbxup6KNaz5fGUvU3xwSEGkjtnjOggU
+connection
+keep-alive
+host
+e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev
+referer
+https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/tasks/task-list
+sec-ch-ua
+"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"macOS"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
