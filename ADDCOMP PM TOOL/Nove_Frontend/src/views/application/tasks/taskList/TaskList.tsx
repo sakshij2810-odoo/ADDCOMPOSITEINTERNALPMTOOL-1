@@ -105,9 +105,9 @@ import { UsersAutoSearchByRole } from '../../management/user-profiles';
 
 import { debounce } from "lodash";
 
-const debouncedUpdate = debounce((updatedState) => {
-  setOtherCustomStateProperties(updatedState);
-}, 500);
+// const debouncedUpdate = debounce((updatedState) => {
+//   setOtherCustomStateProperties(updatedState);
+// }, 500);
 
 export const TaskList: React.FC = () => {
   const navigate = useNavigate();
@@ -133,12 +133,7 @@ export const TaskList: React.FC = () => {
     (storeState: IStoreState) => storeState.tasks.taskList
   );
 
-  const [assignTo, setAssignTo] = React.useState<IAssignee[]>([]);
-
-  // Check if current user is already assigned
-  const isCurrentUserAssigned = assignTo.some(
-    (assignee) => assignee.assignee_uuid === user.user_uuid
-  );
+  // Removed assignTo state - now using otherCustomStateProperties.assignees for consistent debouncing
 
   const [subtaskDialog, setSubtaskDialog] = useState<{
     open: boolean;
@@ -277,6 +272,7 @@ export const TaskList: React.FC = () => {
     },
     otherCustomStateProperties: {
       status: ['TODO', 'PROGRESS', 'HOLD', 'CANCELLED', 'QC', 'READY_TO_PUBLISH', 'DEPLOYED'],
+      assignees: [],
     },
   });
   const { dateState, searchState, columnsConfig, pagination, otherCustomStateProperties } = state;
@@ -291,8 +287,6 @@ export const TaskList: React.FC = () => {
 
   const handleResetFilter = () => {
     resetState();
-    setAssignTo([]);
-    // setStatus("-1");
   };
 
   const realStatusValues = statusOptions
@@ -357,7 +351,7 @@ export const TaskList: React.FC = () => {
             ...debouncedSearchName,
             schedule_date: otherCustomStateProperties['schedule_date'] || '',
           },
-          assignTo: assignTo.map((assignee) => assignee.assignee_uuid),
+          assignTo: (debouncedSearchName.assignees || []).map((assignee: IAssignee) => assignee.assignee_uuid),
         })
       );
     }
@@ -382,7 +376,7 @@ export const TaskList: React.FC = () => {
           searchValue: searchState,
           billing_company_uuid: company.customer_uuid,
           searchState: debouncedSearchName,
-          assignTo: assignTo.map((assignee) => assignee.assignee_uuid),
+          assignTo: (debouncedSearchName.assignees || []).map((assignee: IAssignee) => assignee.assignee_uuid),
         })
       ).unwrap();
 
@@ -616,26 +610,25 @@ export const TaskList: React.FC = () => {
             sx={{ minWidth: 180 }}
           />
 
-          {/* <UserAutoSearchMultiSelectPopover
+          <UserAutoSearchMultiSelectPopover
             label="Assignee"
-            value={assignTo.map((assignee) => ({
+            value={(otherCustomStateProperties.assignees || []).map((assignee: IAssignee) => ({
               user_uuid: assignee.assignee_uuid,
               user_name: assignee.assignee_name,
               user_email: assignee.assignee_email,
             }))}
             onSelect={(newValue) => {
-              setAssignTo([
-                ...newValue.map((user) => ({
-                  assignee_uuid: user.user_uuid,
-                  assignee_name: user.user_name,
-                  assignee_email: user.user_email,
-                })),
-              ]);
+              const updatedAssignees = newValue.map((user) => ({
+                assignee_uuid: user.user_uuid,
+                assignee_name: user.user_name,
+                assignee_email: user.user_email,
+              }));
+              setOtherCustomStateProperties('assignees', updatedAssignees);
             }}
             placeholder="Assignee"
             sx={{ minWidth: 180 }}
-          /> */}
-          <UserAutoSearchMultiSelectPopover
+          />
+          {/* <UserAutoSearchMultiSelectPopover
             label="Assignee"
             value={otherCustomStateProperties.assignees.map((assignee) => ({
               user_uuid: assignee.assignee_uuid,
@@ -657,7 +650,7 @@ export const TaskList: React.FC = () => {
             placeholder="Assignee"
             sx={{ minWidth: 180 }}
           />
-
+ */}
           
 
           <Tooltip title="Clear Filters">
@@ -1202,7 +1195,6 @@ export const TaskList: React.FC = () => {
     pagination,
     dateState.dates,
     searchState,
-    assignTo.map((assignee) => assignee.assignee_uuid).join(','),
     debouncedSearchName,
   ]);
 
