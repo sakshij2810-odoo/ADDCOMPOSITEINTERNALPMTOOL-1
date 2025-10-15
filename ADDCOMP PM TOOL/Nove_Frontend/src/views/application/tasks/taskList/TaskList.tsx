@@ -517,115 +517,126 @@ export const TaskList: React.FC = () => {
     tableCommandBarProps: {
       customCommandBar: (
         <Stack direction="column" spacing={1} width="100%">
-          <Stack direction="row" width="100%" spacing={1}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <CustomTextField
-                  variant="outlined"
-                  fullWidth
-                  label="Search Task"
-                  placeholder="Search Task"
-                  value={otherCustomStateProperties['title'] || ''}
-                  onChange={(e) => {
-                    handleOtherProperties('title')(e.target.value as string);
-                  }}
-                  InputProps={{
-                    endAdornment: otherCustomStateProperties['title'] && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          size="small"
-                          onClick={() => {
-                            handleOtherProperties('title')('');
-                          }}
-                        >
-                          <Close fontSize="small" />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4} lg={3} xl={3}>
-                <StatusFilterChips
-                  label="Status"
-                  fullWidth
-                  sx={{ minWidth: '200px' }}
-                  allStatuses={statusOptions}
-                  selectedStatuses={otherCustomStateProperties['status'] || []}
-                  onChange={handleStatusChange}
-                  primaryStatuses={['TODO', 'PROGRESS']}
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <ProjectAutoSearchV2
-                  label="Projects"
-                  value={{
-                    project_name: otherCustomStateProperties.type_name || '',
-                    project_uuid: otherCustomStateProperties.type_uuid || '',
-                  }}
-                  onSelect={(newValue) => {
-                    setOtherCustomStateProperties('type_name', newValue.project_name);
-                    setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
-                  }}
-                  placeholder="Select Project"
-                  sx={{ minWidth: '200px' }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <TaskCategoryAutoSeach
-                  label="Categories"
-                  value={{
-                    category_name: otherCustomStateProperties.category_name || '',
-                    category_uuid: otherCustomStateProperties.category_uuid || '',
-                  }}
-                  onSelect={(newValue) => {
-                    setOtherCustomStateProperties('category_name', newValue.category_name);
-                    setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
-                  }}
-                  placeholder="Select Category"
-                  sx={{ minWidth: '200px' }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <UsersAutoSearchByRole
-                  label="Manager"
-                  value={{
-                    name: otherCustomStateProperties.project_manager || '',
-                    uuid: otherCustomStateProperties.project_manager_uuid || '',
-                  }}
-                  onSelect={(newValue) => {
-                    setOtherCustomStateProperties(
-                      'project_manager',
-                      `${newValue.first_name} ${newValue.last_name || ''}`.trim()
-                    );
-                    setOtherCustomStateProperties(
-                      'project_manager_uuid',
-                      newValue.user_uuid as string
-                    );
-                  }}
-                  placeholder="Select Manager"
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <UserAutoSearchMultiSelectPopover
-                  label="Assignee"
-                  value={(otherCustomStateProperties.assignees || []).map((assignee: IAssignee) => ({
-                    user_uuid: assignee.assignee_uuid,
-                    user_name: assignee.assignee_name,
-                    user_email: assignee.assignee_email,
-                  }))}
-                  onSelect={(newValue) => {
-                    const updatedAssignees = newValue.map((user) => ({
-                      assignee_uuid: user.user_uuid,
-                      assignee_name: user.user_name,
-                      assignee_email: user.user_email,
-                    }));
-                    setOtherCustomStateProperties('assignees', updatedAssignees);
-                  }}
-                  placeholder="Assignee"
-                />
-              </Grid>
-            </Grid>
+          <Stack 
+            direction="row" 
+            spacing={1.5} 
+            sx={{ 
+              width: '100%',
+              flexWrap: 'nowrap',
+              overflowX: 'auto',
+              alignItems: 'flex-start',
+              '&::-webkit-scrollbar': {
+                height: '6px',
+              },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: 'rgba(0,0,0,0.2)',
+                borderRadius: '3px',
+              },
+            }}
+          >
+            <Box sx={{ minWidth: '200px', flex: '0 0 auto' }}>
+              <CustomTextField
+                variant="outlined"
+                fullWidth
+                label="Search Task"
+                placeholder="Search Task"
+                value={otherCustomStateProperties['title'] || ''}
+                onChange={(e) => {
+                  handleOtherProperties('title')(e.target.value as string);
+                }}
+                InputProps={{
+                  endAdornment: otherCustomStateProperties['title'] && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          handleOtherProperties('title')('');
+                        }}
+                      >
+                        <Close fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Box>
+            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
+              <StatusFilterChips
+                label="Status"
+                fullWidth
+                allStatuses={statusOptions}
+                selectedStatuses={otherCustomStateProperties['status'] || []}
+                onChange={handleStatusChange}
+                primaryStatuses={['TODO', 'PROGRESS']}
+              />
+            </Box>
+            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
+              <ProjectAutoSearchV2
+                label="Projects"
+                value={{
+                  project_name: otherCustomStateProperties.type_name || '',
+                  project_uuid: otherCustomStateProperties.type_uuid || '',
+                }}
+                onSelect={(newValue) => {
+                  setOtherCustomStateProperties('type_name', newValue.project_name);
+                  setOtherCustomStateProperties('type_uuid', newValue.project_uuid);
+                }}
+                placeholder="Select Project"
+              />
+            </Box>
+            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
+              <TaskCategoryAutoSeach
+                label="Categories"
+                value={{
+                  category_name: otherCustomStateProperties.category_name || '',
+                  category_uuid: otherCustomStateProperties.category_uuid || '',
+                }}
+                onSelect={(newValue) => {
+                  setOtherCustomStateProperties('category_name', newValue.category_name);
+                  setOtherCustomStateProperties('category_uuid', newValue.category_uuid);
+                }}
+                placeholder="Select Category"
+              />
+            </Box>
+            <Box sx={{ minWidth: '160px', flex: '0 0 auto' }}>
+              <UsersAutoSearchByRole
+                label="Manager"
+                value={{
+                  name: otherCustomStateProperties.project_manager || '',
+                  uuid: otherCustomStateProperties.project_manager_uuid || '',
+                }}
+                onSelect={(newValue) => {
+                  setOtherCustomStateProperties(
+                    'project_manager',
+                    `${newValue.first_name} ${newValue.last_name || ''}`.trim()
+                  );
+                  setOtherCustomStateProperties(
+                    'project_manager_uuid',
+                    newValue.user_uuid as string
+                  );
+                }}
+                placeholder="Select Manager"
+              />
+            </Box>
+            <Box sx={{ minWidth: '160px', flex: '0 0 auto' }}>
+              <UserAutoSearchMultiSelectPopover
+                label="Assignee"
+                value={(otherCustomStateProperties.assignees || []).map((assignee: IAssignee) => ({
+                  user_uuid: assignee.assignee_uuid,
+                  user_name: assignee.assignee_name,
+                  user_email: assignee.assignee_email,
+                }))}
+                onSelect={(newValue) => {
+                  const updatedAssignees = newValue.map((user) => ({
+                    assignee_uuid: user.user_uuid,
+                    assignee_name: user.user_name,
+                    assignee_email: user.user_email,
+                  }));
+                  setOtherCustomStateProperties('assignees', updatedAssignees);
+                }}
+                placeholder="Assignee"
+              />
+            </Box>
             <Box>
               <Tooltip title="Clear Filters">
                 <IconButton
