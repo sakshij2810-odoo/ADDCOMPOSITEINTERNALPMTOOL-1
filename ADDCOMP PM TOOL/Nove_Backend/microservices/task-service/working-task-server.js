@@ -568,6 +568,43 @@ app.get("/api/v1/task/get-tasks", async (req, res) => {
   }
 });
 
+// Get task calendar endpoint
+app.get("/api/v1/task/get-task-calender", async (req, res) => {
+  console.log("📅 [TASK SERVICE] Get task calendar request received");
+  
+  try {
+    const tasks = await prisma.$queryRaw`
+      SELECT 
+        task_module_wise_uuid as task_uuid,
+        task_name as title,
+        COALESCE(schedule_date::timestamp, create_ts) as start,
+        COALESCE(due_date::timestamp, create_ts + interval '1 day') as end,
+        status,
+        COALESCE(task_type, 'project') as type
+      FROM task_module_wise
+      WHERE status != 'DELETED'
+      ORDER BY create_ts DESC
+      LIMIT 100
+    `;
+
+    console.log(`📅 [TASK SERVICE] Returning ${tasks.length} calendar tasks`);
+
+    res.json({
+      message: "Calender Task Data: ",
+      data: tasks,
+    });
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] Get task calendar error:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Failed to fetch task calendar data",
+      },
+    });
+  }
+});
+
 // Get task module wise with date filters (for frontend compatibility)
 app.get("/api/v1/tasks/get-task-module-wise", async (req, res) => {
   console.log("📝 [TASK SERVICE] Get task module wise request received");

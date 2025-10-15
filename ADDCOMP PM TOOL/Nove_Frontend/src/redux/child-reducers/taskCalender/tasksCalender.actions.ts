@@ -19,7 +19,7 @@ export const fetchTaskCalenderAsync = createAsyncThunk(
   'tasksCalender/fetchTaskCalenderAsync',
   async (_, thunkAPI) => {
     try {
-      const res = await axios_base_api.get('/task/get-ta');
+      const res = await axios_base_api.get('/api/v1/task/get-task-calender');
       const rawData: any[] = res.data.data;
       const data: ITaskCalender[] = rawData.map(mapBackendCalendarToFrontend);
 
