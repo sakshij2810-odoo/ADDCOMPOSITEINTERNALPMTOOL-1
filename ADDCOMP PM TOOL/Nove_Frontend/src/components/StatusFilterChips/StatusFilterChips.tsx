@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+ import React, { useState } from 'react';
 import { 
   Chip, 
   Menu, 
   MenuItem, 
   Stack, 
   Checkbox, 
-  ListItemText
+  ListItemText,
+  FormControl,
+  InputLabel
 } from '@mui/material';
 import { ISelectOption } from 'src/constants/types';
 
@@ -95,26 +97,62 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
     selectedStatuses.includes(status.value)
   ).length;
 
+  const hasSelection = selectedStatuses.length > 0;
+
   return (
-    <Stack 
-      direction="row" 
-      spacing={0.5} 
-      alignItems="center"
-      sx={{
-        minHeight: '40px',
-        flexWrap: 'nowrap',
-        overflowX: 'auto',
-        width: fullWidth ? '100%' : 'auto',
-        '&::-webkit-scrollbar': {
-          height: '4px',
-        },
-        '&::-webkit-scrollbar-thumb': {
-          backgroundColor: 'rgba(0,0,0,0.2)',
-          borderRadius: '4px',
-        },
-        ...sx,
-      }}
-    >
+    <FormControl fullWidth={fullWidth} sx={sx}>
+      <InputLabel 
+        shrink 
+        sx={{ 
+          position: 'relative',
+          transform: 'none',
+          fontSize: '0.875rem',
+          color: 'text.primary',
+          fontWeight: 500,
+          mb: 0.5,
+        }}
+      >
+        {label}
+      </InputLabel>
+      <Stack 
+        direction="row" 
+        spacing={0.5} 
+        alignItems="center"
+        sx={{
+          mt: 3,
+          minHeight: '40px',
+          flexWrap: 'nowrap',
+          overflowX: 'auto',
+          width: '100%',
+          '&::-webkit-scrollbar': {
+            height: '4px',
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: 'rgba(0,0,0,0.2)',
+            borderRadius: '4px',
+          },
+        }}
+      >
+        {!hasSelection && (
+          <Chip
+            label="Select Status"
+            sx={{
+              bgcolor: '#F9FAFB',
+              color: '#9CA3AF',
+              border: '1px solid #E5E7EB',
+              fontWeight: 400,
+              fontSize: '0.75rem',
+              height: '24px',
+              borderRadius: '6px',
+              cursor: 'default',
+              px: 0.5,
+              '& .MuiChip-label': {
+                px: 0.5,
+                py: 0,
+              },
+            }}
+          />
+        )}
         {visibleStatuses.map((status) => {
           const colors = getChipColor(status.value);
           return (
@@ -220,6 +258,7 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
             </Menu>
           </>
         )}
-    </Stack>
+      </Stack>
+    </FormControl>
   );
 };

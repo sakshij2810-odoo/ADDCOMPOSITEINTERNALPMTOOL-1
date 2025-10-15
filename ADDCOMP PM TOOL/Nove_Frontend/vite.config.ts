@@ -63,6 +63,13 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      // Proxy socket.io connections to backend
+      '/socket.io': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        secure: false,
+        ws: true,
+      },
     },
   },
   preview: { 
