@@ -967,6 +967,118 @@ app.get("/api/v1/task/get-task/:uuid", async (req, res) => {
   }
 });
 
+// Get tasks grouped by status (Taskboard endpoint)
+app.get("/api/v1/task/get-task", async (req, res) => {
+  console.log("📋 [TASK SERVICE] Get tasks grouped by status request received");
+  console.log("📋 [TASK SERVICE] Query params:", req.query);
+  
+  try {
+    // Fetch all non-deleted tasks
+    const tasks = await prisma.taskModuleWise.findMany({
+      where: {
+        status: {
+          not: 'DELETED'
+        }
+      },
+      orderBy: { create_ts: 'desc' },
+    });
+
+    console.log(`📋 [TASK SERVICE] Found ${tasks.length} tasks`);
+
+    // Group tasks by status
+    const groupedTasks = {};
+    const statusCounts = {};
+
+    tasks.forEach(task => {
+      const status = task.status || 'TODO';
+      
+      if (!groupedTasks[status]) {
+        groupedTasks[status] = [];
+        statusCounts[status] = 0;
+      }
+
+      // Format assignee data
+      const assigneeData = [];
+      if (task.assigned_to_uuid && task.assigned_to_name) {
+        // Handle multiple assignees if stored as comma-separated values
+        const assigneeUuids = task.assigned_to_uuid.split(',').map(u => u.trim());
+        const assigneeNames = task.assigned_to_name.split(',').map(n => n.trim());
+        
+        assigneeUuids.forEach((uuid, index) => {
+          if (uuid) {
+            assigneeData.push({
+              assignee_uuid: uuid,
+              assignee_name: assigneeNames[index] || 'Unknown',
+              assignee_email: null // Email not stored in task_module_wise
+            });
+          }
+        });
+      }
+
+      // Map task_module_wise fields to EdgeNRoots-like structure
+      const formattedTask = {
+        task_uuid: task.task_module_wise_uuid,
+        assignee: assigneeData,
+        parent_uuid: task.parent_uuid,
+        parent_story_uuid: null,
+        billing_company_uuid: null, // Not in current schema
+        billing_company_name: null,
+        billing_company_branch_uuid: null,
+        billing_company_branch_name: null,
+        type: task.module_name?.toLowerCase() || 'project',
+        type_name: task.sub_module_name || task.module_name || 'General',
+        type_uuid: task.module_reference_code_or_id, // Using project reference as type_uuid
+        title: task.task_name,
+        task_type: task.task_type,
+        description: task.description,
+        due_date: task.due_date,
+        schedule_date: task.schedule_date || null,
+        schedule_status: task.schedule_date ? 
+          (new Date(task.due_date) < new Date() ? 'OVERDUE' : 'SCHEDULED') : null,
+        upload_file: task.file_upload ? (Array.isArray(task.file_upload) ? task.file_upload : []) : [],
+        priority: task.task_priority || 'MEDIUM',
+        time_taken: task.time_completed || null,
+        is_expanded: task.is_expanded || null,
+        category_name: null, // Not in current schema
+        category_uuid: null,
+        project_manager: null, // Not in current schema
+        project_manager_uuid: null,
+        status: task.status,
+        overdue: task.due_date && new Date(task.due_date) < new Date() ? 1 : 0,
+        derived_status_uuid: null,
+        expected_time: task.expected_time || '',
+        estimated_time: task.estimated_time || '',
+        created_by_uuid: task.created_by_uuid,
+        created_by_name: task.created_by_name,
+        modified_by_uuid: task.modified_by_uuid,
+        modified_by_name: task.modified_by_name,
+        create_ts: task.create_ts,
+        insert_ts: task.insert_ts
+      };
+
+      groupedTasks[status].push(formattedTask);
+      statusCounts[status]++;
+    });
+
+    console.log('📋 [TASK SERVICE] Tasks grouped by status:', statusCounts);
+
+    res.json({
+      message: "All Tasks according to status.",
+      totalRecords: tasks.length,
+      data: groupedTasks
+    });
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] Get tasks grouped by status error:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Failed to fetch tasks",
+      },
+    });
+  }
+});
+
 // Update task endpoint
 app.put("/api/v1/task/update-task/:uuid", async (req, res) => {
   console.log("📝 [TASK SERVICE] Update task request received");
