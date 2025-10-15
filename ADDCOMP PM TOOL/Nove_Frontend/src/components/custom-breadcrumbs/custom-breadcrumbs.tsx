@@ -43,7 +43,7 @@ export function CustomBreadcrumbs({
     </Breadcrumbs>
   );
 
-  const renderAction = <Box sx={{ flexShrink: 0, ...slotProps?.action }}> {action} </Box>;
+  const renderAction = <Box sx={{ flexShrink: 0, ...slotProps?.action }}>{action}</Box>;
 
   const renderMoreLink = (
     <Box component="ul">
