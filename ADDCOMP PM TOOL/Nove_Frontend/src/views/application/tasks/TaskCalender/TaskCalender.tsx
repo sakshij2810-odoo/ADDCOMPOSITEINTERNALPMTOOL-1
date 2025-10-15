@@ -1,6 +1,6 @@
 import React from 'react';
 import { Breadcrumbs, Card, CardContent, Box } from '@mui/material';
-import { Calendar, Views, momentLocalizer } from 'react-big-calendar';
+import { Calendar as BigCalendar, Views, momentLocalizer } from 'react-big-calendar';
 import moment from 'moment';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './Calender.css';
@@ -18,6 +18,7 @@ import { MODULE_KEYS } from 'src/constants/enums';
 import { Iconify } from 'src/components/iconify';
 
 const localizer = momentLocalizer(moment);
+const Calendar = BigCalendar as any;
 export const TaskCalender: React.FC = () => {
   const BCrumb = [
     {
