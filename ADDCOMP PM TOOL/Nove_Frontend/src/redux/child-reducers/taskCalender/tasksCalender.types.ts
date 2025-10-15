@@ -6,8 +6,8 @@ export interface ITaskCalenderState {
 }
 
 export interface ITaskCalender {
-  task_uuid: number;
+  task_uuid: string;
   title: string;
-  start: any;
-  end: any;
+  start: string | Date;
+  end: string | Date;
 }

@@ -9,8 +9,8 @@ const mapBackendCalendarToFrontend = (backendItem: any): ITaskCalender => {
   return {
     task_uuid: backendItem.task_uuid,
     title: backendItem.title,
-    start: moment(backendItem.start, 'YYYY-M-DTHH:mm:ss').toDate(),
-    end: moment(backendItem.end, 'YYYY-M-DTHH:mm:ss').toDate(),
+    start: backendItem.start,
+    end: backendItem.end,
   };
 };
 
