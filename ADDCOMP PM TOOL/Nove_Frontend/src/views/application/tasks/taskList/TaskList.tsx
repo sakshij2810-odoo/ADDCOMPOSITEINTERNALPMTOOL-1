@@ -99,6 +99,7 @@ import { MODULE_KEYS } from 'src/constants/enums';
 import { paths } from 'src/routes/paths';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 import { UsersAutoSearchByRole } from '../../management/user-profiles';
+import { StatusFilterChips } from 'src/components/StatusFilterChips';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -544,19 +545,18 @@ export const TaskList: React.FC = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
-                <ControlledCustomSelect
-                  label="Status"
-                  labelId="status"
-                  fullWidth
-                  sx={{ minWidth: '150px' }}
-                  multiple
-                  displayEmpty
-                  placeholder="Select Status"
-                  value={otherCustomStateProperties['status']}
-                  options={statusOptions}
-                  onChange={(e: any) => handleStatusChange(e.target.value)}
-                />
+              <Grid item xs={12} sm={12} md={8} lg={6} xl={4}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="body2" sx={{ color: '#6B7280', fontWeight: 500, minWidth: '50px' }}>
+                    Status:
+                  </Typography>
+                  <StatusFilterChips
+                    allStatuses={statusOptions}
+                    selectedStatuses={otherCustomStateProperties['status'] || []}
+                    onChange={handleStatusChange}
+                    primaryStatuses={['TODO', 'PROGRESS']}
+                  />
+                </Box>
               </Grid>
               <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
                 <ProjectAutoSearchV2
