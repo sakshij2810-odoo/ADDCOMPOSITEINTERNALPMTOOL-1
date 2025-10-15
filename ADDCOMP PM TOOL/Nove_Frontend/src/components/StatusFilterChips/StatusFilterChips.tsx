@@ -98,10 +98,10 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
   return (
     <Stack 
       direction="row" 
-      spacing={0.75} 
+      spacing={0.5} 
       alignItems="center"
       sx={{
-        minHeight: '56px',
+        minHeight: '40px',
         flexWrap: 'nowrap',
         overflowX: 'auto',
         width: fullWidth ? '100%' : 'auto',
@@ -125,18 +125,18 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
               sx={{
                 ...colors,
                 fontWeight: selectedStatuses.includes(status.value) ? 600 : 500,
-                fontSize: '0.8125rem',
-                height: '28px',
+                fontSize: '0.75rem',
+                height: '24px',
                 borderRadius: '6px',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                px: 1,
+                transition: 'all 0.15s ease',
+                px: 0.5,
                 '& .MuiChip-label': {
-                  px: 0.75,
+                  px: 0.5,
+                  py: 0,
                 },
                 '&:hover': {
-                  opacity: 0.8,
-                  transform: 'translateY(-1px)',
+                  opacity: 0.85,
                 },
               }}
             />
@@ -153,19 +153,19 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
                 color: selectedHiddenCount > 0 ? '#4F46E5' : '#6B7280',
                 border: selectedHiddenCount > 0 ? '1px solid #818CF8' : '1px solid #E5E7EB',
                 fontWeight: selectedHiddenCount > 0 ? 600 : 500,
-                fontSize: '0.8125rem',
-                height: '28px',
+                fontSize: '0.75rem',
+                height: '24px',
                 borderRadius: '6px',
                 cursor: 'pointer',
-                minWidth: '42px',
+                minWidth: '36px',
                 px: 0.5,
-                transition: 'all 0.2s ease',
+                transition: 'all 0.15s ease',
                 '& .MuiChip-label': {
                   px: 0.5,
+                  py: 0,
                 },
                 '&:hover': {
-                  opacity: 0.8,
-                  transform: 'translateY(-1px)',
+                  opacity: 0.85,
                 },
               }}
             />
