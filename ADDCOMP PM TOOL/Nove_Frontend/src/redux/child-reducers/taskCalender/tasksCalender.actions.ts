@@ -4,13 +4,16 @@ import { showMessage } from 'src/redux/child-reducers/messages/messages.actions'
 import moment from 'moment';
 import { ITaskCalender } from './tasksCalender.types';
 
-// Mapper utility to transform backend calendar data to frontend format
+// Mapper utility to transform backend task data to calendar format
 const mapBackendCalendarToFrontend = (backendItem: any): ITaskCalender => {
+  const startDate = backendItem.start_date || backendItem.create_ts;
+  const endDate = backendItem.end_date || backendItem.deadline || startDate;
+  
   return {
-    task_uuid: backendItem.task_uuid,
-    title: backendItem.title,
-    start: moment(backendItem.start, 'YYYY-M-DTHH:mm:ss').toDate(),
-    end: moment(backendItem.end, 'YYYY-M-DTHH:mm:ss').toDate(),
+    task_uuid: backendItem.task_module_wise_uuid || backendItem.task_uuid,
+    title: backendItem.task_name || backendItem.title || 'Untitled Task',
+    start: moment(startDate).toDate(),
+    end: moment(endDate).toDate(),
   };
 };
 

@@ -93,10 +93,6 @@ localPort = 5001
 externalPort = 8080
 
 [[ports]]
-localPort = 35377
-externalPort = 9000
-
-[[ports]]
 localPort = 38107
 externalPort = 8008
 
@@ -107,6 +103,10 @@ externalPort = 8099
 [[ports]]
 localPort = 41329
 externalPort = 8081
+
+[[ports]]
+localPort = 44355
+externalPort = 9000
 
 [deployment]
 deploymentTarget = "autoscale"
