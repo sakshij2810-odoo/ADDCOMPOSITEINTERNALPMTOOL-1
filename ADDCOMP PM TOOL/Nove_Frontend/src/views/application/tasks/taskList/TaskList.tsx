@@ -598,7 +598,7 @@ export const TaskList: React.FC = () => {
                 placeholder="Select Category"
               />
             </Box>
-            <Box sx={{ minWidth: '160px', flex: '0 0 auto' }}>
+            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
               <UsersAutoSearchByRole
                 label="Manager"
                 value={{
@@ -618,7 +618,7 @@ export const TaskList: React.FC = () => {
                 placeholder="Select Manager"
               />
             </Box>
-            <Box sx={{ minWidth: '160px', flex: '0 0 auto' }}>
+            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
               <UserAutoSearchMultiSelectPopover
                 label="Assignee"
                 value={(otherCustomStateProperties.assignees || []).map((assignee: IAssignee) => ({
