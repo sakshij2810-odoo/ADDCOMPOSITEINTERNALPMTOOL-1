@@ -1,0 +1,26 @@
+import { ITaskBoardItem } from './taskBoard.types';
+
+export const defaultTaskBoardItem: ITaskBoardItem = {
+  id: '',
+  task_uuid: '',
+  type: 'project',
+  type_name: '',
+  type_uuid: '',
+  project_manager_uuid: null,
+  project_manager: null,
+  title: '',
+  description: null,
+  due_date: new Date().toISOString(),
+  upload_file: null,
+  priority: 'MEDIUM',
+  category_name: null,
+  category_uuid: null,
+  assignee: [],
+  time_taken: null,
+  status: 'TODO',
+  parent_uuid: '',
+  billing_company_uuid: '',
+  billing_company_branch_name: null,
+  billing_company_name: null,
+  is_expanded: 0,
+};

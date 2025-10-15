@@ -15,14 +15,14 @@ import { showMessage } from 'src/redux/child-reducers/messages/messages.actions'
 import {
   ITaskBaord,
   ITaskBoardItem,
-  initialTaskBoardState,
 } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
+import { initialTaskBoardState } from 'src/redux/child-reducers/taskBoard/taskBoard.state';
 import {
   fetchTaskbaordAsync,
   fetchTaskboardSuccess,
   getTaskCount,
   upsertTaskBoardAsync,
-} from 'src/redux/child-reducers/taskBoard/taskBoardActions';
+} from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
 
 import { CustomSelect } from 'src/mui-components/formsComponents';
 import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
@@ -107,7 +107,10 @@ export const Board: React.FC = () => {
       const [movedTask] = newTasks.splice(source.index, 1);
       newTasks.splice(destination.index, 0, movedTask);
       dispatch(fetchTaskboardSuccess({ ...taskBoardState, [column]: newTasks }));
-      dispatch(upsertTaskBoardAsync(movedTask, 'update', (isSuccess: any) => {}));
+      dispatch(upsertTaskBoardAsync({
+        taskBoardItem: movedTask,
+        mode: 'update',
+      }));
     }
     // Move tasks between columns
     else {
@@ -128,7 +131,11 @@ export const Board: React.FC = () => {
           [destColumn]: destTasks,
         })
       );
-      dispatch(upsertTaskBoardAsync({ ...movedTask, status: destColumn }, 'update', () => {}));
+      dispatch(upsertTaskBoardAsync({
+        taskBoardItem: { ...movedTask, status: destColumn },
+        mode: 'update',
+        status: destColumn as ITaskBoardItem['status'],
+      }));
       if (destination.droppableId === 'COMPLETED') {
         setOpenEdit(movedTask);
       }
@@ -136,22 +143,21 @@ export const Board: React.FC = () => {
   };
   const handleTimeTaken = async (taskToUpdate: ITaskBoardItem) => {
     await dispatch(
-      upsertTaskBoardAsync(
-        { ...taskToUpdate, status: 'COMPLETED' },
-        'update',
-        () => {
-          // Success callback
-          dispatch(
-            showMessage({
-              message: 'Task completed successfully.',
-              type: 'success',
-              displayAs: 'snackbar',
-            })
-          );
-        },
-        'COMPLETED'
-      )
-    );
+      upsertTaskBoardAsync({
+        taskBoardItem: { ...taskToUpdate, status: 'COMPLETED' },
+        mode: 'update',
+        status: 'COMPLETED',
+      })
+    ).then(() => {
+      // Success callback
+      dispatch(
+        showMessage({
+          message: 'Task completed successfully.',
+          type: 'success',
+          displayAs: 'snackbar',
+        })
+      );
+    });
 
     // Close the time taken dialog
     setOpenEdit(null);
@@ -173,23 +179,20 @@ export const Board: React.FC = () => {
   };
   const handleDeleteTaskModal = (taskToDelete: ITaskBoardItem) => {
     dispatch(
-      upsertTaskBoardAsync(
-        { ...taskToDelete, status: 'ARCHIVE' },
-        'delete', // need to be modified
-        (isSuccess: any) => {
-          if (isSuccess) {
-            dispatch(
-              showMessage({
-                message: 'Task removed successully.',
-                type: 'success',
-                displayAs: 'snackbar',
-              })
-            );
-          }
-        },
-        taskToDelete.status
-      )
-    );
+      upsertTaskBoardAsync({
+        taskBoardItem: { ...taskToDelete, status: 'ARCHIVE' },
+        mode: 'delete',
+        status: taskToDelete.status,
+      })
+    ).then(() => {
+      dispatch(
+        showMessage({
+          message: 'Task removed successfully.',
+          type: 'success',
+          displayAs: 'snackbar',
+        })
+      );
+    });
     setOpenDeleteTask(null);
   };
   const handleAddNewTask = (key: ITaskBoardItem['status']) => (newtask: ITaskBoardItem) => {
@@ -200,32 +203,31 @@ export const Board: React.FC = () => {
 
     console.log('newtask....', newtask);
     dispatch(
-      upsertTaskBoardAsync(
-        {
+      upsertTaskBoardAsync({
+        taskBoardItem: {
           ...newtask,
           status: key,
           type: 'project',
           billing_company_uuid: billing_company_uuid || '',
         },
-        'new',
-        (isSuccess: any) => {
-          dispatch(
-            showMessage({
-              message: 'Task created successfully.',
-              type: 'success',
-              displayAs: 'snackbar',
-            })
-          );
-        }
-      )
-    );
+        mode: 'new',
+      })
+    ).then(() => {
+      dispatch(
+        showMessage({
+          message: 'Task created successfully.',
+          type: 'success',
+          displayAs: 'snackbar',
+        })
+      );
+    });
   };
 
   const fetchList = () => {
     if (customer.company.customer_uuid) {
       dispatch(
-        fetchTaskbaordAsync(
-          {
+        fetchTaskbaordAsync({
+          filterOptions: {
             status: status,
             columns: searchColumns,
             value: assignTo.name,
@@ -233,8 +235,8 @@ export const Board: React.FC = () => {
             toDate: date.toDate,
             projectName: selectedProject.project_name,
           },
-          customer.company.customer_uuid
-        )
+          billing_company_uuid: customer.company.customer_uuid,
+        })
       );
     }
   };

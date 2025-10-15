@@ -15,7 +15,7 @@ import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDateP
 import { error_message } from 'src/constants/constants';
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useLoggedInUserInfo } from 'src/hooks';
-import { defaultTaskBoardItem } from 'src/redux/child-reducers/taskBoard/defaultState';
+import { defaultTaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.defaultState';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { useBillingCompanyContext } from 'src/providers';
 import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches/UserAutoSearchMultiSearch';

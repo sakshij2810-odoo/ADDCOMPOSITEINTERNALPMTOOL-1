@@ -1,11 +1,9 @@
-import type { ISearchQueryParams, ISearchQueryParamsV2 } from "./store.types";
-
+import type { ISearchQueryParams, ISearchQueryParamsV2 } from './store.types';
 
 export const getSearchQueryParams = (queryParams: ISearchQueryParams): string => {
-    const { page, rowsPerPage, status, value, columns, fromDate, toDate } =
-        queryParams;
-    let query = "?";
-    if (status && status !== "-1") {
+    const { page, rowsPerPage, status, value, columns, fromDate, toDate } = queryParams;
+    let query = '?';
+    if (status && status !== '-1') {
         query += `status=${status}&`;
     }
     if (columns && value && value.length > 0 && columns.length > 0) {
@@ -24,13 +22,12 @@ export const getSearchQueryParams = (queryParams: ISearchQueryParams): string =>
     return query;
 };
 
-
-
 export const getSearchQueryParamsV2 = (queryParams: ISearchQueryParamsV2): string => {
-    const { page, rowsPerPage, status, date, moduleName, searchValue, subModuleName, tableName } = queryParams;
+    const { page, rowsPerPage, status, date, moduleName, searchValue, subModuleName, tableName } =
+        queryParams;
 
-    let query = "?";
-    if (status && status !== "-1") {
+    let query = '?';
+    if (status && status !== '-1') {
         query += `status=${status}&`;
     }
     if (tableName) {

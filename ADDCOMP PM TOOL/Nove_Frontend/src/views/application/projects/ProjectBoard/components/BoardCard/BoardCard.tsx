@@ -7,7 +7,7 @@ import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/Acti
 import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
-import { editTaskbaordAync } from 'src/redux/child-reducers/taskBoard/taskBoardActions';
+import { editTaskboardAsync } from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
 
 import { CommentFieldRightPanel } from 'src/views/application/Comments';
 import { AddTodoTask } from '../../AddTodoTask/AddTodoTask';
@@ -51,17 +51,20 @@ export const BoardCard: React.FC<IBoardCard> = (props) => {
 
   const handleEdit = (updatedTask: ITaskBoardItem) => {
     dispatch(
-      editTaskbaordAync(updatedTask, varaint, (isSuccess) => {
-        dispatch(
-          showMessage({
-            displayAs: 'snackbar',
-            message: 'Task updated successfully.',
-            type: 'success',
-          })
-        );
-        setOpenEdit(null);
+      editTaskboardAsync({
+        task: updatedTask,
+        key: varaint,
       })
-    );
+    ).then(() => {
+      dispatch(
+        showMessage({
+          displayAs: 'snackbar',
+          message: 'Task updated successfully.',
+          type: 'success',
+        })
+      );
+      setOpenEdit(null);
+    });
   };
   console.log('task', task);
   return (

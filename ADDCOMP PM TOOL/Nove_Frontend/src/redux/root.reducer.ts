@@ -23,9 +23,9 @@ import {
   userProfileReducer,
   taskListReducer,
   taskCategoryReducer,
-  tasksBoardReducer,
   tasksCalenderReducer,
   scheduleTaskReducer,
+  taskBoardReducer,
 } from './child-reducers';
 import { automationReducer } from './child-reducers/settings/automation/automation.reducer';
 import { commonReducer } from './child-reducers/common';
@@ -64,7 +64,7 @@ export const root_reducer = combineReducers({
   tasks: combineReducers({
     taskList: taskListReducer,
     taskCategory: taskCategoryReducer,
-    taskBoard: tasksBoardReducer,
+    taskBoard: taskBoardReducer,
     scheduleTask: scheduleTaskReducer,
     calenderList: tasksCalenderReducer,
   }),
