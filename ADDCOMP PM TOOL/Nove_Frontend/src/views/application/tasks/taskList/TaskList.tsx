@@ -545,11 +545,11 @@ export const TaskList: React.FC = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12} sm={12} md={4} lg={3} xl={2}>
+              <Grid item xs={12} sm={6} md={4} lg={3} xl={3}>
                 <StatusFilterChips
                   label="Status"
                   fullWidth
-                  sx={{ minWidth: '150px' }}
+                  sx={{ minWidth: '200px' }}
                   allStatuses={statusOptions}
                   selectedStatuses={otherCustomStateProperties['status'] || []}
                   onChange={handleStatusChange}

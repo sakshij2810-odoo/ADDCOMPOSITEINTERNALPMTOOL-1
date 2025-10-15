@@ -121,6 +121,14 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
           minHeight: '56px',
           pt: 1,
           flexWrap: 'nowrap',
+          overflowX: 'auto',
+          '&::-webkit-scrollbar': {
+            height: '4px',
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: 'rgba(0,0,0,0.2)',
+            borderRadius: '4px',
+          },
         }}
       >
         {visibleStatuses.map((status) => {
