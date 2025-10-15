@@ -26,6 +26,7 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import { PageContainer } from 'src/components/container/PageContainer';
 import {
   ControlledCustomSelect,
+  CustomFormLabel,
   CustomSwitch,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
@@ -99,7 +100,6 @@ import { MODULE_KEYS } from 'src/constants/enums';
 import { paths } from 'src/routes/paths';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 import { UsersAutoSearchByRole } from '../../management/user-profiles';
-import { StatusFilterChips } from 'src/components/StatusFilterChips';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -561,13 +561,18 @@ export const TaskList: React.FC = () => {
               />
             </Box>
             <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
-              <StatusFilterChips
-                label="Status"
+              <CustomFormLabel>Status</CustomFormLabel>
+              <ControlledCustomSelect
                 fullWidth
-                allStatuses={statusOptions}
-                selectedStatuses={otherCustomStateProperties['status'] || []}
-                onChange={handleStatusChange}
-                primaryStatuses={['TODO', 'PROGRESS']}
+                sx={{ minWidth: "150px" }}
+                multiple
+                displayEmpty
+                placeholder="Select Status"
+                value={otherCustomStateProperties["status"] || []}
+                options={statusOptions}
+                onChange={(e: any) => {
+                  handleOtherProperties('status')(e.target.value as string[]);
+                }}
               />
             </Box>
             <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
