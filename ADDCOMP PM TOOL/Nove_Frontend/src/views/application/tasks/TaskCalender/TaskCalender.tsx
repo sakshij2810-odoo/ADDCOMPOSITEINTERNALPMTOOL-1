@@ -1,6 +1,5 @@
 import React from 'react';
 import { Breadcrumbs, Card, CardContent, Box } from '@mui/material';
-//@ts-ignore
 import { Calendar, Views, momentLocalizer } from 'react-big-calendar';
 import moment from 'moment';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
@@ -41,7 +40,7 @@ export const TaskCalender: React.FC = () => {
       <PageContainer title="Task Calender" description="this is inner page">
         <CustomBreadcrumbs
           heading="Tasks Calender"
-          links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
+          links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task Calender' }]}
           action={
             <ButtonWithWriteAccess
               module={MODULE_KEYS.USERS}
