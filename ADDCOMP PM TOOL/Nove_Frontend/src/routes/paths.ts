@@ -39,6 +39,7 @@ export const main_app_routes = {
     // Project Management routes
     projects: {
       root: `${ROOTS.MAIN}/projects`,
+      dashboard: `${ROOTS.MAIN}/projects/dashboard`,
       projectList: `${ROOTS.MAIN}/projects/projects-list`,
       create: `${ROOTS.MAIN}/projects/create`,
       detail: `${ROOTS.MAIN}/projects/:id`,
@@ -53,6 +54,7 @@ export const main_app_routes = {
     // Task Management routes
     tasks: {
       root: `${ROOTS.MAIN}/tasks`,
+      dashboard: `${ROOTS.MAIN}/tasks/dashboard`,
       taskList: `${ROOTS.MAIN}/tasks/task-list`,
       create: `${ROOTS.MAIN}/tasks/create`,
       detail: `${ROOTS.MAIN}/tasks/:id`,

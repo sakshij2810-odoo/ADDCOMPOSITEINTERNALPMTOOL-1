@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { main_app_routes } from 'src/routes/paths';
+import { TaskDashboard } from './TaskDashboard/TaskDashboard';
 
 const TaskList = lazy(() =>
   import('./taskList/TaskList').then((module) => ({ default: module.TaskList }))
@@ -37,5 +38,10 @@ export const tasksRoutes = [
   {
     path: main_app_routes.app.tasks.calendar,
     element: <TaskCalender />,
+  },
+
+  {
+    path: main_app_routes.app.tasks.dashboard,
+    element: <TaskDashboard />,
   },
 ];

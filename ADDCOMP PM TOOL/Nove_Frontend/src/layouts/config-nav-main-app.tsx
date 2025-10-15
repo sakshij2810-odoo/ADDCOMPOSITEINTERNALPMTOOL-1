@@ -150,6 +150,12 @@ export const appNavbarMenuData: INavbarMenu[] = [
         modules: [],
         children: [
           {
+            title: 'Project Dashboard',
+            path: main_app_routes.app.projects.dashboard,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
             title: 'Project List',
             path: main_app_routes.app.projects.projectList,
             allowFullAccess: true,
@@ -163,7 +169,7 @@ export const appNavbarMenuData: INavbarMenu[] = [
           },
 
           {
-            title: 'Task Calender',
+            title: 'Project Calender',
             path: main_app_routes.app.projects.calendar,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
@@ -177,6 +183,12 @@ export const appNavbarMenuData: INavbarMenu[] = [
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
+          {
+            title: 'Task Dashboard',
+            path: main_app_routes.app.tasks.dashboard,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
           {
             title: 'Task List',
             path: main_app_routes.app.tasks.taskList,

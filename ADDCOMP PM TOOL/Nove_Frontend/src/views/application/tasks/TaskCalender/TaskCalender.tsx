@@ -16,7 +16,7 @@ import { useSelector } from 'react-redux';
 import { useDispatchWrapper } from 'src/hooks';
 
 import { PageContainer } from 'src/components/container/PageContainer';
-import { ILoadState, IStoreState } from 'src/redux';
+import { fetchTaskCalenderAsync, ILoadState, IStoreState } from 'src/redux';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
 import { paths } from 'src/routes/paths';
@@ -60,7 +60,7 @@ export const TaskCalender: React.FC = () => {
   const classes = useStyles();
 
   React.useEffect(() => {
-    dispatch(fetchTaskCalenderAysnc());
+    dispatch(fetchTaskCalenderAsync());
   }, []);
 
   return (

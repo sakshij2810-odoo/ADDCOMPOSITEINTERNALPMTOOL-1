@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { main_app_routes } from 'src/routes/paths';
+import { ProjectBoard } from './ProjectBoard/ProjectBoard';
+import { ProjectDashboard } from './ProjectDashboard/ProjectDashboard';
 
 const ProjectList = lazy(() =>
   import('./ProjectList/ProjectList').then((module) => ({ default: module.ProjectList }))
@@ -20,15 +22,20 @@ export const projectsRoutes = [
     element: <ProjectList />,
   },
 
+  // {
+  //   path: main_app_routes.app.projects.create,
+  //   element: <ManageProjects />,
+  // },
+
   {
-    path: main_app_routes.app.projects.create,
-    element: <ManageProjects />,
+    path: main_app_routes.app.projects.board,
+    element: <ProjectBoard />,
   },
 
-  // {
-  //   path: main_app_routes.app.tasks.board,
-  //   element: <TaskBoard />,
-  // },
+  {
+    path: main_app_routes.app.projects.dashboard,
+    element: <ProjectDashboard />,
+  },
   // {
   //   path: main_app_routes.app.tasks.create,
   //   element: <ScheduleTaskList />,
