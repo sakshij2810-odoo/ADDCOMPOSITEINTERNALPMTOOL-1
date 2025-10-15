@@ -1,0 +1,157 @@
+The error you're encountering is likely due to a version compatibility issue between React and the react-big-calendar library, or potentially with the way the calendar component is being used. Here's a revised version of your component that should resolve the issue:
+
+tsx
+import React from 'react';
+import { Card, CardContent, Theme } from '@mui/material';
+import { Calendar, momentLocalizer } from 'react-big-calendar';
+import moment from 'moment';
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+import './Calender.css';
+import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
+import { makeStyles } from '@mui/styles';
+import { useSelector } from 'react-redux';
+
+import { useDispatchWrapper } from 'src/hooks';
+
+import { PageContainer } from 'src/components/container/PageContainer';
+import { fetchTaskCalenderAsync, ILoadState, IStoreState } from 'src/redux';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
+import { paths } from 'src/routes/paths';
+import { MODULE_KEYS } from 'src/constants/enums';
+import { Iconify } from 'src/components/iconify';
+
+const useStyles = makeStyles((theme: Theme) => ({
+  calendar: {
+    /* Your calendar styling here */
+    "& .rbc-btn-group:first-child button[type='button']:hover": {
+      backgroundColor: `${theme.palette.primary.main} !important`,
+      color: '#fff !important',
+      borderColor: `${theme.palette.primary.main} !important`,
+    },
+    '& .rbc-event': {
+      backgroundColor: `${theme.palette.primary.main} !important`,
+      color: '#fff !important',
+      borderColor: `${theme.palette.primary.main} !important`,
+    },
+    '& .rbc-active': {
+      backgroundColor: `${theme.palette.primary.main} !important`,
+      color: '#fff !important',
+      borderColor: `${theme.palette.primary.main} !important`,
+    },
+  },
+}));
+
+const localizer = momentLocalizer(moment);
+
+export const TaskCalender: React.FC = () => {
+  const { list, loading } = useSelector((storeState: IStoreState) => storeState.tasks.calenderList);
+  const dispatch = useDispatchWrapper();
+  const classes = useStyles();
+
+  React.useEffect(() => {
+    dispatch(fetchTaskCalenderAsync());
+  }, [dispatch]);
+
+  // Transform your events data to ensure it has the required properties
+  const events = React.useMemo(() => {
+    return list.map((event: any) => ({
+      ...event,
+      title: event.title || 'Untitled',
+      start: new Date(event.start),
+      end: new Date(event.end),
+    }));
+  }, [list]);
+
+  return (
+    <PageLoader loading={loading === ILoadState.pending}>
+      <PageContainer title="Task Calendar" description="this is inner page">
+        <CustomBreadcrumbs
+          heading="Tasks Calendar"
+          links={[{ name: 'Tasks', href: paths.dashboard.users }, { name: 'Task List' }]}
+          action={
+            <ButtonWithWriteAccess
+              module={MODULE_KEYS.USERS}
+              onClick={() => {}}
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+            >
+              Create New Task
+            </ButtonWithWriteAccess>
+          }
+          sx={{ mb: { xs: 3, md: 5 } }}
+        />
+
+        <Card>
+          <CardContent>
+            <Calendar
+              selectable
+              events={events}
+              defaultView="month"
+              scrollToTime={new Date(1970, 1, 1, 6)}
+              defaultDate={new Date()}
+              localizer={localizer}
+              style={{ height: 'calc(100vh - 350px)' }}
+              className={classes.calendar}
+              showMultiDayTimes
+              timeslots={4}
+              // Add these props for better compatibility
+              onSelectEvent={(event) => console.log('Event selected:', event)}
+              onSelectSlot={(slotInfo) => console.log('Slot selected:', slotInfo)}
+            />
+          </CardContent>
+        </Card>
+      </PageContainer>
+    </PageLoader>
+  );
+};
+Key changes made:
+Removed unused imports: Removed Breadcrumbs and Views imports that weren't being used.
+
+Fixed syntax error: Added missing closing parenthesis in the height style: 'calc(100vh - 350px)'
+
+Added event transformation: Used React.useMemo to ensure events have the required properties and proper Date objects.
+
+Added required event handlers: Added onSelectEvent and onSelectSlot handlers which might be required by newer versions of the calendar.
+
+Additional troubleshooting steps:
+If the error persists, try these solutions:
+
+1. Check React version compatibility:
+bash
+npm list react react-dom
+2. Update dependencies:
+bash
+npm update react-big-calendar moment
+3. Alternative import approach (if using older React):
+tsx
+import React from 'react';
+import { Calendar, momentLocalizer } from 'react-big-calendar';
+
+// Force the calendar to be dynamically imported to avoid context issues
+const CalendarComponent = React.lazy(() => 
+  import('react-big-calendar').then(module => ({ default: module.Calendar }))
+);
+4. Check for duplicate React instances:
+Add this to your webpack config or check your bundle:
+
+javascript
+// In your webpack config
+resolve: {
+  alias: {
+    react: path.resolve('./node_modules/react'),
+    'react-dom': path.resolve('./node_modules/react-dom')
+  }
+}
+5. Verify the events data structure:
+Make sure your events from the API have the correct structure:
+
+typescript
+interface CalendarEvent {
+  title: string;
+  start: Date;
+  end: Date;
+  allDay?: boolean;
+  resource?: any;
+}
+The most likely cause is a React context issue between different versions of React or the calendar library. Try updating your dependencies first, and if that doesn't work, use the dynamic import approach.
