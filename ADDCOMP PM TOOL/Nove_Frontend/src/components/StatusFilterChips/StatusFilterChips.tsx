@@ -120,6 +120,7 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
           mt: 3,
           minHeight: '56px',
           pt: 1,
+          flexWrap: 'nowrap',
         }}
       >
         {visibleStatuses.map((status) => {
