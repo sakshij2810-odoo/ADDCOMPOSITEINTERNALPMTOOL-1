@@ -114,7 +114,7 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
       </InputLabel>
       <Stack 
         direction="row" 
-        spacing={1} 
+        spacing={0.75} 
         alignItems="center"
         sx={{
           mt: 3,
@@ -132,11 +132,15 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
               sx={{
                 ...colors,
                 fontWeight: selectedStatuses.includes(status.value) ? 600 : 500,
-                fontSize: '0.875rem',
-                height: '32px',
+                fontSize: '0.8125rem',
+                height: '28px',
                 borderRadius: '6px',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
+                px: 1,
+                '& .MuiChip-label': {
+                  px: 0.75,
+                },
                 '&:hover': {
                   opacity: 0.8,
                   transform: 'translateY(-1px)',
@@ -156,12 +160,16 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
                 color: selectedHiddenCount > 0 ? '#4F46E5' : '#6B7280',
                 border: selectedHiddenCount > 0 ? '1px solid #818CF8' : '1px solid #E5E7EB',
                 fontWeight: selectedHiddenCount > 0 ? 600 : 500,
-                fontSize: '0.875rem',
-                height: '32px',
+                fontSize: '0.8125rem',
+                height: '28px',
                 borderRadius: '6px',
                 cursor: 'pointer',
-                minWidth: '48px',
+                minWidth: '42px',
+                px: 0.5,
                 transition: 'all 0.2s ease',
+                '& .MuiChip-label': {
+                  px: 0.5,
+                },
                 '&:hover': {
                   opacity: 0.8,
                   transform: 'translateY(-1px)',
