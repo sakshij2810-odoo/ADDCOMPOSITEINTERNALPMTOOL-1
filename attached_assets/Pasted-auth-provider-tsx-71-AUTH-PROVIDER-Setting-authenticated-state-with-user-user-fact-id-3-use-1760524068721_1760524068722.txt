@@ -1,0 +1,450 @@
+auth-provider.tsx:71 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 3, user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', email: 'pravin.luthada@addcomposites.com', status: 'ACTIVE', created_by_uuid: null, …}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: '42513a61-205c-45e3-9fa4-a642b75bd516', loading: false, status: 'authenticated', authenticated: true}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: '42513a61-205c-45e3-9fa4-a642b75bd516', loading: false, status: 'authenticated', authenticated: true}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:90 ⏸️ Socket not connected yet, but rendering children anyway
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:90 ⏸️ Socket not connected yet, but rendering children anyway
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+SocketProvider.tsx:22 🔄 Initializing socket for user: 42513a61-205c-45e3-9fa4-a642b75bd516
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'null', isConnecting: true, connectionError: null, connected: false}
+SocketProvider.tsx:77 🔄 Socket connecting...
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'null', isConnecting: true, connectionError: null, connected: false}
+SocketProvider.tsx:77 🔄 Socket connecting...
+SocketProvider.tsx:29 ✅ Socket connected: LBECWsOnquwNFY95AAA2
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'LBECWsOnquwNFY95AAA2', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:94 ✅ Socket ready, providing context
+SocketProvider.tsx:95 💬 Chat notifications: []
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'LBECWsOnquwNFY95AAA2', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:94 ✅ Socket ready, providing context
+SocketProvider.tsx:95 💬 Chat notifications: []
+index.tsx:79 🔄 [ROUTER] Current routes configuration
+index.tsx:79 🔄 [ROUTER] Current routes configuration
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+tasksCalender.actions.ts:25 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+exports.createElement @ chunk-NKS7NUOY.js?v=acbea3ec:767
+(anonymous) @ react-big-calendar.js?v=acbea3ec:4512
+renderWithHooks @ chunk-GJBVD5LX.js?v=acbea3ec:11548
+updateForwardRef @ chunk-GJBVD5LX.js?v=acbea3ec:14325
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15946
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18874
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=acbea3ec:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:18627
+XMLHttpRequest.send
+dispatchXhrRequest @ axios.js?v=acbea3ec:1677
+xhr @ axios.js?v=acbea3ec:1557
+dispatchRequest @ axios.js?v=acbea3ec:2012
+_request @ axios.js?v=acbea3ec:2217
+request @ axios.js?v=acbea3ec:2118
+Axios.<computed> @ axios.js?v=acbea3ec:2236
+wrap @ axios.js?v=acbea3ec:8
+(anonymous) @ tasksCalender.actions.ts:25
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:878
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:912
+(anonymous) @ chunk-RDDYTHDP.js?v=acbea3ec:5
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:281
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:114
+(anonymous) @ TaskCalender.tsx:36
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=acbea3ec:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=acbea3ec:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=acbea3ec:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:19328
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this warning
+chunk-GJBVD5LX.js?v=acbea3ec:9934 Uncaught Error: Objects are not valid as a React child (found: object with keys {$$typeof, type, key, props, _owner, _store}). If you meant to render a collection of children, use an array instead.
+    at throwOnInvalidObjectType (chunk-GJBVD5LX.js?v=acbea3ec:9934:17)
+    at reconcileChildFibers2 (chunk-GJBVD5LX.js?v=acbea3ec:10564:15)
+    at reconcileChildren (chunk-GJBVD5LX.js?v=acbea3ec:14290:37)
+    at updateForwardRef (chunk-GJBVD5LX.js?v=acbea3ec:14349:11)
+    at beginWork (chunk-GJBVD5LX.js?v=acbea3ec:15946:22)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=acbea3ec:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=acbea3ec:3699:24)
+    at invokeGuardedCallback (chunk-GJBVD5LX.js?v=acbea3ec:3733:39)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=acbea3ec:19765:15)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=acbea3ec:19198:20)
+throwOnInvalidObjectType @ chunk-GJBVD5LX.js?v=acbea3ec:9934
+reconcileChildFibers2 @ chunk-GJBVD5LX.js?v=acbea3ec:10564
+reconcileChildren @ chunk-GJBVD5LX.js?v=acbea3ec:14290
+updateForwardRef @ chunk-GJBVD5LX.js?v=acbea3ec:14349
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15946
+callCallback2 @ chunk-GJBVD5LX.js?v=acbea3ec:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=acbea3ec:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=acbea3ec:3733
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19765
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18874
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=acbea3ec:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:18627
+XMLHttpRequest.send
+dispatchXhrRequest @ axios.js?v=acbea3ec:1677
+xhr @ axios.js?v=acbea3ec:1557
+dispatchRequest @ axios.js?v=acbea3ec:2012
+_request @ axios.js?v=acbea3ec:2217
+request @ axios.js?v=acbea3ec:2118
+Axios.<computed> @ axios.js?v=acbea3ec:2236
+wrap @ axios.js?v=acbea3ec:8
+(anonymous) @ tasksCalender.actions.ts:25
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:878
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:912
+(anonymous) @ chunk-RDDYTHDP.js?v=acbea3ec:5
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:281
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:114
+(anonymous) @ TaskCalender.tsx:36
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=acbea3ec:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=acbea3ec:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=acbea3ec:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:19328
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+chunk-GJBVD5LX.js?v=acbea3ec:9934 Uncaught Error: Objects are not valid as a React child (found: object with keys {$$typeof, type, key, props, _owner, _store}). If you meant to render a collection of children, use an array instead.
+    at throwOnInvalidObjectType (chunk-GJBVD5LX.js?v=acbea3ec:9934:17)
+    at reconcileChildFibers2 (chunk-GJBVD5LX.js?v=acbea3ec:10564:15)
+    at reconcileChildren (chunk-GJBVD5LX.js?v=acbea3ec:14290:37)
+    at updateForwardRef (chunk-GJBVD5LX.js?v=acbea3ec:14349:11)
+    at beginWork (chunk-GJBVD5LX.js?v=acbea3ec:15946:22)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=acbea3ec:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=acbea3ec:3699:24)
+    at invokeGuardedCallback (chunk-GJBVD5LX.js?v=acbea3ec:3733:39)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=acbea3ec:19765:15)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=acbea3ec:19198:20)
+throwOnInvalidObjectType @ chunk-GJBVD5LX.js?v=acbea3ec:9934
+reconcileChildFibers2 @ chunk-GJBVD5LX.js?v=acbea3ec:10564
+reconcileChildren @ chunk-GJBVD5LX.js?v=acbea3ec:14290
+updateForwardRef @ chunk-GJBVD5LX.js?v=acbea3ec:14349
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15946
+callCallback2 @ chunk-GJBVD5LX.js?v=acbea3ec:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=acbea3ec:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=acbea3ec:3733
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19765
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=acbea3ec:18736
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18879
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=acbea3ec:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:18627
+XMLHttpRequest.send
+dispatchXhrRequest @ axios.js?v=acbea3ec:1677
+xhr @ axios.js?v=acbea3ec:1557
+dispatchRequest @ axios.js?v=acbea3ec:2012
+_request @ axios.js?v=acbea3ec:2217
+request @ axios.js?v=acbea3ec:2118
+Axios.<computed> @ axios.js?v=acbea3ec:2236
+wrap @ axios.js?v=acbea3ec:8
+(anonymous) @ tasksCalender.actions.ts:25
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:878
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:912
+(anonymous) @ chunk-RDDYTHDP.js?v=acbea3ec:5
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:281
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:114
+(anonymous) @ TaskCalender.tsx:36
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=acbea3ec:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=acbea3ec:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=acbea3ec:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:19328
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+tasksCalender.actions.ts:25 The above error occurred in the <ForwardRef> component:
+
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at CardContent2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=acbea3ec:1579:17)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-6UNUKOS6.js?v=acbea3ec:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Card2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-25FZAOPZ.js?v=acbea3ec:75:17)
+    at div
+    at PageContainer (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/container/PageContainer.tsx:13:13)
+    at PageLoader (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/PageLoader/PageLoader.tsx:16:15)
+    at TaskCalender (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/tasks/TaskCalender/TaskCalender.tsx:40:31)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2OWUH3DH.js?v=acbea3ec:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx:65:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=acbea3ec:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-RJHUWP2N.js?v=acbea3ec:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-L75EQSA2.js?v=acbea3ec:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-TDZN6KSN.js?v=acbea3ec:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-NLMTRJ26.js?v=acbea3ec:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=acbea3ec:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=acbea3ec:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=acbea3ec:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=acbea3ec:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=acbea3ec:624:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-GJBVD5LX.js?v=acbea3ec:14032
+update.callback @ chunk-GJBVD5LX.js?v=acbea3ec:14052
+callCallback @ chunk-GJBVD5LX.js?v=acbea3ec:11248
+commitUpdateQueue @ chunk-GJBVD5LX.js?v=acbea3ec:11265
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:17093
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:17969
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=acbea3ec:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19353
+commitRoot @ chunk-GJBVD5LX.js?v=acbea3ec:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=acbea3ec:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:18627
+XMLHttpRequest.send
+dispatchXhrRequest @ axios.js?v=acbea3ec:1677
+xhr @ axios.js?v=acbea3ec:1557
+dispatchRequest @ axios.js?v=acbea3ec:2012
+_request @ axios.js?v=acbea3ec:2217
+request @ axios.js?v=acbea3ec:2118
+Axios.<computed> @ axios.js?v=acbea3ec:2236
+wrap @ axios.js?v=acbea3ec:8
+(anonymous) @ tasksCalender.actions.ts:25
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:878
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:912
+(anonymous) @ chunk-RDDYTHDP.js?v=acbea3ec:5
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:281
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:114
+(anonymous) @ TaskCalender.tsx:36
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=acbea3ec:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=acbea3ec:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=acbea3ec:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:19328
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+chunk-GJBVD5LX.js?v=acbea3ec:9934 Uncaught Error: Objects are not valid as a React child (found: object with keys {$$typeof, type, key, props, _owner, _store}). If you meant to render a collection of children, use an array instead.
+    at throwOnInvalidObjectType (chunk-GJBVD5LX.js?v=acbea3ec:9934:17)
+    at reconcileChildFibers2 (chunk-GJBVD5LX.js?v=acbea3ec:10564:15)
+    at reconcileChildren (chunk-GJBVD5LX.js?v=acbea3ec:14290:37)
+    at updateForwardRef (chunk-GJBVD5LX.js?v=acbea3ec:14349:11)
+    at beginWork (chunk-GJBVD5LX.js?v=acbea3ec:15946:22)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=acbea3ec:19753:22)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=acbea3ec:19198:20)
+    at workLoopSync (chunk-GJBVD5LX.js?v=acbea3ec:19137:13)
+    at renderRootSync (chunk-GJBVD5LX.js?v=acbea3ec:19116:15)
+    at recoverFromConcurrentError (chunk-GJBVD5LX.js?v=acbea3ec:18736:28)
+throwOnInvalidObjectType @ chunk-GJBVD5LX.js?v=acbea3ec:9934
+reconcileChildFibers2 @ chunk-GJBVD5LX.js?v=acbea3ec:10564
+reconcileChildren @ chunk-GJBVD5LX.js?v=acbea3ec:14290
+updateForwardRef @ chunk-GJBVD5LX.js?v=acbea3ec:14349
+beginWork @ chunk-GJBVD5LX.js?v=acbea3ec:15946
+beginWork$1 @ chunk-GJBVD5LX.js?v=acbea3ec:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=acbea3ec:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=acbea3ec:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=acbea3ec:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=acbea3ec:18736
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=acbea3ec:18879
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=acbea3ec:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:18627
+XMLHttpRequest.send
+dispatchXhrRequest @ axios.js?v=acbea3ec:1677
+xhr @ axios.js?v=acbea3ec:1557
+dispatchRequest @ axios.js?v=acbea3ec:2012
+_request @ axios.js?v=acbea3ec:2217
+request @ axios.js?v=acbea3ec:2118
+Axios.<computed> @ axios.js?v=acbea3ec:2236
+wrap @ axios.js?v=acbea3ec:8
+(anonymous) @ tasksCalender.actions.ts:25
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:878
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:912
+(anonymous) @ chunk-RDDYTHDP.js?v=acbea3ec:5
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:281
+(anonymous) @ @reduxjs_toolkit.js?v=acbea3ec:114
+(anonymous) @ TaskCalender.tsx:36
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=acbea3ec:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=acbea3ec:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=acbea3ec:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=acbea3ec:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=acbea3ec:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=acbea3ec:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=acbea3ec:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=acbea3ec:19328
+workLoop @ chunk-GJBVD5LX.js?v=acbea3ec:197
+flushWork @ chunk-GJBVD5LX.js?v=acbea3ec:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=acbea3ec:384Understand this error
+SocketProvider.tsx:49 🧹 Cleaning up socket connection
+action.ts:202 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+auth-provider.tsx:71 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 3, user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', email: 'pravin.luthada@addcomposites.com', status: 'ACTIVE', created_by_uuid: null, …}
+ydoc.ts:11 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed:
+Looking at your logs, there are two main issues causing the problem:
+
+1. React Child Error (Critical Issue)
+The main error is:
+
+text
+Uncaught Error: Objects are not valid as a React child (found: object with keys {$$typeof, type, key, props, _owner, _store})
+This typically happens when you're trying to render a React component directly as a child instead of using it as a JSX element.
+
+Common causes in your TaskCalendar component:
+Returning a component instead of JSX: return SomeComponent instead of return <SomeComponent />
+
+Misusing React elements: Passing component references instead of rendered elements
+
+Incorrect event rendering: In react-big-calendar, custom event components might be returning components incorrectly
+
+Quick fixes to check:
+In your TaskCalendar component, look for:
+
+tsx
+// ❌ Wrong - returning component reference
+const eventComponent = MyCustomEvent
+return eventComponent
+
+// ✅ Correct - returning JSX
+const eventComponent = <MyCustomEvent event={event} />
+return eventComponent
+
+// Or in calendar props:
+<Calendar
+  components={{
+    event: MyCustomEvent // ✅ This is fine (component reference)
+    // vs
+    event: <MyCustomEvent /> // ❌ This would cause the error
+  }}
+/>
+Check your event rendering:
+
+tsx
+// In your calendar component
+const CustomEvent = ({ event }) => {
+  // Make sure you're returning JSX, not component references
+  return (
+    <div>
+      {event.title}
+    </div>
+  )
+}
+
+// Usage
+<Calendar
+  components={{
+    event: CustomEvent // ✅ Pass component reference
+  }}
+/>
+2. Outdated JSX Transform (Warning)
+The warning about outdated JSX transform won't break your app but affects performance.
+
+To fix this:
+Update your tsconfig.json or jsconfig.json:
+
+json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  }
+}
+3. Immediate Debugging Steps
+Check your TaskCalendar.tsx around line 36 (mentioned in stack trace)
+
+Look for custom event components in react-big-calendar
+
+Add error boundary to see the exact failing component:
+
+tsx
+// Simple error boundary for debugging
+class ErrorBoundary extends React.Component {
+  state = { hasError: false, error: null }
+  
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error }
+  }
+  
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div>
+          <h2>Error: {this.state.error?.toString()}</h2>
+          <pre>Component that failed: {this.state.error?.componentStack}</pre>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
+// Wrap your calendar component
+<ErrorBoundary>
+  <TaskCalendar />
+</ErrorBoundary>
+The socket connection and authentication are working fine - the issue is specifically in how React elements are being rendered in your calendar component.

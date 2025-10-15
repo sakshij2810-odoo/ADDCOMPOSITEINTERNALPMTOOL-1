@@ -9,11 +9,17 @@ const mapBackendCalendarToFrontend = (backendItem: any): ITaskCalender => {
   const startDate = backendItem.start_date || backendItem.create_ts;
   const endDate = backendItem.end_date || backendItem.deadline || startDate;
   
+  const taskUuid = String(backendItem.task_module_wise_uuid || backendItem.task_uuid || '');
+  const taskTitle = String(backendItem.task_name || backendItem.title || 'Untitled Task');
+  
+  const parsedStart = moment(startDate);
+  const parsedEnd = moment(endDate);
+  
   return {
-    task_uuid: backendItem.task_module_wise_uuid || backendItem.task_uuid,
-    title: backendItem.task_name || backendItem.title || 'Untitled Task',
-    start: moment(startDate).toDate(),
-    end: moment(endDate).toDate(),
+    task_uuid: taskUuid,
+    title: taskTitle,
+    start: parsedStart.isValid() ? parsedStart.toDate() : new Date(),
+    end: parsedEnd.isValid() ? parsedEnd.toDate() : new Date(),
   };
 };
 
