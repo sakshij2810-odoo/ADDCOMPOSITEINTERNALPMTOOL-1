@@ -4,22 +4,13 @@ import { showMessage } from 'src/redux/child-reducers/messages/messages.actions'
 import moment from 'moment';
 import { ITaskCalender } from './tasksCalender.types';
 
-// Mapper utility to transform backend task data to calendar format
+// Mapper utility to transform backend calendar data to frontend format
 const mapBackendCalendarToFrontend = (backendItem: any): ITaskCalender => {
-  const startDate = backendItem.start_date || backendItem.create_ts;
-  const endDate = backendItem.end_date || backendItem.deadline || startDate;
-  
-  const taskUuid = String(backendItem.task_module_wise_uuid || backendItem.task_uuid || '');
-  const taskTitle = String(backendItem.task_name || backendItem.title || 'Untitled Task');
-  
-  const parsedStart = moment(startDate);
-  const parsedEnd = moment(endDate);
-  
   return {
-    task_uuid: taskUuid,
-    title: taskTitle,
-    start: parsedStart.isValid() ? parsedStart.toDate() : new Date(),
-    end: parsedEnd.isValid() ? parsedEnd.toDate() : new Date(),
+    task_uuid: backendItem.task_uuid,
+    title: backendItem.title,
+    start: moment(backendItem.start, 'YYYY-M-DTHH:mm:ss').toDate(),
+    end: moment(backendItem.end, 'YYYY-M-DTHH:mm:ss').toDate(),
   };
 };
 
@@ -28,7 +19,7 @@ export const fetchTaskCalenderAsync = createAsyncThunk(
   'tasksCalender/fetchTaskCalenderAsync',
   async (_, thunkAPI) => {
     try {
-      const res = await axios_base_api.get('/task/get-task-list');
+      const res = await axios_base_api.get('/task/get-ta');
       const rawData: any[] = res.data.data;
       const data: ITaskCalender[] = rawData.map(mapBackendCalendarToFrontend);
 
