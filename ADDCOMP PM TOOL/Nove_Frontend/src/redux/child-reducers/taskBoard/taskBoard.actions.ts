@@ -220,3 +220,6 @@ export const getTaskCount = async (billing_company_uuid: string) => {
   }, {});
   return dataObj;
 };
+
+// Re-export synchronous actions from reducer
+export { fetchTaskboardSuccess } from './taskBoard.reducer';
