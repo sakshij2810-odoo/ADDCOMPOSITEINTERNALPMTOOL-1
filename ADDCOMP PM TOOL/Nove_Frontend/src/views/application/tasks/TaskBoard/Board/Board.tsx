@@ -13,11 +13,7 @@ import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { useDispatchWrapper } from 'src/hooks';
 
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
-import {
-  ITaskBaord,
-  ITaskBoardItem,
-
-} from 'src/redux/child-reducers/taskBoard/taskBoard.types';
+import { ITaskBaord, ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 
 import { TimeTakenDialog } from './TimeTakenDialog';
 import { CustomSelect } from 'src/mui-components/formsComponents';
@@ -29,7 +25,14 @@ import { RefreshPlugin } from 'src/mui-components/TableV1/plugins';
 import { useLocation } from 'react-router-dom';
 import { useBillingCompanyContext } from 'src/providers';
 import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
-import { ILoadState, initialTaskBoardState, IStoreState, upsertTaskBoardAsync, fetchTaskboardSuccess, fetchTaskbaordAsync } from 'src/redux';
+import {
+  ILoadState,
+  initialTaskBoardState,
+  IStoreState,
+  upsertTaskBoardAsync,
+  fetchTaskboardSuccess,
+  fetchTaskbaordAsync,
+} from 'src/redux';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 
 export const boardOptions = {
@@ -47,7 +50,7 @@ export const boardOptions = {
 };
 
 export const Board: React.FC = () => {
-  const { list, loading } = useSelector((storeState: IStoreState) => storeState.tasks.taskBoard);
+  const { data, loading } = useSelector((storeState: IStoreState) => storeState.tasks.taskBoard);
   const [taskBoardState, setTaskBoardState] = useState<ITaskBaord>(initialTaskBoardState['data']);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
@@ -100,10 +103,12 @@ export const Board: React.FC = () => {
       const [movedTask] = newTasks.splice(source.index, 1);
       newTasks.splice(destination.index, 0, movedTask);
       dispatch(fetchTaskboardSuccess({ ...taskBoardState, [column]: newTasks }));
-      dispatch(upsertTaskBoardAsync({
-        taskBoardItem: movedTask,
-        mode: 'update',
-      }));
+      dispatch(
+        upsertTaskBoardAsync({
+          taskBoardItem: movedTask,
+          mode: 'update',
+        })
+      );
     }
     // Move tasks between columns
     else {
@@ -124,11 +129,13 @@ export const Board: React.FC = () => {
           [destColumn]: destTasks,
         })
       );
-      dispatch(upsertTaskBoardAsync({
-        taskBoardItem: { ...movedTask, status: destColumn },
-        mode: 'update',
-        status: destColumn as ITaskBoardItem['status'],
-      }));
+      dispatch(
+        upsertTaskBoardAsync({
+          taskBoardItem: { ...movedTask, status: destColumn },
+          mode: 'update',
+          status: destColumn as ITaskBoardItem['status'],
+        })
+      );
       if (destination.droppableId === 'COMPLETED') {
         setOpenEdit(movedTask);
       }
@@ -238,8 +245,8 @@ export const Board: React.FC = () => {
   }, [date, status, assignTo, date, selectedProject]);
 
   React.useEffect(() => {
-    setTaskBoardState(list);
-  }, [list]);
+    setTaskBoardState(data);
+  }, [data]);
 
   // fetch task count
 
@@ -337,7 +344,7 @@ export const Board: React.FC = () => {
                 <Droppable droppableId="TODO">
                   {(provided: any) => (
                     <Box ref={provided.innerRef} {...provided.droppableProps}>
-                      {(taskBoardState.TODO || []).map((task, index: number) => {
+                      {(taskBoardState?.TODO || []).map((task, index: number) => {
                         return (
                           <Draggable
                             key={task.task_uuid}
@@ -376,7 +383,7 @@ export const Board: React.FC = () => {
                 <Droppable droppableId="PROGRESS">
                   {(provided: any) => (
                     <Box ref={provided.innerRef} {...provided.droppableProps}>
-                      {(taskBoardState.PROGRESS || []).map((task, index) => {
+                      {(taskBoardState?.PROGRESS || []).map((task, index) => {
                         return (
                           <Draggable
                             key={task.task_uuid}
@@ -414,7 +421,7 @@ export const Board: React.FC = () => {
                 <Droppable droppableId="HOLD">
                   {(provided: any) => (
                     <Box ref={provided.innerRef} {...provided.droppableProps}>
-                      {(taskBoardState.HOLD || []).map((task, index) => {
+                      {(taskBoardState?.HOLD || []).map((task, index) => {
                         return (
                           <Draggable
                             key={task.task_uuid}
@@ -452,7 +459,7 @@ export const Board: React.FC = () => {
                 <Droppable droppableId="COMPLETED">
                   {(provided: any) => (
                     <Box ref={provided.innerRef} {...provided.droppableProps}>
-                      {(taskBoardState.COMPLETED || []).map((task, index) => {
+                      {(taskBoardState?.COMPLETED || []).map((task, index) => {
                         return (
                           <Draggable
                             key={task.task_uuid}
