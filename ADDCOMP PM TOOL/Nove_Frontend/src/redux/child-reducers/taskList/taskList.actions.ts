@@ -88,7 +88,7 @@ const mapFrontendTaskToBackend = (frontendTask: ITaskListItem) => {
 
   return {
     task_module_wise_uuid: frontendTask.task_uuid || null,
-    task_name: frontendTask.title,
+    title: frontendTask.title,
     module_name: frontendTask.type_name,
     module_reference_code_or_id: frontendTask.type_uuid,
     description: frontendTask.description,
