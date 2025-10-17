@@ -14,7 +14,7 @@ import { AppTopInstalledCountries } from '../app-top-installed-countries';
 import { AppTopAuthors } from '../app-top-authors';
 import { AppDepartmentsList } from '../app-departments-list';
 import AppUsersList from '../app-users-list';
-import { LatestLeadsDashboard } from '../LatestLeads.dashboard';
+import { CurrentProjectsDashboard } from '../CurrentProjects.dashboard';
 import { useEffect, useState } from 'react';
 import {
   fetchDashboardStats,
@@ -231,9 +231,9 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Latest Leads */}
+        {/* Current Projects */}
         <Grid xs={12} lg={12}>
-          <LatestLeadsDashboard />
+          <CurrentProjectsDashboard />
         </Grid>
 
         {/* Departments List */}
