@@ -12,10 +12,10 @@ export interface IBoardCardHeader {
 }
 
 const colors = {
-  TODO: '#fb9678',
-  PROGRESS: '#ffc90f',
-  HOLD: '#fd4b6c',
-  COMPLETED: '#01c293',
+  TODO: '#2196f3',
+  PROGRESS: '#ff9800',
+  HOLD: '#9c27b0',
+  COMPLETED: '#4caf50',
 };
 
 export const BoardCardHeader: React.FC<IBoardCardHeader> = (props) => {
@@ -39,7 +39,7 @@ export const BoardCardHeader: React.FC<IBoardCardHeader> = (props) => {
       sx={{
         background: colors[varaint],
         borderRadius: 1,
-        padding: 1,
+        padding: 1.5,
         paddingLeft: 2,
         paddingRight: 2,
         display: 'flex',
@@ -48,7 +48,15 @@ export const BoardCardHeader: React.FC<IBoardCardHeader> = (props) => {
       }}
     >
       <Stack direction={'row'} spacing={1} alignItems={'center'}>
-        <Typography fontWeight={600} color={'#fff'}>
+        <Box
+          sx={{
+            width: 10,
+            height: 10,
+            borderRadius: '50%',
+            bgcolor: 'white',
+          }}
+        />
+        <Typography fontWeight={600} color={'#fff'} sx={{ fontSize: '0.95rem' }}>
           {title}
         </Typography>
         <Chip
@@ -56,10 +64,12 @@ export const BoardCardHeader: React.FC<IBoardCardHeader> = (props) => {
           size="small"
           sx={{
             textAlign: 'center',
-            backgroundColor: alpha('#000', 0.1),
+            backgroundColor: 'rgba(0, 0, 0, 0.2)',
             color: 'white',
-            fontWeight: 800,
-            borderRadius: '4px',
+            fontWeight: 700,
+            borderRadius: '12px',
+            height: '24px',
+            minWidth: '24px',
           }}
         />
       </Stack>

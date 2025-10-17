@@ -1,9 +1,7 @@
-import { Comment, DeleteOutlineOutlined, SortOutlined } from '@mui/icons-material';
-import { Box, Stack, Theme, Tooltip, Typography } from '@mui/material';
+import { Folder, MoreVert } from '@mui/icons-material';
+import { Box, Card, CardContent, Chip, IconButton, Typography, Tooltip } from '@mui/material';
 import React from 'react';
-
 import moment from 'moment';
-import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/ActiveInActiveStatus';
 import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
@@ -19,20 +17,20 @@ export interface IBoardCard {
   onFileChange?: (file: any, actiontype: 'add' | 'delete') => void;
 }
 
-const colors = {
-  TODO: '#ecf2ff',
-  PROGRESS: '#fef5e4',
-  HOLD: '#fcede8',
-  COMPLETED: '#e6fffb',
+const priorityColors = {
+  HIGH: '#f44336',
+  MEDIUM: '#ff9800',
+  LOW: '#4caf50',
+};
+
+const statusColors = {
+  Overdue: '#f44336',
+  'Due-Soon': '#ff9800',
 };
 
 export const BoardCard: React.FC<IBoardCard> = (props) => {
   const { task, varaint } = props;
   const [openEdit, setOpenEdit] = React.useState<ITaskBoardItem | null>(null);
-  const [openTimeTaken, setOpenTimeTaken] = React.useState<boolean>(
-    task.time_taken === null && varaint === 'COMPLETED'
-  );
-  const [timeTakenValue, setTimeTakenValue] = React.useState<string>('');
   const [openCommentDialog, setOpenCommentDialog] = React.useState<{
     moduleUUID: string;
     contentName: string;
@@ -66,162 +64,117 @@ export const BoardCard: React.FC<IBoardCard> = (props) => {
       setOpenEdit(null);
     });
   };
-  console.log('task', task);
+
   return (
-    <Box
-      sx={{
-        background: colors[varaint],
-        borderRadius: 1,
-        padding: 1,
-        paddingLeft: 2,
-        paddingRight: 2,
-        mt: 2,
-        minHeight: '100px',
-        cursor: 'pointer',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        position: 'relative',
-      }}
-      onClick={() => setOpenEdit(task)}
-    >
-      <Box>
-        <Typography
-          fontWeight={600}
-          component={'a'}
-          href="#"
-          variant="h6"
-          sx={{
-            textDecoration: 'none',
-            color: '#000',
-            ':hover': { color: 'primary.main' },
-          }}
-        >
-          {task.title}
-        </Typography>
-        <Typography sx={(theme: Theme) => ({ fontSize: '0.8rem', color: '#000' })}>
-          {task.description && task.description.length > 50
-            ? task.description.slice(0, 50) + '...'
-            : task.description}
-        </Typography>
-      </Box>
-      <Box display={'flex'} alignItems={'center'} marginTop={2}>
-        <Typography fontWeight={'bold'} sx={{ mr: 1 }}>
-          Project Name :
-        </Typography>
-        <Typography component={'span'} sx={{ fontSize: '0.75rem' }}>
-          {task.type_name}
-        </Typography>
-      </Box>
-      <Box display={'flex'} alignItems={'center'} marginTop={2}>
-        <Typography fontWeight={'bold'} sx={{ mr: 1 }}>
-          Task Category :
-        </Typography>
-        <Typography component={'span'} sx={{ fontSize: '0.75rem' }}>
-          {task.category_name}
-        </Typography>
-      </Box>
-      <Box display={'flex'} alignItems={'center'} marginTop={1}>
-        <Typography fontWeight={'bold'} sx={{ mr: 1 }}>
-          Project Manager :
-        </Typography>
-        <Typography component={'span'} sx={{ fontSize: '0.75rem' }}>
-          {task.project_manager}
-        </Typography>
-      </Box>
-      <Box display={'flex'} alignItems={'center'} marginTop={1}>
-        <Typography fontWeight={'bold'} sx={{ mr: 1 }}>
-          Assign To :
-        </Typography>
-        <Typography component={'span'} sx={{ fontSize: '0.75rem' }}>
-          <Typography component="span" sx={{ fontSize: '0.75rem' }}>
-            {Array.isArray(task.assignee) && task.assignee.length > 0
-              ? task.assignee.map((a) => a.assignee_name).join(', ')
-              : ''}
-          </Typography>
-        </Typography>
-      </Box>
-      <Box display={'flex'} alignItems={'center'} marginTop={1}>
-        <Box display={'flex'}>
-          <Typography fontWeight={'bold'} sx={{ mr: 1 }}>
-            Due Date :
-          </Typography>
-          <Typography component={'span'} sx={{ fontSize: '0.75rem' }}>
-            {`${moment(task.due_date).format('YYYY-MM-DD')}`}
-            {/* .format("YYYY-MM-DD")} - ${moment(task.timeInHrs).format("hh:mm A")}`} */}
-          </Typography>
-        </Box>
-        <Box
-          display={'flex'}
-          justifyContent={'flex-end'}
-          marginBottom={1}
-          position={'absolute'}
-          right={10}
-        >
-          {due_date && (
-            <BoardLabel
-              label={due_date}
-              bgColor={due_date === 'Due-Soon' ? 'warning.main' : 'error.main'}
+    <>
+      <Card
+        elevation={1}
+        sx={{
+          mt: 1.5,
+          cursor: 'pointer',
+          bgcolor: '#fff',
+          borderRadius: 1,
+          '&:hover': {
+            boxShadow: 3,
+          },
+        }}
+        onClick={() => setOpenEdit(task)}
+      >
+        <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.5 }}>
+            <Chip
+              label={task.priority || 'MEDIUM'}
+              size="small"
+              sx={{
+                bgcolor: priorityColors[task.priority as keyof typeof priorityColors] || priorityColors.MEDIUM,
+                color: 'white',
+                fontWeight: 600,
+                fontSize: '0.7rem',
+                height: '22px',
+              }}
             />
-          )}
-        </Box>
-      </Box>
-
-      <Box display={'flex'} marginTop={1} justifyContent={'space-between'}>
-        <Tooltip title="Task created date">
-          <Box display={'flex'} alignItems={'center'}>
-            <Typography fontWeight={'bold'} sx={{ mr: 1 }}>
-              Created Date :
-            </Typography>
-            <Typography
-              component={'span'}
-              sx={{ fontSize: '0.75rem' }}
-            >{`${moment(task.insert_ts).format('YYYY-MM-DD')}`}</Typography>
+            <IconButton
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              sx={{ padding: 0 }}
+            >
+              <MoreVert fontSize="small" />
+            </IconButton>
           </Box>
-        </Tooltip>
-      </Box>
-      <Stack direction={'row'} spacing={2} marginTop={2} justifyContent={'space-between'}>
-        <Stack direction={'row'} spacing={2}>
-          <Tooltip title="Delete the task">
-            <DeleteOutlineOutlined
-              sx={{ cursor: 'pointer' }}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDelete();
-              }}
-              fontSize="small"
-              color="error"
-            />
-          </Tooltip>
-          <Tooltip title="View Comments">
-            <Comment
-              sx={{ cursor: 'pointer' }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpenCommentDialog({
-                  moduleUUID: task.task_uuid as string,
-                  contentName: task.title as string,
-                });
-              }}
-              fontSize="small"
-              color="primary"
-            />
-          </Tooltip>
-          <Tooltip title="View Details">
-            <SortOutlined
-              color="primary"
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpenTaskCategoryDetailsDialog(task.category_uuid ? task.category_uuid : 'N/A');
-              }}
-            />
-          </Tooltip>
-        </Stack>
 
-        <Tooltip title="Priority">
-          <TaskStatusRenderer status={task.priority} />
-        </Tooltip>
-      </Stack>
+          <Typography
+            variant="subtitle2"
+            fontWeight={600}
+            sx={{
+              mb: 1.5,
+              color: '#000',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+            }}
+          >
+            {task.title}
+          </Typography>
+
+          {task.description && (
+            <Typography
+              variant="caption"
+              sx={{
+                display: 'block',
+                mb: 1.5,
+                color: 'text.secondary',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+              }}
+            >
+              {task.description}
+            </Typography>
+          )}
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+            <Folder sx={{ fontSize: '0.9rem', color: 'text.secondary' }} />
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+              {task.type_name || 'No Project'}
+            </Typography>
+          </Box>
+
+          {task.category_name && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+                📋 {task.category_name}
+              </Typography>
+            </Box>
+          )}
+
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1.5 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              {moment(task.due_date).format('MM/DD/YYYY')}
+            </Typography>
+
+            {due_date && (
+              <Chip
+                label={due_date}
+                size="small"
+                sx={{
+                  bgcolor: statusColors[due_date as keyof typeof statusColors] || statusColors['Due-Soon'],
+                  color: 'white',
+                  fontWeight: 600,
+                  fontSize: '0.65rem',
+                  height: '20px',
+                }}
+              />
+            )}
+          </Box>
+        </CardContent>
+      </Card>
+
       {openEdit && (
         <Box onClick={(e) => e.stopPropagation()}>
           <AddTodoTask
@@ -252,31 +205,12 @@ export const BoardCard: React.FC<IBoardCard> = (props) => {
           />
         </Box>
       )}
-    </Box>
-  );
-};
-
-const BoardLabel = (props: { label: string; bgColor?: string }) => {
-  const { label, bgColor = 'error.main' } = props;
-
-  return (
-    <Box
-      sx={{
-        borderRadius: 1,
-        backgroundColor: bgColor,
-        padding: '3px 10px',
-      }}
-      width={'fit-content'}
-    >
-      <Typography color="#fff" variant="caption" fontWeight={600}>
-        {label}
-      </Typography>
-    </Box>
+    </>
   );
 };
 
 const taskDue = (due_date: string, varaint: string) => {
-  if (varaint === 'completed') {
+  if (varaint === 'COMPLETED') {
     return null;
   }
   const finaldue_date = moment(due_date, 'YYYY-MM-DD');
