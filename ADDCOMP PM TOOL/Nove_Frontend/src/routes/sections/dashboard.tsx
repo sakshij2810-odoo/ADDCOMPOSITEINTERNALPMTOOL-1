@@ -71,6 +71,12 @@ const BlankPage = lazy(() => import('src/pages/dashboard/blank'));
 const TaskManagementPage = lazy(() => import('src/pages/task/task-management'));
 // Projects
 const ProjectsPage = lazy(() => import('src/pages/dashboard/projects'));
+// New Dashboards (PRD Implementation)
+const ProjectDashboardPage = lazy(() => import('src/pages/dashboard/project-dashboard'));
+const TaskDashboardPage = lazy(() => import('src/pages/dashboard/task-dashboard'));
+const DailyTasksPage = lazy(() => import('src/pages/dashboard/daily-tasks'));
+const ResourceManagementPage = lazy(() => import('src/pages/dashboard/resource-management'));
+const AnalyticsDashboardPage = lazy(() => import('src/pages/dashboard/analytics-dashboard'));
 
 // ----------------------------------------------------------------------
 
@@ -182,6 +188,12 @@ export const dashboardRoutes = [
       { path: 'tasks/management', element: <TaskManagementPage /> },
       // Projects
       { path: 'projects', element: <ProjectsPage /> },
+      // New Dashboards (PRD Implementation)
+      { path: 'project-dashboard', element: <ProjectDashboardPage /> },
+      { path: 'task-dashboard', element: <TaskDashboardPage /> },
+      { path: 'daily-tasks', element: <DailyTasksPage /> },
+      { path: 'resource-management', element: <ResourceManagementPage /> },
+      { path: 'analytics-dashboard', element: <AnalyticsDashboardPage /> },
     ],
   },
 ];
