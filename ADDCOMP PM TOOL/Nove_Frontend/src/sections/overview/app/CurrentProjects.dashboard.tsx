@@ -55,7 +55,7 @@ export function CurrentProjectsDashboard() {
   }, []);
 
   const handleViewMoreClick = () => {
-    router.push(`${main_app_routes.app.projects.root}`);
+    router.push(`${main_app_routes.app.projects.projectList}`);
   };
 
   return (

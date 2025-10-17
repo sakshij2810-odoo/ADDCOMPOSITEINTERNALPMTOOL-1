@@ -58,7 +58,9 @@ export const ProjectDashboard: React.FC = () => {
   const fetchProjects = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/v1/project/get-projects?status=ACTIVE&pageNo=1&itemPerPage=50');
+      const response = await fetch(
+        '/api/v1/project/get-projects?status=ACTIVE&pageNo=1&itemPerPage=50'
+      );
       if (response.ok) {
         const data = await response.json();
         setProjects(data.data || []);
@@ -99,74 +101,6 @@ export const ProjectDashboard: React.FC = () => {
           </Button>
         </Box>
 
-        <Grid container spacing={3} sx={{ mb: 3 }}>
-          <Grid item xs={12} sm={6} md={3}>
-            <Card>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Box>
-                    <Typography color="textSecondary" gutterBottom>
-                      Active Projects
-                    </Typography>
-                    <Typography variant="h4">{projects.length}</Typography>
-                  </Box>
-                  <Group sx={{ fontSize: 48, color: 'primary.main', opacity: 0.3 }} />
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Card>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Box>
-                    <Typography color="textSecondary" gutterBottom>
-                      Total Tasks
-                    </Typography>
-                    <Typography variant="h4">-</Typography>
-                  </Box>
-                  <CalendarToday sx={{ fontSize: 48, color: 'info.main', opacity: 0.3 }} />
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Card>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Box>
-                    <Typography color="textSecondary" gutterBottom>
-                      Delayed Projects
-                    </Typography>
-                    <Typography variant="h4" color="error">
-                      -
-                    </Typography>
-                  </Box>
-                  <Warning sx={{ fontSize: 48, color: 'error.main', opacity: 0.3 }} />
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Card>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Box>
-                    <Typography color="textSecondary" gutterBottom>
-                      Resource Utilization
-                    </Typography>
-                    <Typography variant="h4">-</Typography>
-                  </Box>
-                  <TrendingUp sx={{ fontSize: 48, color: 'success.main', opacity: 0.3 }} />
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
-
         <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
           <Tabs value={tabValue} onChange={handleTabChange}>
             <Tab label="Overview" />
@@ -183,7 +117,11 @@ export const ProjectDashboard: React.FC = () => {
               <AppWidgetSummary
                 title="Active Projects"
                 percent={12.5}
-                total={projects.filter(p => p.project_status !== 'COMPLETED' && p.project_status !== 'ARCHIVE').length}
+                total={
+                  projects.filter(
+                    (p) => p.project_status !== 'COMPLETED' && p.project_status !== 'ARCHIVE'
+                  ).length
+                }
                 chart={{
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
                   series: [22, 28, 25, 32, 38, projects.length],
@@ -195,11 +133,18 @@ export const ProjectDashboard: React.FC = () => {
               <AppWidgetSummary
                 title="Completed Projects"
                 percent={8.2}
-                total={projects.filter(p => p.project_status === 'COMPLETED').length}
+                total={projects.filter((p) => p.project_status === 'COMPLETED').length}
                 chart={{
                   colors: [theme.palette.success.main],
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                  series: [8, 12, 15, 18, 22, projects.filter(p => p.project_status === 'COMPLETED').length],
+                  series: [
+                    8,
+                    12,
+                    15,
+                    18,
+                    22,
+                    projects.filter((p) => p.project_status === 'COMPLETED').length,
+                  ],
                 }}
               />
             </Grid>
@@ -208,11 +153,18 @@ export const ProjectDashboard: React.FC = () => {
               <AppWidgetSummary
                 title="On Hold Projects"
                 percent={-3.5}
-                total={projects.filter(p => p.project_status === 'HOLD').length}
+                total={projects.filter((p) => p.project_status === 'HOLD').length}
                 chart={{
                   colors: [theme.palette.warning.main],
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                  series: [5, 4, 6, 3, 2, projects.filter(p => p.project_status === 'HOLD').length],
+                  series: [
+                    5,
+                    4,
+                    6,
+                    3,
+                    2,
+                    projects.filter((p) => p.project_status === 'HOLD').length,
+                  ],
                 }}
               />
             </Grid>
@@ -222,10 +174,10 @@ export const ProjectDashboard: React.FC = () => {
                 title="Project Status Distribution"
                 subheader="By project count"
                 chart={{
-                  series: statusColumns.map(status => ({
+                  series: statusColumns.map((status) => ({
                     label: status,
-                    value: projects.filter(p => p.project_status === status).length
-                  }))
+                    value: projects.filter((p) => p.project_status === status).length,
+                  })),
                 }}
               />
             </Grid>
@@ -235,13 +187,29 @@ export const ProjectDashboard: React.FC = () => {
                 title="Project Progress"
                 subheader="Monthly project completion trend"
                 chart={{
-                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                  categories: [
+                    'Jan',
+                    'Feb',
+                    'Mar',
+                    'Apr',
+                    'May',
+                    'Jun',
+                    'Jul',
+                    'Aug',
+                    'Sep',
+                    'Oct',
+                    'Nov',
+                    'Dec',
+                  ],
                   series: [
                     {
                       name: '2023',
                       data: [
                         { name: 'Completed', data: [5, 7, 8, 10, 12, 9, 11, 14, 13, 15, 16, 18] },
-                        { name: 'In Progress', data: [8, 10, 12, 11, 9, 13, 15, 12, 14, 16, 15, 17] },
+                        {
+                          name: 'In Progress',
+                          data: [8, 10, 12, 11, 9, 13, 15, 12, 14, 16, 15, 17],
+                        },
                         { name: 'On Hold', data: [2, 3, 2, 4, 3, 2, 3, 2, 4, 3, 2, 3] },
                       ],
                     },
@@ -249,7 +217,10 @@ export const ProjectDashboard: React.FC = () => {
                       name: '2024',
                       data: [
                         { name: 'Completed', data: [6, 9, 11, 13, 15, 12, 14, 17, 16, 18, 19, 21] },
-                        { name: 'In Progress', data: [10, 12, 14, 13, 11, 15, 17, 14, 16, 18, 17, 19] },
+                        {
+                          name: 'In Progress',
+                          data: [10, 12, 14, 13, 11, 15, 17, 14, 16, 18, 17, 19],
+                        },
                         { name: 'On Hold', data: [3, 4, 3, 5, 4, 3, 4, 3, 5, 4, 3, 4] },
                       ],
                     },
@@ -265,7 +236,9 @@ export const ProjectDashboard: React.FC = () => {
                   {loading ? (
                     <LinearProgress />
                   ) : projects.length === 0 ? (
-                    <Alert severity="info">No active projects found. Create your first project to get started!</Alert>
+                    <Alert severity="info">
+                      No active projects found. Create your first project to get started!
+                    </Alert>
                   ) : (
                     <Table>
                       <TableHead>
@@ -292,12 +265,15 @@ export const ProjectDashboard: React.FC = () => {
                               <Chip
                                 label={project.project_status}
                                 size="small"
-                                sx={{ bgcolor: getStatusColor(project.project_status), color: 'white' }}
+                                sx={{
+                                  bgcolor: getStatusColor(project.project_status),
+                                  color: 'white',
+                                }}
                               />
                             </TableCell>
                             <TableCell>
-                              {project.expected_delivery_date 
-                                ? new Date(project.expected_delivery_date).toLocaleDateString() 
+                              {project.expected_delivery_date
+                                ? new Date(project.expected_delivery_date).toLocaleDateString()
                                 : 'Not set'}
                             </TableCell>
                             <TableCell>
@@ -326,15 +302,29 @@ export const ProjectDashboard: React.FC = () => {
                 <CardHeader title="Top Project Managers" />
                 <CardContent>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {['John Smith', 'Sarah Johnson', 'Mike Chen', 'Emily Davis'].map((name, idx) => (
-                      <Box key={name} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Typography variant="body2" fontWeight="bold">{idx + 1}.</Typography>
-                          <Typography variant="body2">{name}</Typography>
+                    {['John Smith', 'Sarah Johnson', 'Mike Chen', 'Emily Davis'].map(
+                      (name, idx) => (
+                        <Box
+                          key={name}
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Typography variant="body2" fontWeight="bold">
+                              {idx + 1}.
+                            </Typography>
+                            <Typography variant="body2">{name}</Typography>
+                          </Box>
+                          <Chip
+                            label={`${Math.floor(Math.random() * 10 + 5)} projects`}
+                            size="small"
+                          />
                         </Box>
-                        <Chip label={`${Math.floor(Math.random() * 10 + 5)} projects`} size="small" />
-                      </Box>
-                    ))}
+                      )
+                    )}
                   </Box>
                 </CardContent>
               </Card>
@@ -371,12 +361,24 @@ export const ProjectDashboard: React.FC = () => {
               {loading ? (
                 <LinearProgress />
               ) : projects.length === 0 ? (
-                <Alert severity="info">No active projects found. Create your first project to get started!</Alert>
+                <Alert severity="info">
+                  No active projects found. Create your first project to get started!
+                </Alert>
               ) : (
                 <Box>
                   {projects.slice(0, 10).map((project) => (
-                    <Box key={project.project_uuid} sx={{ mb: 3, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                    <Box
+                      key={project.project_uuid}
+                      sx={{ mb: 3, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}
+                    >
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          mb: 1,
+                        }}
+                      >
                         <Typography variant="subtitle1" fontWeight="bold">
                           {project.project_name}
                         </Typography>
@@ -388,10 +390,16 @@ export const ProjectDashboard: React.FC = () => {
                       </Box>
                       <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
                         <Typography variant="caption" color="textSecondary">
-                          Start: {project.kickoff_date ? new Date(project.kickoff_date).toLocaleDateString() : 'Not set'}
+                          Start:{' '}
+                          {project.kickoff_date
+                            ? new Date(project.kickoff_date).toLocaleDateString()
+                            : 'Not set'}
                         </Typography>
                         <Typography variant="caption" color="textSecondary">
-                          End: {project.expected_delivery_date ? new Date(project.expected_delivery_date).toLocaleDateString() : 'Not set'}
+                          End:{' '}
+                          {project.expected_delivery_date
+                            ? new Date(project.expected_delivery_date).toLocaleDateString()
+                            : 'Not set'}
                         </Typography>
                         <Typography variant="caption" color="textSecondary">
                           Manager: {project.project_manager_name || 'Unassigned'}
@@ -418,7 +426,8 @@ export const ProjectDashboard: React.FC = () => {
             <CardHeader title="Resource Allocation Matrix" />
             <CardContent>
               <Alert severity="info">
-                Resource allocation matrix shows team member availability and project assignments. This feature will display:
+                Resource allocation matrix shows team member availability and project assignments.
+                This feature will display:
                 <ul>
                   <li>Team member utilization percentages</li>
                   <li>Conflict detection for over-allocated resources</li>
@@ -434,7 +443,8 @@ export const ProjectDashboard: React.FC = () => {
             <CardHeader title="Project Timeline View" />
             <CardContent>
               <Alert severity="info">
-                Timeline view provides a visual representation of project milestones and dependencies. Features:
+                Timeline view provides a visual representation of project milestones and
+                dependencies. Features:
                 <ul>
                   <li>Interactive timeline with drag-and-drop</li>
                   <li>Milestone tracking and alerts</li>

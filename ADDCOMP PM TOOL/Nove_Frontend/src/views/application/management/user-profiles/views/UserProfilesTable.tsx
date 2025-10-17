@@ -179,13 +179,7 @@ const UserProfilesTable = () => {
         renderType: DataTableV2RowRenderType.TEXT_DARK,
         enableSorting: true,
       },
-      {
-        key: 'branch_name',
-        headerName: 'Branch',
-        fieldName: 'branch_name',
-        renderType: DataTableV2RowRenderType.TEXT_DARK,
-        enableSorting: true,
-      },
+
       {
         key: 'job_title',
         headerName: 'Job Title',
@@ -206,6 +200,13 @@ const UserProfilesTable = () => {
         fieldName: 'role_value',
         renderType: DataTableV2RowRenderType.TEXT_DARK,
         // exportCellWidth: 30,
+        enableSorting: true,
+      },
+      {
+        key: 'branch_name',
+        headerName: 'Branch',
+        fieldName: 'branch_name',
+        renderType: DataTableV2RowRenderType.TEXT_DARK,
         enableSorting: true,
       },
       {
