@@ -30,6 +30,9 @@ export interface DashboardStats {
       city: string;
       country: string;
       status: string;
+      user_count: number;
+      project_count: number;
+      task_count: number;
     }>;
   };
 }
@@ -85,13 +88,23 @@ export const fetchDashboardStats = async (): Promise<DashboardStats> => {
       users: userStats,
       branches: {
         total: branchesData.length,
-        list: branchesData.map((branch: any) => ({
-          branch_uuid: branch.branch_uuid,
-          branch_name: branch.branch_name,
-          city: branch.city,
-          country: branch.country,
-          status: branch.status,
-        })),
+        list: branchesData.map((branch: any) => {
+          const branchUuid = branch.branch_uuid;
+          const userCount = usersData.filter((u: any) => u.branch_uuid === branchUuid).length;
+          const projectCount = projectsData.filter((p: any) => p.branch_uuid === branchUuid || p.branch_name === branch.branch_name).length;
+          const taskCount = tasksData.filter((t: any) => t.branch_uuid === branchUuid || t.branch_name === branch.branch_name).length;
+          
+          return {
+            branch_uuid: branch.branch_uuid,
+            branch_name: branch.branch_name,
+            city: branch.city,
+            country: branch.country,
+            status: branch.status,
+            user_count: userCount,
+            project_count: projectCount,
+            task_count: taskCount,
+          };
+        }),
       },
     };
   } catch (error) {

@@ -185,14 +185,9 @@ export function OverviewAppView() {
               ],
               series: [
                 {
-                  name: moment().format('YYYY'),
-                  data: [
-                    {
-                      name: 'Projects',
-                      data: projectStats?.projectsByMonth.map((item) => item.count) || [
-                        6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17,
-                      ],
-                    },
+                  name: 'Projects',
+                  data: projectStats?.projectsByMonth.map((item) => item.count) || [
+                    6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17,
                   ],
                 },
               ],
@@ -212,10 +207,12 @@ export function OverviewAppView() {
             list={(dashboardStats?.branches.list || []).map((branch, index) => ({
               id: branch.branch_uuid,
               name: branch.branch_name,
-              android: Math.floor(Math.random() * 10000),
-              windows: Math.floor(Math.random() * 10000),
-              apple: Math.floor(Math.random() * 10000),
-              flag: `/assets/icons/flags/ic-flag-${branch.country.toLowerCase()}.svg`,
+              android: branch.user_count || 0,
+              windows: branch.project_count || 0,
+              apple: branch.task_count || 0,
+              flag: branch.country 
+                ? `/assets/icons/flags/ic-flag-${branch.country.toLowerCase()}.svg`
+                : '/assets/icons/flags/ic-flag-default.svg',
             }))}
           />
         </Grid>
