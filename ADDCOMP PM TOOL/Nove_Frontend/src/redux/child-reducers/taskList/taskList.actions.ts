@@ -40,7 +40,7 @@ const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
     type: backendTask.module_name === 'PROJECT' ? 'project' : 'project',
     type_name: backendTask.type_name || backendTask.module_name || '',
     type_uuid: backendTask.module_reference_code_or_id || backendTask.type_uuid || '',
-    title: backendTask.task_name || backendTask.title || '',
+    title: backendTask.title || '',
     description: backendTask.description || null,
     due_date: backendTask.due_date || null,
     upload_file: attachments,

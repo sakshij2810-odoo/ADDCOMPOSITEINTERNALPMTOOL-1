@@ -5,7 +5,7 @@ const getTaskCalendarData = async () => {
     const query = `
       SELECT 
         task_module_wise_uuid as task_uuid,
-        task_name as title,
+        title,
         COALESCE(schedule_date::timestamp, create_ts) as start,
         COALESCE(due_date::timestamp, create_ts + interval '1 day') as end,
         status,

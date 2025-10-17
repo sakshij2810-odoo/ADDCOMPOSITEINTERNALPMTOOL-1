@@ -71,7 +71,7 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
       sub_module_name,
       module_reference_column,
       module_reference_code_or_id,
-      task_name,
+      title,
       description,
       task_completed_date,
       task_priority,
@@ -90,7 +90,7 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
     } = req.body;
 
     // Validate required fields
-    if (!module_name || !sub_module_name || !task_name || !task_type) {
+    if (!module_name || !sub_module_name || !title || !task_type) {
       return res
         .status(400)
         .json(
@@ -125,7 +125,7 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
             sub_module_name,
             module_reference_column: module_reference_column || null,
             module_reference_code_or_id: module_reference_code_or_id || null,
-            task_name,
+            title,
             description: description || null,
             task_completed_date: task_completed_date
               ? new Date(task_completed_date)
@@ -161,7 +161,7 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
             sub_module_name,
             module_reference_column: module_reference_column || null,
             module_reference_code_or_id: module_reference_code_or_id || null,
-            task_name,
+            title,
             description: description || null,
             task_completed_date: task_completed_date
               ? new Date(task_completed_date)
@@ -199,7 +199,7 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
           sub_module_name,
           module_reference_column: module_reference_column || null,
           module_reference_code_or_id: module_reference_code_or_id || null,
-          task_name,
+          title,
           description: description || null,
           task_completed_date: task_completed_date
             ? new Date(task_completed_date)
@@ -239,7 +239,7 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
       sub_module_name: taskResult.sub_module_name,
       module_reference_column: taskResult.module_reference_column,
       module_reference_code_or_id: taskResult.module_reference_code_or_id,
-      task_name: taskResult.task_name,
+      title: taskResult.title,
       description: taskResult.description,
       assigned_to_uuid: taskResult.assigned_to_uuid,
       assigned_to_name: taskResult.assigned_to_name,
@@ -297,7 +297,7 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
       sub_module_name,
       module_reference_column,
       module_reference_code_or_id,
-      task_name,
+      title,
       description,
       task_completed_date,
       task_priority,
@@ -318,7 +318,7 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
     } = req.body;
 
     // Validate required fields
-    if (!module_name || !sub_module_name || !task_name || !task_type) {
+    if (!module_name || !sub_module_name || !title || !task_type) {
       return res
         .status(400)
         .json(
@@ -353,7 +353,7 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
             sub_module_name,
             module_reference_column,
             module_reference_code_or_id,
-            task_name,
+            title,
             description,
             task_completed_date: task_completed_date
               ? new Date(task_completed_date)
@@ -389,7 +389,7 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
             sub_module_name,
             module_reference_column,
             module_reference_code_or_id,
-            task_name,
+            title,
             description,
             task_completed_date: task_completed_date
               ? new Date(task_completed_date)
@@ -468,7 +468,7 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
       sub_module_name: taskResult.sub_module_name,
       module_reference_column: taskResult.module_reference_column,
       module_reference_code_or_id: taskResult.module_reference_code_or_id,
-      task_name: taskResult.task_name,
+      title: taskResult.title,
       description: taskResult.description,
       assigned_to_uuid: taskResult.assigned_to_uuid,
       assigned_to_name: taskResult.assigned_to_name,
@@ -656,7 +656,7 @@ app.get("/api/v1/tasks/get-task-module-wise", async (req, res) => {
       sub_module_name: task.sub_module_name,
       module_reference_column: task.module_reference_column,
       module_reference_code_or_id: task.module_reference_code_or_id,
-      task_name: task.task_name,
+      title: task.title,
       description: task.description,
       due_date: task.due_date,
       due_time: task.due_time,
@@ -772,7 +772,7 @@ app.get("/api/v1/task/get-task-list", async (req, res) => {
         
         // Field mapping from frontend to database
         const fieldMapping = {
-          'title': 'task_name',
+          'title': 'title',
           'assignee': 'assigned_to_name',
           'priority': 'task_priority',
         };
@@ -1028,7 +1028,7 @@ app.get("/api/v1/task/get-task", async (req, res) => {
         type: task.module_name?.toLowerCase() || 'project',
         type_name: task.sub_module_name || task.module_name || 'General',
         type_uuid: task.module_reference_code_or_id, // Using project reference as type_uuid
-        title: task.task_name,
+        title: task.title,
         task_type: task.task_type,
         description: task.description,
         due_date: task.due_date,
@@ -1276,7 +1276,7 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
     // Map and set required fields
     taskData.task_module_wise_uuid = requestData.task_uuid || requestData.task_module_wise_uuid;
     taskData.module_name = requestData.type_name || requestData.module_name || 'PROJECT';
-    taskData.task_name = requestData.title || requestData.task_name;
+    taskData.title = requestData.title;
     taskData.sub_module_name = requestData.sub_module_name || requestData.type_name || 'GENERAL';
     taskData.task_type = requestData.task_type || 'TASK';
     
@@ -1416,11 +1416,13 @@ app.get("/api/v1/task/assign-task-with-ai", async (req, res) => {
       data: {
         task_module_wise_uuid: newUuid,
         task_module_wise_code: taskCode,
+        module_name: "PROJECT",
+        sub_module_name: "GENERAL",
         module_reference_code_or_id: project_uuid,
-        type_name: prompt,
-        task_name: prompt,
+        title: prompt,
+        task_type: "TASK",
         status: "TODO",
-        priority: "MEDIUM",
+        task_priority: "MEDIUM",
         create_ts: new Date(),
         insert_ts: new Date(),
       },
