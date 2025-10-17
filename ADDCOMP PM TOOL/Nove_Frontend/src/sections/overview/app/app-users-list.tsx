@@ -7,7 +7,7 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemText from '@mui/material/ListItemText';
-import Iconify from 'src/components/iconify';
+import { Iconify } from 'src/components/iconify';
 import type { DashboardUser } from './services/dashboard-data.service';
 
 type Props = {
