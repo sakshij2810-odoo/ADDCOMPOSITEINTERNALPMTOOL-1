@@ -321,6 +321,24 @@ export const fetchBranchesCount = async (): Promise<number> => {
   }
 };
 
+// Fetch departments list with user counts
+export interface Department {
+  department_id: number;
+  department_name: string;
+  status: string;
+  user_count: number;
+}
+
+export const fetchDepartmentsList = async (): Promise<Department[]> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/departments/get-departments');
+    return response.data.data || [];
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching departments list:', error);
+    return [];
+  }
+};
+
 const getDefaultStats = (): DashboardStats => ({
   tasks: {
     total: 0,

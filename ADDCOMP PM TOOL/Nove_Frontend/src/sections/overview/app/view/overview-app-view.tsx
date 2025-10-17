@@ -12,6 +12,7 @@ import { AppCurrentDownload } from '../app-current-download';
 import { AppAreaInstalled } from '../app-area-installed';
 import { AppTopInstalledCountries } from '../app-top-installed-countries';
 import { AppTopAuthors } from '../app-top-authors';
+import { AppDepartmentsList } from '../app-departments-list';
 import { LatestLeadsDashboard } from '../LatestLeads.dashboard';
 import { useEffect, useState } from 'react';
 import {
@@ -22,10 +23,12 @@ import {
   fetchUserRolesCount,
   fetchDepartmentsCount,
   fetchBranchesCount,
+  fetchDepartmentsList,
   DashboardStats,
   TaskStats,
   ProjectStats,
   UserDistribution,
+  Department,
 } from '../services/dashboard-data.service';
 import moment from 'moment';
 
@@ -45,13 +48,14 @@ export function OverviewAppView() {
   const [rolesCount, setRolesCount] = useState<number>(0);
   const [departmentsCount, setDepartmentsCount] = useState<number>(0);
   const [branchesCount, setBranchesCount] = useState<number>(0);
+  const [departmentsList, setDepartmentsList] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        const [stats, tasks, projects, users, roles, departments, branches] = await Promise.all([
+        const [stats, tasks, projects, users, roles, departments, branches, departmentList] = await Promise.all([
           fetchDashboardStats(),
           fetchTaskDistribution(),
           fetchProjectDistribution(),
@@ -59,6 +63,7 @@ export function OverviewAppView() {
           fetchUserRolesCount(),
           fetchDepartmentsCount(),
           fetchBranchesCount(),
+          fetchDepartmentsList(),
         ]);
         
         setDashboardStats(stats);
@@ -68,6 +73,7 @@ export function OverviewAppView() {
         setRolesCount(roles);
         setDepartmentsCount(departments);
         setBranchesCount(branches);
+        setDepartmentsList(departmentList);
       } catch (error) {
         console.error('❌ [DASHBOARD] Error fetching data:', error);
       } finally {
@@ -224,20 +230,12 @@ export function OverviewAppView() {
           <LatestLeadsDashboard />
         </Grid>
 
-        {/* Branch Distribution */}
+        {/* Departments List */}
         <Grid xs={12} md={6} lg={4}>
-          <AppTopInstalledCountries
-            title="Branches"
-            list={(dashboardStats?.branches.list || []).map((branch, index) => ({
-              id: branch.branch_uuid,
-              name: branch.branch_name,
-              android: branch.user_count || 0,
-              windows: branch.project_count || 0,
-              apple: branch.task_count || 0,
-              flag: branch.country 
-                ? `/assets/icons/flags/ic-flag-${branch.country.toLowerCase()}.svg`
-                : '/assets/icons/flags/ic-flag-default.svg',
-            }))}
+          <AppDepartmentsList
+            title="Departments"
+            subheader={`${departmentsList.length} departments`}
+            list={departmentsList}
           />
         </Grid>
 

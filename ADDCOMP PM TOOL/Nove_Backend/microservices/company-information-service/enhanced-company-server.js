@@ -1553,17 +1553,26 @@ app.get("/api/v1/departments/get-count", async (req, res) => {
   }
 });
 
-// Get all departments
+// Get all departments with user counts
 app.get("/api/v1/departments/get-departments", async (req, res) => {
   try {
-    console.log("📊 Getting all departments");
+    console.log("📊 Getting all departments with user counts");
     
     const departments = await prisma.$queryRaw`
-      SELECT *
-      FROM departments
-      WHERE status = 'ACTIVE'
-      ORDER BY department_name ASC
+      SELECT 
+        d.department_id,
+        d.department_name,
+        d.status,
+        d.create_ts,
+        COALESCE(COUNT(u.user_fact_id), 0)::int as user_count
+      FROM departments d
+      LEFT JOIN users u ON u.department = d.department_name AND u.status = 'ACTIVE'
+      WHERE d.status = 'ACTIVE'
+      GROUP BY d.department_id, d.department_name, d.status, d.create_ts
+      ORDER BY d.department_name ASC
     `;
+    
+    console.log("📊 Departments with counts:", departments);
     
     res.json({
       success: true,
