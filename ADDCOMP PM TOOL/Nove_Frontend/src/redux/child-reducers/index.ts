@@ -18,5 +18,4 @@ export * from './taskCategory';
 export * from './taskCalender';
 export * from './taskBoard';
 export * from './scheduleTask';
-export * from './taskActivities';
 export * from './projects';
