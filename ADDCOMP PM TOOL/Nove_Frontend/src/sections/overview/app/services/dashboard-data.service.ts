@@ -1,0 +1,302 @@
+import axios_base_api, { server_base_endpoints } from "src/utils/axios-base-api";
+import moment from "moment";
+
+export interface DashboardStats {
+  tasks: {
+    total: number;
+    completed: number;
+    inProgress: number;
+    pending: number;
+    growth: number;
+  };
+  projects: {
+    total: number;
+    active: number;
+    completed: number;
+    onHold: number;
+    growth: number;
+  };
+  users: {
+    total: number;
+    active: number;
+    inactive: number;
+    growth: number;
+  };
+  branches: {
+    total: number;
+    list: Array<{
+      branch_uuid: string;
+      branch_name: string;
+      city: string;
+      country: string;
+      status: string;
+    }>;
+  };
+}
+
+export interface TaskStats {
+  tasksByStatus: Array<{
+    status: string;
+    count: number;
+  }>;
+  recentTasks: Array<any>;
+}
+
+export interface ProjectStats {
+  projectsByMonth: Array<{
+    month: string;
+    count: number;
+  }>;
+  recentProjects: Array<any>;
+}
+
+export interface UserDistribution {
+  byRole: Array<{
+    role: string;
+    count: number;
+  }>;
+  byBranch: Array<{
+    branch: string;
+    count: number;
+  }>;
+}
+
+export const fetchDashboardStats = async (): Promise<DashboardStats> => {
+  try {
+    const [tasksRes, projectsRes, usersRes, branchesRes] = await Promise.allSettled([
+      axios_base_api.get('/api/v1/task/get-tasks?pageNo=1&itemPerPage=1000'),
+      axios_base_api.get('/api/v1/project/get-projects?pageNo=1&itemPerPage=1000'),
+      axios_base_api.get('/api/v1/user/get-users?pageNo=1&itemPerPage=1000'),
+      axios_base_api.get('/api/v1/branch/get-branches?pageNo=1&itemPerPage=100'),
+    ]);
+
+    const tasksData = tasksRes.status === 'fulfilled' ? tasksRes.value.data.data : [];
+    const projectsData = projectsRes.status === 'fulfilled' ? projectsRes.value.data.data : [];
+    const usersData = usersRes.status === 'fulfilled' ? usersRes.value.data.data : [];
+    const branchesData = branchesRes.status === 'fulfilled' ? branchesRes.value.data.data : [];
+
+    const taskStats = calculateTaskStats(tasksData);
+    const projectStats = calculateProjectStats(projectsData);
+    const userStats = calculateUserStats(usersData);
+
+    return {
+      tasks: taskStats,
+      projects: projectStats,
+      users: userStats,
+      branches: {
+        total: branchesData.length,
+        list: branchesData.map((branch: any) => ({
+          branch_uuid: branch.branch_uuid,
+          branch_name: branch.branch_name,
+          city: branch.city,
+          country: branch.country,
+          status: branch.status,
+        })),
+      },
+    };
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching dashboard stats:', error);
+    return getDefaultStats();
+  }
+};
+
+const calculateTaskStats = (tasks: any[]) => {
+  const total = tasks.length;
+  const completed = tasks.filter((t) => t.status === 'COMPLETED' || t.status === 'DONE').length;
+  const inProgress = tasks.filter((t) => t.status === 'IN_PROGRESS' || t.status === 'DOING').length;
+  const pending = tasks.filter((t) => t.status === 'PENDING' || t.status === 'TODO' || t.status === 'TO_DO').length;
+
+  const lastWeekTasks = tasks.filter((t) => {
+    if (!t.create_ts) return false;
+    return moment(t.create_ts).isAfter(moment().subtract(7, 'days'));
+  }).length;
+
+  const growth = total > 0 ? ((lastWeekTasks / total) * 100) : 0;
+
+  return {
+    total,
+    completed,
+    inProgress,
+    pending,
+    growth: Math.round(growth),
+  };
+};
+
+const calculateProjectStats = (projects: any[]) => {
+  const total = projects.length;
+  const active = projects.filter((p) => p.status === 'ACTIVE' || p.status === 'IN_PROGRESS').length;
+  const completed = projects.filter((p) => p.status === 'COMPLETED' || p.status === 'DONE').length;
+  const onHold = projects.filter((p) => p.status === 'ON_HOLD' || p.status === 'PAUSED').length;
+
+  const lastWeekProjects = projects.filter((p) => {
+    if (!p.create_ts) return false;
+    return moment(p.create_ts).isAfter(moment().subtract(7, 'days'));
+  }).length;
+
+  const growth = total > 0 ? ((lastWeekProjects / total) * 100) : 0;
+
+  return {
+    total,
+    active,
+    completed,
+    onHold,
+    growth: Math.round(growth),
+  };
+};
+
+const calculateUserStats = (users: any[]) => {
+  const total = users.length;
+  const active = users.filter((u) => u.status === 'ACTIVE').length;
+  const inactive = users.filter((u) => u.status === 'INACTIVE').length;
+
+  const lastWeekUsers = users.filter((u) => {
+    if (!u.create_ts) return false;
+    return moment(u.create_ts).isAfter(moment().subtract(7, 'days'));
+  }).length;
+
+  const growth = total > 0 ? ((lastWeekUsers / total) * 100) : 0;
+
+  return {
+    total,
+    active,
+    inactive,
+    growth: Math.round(growth),
+  };
+};
+
+export const fetchTaskDistribution = async (): Promise<TaskStats> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/task/get-tasks?pageNo=1&itemPerPage=1000');
+    const tasks = response.data.data || [];
+
+    const statusGroups: Record<string, number> = {};
+    tasks.forEach((task: any) => {
+      const status = task.status || 'UNKNOWN';
+      statusGroups[status] = (statusGroups[status] || 0) + 1;
+    });
+
+    const tasksByStatus = Object.entries(statusGroups).map(([status, count]) => ({
+      status,
+      count,
+    }));
+
+    const recentTasks = tasks
+      .sort((a: any, b: any) => new Date(b.create_ts).getTime() - new Date(a.create_ts).getTime())
+      .slice(0, 5);
+
+    return {
+      tasksByStatus,
+      recentTasks,
+    };
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching task distribution:', error);
+    return {
+      tasksByStatus: [],
+      recentTasks: [],
+    };
+  }
+};
+
+export const fetchProjectDistribution = async (): Promise<ProjectStats> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/project/get-projects?pageNo=1&itemPerPage=1000');
+    const projects = response.data.data || [];
+
+    const monthlyGroups: Record<string, number> = {};
+    projects.forEach((project: any) => {
+      if (project.create_ts) {
+        const month = moment(project.create_ts).format('MMM YYYY');
+        monthlyGroups[month] = (monthlyGroups[month] || 0) + 1;
+      }
+    });
+
+    const projectsByMonth = Object.entries(monthlyGroups)
+      .map(([month, count]) => ({
+        month,
+        count,
+      }))
+      .sort((a, b) => moment(a.month, 'MMM YYYY').valueOf() - moment(b.month, 'MMM YYYY').valueOf())
+      .slice(-12);
+
+    const recentProjects = projects
+      .sort((a: any, b: any) => new Date(b.create_ts).getTime() - new Date(a.create_ts).getTime())
+      .slice(0, 5);
+
+    return {
+      projectsByMonth,
+      recentProjects,
+    };
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching project distribution:', error);
+    return {
+      projectsByMonth: [],
+      recentProjects: [],
+    };
+  }
+};
+
+export const fetchUserDistribution = async (): Promise<UserDistribution> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/user/get-users?pageNo=1&itemPerPage=1000');
+    const users = response.data.data || [];
+
+    const roleGroups: Record<string, number> = {};
+    const branchGroups: Record<string, number> = {};
+
+    users.forEach((user: any) => {
+      const role = user.role_value || 'UNKNOWN';
+      roleGroups[role] = (roleGroups[role] || 0) + 1;
+
+      const branch = user.branch_name || 'Unassigned';
+      branchGroups[branch] = (branchGroups[branch] || 0) + 1;
+    });
+
+    const byRole = Object.entries(roleGroups).map(([role, count]) => ({
+      role,
+      count,
+    }));
+
+    const byBranch = Object.entries(branchGroups).map(([branch, count]) => ({
+      branch,
+      count,
+    }));
+
+    return {
+      byRole,
+      byBranch,
+    };
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching user distribution:', error);
+    return {
+      byRole: [],
+      byBranch: [],
+    };
+  }
+};
+
+const getDefaultStats = (): DashboardStats => ({
+  tasks: {
+    total: 0,
+    completed: 0,
+    inProgress: 0,
+    pending: 0,
+    growth: 0,
+  },
+  projects: {
+    total: 0,
+    active: 0,
+    completed: 0,
+    onHold: 0,
+    growth: 0,
+  },
+  users: {
+    total: 0,
+    active: 0,
+    inactive: 0,
+    growth: 0,
+  },
+  branches: {
+    total: 0,
+    list: [],
+  },
+});

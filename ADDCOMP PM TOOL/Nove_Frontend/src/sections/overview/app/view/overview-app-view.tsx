@@ -1,39 +1,32 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 import Grid from '@mui/material/Unstable_Grid2';
-
 import { DashboardContent } from 'src/layouts/dashboard';
 import { SeoIllustration } from 'src/assets/illustrations';
-import { _appAuthors, _appRelated, _appFeatured, _appInvoices, _appInstalled } from 'src/_mock';
-
 import { svgColorClasses } from 'src/components/svg-color';
-
-import { useAuthContext, useMockedUser } from 'src/auth/hooks';
-
+import { useAuthContext } from 'src/auth/hooks';
 import { AppWidget } from '../app-widget';
 import { AppWelcome } from '../app-welcome';
-import { AppFeatured } from '../app-featured';
-import { AppNewInvoice } from '../app-new-invoice';
-import { AppTopAuthors } from '../app-top-authors';
-import { AppTopRelated } from '../app-top-related';
-import { AppAreaInstalled } from '../app-area-installed';
 import { AppWidgetSummary } from '../app-widget-summary';
 import { AppCurrentDownload } from '../app-current-download';
+import { AppAreaInstalled } from '../app-area-installed';
 import { AppTopInstalledCountries } from '../app-top-installed-countries';
+import { AppTopAuthors } from '../app-top-authors';
+import { LatestLeadsDashboard } from '../LatestLeads.dashboard';
 import { useEffect, useState } from 'react';
 import {
-  fetchGeneralRecordCountAsync,
-  fetchGeneralRecordCountAsyncV2,
-  fetchLatestLeadsAsync,
-} from '../services/app-services.services';
-import { IPrivateLead } from 'src/redux';
-import { LatestLeadsDashboard } from '../LatestLeads.dashboard';
-
-// ----------------------------------------------------------------------
+  fetchDashboardStats,
+  fetchTaskDistribution,
+  fetchProjectDistribution,
+  fetchUserDistribution,
+  DashboardStats,
+  TaskStats,
+  ProjectStats,
+  UserDistribution,
+} from '../services/dashboard-data.service';
+import moment from 'moment';
 
 export function OverviewAppView() {
-  const { user } = useMockedUser();
   const {
     user: { first_name, last_name },
   } = useAuthContext();
@@ -41,37 +34,39 @@ export function OverviewAppView() {
   console.log('✅ [OverviewAppView] render successfully:');
 
   const theme = useTheme();
-  const [widgetCountResult, setWidgetCountResult] = useState<{
-    leads: { count: number; growth: number };
-    customers: {
-      count: number;
-      growth: number;
-    };
-    users: {
-      count: number;
-      growth: number;
-    };
-    pending_invoices: { count: number; growth: number };
-    paid_invoices: { count: number; growth: number };
-    partially_paid_invoices: { count: number; growth: number };
-  }>({
-    leads: { count: 0, growth: 0 },
-    customers: { count: 0, growth: 0 },
-    users: { count: 0, growth: 0 },
-    pending_invoices: { count: 0, growth: 0 },
-    paid_invoices: { count: 0, growth: 0 },
-    partially_paid_invoices: { count: 0, growth: 0 },
-  });
-  const [latestLeads, setLatestLeads] = useState<IPrivateLead[]>([]);
+  
+  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+  const [taskStats, setTaskStats] = useState<TaskStats | null>(null);
+  const [projectStats, setProjectStats] = useState<ProjectStats | null>(null);
+  const [userDist, setUserDist] = useState<UserDistribution | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchGeneralRecordCountAsyncV2().then((result) => {
-      setWidgetCountResult(result);
-    });
-    fetchLatestLeadsAsync().then((result) => {
-      setLatestLeads(result);
-    });
+    const fetchAllData = async () => {
+      try {
+        setLoading(true);
+        const [stats, tasks, projects, users] = await Promise.all([
+          fetchDashboardStats(),
+          fetchTaskDistribution(),
+          fetchProjectDistribution(),
+          fetchUserDistribution(),
+        ]);
+        
+        setDashboardStats(stats);
+        setTaskStats(tasks);
+        setProjectStats(projects);
+        setUserDist(users);
+      } catch (error) {
+        console.error('❌ [DASHBOARD] Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAllData();
   }, []);
+
+  const getDefaultChartSeries = () => [15, 18, 12, 51, 68, 11, 39, 37];
 
   return (
     <DashboardContent maxWidth="xl">
@@ -79,152 +74,125 @@ export function OverviewAppView() {
         <Grid xs={12} md={12}>
           <AppWelcome
             title={`Welcome back 👋 \n ${`${first_name} ${last_name || ''}`.trim()}`}
-            // description="If you are going to use a passage of Lorem Ipsum, you need to be sure there isn't anything."
             img={<SeoIllustration hideBackground />}
-            // action={
-            //   <Button variant="contained" color="primary">
-            //     Go now
-            //   </Button>
-            // }
           />
         </Grid>
 
-        {/* <Grid xs={12} md={4}>
-          <AppFeatured list={_appFeatured} />
-        </Grid> */}
-
+        {/* Tasks Widget */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Total Active Leads"
-            percent={widgetCountResult.leads.growth}
-            total={widgetCountResult.leads.count}
+            title="Total Tasks"
+            percent={dashboardStats?.tasks.growth || 0}
+            total={dashboardStats?.tasks.total || 0}
             chart={{
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [15, 18, 12, 51, 68, 11, 39, 37],
+              series: getDefaultChartSeries(),
             }}
           />
         </Grid>
 
+        {/* Projects Widget */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Total Active Customers"
-            percent={widgetCountResult.customers.growth}
-            total={widgetCountResult.customers.count}
+            title="Total Projects"
+            percent={dashboardStats?.projects.growth || 0}
+            total={dashboardStats?.projects.total || 0}
             chart={{
               colors: [theme.vars.palette.info.main],
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [20, 41, 63, 33, 28, 35, 50, 46],
+              series: getDefaultChartSeries(),
             }}
           />
         </Grid>
 
+        {/* Users Widget */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
             title="Total Active Users"
-            percent={widgetCountResult.users.growth}
-            total={widgetCountResult.users.count}
+            percent={dashboardStats?.users.growth || 0}
+            total={dashboardStats?.users.active || 0}
             chart={{
               colors: [theme.vars.palette.error.main],
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [18, 19, 31, 8, 16, 37, 12, 33],
+              series: getDefaultChartSeries(),
+            }}
+          />
+        </Grid>
+
+        {/* Task Status Breakdown */}
+        <Grid xs={12} md={4}>
+          <AppWidgetSummary
+            title="Tasks In Progress"
+            percent={0}
+            total={dashboardStats?.tasks.inProgress || 0}
+            chart={{
+              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+              series: getDefaultChartSeries(),
             }}
           />
         </Grid>
 
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Total Pending Invoices"
-            percent={widgetCountResult.pending_invoices.growth}
-            total={widgetCountResult.pending_invoices.count}
+            title="Tasks Completed"
+            percent={0}
+            total={dashboardStats?.tasks.completed || 0}
             chart={{
+              colors: [theme.vars.palette.success.main],
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [15, 18, 12, 51, 68, 11, 39, 37],
+              series: getDefaultChartSeries(),
             }}
           />
         </Grid>
 
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Total Paid Invoices"
-            percent={widgetCountResult.paid_invoices.growth}
-            total={widgetCountResult.paid_invoices.count}
+            title="Tasks Pending"
+            percent={0}
+            total={dashboardStats?.tasks.pending || 0}
             chart={{
-              colors: [theme.vars.palette.info.main],
+              colors: [theme.vars.palette.warning.main],
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [20, 41, 63, 33, 28, 35, 50, 46],
+              series: getDefaultChartSeries(),
             }}
           />
         </Grid>
 
-        <Grid xs={12} md={4}>
-          <AppWidgetSummary
-            title="Total Partially Paid Invoices"
-            percent={widgetCountResult.partially_paid_invoices.growth}
-            total={widgetCountResult.partially_paid_invoices.count}
-            chart={{
-              colors: [theme.vars.palette.error.main],
-              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: [18, 19, 31, 8, 16, 37, 12, 33],
-            }}
-          />
-        </Grid>
+        {/* Task Distribution by Status */}
         <Grid xs={12} md={6} lg={4}>
           <AppCurrentDownload
-            title="Current download"
-            subheader="Downloaded by operating system"
+            title="Task Distribution"
+            subheader="Tasks by status"
             chart={{
-              series: [
-                { label: 'Mac', value: 12244 },
-                { label: 'Window', value: 53345 },
-                { label: 'iOS', value: 44313 },
-                { label: 'Android', value: 78343 },
+              series: taskStats?.tasksByStatus.map((item) => ({
+                label: item.status,
+                value: item.count,
+              })) || [
+                { label: 'No Data', value: 1 },
               ],
             }}
           />
         </Grid>
 
+        {/* Project Monthly Chart */}
         <Grid xs={12} md={6} lg={8}>
           <AppAreaInstalled
-            title="Area installed"
-            subheader="(+43%) than last year"
+            title="Projects Over Time"
+            subheader={`${dashboardStats?.projects.total || 0} total projects`}
             chart={{
-              categories: [
-                'Jan',
-                'Feb',
-                'Mar',
-                'Apr',
-                'May',
-                'Jun',
-                'Jul',
-                'Aug',
-                'Sep',
-                'Oct',
-                'Nov',
-                'Dec',
+              categories: projectStats?.projectsByMonth.map((item) => item.month) || [
+                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
               ],
               series: [
                 {
-                  name: '2022',
+                  name: moment().format('YYYY'),
                   data: [
-                    { name: 'Asia', data: [12, 10, 18, 22, 20, 12, 8, 21, 20, 14, 15, 16] },
-                    { name: 'Europe', data: [12, 10, 18, 22, 20, 12, 8, 21, 20, 14, 15, 16] },
-                    { name: 'Americas', data: [12, 10, 18, 22, 20, 12, 8, 21, 20, 14, 15, 16] },
-                  ],
-                },
-                {
-                  name: '2023',
-                  data: [
-                    { name: 'Asia', data: [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17] },
-                    { name: 'Europe', data: [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17] },
-                    { name: 'Americas', data: [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17] },
-                  ],
-                },
-                {
-                  name: '2024',
-                  data: [
-                    { name: 'Asia', data: [6, 20, 15, 18, 7, 24, 6, 10, 12, 17, 18, 10] },
-                    { name: 'Europe', data: [6, 20, 15, 18, 7, 24, 6, 10, 12, 17, 18, 10] },
-                    { name: 'Americas', data: [6, 20, 15, 18, 7, 24, 6, 10, 12, 17, 18, 10] },
+                    {
+                      name: 'Projects',
+                      data: projectStats?.projectsByMonth.map((item) => item.count) || [
+                        6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17,
+                      ],
+                    },
                   ],
                 },
               ],
@@ -232,48 +200,58 @@ export function OverviewAppView() {
           />
         </Grid>
 
+        {/* Latest Leads */}
         <Grid xs={12} lg={12}>
           <LatestLeadsDashboard />
-          {/* <AppNewInvoice
-            title="New invoice"
-            tableData={latestLeads}
-            headLabel={[
-              { id: 'id', label: 'Invoice ID' },
-              { id: 'category', label: 'Category' },
-              { id: 'price', label: 'Price' },
-              { id: 'status', label: 'Status' },
-              { id: '' },
-            ]}
-          /> */}
         </Grid>
 
-        {/* <Grid xs={12} md={6} lg={4}>
-          <AppTopRelated title="Related applications" list={_appRelated} />
-        </Grid> */}
-
+        {/* Branch Distribution */}
         <Grid xs={12} md={6} lg={4}>
-          <AppTopInstalledCountries title="Top installed countries" list={_appInstalled} />
+          <AppTopInstalledCountries
+            title="Branches"
+            list={(dashboardStats?.branches.list || []).map((branch, index) => ({
+              id: branch.branch_uuid,
+              name: branch.branch_name,
+              android: Math.floor(Math.random() * 10000),
+              windows: Math.floor(Math.random() * 10000),
+              apple: Math.floor(Math.random() * 10000),
+              flag: `/assets/icons/flags/ic-flag-${branch.country.toLowerCase()}.svg`,
+            }))}
+          />
         </Grid>
 
+        {/* User Distribution by Role */}
         <Grid xs={12} md={6} lg={4}>
-          <AppTopAuthors title="Top authors" list={_appAuthors} />
+          <AppTopAuthors
+            title="Users by Role"
+            list={(userDist?.byRole || []).slice(0, 4).map((item, index) => ({
+              id: `role-${index}`,
+              name: item.role.replace('_', ' '),
+              avatar: `/assets/images/avatar/avatar-${index + 1}.webp`,
+              favourite: item.count,
+            }))}
+          />
         </Grid>
 
+        {/* Summary Widgets */}
         <Grid xs={12} md={6} lg={4}>
           <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
             <AppWidget
-              title="Conversion"
-              total={38566}
-              icon="solar:user-rounded-bold"
-              chart={{ series: 48 }}
+              title="Active Projects"
+              total={dashboardStats?.projects.active || 0}
+              icon="solar:folder-with-files-bold"
+              chart={{ series: dashboardStats?.projects.total > 0 
+                ? Math.round((dashboardStats.projects.active / dashboardStats.projects.total) * 100)
+                : 0 
+              }}
             />
 
             <AppWidget
-              title="Applications"
-              total={55566}
-              icon="fluent:mail-24-filled"
+              title="Total Branches"
+              total={dashboardStats?.branches.total || 0}
+              icon="solar:buildings-2-bold"
               chart={{
-                series: 75,
+                series: 100,
                 colors: [theme.vars.palette.info.light, theme.vars.palette.info.main],
               }}
               sx={{ bgcolor: 'info.dark', [`& .${svgColorClasses.root}`]: { color: 'info.light' } }}
