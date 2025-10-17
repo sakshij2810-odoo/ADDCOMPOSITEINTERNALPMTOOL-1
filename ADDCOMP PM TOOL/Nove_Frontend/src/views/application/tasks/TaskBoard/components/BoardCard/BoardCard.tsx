@@ -1,5 +1,15 @@
 import { Folder, MoreVert } from '@mui/icons-material';
-import { Box, Card, CardContent, Chip, IconButton, Typography, Tooltip } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardContent,
+  Chip,
+  IconButton,
+  Typography,
+  Tooltip,
+  Divider,
+  Avatar,
+} from '@mui/material';
 import React from 'react';
 import moment from 'moment';
 import { useDispatchWrapper } from 'src/hooks';
@@ -86,7 +96,9 @@ export const BoardCard: React.FC<IBoardCard> = (props) => {
               label={task.priority || 'MEDIUM'}
               size="small"
               sx={{
-                bgcolor: priorityColors[task.priority as keyof typeof priorityColors] || priorityColors.MEDIUM,
+                bgcolor:
+                  priorityColors[task.priority as keyof typeof priorityColors] ||
+                  priorityColors.MEDIUM,
                 color: 'white',
                 fontWeight: 600,
                 fontSize: '0.7rem',
@@ -139,37 +151,49 @@ export const BoardCard: React.FC<IBoardCard> = (props) => {
           )}
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-            <Folder sx={{ fontSize: '0.9rem', color: 'text.secondary' }} />
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            <Folder sx={{ fontSize: '0.9rem', color: 'text.primary' }} />
+            <Typography variant="caption" sx={{ color: 'text.primary', fontWeight: 500 }}>
               {task.type_name || 'No Project'}
             </Typography>
           </Box>
 
-          {task.category_name && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
-                📋 {task.category_name}
-              </Typography>
+          <Divider sx={{ my: 1 }} />
+
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              mt: 1,
+            }}
+          >
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+              {task.assignee && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Avatar sx={{ width: 24, height: 24, fontSize: '0.75rem' }}>a</Avatar>
+                </Box>
+              )}
             </Box>
-          )}
-
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1.5 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {moment(task.due_date).format('MM/DD/YYYY')}
-            </Typography>
-
-            {due_date && (
-              <Chip
-                label={due_date}
-                size="small"
-                sx={{
-                  bgcolor: statusColors[due_date as keyof typeof statusColors] || statusColors['Due-Soon'],
-                  color: 'white',
-                  fontWeight: 600,
-                  fontSize: '0.65rem',
-                  height: '20px',
-                }}
-              />
+            {task.due_date && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  {moment(task.due_date).format('MM/DD/YYYY')}
+                </Typography>
+                {due_date && (
+                  <Chip
+                    label={due_date}
+                    size="small"
+                    sx={{
+                      bgcolor:
+                        statusColors[due_date as keyof typeof statusColors] || statusColors['Due-Soon'],
+                      color: 'white',
+                      fontWeight: 600,
+                      fontSize: '0.65rem',
+                      height: '20px',
+                    }}
+                  />
+                )}
+              </Box>
             )}
           </Box>
         </CardContent>
