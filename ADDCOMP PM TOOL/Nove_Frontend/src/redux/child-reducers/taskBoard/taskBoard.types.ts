@@ -7,30 +7,44 @@ export interface ITaskBoardState {
 }
 
 export interface ITaskBoardItem {
-  id: number | string;
+  task_user_taskboard_id?: number;
   task_uuid: string;
+  assignee: IAssignee[];
+  parent_uuid: string;
+  parent_story_uuid: string | null;
+  billing_company_uuid: string;
+  billing_company_name: string | null;
+  billing_company_branch_uuid: string | null;
+  billing_company_branch_name: string | null;
   type: 'project';
   type_name: string;
   type_uuid: string;
-  project_manager_uuid: string | null;
-  project_manager: string | null;
   title: string;
+  task_type: string | null;
   description: string | null;
   due_date: string;
-  upload_file: string | null;
-  priority: 'HIGH' | 'MEDIUM' | 'LOW';
+  schedule_date: string | null;
+  schedule_status: string | null;
+  upload_file: string[] | string | null;
+  priority: 'HIGH' | 'MEDIUM' | 'LOW' | null;
+  time_taken: string | null;
+  is_expanded: number | null;
   category_name: string | null;
   category_uuid: string | null;
-  assignee: IAssignee[];
-  time_taken: string | null;
+  project_manager: string | null;
+  project_manager_uuid: string | null;
   status: 'TODO' | 'PROGRESS' | 'HOLD' | 'COMPLETED' | 'ARCHIVE' | 'CANCELLED';
+  overdue: string | null;
+  derived_status_uuid: string | null;
+  expected_time: string;
+  estimated_time: string;
+  created_by_uuid: string | null;
+  created_by_name: string | null;
+  modified_by_uuid: string | null;
+  modified_by_name: string | null;
   create_ts?: string;
   insert_ts?: string;
-  parent_uuid: string;
-  billing_company_uuid: string;
-  billing_company_branch_name: string | null;
-  billing_company_name: string | null;
-  is_expanded: number;
+  id?: number | string;
 }
 
 export interface ITaskBaord {

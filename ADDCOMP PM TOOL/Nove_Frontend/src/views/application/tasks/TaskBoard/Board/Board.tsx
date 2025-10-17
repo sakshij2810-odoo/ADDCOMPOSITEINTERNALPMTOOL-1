@@ -201,7 +201,6 @@ export const Board: React.FC = () => {
     tasks.splice(0, 0, newtask);
     const finalState = { ...taskBoardState, [key]: tasks };
 
-    console.log('newtask....', newtask);
     dispatch(
       upsertTaskBoardAsync({
         taskBoardItem: {
@@ -241,7 +240,6 @@ export const Board: React.FC = () => {
 
   React.useEffect(() => {
     fetchList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, status, assignTo, date, selectedProject]);
 
   React.useEffect(() => {

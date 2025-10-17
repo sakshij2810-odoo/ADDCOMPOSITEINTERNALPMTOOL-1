@@ -26,12 +26,13 @@ export const fetchTaskbaordAsync = createAsyncThunk(
   ) => {
     try {
       // Extract filter options
-      const { status, columns, value, fromDate, toDate, projectName, project_uuid } = filterOptions || {};
-      
+      const { status, columns, value, fromDate, toDate, projectName, project_uuid } =
+        filterOptions || {};
+
       // Build query params including all filter options in backend-expected format
       let url = '/api/v1/task/get-task';
       const params = new URLSearchParams();
-      
+
       if (billing_company_uuid) {
         params.append('billing_company_uuid', billing_company_uuid);
       }
@@ -45,7 +46,7 @@ export const fetchTaskbaordAsync = createAsyncThunk(
       if (toDate) {
         params.append('to_date', toDate);
       }
-      
+
       // Handle project filtering - backend expects columns and value params
       if (projectName) {
         params.append('columns', 'type_name');
@@ -55,22 +56,22 @@ export const fetchTaskbaordAsync = createAsyncThunk(
         params.append('columns', columns.join(','));
         params.append('value', value);
       }
-      
+
       // Add project UUID filter if provided
       if (project_uuid) {
         params.append('project_uuid', project_uuid);
       }
-      
+
       if (params.toString()) {
         url += `?${params.toString()}`;
       }
-      
+
       // Use the new /api/v1/task/get-task endpoint that returns tasks grouped by status
       const res = await axios_base_api.get(url);
-      
+
       // The new endpoint returns: { message, totalRecords, data: { TODO: [], PROGRESS: [], ... } }
       const groupedData = res.data.data;
-      
+
       // Transform to match expected format
       const taskBoardData: ITaskBaord = {
         assigned_to_id: null,
@@ -99,8 +100,10 @@ export const fetchTaskbaordAsync = createAsyncThunk(
       if (projectName && projectName.length > 0) {
         Object.keys(filteredData).forEach((key) => {
           if (Array.isArray(filteredData[key as keyof ITaskBaord])) {
-            filteredData[key as keyof ITaskBaord] = (filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]).filter(
-              (task) => task.type_name?.toLowerCase().includes(projectName.toLowerCase())
+            filteredData[key as keyof ITaskBaord] = (
+              filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]
+            ).filter((task) =>
+              task.type_name?.toLowerCase().includes(projectName.toLowerCase())
             ) as any;
           }
         });
@@ -110,11 +113,12 @@ export const fetchTaskbaordAsync = createAsyncThunk(
       if (value && value.length > 0 && columns && columns.includes('assigned_to_name')) {
         Object.keys(filteredData).forEach((key) => {
           if (Array.isArray(filteredData[key as keyof ITaskBaord])) {
-            filteredData[key as keyof ITaskBaord] = (filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]).filter(
-              (task) => 
-                task.assignee?.some(a => 
-                  a.assignee_name?.toLowerCase().includes(value.toLowerCase())
-                )
+            filteredData[key as keyof ITaskBaord] = (
+              filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]
+            ).filter((task) =>
+              task.assignee?.some((a) =>
+                a.assignee_name?.toLowerCase().includes(value.toLowerCase())
+              )
             ) as any;
           }
         });
@@ -151,7 +155,7 @@ export const upsertTaskBoardAsync = createAsyncThunk(
   ) => {
     try {
       const { id, create_ts, insert_ts, ...payload } = taskBoardItem;
-      const response = await axios_base_api.post('/task/upsert-task', payload);
+      const response = await axios_base_api.post('/api/v1/task/upsert-task', payload);
       return {
         data: response.data.data,
         mode,
@@ -185,7 +189,7 @@ export const editTaskboardAsync = createAsyncThunk(
   ) => {
     try {
       const { id, create_ts, insert_ts, ...payload } = task;
-      const response = await axios_base_api.post('/task/upsert-task', payload);
+      const response = await axios_base_api.post('/api/v1/task/upsert-task', payload);
       return {
         data: response.data.data,
         mode: 'update' as const,
@@ -207,7 +211,7 @@ export const editTaskboardAsync = createAsyncThunk(
 
 // Get task count utility function (not a thunk since it doesn't dispatch actions)
 export const getTaskCount = async (billing_company_uuid: string) => {
-  let url = `/task/get-task-count?`;
+  let url = `/api/v1/task/get-task-count?`;
 
   if (billing_company_uuid) {
     url += `&billing_company_uuid=${billing_company_uuid}`;
