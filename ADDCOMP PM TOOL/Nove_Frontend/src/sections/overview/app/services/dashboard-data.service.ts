@@ -339,6 +339,42 @@ export const fetchDepartmentsList = async (): Promise<Department[]> => {
   }
 };
 
+// Fetch active users list for dashboard
+export interface DashboardUser {
+  user_uuid: string;
+  full_name: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  photo?: string;
+  job_title?: string;
+  department?: string;
+  role_value: string;
+}
+
+export const fetchActiveUsersList = async (): Promise<DashboardUser[]> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/user/get-user?status=ACTIVE');
+    const users = response.data.data || [];
+    
+    // Return only the fields we need for the dashboard
+    return users.map((user: any) => ({
+      user_uuid: user.user_uuid,
+      full_name: user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim(),
+      first_name: user.first_name,
+      last_name: user.last_name,
+      email: user.email,
+      photo: user.photo,
+      job_title: user.job_title,
+      department: user.department,
+      role_value: user.role_value,
+    }));
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching users list:', error);
+    return [];
+  }
+};
+
 const getDefaultStats = (): DashboardStats => ({
   tasks: {
     total: 0,

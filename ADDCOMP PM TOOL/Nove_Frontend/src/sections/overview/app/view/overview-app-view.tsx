@@ -13,6 +13,7 @@ import { AppAreaInstalled } from '../app-area-installed';
 import { AppTopInstalledCountries } from '../app-top-installed-countries';
 import { AppTopAuthors } from '../app-top-authors';
 import { AppDepartmentsList } from '../app-departments-list';
+import AppUsersList from '../app-users-list';
 import { LatestLeadsDashboard } from '../LatestLeads.dashboard';
 import { useEffect, useState } from 'react';
 import {
@@ -24,11 +25,13 @@ import {
   fetchDepartmentsCount,
   fetchBranchesCount,
   fetchDepartmentsList,
+  fetchActiveUsersList,
   DashboardStats,
   TaskStats,
   ProjectStats,
   UserDistribution,
   Department,
+  DashboardUser,
 } from '../services/dashboard-data.service';
 import moment from 'moment';
 
@@ -49,13 +52,14 @@ export function OverviewAppView() {
   const [departmentsCount, setDepartmentsCount] = useState<number>(0);
   const [branchesCount, setBranchesCount] = useState<number>(0);
   const [departmentsList, setDepartmentsList] = useState<Department[]>([]);
+  const [usersList, setUsersList] = useState<DashboardUser[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        const [stats, tasks, projects, users, roles, departments, branches, departmentList] = await Promise.all([
+        const [stats, tasks, projects, users, roles, departments, branches, departmentList, activeUsers] = await Promise.all([
           fetchDashboardStats(),
           fetchTaskDistribution(),
           fetchProjectDistribution(),
@@ -64,6 +68,7 @@ export function OverviewAppView() {
           fetchDepartmentsCount(),
           fetchBranchesCount(),
           fetchDepartmentsList(),
+          fetchActiveUsersList(),
         ]);
         
         setDashboardStats(stats);
@@ -74,6 +79,7 @@ export function OverviewAppView() {
         setDepartmentsCount(departments);
         setBranchesCount(branches);
         setDepartmentsList(departmentList);
+        setUsersList(activeUsers);
       } catch (error) {
         console.error('❌ [DASHBOARD] Error fetching data:', error);
       } finally {
@@ -239,16 +245,12 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* User Distribution by Role */}
+        {/* Active Users List */}
         <Grid xs={12} md={6} lg={4}>
-          <AppTopAuthors
-            title="Users by Role"
-            list={(userDist?.byRole || []).slice(0, 4).map((item, index) => ({
-              id: `role-${index}`,
-              name: item.role.replace('_', ' '),
-              avatar: `/assets/images/avatar/avatar-${index + 1}.webp`,
-              favourite: item.count,
-            }))}
+          <AppUsersList
+            title="Active Users"
+            subheader={`${usersList.length} active users`}
+            list={usersList}
           />
         </Grid>
 

@@ -42,6 +42,8 @@ export const UserQuickEditSchema = zod.object({
   company: zod.string().min(1, { message: 'Company is required!' }),
   role: zod.string().min(1, { message: 'Role is required!' }),
   // Not required
+  department: zod.string().optional(),
+  job_title: zod.string().optional(),
   status: zod.string(),
 });
 
@@ -67,6 +69,8 @@ export function UserQuickEditForm({ currentUser, open, onClose }: Props) {
       status: currentUser?.status,
       company: currentUser?.company || '',
       role: currentUser?.role || '',
+      department: currentUser?.department || '',
+      job_title: currentUser?.job_title || '',
     }),
     [currentUser]
   );
@@ -153,6 +157,8 @@ export function UserQuickEditForm({ currentUser, open, onClose }: Props) {
             <Field.Text name="zipCode" label="Zip/code" />
             <Field.Text name="company" label="Company" />
             <Field.Text name="role" label="Role" />
+            <Field.Text name="department" label="Department" />
+            <Field.Text name="job_title" label="Job Title" />
           </Box>
         </DialogContent>
 

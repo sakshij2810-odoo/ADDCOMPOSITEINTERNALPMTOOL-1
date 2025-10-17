@@ -47,6 +47,8 @@ export const NewUserSchema = zod.object({
   role: zod.string().min(1, { message: 'Role is required!' }),
   zipCode: zod.string().min(1, { message: 'Zip code is required!' }),
   // Not required
+  department: zod.string().optional(),
+  job_title: zod.string().optional(),
   status: zod.string(),
   isVerified: zod.boolean(),
 });
@@ -75,6 +77,8 @@ export function UserNewEditForm({ currentUser }: Props) {
       zipCode: currentUser?.zipCode || '',
       company: currentUser?.company || '',
       role: currentUser?.role || '',
+      department: currentUser?.department || '',
+      job_title: currentUser?.job_title || '',
     }),
     [currentUser]
   );
@@ -235,6 +239,8 @@ export function UserNewEditForm({ currentUser }: Props) {
               <Field.Text name="zipCode" label="Zip/code" />
               <Field.Text name="company" label="Company" />
               <Field.Text name="role" label="Role" />
+              <Field.Text name="department" label="Department" />
+              <Field.Text name="job_title" label="Job Title" />
             </Box>
 
             <Stack alignItems="flex-end" sx={{ mt: 3 }}>

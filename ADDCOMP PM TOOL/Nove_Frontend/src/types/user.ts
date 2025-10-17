@@ -89,6 +89,9 @@ export type IUserItem = {
   avatarUrl: string;
   phoneNumber: string;
   isVerified: boolean;
+  department?: string;
+  department_uuid?: string;
+  job_title?: string;
 };
 
 export type IUserAccount = {

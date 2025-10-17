@@ -63,7 +63,9 @@ export function UserTableRow({ row, selected, onEditRow, onSelectRow, onDeleteRo
 
         <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.phoneNumber}</TableCell>
 
-        <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.company}</TableCell>
+        <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.department || '-'}</TableCell>
+
+        <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.job_title || '-'}</TableCell>
 
         <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.role}</TableCell>
 
