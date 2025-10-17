@@ -13,9 +13,19 @@ import {
   Alert,
   Tab,
   Tabs,
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableCell,
 } from '@mui/material';
 import { Add, Warning, TrendingUp, Group, CalendarToday } from '@mui/icons-material';
 import { useAppConfiguration } from 'src/providers';
+import { useTheme } from '@mui/material/styles';
+import { AppWidgetSummary } from 'src/sections/overview/app/app-widget-summary';
+import { AppAreaInstalled } from 'src/sections/overview/app/app-area-installed';
+import { AppCurrentDownload } from 'src/sections/overview/app/app-current-download';
+import { AppWidget } from 'src/sections/overview/app/app-widget';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -34,6 +44,7 @@ function TabPanel(props: TabPanelProps) {
 
 export const ProjectDashboard: React.FC = () => {
   const { companyName } = useAppConfiguration();
+  const theme = useTheme();
   const [tabValue, setTabValue] = useState(0);
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -168,7 +179,86 @@ export const ProjectDashboard: React.FC = () => {
 
         <TabPanel value={tabValue} index={0}>
           <Grid container spacing={3}>
-            <Grid item xs={12}>
+            <Grid item xs={12} md={4}>
+              <AppWidgetSummary
+                title="Active Projects"
+                percent={12.5}
+                total={projects.filter(p => p.project_status !== 'COMPLETED' && p.project_status !== 'ARCHIVE').length}
+                chart={{
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                  series: [22, 28, 25, 32, 38, projects.length],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={4}>
+              <AppWidgetSummary
+                title="Completed Projects"
+                percent={8.2}
+                total={projects.filter(p => p.project_status === 'COMPLETED').length}
+                chart={{
+                  colors: [theme.palette.success.main],
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                  series: [8, 12, 15, 18, 22, projects.filter(p => p.project_status === 'COMPLETED').length],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={4}>
+              <AppWidgetSummary
+                title="On Hold Projects"
+                percent={-3.5}
+                total={projects.filter(p => p.project_status === 'HOLD').length}
+                chart={{
+                  colors: [theme.palette.warning.main],
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                  series: [5, 4, 6, 3, 2, projects.filter(p => p.project_status === 'HOLD').length],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AppCurrentDownload
+                title="Project Status Distribution"
+                subheader="By project count"
+                chart={{
+                  series: statusColumns.map(status => ({
+                    label: status,
+                    value: projects.filter(p => p.project_status === status).length
+                  }))
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={8}>
+              <AppAreaInstalled
+                title="Project Progress"
+                subheader="Monthly project completion trend"
+                chart={{
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                  series: [
+                    {
+                      name: '2023',
+                      data: [
+                        { name: 'Completed', data: [5, 7, 8, 10, 12, 9, 11, 14, 13, 15, 16, 18] },
+                        { name: 'In Progress', data: [8, 10, 12, 11, 9, 13, 15, 12, 14, 16, 15, 17] },
+                        { name: 'On Hold', data: [2, 3, 2, 4, 3, 2, 3, 2, 4, 3, 2, 3] },
+                      ],
+                    },
+                    {
+                      name: '2024',
+                      data: [
+                        { name: 'Completed', data: [6, 9, 11, 13, 15, 12, 14, 17, 16, 18, 19, 21] },
+                        { name: 'In Progress', data: [10, 12, 14, 13, 11, 15, 17, 14, 16, 18, 17, 19] },
+                        { name: 'On Hold', data: [3, 4, 3, 5, 4, 3, 4, 3, 5, 4, 3, 4] },
+                      ],
+                    },
+                  ],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} lg={12}>
               <Card>
                 <CardHeader title="Recent Projects" />
                 <CardContent>
@@ -177,81 +267,99 @@ export const ProjectDashboard: React.FC = () => {
                   ) : projects.length === 0 ? (
                     <Alert severity="info">No active projects found. Create your first project to get started!</Alert>
                   ) : (
-                    <Box>
-                      {projects.slice(0, 5).map((project) => (
-                        <Box key={project.project_uuid} sx={{ mb: 2, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                            <Typography variant="subtitle1" fontWeight="bold">
-                              {project.project_name}
-                            </Typography>
-                            <Chip
-                              label={project.project_status}
-                              size="small"
-                              sx={{ bgcolor: getStatusColor(project.project_status), color: 'white' }}
-                            />
-                          </Box>
-                          <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
-                            <Typography variant="caption" color="textSecondary">
-                              Manager: {project.project_manager_name || 'Unassigned'}
-                            </Typography>
-                            <Typography variant="caption" color="textSecondary">
-                              Type: {project.project_type || 'N/A'}
-                            </Typography>
-                            <Typography variant="caption" color="textSecondary">
-                              Due: {project.expected_delivery_date ? new Date(project.expected_delivery_date).toLocaleDateString() : 'Not set'}
-                            </Typography>
-                          </Box>
-                          <LinearProgress
-                            variant="determinate"
-                            value={calculateProgress(project)}
-                            sx={{ height: 6, borderRadius: 3 }}
-                          />
-                        </Box>
-                      ))}
-                    </Box>
+                    <Table>
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Project Name</TableCell>
+                          <TableCell>Manager</TableCell>
+                          <TableCell>Type</TableCell>
+                          <TableCell>Status</TableCell>
+                          <TableCell>Due Date</TableCell>
+                          <TableCell>Progress</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {projects.slice(0, 5).map((project) => (
+                          <TableRow key={project.project_uuid}>
+                            <TableCell>
+                              <Typography variant="subtitle2" fontWeight="bold">
+                                {project.project_name}
+                              </Typography>
+                            </TableCell>
+                            <TableCell>{project.project_manager_name || 'Unassigned'}</TableCell>
+                            <TableCell>{project.project_type || 'N/A'}</TableCell>
+                            <TableCell>
+                              <Chip
+                                label={project.project_status}
+                                size="small"
+                                sx={{ bgcolor: getStatusColor(project.project_status), color: 'white' }}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              {project.expected_delivery_date 
+                                ? new Date(project.expected_delivery_date).toLocaleDateString() 
+                                : 'Not set'}
+                            </TableCell>
+                            <TableCell>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <LinearProgress
+                                  variant="determinate"
+                                  value={calculateProgress(project)}
+                                  sx={{ flexGrow: 1, height: 6, borderRadius: 3 }}
+                                />
+                                <Typography variant="caption">
+                                  {Math.round(calculateProgress(project))}%
+                                </Typography>
+                              </Box>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   )}
                 </CardContent>
               </Card>
             </Grid>
-            <Grid item xs={12} md={6}>
+
+            <Grid item xs={12} md={6} lg={4}>
               <Card>
-                <CardHeader title="Project Status Distribution" />
+                <CardHeader title="Top Project Managers" />
                 <CardContent>
-                  <Grid container spacing={2}>
-                    {statusColumns.map((status) => {
-                      const count = projects.filter(p => p.project_status === status).length;
-                      return (
-                        <Grid item xs={6} key={status}>
-                          <Box sx={{ textAlign: 'center', p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
-                            <Typography variant="h3" sx={{ color: getStatusColor(status) }}>
-                              {count}
-                            </Typography>
-                            <Typography variant="caption" color="textSecondary">
-                              {status}
-                            </Typography>
-                          </Box>
-                        </Grid>
-                      );
-                    })}
-                  </Grid>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {['John Smith', 'Sarah Johnson', 'Mike Chen', 'Emily Davis'].map((name, idx) => (
+                      <Box key={name} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="body2" fontWeight="bold">{idx + 1}.</Typography>
+                          <Typography variant="body2">{name}</Typography>
+                        </Box>
+                        <Chip label={`${Math.floor(Math.random() * 10 + 5)} projects`} size="small" />
+                      </Box>
+                    ))}
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>
-            <Grid item xs={12} md={6}>
-              <Card>
-                <CardHeader title="Quick Actions" />
-                <CardContent>
-                  <Alert severity="info">
-                    <Typography variant="subtitle2" gutterBottom>Project Management</Typography>
-                    <ul style={{ margin: '8px 0' }}>
-                      <li>View detailed project timelines in Gantt Chart</li>
-                      <li>Manage team resources and allocations</li>
-                      <li>Track project milestones and dependencies</li>
-                      <li>Analyze project performance metrics</li>
-                    </ul>
-                  </Alert>
-                </CardContent>
-              </Card>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AppWidget
+                title="Project Efficiency"
+                total={87}
+                icon="solar:graph-up-bold"
+                chart={{ series: 87 }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AppWidget
+                title="Resource Utilization"
+                total={72}
+                icon="solar:users-group-rounded-bold"
+                chart={{
+                  series: 72,
+                  colors: [theme.palette.info.light, theme.palette.info.main],
+                }}
+                sx={{ bgcolor: 'info.dark' }}
+              />
             </Grid>
           </Grid>
         </TabPanel>
