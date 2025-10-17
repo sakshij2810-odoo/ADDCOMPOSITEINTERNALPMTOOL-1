@@ -19,6 +19,9 @@ import {
   fetchTaskDistribution,
   fetchProjectDistribution,
   fetchUserDistribution,
+  fetchUserRolesCount,
+  fetchDepartmentsCount,
+  fetchBranchesCount,
   DashboardStats,
   TaskStats,
   ProjectStats,
@@ -39,23 +42,32 @@ export function OverviewAppView() {
   const [taskStats, setTaskStats] = useState<TaskStats | null>(null);
   const [projectStats, setProjectStats] = useState<ProjectStats | null>(null);
   const [userDist, setUserDist] = useState<UserDistribution | null>(null);
+  const [rolesCount, setRolesCount] = useState<number>(0);
+  const [departmentsCount, setDepartmentsCount] = useState<number>(0);
+  const [branchesCount, setBranchesCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        const [stats, tasks, projects, users] = await Promise.all([
+        const [stats, tasks, projects, users, roles, departments, branches] = await Promise.all([
           fetchDashboardStats(),
           fetchTaskDistribution(),
           fetchProjectDistribution(),
           fetchUserDistribution(),
+          fetchUserRolesCount(),
+          fetchDepartmentsCount(),
+          fetchBranchesCount(),
         ]);
         
         setDashboardStats(stats);
         setTaskStats(tasks);
         setProjectStats(projects);
         setUserDist(users);
+        setRolesCount(roles);
+        setDepartmentsCount(departments);
+        setBranchesCount(branches);
       } catch (error) {
         console.error('❌ [DASHBOARD] Error fetching data:', error);
       } finally {
@@ -119,12 +131,12 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Task Status Breakdown */}
+        {/* Organization Metrics */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Tasks In Progress"
+            title="Total User Roles"
             percent={0}
-            total={dashboardStats?.tasks.inProgress || 0}
+            total={rolesCount}
             chart={{
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
               series: getDefaultChartSeries(),
@@ -134,9 +146,9 @@ export function OverviewAppView() {
 
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Tasks Completed"
+            title="Total Departments"
             percent={0}
-            total={dashboardStats?.tasks.completed || 0}
+            total={departmentsCount}
             chart={{
               colors: [theme.vars.palette.success.main],
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
@@ -147,9 +159,9 @@ export function OverviewAppView() {
 
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Tasks Pending"
+            title="Total Branches"
             percent={0}
-            total={dashboardStats?.tasks.pending || 0}
+            total={branchesCount}
             chart={{
               colors: [theme.vars.palette.warning.main],
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
@@ -184,13 +196,23 @@ export function OverviewAppView() {
             chart={{
               categories: (projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0)
                 ? projectStats.projectsByMonth.map((item) => item.month)
-                : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                : ['Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025', 'May 2025', 'Jun 2025', 'Jul 2025', 'Aug 2025', 'Sep 2025', 'Oct 2025', 'Nov 2025', 'Dec 2025'],
               series: [
                 {
-                  name: 'Projects',
+                  name: moment().format('YYYY'),
                   data: (projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0)
-                    ? projectStats.projectsByMonth.map((item) => item.count)
-                    : [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17],
+                    ? [
+                        {
+                          name: 'Projects',
+                          data: projectStats.projectsByMonth.map((item) => item.count),
+                        },
+                      ]
+                    : [
+                        {
+                          name: 'Projects',
+                          data: [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17],
+                        },
+                      ],
                 },
               ],
             }}

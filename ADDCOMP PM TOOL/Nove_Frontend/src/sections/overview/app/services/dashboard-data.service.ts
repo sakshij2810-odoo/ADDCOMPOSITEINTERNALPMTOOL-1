@@ -287,6 +287,40 @@ export const fetchUserDistribution = async (): Promise<UserDistribution> => {
   }
 };
 
+// Fetch total user roles count
+export const fetchUserRolesCount = async (): Promise<number> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/roles/get-count');
+    return response.data.data.total || 0;
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching user roles count:', error);
+    return 0;
+  }
+};
+
+// Fetch total departments count
+export const fetchDepartmentsCount = async (): Promise<number> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/departments/get-count');
+    return response.data.data.total || 0;
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching departments count:', error);
+    return 0;
+  }
+};
+
+// Fetch total branches count
+export const fetchBranchesCount = async (): Promise<number> => {
+  try {
+    const response = await axios_base_api.get('/api/v1/branch/get-branches?pageNo=1&itemPerPage=1000');
+    const branches = response.data.data || [];
+    return branches.filter((b: any) => b.status === 'ACTIVE').length;
+  } catch (error) {
+    console.error('❌ [DASHBOARD] Error fetching branches count:', error);
+    return 0;
+  }
+};
+
 const getDefaultStats = (): DashboardStats => ({
   tasks: {
     total: 0,

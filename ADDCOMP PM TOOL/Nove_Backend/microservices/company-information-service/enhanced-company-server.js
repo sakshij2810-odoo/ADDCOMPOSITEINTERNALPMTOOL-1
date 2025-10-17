@@ -1517,6 +1517,107 @@ app.post("/api/v1/security/upsert-role-group", async (req, res) => {
   }
 });
 
+// =============================================
+// DEPARTMENTS ENDPOINTS
+// =============================================
+
+// Get total departments count
+app.get("/api/v1/departments/get-count", async (req, res) => {
+  try {
+    console.log("📊 Getting departments count");
+    
+    const count = await prisma.$queryRaw`
+      SELECT COUNT(*) as total
+      FROM departments
+      WHERE status = 'ACTIVE'
+    `;
+    
+    const totalCount = parseInt(count[0].total);
+    
+    res.json({
+      success: true,
+      data: {
+        total: totalCount
+      }
+    });
+  } catch (error) {
+    console.error("❌ Error getting departments count:", error);
+    res.status(500).json({
+      success: false,
+      data: null,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Error fetching departments count"
+      }
+    });
+  }
+});
+
+// Get all departments
+app.get("/api/v1/departments/get-departments", async (req, res) => {
+  try {
+    console.log("📊 Getting all departments");
+    
+    const departments = await prisma.$queryRaw`
+      SELECT *
+      FROM departments
+      WHERE status = 'ACTIVE'
+      ORDER BY department_name ASC
+    `;
+    
+    res.json({
+      success: true,
+      data: departments
+    });
+  } catch (error) {
+    console.error("❌ Error getting departments:", error);
+    res.status(500).json({
+      success: false,
+      data: null,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Error fetching departments"
+      }
+    });
+  }
+});
+
+// =============================================
+// USER ROLES ENDPOINTS
+// =============================================
+
+// Get total user roles count
+app.get("/api/v1/roles/get-count", async (req, res) => {
+  try {
+    console.log("📊 Getting user roles count");
+    
+    const count = await prisma.$queryRaw`
+      SELECT COUNT(DISTINCT role_group) as total
+      FROM latest_role_group
+      WHERE status = 'ACTIVE'
+    `;
+    
+    const totalCount = parseInt(count[0].total);
+    
+    res.json({
+      success: true,
+      data: {
+        total: totalCount
+      }
+    });
+  } catch (error) {
+    console.error("❌ Error getting roles count:", error);
+    res.status(500).json({
+      success: false,
+      data: null,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Error fetching roles count"
+      }
+    });
+  }
+});
+
 // 404 handler
 app.use((req, res) => {
   res
