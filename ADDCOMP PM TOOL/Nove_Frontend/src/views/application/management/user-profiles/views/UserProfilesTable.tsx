@@ -20,6 +20,7 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import {
   clearUserProfileFullStateSync,
   fetchMultipleUsersWithArgsAsync,
+  upsertSingleUserProfileWithCallbackAsync,
 } from 'src/redux/child-reducers';
 
 import { Iconify } from 'src/components/iconify';
@@ -79,6 +80,26 @@ const UserProfilesTable = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagination, dateState.dates, tabs.selectedTab, searchState]);
 
+  const handleDeleteUser = (user_uuid: string) => {
+    const user = multipleDataArray.find((u) => u.user_uuid === user_uuid);
+    if (!user) {
+      return;
+    }
+
+    dispatch(
+      upsertSingleUserProfileWithCallbackAsync({
+        payload: {
+          ...user,
+          status: 'INACTIVE',
+        },
+        onSuccess: (isSuccess) => {
+          if (isSuccess) {
+            fetchList();
+          }
+        },
+      })
+    );
+  };
   const tasksTableProps: IDataTableV2Props = {
     isPagination: true,
     totalRecords: totalCount,
@@ -119,26 +140,13 @@ const UserProfilesTable = () => {
         width: '90px',
         isFirstColumnSticky: true,
         onRowCellRender: (value, row: IUserProfile) => {
-          console.log('🔍 [FRONTEND] Edit button clicked for user:', row);
-          console.log('🔍 [FRONTEND] User UUID:', row.user_uuid);
-          console.log('🔍 [FRONTEND] main_app_routes.app.users:', main_app_routes.app.users);
-          console.log(
-            '🔍 [FRONTEND] main_app_routes.app.users.root:',
-            main_app_routes.app.users.root
-          );
-          console.log(
-            '🔍 [FRONTEND] Full edit URL:',
-            `${main_app_routes.app.users.root}/manage/${row.user_uuid}`
-          );
-
           return (
             <StandardTableActions
               onEditClick={() => {
-                console.log(
-                  '🔍 [FRONTEND] Navigating to:',
-                  `${main_app_routes.app.users.root}/manage/${row.user_uuid}`
-                );
                 router.push(`${main_app_routes.app.users.root}/manage/${row.user_uuid}`);
+              }}
+              onDeleteClick={() => {
+                handleDeleteUser(row.user_uuid);
               }}
             />
           );
