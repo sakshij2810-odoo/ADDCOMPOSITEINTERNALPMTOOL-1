@@ -17,6 +17,11 @@ import {
   Avatar,
   LinearProgress,
   Alert,
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableCell,
 } from '@mui/material';
 import {
   Add,
@@ -27,6 +32,11 @@ import {
   MoreVert,
 } from '@mui/icons-material';
 import { useAppConfiguration } from 'src/providers';
+import { useTheme } from '@mui/material/styles';
+import { AppWidgetSummary } from 'src/sections/overview/app/app-widget-summary';
+import { AppAreaInstalled } from 'src/sections/overview/app/app-area-installed';
+import { AppCurrentDownload } from 'src/sections/overview/app/app-current-download';
+import { AppWidget } from 'src/sections/overview/app/app-widget';
 
 interface Task {
   task_module_wise_uuid: string;
@@ -56,6 +66,7 @@ function TabPanel(props: TabPanelProps) {
 
 export const TaskDashboard: React.FC = () => {
   const { companyName } = useAppConfiguration();
+  const theme = useTheme();
   const [tabValue, setTabValue] = useState(0);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -178,7 +189,87 @@ export const TaskDashboard: React.FC = () => {
 
         <TabPanel value={tabValue} index={0}>
           <Grid container spacing={3}>
-            <Grid item xs={12}>
+            <Grid item xs={12} md={4}>
+              <AppWidgetSummary
+                title="Total Tasks"
+                percent={15.3}
+                total={tasks.length}
+                chart={{
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                  series: [12, 18, 15, 22, 25, tasks.length],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={4}>
+              <AppWidgetSummary
+                title="In Progress"
+                percent={22.5}
+                total={getTasksByStatus('PROGRESS').length}
+                chart={{
+                  colors: [theme.palette.info.main],
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                  series: [5, 8, 6, 12, 10, getTasksByStatus('PROGRESS').length],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={4}>
+              <AppWidgetSummary
+                title="Completed"
+                percent={18.7}
+                total={getTasksByStatus('COMPLETED').length}
+                chart={{
+                  colors: [theme.palette.success.main],
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                  series: [3, 5, 7, 9, 11, getTasksByStatus('COMPLETED').length],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AppCurrentDownload
+                title="Task Priority Distribution"
+                subheader="By priority level"
+                chart={{
+                  series: [
+                    { label: 'HIGH', value: tasks.filter(t => t.task_priority === 'HIGH').length },
+                    { label: 'MEDIUM', value: tasks.filter(t => t.task_priority === 'MEDIUM').length },
+                    { label: 'LOW', value: tasks.filter(t => t.task_priority === 'LOW').length },
+                  ]
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={8}>
+              <AppAreaInstalled
+                title="Task Completion Trend"
+                subheader="Monthly task completion analysis"
+                chart={{
+                  categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                  series: [
+                    {
+                      name: '2023',
+                      data: [
+                        { name: 'Completed', data: [8, 12, 15, 18, 22, 19, 24, 28, 26, 30, 32, 35] },
+                        { name: 'In Progress', data: [5, 7, 9, 8, 6, 10, 12, 9, 11, 13, 12, 14] },
+                        { name: 'Pending', data: [10, 12, 10, 14, 12, 10, 13, 11, 15, 13, 11, 13] },
+                      ],
+                    },
+                    {
+                      name: '2024',
+                      data: [
+                        { name: 'Completed', data: [12, 16, 20, 24, 28, 25, 30, 35, 33, 38, 40, 45] },
+                        { name: 'In Progress', data: [7, 9, 11, 10, 8, 12, 14, 11, 13, 15, 14, 16] },
+                        { name: 'Pending', data: [12, 14, 12, 16, 14, 12, 15, 13, 17, 15, 13, 15] },
+                      ],
+                    },
+                  ],
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} lg={12}>
               <Card>
                 <CardHeader title="Recent Tasks" />
                 <CardContent>
@@ -187,80 +278,98 @@ export const TaskDashboard: React.FC = () => {
                   ) : tasks.length === 0 ? (
                     <Alert severity="info">No tasks found. Create your first task to get started!</Alert>
                   ) : (
-                    <Box>
-                      {tasks.slice(0, 5).map((task) => (
-                        <Box key={task.task_module_wise_uuid} sx={{ mb: 2, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                            <Typography variant="subtitle1" fontWeight="bold">
-                              {task.title}
-                            </Typography>
-                            <Chip
-                              label={task.task_priority || 'MEDIUM'}
-                              size="small"
-                              sx={{ bgcolor: getPriorityColor(task.task_priority), color: 'white' }}
-                            />
-                          </Box>
-                          <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
-                            <Typography variant="caption" color="textSecondary">
-                              Assigned: {task.assigned_to_name || 'Unassigned'}
-                            </Typography>
-                            <Typography variant="caption" color="textSecondary">
-                              Status: {task.status}
-                            </Typography>
-                            <Typography variant="caption" color="textSecondary">
-                              Due: {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'Not set'}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      ))}
-                    </Box>
+                    <Table>
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Task Title</TableCell>
+                          <TableCell>Assigned To</TableCell>
+                          <TableCell>Priority</TableCell>
+                          <TableCell>Status</TableCell>
+                          <TableCell>Due Date</TableCell>
+                          <TableCell>Module</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {tasks.slice(0, 5).map((task) => (
+                          <TableRow key={task.task_module_wise_uuid}>
+                            <TableCell>
+                              <Typography variant="subtitle2" fontWeight="bold">
+                                {task.title}
+                              </Typography>
+                            </TableCell>
+                            <TableCell>{task.assigned_to_name || 'Unassigned'}</TableCell>
+                            <TableCell>
+                              <Chip
+                                label={task.task_priority || 'MEDIUM'}
+                                size="small"
+                                sx={{ bgcolor: getPriorityColor(task.task_priority), color: 'white' }}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <Chip
+                                label={task.status}
+                                size="small"
+                                sx={{ bgcolor: getStatusColor(task.status), color: 'white' }}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              {task.due_date 
+                                ? new Date(task.due_date).toLocaleDateString() 
+                                : 'Not set'}
+                            </TableCell>
+                            <TableCell>
+                              {task.module_name && (
+                                <Chip icon={<Folder />} label={task.module_name} size="small" variant="outlined" />
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   )}
                 </CardContent>
               </Card>
             </Grid>
-            <Grid item xs={12} md={6}>
+
+            <Grid item xs={12} md={6} lg={4}>
               <Card>
-                <CardHeader title="Task Status Overview" />
+                <CardHeader title="Top Performers" />
                 <CardContent>
-                  <Grid container spacing={2}>
-                    {statusColumns.map((status) => {
-                      const count = getTasksByStatus(status).length;
-                      return (
-                        <Grid item xs={6} md={4} key={status}>
-                          <Box sx={{ textAlign: 'center', p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
-                            <Typography variant="h3" sx={{ color: getStatusColor(status) }}>
-                              {count}
-                            </Typography>
-                            <Typography variant="caption" color="textSecondary">
-                              {status}
-                            </Typography>
-                          </Box>
-                        </Grid>
-                      );
-                    })}
-                  </Grid>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {['Alice Johnson', 'Bob Smith', 'Charlie Brown', 'Diana Prince'].map((name, idx) => (
+                      <Box key={name} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="body2" fontWeight="bold">{idx + 1}.</Typography>
+                          <Typography variant="body2">{name}</Typography>
+                        </Box>
+                        <Chip label={`${Math.floor(Math.random() * 15 + 10)} tasks`} size="small" />
+                      </Box>
+                    ))}
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>
-            <Grid item xs={12} md={6}>
-              <Card>
-                <CardHeader title="Daily Focus" />
-                <CardContent>
-                  <Alert severity="success">
-                    <Typography variant="subtitle2" gutterBottom>Today's Priority Tasks</Typography>
-                    <Typography variant="body2">
-                      You have {getDailyTasks().length} task(s) in progress. Focus on completing 1-3 tasks per day for maximum productivity.
-                    </Typography>
-                    <Box sx={{ mt: 2 }}>
-                      {getDailyTasks().map((task, idx) => (
-                        <Typography key={task.task_module_wise_uuid} variant="body2" sx={{ mt: 1 }}>
-                          • {task.title}
-                        </Typography>
-                      ))}
-                    </Box>
-                  </Alert>
-                </CardContent>
-              </Card>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AppWidget
+                title="Task Completion Rate"
+                total={92}
+                icon="solar:check-circle-bold"
+                chart={{ series: 92 }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={4}>
+              <AppWidget
+                title="Daily Productivity"
+                total={85}
+                icon="solar:graph-up-bold"
+                chart={{
+                  series: 85,
+                  colors: [theme.palette.success.light, theme.palette.success.main],
+                }}
+                sx={{ bgcolor: 'success.dark' }}
+              />
             </Grid>
           </Grid>
         </TabPanel>
