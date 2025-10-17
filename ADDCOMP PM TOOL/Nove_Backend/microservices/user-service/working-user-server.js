@@ -593,6 +593,16 @@ app.put("/api/v1/user/:id", async (req, res) => {
       }
     });
 
+    // Transform photo object to string if needed (frontend sends { path: 'file.jpg' })
+    if (filteredUpdateData.photo && typeof filteredUpdateData.photo === 'object') {
+      filteredUpdateData.photo = filteredUpdateData.photo.path || null;
+    }
+
+    // Transform signature object to string if needed
+    if (filteredUpdateData.signature && typeof filteredUpdateData.signature === 'object') {
+      filteredUpdateData.signature = filteredUpdateData.signature.path || null;
+    }
+
     // Add update timestamp
     filteredUpdateData.insert_ts = new Date();
 
@@ -773,6 +783,16 @@ app.post("/api/v1/user/update-profile", async (req, res) => {
         filteredUpdateData[key] = updateData[key];
       }
     });
+
+    // Transform photo object to string if needed (frontend sends { path: 'file.jpg' })
+    if (filteredUpdateData.photo && typeof filteredUpdateData.photo === 'object') {
+      filteredUpdateData.photo = filteredUpdateData.photo.path || null;
+    }
+
+    // Transform signature object to string if needed
+    if (filteredUpdateData.signature && typeof filteredUpdateData.signature === 'object') {
+      filteredUpdateData.signature = filteredUpdateData.signature.path || null;
+    }
 
     // Add update timestamp
     filteredUpdateData.insert_ts = new Date();
