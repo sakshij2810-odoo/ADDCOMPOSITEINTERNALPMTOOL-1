@@ -164,12 +164,14 @@ export function OverviewAppView() {
             title="Task Distribution"
             subheader="Tasks by status"
             chart={{
-              series: taskStats?.tasksByStatus.map((item) => ({
-                label: item.status,
-                value: item.count,
-              })) || [
-                { label: 'No Data', value: 1 },
-              ],
+              series: (taskStats?.tasksByStatus && taskStats.tasksByStatus.length > 0)
+                ? taskStats.tasksByStatus.map((item) => ({
+                    label: item.status,
+                    value: item.count,
+                  }))
+                : [
+                    { label: 'No Data', value: 1 },
+                  ],
             }}
           />
         </Grid>
@@ -180,15 +182,15 @@ export function OverviewAppView() {
             title="Projects Over Time"
             subheader={`${dashboardStats?.projects.total || 0} total projects`}
             chart={{
-              categories: projectStats?.projectsByMonth.map((item) => item.month) || [
-                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-              ],
+              categories: (projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0)
+                ? projectStats.projectsByMonth.map((item) => item.month)
+                : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
               series: [
                 {
                   name: 'Projects',
-                  data: projectStats?.projectsByMonth.map((item) => item.count) || [
-                    6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17,
-                  ],
+                  data: (projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0)
+                    ? projectStats.projectsByMonth.map((item) => item.count)
+                    : [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17],
                 },
               ],
             }}
