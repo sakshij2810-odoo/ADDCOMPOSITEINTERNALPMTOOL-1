@@ -4,7 +4,8 @@ import React, { useEffect } from 'react'
 import { MuiFormFields } from 'src/mui-components/FormHooks'
 import { MuiStandardDialog } from 'src/mui-components/MuiDialogs/MuiStandardDialog'
 import { defaultWorkHistoryProfile, IWorkHistoryProfile } from 'src/redux'
-import { work_profile_employement_type_list, work_profile_loaction_type_list } from 'src/redux/child-reducers/leads/private-leads/private-leads.constants'
+// TODO: Leads module removed - define constants locally if needed
+// import { work_profile_employement_type_list, work_profile_loaction_type_list } from 'src/redux/child-reducers/leads/private-leads/private-leads.constants'
 import { NocCodeAutoSearch } from 'src/views/application/programs/noc-codes/auto-search/NocCodeAutoSearch'
 
 

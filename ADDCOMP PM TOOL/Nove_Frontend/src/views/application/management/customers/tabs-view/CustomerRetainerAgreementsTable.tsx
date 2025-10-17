@@ -12,7 +12,9 @@ import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { DataTableV2RowRenderType } from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
-import { clearMultipleDocumentStateSync, clearPrivateLeadsFullStateSync, createTabsWithRecordcounts, defaultRetainerAgreement, fetchMultipleDocumentForLeadsAsync, fetchRetainerAgrewementWithArgsAsync, fetchSinglePrivateLeadWithArgsAsync, upsertSingleRetainerAgrewementWithCallbackAsync } from 'src/redux/child-reducers';
+// TODO: Remove leads module - commented out leads-related imports
+// import { clearMultipleDocumentStateSync, clearPrivateLeadsFullStateSync, createTabsWithRecordcounts, defaultRetainerAgreement, fetchMultipleDocumentForLeadsAsync, fetchRetainerAgrewementWithArgsAsync, fetchSinglePrivateLeadWithArgsAsync, upsertSingleRetainerAgrewementWithCallbackAsync } from 'src/redux/child-reducers';
+import { createTabsWithRecordcounts, defaultRetainerAgreement, fetchRetainerAgrewementWithArgsAsync, upsertSingleRetainerAgrewementWithCallbackAsync } from 'src/redux/child-reducers';
 
 import { useParams, useRouter } from 'src/routes/hooks';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
@@ -21,10 +23,10 @@ import { removeUnderScore } from 'src/utils/format-word';
 import { Label } from 'src/components/label';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { useSetState } from 'src/hooks/use-set-state';
-// TODO: Fix broken imports - files don't exist
+// TODO: Fix broken imports - leads module removed
 // import { CreateNewRetainerAgreementDailog } from 'src/views/application/leads/private-leads/tabs-view/RetainerAgreement/dialogs/CreateNewRetainerAgreementDailog';
 // import { PreviewRetainerAgreementDialog } from 'src/views/application/leads/private-leads/tabs-view/RetainerAgreement/dialogs/PreviewRetainerAgreementDialog';
-import { DocumentStatusRenderer, SignDocumentButton } from 'src/views/application/leads/documents/components';
+// import { DocumentStatusRenderer, SignDocumentButton } from 'src/views/application/leads/documents/components';
 import { useCustomerContext } from '../provider';
 
 export const CustomerRetainerAgreementsTable = () => {
@@ -44,11 +46,12 @@ export const CustomerRetainerAgreementsTable = () => {
         loading: recordCountLoading
     } = useRecordCountStore();
 
+    // TODO: Fix state selector - leads module removed
     const {
         data: multipleDataArray,
         count: totalCount,
         loading: dataLoading
-    } = useAppSelector((storeState: IStoreState) => storeState.leads.leads.single_lead_retainer_agreement_list);
+    } = useAppSelector((storeState: IStoreState) => storeState.customers?.single_customer_retainer_agreement_list || { data: [], count: 0, loading: ILoadState.idle });
 
 
 
@@ -111,7 +114,8 @@ export const CustomerRetainerAgreementsTable = () => {
                 renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
                 width: '120px',
                 onRowCellRender: (value, row: IRetainerAgreement) =>
-                    <DocumentStatusRenderer status={row.document_status as any} />
+                    // TODO: DocumentStatusRenderer removed with leads module
+                    <Label color={row.document_status === 'APPROVED' ? 'success' : 'warning'}>{row.document_status || '-'}</Label>
             },
             {
                 key: "view",
@@ -135,7 +139,8 @@ export const CustomerRetainerAgreementsTable = () => {
                 fieldName: "status",
                 renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
                 onRowCellRender: (value, row: IRetainerAgreement) =>
-                    <DocumentStatusRenderer status={row.signed_status as any} />
+                    // TODO: DocumentStatusRenderer removed with leads module  
+                    <Label color={row.signed_status === 'SIGNED' ? 'success' : 'warning'}>{row.signed_status || '-'}</Label>
             },
             {
                 key: "client_name",

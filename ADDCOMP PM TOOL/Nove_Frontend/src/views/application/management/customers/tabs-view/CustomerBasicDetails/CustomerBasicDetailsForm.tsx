@@ -20,7 +20,9 @@ import { ListItemIcon } from '@mui/material'
 import { AdjustOutlined, Circle } from '@mui/icons-material'
 import { useCustomerContext } from '../../provider'
 import { UserBranchAutoSearch } from '../../../user-profiles'
-import { isValidEmail } from 'src/views/application/leads/private-leads/ManageSinglePrivateLead'
+// TODO: Leads module removed - define helper locally
+// import { isValidEmail } from 'src/views/application/leads/private-leads/ManageSinglePrivateLead'
+const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 
 export const CustomerBasicDetailsForm = () => {

@@ -4,7 +4,9 @@ import axios_base_api, { server_base_endpoints } from "src/utils/axios-base-api"
 import { uploadFile } from "src/mui-components/FileUpload/utils"
 import { IDynamicFileObject } from "src/types/IDynamicObject"
 import { uploadCompanyDocuments } from "./company-info.helpers"
-import { isNullObjectKeys } from "../../leads/private-leads/private-leads.helpers"
+// TODO: Leads module removed - define helper locally
+// import { isNullObjectKeys } from "../../leads/private-leads/private-leads.helpers"
+const isNullObjectKeys = (obj: any) => Object.keys(obj || {}).length === 0;
 import { defaultCompanyInformation } from "./company-info.state"
 import { createAsyncThunkPostWrapper } from "src/redux/store.wrapper"
 
