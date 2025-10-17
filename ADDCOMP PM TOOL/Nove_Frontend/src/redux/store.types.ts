@@ -5,21 +5,15 @@ import type { IDataTableV2DateState } from 'src/mui-components/TableV2/preDefine
 import type { IDatatableV2AdvancedSearchFilter } from 'src/mui-components/TableV2/preDefinedPlugins/SearchFilter/SearchFilter.types';
 
 import type {
-  ICRSDrawState,
   ICustomerAutomationState,
-  ICustomerState,
-  IDocumentState,
   IGeneralState,
   ILoadingAndSnackbarState,
   IMessagesState,
-  INocCodeState,
-  IPrivateLeadState,
   IProjectState,
   IQuestionnaireState,
   IScheduleTaskState,
   ISecurityState,
   IServiceState,
-  IStudyProgramState,
   ITaskBoardState,
   ITaskCalenderState,
   ITaskCategoryState,
@@ -71,14 +65,7 @@ export interface ISearchQueryParamsV2 {
 
 export interface IStoreState {
   general: IGeneralState;
-  leads: {
-    leads: IPrivateLeadState;
-    crsDraws: ICRSDrawState;
-    nocCodes: INocCodeState;
-    studyPrograms: IStudyProgramState;
-    customers: ICustomerState;
-    documents: IDocumentState;
-  };
+
   comments: ICommentState;
   message: IMessagesState;
   common: ICommonState;

@@ -1,18 +1,13 @@
 /* eslint-disable import/no-cycle */
 import {
   defaultBranchState,
-  defaultCRSDrawState,
   defaultCustomerAutomationState,
   defaultCustomerState,
-  defaultDocumentState,
   defaultGeneralState,
   defaultLoadingAndSnackbarState,
-  defaultNocCodeState,
-  defaultPrivateLeadState,
   defaultQuestionnaireState,
   defaultSecurityState,
   defaultServiceState,
-  defaultStudyProgramState,
   initialMessagesState,
   initialTemplateState,
   initialTaskListState,
@@ -33,14 +28,7 @@ import type { IStoreState } from './store.types';
 
 export const defaultStoreState: IStoreState = {
   general: defaultGeneralState,
-  leads: {
-    leads: defaultPrivateLeadState,
-    crsDraws: defaultCRSDrawState,
-    nocCodes: defaultNocCodeState,
-    studyPrograms: defaultStudyProgramState,
-    customers: defaultCustomerState,
-    documents: defaultDocumentState,
-  },
+
   comments: defaultCommentState,
   message: initialMessagesState,
   common: defaultCommonState,

@@ -45,7 +45,10 @@ export function Router() {
       ) : (
         <AuthGuard>{appLayoutContent}</AuthGuard>
       ),
-      children: ([{ element: <IndexPage />, index: true }] as any[])
+      children: [
+        { element: <IndexPage />, index: true },
+        { path: main_app_routes.app.dashboard.root, element: <IndexPage /> },
+      ]
         .concat(configurationRoutes)
         .concat(managementRoutes)
         .concat(componentsRoute)
@@ -55,11 +58,6 @@ export function Router() {
         .concat(chatsRoutes)
         .concat(tasksRoutes)
         .concat(projectsRoutes),
-      // .concat(resourcesRoutes)
-      // .concat(analyticsRoutes)
-      // .concat(reportsRoutes)
-      // .concat(adminRoutes)
-      // .concat(mobileRoutes),
     },
 
     // Auth
