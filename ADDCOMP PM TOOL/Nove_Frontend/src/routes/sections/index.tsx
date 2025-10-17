@@ -7,7 +7,6 @@ import { authRoutes } from './auth';
 import { DashboardLayout } from 'src/layouts/dashboard';
 import { AuthGuard } from 'src/auth/guard';
 import { LoadingScreen } from 'src/components/loading-screen';
-import { leadsRoutes } from 'src/views/application/leads';
 import { configurationRoutes } from 'src/views/application/configuration';
 import { managementRoutes } from 'src/views/application/management';
 import { componentsRoute } from 'src/views/components/AppComponents.router';
@@ -46,7 +45,7 @@ export function Router() {
       ) : (
         <AuthGuard>{appLayoutContent}</AuthGuard>
       ),
-      children: [{ element: <IndexPage />, index: true }, ...leadsRoutes]
+      children: ([{ element: <IndexPage />, index: true }] as any[])
         .concat(configurationRoutes)
         .concat(managementRoutes)
         .concat(componentsRoute)

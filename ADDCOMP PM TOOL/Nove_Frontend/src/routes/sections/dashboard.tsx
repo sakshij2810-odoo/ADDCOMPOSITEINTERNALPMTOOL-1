@@ -1,16 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
-
 import { CONFIG } from 'src/config-global';
 import { DashboardLayout } from 'src/layouts/dashboard';
-import { privateLeadsRoute } from 'src/views/application/leads/private-leads/PrivateLeads.router';
-
 import { LoadingScreen } from 'src/components/loading-screen';
-
 import { AuthGuard } from 'src/auth/guard';
 import { companyRoute } from 'src/views/application/configuration/company/Company.router';
 import { userProfilesRoutes } from 'src/views/application/management/user-profiles/UserProfiles.router';
-import { leadsRoutes } from 'src/views/application/leads';
 import { managementRoutes } from 'src/pages/dashboard/management';
 import { appSecurityRoutes } from 'src/views/application/management/security/Security.router';
 import { settingsRoutes } from 'src/views/application/settings';
@@ -99,7 +94,7 @@ export const dashboardRoutes = [
       { path: 'booking', element: <OverviewBookingPage /> },
       { path: 'file', element: <OverviewFilePage /> },
       { path: 'course', element: <OverviewCoursePage /> },
-      ...leadsRoutes,
+
       ...companyRoute,
       ...userProfilesRoutes,
       ...managementRoutes,
