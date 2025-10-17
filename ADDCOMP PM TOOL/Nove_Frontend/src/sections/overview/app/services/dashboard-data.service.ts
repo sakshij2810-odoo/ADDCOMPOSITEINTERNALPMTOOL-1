@@ -66,7 +66,7 @@ export const fetchDashboardStats = async (): Promise<DashboardStats> => {
     const [tasksRes, projectsRes, usersRes, branchesRes] = await Promise.allSettled([
       axios_base_api.get('/api/v1/task/get-tasks?pageNo=1&itemPerPage=1000'),
       axios_base_api.get('/api/v1/project/get-projects?pageNo=1&itemPerPage=1000'),
-      axios_base_api.get('/api/v1/user/get-users?pageNo=1&itemPerPage=1000'),
+      axios_base_api.get('/api/v1/user/get-user'),
       axios_base_api.get('/api/v1/branch/get-branches?pageNo=1&itemPerPage=100'),
     ]);
 
@@ -237,7 +237,7 @@ export const fetchProjectDistribution = async (): Promise<ProjectStats> => {
 
 export const fetchUserDistribution = async (): Promise<UserDistribution> => {
   try {
-    const response = await axios_base_api.get('/api/v1/user/get-users?pageNo=1&itemPerPage=1000');
+    const response = await axios_base_api.get('/api/v1/user/get-user');
     const users = response.data.data || [];
 
     const roleGroups: Record<string, number> = {};
