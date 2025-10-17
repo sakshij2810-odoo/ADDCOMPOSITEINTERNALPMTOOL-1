@@ -14,7 +14,7 @@ export const uploadFile = async (
     formdata.append('files', file);
     formdata.append('module_name', module_name);
     formdata.append('as_payload', JSON.stringify(asPayload));
-    const res = await api.post('/general/upload-files', formdata);
+    const res = await axios_base_api.post('/general/upload-files', formdata);
     const data: string[] = res.data.data;
     if (data.length > 0) {
       return data[0];
@@ -55,7 +55,7 @@ export const uploadImage = async (image: File | null) => {
   if (image) {
     const formdata = new FormData();
     formdata.append('image', image);
-    const res = await api.post('/user/upload-image', formdata);
+    const res = await axios_base_api.post('/user/upload-image', formdata);
     const data: string = res.data.data[0].imagePath || '';
     if (data.length > 0) {
       return data;

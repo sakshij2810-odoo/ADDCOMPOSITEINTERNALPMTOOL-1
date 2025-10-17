@@ -1,5 +1,5 @@
-import React from "react";
-import { styled } from "@mui/material/styles";
+import React from 'react';
+import { styled } from '@mui/material/styles';
 import {
   Box,
   Checkbox,
@@ -12,11 +12,11 @@ import {
   Select,
   SelectProps,
   Typography,
-} from "@mui/material";
-import { ISelectOption } from "../../constants/types";
-import { ClearIcon } from "@mui/x-date-pickers";
-import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
-import { CustomFormLabel } from "./CustomFormLabel";
+} from '@mui/material';
+import { ISelectOption } from '../../constants/types';
+import { ClearIcon } from '@mui/x-date-pickers';
+import { CustomFormLabel } from './CustomFormLabel';
+import { ErrorMessage } from 'formik';
 
 const ITEM_HEIGHT = 50;
 const ITEM_PADDING_TOP = 8;
@@ -28,14 +28,14 @@ const MenuProps = {
       width: 250,
     },
     sx: {
-      "& .MuiMenuItem-root": {
-        minHeight: "32px",
-        paddingTop: "4px",
-        paddingBottom: "4px",
-        fontSize: "0.85rem",
+      '& .MuiMenuItem-root': {
+        minHeight: '32px',
+        paddingTop: '4px',
+        paddingBottom: '4px',
+        fontSize: '0.85rem',
       },
-      "& .MuiCheckbox-root": {
-        padding: "4px",
+      '& .MuiCheckbox-root': {
+        padding: '4px',
       },
     },
   },
@@ -44,15 +44,14 @@ const MenuProps = {
 export const CustomSelect = styled((props: SelectProps) => (
   <Select {...props} MenuProps={MenuProps} />
 ))(({ theme }) => ({
-  "& .MuiSelect-select": {
-    color: "#767e89",
-    padding: "9px 13px",
-    fontSize: "0.87rem",
+  '& .MuiSelect-select': {
+    color: '#767e89',
+    padding: '9px 13px',
+    fontSize: '0.87rem',
   },
-  "& .MuiOutlinedInput-notchedOutline": {
-    borderRadius: "5px",
-    borderColor:
-      theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.12)" : "#dee3e9",
+  '& .MuiOutlinedInput-notchedOutline': {
+    borderRadius: '5px',
+    borderColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : '#dee3e9',
   },
 }));
 
@@ -67,7 +66,7 @@ interface ICustomSelectProps extends SelectProps {
 }
 
 const CustomClearIcon = styled(ClearIcon)(() => ({
-  fontSize: "1.2rem",
+  fontSize: '1.2rem',
 }));
 
 const ClearButton = styled(IconButton)(({ theme }) => ({
@@ -75,7 +74,7 @@ const ClearButton = styled(IconButton)(({ theme }) => ({
 }));
 
 export const ControlledCustomSelect: React.FC<ICustomSelectProps> = (props) => {
-  const renderPlaceholder = () => props.placeholder || "Select One";
+  const renderPlaceholder = () => props.placeholder || 'Select One';
 
   const handleClear = () => {
     if (props.onClear) props.onClear();
@@ -85,7 +84,7 @@ export const ControlledCustomSelect: React.FC<ICustomSelectProps> = (props) => {
     if (props.multiple) {
       return Array.isArray(props.value) ? props.value : [];
     }
-    return props.value || "";
+    return props.value || '';
   };
 
   return (
@@ -97,17 +96,13 @@ export const ControlledCustomSelect: React.FC<ICustomSelectProps> = (props) => {
         displayEmpty
         renderValue={(selected) => {
           if (!selected || (Array.isArray(selected) && selected.length === 0)) {
-            return (
-              <Typography sx={{ color: "#767e89" }}>
-                {renderPlaceholder()}
-              </Typography>
-            );
+            return <Typography sx={{ color: '#767e89' }}>{renderPlaceholder()}</Typography>;
           }
           return getLabelFromValue(selected, props.options);
         }}
         endAdornment={
           props.clearable && props.value ? (
-            <InputAdornment position="end" sx={{ marginRight: "7px" }}>
+            <InputAdornment position="end" sx={{ marginRight: '7px' }}>
               <ClearButton onClick={handleClear}>
                 <CustomClearIcon />
               </ClearButton>
@@ -119,10 +114,7 @@ export const ControlledCustomSelect: React.FC<ICustomSelectProps> = (props) => {
           <MenuItem key={option.value} value={option.value}>
             {props.multiple && (
               <Checkbox
-                checked={
-                  Array.isArray(props.value) &&
-                  props.value.includes(option.value)
-                }
+                checked={Array.isArray(props.value) && props.value.includes(option.value)}
               />
             )}
             {option.label}
@@ -135,10 +127,7 @@ export const ControlledCustomSelect: React.FC<ICustomSelectProps> = (props) => {
   );
 };
 
-const getLabelFromValue = (
-  value: any,
-  options: ICustomSelectProps["options"],
-) => {
+const getLabelFromValue = (value: any, options: ICustomSelectProps['options']) => {
   if (Array.isArray(value)) {
     const data = options.filter((option) => value.includes(option.value));
 
@@ -150,10 +139,10 @@ const getLabelFromValue = (
       return (
         <Box
           sx={{
-            display: "flex",
-            flexWrap: "nowrap",
+            display: 'flex',
+            flexWrap: 'nowrap',
             gap: 0.5,
-            alignItems: "center",
+            alignItems: 'center',
           }}
         >
           {visibleItems.map((x) => (
@@ -163,9 +152,9 @@ const getLabelFromValue = (
             label={`+${remainingCount}`}
             size="small"
             sx={{
-              backgroundColor: "#e0e0e0",
-              color: "#666",
-              fontWeight: "bold",
+              backgroundColor: '#e0e0e0',
+              color: '#666',
+              fontWeight: 'bold',
             }}
           />
         </Box>
@@ -174,7 +163,7 @@ const getLabelFromValue = (
 
     // If 2 or fewer items, show all
     return (
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
         {data.map((x) => (
           <Chip key={x.value} label={x.label} size="small" />
         ))}
@@ -183,26 +172,24 @@ const getLabelFromValue = (
   }
 
   const option = options.find((option) => option.value === value);
-  return option ? option.label : "";
+  return option ? option.label : '';
 };
 
-interface ICustomSelectorProps extends Omit<SelectProps, "error"> {
+interface ICustomSelectorProps extends Omit<SelectProps, 'error'> {
   label?: string;
   options: string[] | number[];
   error?: string;
   readOnlyMode?: boolean;
 }
 
-export const CustomSelectorWithLabel: React.FC<ICustomSelectorProps> = (
-  props,
-) => {
+export const CustomSelectorWithLabel: React.FC<ICustomSelectorProps> = (props) => {
   const { error, label, readOnlyMode, ...restProps } = props;
   return (
     <>
       {label && <CustomFormLabel>{label}</CustomFormLabel>}
       {props.readOnlyMode ? (
-        <Typography variant="body1" padding={1} fontSize={"0.8rem"}>
-          <>{props.value || "--"}</>
+        <Typography variant="body1" padding={1} fontSize={'0.8rem'}>
+          <>{props.value || '--'}</>
         </Typography>
       ) : (
         <CustomSelect
@@ -227,8 +214,8 @@ export const CustomSelectorWithLabel: React.FC<ICustomSelectorProps> = (
         <Typography
           variant="body2"
           sx={{
-            fontSize: "0.75rem",
-            color: "#e46a76",
+            fontSize: '0.75rem',
+            color: '#e46a76',
             marginLeft: 2,
             marginTop: 0.75,
           }}

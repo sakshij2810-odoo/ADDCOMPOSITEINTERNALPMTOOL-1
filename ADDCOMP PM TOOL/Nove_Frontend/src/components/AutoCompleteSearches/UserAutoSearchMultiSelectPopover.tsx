@@ -25,10 +25,10 @@ import {
 import { Search, Close, PersonAdd } from '@mui/icons-material';
 import { debounce } from 'lodash';
 import axios_base_api from 'src/utils/axios-base-api';
-import { IUser } from 'src/redux/UserProfileList/userProfile.types';
 import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { useLoggedInUserInfo } from 'src/hooks';
 import GroupIcon from '@mui/icons-material/Group';
+import { IUserProfile } from 'src/redux';
 
 interface IUsers {
   user_uuid: string;
@@ -68,7 +68,7 @@ export const UserAutoSearchMultiSelectPopover: React.FC<IUserAutoSearchMultiSele
 }) => {
   // const { company } = useBillingCompanyContext();
   const company = { customer_uuid: null };
-  const { userInfo } = useAuth();
+  const { user: userInfo } = useAuth();
   const { email: loginedUserEmail } = useLoggedInUserInfo();
 
   const [usersList, setUsersList] = useState<IUsers[]>([]);
@@ -120,8 +120,8 @@ export const UserAutoSearchMultiSelectPopover: React.FC<IUserAutoSearchMultiSele
 
   const assignToMeOption: IUsers = useMemo(
     () => ({
-      user_uuid: userInfo?.user.user_uuid ?? 'current-user',
-      user_name: `${userInfo?.user.first_name ?? ''} ${userInfo?.user.last_name ?? ''}`.trim(),
+      user_uuid: userInfo?.user_uuid ?? 'current-user',
+      user_name: `${userInfo?.first_name ?? ''} ${userInfo?.last_name ?? ''}`.trim(),
       user_email: loginedUserEmail ?? '',
       _group: 'Me',
     }),
@@ -149,7 +149,7 @@ export const UserAutoSearchMultiSelectPopover: React.FC<IUserAutoSearchMultiSele
         });
 
         const apiData = Array.isArray(res.data.data) ? res.data.data : [];
-        const data: IUsers[] = apiData.map((user: IUser) => ({
+        const data: IUsers[] = apiData.map((user: IUserProfile) => ({
           user_uuid: user.user_uuid,
           user_name: `${user.first_name} ${user.last_name ?? ''}`.trim(),
           user_email: user.email,

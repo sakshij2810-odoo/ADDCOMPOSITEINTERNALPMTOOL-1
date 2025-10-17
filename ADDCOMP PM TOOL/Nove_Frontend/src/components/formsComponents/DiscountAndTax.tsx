@@ -1,8 +1,8 @@
-import { Grid, InputAdornment, Switch, Typography } from "@mui/material";
-import React, { useState } from "react";
-import { isNotNull } from "../../helpers/isNotNull";
-import { TextFieldWithLabel } from "../TextFieldWithLabel/TextFieldWithLabel";
-import { displayPriceFormat } from "../../helpers/displayPriceFormat";
+import { Grid, InputAdornment, Switch, TextField, Typography } from '@mui/material';
+import React, { useState } from 'react';
+import { isNotNull } from '../../helpers/isNotNull';
+import { displayPriceFormat } from '../../helpers/displayPriceFormat';
+import { TextFieldWithLabel } from './TextFieldWithLabel';
 
 export interface IDiscountAndTaxFieldProps {
   disabledAll?: boolean;
@@ -33,7 +33,7 @@ export const DiscountAndTaxField: React.FC<IDiscountAndTaxFieldProps> = ({
           fullWidth
           type="number"
           value={isNotNull(percentage)}
-          onChange={(evt) => {
+          onChange={(evt: any) => {
             setShowAmountType(false);
             onPercentageChange(Number(evt.target.value));
             if (isNotNull(evt.target.value) === 0) {
@@ -46,13 +46,8 @@ export const DiscountAndTaxField: React.FC<IDiscountAndTaxFieldProps> = ({
           }}
         />
       </Grid>
-      <Grid
-        item
-        xs={12}
-        md={4}
-        sx={{ display: "flex", alignItems: "center", mt: 5 }}
-      >
-        <Typography variant="h5" sx={{ color: "GrayText" }} fontWeight={600}>
+      <Grid item xs={12} md={4} sx={{ display: 'flex', alignItems: 'center', mt: 5 }}>
+        <Typography variant="h5" sx={{ color: 'GrayText' }} fontWeight={600}>
           %
         </Typography>
         <Switch
@@ -67,7 +62,7 @@ export const DiscountAndTaxField: React.FC<IDiscountAndTaxFieldProps> = ({
           }}
           disabled={disabledAll}
         />
-        <Typography variant="h5" sx={{ color: "GrayText" }} fontWeight={600}>
+        <Typography variant="h5" sx={{ color: 'GrayText' }} fontWeight={600}>
           Amount
         </Typography>
       </Grid>
@@ -80,7 +75,7 @@ export const DiscountAndTaxField: React.FC<IDiscountAndTaxFieldProps> = ({
             type="number"
             disabled={!showAmountType}
             value={isNotNull(percentageValue)}
-            onChange={(evt) => {
+            onChange={(evt: any) => {
               setShowAmountType(true);
               onPercentageValueChange(Number(evt.target.value));
             }}

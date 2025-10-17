@@ -1,6 +1,4 @@
 import axios_base_api, { server_base_endpoints } from 'src/utils/axios-base-api';
-
-import { TOKEN_STORAGE_KEY } from './constant';
 import { saveAuthUserIntoStorage, setSession } from './utils';
 import { IUserProfile } from 'src/redux';
 

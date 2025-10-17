@@ -48,9 +48,9 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
   return (
     <>
       <AccountButton
-        onClick={popover.onOpen}
-        photoURL={user?.photoURL}
-        displayName={user?.displayName}
+        onClick={handleOpenDrawer}
+        photoURL={user?.photoURL || '/assets/images/avatars/avatar_default.jpg'}
+        displayName={user?.displayName || 'User'}
         sx={sx}
         {...other}
       />

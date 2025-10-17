@@ -23,9 +23,9 @@ import {
 import { debounce } from 'lodash';
 import { CustomTextField } from 'src/mui-components/formsComponents';
 import axios_base_api from 'src/utils/axios-base-api';
-import { IUser } from 'src/redux/UserProfileList/userProfile.types';
 import { useAuthContext as useAuth } from 'src/auth/hooks';
 import { useLoggedInUserInfo } from 'src/hooks';
+import { IUserProfile } from 'src/redux';
 
 interface IUsers {
   user_uuid: string;
@@ -110,7 +110,7 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
           },
         });
 
-        const data: IUsers[] = res.data.data.map((user: IUser) => ({
+        const data: IUsers[] = res.data.data.map((user: IUserProfile) => ({
           user_uuid: user.user_uuid,
           user_name: `${user.first_name} ${user.last_name ?? ''}`.trim(),
           user_email: user.email,

@@ -60,7 +60,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
   const handleClickItem = useCallback(
     (path: string | ((user: any) => string)) => {
       if (path === '#') {
-        const referralItem = data.find(item => item.label === 'Referral');
+        const referralItem = data.find((item) => item.label === 'Referral');
         if (referralItem) {
           setOpenDialog(true);
           return;
@@ -97,8 +97,8 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
     <>
       <AccountButton
         onClick={handleOpenDrawer}
-        photoURL={user?.photoURL}
-        displayName={user?.displayName}
+        photoURL={user?.photoURL || '/assets/images/avatars/avatar_default.jpg'}
+        displayName={user?.displayName || 'User'}
         sx={sx}
         {...other}
       />
@@ -204,13 +204,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
         <Box sx={{ p: 2.5 }}>
           <SignOutButton onClose={handleCloseDrawer} />
         </Box>
-        {
-          openDialog && (
-            <ReferralDialog open={openDialog} onClose={handleCloseDialog} />
-          )
-        }
-
-  
+        {openDialog && <ReferralDialog open={openDialog} onClose={handleCloseDialog} />}
       </Drawer>
     </>
   );

@@ -1,6 +1,6 @@
 import { useAuthContext } from './use-auth-context';
 
 export function useLoggedInUserInfo() {
-  const { userInfo } = useAuthContext();
-  return userInfo;
+  const { user } = useAuthContext();
+  return user;
 }
