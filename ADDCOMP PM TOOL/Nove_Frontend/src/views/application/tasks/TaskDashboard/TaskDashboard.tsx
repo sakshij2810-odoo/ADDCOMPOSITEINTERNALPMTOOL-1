@@ -168,6 +168,7 @@ export const TaskDashboard: React.FC = () => {
 
         <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
           <Tabs value={tabValue} onChange={handleTabChange}>
+            <Tab label="Overview" />
             <Tab label="Kanban Board" />
             <Tab label="Daily Tasks (1-3)" />
             <Tab label="Calendar View" />
@@ -176,6 +177,95 @@ export const TaskDashboard: React.FC = () => {
         </Box>
 
         <TabPanel value={tabValue} index={0}>
+          <Grid container spacing={3}>
+            <Grid item xs={12}>
+              <Card>
+                <CardHeader title="Recent Tasks" />
+                <CardContent>
+                  {loading ? (
+                    <LinearProgress />
+                  ) : tasks.length === 0 ? (
+                    <Alert severity="info">No tasks found. Create your first task to get started!</Alert>
+                  ) : (
+                    <Box>
+                      {tasks.slice(0, 5).map((task) => (
+                        <Box key={task.task_module_wise_uuid} sx={{ mb: 2, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                            <Typography variant="subtitle1" fontWeight="bold">
+                              {task.title}
+                            </Typography>
+                            <Chip
+                              label={task.task_priority || 'MEDIUM'}
+                              size="small"
+                              sx={{ bgcolor: getPriorityColor(task.task_priority), color: 'white' }}
+                            />
+                          </Box>
+                          <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
+                            <Typography variant="caption" color="textSecondary">
+                              Assigned: {task.assigned_to_name || 'Unassigned'}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              Status: {task.status}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              Due: {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'Not set'}
+                            </Typography>
+                          </Box>
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Card>
+                <CardHeader title="Task Status Overview" />
+                <CardContent>
+                  <Grid container spacing={2}>
+                    {statusColumns.map((status) => {
+                      const count = getTasksByStatus(status).length;
+                      return (
+                        <Grid item xs={6} md={4} key={status}>
+                          <Box sx={{ textAlign: 'center', p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
+                            <Typography variant="h3" sx={{ color: getStatusColor(status) }}>
+                              {count}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              {status}
+                            </Typography>
+                          </Box>
+                        </Grid>
+                      );
+                    })}
+                  </Grid>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Card>
+                <CardHeader title="Daily Focus" />
+                <CardContent>
+                  <Alert severity="success">
+                    <Typography variant="subtitle2" gutterBottom>Today's Priority Tasks</Typography>
+                    <Typography variant="body2">
+                      You have {getDailyTasks().length} task(s) in progress. Focus on completing 1-3 tasks per day for maximum productivity.
+                    </Typography>
+                    <Box sx={{ mt: 2 }}>
+                      {getDailyTasks().map((task, idx) => (
+                        <Typography key={task.task_module_wise_uuid} variant="body2" sx={{ mt: 1 }}>
+                          • {task.title}
+                        </Typography>
+                      ))}
+                    </Box>
+                  </Alert>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+        </TabPanel>
+
+        <TabPanel value={tabValue} index={1}>
           {loading ? (
             <LinearProgress />
           ) : (
@@ -187,24 +277,32 @@ export const TaskDashboard: React.FC = () => {
                     sx={{
                       minWidth: 300,
                       maxWidth: 350,
-                      bgcolor: 'background.neutral',
+                      bgcolor: '#f5f5f5',
                       p: 2,
+                      borderRadius: 1,
                     }}
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Box
                           sx={{
-                            width: 12,
-                            height: 12,
+                            width: 10,
+                            height: 10,
                             borderRadius: '50%',
                             bgcolor: getStatusColor(status),
                           }}
                         />
-                        <Typography variant="subtitle1" fontWeight="bold">
+                        <Typography variant="subtitle1" fontWeight="600">
                           {status}
                         </Typography>
-                        <Chip label={getTasksByStatus(status).length} size="small" />
+                        <Chip 
+                          label={getTasksByStatus(status).length} 
+                          size="small"
+                          sx={{
+                            bgcolor: 'rgba(0, 0, 0, 0.08)',
+                            fontWeight: 700,
+                          }}
+                        />
                       </Box>
                     </Box>
 
@@ -276,7 +374,7 @@ export const TaskDashboard: React.FC = () => {
           )}
         </TabPanel>
 
-        <TabPanel value={tabValue} index={1}>
+        <TabPanel value={tabValue} index={2}>
           <Card>
             <CardHeader
               title="Daily Tasks (Core PRD Feature)"
@@ -332,7 +430,7 @@ export const TaskDashboard: React.FC = () => {
           </Card>
         </TabPanel>
 
-        <TabPanel value={tabValue} index={2}>
+        <TabPanel value={tabValue} index={3}>
           <Card>
             <CardHeader title="Calendar View" />
             <CardContent>
@@ -349,7 +447,7 @@ export const TaskDashboard: React.FC = () => {
           </Card>
         </TabPanel>
 
-        <TabPanel value={tabValue} index={3}>
+        <TabPanel value={tabValue} index={4}>
           <Card>
             <CardHeader title="All Tasks" />
             <CardContent>
