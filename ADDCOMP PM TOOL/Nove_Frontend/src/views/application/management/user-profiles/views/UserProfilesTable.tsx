@@ -187,6 +187,20 @@ const UserProfilesTable = () => {
         enableSorting: true,
       },
       {
+        key: 'job_title',
+        headerName: 'Job Title',
+        fieldName: 'job_title',
+        renderType: DataTableV2RowRenderType.TEXT_DARK,
+        enableSorting: true,
+      },
+      {
+        key: 'department',
+        headerName: 'Department',
+        fieldName: 'department',
+        renderType: DataTableV2RowRenderType.TEXT_DARK,
+        enableSorting: true,
+      },
+      {
         key: 'role_value',
         headerName: 'User Role',
         fieldName: 'role_value',
