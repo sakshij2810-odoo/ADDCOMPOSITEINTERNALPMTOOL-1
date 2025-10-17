@@ -21,8 +21,9 @@ import { removeUnderScore } from 'src/utils/format-word';
 import { Label } from 'src/components/label';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { useSetState } from 'src/hooks/use-set-state';
-import { CreateNewRetainerAgreementDailog } from 'src/views/application/leads/private-leads/tabs-view/RetainerAgreement/dialogs/CreateNewRetainerAgreementDailog';
-import { PreviewRetainerAgreementDialog } from 'src/views/application/leads/private-leads/tabs-view/RetainerAgreement/dialogs/PreviewRetainerAgreementDialog';
+// TODO: Fix broken imports - files don't exist
+// import { CreateNewRetainerAgreementDailog } from 'src/views/application/leads/private-leads/tabs-view/RetainerAgreement/dialogs/CreateNewRetainerAgreementDailog';
+// import { PreviewRetainerAgreementDialog } from 'src/views/application/leads/private-leads/tabs-view/RetainerAgreement/dialogs/PreviewRetainerAgreementDialog';
 import { DocumentStatusRenderer, SignDocumentButton } from 'src/views/application/leads/documents/components';
 import { useCustomerContext } from '../provider';
 
@@ -294,7 +295,8 @@ export const CustomerRetainerAgreementsTable = () => {
                 <Typography variant='body1' textAlign="center">No data available</Typography>
                 :
                 <DataTableV2 {...tasksTableProps} selectionMode='multiple' />}
-            {openUpsertDocumentDialog && (
+            {/* TODO: Restore when dialog components are created */}
+            {/* {openUpsertDocumentDialog && (
                 <CreateNewRetainerAgreementDailog
                     open={true}
                     data={openUpsertDocumentDialog}
@@ -306,7 +308,7 @@ export const CustomerRetainerAgreementsTable = () => {
                 open={true}
                 filePath={previewAgreement}
                 onClose={() => setPreviewAgreement(null)}
-            />}
+            />} */}
             {confirmDelete.state && <ConfirmDialog
                 open={true}
                 onClose={() => confirmDelete.onResetState()}

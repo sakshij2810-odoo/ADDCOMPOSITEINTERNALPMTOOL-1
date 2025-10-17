@@ -136,7 +136,6 @@ export const BoardCard: React.FC<IBoardCard> = (props) => {
             <Typography
               variant="caption"
               sx={{
-                display: 'block',
                 mb: 1.5,
                 color: 'text.secondary',
                 overflow: 'hidden',
