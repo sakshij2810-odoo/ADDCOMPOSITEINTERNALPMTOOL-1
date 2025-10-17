@@ -38,6 +38,8 @@ export const ProjectDashboard: React.FC = () => {
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const statusColumns = ['TODO', 'PROGRESS', 'HOLD', 'COMPLETED', 'ARCHIVE'];
+
   useEffect(() => {
     fetchProjects();
   }, []);
@@ -156,6 +158,7 @@ export const ProjectDashboard: React.FC = () => {
 
         <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
           <Tabs value={tabValue} onChange={handleTabChange}>
+            <Tab label="Overview" />
             <Tab label="Gantt Chart" />
             <Tab label="Resource Allocation" />
             <Tab label="Timeline View" />
@@ -164,6 +167,96 @@ export const ProjectDashboard: React.FC = () => {
         </Box>
 
         <TabPanel value={tabValue} index={0}>
+          <Grid container spacing={3}>
+            <Grid item xs={12}>
+              <Card>
+                <CardHeader title="Recent Projects" />
+                <CardContent>
+                  {loading ? (
+                    <LinearProgress />
+                  ) : projects.length === 0 ? (
+                    <Alert severity="info">No active projects found. Create your first project to get started!</Alert>
+                  ) : (
+                    <Box>
+                      {projects.slice(0, 5).map((project) => (
+                        <Box key={project.project_uuid} sx={{ mb: 2, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                            <Typography variant="subtitle1" fontWeight="bold">
+                              {project.project_name}
+                            </Typography>
+                            <Chip
+                              label={project.project_status}
+                              size="small"
+                              sx={{ bgcolor: getStatusColor(project.project_status), color: 'white' }}
+                            />
+                          </Box>
+                          <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
+                            <Typography variant="caption" color="textSecondary">
+                              Manager: {project.project_manager_name || 'Unassigned'}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              Type: {project.project_type || 'N/A'}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              Due: {project.expected_delivery_date ? new Date(project.expected_delivery_date).toLocaleDateString() : 'Not set'}
+                            </Typography>
+                          </Box>
+                          <LinearProgress
+                            variant="determinate"
+                            value={calculateProgress(project)}
+                            sx={{ height: 6, borderRadius: 3 }}
+                          />
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Card>
+                <CardHeader title="Project Status Distribution" />
+                <CardContent>
+                  <Grid container spacing={2}>
+                    {statusColumns.map((status) => {
+                      const count = projects.filter(p => p.project_status === status).length;
+                      return (
+                        <Grid item xs={6} key={status}>
+                          <Box sx={{ textAlign: 'center', p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
+                            <Typography variant="h3" sx={{ color: getStatusColor(status) }}>
+                              {count}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              {status}
+                            </Typography>
+                          </Box>
+                        </Grid>
+                      );
+                    })}
+                  </Grid>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Card>
+                <CardHeader title="Quick Actions" />
+                <CardContent>
+                  <Alert severity="info">
+                    <Typography variant="subtitle2" gutterBottom>Project Management</Typography>
+                    <ul style={{ margin: '8px 0' }}>
+                      <li>View detailed project timelines in Gantt Chart</li>
+                      <li>Manage team resources and allocations</li>
+                      <li>Track project milestones and dependencies</li>
+                      <li>Analyze project performance metrics</li>
+                    </ul>
+                  </Alert>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+        </TabPanel>
+
+        <TabPanel value={tabValue} index={1}>
           <Card>
             <CardHeader title="Project Timeline - Gantt Chart" />
             <CardContent>
@@ -212,7 +305,7 @@ export const ProjectDashboard: React.FC = () => {
           </Card>
         </TabPanel>
 
-        <TabPanel value={tabValue} index={1}>
+        <TabPanel value={tabValue} index={2}>
           <Card>
             <CardHeader title="Resource Allocation Matrix" />
             <CardContent>
@@ -228,7 +321,7 @@ export const ProjectDashboard: React.FC = () => {
           </Card>
         </TabPanel>
 
-        <TabPanel value={tabValue} index={2}>
+        <TabPanel value={tabValue} index={3}>
           <Card>
             <CardHeader title="Project Timeline View" />
             <CardContent>
@@ -245,7 +338,7 @@ export const ProjectDashboard: React.FC = () => {
           </Card>
         </TabPanel>
 
-        <TabPanel value={tabValue} index={3}>
+        <TabPanel value={tabValue} index={4}>
           <Card>
             <CardHeader title="Project Analytics" />
             <CardContent>
