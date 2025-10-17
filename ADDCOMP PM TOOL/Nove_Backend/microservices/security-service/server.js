@@ -1,15 +1,20 @@
 const express = require("express");
-const { Client } = require("pg");
+const { Pool } = require("pg");
 const cors = require("cors");
 
 const app = express();
 const PORT = process.env.SECURITY_SERVICE_PORT || process.env.PORT || 3008;
 
-// Database connection configuration
-const client = new Client({
+// Database connection configuration with Pool for better connection management
+const pool = new Pool({
   connectionString:
     process.env.DATABASE_URL ||
     "postgresql://sakshikalyanjadhav@localhost:5432/pm_platform",
+});
+
+// Handle pool errors to prevent crashes
+pool.on('error', (err) => {
+  console.error('❌ Unexpected database pool error:', err);
 });
 
 // Middleware
@@ -19,8 +24,9 @@ app.use(express.json());
 // Connect to database
 async function connectToDatabase() {
   try {
-    await client.connect();
+    const client = await pool.connect();
     console.log("✅ Connected to database successfully");
+    client.release();
   } catch (error) {
     console.error("❌ Database connection failed:", error);
     process.exit(1);
@@ -77,7 +83,7 @@ app.get("/get-user-roles", async (req, res) => {
       ORDER BY role_id DESC
     `;
 
-    const result = await client.query(query);
+    const result = await pool.query(query);
 
     console.log(`📊 [SECURITY SERVICE] Found ${result.rows.length} user roles`);
 
@@ -116,7 +122,7 @@ app.get("/api/v1/security/get-user-roles", async (req, res) => {
       ORDER BY role_id DESC
     `;
 
-    const result = await client.query(query);
+    const result = await pool.query(query);
 
     console.log(`📊 [SECURITY SERVICE] Found ${result.rows.length} user roles`);
 
@@ -148,7 +154,7 @@ app.get("/get-role-group", async (req, res) => {
       ORDER BY role_group_unique_id DESC
     `;
 
-    const result = await client.query(query);
+    const result = await pool.query(query);
 
     console.log(
       `📊 [SECURITY SERVICE] Found ${result.rows.length} role groups`
@@ -191,11 +197,11 @@ app.get("/api/v1/security/get-role-group", async (req, res) => {
       LIMIT $1 OFFSET $2
     `;
 
-    const result = await client.query(query, [itemPerPage, offset]);
+    const result = await pool.query(query, [itemPerPage, offset]);
 
     // Get total count for pagination
     const countQuery = "SELECT COUNT(*) as total FROM latest_role_group";
-    const countResult = await client.query(countQuery);
+    const countResult = await pool.query(countQuery);
     const totalRecords = parseInt(countResult.rows[0].total);
 
     console.log(
@@ -247,7 +253,7 @@ app.post("/upsert-roles", async (req, res) => {
 
     // Check if role exists
     const checkQuery = "SELECT role_uuid FROM user_roles WHERE role_uuid = $1";
-    const checkResult = await client.query(checkQuery, [role_uuid]);
+    const checkResult = await pool.query(checkQuery, [role_uuid]);
 
     let result;
     if (checkResult.rows.length > 0) {
@@ -264,7 +270,7 @@ app.post("/upsert-roles", async (req, res) => {
         WHERE role_uuid = $1
         RETURNING *
       `;
-      result = await client.query(updateQuery, [
+      result = await pool.query(updateQuery, [
         role_uuid,
         role_name,
         role_value,
@@ -283,7 +289,7 @@ app.post("/upsert-roles", async (req, res) => {
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
         RETURNING *
       `;
-      result = await client.query(insertQuery, [
+      result = await pool.query(insertQuery, [
         role_uuid,
         role_name,
         role_value,
@@ -320,7 +326,7 @@ app.post("/upsert-role-group", async (req, res) => {
     // Check if role group exists
     const checkQuery =
       "SELECT role_group_uuid FROM latest_role_group WHERE role_group_uuid = $1";
-    const checkResult = await client.query(checkQuery, [role_group_uuid]);
+    const checkResult = await pool.query(checkQuery, [role_group_uuid]);
 
     let result;
     if (checkResult.rows.length > 0) {
@@ -333,7 +339,7 @@ app.post("/upsert-role-group", async (req, res) => {
         WHERE role_group_uuid = $1
         RETURNING *
       `;
-      result = await client.query(updateQuery, [
+      result = await pool.query(updateQuery, [
         role_group_uuid,
         role_group,
         status,
@@ -347,7 +353,7 @@ app.post("/upsert-role-group", async (req, res) => {
         ) VALUES ($1, $2, $3, $4, NOW(), NOW())
         RETURNING *
       `;
-      result = await client.query(insertQuery, [
+      result = await pool.query(insertQuery, [
         role_group_uuid,
         role_group,
         status,
@@ -391,7 +397,7 @@ app.get("/get-role-module-content-access-permission", async (req, res) => {
       WHERE role_uuid = $1
     `;
 
-    const roleResult = await client.query(roleQuery, [role_uuid]);
+    const roleResult = await pool.query(roleQuery, [role_uuid]);
 
     if (roleResult.rows.length === 0) {
       return res
@@ -426,7 +432,7 @@ app.get("/get-role-module-content-access-permission", async (req, res) => {
       ORDER BY module_name, submodule_name
     `;
 
-    const moduleResult = await client.query(moduleQuery, [role_uuid]);
+    const moduleResult = await pool.query(moduleQuery, [role_uuid]);
 
     console.log(
       `📊 [SECURITY SERVICE] Found ${moduleResult.rows.length} module permissions for role ${role.role_name}`
@@ -519,7 +525,7 @@ app.get(
       WHERE role_uuid = $1
     `;
 
-      const roleResult = await client.query(roleQuery, [role_uuid]);
+      const roleResult = await pool.query(roleQuery, [role_uuid]);
 
       if (roleResult.rows.length === 0) {
         return res
@@ -554,7 +560,7 @@ app.get(
       ORDER BY module_name, submodule_name
     `;
 
-      const moduleResult = await client.query(moduleQuery, [role_uuid]);
+      const moduleResult = await pool.query(moduleQuery, [role_uuid]);
 
       console.log(
         `📊 [SECURITY SERVICE] Found ${moduleResult.rows.length} module permissions for role ${role.role_name}`
