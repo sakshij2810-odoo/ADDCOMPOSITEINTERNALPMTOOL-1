@@ -33,7 +33,7 @@ export const UserBranchAutoSearch: React.FC<IUserBranchAutoSearchProps> = (props
   const fetchSuggestion = async (searchableValue: string) => {
     setLoading(true);
     try {
-      const res = await axios_base_api.get(`/user/get-branch`, {
+      const res = await axios_base_api.get(`/api/v1/branch/get-branches`, {
         params: {
           ...(searchableValue?.length > 0 && {
             columns: JSON.stringify(['branch_name']),

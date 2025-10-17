@@ -155,8 +155,8 @@ export const server_base_endpoints = {
     get_customer_invoice: '/api/v1/customer/get-customer-invoice',
   },
   data_management: {
-    upsert_branch: '/api/v1/dataManagement/upsert-branch',
-    get_branch: '/api/v1/dataManagement/get-branch',
+    upsert_branch: '/api/v1/branch/upsert-branch',
+    get_branch: '/api/v1/branch/get-branches',
   },
   conversations: {
     get_conversation: '/api/v1/conversation/get-conversation',
