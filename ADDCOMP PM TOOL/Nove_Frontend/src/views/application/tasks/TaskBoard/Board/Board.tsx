@@ -332,7 +332,7 @@ export const Board: React.FC = () => {
         <MuiStandardCard sx={{ minHeight: '80vh' }}>
           <DragDropContext onDragEnd={handleDragEnd}>
             <Grid container spacing={2}>
-              <Grid item xs={14} md={3}>
+              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="TODO"
                   varaint="TODO"
@@ -371,7 +371,7 @@ export const Board: React.FC = () => {
                   )}
                 </Droppable>
               </Grid>
-              <Grid item xs={14} md={3}>
+              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="In Progress"
                   varaint="PROGRESS"
@@ -409,7 +409,7 @@ export const Board: React.FC = () => {
                   )}
                 </Droppable>
               </Grid>
-              <Grid item xs={14} md={3}>
+              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="On Hold"
                   varaint="HOLD"
@@ -447,7 +447,7 @@ export const Board: React.FC = () => {
                   )}
                 </Droppable>
               </Grid>
-              <Grid item xs={14} md={3}>
+              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="Completed"
                   varaint="COMPLETED"
