@@ -15,7 +15,7 @@ model TaskModuleWise {
   sub_module_name             String    @db.VarChar(255)
   module_reference_column     String?   @db.VarChar(255)
   module_reference_code_or_id String?   @db.VarChar(255)
-  task_name                   String    @db.VarChar(255)
+  title                       String    @db.VarChar(255)
   description                 String?
   task_completed_date         DateTime? @db.Timestamp(6)
   task_priority               String?   @db.VarChar(50)
