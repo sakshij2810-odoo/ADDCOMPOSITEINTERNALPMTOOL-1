@@ -114,7 +114,7 @@ export const AccountGeneralnformation = () => {
               }}
             >
               <MuiFormFields.MuiUploadAvatar
-                name="photoURL"
+                name="photo"
                 maxSize={3145728}
                 helperText={
                   <Typography
@@ -132,6 +132,12 @@ export const AccountGeneralnformation = () => {
                   </Typography>
                 }
                 value={values.photo}
+                onDrop={(acceptedFiles) => {
+                  const file = acceptedFiles[0];
+                  if (file) {
+                    setFieldValue('photo', file);
+                  }
+                }}
               />
             </MuiStandardCard>
           </Grid>
