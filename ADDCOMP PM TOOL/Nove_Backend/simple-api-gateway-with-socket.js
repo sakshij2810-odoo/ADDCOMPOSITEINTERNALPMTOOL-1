@@ -267,6 +267,12 @@ app.use("/api/v1/companyInformation", createDirectProxy(3005));
 // Branch Office Routes
 app.use("/api/v1/branch", createDirectProxy(3005));
 
+// Departments Routes
+app.use("/api/v1/departments", createDirectProxy(3005));
+
+// Roles Routes
+app.use("/api/v1/roles", createDirectProxy(3005));
+
 // Security Settings Routes
 app.use("/api/v1/security", createDirectProxy(3008));
 
