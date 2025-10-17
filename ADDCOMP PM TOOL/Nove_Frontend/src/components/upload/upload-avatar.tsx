@@ -3,6 +3,7 @@ import { useDropzone } from 'react-dropzone';
 
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
+import Avatar from '@mui/material/Avatar';
 
 import { varAlpha } from 'src/theme/styles';
 
@@ -22,6 +23,7 @@ export function UploadAvatar({
   disabled,
   helperText,
   className,
+  initials,
   ...other
 }: UploadProps) {
   const { getRootProps, getInputProps, isDragActive, isDragReject, fileRejections } = useDropzone({
@@ -45,9 +47,22 @@ export function UploadAvatar({
     }
   }, [value]);
 
-  const renderPreview = hasFile && (
+  const renderPreview = hasFile ? (
     <Image alt="avatar" src={preview} sx={{ width: 1, height: 1, borderRadius: '50%' }} />
-  );
+  ) : initials ? (
+    <Avatar
+      sx={{
+        width: 1,
+        height: 1,
+        fontSize: '2.5rem',
+        fontWeight: 600,
+        bgcolor: 'primary.main',
+        color: 'primary.contrastText',
+      }}
+    >
+      {initials}
+    </Avatar>
+  ) : null;
 
   const renderPlaceholder = (
     <Box

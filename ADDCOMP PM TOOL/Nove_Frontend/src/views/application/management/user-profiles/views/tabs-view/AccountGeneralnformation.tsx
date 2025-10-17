@@ -94,6 +94,14 @@ export const AccountGeneralnformation = () => {
     setValues(singleUserInfo);
   }, [singleUserInfo]);
 
+  const getUserInitials = () => {
+    const firstName = values.first_name || '';
+    const lastName = values.last_name || '';
+    const firstInitial = firstName.charAt(0).toUpperCase();
+    const lastInitial = lastName.charAt(0).toUpperCase();
+    return `${firstInitial}${lastInitial}`;
+  };
+
   useEffect(() => {
     return () => {
       dispatch(clearSingleUserProfileStateSync());
@@ -116,6 +124,7 @@ export const AccountGeneralnformation = () => {
               <MuiFormFields.MuiUploadAvatar
                 name="photo"
                 maxSize={3145728}
+                initials={getUserInitials()}
                 helperText={
                   <Typography
                     variant="caption"

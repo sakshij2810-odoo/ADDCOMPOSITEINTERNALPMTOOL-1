@@ -23,6 +23,7 @@ export type IUploadProps = DropzoneOptions & {
     placeholder?: React.ReactNode;
     value?: FileUploadType | FilesUploadType;
     onRemove?: (file: File | string) => void;
+    initials?: string;
 };
 
 // ----------------------------------------------------------------------
