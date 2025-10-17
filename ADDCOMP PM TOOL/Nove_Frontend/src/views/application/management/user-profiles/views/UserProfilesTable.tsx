@@ -225,14 +225,20 @@ const UserProfilesTable = () => {
   };
 
   React.useEffect(() => {
+    const allCount = multipleDataArray.length;
+    const activeCount = multipleDataArray.filter((u) => u.status === 'ACTIVE').length;
+    const inactiveCount = multipleDataArray.filter((u) => u.status === 'INACTIVE').length;
+    const blockedCount = multipleDataArray.filter((u) => u.status === 'BLOCKED').length;
+    const unauthorizedCount = multipleDataArray.filter((u) => u.status === 'UNAUTHORIZE').length;
+
     setTableTabs([
-      { label: 'All', value: '-1', variant: 'default', count: 0 },
-      { label: 'Active', value: 'ACTIVE', variant: 'success', count: 0 },
-      { label: 'In Active', value: 'ACTIVE', variant: 'error', count: 0 },
-      { label: 'blocked', value: 'BLOCKED', variant: 'grey', count: 0 },
-      { label: 'Unauthorize', value: 'UNAUTHORIZE ', variant: 'warning', count: 0 },
+      { label: 'All', value: '-1', variant: 'default', count: allCount },
+      { label: 'Active', value: 'ACTIVE', variant: 'success', count: activeCount },
+      { label: 'In Active', value: 'INACTIVE', variant: 'error', count: inactiveCount },
+      { label: 'blocked', value: 'BLOCKED', variant: 'grey', count: blockedCount },
+      { label: 'Unauthorize', value: 'UNAUTHORIZE', variant: 'warning', count: unauthorizedCount },
     ]);
-  }, []);
+  }, [multipleDataArray]);
 
   React.useEffect(() => {
     return () => {
