@@ -19,7 +19,7 @@ import { main_app_routes, paths } from 'src/routes/paths';
 import { fData } from 'src/utils/format-number';
 import { UserBranchAutoSearch } from '../auto-search/UserBranchAutoSearch';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { SecurityRoleAutoSearch } from '../auto-search';
+import { SecurityRoleAutoSearch, DepartmentAutoSearch } from '../auto-search';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
 
 export const AccountGeneralnformation = () => {
@@ -246,6 +246,28 @@ export const AccountGeneralnformation = () => {
                       });
                     }}
                     error={errors.role_uuid}
+                  />
+                </Grid>
+                <Grid item xs={12} md={4} lg={4}>
+                  <DepartmentAutoSearch
+                    label="Department"
+                    value={values.department}
+                    onSelect={(department_name) => {
+                      setValues({
+                        ...values,
+                        department: department_name,
+                      });
+                    }}
+                    error={errors.department}
+                  />
+                </Grid>
+                <Grid item xs={12} md={4} lg={4}>
+                  <MuiFormFields.MuiTextField
+                    name="job_title"
+                    label="Job Title"
+                    value={values.job_title}
+                    onChange={handleChange}
+                    error={errors.job_title}
                   />
                 </Grid>
               </Grid>
