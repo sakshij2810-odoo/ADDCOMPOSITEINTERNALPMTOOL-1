@@ -5,7 +5,8 @@ import React, { useEffect } from 'react'
 import { MuiFormFields } from 'src/mui-components'
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard'
 import { getLanguageOptions, getLanguageProficiencyOptions, IPrivateLead, upsertSinglePublicLeadWithCallbackAsync, useAppDispatch } from 'src/redux'
-import { LanguageAbilityTitle } from 'src/views/application/leads/private-leads/components'
+// TODO: Leads module removed - comment out component import
+// import { LanguageAbilityTitle } from 'src/views/application/leads/private-leads/components'
 
 interface ILanguageProfileStepProps {
     isFirstStep: boolean,
@@ -61,7 +62,8 @@ export const LanguageProfileStep: React.FC<ILanguageProfileStepProps> = ({
                 <MuiStandardCard title='Language Ability Details' divider sx={{ mt: 2 }} >
                     <Grid container spacing={2}>
                         <Grid item xs={12} md={12} lg={12}>
-                            <LanguageAbilityTitle title="Applicant First Official Language Ability" />
+                            {/* TODO: Leads module removed - replaced with Typography */}
+                            <Typography variant="h6" sx={{ mb: 1 }}>Applicant First Official Language Ability</Typography>
                         </Grid>
                         <Grid item xs={12} md={3} lg={3}>
                             <MuiFormFields.MuiSelect
@@ -130,7 +132,8 @@ export const LanguageProfileStep: React.FC<ILanguageProfileStepProps> = ({
 
 
                         <Grid item xs={12} md={12} lg={12}>
-                            <LanguageAbilityTitle title="Second Official Language Ability" />
+                            {/* TODO: Leads module removed - replaced with Typography */}
+                            <Typography variant="h6" sx={{ mb: 1 }}>Second Official Language Ability</Typography>
                         </Grid>
                         <Grid item xs={12} md={3} lg={3}>
                             <MuiFormFields.MuiSelect
