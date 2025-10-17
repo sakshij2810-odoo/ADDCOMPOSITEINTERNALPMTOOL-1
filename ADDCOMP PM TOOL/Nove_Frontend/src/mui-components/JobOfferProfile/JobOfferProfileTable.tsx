@@ -1,49 +1,60 @@
-import React, { useState } from 'react'
-import { produce } from 'immer'
-import { Button, IconButton, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from '@mui/material'
-import { MuiConfirmDialog } from '../MuiDialogs'
-import { IJobOffer } from 'src/redux'
-import { Iconify } from 'src/components/iconify'
-import { MuiAccordionStandardCard } from '../MuiAccordion'
-import { Scrollbar } from 'src/components/scrollbar'
-import { Typography } from '@mui/material'
-import { JobOfferDetailsDailog } from './dialogs/JobOfferDetailsDailog'
+import React, { useState } from 'react';
+import { produce } from 'immer';
+import {
+    Button,
+    IconButton,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableRow,
+    Tooltip,
+} from '@mui/material';
+import { MuiConfirmDialog } from '../MuiDialogs';
 
+import { Iconify } from 'src/components/iconify';
+import { MuiAccordionStandardCard } from '../MuiAccordion';
+import { Scrollbar } from 'src/components/scrollbar';
+import { Typography } from '@mui/material';
+import { JobOfferDetailsDailog } from './dialogs/JobOfferDetailsDailog';
+import { IJobOffer } from './JobOfferProfile.types';
 
 interface IJobOfferTableProps {
-    title: string | React.ReactNode
-    data: IJobOffer[]
-    onChange: (edu: IJobOffer[]) => void
-
+    title: string | React.ReactNode;
+    data: IJobOffer[];
+    onChange: (edu: IJobOffer[]) => void;
 }
 
-export const JobOfferProfileTable: React.FC<IJobOfferTableProps> = ({ title, data: jobOfferDetails, onChange }) => {
-
-    const [openDetailsPanel, setOpenDetailsPanel] = useState(true)
-    const [openDeleteDialog, setOpenDeleteDialog] = useState<number | null>(null)
-    const [opneAddNewDialog, setOpneAddNewDialog] = useState<{ index: number | null, data: IJobOffer | null } | null>(null)
-
+export const JobOfferProfileTable: React.FC<IJobOfferTableProps> = ({
+    title,
+    data: jobOfferDetails,
+    onChange,
+}) => {
+    const [openDetailsPanel, setOpenDetailsPanel] = useState(true);
+    const [openDeleteDialog, setOpenDeleteDialog] = useState<number | null>(null);
+    const [opneAddNewDialog, setOpneAddNewDialog] = useState<{
+        index: number | null;
+        data: IJobOffer | null;
+    } | null>(null);
 
     const handljobOfferSaveSuccess = (idx: number | null, eduObj: IJobOffer) => {
-        const newValues = produce(jobOfferDetails, draftState => {
+        const newValues = produce(jobOfferDetails, (draftState) => {
             if (idx === null) {
-                draftState.push(eduObj)
+                draftState.push(eduObj);
             } else {
-                draftState[idx] = eduObj
+                draftState[idx] = eduObj;
             }
-        })
-        onChange(newValues)
-    }
-
-
+        });
+        onChange(newValues);
+    };
 
     const handlDeletejobOffer = (idx: number) => {
-        const newValues = produce(jobOfferDetails, draftState => {
-            draftState.splice(idx, 1)
-        })
-        onChange(newValues)
-        setOpenDeleteDialog(null)
-    }
+        const newValues = produce(jobOfferDetails, (draftState) => {
+            draftState.splice(idx, 1);
+        });
+        onChange(newValues);
+        setOpenDeleteDialog(null);
+    };
     return (
         <>
             <MuiAccordionStandardCard
@@ -52,7 +63,9 @@ export const JobOfferProfileTable: React.FC<IJobOfferTableProps> = ({ title, dat
                 onToggle={setOpenDetailsPanel}
                 title={title}
                 rightNode={
-                    <Button variant="contained" size="small"
+                    <Button
+                        variant="contained"
+                        size="small"
                         onClick={() => setOpneAddNewDialog({ index: null, data: null })}
                         startIcon={<Iconify icon="mingcute:add-line" />}
                     >
@@ -62,9 +75,11 @@ export const JobOfferProfileTable: React.FC<IJobOfferTableProps> = ({ title, dat
                 sx={{ mt: 2 }}
                 disableShadow
             >
-                {jobOfferDetails.length === 0 ?
-                    <Typography variant='body1' textAlign="center">No data available</Typography>
-                    :
+                {jobOfferDetails.length === 0 ? (
+                    <Typography variant="body1" textAlign="center">
+                        No data available
+                    </Typography>
+                ) : (
                     <Scrollbar>
                         <Table>
                             <TableHead>
@@ -82,61 +97,81 @@ export const JobOfferProfileTable: React.FC<IJobOfferTableProps> = ({ title, dat
                             <TableBody>
                                 {jobOfferDetails.map((education, w_idx) => {
                                     return (
-                                        <JobOfferProfileTableRow key={w_idx}
+                                        <JobOfferProfileTableRow
+                                            key={w_idx}
                                             data={education}
-                                            onEditClick={() => setOpneAddNewDialog({ index: w_idx, data: education })}
-                                            ondDeleteClick={() => { console.log("jobOfferProfileDetails iDx =>", w_idx); setOpenDeleteDialog(w_idx) }}
+                                            onEditClick={() =>
+                                                setOpneAddNewDialog({
+                                                    index: w_idx,
+                                                    data: education,
+                                                })
+                                            }
+                                            ondDeleteClick={() => {
+                                                console.log('jobOfferProfileDetails iDx =>', w_idx);
+                                                setOpenDeleteDialog(w_idx);
+                                            }}
                                         />
-                                    )
+                                    );
                                 })}
                             </TableBody>
                         </Table>
                     </Scrollbar>
-                }
-
+                )}
             </MuiAccordionStandardCard>
 
-            {opneAddNewDialog &&
+            {opneAddNewDialog && (
                 <JobOfferDetailsDailog
                     open={true}
                     data={opneAddNewDialog}
                     onClose={() => setOpneAddNewDialog(null)}
                     onSaveSuccess={(idx, data) => handljobOfferSaveSuccess(idx, data)}
-                />}
+                />
+            )}
 
-            {openDeleteDialog !== null && <MuiConfirmDialog
-                open={true}
-                onClose={() => setOpenDeleteDialog(null)}
-                title="Delete"
-                content="Are you sure want to delete?"
-                action={
-                    <Button variant="contained" color="error" onClick={() => handlDeletejobOffer(openDeleteDialog)}>
-                        Delete
-                    </Button>
-                }
-            />}
-
+            {openDeleteDialog !== null && (
+                <MuiConfirmDialog
+                    open={true}
+                    onClose={() => setOpenDeleteDialog(null)}
+                    title="Delete"
+                    content="Are you sure want to delete?"
+                    action={
+                        <Button
+                            variant="contained"
+                            color="error"
+                            onClick={() => handlDeletejobOffer(openDeleteDialog)}
+                        >
+                            Delete
+                        </Button>
+                    }
+                />
+            )}
         </>
-    )
-}
-
-
+    );
+};
 
 interface IJobOfferTableRowProps {
-    data: IJobOffer
-    onEditClick: () => void
-    ondDeleteClick: () => void
+    data: IJobOffer;
+    onEditClick: () => void;
+    ondDeleteClick: () => void;
 }
 
-export const JobOfferProfileTableRow: React.FC<IJobOfferTableRowProps> = ({ data, onEditClick, ondDeleteClick }) => {
+export const JobOfferProfileTableRow: React.FC<IJobOfferTableRowProps> = ({
+    data,
+    onEditClick,
+    ondDeleteClick,
+}) => {
     return (
         <TableRow>
             <TableCell sx={{ minWidth: 120 }}>
                 <Tooltip title="Edit">
-                    <IconButton onClick={onEditClick}><Iconify icon="solar:pen-bold" /></IconButton>
+                    <IconButton onClick={onEditClick}>
+                        <Iconify icon="solar:pen-bold" />
+                    </IconButton>
                 </Tooltip>
                 <Tooltip title="Delete">
-                    <IconButton color='error' onClick={ondDeleteClick}><Iconify icon="solar:trash-bin-trash-bold" /></IconButton>
+                    <IconButton color="error" onClick={ondDeleteClick}>
+                        <Iconify icon="solar:trash-bin-trash-bold" />
+                    </IconButton>
                 </Tooltip>
             </TableCell>
             <TableCell>{data.noc_category}</TableCell>
@@ -147,5 +182,5 @@ export const JobOfferProfileTableRow: React.FC<IJobOfferTableRowProps> = ({ data
             <TableCell>{data.earnings_history}</TableCell>
             <TableCell>{data.location}</TableCell>
         </TableRow>
-    )
-}
+    );
+};
