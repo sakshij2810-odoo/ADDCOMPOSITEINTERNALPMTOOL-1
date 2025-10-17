@@ -51,82 +51,89 @@ function stringToColor(string: string): string {
 }
 
 export default function AppUsersList({ title, subheader, list }: Props) {
-  const displayedUsers = list.slice(0, 5);
-
   return (
     <Card>
       <CardHeader title={title} subheader={subheader} />
 
-      <List disablePadding sx={{ px: 3, py: 1 }}>
-        {displayedUsers.map((user, index) => (
-          <ListItem
-            key={user.user_uuid}
-            disableGutters
-            sx={{
-              py: 1.5,
-              ...(index !== displayedUsers.length - 1 && {
-                borderBottom: (theme) => `dashed 1px ${theme.palette.divider}`,
-              }),
-            }}
-          >
-            <ListItemAvatar>
-              {user.photo ? (
-                <Avatar
-                  src={user.photo}
-                  alt={user.full_name}
-                  sx={{ width: 40, height: 40 }}
-                />
-              ) : (
-                <Avatar
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    bgcolor: stringToColor(user.full_name || user.email),
-                    fontSize: '0.875rem',
-                    fontWeight: 600,
-                  }}
-                >
-                  {getInitials(user.first_name, user.last_name, user.full_name)}
-                </Avatar>
-              )}
-            </ListItemAvatar>
-
-            <ListItemText
-              primary={user.full_name || user.email}
-              secondary={user.job_title || user.department || user.role_value}
-              primaryTypographyProps={{
-                typography: 'subtitle2',
-                mb: 0.25,
+      <Box
+        sx={{
+          maxHeight: 400,
+          overflowY: 'auto',
+          '&::-webkit-scrollbar': {
+            width: 8,
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: 'rgba(0, 0, 0, 0.2)',
+            borderRadius: 4,
+          },
+          '&::-webkit-scrollbar-track': {
+            backgroundColor: 'rgba(0, 0, 0, 0.05)',
+          },
+        }}
+      >
+        <List disablePadding sx={{ px: 3, py: 1 }}>
+          {list.map((user, index) => (
+            <ListItem
+              key={user.user_uuid}
+              disableGutters
+              sx={{
+                py: 1.5,
+                ...(index !== list.length - 1 && {
+                  borderBottom: (theme) => `dashed 1px ${theme.palette.divider}`,
+                }),
               }}
-              secondaryTypographyProps={{
-                typography: 'caption',
-                color: 'text.disabled',
-              }}
-            />
+            >
+              <ListItemAvatar>
+                {user.photo ? (
+                  <Avatar
+                    src={user.photo}
+                    alt={user.full_name}
+                    sx={{ width: 40, height: 40 }}
+                  />
+                ) : (
+                  <Avatar
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      bgcolor: stringToColor(user.full_name || user.email),
+                      fontSize: '0.875rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {getInitials(user.first_name, user.last_name, user.full_name)}
+                  </Avatar>
+                )}
+              </ListItemAvatar>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Iconify
-                icon="solar:cup-star-bold"
-                width={20}
-                sx={{
-                  color: 'warning.main',
+              <ListItemText
+                primary={user.full_name || user.email}
+                secondary={user.job_title || user.department || user.role_value}
+                primaryTypographyProps={{
+                  typography: 'subtitle2',
+                  mb: 0.25,
+                }}
+                secondaryTypographyProps={{
+                  typography: 'caption',
+                  color: 'text.disabled',
                 }}
               />
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {index + 1}
-              </Typography>
-            </Box>
-          </ListItem>
-        ))}
-      </List>
 
-      {list.length > 5 && (
-        <Box sx={{ p: 2, textAlign: 'center' }}>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            +{list.length - 5} more users
-          </Typography>
-        </Box>
-      )}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                <Iconify
+                  icon="solar:cup-star-bold"
+                  width={20}
+                  sx={{
+                    color: 'warning.main',
+                  }}
+                />
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  {index + 1}
+                </Typography>
+              </Box>
+            </ListItem>
+          ))}
+        </List>
+      </Box>
     </Card>
   );
 }
