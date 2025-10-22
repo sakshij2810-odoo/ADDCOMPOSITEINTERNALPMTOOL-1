@@ -9,6 +9,7 @@ import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemText from '@mui/material/ListItemText';
 import { Iconify } from 'src/components/iconify';
 import type { DashboardUser } from './services/dashboard-data.service';
+import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 
 type Props = {
   title?: string;
@@ -84,25 +85,19 @@ export default function AppUsersList({ title, subheader, list }: Props) {
               }}
             >
               <ListItemAvatar>
-                {user.photo ? (
-                  <Avatar
-                    src={user.photo}
-                    alt={user.full_name}
-                    sx={{ width: 40, height: 40 }}
-                  />
-                ) : (
-                  <Avatar
-                    sx={{
-                      width: 40,
-                      height: 40,
-                      bgcolor: stringToColor(user.full_name || user.email),
-                      fontSize: '0.875rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {getInitials(user.first_name, user.last_name, user.full_name)}
-                  </Avatar>
-                )}
+                <Avatar
+                  src={getEmployeePhoto(user.full_name)}
+                  alt={user.full_name}
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    bgcolor: stringToColor(user.full_name || user.email),
+                    fontSize: '0.875rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {getInitials(user.first_name, user.last_name, user.full_name)}
+                </Avatar>
               </ListItemAvatar>
 
               <ListItemText
