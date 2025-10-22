@@ -34,6 +34,7 @@ import {
   fetchTaskbaordAsync,
 } from 'src/redux';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
+import axios_base_api from 'src/utils/axios-base-api';
 
 export const boardOptions = {
   containerClass: 'board',
@@ -89,8 +90,10 @@ export const Board: React.FC = () => {
   // const [sourceTasks, setSourceTasks] = React.useState<ITaskBoardItem[]>()
   // const [destTasks, setDestTasks] = React.useState<ITaskBoardItem[]>()
   const customer = useBillingCompanyContext();
+  const isDraggingRef = React.useRef(false);
 
   const handleDragStart = (start: any) => {
+    isDraggingRef.current = true;
     console.log('🚀 [DRAG-DROP] Drag start event:', {
       draggableId: start.draggableId,
       source: start.source,
@@ -101,6 +104,12 @@ export const Board: React.FC = () => {
   const handleDragEnd = (result: any) => {
     console.log('🎯 [DRAG-DROP] Drag end event:', result);
     const { source, destination } = result;
+    
+    // Keep isDraggingRef true until after drag cleanup completes
+    setTimeout(() => {
+      isDraggingRef.current = false;
+      console.log('✅ [DRAG-DROP] Drag flag released, effects can now run');
+    }, 1000);
     
     if (!destination) {
       console.log('⚠️ [DRAG-DROP] No destination, aborting drag');
@@ -124,13 +133,23 @@ export const Board: React.FC = () => {
       const [movedTask] = newTasks.splice(source.index, 1);
       newTasks.splice(destination.index, 0, movedTask);
       console.log('✅ [DRAG-DROP] Reordered tasks:', newTasks.map(t => t.task_uuid));
-      dispatch(fetchTaskboardSuccess({ ...taskBoardState, [column]: newTasks }));
-      dispatch(
-        upsertTaskBoardAsync({
-          taskBoardItem: movedTask,
-          mode: 'update',
-        })
-      );
+      
+      // Update local state immediately for instant UI feedback
+      setTaskBoardState({ ...taskBoardState, [column]: newTasks });
+      
+      // Save to backend without triggering Redux loading state
+      const { id, create_ts, insert_ts, ...payload } = movedTask;
+      axios_base_api.post('/api/v1/task/upsert-task', payload).catch((err) => {
+        console.error('💥 [DRAG-DROP] Failed to save task:', err);
+        dispatch(
+          showMessage({
+            type: 'error',
+            message: 'Failed to save task changes',
+            displayAs: 'snackbar',
+          })
+        );
+      });
+      console.log('💾 [DRAG-DROP] Task saved to backend without triggering loading state');
     }
     // Move tasks between columns
     else {
@@ -150,22 +169,31 @@ export const Board: React.FC = () => {
       const [movedTask] = sourceTasks.splice(source.index, 1);
       destTasks.splice(destination.index, 0, movedTask);
       console.log('✅ [DRAG-DROP] Moved task:', movedTask.task_uuid, 'from', sourceColumn, 'to', destColumn);
-      dispatch(
-        fetchTaskboardSuccess({
-          ...taskBoardState,
-          [sourceColumn]: sourceTasks,
-          [destColumn]: destTasks,
-        })
-      );
-      dispatch(
-        upsertTaskBoardAsync({
-          taskBoardItem: { ...movedTask, status: destColumn },
-          mode: 'update',
-          status: destColumn as ITaskBoardItem['status'],
-        })
-      );
+      
+      // Update local state immediately for instant UI feedback
+      setTaskBoardState({
+        ...taskBoardState,
+        [sourceColumn]: sourceTasks,
+        [destColumn]: destTasks,
+      });
+      
+      // Save to backend without triggering Redux loading state
+      const updatedTask = { ...movedTask, status: destColumn };
+      const { id, create_ts, insert_ts, ...payload } = updatedTask;
+      axios_base_api.post('/api/v1/task/upsert-task', payload).catch((err) => {
+        console.error('💥 [DRAG-DROP] Failed to save task:', err);
+        dispatch(
+          showMessage({
+            type: 'error',
+            message: 'Failed to save task changes',
+            displayAs: 'snackbar',
+          })
+        );
+      });
+      console.log('💾 [DRAG-DROP] Task saved to backend without triggering loading state');
+      
       if (destination.droppableId === 'COMPLETED') {
-        setOpenEdit(movedTask);
+        setOpenEdit(updatedTask);
       }
     }
   };
@@ -268,7 +296,9 @@ export const Board: React.FC = () => {
   };
 
   React.useEffect(() => {
-    fetchList();
+    if (!isDraggingRef.current) {
+      fetchList();
+    }
   }, [date, status, assignTo, date, selectedProject]);
 
   React.useEffect(() => {
