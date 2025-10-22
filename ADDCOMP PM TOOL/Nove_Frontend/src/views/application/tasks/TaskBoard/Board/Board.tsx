@@ -368,6 +368,7 @@ export const Board: React.FC = () => {
                           </Draggable>
                         );
                       })}
+                      {provided.placeholder}
                     </Box>
                   )}
                 </Droppable>
@@ -406,6 +407,7 @@ export const Board: React.FC = () => {
                           </Draggable>
                         );
                       })}
+                      {provided.placeholder}
                     </Box>
                   )}
                 </Droppable>
@@ -444,6 +446,7 @@ export const Board: React.FC = () => {
                           </Draggable>
                         );
                       })}
+                      {provided.placeholder}
                     </Box>
                   )}
                 </Droppable>
@@ -485,6 +488,7 @@ export const Board: React.FC = () => {
                           </Draggable>
                         );
                       })}
+                      {provided.placeholder}
                     </Box>
                   )}
                 </Droppable>
