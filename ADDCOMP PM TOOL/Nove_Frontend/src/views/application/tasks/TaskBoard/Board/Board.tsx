@@ -105,11 +105,13 @@ export const Board: React.FC = () => {
     console.log('🎯 [DRAG-DROP] Drag end event:', result);
     const { source, destination } = result;
     
-    // Keep isDraggingRef true until after drag cleanup completes
-    setTimeout(() => {
-      isDraggingRef.current = false;
-      console.log('✅ [DRAG-DROP] Drag flag released, effects can now run');
-    }, 1000);
+    // Keep isDraggingRef true until after React finishes rendering
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        isDraggingRef.current = false;
+        console.log('✅ [DRAG-DROP] Drag flag released, effects can now run');
+      });
+    });
     
     if (!destination) {
       console.log('⚠️ [DRAG-DROP] No destination, aborting drag');
@@ -135,21 +137,35 @@ export const Board: React.FC = () => {
       console.log('✅ [DRAG-DROP] Reordered tasks:', newTasks.map(t => t.task_uuid));
       
       // Update local state immediately for instant UI feedback
-      setTaskBoardState({ ...taskBoardState, [column]: newTasks });
+      const newState = { ...taskBoardState, [column]: newTasks };
+      setTaskBoardState(newState);
       
       // Save to backend without triggering Redux loading state
       const { id, create_ts, insert_ts, ...payload } = movedTask;
-      axios_base_api.post('/api/v1/task/upsert-task', payload).catch((err) => {
-        console.error('💥 [DRAG-DROP] Failed to save task:', err);
-        dispatch(
-          showMessage({
-            type: 'error',
-            message: 'Failed to save task changes',
-            displayAs: 'snackbar',
-          })
-        );
-      });
-      console.log('💾 [DRAG-DROP] Task saved to backend without triggering loading state');
+      axios_base_api.post('/api/v1/task/upsert-task', payload)
+        .then(() => {
+          // Update Redux store to match local state - include full ITaskBaord structure
+          const fullState: ITaskBaord = {
+            ...newState,
+            assigned_to_id: newState.assigned_to_id || null,
+            priority: newState.priority || null,
+            status: newState.status || 'ACTIVE',
+          };
+          dispatch(fetchTaskboardSuccess(fullState));
+          console.log('💾 [DRAG-DROP] Task saved and Redux store updated');
+        })
+        .catch((err) => {
+          console.error('💥 [DRAG-DROP] Failed to save task:', err);
+          // Rollback local state to match Redux on failure
+          setTaskBoardState(taskBoardState);
+          dispatch(
+            showMessage({
+              type: 'error',
+              message: 'Failed to save task changes',
+              displayAs: 'snackbar',
+            })
+          );
+        });
     }
     // Move tasks between columns
     else {
@@ -180,17 +196,35 @@ export const Board: React.FC = () => {
       // Save to backend without triggering Redux loading state
       const updatedTask = { ...movedTask, status: destColumn };
       const { id, create_ts, insert_ts, ...payload } = updatedTask;
-      axios_base_api.post('/api/v1/task/upsert-task', payload).catch((err) => {
-        console.error('💥 [DRAG-DROP] Failed to save task:', err);
-        dispatch(
-          showMessage({
-            type: 'error',
-            message: 'Failed to save task changes',
-            displayAs: 'snackbar',
-          })
-        );
-      });
-      console.log('💾 [DRAG-DROP] Task saved to backend without triggering loading state');
+      const newState = {
+        ...taskBoardState,
+        [sourceColumn]: sourceTasks,
+        [destColumn]: destTasks,
+      };
+      axios_base_api.post('/api/v1/task/upsert-task', payload)
+        .then(() => {
+          // Update Redux store to match local state - include full ITaskBaord structure
+          const fullState: ITaskBaord = {
+            ...newState,
+            assigned_to_id: newState.assigned_to_id || null,
+            priority: newState.priority || null,
+            status: newState.status || 'ACTIVE',
+          };
+          dispatch(fetchTaskboardSuccess(fullState));
+          console.log('💾 [DRAG-DROP] Task saved and Redux store updated');
+        })
+        .catch((err) => {
+          console.error('💥 [DRAG-DROP] Failed to save task:', err);
+          // Rollback local state to match Redux on failure
+          setTaskBoardState(taskBoardState);
+          dispatch(
+            showMessage({
+              type: 'error',
+              message: 'Failed to save task changes',
+              displayAs: 'snackbar',
+            })
+          );
+        });
       
       if (destination.droppableId === 'COMPLETED') {
         setOpenEdit(updatedTask);
