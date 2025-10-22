@@ -49,7 +49,7 @@ export const ProjectDashboard: React.FC = () => {
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const statusColumns = ['TODO', 'PROGRESS', 'HOLD', 'COMPLETED', 'ARCHIVE'];
+  const statusColumns = ['ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED', 'INACTIVE'];
 
   useEffect(() => {
     fetchProjects();
@@ -59,7 +59,7 @@ export const ProjectDashboard: React.FC = () => {
     setLoading(true);
     try {
       const response = await fetch(
-        '/api/v1/project/get-projects?status=ACTIVE&pageNo=1&itemPerPage=50'
+        '/api/v1/project/get-projects?pageNo=1&itemPerPage=1000'
       );
       if (response.ok) {
         const data = await response.json();
@@ -78,11 +78,12 @@ export const ProjectDashboard: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     const statusColors: Record<string, string> = {
-      TODO: '#2196f3',
-      PROGRESS: '#ff9800',
-      HOLD: '#9c27b0',
-      COMPLETED: '#4caf50',
-      ARCHIVE: '#757575',
+      ACTIVE: '#22C55E',
+      INACTIVE: '#9CA3AF',
+      ON_HOLD: '#F59E0B',
+      COMPLETED: '#3B82F6',
+      CANCELLED: '#EF4444',
+      'SUNIL SPACE': '#8B5CF6',
     };
     return statusColors[status] || '#757575';
   };
@@ -119,12 +120,12 @@ export const ProjectDashboard: React.FC = () => {
                 percent={12.5}
                 total={
                   projects.filter(
-                    (p) => p.project_status !== 'COMPLETED' && p.project_status !== 'ARCHIVE'
+                    (p) => p.status === 'ACTIVE'
                   ).length
                 }
                 chart={{
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                  series: [22, 28, 25, 32, 38, projects.length],
+                  series: [22, 28, 25, 32, 38, projects.filter((p) => p.status === 'ACTIVE').length],
                 }}
               />
             </Grid>
@@ -133,7 +134,7 @@ export const ProjectDashboard: React.FC = () => {
               <AppWidgetSummary
                 title="Completed Projects"
                 percent={8.2}
-                total={projects.filter((p) => p.project_status === 'COMPLETED').length}
+                total={projects.filter((p) => p.status === 'COMPLETED').length}
                 chart={{
                   colors: [theme.palette.success.main],
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
@@ -143,7 +144,7 @@ export const ProjectDashboard: React.FC = () => {
                     15,
                     18,
                     22,
-                    projects.filter((p) => p.project_status === 'COMPLETED').length,
+                    projects.filter((p) => p.status === 'COMPLETED').length,
                   ],
                 }}
               />
@@ -153,7 +154,7 @@ export const ProjectDashboard: React.FC = () => {
               <AppWidgetSummary
                 title="On Hold Projects"
                 percent={-3.5}
-                total={projects.filter((p) => p.project_status === 'HOLD').length}
+                total={projects.filter((p) => p.status === 'ON_HOLD').length}
                 chart={{
                   colors: [theme.palette.warning.main],
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
@@ -163,7 +164,7 @@ export const ProjectDashboard: React.FC = () => {
                     6,
                     3,
                     2,
-                    projects.filter((p) => p.project_status === 'HOLD').length,
+                    projects.filter((p) => p.status === 'ON_HOLD').length,
                   ],
                 }}
               />
@@ -176,7 +177,7 @@ export const ProjectDashboard: React.FC = () => {
                 chart={{
                   series: statusColumns.map((status) => ({
                     label: status,
-                    value: projects.filter((p) => p.project_status === status).length,
+                    value: projects.filter((p) => p.status === status).length,
                   })),
                 }}
               />
@@ -263,10 +264,10 @@ export const ProjectDashboard: React.FC = () => {
                             <TableCell>{project.project_type || 'N/A'}</TableCell>
                             <TableCell>
                               <Chip
-                                label={project.project_status}
+                                label={project.status}
                                 size="small"
                                 sx={{
-                                  bgcolor: getStatusColor(project.project_status),
+                                  bgcolor: getStatusColor(project.status),
                                   color: 'white',
                                 }}
                               />
@@ -383,9 +384,9 @@ export const ProjectDashboard: React.FC = () => {
                           {project.project_name}
                         </Typography>
                         <Chip
-                          label={project.project_status}
+                          label={project.status}
                           size="small"
-                          sx={{ bgcolor: getStatusColor(project.project_status), color: 'white' }}
+                          sx={{ bgcolor: getStatusColor(project.status), color: 'white' }}
                         />
                       </Box>
                       <Box sx={{ display: 'flex', gap: 2, mb: 1 }}>
