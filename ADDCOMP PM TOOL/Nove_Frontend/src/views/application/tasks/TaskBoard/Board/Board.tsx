@@ -232,6 +232,7 @@ export const Board: React.FC = () => {
           fromDate: date.fromDate,
           toDate: date.toDate,
           projectName: selectedProject.project_name,
+          project_uuid: selectedProject.project_uuid,
         },
         billing_company_uuid: billing_company_uuid || undefined,
       })

@@ -96,8 +96,18 @@ export const fetchTaskbaordAsync = createAsyncThunk(
         });
       }
 
-      // Filter by project name if specified
-      if (projectName && projectName.length > 0) {
+      // Filter by project UUID (preferred) or project name if specified
+      if (project_uuid && project_uuid.length > 0) {
+        console.log('📋 [TASKBOARD] Filtering by project_uuid:', project_uuid);
+        Object.keys(filteredData).forEach((key) => {
+          if (Array.isArray(filteredData[key as keyof ITaskBaord])) {
+            filteredData[key as keyof ITaskBaord] = (
+              filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]
+            ).filter((task) => task.type_uuid === project_uuid) as any;
+          }
+        });
+      } else if (projectName && projectName.length > 0) {
+        console.log('📋 [TASKBOARD] Filtering by project_name:', projectName);
         Object.keys(filteredData).forEach((key) => {
           if (Array.isArray(filteredData[key as keyof ITaskBaord])) {
             filteredData[key as keyof ITaskBaord] = (
