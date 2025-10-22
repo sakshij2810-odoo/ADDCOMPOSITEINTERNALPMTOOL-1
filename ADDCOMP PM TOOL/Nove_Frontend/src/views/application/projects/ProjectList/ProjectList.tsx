@@ -11,7 +11,7 @@ import {
   InputAdornment,
   MenuItem,
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { CustomChip } from 'src/mui-components/CustomChip';
@@ -62,7 +62,6 @@ export const ProjectList: React.FC = () => {
 
   const [selectedProject, setSelectedProject] = useState<IProject | null>(null);
   const [openProjectDialog, setOpenProjectDialog] = useState(false);
-  const [searchText, setSearchText] = useState('');
   const [status, setStatus] = useState<IProject['status'] | '-1'>('-1');
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
 
@@ -95,9 +94,11 @@ export const ProjectList: React.FC = () => {
 
   const safeOtherProps = otherCustomStateProperties || {};
 
+  // Memoize filter values to prevent unnecessary re-renders
+  const projectName = useMemo(() => safeOtherProps['project_name'] || '', [safeOtherProps['project_name']]);
+  const projectManagerUuid = useMemo(() => safeOtherProps['project_manager_uuid'] || '', [safeOtherProps['project_manager_uuid']]);
+
   const fetchProjects = () => {
-    const projectName = safeOtherProps['project_name'] || '';
-    const projectManagerUuid = safeOtherProps['project_manager_uuid'] || '';
     
     // Extract search value from searchState if present
     const searchFilters = searchState?.filters || [];
@@ -108,17 +109,14 @@ export const ProjectList: React.FC = () => {
       fetchProjectsAsync({
         pageNo: pagination.pageNumber,
         itemPerPage: pagination.rowsInPerPage,
-        search: searchValue || projectName || searchText,
+        search: searchValue || projectName,
         status: status !== '-1' ? status : undefined,
         project_manager_uuid: projectManagerUuid || undefined,
       }) as any
     );
   };
 
-  // Trigger fetch when filters change
-  useEffect(() => {
-    fetchProjects();
-  }, [pagination.pageNumber, pagination.rowsInPerPage, status, safeOtherProps]);
+  // Removed duplicate useEffect - see line 616 for the main fetch effect
 
   const handleCreateProject = () => {
     setSelectedProject(null);
@@ -613,9 +611,11 @@ export const ProjectList: React.FC = () => {
     onRowsPerPageChange: onRowsPerPageChange,
   };
 
+  // Fetch projects when filters or pagination changes
   useEffect(() => {
     fetchProjects();
-  }, [pagination.pageNumber, pagination.rowsInPerPage, searchText, status, safeOtherProps['project_name'], safeOtherProps['project_manager_uuid']]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pagination.pageNumber, pagination.rowsInPerPage, status, projectName, projectManagerUuid]);
 
   return (
     <DashboardContent metaTitle="Project List">
