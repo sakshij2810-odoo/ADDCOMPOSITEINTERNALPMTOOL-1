@@ -90,18 +90,40 @@ export const Board: React.FC = () => {
   // const [destTasks, setDestTasks] = React.useState<ITaskBoardItem[]>()
   const customer = useBillingCompanyContext();
 
+  const handleDragStart = (start: any) => {
+    console.log('🚀 [DRAG-DROP] Drag start event:', {
+      draggableId: start.draggableId,
+      source: start.source,
+      type: start.type,
+    });
+  };
+
   const handleDragEnd = (result: any) => {
+    console.log('🎯 [DRAG-DROP] Drag end event:', result);
     const { source, destination } = result;
-    if (!destination) return;
+    
+    if (!destination) {
+      console.log('⚠️ [DRAG-DROP] No destination, aborting drag');
+      return;
+    }
+
+    console.log('📊 [DRAG-DROP] Current taskBoardState:', {
+      TODO: taskBoardState?.TODO?.length || 0,
+      PROGRESS: taskBoardState?.PROGRESS?.length || 0,
+      HOLD: taskBoardState?.HOLD?.length || 0,
+      COMPLETED: taskBoardState?.COMPLETED?.length || 0,
+    });
 
     // Reorder tasks within the same column
     if (source.droppableId === destination.droppableId) {
+      console.log('↔️ [DRAG-DROP] Reordering within same column:', source.droppableId);
       const column = destination.droppableId;
       const newTasks = !taskBoardState[column as 'TODO']
         ? []
         : [...taskBoardState[column as 'TODO']];
       const [movedTask] = newTasks.splice(source.index, 1);
       newTasks.splice(destination.index, 0, movedTask);
+      console.log('✅ [DRAG-DROP] Reordered tasks:', newTasks.map(t => t.task_uuid));
       dispatch(fetchTaskboardSuccess({ ...taskBoardState, [column]: newTasks }));
       dispatch(
         upsertTaskBoardAsync({
@@ -112,6 +134,10 @@ export const Board: React.FC = () => {
     }
     // Move tasks between columns
     else {
+      console.log('🔄 [DRAG-DROP] Moving between columns:', {
+        from: source.droppableId,
+        to: destination.droppableId
+      });
       const sourceColumn = source.droppableId;
       const destColumn = destination.droppableId;
       const sourceTasks = !taskBoardState[sourceColumn as 'TODO']
@@ -120,8 +146,10 @@ export const Board: React.FC = () => {
       const destTasks = !taskBoardState[destColumn as 'TODO']
         ? []
         : [...taskBoardState[destColumn as 'TODO']];
+      console.log('📦 [DRAG-DROP] Source tasks:', sourceTasks.length, 'Dest tasks:', destTasks.length);
       const [movedTask] = sourceTasks.splice(source.index, 1);
       destTasks.splice(destination.index, 0, movedTask);
+      console.log('✅ [DRAG-DROP] Moved task:', movedTask.task_uuid, 'from', sourceColumn, 'to', destColumn);
       dispatch(
         fetchTaskboardSuccess({
           ...taskBoardState,
@@ -244,6 +272,13 @@ export const Board: React.FC = () => {
   }, [date, status, assignTo, date, selectedProject]);
 
   React.useEffect(() => {
+    console.log('📥 [TASK-BOARD] Data received from Redux:', {
+      TODO: data?.TODO?.length || 0,
+      PROGRESS: data?.PROGRESS?.length || 0,
+      HOLD: data?.HOLD?.length || 0,
+      COMPLETED: data?.COMPLETED?.length || 0,
+      ARCHIVE: data?.ARCHIVE?.length || 0,
+    });
     setTaskBoardState(data);
   }, [data]);
 
@@ -257,6 +292,18 @@ export const Board: React.FC = () => {
 
   //   fetchTaskCount();
   // }, [tasksBoardData]);
+
+  console.log('🎨 [TASK-BOARD] Rendering with state:', {
+    TODO: taskBoardState?.TODO?.length || 0,
+    PROGRESS: taskBoardState?.PROGRESS?.length || 0,
+    HOLD: taskBoardState?.HOLD?.length || 0,
+    COMPLETED: taskBoardState?.COMPLETED?.length || 0,
+    filters: {
+      status,
+      project: selectedProject.project_name,
+      assignTo: assignTo.name,
+    }
+  });
 
   return (
     <PageLoader loading={loading === ILoadState.pending}>
@@ -331,7 +378,7 @@ export const Board: React.FC = () => {
       </Grid>
       <PageContainer title={'Task Board'} description="this is inner page">
         <MuiStandardCard sx={{ minHeight: '80vh' }}>
-          <DragDropContext onDragEnd={handleDragEnd}>
+          <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
             <Grid container spacing={2}>
               <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
