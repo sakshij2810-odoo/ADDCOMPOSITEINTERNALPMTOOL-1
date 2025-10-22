@@ -104,7 +104,7 @@ export const Board: React.FC = () => {
   const handleDragEnd = (result: any) => {
     console.log('🎯 [DRAG-DROP] Drag end event:', result);
     const { source, destination } = result;
-    
+
     // Keep isDraggingRef true until after React finishes rendering
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -112,7 +112,7 @@ export const Board: React.FC = () => {
         console.log('✅ [DRAG-DROP] Drag flag released, effects can now run');
       });
     });
-    
+
     if (!destination) {
       console.log('⚠️ [DRAG-DROP] No destination, aborting drag');
       return;
@@ -134,15 +134,19 @@ export const Board: React.FC = () => {
         : [...taskBoardState[column as 'TODO']];
       const [movedTask] = newTasks.splice(source.index, 1);
       newTasks.splice(destination.index, 0, movedTask);
-      console.log('✅ [DRAG-DROP] Reordered tasks:', newTasks.map(t => t.task_uuid));
-      
+      console.log(
+        '✅ [DRAG-DROP] Reordered tasks:',
+        newTasks.map((t) => t.task_uuid)
+      );
+
       // Update local state immediately for instant UI feedback
       const newState = { ...taskBoardState, [column]: newTasks };
       setTaskBoardState(newState);
-      
+
       // Save to backend without triggering Redux loading state
       const { id, create_ts, insert_ts, ...payload } = movedTask;
-      axios_base_api.post('/api/v1/task/upsert-task', payload)
+      axios_base_api
+        .post('/api/v1/task/upsert-task', payload)
         .then(() => {
           // Update Redux store to match local state - include full ITaskBaord structure
           const fullState: ITaskBaord = {
@@ -171,7 +175,7 @@ export const Board: React.FC = () => {
     else {
       console.log('🔄 [DRAG-DROP] Moving between columns:', {
         from: source.droppableId,
-        to: destination.droppableId
+        to: destination.droppableId,
       });
       const sourceColumn = source.droppableId;
       const destColumn = destination.droppableId;
@@ -181,18 +185,30 @@ export const Board: React.FC = () => {
       const destTasks = !taskBoardState[destColumn as 'TODO']
         ? []
         : [...taskBoardState[destColumn as 'TODO']];
-      console.log('📦 [DRAG-DROP] Source tasks:', sourceTasks.length, 'Dest tasks:', destTasks.length);
+      console.log(
+        '📦 [DRAG-DROP] Source tasks:',
+        sourceTasks.length,
+        'Dest tasks:',
+        destTasks.length
+      );
       const [movedTask] = sourceTasks.splice(source.index, 1);
       destTasks.splice(destination.index, 0, movedTask);
-      console.log('✅ [DRAG-DROP] Moved task:', movedTask.task_uuid, 'from', sourceColumn, 'to', destColumn);
-      
+      console.log(
+        '✅ [DRAG-DROP] Moved task:',
+        movedTask.task_uuid,
+        'from',
+        sourceColumn,
+        'to',
+        destColumn
+      );
+
       // Update local state immediately for instant UI feedback
       setTaskBoardState({
         ...taskBoardState,
         [sourceColumn]: sourceTasks,
         [destColumn]: destTasks,
       });
-      
+
       // Save to backend without triggering Redux loading state
       const updatedTask = { ...movedTask, status: destColumn };
       const { id, create_ts, insert_ts, ...payload } = updatedTask;
@@ -201,7 +217,8 @@ export const Board: React.FC = () => {
         [sourceColumn]: sourceTasks,
         [destColumn]: destTasks,
       };
-      axios_base_api.post('/api/v1/task/upsert-task', payload)
+      axios_base_api
+        .post('/api/v1/task/upsert-task', payload)
         .then(() => {
           // Update Redux store to match local state - include full ITaskBaord structure
           const fullState: ITaskBaord = {
@@ -225,7 +242,7 @@ export const Board: React.FC = () => {
             })
           );
         });
-      
+
       if (destination.droppableId === 'COMPLETED') {
         setOpenEdit(updatedTask);
       }
@@ -366,7 +383,7 @@ export const Board: React.FC = () => {
       status,
       project: selectedProject.project_name,
       assignTo: assignTo.name,
-    }
+    },
   });
 
   return (
@@ -444,7 +461,7 @@ export const Board: React.FC = () => {
         <MuiStandardCard sx={{ minHeight: '80vh' }}>
           <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
             <Grid container spacing={2}>
-              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
+              <Grid item xs={12} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="TODO"
                   varaint="TODO"
@@ -484,7 +501,7 @@ export const Board: React.FC = () => {
                   )}
                 </Droppable>
               </Grid>
-              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
+              <Grid item xs={12} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="In Progress"
                   varaint="PROGRESS"
@@ -523,7 +540,7 @@ export const Board: React.FC = () => {
                   )}
                 </Droppable>
               </Grid>
-              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
+              <Grid item xs={12} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="On Hold"
                   varaint="HOLD"
@@ -562,7 +579,7 @@ export const Board: React.FC = () => {
                   )}
                 </Droppable>
               </Grid>
-              <Grid item xs={14} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
+              <Grid item xs={12} md={3} sx={{ bgcolor: '#f5f5f5', borderRadius: 1, p: 1.5 }}>
                 <BoardCardHeader
                   title="Completed"
                   varaint="COMPLETED"
