@@ -14,6 +14,7 @@ import { usePopover, CustomPopover } from 'src/components/custom-popover';
 
 import { useMockedUser } from 'src/auth/hooks';
 import { useAuthContext } from 'src/auth/hooks';
+import { getEmployeePhotoData } from 'src/utils/get-employee-photo';
 
 import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
@@ -45,12 +46,15 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
     router.push(finalPath);
   };
 
+  // Get employee photo from database
+  const employeePhoto = getEmployeePhotoData(currentUser || user);
+
   return (
     <>
       <AccountButton
-        onClick={handleOpenDrawer}
-        photoURL={user?.photoURL || '/assets/images/avatars/avatar_default.jpg'}
-        displayName={user?.displayName || 'User'}
+        onClick={popover.onOpen}
+        photoURL={employeePhoto.photoURL}
+        displayName={employeePhoto.displayName}
         sx={sx}
         {...other}
       />
@@ -66,11 +70,11 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
       >
         <Box sx={{ p: 2, pb: 1.5 }}>
           <Typography variant="subtitle2" noWrap>
-            {user?.displayName}
+            {employeePhoto.displayName}
           </Typography>
 
           <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
-            {user?.email}
+            {currentUser?.email || user?.email}
           </Typography>
         </Box>
 

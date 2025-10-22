@@ -59,6 +59,14 @@ The `users` table has been expanded with 7 new fields for employee management an
 - Handles existing users by updating their information while preserving database UUIDs
 - Validates manager/coach relationships to ensure referential integrity
 
+**Employee Profile Photos** (Added October 22, 2025):
+- Location: `ADDCOMP PM TOOL/Nove_Frontend/src/assets/Employee Images/`
+- Database Integration: Photos stored in `users.photo` field with paths like `/assets/Employee Images/Employee Name.jpg`
+- Update Script: `ADDCOMP PM TOOL/scripts/update-employee-photos.js` - Maps image files to employee records by name
+- Frontend Utility: `src/utils/get-employee-photo.ts` - Dynamically loads images using Vite's `import.meta.glob`
+- Display: Profile photos appear in account popover, account drawer, and user profile pages
+- Coverage: 7 employee photos currently added (Pravin Luthada, Emir Goletic, Vikram Mallya, Cagatay Akturk, Charles Whipp, Aditya Verma, James Li-Kuligoski)
+
 ### Frontend Architecture
 
 - **Framework**: React 18 with TypeScript

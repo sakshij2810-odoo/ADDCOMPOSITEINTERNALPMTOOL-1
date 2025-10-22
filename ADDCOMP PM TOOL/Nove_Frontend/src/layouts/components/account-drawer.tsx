@@ -21,6 +21,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { AnimateAvatar } from 'src/components/animate';
 
 import { useAuthContext, useMockedUser } from 'src/auth/hooks';
+import { getEmployeePhotoData } from 'src/utils/get-employee-photo';
 
 import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
@@ -77,11 +78,14 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
     setOpenDialog(false);
   }, []);
 
+  // Get employee photo from database
+  const employeePhoto = getEmployeePhotoData(currentUser || user);
+
   const renderAvatar = (
     <AnimateAvatar
       width={96}
       slotProps={{
-        avatar: { src: user?.photoURL, alt: user?.displayName },
+        avatar: { src: employeePhoto.photoURL, alt: employeePhoto.displayName },
         overlay: {
           border: 2,
           spacing: 3,
@@ -89,7 +93,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
         },
       }}
     >
-      {user?.displayName?.charAt(0).toUpperCase()}
+      {employeePhoto.initials}
     </AnimateAvatar>
   );
 
@@ -97,8 +101,8 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
     <>
       <AccountButton
         onClick={handleOpenDrawer}
-        photoURL={user?.photoURL || '/assets/images/avatars/avatar_default.jpg'}
-        displayName={user?.displayName || 'User'}
+        photoURL={employeePhoto.photoURL}
+        displayName={employeePhoto.displayName}
         sx={sx}
         {...other}
       />
