@@ -48,6 +48,7 @@ import { showMessage } from 'src/redux/child-reducers/messages/messages.actions'
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 import Close from '@mui/icons-material/Close';
 import { UserAutoSearchMultiSelect } from 'src/views/application/management/user-profiles/views/auto-search/UserAutoSearchMultiSelect';
+import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -393,6 +394,8 @@ export const ProjectList: React.FC = () => {
             );
           }
 
+          const photoSrc = getEmployeePhoto(managerName);
+
           return (
             <Box
               sx={{
@@ -405,6 +408,7 @@ export const ProjectList: React.FC = () => {
             >
               <Tooltip placement="top" title={managerName} arrow>
                 <Avatar
+                  src={photoSrc}
                   sx={{
                     bgcolor: getRandomColors(managerName),
                     width: 28,
@@ -447,6 +451,8 @@ export const ProjectList: React.FC = () => {
             );
           }
 
+          const photoSrc = getEmployeePhoto(managerName);
+
           return (
             <Box
               sx={{
@@ -459,6 +465,7 @@ export const ProjectList: React.FC = () => {
             >
               <Tooltip placement="top" title={managerName} arrow>
                 <Avatar
+                  src={photoSrc}
                   sx={{
                     bgcolor: getRandomColors(managerName),
                     width: 28,

@@ -49,6 +49,7 @@ import { ManageTaskListItem } from './ManageTaskListItem';
 import { useBillingCompanyContext } from 'src/providers';
 import { formatDate, formatDuration } from 'src/helpers';
 import { getBothInitials } from 'src/helpers/formatText';
+import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 // getRandomColors helper doesn't exist - using inline function
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -968,6 +969,7 @@ export const TaskList: React.FC = () => {
                 <>
                   <Tooltip placement="top" title={assignees[0].assignee_name} arrow>
                     <Avatar
+                      src={getEmployeePhoto(assignees[0].assignee_name)}
                       sx={{
                         bgcolor: getRandomColors(assignees[0].assignee_name),
                         width: 28,
@@ -1011,6 +1013,7 @@ export const TaskList: React.FC = () => {
                         arrow
                       >
                         <Avatar
+                          src={getEmployeePhoto(assignee.assignee_name)}
                           sx={{
                             bgcolor: getRandomColors(assignee.assignee_name),
                           }}
@@ -1124,6 +1127,7 @@ export const TaskList: React.FC = () => {
             >
               <Tooltip placement="top" title={projectManager} arrow>
                 <Avatar
+                  src={getEmployeePhoto(projectManager)}
                   sx={{
                     bgcolor: getRandomColors(projectManager),
                     width: 28,
