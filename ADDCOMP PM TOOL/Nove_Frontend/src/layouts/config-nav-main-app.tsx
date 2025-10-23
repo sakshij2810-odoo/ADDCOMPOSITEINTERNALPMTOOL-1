@@ -196,6 +196,12 @@ export const appNavbarMenuData: INavbarMenu[] = [
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
+            title: 'Task Gantt',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
             title: 'Task Board',
             path: main_app_routes.app.tasks.board,
             allowFullAccess: true,

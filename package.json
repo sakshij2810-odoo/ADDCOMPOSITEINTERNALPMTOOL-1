@@ -29,6 +29,7 @@
   "author": "Sakshi Jadhav",
   "license": "MIT",
   "dependencies": {
+    "@fullcalendar/resource-timeline": "^6.1.19",
     "@mui/styles": "^6.5.0",
     "@prisma/client": "^6.16.2",
     "@types/react-big-calendar": "^1.16.3",

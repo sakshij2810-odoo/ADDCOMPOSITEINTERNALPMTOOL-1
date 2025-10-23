@@ -65,6 +65,7 @@ export const main_app_routes = {
       bulkEdit: `${ROOTS.MAIN}/tasks/bulk-edit`,
       taskActivities: `${ROOTS.MAIN}/tasks/task-activities`,
       management: `${ROOTS.MAIN}/tasks/management`,
+      gantt: `${ROOTS.MAIN}/tasks/gantt`,
     },
     // Resource Management routes
     resources: {
