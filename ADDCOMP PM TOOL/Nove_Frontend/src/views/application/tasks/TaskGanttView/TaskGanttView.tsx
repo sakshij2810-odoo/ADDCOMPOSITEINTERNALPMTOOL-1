@@ -28,14 +28,17 @@ import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.typ
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { Iconify } from 'src/components/iconify';
 import dayjs from 'dayjs';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { paths } from 'src/routes/paths';
 
 // Status color mapping to match your Odoo Gantt
 const STATUS_COLORS: Record<string, string> = {
-  TODO: '#90CAF9',      // Light blue
-  PROGRESS: '#FFB74D',  // Orange
-  HOLD: '#E57373',      // Red
+  TODO: '#90CAF9', // Light blue
+  PROGRESS: '#FFB74D', // Orange
+  HOLD: '#E57373', // Red
   COMPLETED: '#81C784', // Green
-  ARCHIVE: '#B0BEC5',   // Gray
+  ARCHIVE: '#B0BEC5', // Gray
 };
 
 // Priority color mapping
@@ -71,7 +74,7 @@ export const TaskGanttView: React.FC = () => {
   // Date range state
   const [startDate, setStartDate] = useState<Date>(dayjs().subtract(1, 'month').toDate());
   const [endDate, setEndDate] = useState<Date>(dayjs().add(2, 'months').toDate());
-  
+
   // Filter states
   const [projectFilter, setProjectFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -174,9 +177,7 @@ export const TaskGanttView: React.FC = () => {
 
     return {
       events: eventsList,
-      resources: Array.from(resourcesMap.values()).sort((a, b) => 
-        a.title.localeCompare(b.title)
-      ),
+      resources: Array.from(resourcesMap.values()).sort((a, b) => a.title.localeCompare(b.title)),
     };
   }, [data, projectFilter, statusFilter]);
 
@@ -227,7 +228,17 @@ export const TaskGanttView: React.FC = () => {
   }
 
   return (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <DashboardContent metaTitle="Task Gantt View">
+      <CustomBreadcrumbs
+        heading="Task Gantt View"
+        links={[
+          { name: 'Tasks', href: paths.dashboard.users },
+          { name: 'Task Gantt View' }
+        ]}
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
+    
+      <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Filters and Controls */}
       <Card sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center">
@@ -422,8 +433,8 @@ export const TaskGanttView: React.FC = () => {
                       selectedTask.priority === 'HIGH'
                         ? 'error'
                         : selectedTask.priority === 'MEDIUM'
-                        ? 'warning'
-                        : 'success'
+                          ? 'warning'
+                          : 'success'
                     }
                   />
                 </Box>
@@ -487,17 +498,13 @@ export const TaskGanttView: React.FC = () => {
                   <Typography variant="subtitle2" color="text.secondary">
                     Expected Time
                   </Typography>
-                  <Typography variant="body1">
-                    {selectedTask.expected_time || 'N/A'}
-                  </Typography>
+                  <Typography variant="body1">{selectedTask.expected_time || 'N/A'}</Typography>
                 </Box>
                 <Box flex={1}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Time Taken
                   </Typography>
-                  <Typography variant="body1">
-                    {selectedTask.time_taken || 'N/A'}
-                  </Typography>
+                  <Typography variant="body1">{selectedTask.time_taken || 'N/A'}</Typography>
                 </Box>
               </Stack>
             </Stack>
@@ -508,5 +515,6 @@ export const TaskGanttView: React.FC = () => {
         </DialogActions>
       </Dialog>
     </Box>
+        </DashboardContent>
   );
 };
