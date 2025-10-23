@@ -108,6 +108,13 @@ The `users` table has been expanded with 7 new fields for employee management an
 **Solution**: Service-oriented architecture with independent deployments
 **Rationale**: Allows team specialization and independent scaling
 
+# Documentation
+
+## Product Requirements Documents (PRDs)
+
+### Future Features
+- **LLM Integration PRD** (`docs/PRD-LLM-Integration.md`): Comprehensive document detailing natural language interface integration for NOVE Platform, enabling users to interact with the system via chat/voice commands instead of traditional UI. Includes technical architecture, implementation phases, cost analysis, and security considerations. Status: Future implementation (Phase 2).
+
 # External Dependencies
 
 ## Google Cloud Platform
