@@ -1,0 +1,706 @@
+chunk-GJBVD5LX.js?v=204c6503:16670 Uncaught TypeError: Class constructor ResourceTimelineView cannot be invoked without 'new'
+    at ContentInjector.render (chunk-XRJCZK2T.js?v=204c6503:2542:74)
+    at M (chunk-XRJCZK2T.js?v=204c6503:176:71)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at O (chunk-XRJCZK2T.js?v=204c6503:218:38)
+render @ chunk-XRJCZK2T.js?v=204c6503:2542
+M @ chunk-XRJCZK2T.js?v=204c6503:176
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+O @ chunk-XRJCZK2T.js?v=204c6503:218
+M @ chunk-XRJCZK2T.js?v=204c6503:182
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+D @ chunk-XRJCZK2T.js?v=204c6503:248
+(anonymous) @ chunk-XRJCZK2T.js?v=204c6503:7557
+flushSync @ chunk-XRJCZK2T.js?v=204c6503:2362
+Calendar.handleRenderRequest @ chunk-XRJCZK2T.js?v=204c6503:7556
+drained @ chunk-XRJCZK2T.js?v=204c6503:663
+tryDrain @ chunk-XRJCZK2T.js?v=204c6503:645
+request @ chunk-XRJCZK2T.js?v=204c6503:607
+render @ chunk-XRJCZK2T.js?v=204c6503:7591
+componentDidMount @ @fullcalendar_react.js?t=1761235457413&v=204c6503:50
+invokeLayoutEffectMountInDEV @ chunk-GJBVD5LX.js?v=204c6503:18308
+invokeEffectsInDev @ chunk-GJBVD5LX.js?v=204c6503:19701
+commitDoubleInvokeEffectsInDEV @ chunk-GJBVD5LX.js?v=204c6503:19684
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=204c6503:19503
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=204c6503:19447
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19416
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+flushSync @ chunk-GJBVD5LX.js?v=204c6503:18959
+scheduleRefresh @ chunk-GJBVD5LX.js?v=204c6503:20004
+(anonymous) @ @react-refresh:160
+performReactRefresh @ @react-refresh:150
+(anonymous) @ @react-refresh:397
+setTimeout
+(anonymous) @ @react-refresh:388
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:427
+(anonymous) @ TaskGanttView.tsx?t=1761235474401:208
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+2@react-refresh:160 The above error occurred in the <FullCalendar> component:
+
+    at FullCalendar (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@fullcalendar_react.js?t=1761235457413&v=204c6503:22:5)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-D3FSZSER.js?v=204c6503:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Card2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-AVAAB6F6.js?v=204c6503:75:17)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:1842:19)
+    at DashboardContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:42:36)
+    at TaskGanttView (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/tasks/TaskGanttView/TaskGanttView.tsx?t=1761235499400:42:31)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx?t=1761235066248:64:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=204c6503:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JSOG2WI7.js?v=204c6503:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-7YHAMCYV.js?v=204c6503:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JZTEJGSL.js?v=204c6503:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=204c6503:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx?t=1761235066248:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=204c6503:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-6WZ4C4WO.js?v=204c6503:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=204c6503:593:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-GJBVD5LX.js?v=204c6503:14032
+update.callback @ chunk-GJBVD5LX.js?v=204c6503:14052
+callCallback @ chunk-GJBVD5LX.js?v=204c6503:11248
+commitUpdateQueue @ chunk-GJBVD5LX.js?v=204c6503:11265
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=204c6503:17093
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=204c6503:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17969
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=204c6503:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19353
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+flushSync @ chunk-GJBVD5LX.js?v=204c6503:18959
+scheduleRefresh @ chunk-GJBVD5LX.js?v=204c6503:20004
+(anonymous) @ @react-refresh:160
+performReactRefresh @ @react-refresh:150
+(anonymous) @ @react-refresh:397
+setTimeout
+(anonymous) @ @react-refresh:388
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:427
+(anonymous) @ TaskGanttView.tsx?t=1761235474401:208
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+SocketProvider.tsx:49 🧹 Cleaning up socket connection
+@react-refresh:398 Uncaught (in promise) TypeError: Class constructor ResourceTimelineView cannot be invoked without 'new'
+    at ContentInjector.render (chunk-XRJCZK2T.js?v=204c6503:2542:74)
+    at M (chunk-XRJCZK2T.js?v=204c6503:176:71)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at O (chunk-XRJCZK2T.js?v=204c6503:218:38)
+render @ chunk-XRJCZK2T.js?v=204c6503:2542
+M @ chunk-XRJCZK2T.js?v=204c6503:176
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+O @ chunk-XRJCZK2T.js?v=204c6503:218
+M @ chunk-XRJCZK2T.js?v=204c6503:182
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+D @ chunk-XRJCZK2T.js?v=204c6503:248
+(anonymous) @ chunk-XRJCZK2T.js?v=204c6503:7557
+flushSync @ chunk-XRJCZK2T.js?v=204c6503:2362
+Calendar.handleRenderRequest @ chunk-XRJCZK2T.js?v=204c6503:7556
+drained @ chunk-XRJCZK2T.js?v=204c6503:663
+tryDrain @ chunk-XRJCZK2T.js?v=204c6503:645
+request @ chunk-XRJCZK2T.js?v=204c6503:607
+render @ chunk-XRJCZK2T.js?v=204c6503:7591
+componentDidMount @ @fullcalendar_react.js?t=1761235457413&v=204c6503:50
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=204c6503:17030
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=204c6503:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17969
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=204c6503:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19353
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+flushSync @ chunk-GJBVD5LX.js?v=204c6503:18959
+scheduleRefresh @ chunk-GJBVD5LX.js?v=204c6503:20004
+(anonymous) @ @react-refresh:160
+performReactRefresh @ @react-refresh:150
+(anonymous) @ @react-refresh:397
+setTimeout
+(anonymous) @ @react-refresh:388
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:427
+(anonymous) @ TaskGanttView.tsx?t=1761235474401:208
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+chunk-XRJCZK2T.js?v=204c6503:2542 Uncaught (in promise) TypeError: Class constructor ResourceTimelineView cannot be invoked without 'new'
+    at ContentInjector.render (chunk-XRJCZK2T.js?v=204c6503:2542:74)
+    at M (chunk-XRJCZK2T.js?v=204c6503:176:71)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at $ (chunk-XRJCZK2T.js?v=204c6503:108:170)
+render @ chunk-XRJCZK2T.js?v=204c6503:2542
+M @ chunk-XRJCZK2T.js?v=204c6503:176
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+$ @ chunk-XRJCZK2T.js?v=204c6503:108
+Promise.then
+C @ chunk-XRJCZK2T.js?v=204c6503:99
+T @ chunk-XRJCZK2T.js?v=204c6503:102
+x.forceUpdate @ chunk-XRJCZK2T.js?v=204c6503:284
+(anonymous) @ chunk-XRJCZK2T.js?v=204c6503:2395
+shouldComponentUpdate @ chunk-XRJCZK2T.js?v=204c6503:2393
+M @ chunk-XRJCZK2T.js?v=204c6503:164
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+D @ chunk-XRJCZK2T.js?v=204c6503:248
+(anonymous) @ chunk-XRJCZK2T.js?v=204c6503:7557
+flushSync @ chunk-XRJCZK2T.js?v=204c6503:2362
+Calendar.handleRenderRequest @ chunk-XRJCZK2T.js?v=204c6503:7556
+drained @ chunk-XRJCZK2T.js?v=204c6503:663
+tryDrain @ chunk-XRJCZK2T.js?v=204c6503:645
+request @ chunk-XRJCZK2T.js?v=204c6503:607
+render @ chunk-XRJCZK2T.js?v=204c6503:7591
+componentDidMount @ @fullcalendar_react.js?t=1761235457413&v=204c6503:50
+invokeLayoutEffectMountInDEV @ chunk-GJBVD5LX.js?v=204c6503:18308
+invokeEffectsInDev @ chunk-GJBVD5LX.js?v=204c6503:19701
+commitDoubleInvokeEffectsInDEV @ chunk-GJBVD5LX.js?v=204c6503:19684
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=204c6503:19503
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=204c6503:19447
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19416
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+flushSync @ chunk-GJBVD5LX.js?v=204c6503:18959
+scheduleRefresh @ chunk-GJBVD5LX.js?v=204c6503:20004
+(anonymous) @ @react-refresh:160
+performReactRefresh @ @react-refresh:150
+(anonymous) @ @react-refresh:397
+setTimeout
+(anonymous) @ @react-refresh:388
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:427
+(anonymous) @ TaskGanttView.tsx?t=1761235474401:208
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+y-webrtc.js?v=204c6503:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=204c6503:2661Understand this error
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: false, userUuid: undefined, loading: true, status: 'loading', authenticated: false}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: false, userUuid: undefined, loading: true, status: 'loading', authenticated: false}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+index.tsx:76 🔄 [ROUTER] Current routes configuration
+index.tsx:76 🔄 [ROUTER] Current routes configuration
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: false, isLoading: true, fullContext: {…}}
+auth-guard.tsx:59 🔐 [AUTH-GUARD] Loading, showing splash screen
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: false, isLoading: true, fullContext: {…}}
+auth-guard.tsx:59 🔐 [AUTH-GUARD] Loading, showing splash screen
+store.hooks.ts:12 Selector unknown returned the root state when called. This can lead to unnecessary rerenders.
+Selectors that return the entire state are almost certainly a mistake, as they will cause a rerender whenever *anything* in state changes. {stack: 'Error\n    at https://e02710ab-ceaa-4596-baf5-4f5a3…ents/RMSnackbarDialog/RMSnackbarDialog.tsx:17:56)'}
+(anonymous) @ chunk-6WZ4C4WO.js?v=204c6503:229
+memoizedSelector @ chunk-6WZ4C4WO.js?v=204c6503:46
+getSnapshotWithSelector @ chunk-6WZ4C4WO.js?v=204c6503:74
+mountSyncExternalStore @ chunk-GJBVD5LX.js?v=204c6503:11886
+useSyncExternalStore @ chunk-GJBVD5LX.js?v=204c6503:12573
+useSyncExternalStore @ chunk-NKBGLYTV.js?v=204c6503:1120
+useSyncExternalStoreWithSelector3 @ chunk-6WZ4C4WO.js?v=204c6503:81
+useSelector2 @ chunk-6WZ4C4WO.js?v=204c6503:243
+useAppStore @ store.hooks.ts:12
+RMSnackbarDialog @ RMSnackbarDialog.tsx:11
+renderWithHooks @ chunk-GJBVD5LX.js?v=204c6503:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=204c6503:14926
+beginWork @ chunk-GJBVD5LX.js?v=204c6503:15914
+beginWork$1 @ chunk-GJBVD5LX.js?v=204c6503:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=204c6503:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=204c6503:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=204c6503:19116
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18874
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+flushSync @ chunk-GJBVD5LX.js?v=204c6503:18959
+scheduleRoot @ chunk-GJBVD5LX.js?v=204c6503:20015
+(anonymous) @ @react-refresh:142
+performReactRefresh @ @react-refresh:125
+(anonymous) @ @react-refresh:397
+setTimeout
+(anonymous) @ @react-refresh:388
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:427
+(anonymous) @ TaskGanttView.tsx?t=1761235499400:973
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this warning
+store.hooks.ts:12 Selector unknown returned the root state when called. This can lead to unnecessary rerenders.
+Selectors that return the entire state are almost certainly a mistake, as they will cause a rerender whenever *anything* in state changes. {stack: 'Error\n    at https://e02710ab-ceaa-4596-baf5-4f5a3…ents/RMSnackbarDialog/RMSnackbarDialog.tsx:17:56)'}
+(anonymous) @ chunk-6WZ4C4WO.js?v=204c6503:229
+memoizedSelector @ chunk-6WZ4C4WO.js?v=204c6503:46
+getSnapshotWithSelector @ chunk-6WZ4C4WO.js?v=204c6503:74
+mountSyncExternalStore @ chunk-GJBVD5LX.js?v=204c6503:11886
+useSyncExternalStore @ chunk-GJBVD5LX.js?v=204c6503:12573
+useSyncExternalStore @ chunk-NKBGLYTV.js?v=204c6503:1120
+useSyncExternalStoreWithSelector3 @ chunk-6WZ4C4WO.js?v=204c6503:81
+useSelector2 @ chunk-6WZ4C4WO.js?v=204c6503:243
+useAppStore @ store.hooks.ts:12
+RMSnackbarDialog @ RMSnackbarDialog.tsx:11
+renderWithHooks @ chunk-GJBVD5LX.js?v=204c6503:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=204c6503:14976
+beginWork @ chunk-GJBVD5LX.js?v=204c6503:15914
+beginWork$1 @ chunk-GJBVD5LX.js?v=204c6503:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=204c6503:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=204c6503:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=204c6503:19116
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18874
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+flushSync @ chunk-GJBVD5LX.js?v=204c6503:18959
+scheduleRoot @ chunk-GJBVD5LX.js?v=204c6503:20015
+(anonymous) @ @react-refresh:142
+performReactRefresh @ @react-refresh:125
+(anonymous) @ @react-refresh:397
+setTimeout
+(anonymous) @ @react-refresh:388
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:427
+(anonymous) @ TaskGanttView.tsx?t=1761235499400:973
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this warning
+auth-guard.tsx:30 🔐 [AUTH-GUARD] Still loading...
+SocketProvider.tsx:18 ⏸️ No user_uuid, skipping socket initialization
+auth-provider.tsx:31 🔐 [AUTH-PROVIDER] checkUserSession called
+auth-provider.tsx:36 🔐 [AUTH-PROVIDER] Retrieved from storage: {hasToken: true, tokenValid: true, hasUserInfo: true, userInfo: {…}}
+auth-provider.tsx:48 🔐 [AUTH-PROVIDER] User UUID: 42513a61-205c-45e3-9fa4-a642b75bd516
+action.ts:192 🔍 [FRONTEND] Getting user info for UUID: 42513a61-205c-45e3-9fa4-a642b75bd516
+action.ts:193 🔍 [FRONTEND] Making API call to: /api/v1/user/get-user?status=ACTIVE&user_uuid=42513a61-205c-45e3-9fa4-a642b75bd516
+ConfigurationProvider.tsx:32 🔍 [CONFIG] Cleared localStorage cache
+auth-guard.tsx:30 🔐 [AUTH-GUARD] Still loading...
+SocketProvider.tsx:18 ⏸️ No user_uuid, skipping socket initialization
+auth-provider.tsx:31 🔐 [AUTH-PROVIDER] checkUserSession called
+auth-provider.tsx:36 🔐 [AUTH-PROVIDER] Retrieved from storage: {hasToken: true, tokenValid: true, hasUserInfo: true, userInfo: {…}}
+auth-provider.tsx:48 🔐 [AUTH-PROVIDER] User UUID: 42513a61-205c-45e3-9fa4-a642b75bd516
+action.ts:192 🔍 [FRONTEND] Getting user info for UUID: 42513a61-205c-45e3-9fa4-a642b75bd516
+action.ts:193 🔍 [FRONTEND] Making API call to: /api/v1/user/get-user?status=ACTIVE&user_uuid=42513a61-205c-45e3-9fa4-a642b75bd516
+ConfigurationProvider.tsx:32 🔍 [CONFIG] Cleared localStorage cache
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+ConfigurationProvider.tsx:51 🔍 [CONFIG] API Response: {success: true, message: 'Company information retrieved successfully', data: {…}}
+ConfigurationProvider.tsx:52 🔍 [CONFIG] Company Data: {id: 3, company_name: 'Addcomposites oy', preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', company_title: 'Additive Manufacturing for Lightweight Structural Components', …}
+ConfigurationProvider.tsx:53 🔍 [CONFIG] Preview Logo: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:54 🔍 [CONFIG] Preview Favicon: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:62 🔍 [CONFIG] Config Data: {companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+ConfigurationProvider.tsx:51 🔍 [CONFIG] API Response: {success: true, message: 'Company information retrieved successfully', data: {…}}
+ConfigurationProvider.tsx:52 🔍 [CONFIG] Company Data: {id: 3, company_name: 'Addcomposites oy', preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', company_title: 'Additive Manufacturing for Lightweight Structural Components', …}
+ConfigurationProvider.tsx:53 🔍 [CONFIG] Preview Logo: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:54 🔍 [CONFIG] Preview Favicon: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:62 🔍 [CONFIG] Config Data: {companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+action.ts:200 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+auth-provider.tsx:71 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 3, user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', email: 'pravin.luthada@addcomposites.com', status: 'ACTIVE', created_by_uuid: null, …}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: '42513a61-205c-45e3-9fa4-a642b75bd516', loading: false, status: 'authenticated', authenticated: true}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: '42513a61-205c-45e3-9fa4-a642b75bd516', loading: false, status: 'authenticated', authenticated: true}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:90 ⏸️ Socket not connected yet, but rendering children anyway
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:90 ⏸️ Socket not connected yet, but rendering children anyway
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+chunk-GJBVD5LX.js?v=204c6503:16670 Uncaught TypeError: Class constructor ResourceTimelineView cannot be invoked without 'new'
+    at ContentInjector.render (chunk-XRJCZK2T.js?v=204c6503:2542:74)
+    at M (chunk-XRJCZK2T.js?v=204c6503:176:71)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at O (chunk-XRJCZK2T.js?v=204c6503:218:38)
+render @ chunk-XRJCZK2T.js?v=204c6503:2542
+M @ chunk-XRJCZK2T.js?v=204c6503:176
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+O @ chunk-XRJCZK2T.js?v=204c6503:218
+M @ chunk-XRJCZK2T.js?v=204c6503:182
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+D @ chunk-XRJCZK2T.js?v=204c6503:248
+(anonymous) @ chunk-XRJCZK2T.js?v=204c6503:7557
+flushSync @ chunk-XRJCZK2T.js?v=204c6503:2362
+Calendar.handleRenderRequest @ chunk-XRJCZK2T.js?v=204c6503:7556
+drained @ chunk-XRJCZK2T.js?v=204c6503:663
+tryDrain @ chunk-XRJCZK2T.js?v=204c6503:645
+request @ chunk-XRJCZK2T.js?v=204c6503:607
+render @ chunk-XRJCZK2T.js?v=204c6503:7591
+componentDidMount @ @fullcalendar_react.js?t=1761235457413&v=204c6503:50
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=204c6503:17030
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=204c6503:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17969
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=204c6503:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19353
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=204c6503:18805
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18718
+workLoop @ chunk-GJBVD5LX.js?v=204c6503:197
+flushWork @ chunk-GJBVD5LX.js?v=204c6503:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=204c6503:384Understand this error
+SocketProvider.tsx:22 🔄 Initializing socket for user: 42513a61-205c-45e3-9fa4-a642b75bd516
+chunk-GJBVD5LX.js?v=204c6503:16670 Uncaught TypeError: Class constructor ResourceTimelineView cannot be invoked without 'new'
+    at ContentInjector.render (chunk-XRJCZK2T.js?v=204c6503:2542:74)
+    at M (chunk-XRJCZK2T.js?v=204c6503:176:71)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at O (chunk-XRJCZK2T.js?v=204c6503:218:38)
+render @ chunk-XRJCZK2T.js?v=204c6503:2542
+M @ chunk-XRJCZK2T.js?v=204c6503:176
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+O @ chunk-XRJCZK2T.js?v=204c6503:218
+M @ chunk-XRJCZK2T.js?v=204c6503:182
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+D @ chunk-XRJCZK2T.js?v=204c6503:248
+(anonymous) @ chunk-XRJCZK2T.js?v=204c6503:7557
+flushSync @ chunk-XRJCZK2T.js?v=204c6503:2362
+Calendar.handleRenderRequest @ chunk-XRJCZK2T.js?v=204c6503:7556
+drained @ chunk-XRJCZK2T.js?v=204c6503:663
+tryDrain @ chunk-XRJCZK2T.js?v=204c6503:645
+request @ chunk-XRJCZK2T.js?v=204c6503:607
+render @ chunk-XRJCZK2T.js?v=204c6503:7591
+componentDidMount @ @fullcalendar_react.js?t=1761235457413&v=204c6503:50
+invokeLayoutEffectMountInDEV @ chunk-GJBVD5LX.js?v=204c6503:18308
+invokeEffectsInDev @ chunk-GJBVD5LX.js?v=204c6503:19701
+commitDoubleInvokeEffectsInDEV @ chunk-GJBVD5LX.js?v=204c6503:19684
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=204c6503:19503
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=204c6503:19447
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18868
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19432
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=204c6503:18805
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18718
+workLoop @ chunk-GJBVD5LX.js?v=204c6503:197
+flushWork @ chunk-GJBVD5LX.js?v=204c6503:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=204c6503:384Understand this error
+2chunk-GJBVD5LX.js?v=204c6503:14032 The above error occurred in the <FullCalendar> component:
+
+    at FullCalendar (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@fullcalendar_react.js?t=1761235457413&v=204c6503:22:5)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-D3FSZSER.js?v=204c6503:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Card2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-AVAAB6F6.js?v=204c6503:75:17)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:1842:19)
+    at DashboardContent (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:42:36)
+    at TaskGanttView (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/tasks/TaskGanttView/TaskGanttView.tsx?t=1761235503407:42:31)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=204c6503:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx?t=1761235066248:64:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=204c6503:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JSOG2WI7.js?v=204c6503:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-7YHAMCYV.js?v=204c6503:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HTGIEK4Z.js?v=204c6503:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JZTEJGSL.js?v=204c6503:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=204c6503:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx?t=1761235066248:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=204c6503:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=204c6503:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-6WZ4C4WO.js?v=204c6503:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=204c6503:593:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-GJBVD5LX.js?v=204c6503:14032
+update.callback @ chunk-GJBVD5LX.js?v=204c6503:14052
+callCallback @ chunk-GJBVD5LX.js?v=204c6503:11248
+commitUpdateQueue @ chunk-GJBVD5LX.js?v=204c6503:11265
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=204c6503:17093
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=204c6503:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17969
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=204c6503:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19353
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=204c6503:9119
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19432
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=204c6503:18805
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18718
+workLoop @ chunk-GJBVD5LX.js?v=204c6503:197
+flushWork @ chunk-GJBVD5LX.js?v=204c6503:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=204c6503:384Understand this error
+chunk-GJBVD5LX.js?v=204c6503:9129 Uncaught TypeError: Class constructor ResourceTimelineView cannot be invoked without 'new'
+    at ContentInjector.render (chunk-XRJCZK2T.js?v=204c6503:2542:74)
+    at M (chunk-XRJCZK2T.js?v=204c6503:176:71)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at M (chunk-XRJCZK2T.js?v=204c6503:181:263)
+    at H (chunk-XRJCZK2T.js?v=204c6503:124:5)
+    at O (chunk-XRJCZK2T.js?v=204c6503:218:38)
+render @ chunk-XRJCZK2T.js?v=204c6503:2542
+M @ chunk-XRJCZK2T.js?v=204c6503:176
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+O @ chunk-XRJCZK2T.js?v=204c6503:218
+M @ chunk-XRJCZK2T.js?v=204c6503:182
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+H @ chunk-XRJCZK2T.js?v=204c6503:124
+M @ chunk-XRJCZK2T.js?v=204c6503:181
+D @ chunk-XRJCZK2T.js?v=204c6503:248
+(anonymous) @ chunk-XRJCZK2T.js?v=204c6503:7557
+flushSync @ chunk-XRJCZK2T.js?v=204c6503:2362
+Calendar.handleRenderRequest @ chunk-XRJCZK2T.js?v=204c6503:7556
+drained @ chunk-XRJCZK2T.js?v=204c6503:663
+tryDrain @ chunk-XRJCZK2T.js?v=204c6503:645
+request @ chunk-XRJCZK2T.js?v=204c6503:607
+render @ chunk-XRJCZK2T.js?v=204c6503:7591
+componentDidMount @ @fullcalendar_react.js?t=1761235457413&v=204c6503:50
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=204c6503:17030
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=204c6503:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17969
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=204c6503:17950
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=204c6503:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=204c6503:19353
+commitRoot @ chunk-GJBVD5LX.js?v=204c6503:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=204c6503:18805
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=204c6503:18718
+workLoop @ chunk-GJBVD5LX.js?v=204c6503:197
+flushWork @ chunk-GJBVD5LX.js?v=204c6503:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=204c6503:384Understand this error
+SocketProvider.tsx:49 🧹 Cleaning up socket connection
+action.ts:200 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+auth-provider.tsx:71 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 3, user_uuid: '42513a61-205c-45e3-9fa4-a642b75bd516', email: 'pravin.luthada@addcomposites.com', status: 'ACTIVE', created_by_uuid: null, …}
+y-webrtc.js?v=204c6503:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
