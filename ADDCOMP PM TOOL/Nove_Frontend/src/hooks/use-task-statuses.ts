@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { IStoreState } from 'src/redux';
 import { ILoadState } from 'src/redux/store.enums';
-import { useDispatchWrapper } from './useDispatchWrapper';
+import { useDispatchWrapper } from './useDispatch';
 import { fetchTaskStatusesAsync } from 'src/redux/child-reducers/common/common.actions';
 
 export interface TaskStatusOption {
