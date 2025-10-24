@@ -244,7 +244,7 @@ async function importTasksFast() {
                     title,
                     subtasks as description,
                     mapped_priority as task_priority,
-                    'ACTIVE' as status,
+                    mapped_status as status,
                     'TASK' as task_type,
                     CASE 
                         WHEN deadline_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' 
