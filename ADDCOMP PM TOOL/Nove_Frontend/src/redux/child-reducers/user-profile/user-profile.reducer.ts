@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import { ILoadState } from "src/redux/store.enums";
 import { defaultUserProfileState } from "./user-profile.state";
-import { fetchMultipleUsersWithArgsAsync, fetchSingleUserProfileWithArgsAsync } from "./user-profile.actions";
+import { fetchMultipleUsersAsync, fetchMultipleUsersWithArgsAsync, fetchSingleUserProfileWithArgsAsync } from "./user-profile.actions";
 
 
 
@@ -20,6 +20,20 @@ const userProfileSlice = createSlice({
         },
     },
     extraReducers: (builder) => {
+        // ############################# fetchMultipleUsersAsync ######################################
+        builder.addCase(fetchMultipleUsersAsync.pending, (state, action) => {
+            state.user_profile_list.loading = ILoadState.pending
+        })
+        builder.addCase(fetchMultipleUsersAsync.fulfilled, (state, action) => {
+            state.user_profile_list.loading = ILoadState.succeeded
+            state.user_profile_list.data = action.payload.data
+            state.user_profile_list.count = action.payload.count
+            state.user_profile_list.error = null
+        })
+        builder.addCase(fetchMultipleUsersAsync.rejected, (state, action) => {
+            state.user_profile_list.error = action.error.message as string
+        })
+
         // ############################# fetchMultipleUsersWithArgsAsync ######################################
         builder.addCase(fetchMultipleUsersWithArgsAsync.pending, (state, action) => {
             state.user_profile_list.loading = ILoadState.pending

@@ -64,9 +64,11 @@ interface GanttResource {
 
 export const TaskGanttView: React.FC = () => {
   const { data, loading } = useSelector((storeState: IStoreState) => storeState.tasks.taskBoard);
-  const { data: users } = useSelector((storeState: IStoreState) => storeState.management.userProfiles.user_profile_list);
+  const { data: users = [] } = useSelector((storeState: IStoreState) => storeState.management.userProfiles.user_profile_list);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
+
+  console.log('📊 [GANTT] Users from Redux:', users.length, users);
 
   // Date range state
   const [startDate, setStartDate] = useState<Date>(dayjs().subtract(1, 'month').toDate());
