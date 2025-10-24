@@ -67,6 +67,22 @@ The `users` table has been expanded with 7 new fields for employee management an
 - Display: Profile photos appear in account popover, account drawer, and user profile pages
 - Coverage: 7 employee photos currently added (Pravin Luthada, Emir Goletic, Vikram Mallya, Cagatay Akturk, Charles Whipp, Aditya Verma, James Li-Kuligoski)
 
+#### Task Management Tables (October 2025)
+The task management system uses three core tables for comprehensive task tracking:
+- **task_module_wise**: Main task table with module categorization, priority, status, and scheduling
+- **task_assignees**: Links tasks to assigned users (many-to-many relationship)
+- **task_user_taskboard**: Task board view for Kanban-style task management
+
+**Task Import Feature** (Added October 24, 2025):
+- Script location: `ADDCOMP PM TOOL/scripts/import-tasks-fast.js`
+- Imports task CSV data from Odoo exports using optimized staging table approach
+- Performance: Processes 1,400+ tasks in seconds using set-based SQL operations
+- Implementation: Uses temporary staging table + batch inserts + single CTE for transformation
+- Foreign Key Order: task_user_taskboard → task_assignees → task_module_wise
+- Successfully imported 1,399 tasks with 549 assignee links from 2,184-row CSV file
+- Architecture: Based on COPY-to-staging pipeline pattern for bulk imports without timeouts
+- Assignee Mapping: Automatically maps CSV assignee names to database user UUIDs
+
 ### Frontend Architecture
 
 - **Framework**: React 18 with TypeScript
