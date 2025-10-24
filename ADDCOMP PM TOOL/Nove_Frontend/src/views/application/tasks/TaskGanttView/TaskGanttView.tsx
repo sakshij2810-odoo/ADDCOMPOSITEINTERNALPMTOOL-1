@@ -63,7 +63,7 @@ interface GanttResource {
 
 export const TaskGanttView: React.FC = () => {
   const { data, loading } = useSelector((storeState: IStoreState) => storeState.tasks.taskBoard);
-  const { users } = useSelector((storeState: IStoreState) => storeState.users);
+  const { data: users } = useSelector((storeState: IStoreState) => storeState.management.userProfiles.user_profile_list);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
 
