@@ -24,6 +24,7 @@ import { useSelector } from 'react-redux';
 import { useDispatchWrapper } from 'src/hooks';
 import { IStoreState } from 'src/redux/root.types';
 import { fetchTaskbaordAsync } from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
+import { fetchMultipleUsersAsync } from 'src/redux/child-reducers/user-profile/user-profile.actions';
 import { useBillingCompanyContext } from 'src/providers';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { Iconify } from 'src/components/iconify';
@@ -77,6 +78,11 @@ export const TaskGanttView: React.FC = () => {
   const [selectedTask, setSelectedTask] = useState<ITaskBoardItem | null>(null);
   const [openTaskDetail, setOpenTaskDetail] = useState(false);
 
+  // Fetch all users on mount
+  useEffect(() => {
+    dispatch(fetchMultipleUsersAsync());
+  }, []);
+
   // Fetch tasks on mount
   useEffect(() => {
     if (company.customer_uuid) {
@@ -115,13 +121,25 @@ export const TaskGanttView: React.FC = () => {
       ...(data.ARCHIVE || []),
     ];
 
-    // Add unassigned resource first
+    // First, add ALL active users as resources
+    users.forEach((user) => {
+      if (user.status === 'ACTIVE' && user.user_uuid) {
+        resourcesMap.set(user.user_uuid, {
+          id: user.user_uuid,
+          title: user.full_name || `${user.first_name} ${user.last_name}`.trim() || user.email,
+          photoUrl: userPhotoMap.get(user.user_uuid),
+        });
+      }
+    });
+
+    // Add unassigned resource
     resourcesMap.set('unassigned', {
       id: 'unassigned',
       title: 'Unassigned',
       photoUrl: undefined,
     });
 
+    // Now process tasks and create events
     allTasks.forEach((task) => {
       // Apply filters
       if (projectFilter !== 'all' && task.type_uuid !== projectFilter) return;
@@ -134,16 +152,6 @@ export const TaskGanttView: React.FC = () => {
       if (task.assignee && task.assignee.length > 0) {
         task.assignee.forEach((assignee) => {
           const resourceId = assignee.assignee_uuid || 'unassigned';
-          const resourceName = assignee.assignee_name || 'Unassigned';
-
-          // Add resource if not exists
-          if (!resourcesMap.has(resourceId)) {
-            resourcesMap.set(resourceId, {
-              id: resourceId,
-              title: resourceName,
-              photoUrl: userPhotoMap.get(resourceId),
-            });
-          }
 
           // Create event
           const taskStart = task.schedule_date || task.create_ts || dayjs().format('YYYY-MM-DD');
@@ -180,7 +188,7 @@ export const TaskGanttView: React.FC = () => {
       }
     });
 
-    // Sort resources: unassigned first, then alphabetically
+    // Sort resources: unassigned first, then alphabetically by name
     const resourcesList = Array.from(resourcesMap.values()).sort((a, b) => {
       if (a.id === 'unassigned') return -1;
       if (b.id === 'unassigned') return 1;
@@ -191,7 +199,7 @@ export const TaskGanttView: React.FC = () => {
       events: eventsList,
       resources: resourcesList,
     };
-  }, [data, projectFilter, statusFilter, userPhotoMap]);
+  }, [data, projectFilter, statusFilter, userPhotoMap, users]);
 
   // Get unique projects for filter
   const projects = useMemo(() => {
