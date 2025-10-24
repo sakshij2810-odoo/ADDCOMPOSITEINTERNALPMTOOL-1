@@ -3,6 +3,7 @@ import { Box, Chip, Stack, Typography } from '@mui/material';
 import React from 'react';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { AddTodoTask } from '../../AddTodoTask/AddTodoTask';
+import { useTaskStatuses } from 'src/hooks';
 
 export interface IBoardCardHeader {
   varaint: 'TODO' | 'PROGRESS' | 'HOLD' | 'COMPLETED';
@@ -11,7 +12,7 @@ export interface IBoardCardHeader {
   count: number;
 }
 
-const dotColors = {
+const defaultDotColors = {
   TODO: '#2196f3',
   PROGRESS: '#ff9800',
   HOLD: '#9c27b0',
@@ -20,6 +21,9 @@ const dotColors = {
 
 export const BoardCardHeader: React.FC<IBoardCardHeader> = (props) => {
   const { title, varaint, count } = props;
+  const { statusMap } = useTaskStatuses();
+
+  const dotColor = statusMap[varaint]?.color || defaultDotColors[varaint] || '#2196f3';
 
   const [openAdd, setOpenAdd] = React.useState(false);
 
@@ -49,7 +53,7 @@ export const BoardCardHeader: React.FC<IBoardCardHeader> = (props) => {
             width: 10,
             height: 10,
             borderRadius: '50%',
-            bgcolor: dotColors[varaint],
+            bgcolor: dotColor,
           }}
         />
         <Typography 

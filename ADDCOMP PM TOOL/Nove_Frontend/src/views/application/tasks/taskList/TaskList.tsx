@@ -55,6 +55,7 @@ const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
+import { useTaskStatuses } from 'src/hooks';
 import {
   DataTableV2RowRenderType,
   IDataTableV2MasterColumn,
@@ -65,7 +66,7 @@ import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 
 import ManageTaskDialog from './ManageTasksDialog';
 
-import { statusOptions, TABLE_CACHING_KEYS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
+import { TABLE_CACHING_KEYS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import { STANDARD_APP_DATE_FORMAT } from 'src/utils/format-date-time';
 
 import { useFormik } from 'formik';
@@ -115,6 +116,7 @@ export const TaskList: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const dispatch = useDispatchWrapper();
+  const { statusOptions } = useTaskStatuses();
 
   const { company } = useBillingCompanyContext();
 

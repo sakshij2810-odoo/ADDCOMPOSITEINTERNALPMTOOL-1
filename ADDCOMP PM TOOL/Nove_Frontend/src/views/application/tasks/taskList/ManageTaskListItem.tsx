@@ -16,8 +16,8 @@ import {
   CustomDatePicker,
   CustomTimePicker,
 } from 'src/mui-components/formsComponents/CustomDatePicker';
-import { error_message, statusOptions } from 'src/constants/constants';
-import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
+import { error_message } from 'src/constants/constants';
+import { useDispatchWrapper, useLoggedInUserInfo, useTaskStatuses } from 'src/hooks';
 import { fetchTaskCategoryAsync } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/taskList.state';
 import { ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
@@ -42,7 +42,7 @@ export interface ManageTaskListItemProps {
 export const ManageTaskListItem: React.FC<ManageTaskListItemProps> = (props) => {
   const { task, onAdd, onClose, setLoading } = props;
   const dispatch = useDispatchWrapper();
-  // const [file, setFile] = React.useState<File | null>(null);
+  const { statusOptions } = useTaskStatuses();
   const loginedUserInfo = useLoggedInUserInfo();
   const { company } = useBillingCompanyContext();
 

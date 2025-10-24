@@ -169,13 +169,14 @@ async function importTasksFast() {
                         ELSE 'MEDIUM'
                     END as mapped_priority,
                     CASE 
-                        WHEN ua.state = 'Done' THEN 'COMPLETED'
-                        WHEN ua.state = 'In Progress' THEN 'IN_PROGRESS'
+                        WHEN ua.state = 'Done' THEN 'DONE'
+                        WHEN ua.state = 'In Progress' THEN 'WORKING_ON_IT'
                         WHEN ua.state = 'Assigned' THEN 'ASSIGNED'
-                        WHEN ua.state = 'Working on it' THEN 'IN_PROGRESS'
-                        WHEN ua.state = 'Not Assigned' THEN 'UNASSIGNED'
+                        WHEN ua.state = 'Working on it' THEN 'WORKING_ON_IT'
+                        WHEN ua.state = 'Not Assigned' THEN 'NOT_ASSIGNED'
                         WHEN ua.state = 'Cancelled' THEN 'CANCELLED'
-                        ELSE 'PENDING'
+                        WHEN ua.state = 'Stuck' THEN 'STUCK'
+                        ELSE 'NOT_ASSIGNED'
                     END as mapped_status
                 FROM uuid_assignments ua
                 LEFT JOIN uuid_assignments parent_ua ON ua.parent_row_id = parent_ua.row_id
