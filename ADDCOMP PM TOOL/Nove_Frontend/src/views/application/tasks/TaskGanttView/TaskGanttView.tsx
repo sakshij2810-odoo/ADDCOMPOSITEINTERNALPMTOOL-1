@@ -14,6 +14,7 @@ import {
   DialogActions,
   Chip,
   Tooltip,
+  Avatar,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
 import FullCalendar from '@fullcalendar/react';
@@ -25,27 +26,20 @@ import { IStoreState } from 'src/redux/root.types';
 import { fetchTaskbaordAsync } from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
 import { useBillingCompanyContext } from 'src/providers';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
-import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { Iconify } from 'src/components/iconify';
 import dayjs from 'dayjs';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { paths } from 'src/routes/paths';
+import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 
-// Status color mapping to match your Odoo Gantt
+// Status color mapping to match Odoo Gantt
 const STATUS_COLORS: Record<string, string> = {
-  TODO: '#90CAF9', // Light blue
-  PROGRESS: '#FFB74D', // Orange
-  HOLD: '#E57373', // Red
-  COMPLETED: '#81C784', // Green
-  ARCHIVE: '#B0BEC5', // Gray
-};
-
-// Priority color mapping
-const PRIORITY_COLORS: Record<string, string> = {
-  HIGH: '#EF5350',
-  MEDIUM: '#FFA726',
-  LOW: '#66BB6A',
+  TODO: '#90CAF9',
+  PROGRESS: '#FFB74D',
+  HOLD: '#E57373',
+  COMPLETED: '#81C784',
+  ARCHIVE: '#B0BEC5',
 };
 
 interface GanttEvent {
@@ -63,11 +57,13 @@ interface GanttEvent {
 interface GanttResource {
   id: string;
   title: string;
+  photoUrl?: string;
   eventColor?: string;
 }
 
 export const TaskGanttView: React.FC = () => {
   const { data, loading } = useSelector((storeState: IStoreState) => storeState.tasks.taskBoard);
+  const { users } = useSelector((storeState: IStoreState) => storeState.users);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
 
@@ -96,6 +92,17 @@ export const TaskGanttView: React.FC = () => {
     }
   }, [company.customer_uuid, startDate, endDate]);
 
+  // Create a map of user photos
+  const userPhotoMap = useMemo(() => {
+    const photoMap = new Map<string, string>();
+    users.forEach((user) => {
+      if (user.user_uuid && user.photo) {
+        photoMap.set(user.user_uuid, getEmployeePhoto(user.photo));
+      }
+    });
+    return photoMap;
+  }, [users]);
+
   // Transform tasks to events and resources
   const { events, resources } = useMemo(() => {
     const eventsList: GanttEvent[] = [];
@@ -108,58 +115,56 @@ export const TaskGanttView: React.FC = () => {
       ...(data.ARCHIVE || []),
     ];
 
+    // Add unassigned resource first
+    resourcesMap.set('unassigned', {
+      id: 'unassigned',
+      title: 'Unassigned',
+      photoUrl: undefined,
+    });
+
     allTasks.forEach((task) => {
       // Apply filters
       if (projectFilter !== 'all' && task.type_uuid !== projectFilter) return;
       if (statusFilter !== 'all' && task.status !== statusFilter) return;
 
+      const backgroundColor = STATUS_COLORS[task.status] || '#90CAF9';
+      const borderColor = backgroundColor;
+
       // Group by assignee
-      task.assignee.forEach((assignee) => {
-        const resourceId = assignee.assignee_uuid || 'unassigned';
-        const resourceName = assignee.assignee_name || 'Unassigned';
+      if (task.assignee && task.assignee.length > 0) {
+        task.assignee.forEach((assignee) => {
+          const resourceId = assignee.assignee_uuid || 'unassigned';
+          const resourceName = assignee.assignee_name || 'Unassigned';
 
-        // Add resource if not exists
-        if (!resourcesMap.has(resourceId)) {
-          resourcesMap.set(resourceId, {
-            id: resourceId,
-            title: resourceName,
+          // Add resource if not exists
+          if (!resourcesMap.has(resourceId)) {
+            resourcesMap.set(resourceId, {
+              id: resourceId,
+              title: resourceName,
+              photoUrl: userPhotoMap.get(resourceId),
+            });
+          }
+
+          // Create event
+          const taskStart = task.schedule_date || task.create_ts || dayjs().format('YYYY-MM-DD');
+          const taskEnd = task.due_date || dayjs(taskStart).add(1, 'day').format('YYYY-MM-DD');
+
+          eventsList.push({
+            id: `${task.task_uuid}-${resourceId}`,
+            resourceId,
+            title: task.title,
+            start: new Date(taskStart),
+            end: new Date(taskEnd),
+            backgroundColor,
+            borderColor,
+            textColor: '#000000',
+            extendedProps: task,
           });
-        }
-
-        // Create event
-        const taskStart = task.schedule_date || task.create_ts || dayjs().format('YYYY-MM-DD');
-        const taskEnd = task.due_date || dayjs(taskStart).add(1, 'day').format('YYYY-MM-DD');
-
-        // Determine color based on project and status
-        const backgroundColor = STATUS_COLORS[task.status] || '#90CAF9';
-        const borderColor = task.priority ? PRIORITY_COLORS[task.priority] : backgroundColor;
-
-        eventsList.push({
-          id: `${task.task_uuid}-${resourceId}`,
-          resourceId,
-          title: task.title,
-          start: new Date(taskStart),
-          end: new Date(taskEnd),
-          backgroundColor,
-          borderColor,
-          textColor: '#000000',
-          extendedProps: task,
         });
-      });
-
-      // Handle tasks without assignees
-      if (task.assignee.length === 0) {
-        if (!resourcesMap.has('unassigned')) {
-          resourcesMap.set('unassigned', {
-            id: 'unassigned',
-            title: 'Unassigned',
-          });
-        }
-
+      } else {
+        // Handle tasks without assignees
         const taskStart = task.schedule_date || task.create_ts || dayjs().format('YYYY-MM-DD');
         const taskEnd = task.due_date || dayjs(taskStart).add(1, 'day').format('YYYY-MM-DD');
-        const backgroundColor = STATUS_COLORS[task.status] || '#90CAF9';
-        const borderColor = task.priority ? PRIORITY_COLORS[task.priority] : backgroundColor;
 
         eventsList.push({
           id: `${task.task_uuid}-unassigned`,
@@ -175,11 +180,18 @@ export const TaskGanttView: React.FC = () => {
       }
     });
 
+    // Sort resources: unassigned first, then alphabetically
+    const resourcesList = Array.from(resourcesMap.values()).sort((a, b) => {
+      if (a.id === 'unassigned') return -1;
+      if (b.id === 'unassigned') return 1;
+      return a.title.localeCompare(b.title);
+    });
+
     return {
       events: eventsList,
-      resources: Array.from(resourcesMap.values()).sort((a, b) => a.title.localeCompare(b.title)),
+      resources: resourcesList,
     };
-  }, [data, projectFilter, statusFilter]);
+  }, [data, projectFilter, statusFilter, userPhotoMap]);
 
   // Get unique projects for filter
   const projects = useMemo(() => {
@@ -316,15 +328,51 @@ export const TaskGanttView: React.FC = () => {
               <Chip
                 label="Completed"
                 size="small"
-                sx={{ backgroundColor: STATUS_COLORS.COMPLETED, color: '#fff' }}
+                sx={{ backgroundColor: STATUS_COLORS.COMPLETED, color: '#000' }}
               />
             </Stack>
           </Stack>
         </Card>
 
         {/* Gantt Chart */}
-        <Card sx={{ flexGrow: 1, overflow: 'hidden', p: 2 }}>
-          <Box sx={{ height: '100%' }}>
+        <Card sx={{ flexGrow: 1, overflow: 'hidden', p: 0 }}>
+          <Box sx={{ height: 'calc(100vh - 280px)', minHeight: 600 }}>
+            <style>
+              {`
+                /* Odoo-style alternating row colors */
+                .fc-resource-timeline .fc-datagrid-cell.fc-datagrid-cell-main {
+                  padding: 8px 12px;
+                }
+                .fc-resource-timeline .fc-resource:nth-child(odd) .fc-timeline-lane {
+                  background-color: #e8f5e9 !important;
+                }
+                .fc-resource-timeline .fc-resource:nth-child(even) .fc-timeline-lane {
+                  background-color: #fce4ec !important;
+                }
+                .fc-resource-timeline .fc-resource:nth-child(odd) .fc-datagrid-cell-main {
+                  background-color: #e8f5e9 !important;
+                }
+                .fc-resource-timeline .fc-resource:nth-child(even) .fc-datagrid-cell-main {
+                  background-color: #fce4ec !important;
+                }
+                .fc-timeline-event {
+                  border-radius: 4px;
+                  border-width: 2px;
+                  padding: 2px 6px;
+                }
+                .fc-timeline-event .fc-event-title {
+                  font-weight: 500;
+                  font-size: 12px;
+                }
+                .fc-resource-timeline .fc-scrollgrid {
+                  border: 1px solid #e0e0e0;
+                }
+                .fc-col-header-cell {
+                  background-color: #f5f5f5 !important;
+                  font-weight: 600;
+                }
+              `}
+            </style>
             <FullCalendar
               plugins={[resourceTimelinePlugin, interactionPlugin]}
               initialView="resourceTimelineMonth"
@@ -341,9 +389,9 @@ export const TaskGanttView: React.FC = () => {
               resources={resources}
               events={events}
               eventClick={handleEventClick}
-              resourceAreaWidth="200px"
+              resourceAreaWidth="220px"
               resourceAreaHeaderContent="Employee"
-              slotMinWidth={30}
+              slotMinWidth={35}
               height="100%"
               editable={false}
               eventContent={(arg) => {
@@ -363,6 +411,38 @@ export const TaskGanttView: React.FC = () => {
                       {task.title}
                     </Box>
                   </Tooltip>
+                );
+              }}
+              resourceLabelContent={(arg) => {
+                const resource = arg.resource;
+                const photoUrl = resource.extendedProps?.photoUrl;
+                
+                return (
+                  <Stack direction="row" spacing={1.5} alignItems="center" sx={{ px: 1, py: 0.5 }}>
+                    <Avatar
+                      src={photoUrl}
+                      alt={resource.title}
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        fontSize: '0.875rem',
+                        bgcolor: resource.id === 'unassigned' ? '#9e9e9e' : '#1976d2',
+                      }}
+                    >
+                      {resource.title.charAt(0).toUpperCase()}
+                    </Avatar>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 500,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {resource.title}
+                    </Typography>
+                  </Stack>
                 );
               }}
             />
