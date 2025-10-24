@@ -14,6 +14,7 @@ const {
   deleteProject,
   addProjectMember,
   removeProjectMember,
+  getProjectStatuses,
 } = require("../services/project.service");
 
 const prisma = new PrismaClient();
@@ -393,6 +394,37 @@ const removeMember = async (req, res) => {
   }
 };
 
+/**
+ * Get project statuses
+ */
+const getProjectStatusList = async (req, res) => {
+  try {
+    logger.info("🏷️  Get project statuses request received");
+
+    const statuses = await getProjectStatuses();
+
+    logger.info(`🏷️  Returning ${statuses.length} project statuses`);
+
+    res.json(
+      createApiResponse(true, {
+        statuses,
+        message: "Project statuses retrieved successfully",
+      })
+    );
+  } catch (error) {
+    logger.error("Get project statuses error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+};
+
 module.exports = {
   getAllProjects,
   createNewProject,
@@ -401,4 +433,5 @@ module.exports = {
   deleteProjectById,
   addMember,
   removeMember,
+  getProjectStatusList,
 };

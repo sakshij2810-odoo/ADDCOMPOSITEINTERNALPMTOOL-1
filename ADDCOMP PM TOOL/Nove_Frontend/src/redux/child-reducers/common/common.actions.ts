@@ -108,3 +108,55 @@ export const fetchModulesAsync = createAsyncThunk<string[], IFetchModulesArgs>(
     }
   }
 );
+
+export const fetchTaskStatusesAsync = createAsyncThunk(
+  'common/fetchTaskStatuses',
+  async (_, thunkAPI) => {
+    try {
+      const state = thunkAPI.getState() as IStoreState;
+      const { loading, data } = state.common.taskStatuses;
+
+      if (loading === ILoadState.succeeded && data.length > 0) {
+        return thunkAPI.fulfillWithValue(data);
+      }
+
+      const response = await axios_base_api.get(`${server_base_endpoints.tasks.get_task_status}`);
+      return response.data.data;
+    } catch (error: any) {
+      thunkAPI.dispatch(
+        showMessage({
+          type: 'error',
+          message: error.response?.data?.message || 'Failed to fetch task statuses',
+          displayAs: 'snackbar',
+        })
+      );
+      return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    }
+  }
+);
+
+export const fetchProjectStatusesAsync = createAsyncThunk(
+  'common/fetchProjectStatuses',
+  async (_, thunkAPI) => {
+    try {
+      const state = thunkAPI.getState() as IStoreState;
+      const { loading, data } = state.common.projectStatuses;
+
+      if (loading === ILoadState.succeeded && data.length > 0) {
+        return thunkAPI.fulfillWithValue(data);
+      }
+
+      const response = await axios_base_api.get(`${server_base_endpoints.projects.get_project_status}`);
+      return response.data.data.statuses;
+    } catch (error: any) {
+      thunkAPI.dispatch(
+        showMessage({
+          type: 'error',
+          message: error.response?.data?.message || 'Failed to fetch project statuses',
+          displayAs: 'snackbar',
+        })
+      );
+      return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    }
+  }
+);

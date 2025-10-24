@@ -1,7 +1,11 @@
 const { PrismaClient } = require("@prisma/client");
+const { Pool } = require("pg");
 const { ProjectStatus } = require("../../../shared/types");
 
 const prisma = new PrismaClient();
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
 
 /**
  * Get projects with filtering and pagination
@@ -328,6 +332,32 @@ const getUserProjects = async (userId, filters = {}) => {
   };
 };
 
+/**
+ * Get project statuses from reference table
+ */
+const getProjectStatuses = async () => {
+  try {
+    const query = `
+      SELECT 
+        status_code,
+        status_label,
+        status_description,
+        status_color,
+        display_order,
+        is_active
+      FROM project_status
+      WHERE is_active = true
+      ORDER BY display_order ASC
+    `;
+
+    const result = await pool.query(query);
+    return result.rows;
+  } catch (error) {
+    console.error("❌ Error fetching project statuses:", error);
+    throw error;
+  }
+};
+
 module.exports = {
   getProjects,
   getProjectById,
@@ -339,4 +369,5 @@ module.exports = {
   getProjectMembers,
   isProjectMember,
   getUserProjects,
+  getProjectStatuses,
 };

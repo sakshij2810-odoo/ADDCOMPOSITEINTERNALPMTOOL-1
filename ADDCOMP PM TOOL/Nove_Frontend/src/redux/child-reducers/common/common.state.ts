@@ -25,4 +25,14 @@ export const defaultCommonState: ICommonState = {
       error: null,
     },
   },
+  taskStatuses: {
+    loading: ILoadState.idle,
+    data: [],
+    error: null,
+  },
+  projectStatuses: {
+    loading: ILoadState.idle,
+    data: [],
+    error: null,
+  },
 };

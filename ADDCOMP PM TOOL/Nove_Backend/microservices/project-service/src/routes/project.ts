@@ -14,6 +14,7 @@ import {
   deleteProjectById,
   addMember,
   removeMember,
+  getProjectStatusList,
 } from "../controllers/project.controller.js";
 
 const router = express.Router();
@@ -59,5 +60,11 @@ router.post("/:id/members", validateRequest(addMemberSchema), addMember);
  * Remove member from project
  */
 router.delete("/:id/members/:memberId", removeMember);
+
+/**
+ * GET /api/v1/projects/statuses/list
+ * Get project status list
+ */
+router.get("/statuses/list", getProjectStatusList);
 
 export { router as projectRoutes };

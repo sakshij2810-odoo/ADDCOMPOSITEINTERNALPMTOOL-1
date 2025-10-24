@@ -37,6 +37,25 @@ export interface ICommonState {
       error: string | null;
     };
   };
+  taskStatuses: {
+    loading: ILoadState;
+    data: IStatusOption[];
+    error: string | null;
+  };
+  projectStatuses: {
+    loading: ILoadState;
+    data: IStatusOption[];
+    error: string | null;
+  };
+}
+
+export interface IStatusOption {
+  status_code: string;
+  status_label: string;
+  status_description: string | null;
+  status_color: string;
+  display_order: number;
+  is_active: boolean;
 }
 
 export interface IEndpointsState {
