@@ -39,6 +39,7 @@ import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { Label } from 'src/components/label';
 import { varAlpha } from 'src/theme/styles';
 import { useTaskStatuses } from 'src/hooks/use-task-statuses';
+import { generalApiService, RecordCountItem } from 'src/services/general-api';
 
 // Status color mapping to match Odoo Gantt
 const STATUS_COLORS: Record<string, string> = {
@@ -97,12 +98,48 @@ export const TaskGanttView: React.FC = () => {
   const [openTaskDetail, setOpenTaskDetail] = useState(false);
   const calendarRef = React.useRef<FullCalendar>(null);
 
+  // Record counts state
+  const [recordCounts, setRecordCounts] = useState<RecordCountItem[]>([]);
+  const [countsLoading, setCountsLoading] = useState(false);
+
+  // Fetch record counts
+  const fetchRecordCounts = async () => {
+    setCountsLoading(true);
+    try {
+      const response = await generalApiService.getRecordCounts({
+        table_name: 'task_module_wise',
+        duration_type: 'CUSTOM',
+        from_date: dayjs(startDate).format('YYYY-MM-DD'),
+        to_date: dayjs(endDate).format('YYYY-MM-DD'),
+      });
+      
+      if (response.success) {
+        setRecordCounts(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch record counts:', error);
+    } finally {
+      setCountsLoading(false);
+    }
+  };
+
+  // Get count for a specific status from database counts
+  const getStatusCount = (statusValue: string): number => {
+    const countItem = recordCounts.find(item => item.status === statusValue);
+    return countItem ? countItem.count : 0;
+  };
+
+  // Get total count of all statuses from database
+  const getTotalCount = (): number => {
+    return recordCounts.reduce((sum, item) => sum + item.count, 0);
+  };
+
   // Fetch all users on mount
   useEffect(() => {
     dispatch(fetchMultipleUsersAsync());
   }, []);
 
-  // Fetch tasks on mount
+  // Fetch tasks and record counts on mount and when date range changes
   useEffect(() => {
     if (company.customer_uuid) {
       dispatch(
@@ -114,6 +151,7 @@ export const TaskGanttView: React.FC = () => {
           billing_company_uuid: company.customer_uuid,
         })
       );
+      fetchRecordCounts();
     }
   }, [company.customer_uuid, startDate, endDate]);
 
@@ -265,6 +303,7 @@ export const TaskGanttView: React.FC = () => {
           billing_company_uuid: company.customer_uuid,
         })
       );
+      fetchRecordCounts();
     }
   };
 
@@ -364,7 +403,7 @@ export const TaskGanttView: React.FC = () => {
                   }
                   color="default"
                 >
-                  {events.length}
+                  {getTotalCount()}
                 </Label>
               }
             />
@@ -391,7 +430,7 @@ export const TaskGanttView: React.FC = () => {
                         'default'
                       }
                     >
-                      {events.filter((evt) => evt.extendedProps.status === status.value).length}
+                      {getStatusCount(status.value)}
                     </Label>
                   }
                 />
