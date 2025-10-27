@@ -137,11 +137,6 @@ app.get("/api/v1/general/get-record-counts", async (req, res) => {
 
     // Table configuration - whitelist approach for security
     const tableConfig = {
-      'latest_leads': {
-        tableName: 'latest_leads',
-        statusColumn: 'status',
-        dateColumn: 'create_ts'
-      },
       'task_module_wise': {
         tableName: 'task_module_wise',
         statusColumn: 'task_status', // Important: use task_status, not status!

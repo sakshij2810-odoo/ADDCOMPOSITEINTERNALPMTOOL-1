@@ -107,6 +107,7 @@ import { paths } from 'src/routes/paths';
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 import { UsersAutoSearchByRole } from '../../management/user-profiles';
 import { StatusFilterChips } from 'src/components/StatusFilterChips';
+import { generalApiService, RecordCountItem } from 'src/services/general-api';
 
 // import { alpha } from "@mui/material/styles";
 
@@ -124,6 +125,9 @@ export const TaskList: React.FC = () => {
   const { statusOptions } = useTaskStatuses();
 
   const { company } = useBillingCompanyContext();
+
+  // Status counts from the new API
+  const [statusCounts, setStatusCounts] = useState<RecordCountItem[]>([]);
 
   // const [selectedTask, setSelectedTask] = React.useState<ITaskListItem | null>(
   //   null,
@@ -346,8 +350,26 @@ export const TaskList: React.FC = () => {
     });
   };
 
+  // Fetch status counts
+  const fetchStatusCounts = async () => {
+    try {
+      const response = await generalApiService.getRecordCounts({
+        table_name: 'task_module_wise',
+        duration_type: 'ALL_TIMES',
+      });
+      if (response.success) {
+        setStatusCounts(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch status counts:', error);
+    }
+  };
+
   const fetchList = () => {
     if (company.customer_uuid) {
+      // Fetch status counts alongside the task list
+      fetchStatusCounts();
+      
       dispatch(
         fetchTaskListNewAsync({
           pageNumber: pagination.pageNumber,
@@ -1259,39 +1281,43 @@ export const TaskList: React.FC = () => {
                 }
                 color="default"
               >
-                {totalRecords}
+                {statusCounts.reduce((sum, item) => sum + item.count, 0) || totalRecords}
               </Label>
             }
           />
           {statusOptions
             .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
-            .map((status) => (
-              <Tab
-                key={status.value}
-                iconPosition="end"
-                value={status.value}
-                label={status.label}
-                icon={
-                  <Label
-                    variant={
-                      otherCustomStateProperties['status']?.length === 1 &&
-                      otherCustomStateProperties['status'][0] === status.value
-                        ? 'filled'
-                        : 'soft'
-                    }
-                    color={
-                      (status.value === 'DONE' && 'success') ||
-                      (status.value === 'WORKING_ON_IT' && 'warning') ||
-                      (status.value === 'STUCK' && 'error') ||
-                      'default'
-                    }
-                  >
-                    {/* Count shows from current filtered list - full counts require separate API call */}
-                    {list.filter((task) => task.status === status.value).length}
-                  </Label>
-                }
-              />
-            ))}
+            .map((status) => {
+              const countItem = statusCounts.find((item) => item.status === status.value);
+              const count = countItem ? countItem.count : 0;
+              
+              return (
+                <Tab
+                  key={status.value}
+                  iconPosition="end"
+                  value={status.value}
+                  label={status.label}
+                  icon={
+                    <Label
+                      variant={
+                        otherCustomStateProperties['status']?.length === 1 &&
+                        otherCustomStateProperties['status'][0] === status.value
+                          ? 'filled'
+                          : 'soft'
+                      }
+                      color={
+                        (status.value === 'DONE' && 'success') ||
+                        (status.value === 'WORKING_ON_IT' && 'warning') ||
+                        (status.value === 'STUCK' && 'error') ||
+                        'default'
+                      }
+                    >
+                      {count}
+                    </Label>
+                  }
+                />
+              );
+            })}
         </Tabs>
 
         <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
