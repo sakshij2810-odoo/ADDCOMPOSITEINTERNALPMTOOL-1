@@ -7,6 +7,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const { PrismaClient } = require("@prisma/client");
+const { Pool } = require("pg");
 require("dotenv").config();
 
 const app = express();
@@ -19,6 +20,11 @@ const prisma = new PrismaClient({
       url: process.env.DATABASE_URL,
     },
   },
+});
+
+// Initialize PostgreSQL pool for raw queries
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
 });
 
 // Security middleware
@@ -101,6 +107,125 @@ app.get("/health", (req, res) => {
     message: "Company Information service is running",
     timestamp: new Date().toISOString(),
   });
+});
+
+// =============================================
+// GENERAL UTILITY ENDPOINTS
+// =============================================
+
+// Get record counts by status for any table
+app.get("/api/v1/general/get-record-counts", async (req, res) => {
+  console.log("📊 [GENERAL] Get record counts request received");
+  console.log("📊 [GENERAL] Query params:", req.query);
+
+  try {
+    const { 
+      table_name, 
+      duration_type = 'ALL_TIMES', 
+      from_date, 
+      to_date 
+    } = req.query;
+
+    // Validate required parameter
+    if (!table_name) {
+      return res.status(400).json({
+        success: false,
+        message: "table_name is required",
+        data: null
+      });
+    }
+
+    // Table configuration - whitelist approach for security
+    const tableConfig = {
+      'latest_leads': {
+        tableName: 'latest_leads',
+        statusColumn: 'status',
+        dateColumn: 'create_ts'
+      },
+      'task_module_wise': {
+        tableName: 'task_module_wise',
+        statusColumn: 'task_status', // Important: use task_status, not status!
+        dateColumn: 'create_ts'
+      },
+      'project_fact': {
+        tableName: 'project_fact',
+        statusColumn: 'status',
+        dateColumn: 'create_ts'
+      },
+      'users': {
+        tableName: 'users',
+        statusColumn: 'status',
+        dateColumn: 'create_ts'
+      }
+    };
+
+    // Validate table_name
+    if (!tableConfig[table_name]) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid table_name. Allowed tables: ${Object.keys(tableConfig).join(', ')}`,
+        data: null
+      });
+    }
+
+    const config = tableConfig[table_name];
+    
+    // Build the date filter based on duration_type
+    let dateFilter = '';
+    const params = [];
+    
+    if (duration_type === 'CUSTOM' && from_date && to_date) {
+      dateFilter = `AND ${config.dateColumn} BETWEEN $1 AND $2`;
+      params.push(from_date, to_date);
+    } else if (duration_type === 'TODAY') {
+      dateFilter = `AND DATE(${config.dateColumn}) = CURRENT_DATE`;
+    } else if (duration_type === 'THIS_WEEK') {
+      dateFilter = `AND ${config.dateColumn} >= DATE_TRUNC('week', CURRENT_DATE)`;
+    } else if (duration_type === 'THIS_MONTH') {
+      dateFilter = `AND ${config.dateColumn} >= DATE_TRUNC('month', CURRENT_DATE)`;
+    } else if (duration_type === 'THIS_YEAR') {
+      dateFilter = `AND ${config.dateColumn} >= DATE_TRUNC('year', CURRENT_DATE)`;
+    }
+    // ALL_TIMES means no date filter
+
+    // Build and execute the query
+    // For task_module_wise, also filter by record-level status='ACTIVE'
+    const recordStatusFilter = table_name === 'task_module_wise' 
+      ? `AND status = 'ACTIVE'` 
+      : `AND status != 'DELETED'`;
+
+    const query = `
+      SELECT 
+        ${config.statusColumn} as status,
+        COUNT(*)::integer as count
+      FROM ${config.tableName}
+      WHERE 1=1
+        ${recordStatusFilter}
+        ${dateFilter}
+      GROUP BY ${config.statusColumn}
+      ORDER BY ${config.statusColumn}
+    `;
+
+    console.log("📊 [GENERAL] Executing query:", query);
+    console.log("📊 [GENERAL] Query params:", params);
+
+    const result = await pool.query(query, params);
+
+    res.json({
+      success: true,
+      message: "Total records",
+      data: result.rows
+    });
+
+  } catch (error) {
+    console.error("❌ [GENERAL] Get record counts error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to get record counts",
+      error: error.message,
+      data: null
+    });
+  }
 });
 
 // =============================================
