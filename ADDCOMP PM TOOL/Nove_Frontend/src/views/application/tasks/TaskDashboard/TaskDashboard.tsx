@@ -64,7 +64,7 @@ export const TaskDashboard: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const statusColumns = ['TODO', 'PROGRESS', 'HOLD', 'COMPLETED', 'ARCHIVE'];
+  const statusColumns = ['NOT_ASSIGNED', 'ASSIGNED', 'WORKING_ON_IT', 'STUCK', 'DONE', 'CANCELLED'];
 
   useEffect(() => {
     fetchTasks();
@@ -91,11 +91,12 @@ export const TaskDashboard: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     const statusColors: Record<string, string> = {
-      TODO: '#2196f3',
-      PROGRESS: '#ff9800',
-      HOLD: '#9c27b0',
-      COMPLETED: '#4caf50',
-      ARCHIVE: '#757575',
+      NOT_ASSIGNED: '#9E9E9E',
+      ASSIGNED: '#2196F3',
+      WORKING_ON_IT: '#FF9800',
+      STUCK: '#F44336',
+      DONE: '#4CAF50',
+      CANCELLED: '#757575',
     };
     return statusColors[status] || '#757575';
   };
@@ -114,7 +115,7 @@ export const TaskDashboard: React.FC = () => {
   };
 
   const getDailyTasks = () => {
-    return tasks.filter((task) => task.status === 'PROGRESS').slice(0, 3);
+    return tasks.filter((task) => task.status === 'WORKING_ON_IT').slice(0, 3);
   };
 
   return (

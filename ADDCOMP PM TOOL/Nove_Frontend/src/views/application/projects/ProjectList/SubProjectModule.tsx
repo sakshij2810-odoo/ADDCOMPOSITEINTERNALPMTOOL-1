@@ -194,11 +194,11 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
     setSubtasks(updated);
   };
 
-  const completedStatuses = ['COMPLETED', 'DEPLOYED', 'READY_TO_PUBLISH'];
+  const completedStatuses = ['DONE'];
 
   const onToggleComplete = (idx: number) => {
     const updated = [...subtasks];
-    updated[idx].status = completedStatuses.includes(updated[idx].status) ? 'TODO' : 'COMPLETED';
+    updated[idx].status = completedStatuses.includes(updated[idx].status) ? 'NOT_ASSIGNED' : 'DONE';
     setSubtasks(updated);
   };
 
@@ -214,7 +214,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
   };
 
   // Calculate completion percentage
-  const completedCount = subTasks.filter((t) => t.status === 'COMPLETED').length;
+  const completedCount = subTasks.filter((t) => t.status === 'DONE').length;
   const totalCount = subTasks.length;
   const completionPercentage = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 

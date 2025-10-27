@@ -2343,6 +2343,40 @@ export const STATUS_CONFIG: Record<
     color: '#FB8C00', // orange
     bgColor: '#FFEDD5', // light orange (lighter version of #FB8C00)
   },
+  
+  // NEW TASK STATUS VALUES (from task_status table)
+  NOT_ASSIGNED: {
+    label: 'Not Assigned',
+    color: '#9E9E9E', // gray
+    bgColor: '#F5F5F5', // light gray
+    textColor: '#1a1a1a',
+  },
+  ASSIGNED: {
+    label: 'Assigned',
+    color: '#2196F3', // blue
+    bgColor: '#E3F2FD', // light blue
+    textColor: '#1a1a1a',
+  },
+  WORKING_ON_IT: {
+    label: 'Working on it',
+    color: '#FF9800', // orange
+    bgColor: '#FFF3E0', // light orange
+    textColor: '#1a1a1a',
+  },
+  STUCK: {
+    label: 'Stuck',
+    color: '#F44336', // red
+    bgColor: '#FFEBEE', // light red
+    textColor: '#1a1a1a',
+  },
+  DONE: {
+    label: 'Done',
+    color: '#4CAF50', // green
+    bgColor: '#E8F5E9', // light green
+    textColor: '#1a1a1a',
+  },
+  
+  // OLD TASK STATUS VALUES (deprecated - for backward compatibility)
   PROGRESS: {
     label: 'Progress',
     color: '#FB8C00', // orange
@@ -2378,6 +2412,8 @@ export const STATUS_CONFIG: Record<
     bgColor: '#DCFCE7', // light green (already good)
     textColor: '#1a1a1a',
   },
+  
+  // PROJECT AND GENERAL STATUSES
   INACTIVE: {
     label: 'Inactive',
     color: '#6B7280',
@@ -2402,14 +2438,6 @@ export const STATUS_CONFIG: Record<
     bgColor: '#EDE9FE', // light purple
     textColor: '#1a1a1a',
   },
-  // ARCHIVE: {
-  //   label: "Archive",
-  //   color: "#4B5563",
-  //   bgColor: "#F3F4F6", // light gray (already good)
-  //   textColor: "#1a1a1a",
-  // },
-
-  // REVIEW
 };
 
 export const TASK_STATUS_OPTIONS = [

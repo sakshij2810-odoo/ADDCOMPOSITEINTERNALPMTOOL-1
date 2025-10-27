@@ -268,6 +268,19 @@ export const ParentTaskSearchPopover: React.FC<IParentTaskSearchPopoverProps> = 
 
   const getStatusColor = (status: string) => {
     switch (status) {
+      case 'NOT_ASSIGNED':
+        return 'default';
+      case 'ASSIGNED':
+        return 'info';
+      case 'WORKING_ON_IT':
+        return 'primary';
+      case 'STUCK':
+        return 'error';
+      case 'DONE':
+        return 'success';
+      case 'CANCELLED':
+        return 'default';
+      // Old status values for backward compatibility
       case 'TODO':
         return 'default';
       case 'PROGRESS':
