@@ -15,6 +15,8 @@ import {
   Chip,
   Tooltip,
   Avatar,
+  Tab,
+  Tabs,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
 import FullCalendar from '@fullcalendar/react';
@@ -33,14 +35,23 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { paths } from 'src/routes/paths';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
+import { Label } from 'src/components/label';
+import { varAlpha } from 'src/theme/styles';
+import { useTaskStatuses } from 'src/hooks/use-task-statuses';
 
 // Status color mapping to match Odoo Gantt
 const STATUS_COLORS: Record<string, string> = {
   TODO: '#90CAF9',
+  NOT_ASSIGNED: '#90CAF9',
+  ASSIGNED: '#64B5F6',
   PROGRESS: '#FFB74D',
+  WORKING_ON_IT: '#FFB74D',
   HOLD: '#E57373',
+  STUCK: '#E57373',
   COMPLETED: '#81C784',
+  DONE: '#81C784',
   ARCHIVE: '#B0BEC5',
+  CANCELLED: '#B0BEC5',
 };
 
 interface GanttEvent {
@@ -67,6 +78,7 @@ export const TaskGanttView: React.FC = () => {
   const { data: users = [] } = useSelector((storeState: IStoreState) => storeState.management.userProfiles.user_profile_list);
   const dispatch = useDispatchWrapper();
   const { company } = useBillingCompanyContext();
+  const { statusOptions } = useTaskStatuses();
 
   console.log('📊 [GANTT] Users from Redux:', users.length, users);
 
@@ -76,7 +88,9 @@ export const TaskGanttView: React.FC = () => {
 
   // Filter states
   const [projectFilter, setProjectFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string[]>(
+    statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value)
+  );
   const [selectedTask, setSelectedTask] = useState<ITaskBoardItem | null>(null);
   const [openTaskDetail, setOpenTaskDetail] = useState(false);
 
@@ -115,13 +129,16 @@ export const TaskGanttView: React.FC = () => {
   const { events, resources } = useMemo(() => {
     const eventsList: GanttEvent[] = [];
     const resourcesMap = new Map<string, GanttResource>();
-    const allTasks: ITaskBoardItem[] = [
-      ...(data.TODO || []),
-      ...(data.PROGRESS || []),
-      ...(data.HOLD || []),
-      ...(data.COMPLETED || []),
-      ...(data.ARCHIVE || []),
-    ];
+    
+    // Collect all tasks from all status buckets
+    const allTasks: ITaskBoardItem[] = [];
+    if (data) {
+      Object.keys(data).forEach(key => {
+        if (Array.isArray(data[key])) {
+          allTasks.push(...data[key]);
+        }
+      });
+    }
 
     // First, add ALL active users as resources
     users.forEach((user) => {
@@ -145,7 +162,7 @@ export const TaskGanttView: React.FC = () => {
     allTasks.forEach((task) => {
       // Apply filters
       if (projectFilter !== 'all' && task.type_uuid !== projectFilter) return;
-      if (statusFilter !== 'all' && task.status !== statusFilter) return;
+      if (statusFilter.length > 0 && !statusFilter.includes(task.status)) return;
 
       const backgroundColor = STATUS_COLORS[task.status] || '#90CAF9';
       const borderColor = backgroundColor;
@@ -206,13 +223,16 @@ export const TaskGanttView: React.FC = () => {
   // Get unique projects for filter
   const projects = useMemo(() => {
     const projectsMap = new Map<string, string>();
-    const allTasks: ITaskBoardItem[] = [
-      ...(data.TODO || []),
-      ...(data.PROGRESS || []),
-      ...(data.HOLD || []),
-      ...(data.COMPLETED || []),
-      ...(data.ARCHIVE || []),
-    ];
+    
+    // Collect all tasks from all status buckets
+    const allTasks: ITaskBoardItem[] = [];
+    if (data) {
+      Object.keys(data).forEach(key => {
+        if (Array.isArray(data[key])) {
+          allTasks.push(...data[key]);
+        }
+      });
+    }
 
     allTasks.forEach((task) => {
       if (task.type_uuid && task.type_name) {
@@ -299,53 +319,85 @@ export const TaskGanttView: React.FC = () => {
                 </MenuItem>
               ))}
             </TextField>
-
-            <TextField
-              select
-              label="Status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              size="small"
-              sx={{ minWidth: 150 }}
-            >
-              <MenuItem value="all">All Status</MenuItem>
-              <MenuItem value="TODO">TODO</MenuItem>
-              <MenuItem value="PROGRESS">IN PROGRESS</MenuItem>
-              <MenuItem value="HOLD">ON HOLD</MenuItem>
-              <MenuItem value="COMPLETED">COMPLETED</MenuItem>
-              <MenuItem value="ARCHIVE">ARCHIVE</MenuItem>
-            </TextField>
-
-            <Box sx={{ flexGrow: 1 }} />
-
-            {/* Legend */}
-            <Stack direction="row" spacing={1}>
-              <Chip
-                label="TODO"
-                size="small"
-                sx={{ backgroundColor: STATUS_COLORS.TODO, color: '#000' }}
-              />
-              <Chip
-                label="Progress"
-                size="small"
-                sx={{ backgroundColor: STATUS_COLORS.PROGRESS, color: '#000' }}
-              />
-              <Chip
-                label="Hold"
-                size="small"
-                sx={{ backgroundColor: STATUS_COLORS.HOLD, color: '#fff' }}
-              />
-              <Chip
-                label="Completed"
-                size="small"
-                sx={{ backgroundColor: STATUS_COLORS.COMPLETED, color: '#000' }}
-              />
-            </Stack>
           </Stack>
         </Card>
 
+        {/* Status Tabs */}
+        <Card sx={{ mt: 2 }}>
+          <Tabs
+            value={
+              !statusFilter || statusFilter.length === 0 ||
+              statusFilter.length === statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value).length
+                ? 'all'
+                : statusFilter.length === 1
+                ? statusFilter[0]
+                : false
+            }
+            onChange={(event, newValue) => {
+              if (newValue === 'all') {
+                setStatusFilter(statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value));
+              } else if (newValue) {
+                setStatusFilter([newValue]);
+              }
+            }}
+            sx={{
+              px: 2.5,
+              boxShadow: (theme) =>
+                `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
+            }}
+          >
+            <Tab
+              key="all"
+              iconPosition="end"
+              value="all"
+              label="All"
+              icon={
+                <Label
+                  variant={
+                    !statusFilter || statusFilter.length === 0 ||
+                    statusFilter.length === statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value).length
+                      ? 'filled'
+                      : 'soft'
+                  }
+                  color="default"
+                >
+                  {events.length}
+                </Label>
+              }
+            />
+            {statusOptions
+              .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
+              .map((status) => (
+                <Tab
+                  key={status.value}
+                  iconPosition="end"
+                  value={status.value}
+                  label={status.label}
+                  icon={
+                    <Label
+                      variant={
+                        statusFilter.length === 1 &&
+                        statusFilter[0] === status.value
+                          ? 'filled'
+                          : 'soft'
+                      }
+                      color={
+                        (status.value === 'DONE' && 'success') ||
+                        (status.value === 'WORKING_ON_IT' && 'warning') ||
+                        (status.value === 'STUCK' && 'error') ||
+                        'default'
+                      }
+                    >
+                      {events.filter((evt) => evt.extendedProps.status === status.value).length}
+                    </Label>
+                  }
+                />
+              ))}
+          </Tabs>
+        </Card>
+
         {/* Gantt Chart */}
-        <Card sx={{ flexGrow: 1, overflow: 'hidden', p: 0 }}>
+        <Card sx={{ flexGrow: 1, overflow: 'hidden', p: 0, mt: 2 }}>
           <Box sx={{ height: 'calc(100vh - 280px)', minHeight: 600 }}>
             <style>
               {`
