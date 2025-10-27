@@ -273,7 +273,7 @@ export const TaskList: React.FC = () => {
     isOtherPropertiesContainsData,
     resetState,
   } = useTableV2State({
-    filtersInitialState: { defaultDateRange: 'last90Days', selectedTab: '-1' },
+    filtersInitialState: { defaultDateRange: 'allTimes', selectedTab: '-1' },
     pagination: {
       pageNumber: 1,
       rowsInPerPage: 100,
@@ -284,7 +284,7 @@ export const TaskList: React.FC = () => {
       uniqueKey: TABLE_CACHING_KEYS.TASK_LIST,
     },
     otherCustomStateProperties: {
-      status: ['TODO', 'PROGRESS', 'HOLD', 'CANCELLED', 'QC', 'READY_TO_PUBLISH', 'DEPLOYED'],
+      status: [],
       assignees: [],
     },
   });
@@ -1255,7 +1255,7 @@ export const TaskList: React.FC = () => {
           }
           onChange={(event, newValue) => {
             if (newValue === 'all') {
-              handleOtherProperties('status')(statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value));
+              handleOtherProperties('status')([]);
             } else if (newValue) {
               handleOtherProperties('status')([newValue]);
             }

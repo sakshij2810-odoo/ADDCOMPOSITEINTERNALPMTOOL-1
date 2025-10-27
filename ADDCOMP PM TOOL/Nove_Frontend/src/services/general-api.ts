@@ -27,8 +27,11 @@ class GeneralApiService {
     
     queryParams.append('table_name', params.table_name);
     if (params.duration_type) queryParams.append('duration_type', params.duration_type);
-    if (params.from_date) queryParams.append('from_date', params.from_date);
-    if (params.to_date) queryParams.append('to_date', params.to_date);
+    
+    if (params.duration_type !== 'ALL_TIMES') {
+      if (params.from_date) queryParams.append('from_date', params.from_date);
+      if (params.to_date) queryParams.append('to_date', params.to_date);
+    }
 
     const queryString = queryParams.toString();
     const endpoint = `${server_base_endpoints.general.get_record_counts}?${queryString}`;
