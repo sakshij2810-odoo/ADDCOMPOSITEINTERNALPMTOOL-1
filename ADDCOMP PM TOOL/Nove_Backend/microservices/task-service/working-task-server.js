@@ -1477,6 +1477,41 @@ app.delete("/api/v1/task/delete-task/:uuid", async (req, res) => {
   }
 });
 
+// Get task statuses from centralized task_status table
+app.get("/api/v1/tasks/get-task-status", async (req, res) => {
+  console.log("🏷️  [TASK SERVICE] Get task statuses request received");
+  
+  try {
+    const result = await prisma.$queryRaw`
+      SELECT 
+        status_code,
+        status_label,
+        status_description AS description,
+        status_color,
+        display_order,
+        is_active
+      FROM task_status
+      WHERE is_active = true
+      ORDER BY display_order ASC
+    `;
+
+    console.log(`✅ [TASK SERVICE] Retrieved ${result.length} task statuses`);
+    
+    res.json(createApiResponse(true, result));
+  } catch (error) {
+    console.error("❌ [TASK SERVICE] Get task statuses error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Failed to fetch task statuses")
+        )
+      );
+  }
+});
+
 // Start server - bind to 0.0.0.0 for Replit deployment
 app.listen(PORT, '0.0.0.0', async () => {
   try {

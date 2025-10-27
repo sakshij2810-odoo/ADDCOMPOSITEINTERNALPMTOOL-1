@@ -3,6 +3,7 @@ import {
   AvatarGroup,
   Box,
   Button,
+  Card,
   Dialog,
   DialogActions,
   DialogContent,
@@ -12,6 +13,8 @@ import {
   IconButton,
   InputAdornment,
   Stack,
+  Tab,
+  Tabs,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -36,6 +39,8 @@ import { showMessage } from 'src/redux/child-reducers/messages/messages.actions'
 import { clearScheduleTaskState } from 'src/redux/child-reducers/scheduleTask/scheduleTaskActions';
 import { initialTaksListItem } from 'src/redux/child-reducers/taskList/taskList.state';
 import { IAssignee, ITaskListItem } from 'src/redux/child-reducers/taskList/taskList.types';
+import { Label } from 'src/components/label';
+import { varAlpha } from 'src/theme/styles';
 import {
   fetchtasklistdetailAsync,
   fetchTaskListNewAsync,
@@ -1216,7 +1221,81 @@ export const TaskList: React.FC = () => {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
+      <Card>
+        <Tabs
+          value={
+            !otherCustomStateProperties['status'] || otherCustomStateProperties['status'].length === 0 ||
+            otherCustomStateProperties['status']?.length === statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value).length
+              ? 'all'
+              : otherCustomStateProperties['status']?.length === 1
+              ? otherCustomStateProperties['status'][0]
+              : false
+          }
+          onChange={(event, newValue) => {
+            if (newValue === 'all') {
+              handleOtherProperties('status')(statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value));
+            } else if (newValue) {
+              handleOtherProperties('status')([newValue]);
+            }
+          }}
+          sx={{
+            px: 2.5,
+            boxShadow: (theme) =>
+              `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
+          }}
+        >
+          <Tab
+            key="all"
+            iconPosition="end"
+            value="all"
+            label="All"
+            icon={
+              <Label
+                variant={
+                  !otherCustomStateProperties['status'] || otherCustomStateProperties['status'].length === 0 ||
+                  otherCustomStateProperties['status']?.length === statusOptions.filter(opt => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED').map(opt => opt.value).length
+                    ? 'filled'
+                    : 'soft'
+                }
+                color="default"
+              >
+                {totalRecords}
+              </Label>
+            }
+          />
+          {statusOptions
+            .filter((opt) => opt.value !== '-1' && opt.value !== 'ALL_EXCEPT_COMPLETED')
+            .map((status) => (
+              <Tab
+                key={status.value}
+                iconPosition="end"
+                value={status.value}
+                label={status.label}
+                icon={
+                  <Label
+                    variant={
+                      otherCustomStateProperties['status']?.length === 1 &&
+                      otherCustomStateProperties['status'][0] === status.value
+                        ? 'filled'
+                        : 'soft'
+                    }
+                    color={
+                      (status.value === 'DONE' && 'success') ||
+                      (status.value === 'WORKING_ON_IT' && 'warning') ||
+                      (status.value === 'STUCK' && 'error') ||
+                      'default'
+                    }
+                  >
+                    {/* Count shows from current filtered list - full counts require separate API call */}
+                    {list.filter((task) => task.status === status.value).length}
+                  </Label>
+                }
+              />
+            ))}
+        </Tabs>
+
+        <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
+      </Card>
 
       {selectedTaskOne && (
         <ManageTaskDialog
