@@ -317,16 +317,9 @@ export const TaskList: React.FC = () => {
     const lastSelected = selectedValues[selectedValues.length - 1];
 
     const filteredValues = selectedValues.filter((v) => v !== '-1' && v !== 'ALL_EXCEPT_COMPLETED');
-    const isAllSelected =
-      realStatusValues.every((v) => filteredValues.includes(v)) &&
-      filteredValues.length === realStatusValues.length;
 
     if (lastSelected === '-1') {
-      if (isAllSelected) {
-        handleOtherProperties('status')([]);
-      } else {
-        handleOtherProperties('status')(realStatusValues);
-      }
+      handleOtherProperties('status')([]);
     } else if (lastSelected === 'ALL_EXCEPT_COMPLETED') {
       handleOtherProperties('status')(allExceptCompletedValues);
     } else {
