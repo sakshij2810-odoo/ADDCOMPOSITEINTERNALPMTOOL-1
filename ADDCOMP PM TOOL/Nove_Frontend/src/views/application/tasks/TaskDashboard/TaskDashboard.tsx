@@ -152,39 +152,39 @@ export const TaskDashboard: React.FC = () => {
 
             <Grid item xs={12} md={3}>
               <AppWidgetSummary
-                title="In Progress"
+                title="Working On It"
                 percent={22.5}
-                total={getTasksByStatus('PROGRESS').length}
+                total={getTasksByStatus('WORKING_ON_IT').length}
                 chart={{
                   colors: [theme.palette.info.main],
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                  series: [5, 8, 6, 12, 10, getTasksByStatus('PROGRESS').length],
+                  series: [5, 8, 6, 12, 10, getTasksByStatus('WORKING_ON_IT').length],
                 }}
               />
             </Grid>
 
             <Grid item xs={12} md={3}>
               <AppWidgetSummary
-                title="Completed"
+                title="Done"
                 percent={18.7}
-                total={getTasksByStatus('COMPLETED').length}
+                total={getTasksByStatus('DONE').length}
                 chart={{
                   colors: [theme.palette.success.main],
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                  series: [3, 5, 7, 9, 11, getTasksByStatus('COMPLETED').length],
+                  series: [3, 5, 7, 9, 11, getTasksByStatus('DONE').length],
                 }}
               />
             </Grid>
 
             <Grid item xs={12} md={3}>
               <AppWidgetSummary
-                title="Hold"
+                title="Stuck"
                 percent={18.7}
-                total={getTasksByStatus('HOLD').length}
+                total={getTasksByStatus('STUCK').length}
                 chart={{
-                  colors: [theme.palette.success.main],
+                  colors: [theme.palette.error.main],
                   categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                  series: [3, 5, 7, 9, 11, getTasksByStatus('HOLD').length],
+                  series: [3, 5, 7, 9, 11, getTasksByStatus('STUCK').length],
                 }}
               />
             </Grid>
