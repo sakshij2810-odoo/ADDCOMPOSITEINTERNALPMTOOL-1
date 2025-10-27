@@ -80,7 +80,7 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
       created_by_uuid,
       created_by_name,
       task_type,
-      status = "ACTIVE",
+      status: task_status = "NOT_ASSIGNED", // This is the task status (WORKING_ON_IT, DONE, etc.)
       file_upload,
       date_created,
       due_date,
@@ -136,7 +136,8 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
             modified_by_uuid: created_by_uuid || null,
             modified_by_name: created_by_name || null,
             task_type,
-            status,
+            status: 'ACTIVE', // Record-level status (for soft delete)
+            task_status, // Task business status (WORKING_ON_IT, DONE, etc.)
             file_upload: file_upload || null,
             date_created: date_created || null,
             due_date: due_date || null,
@@ -174,7 +175,8 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
             modified_by_uuid: created_by_uuid || null,
             modified_by_name: created_by_name || null,
             task_type,
-            status,
+            status: 'ACTIVE', // Record-level status (for soft delete)
+            task_status, // Task business status (WORKING_ON_IT, DONE, etc.)
             file_upload: file_upload || null,
             date_created: date_created || null,
             due_date: due_date || null,
@@ -212,7 +214,8 @@ app.post("/api/v1/task/create-task-module-wise", async (req, res) => {
           modified_by_uuid: created_by_uuid || null,
           modified_by_name: created_by_name || null,
           task_type,
-          status,
+          status: 'ACTIVE', // Record-level status (for soft delete)
+          task_status, // Task business status (WORKING_ON_IT, DONE, etc.)
           file_upload: file_upload || null,
           date_created: date_created || null,
           due_date: due_date || null,
@@ -308,7 +311,7 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
       modified_by_uuid,
       modified_by_name,
       task_type,
-      status = "ACTIVE",
+      status: task_status = "NOT_ASSIGNED", // This is the task status (WORKING_ON_IT, DONE, etc.)
       file_upload,
       date_created,
       due_date,
@@ -364,7 +367,8 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
             modified_by_uuid: modified_by_uuid || created_by_uuid,
             modified_by_name: modified_by_name || created_by_name,
             task_type,
-            status,
+            status: 'ACTIVE', // Record-level status (for soft delete)
+            task_status, // Task business status (WORKING_ON_IT, DONE, etc.)
             file_upload,
             date_created,
             due_date,
@@ -402,7 +406,8 @@ app.post("/api/v1/tasks/create-task-module-wise", async (req, res) => {
             modified_by_uuid: modified_by_uuid || created_by_uuid,
             modified_by_name: modified_by_name || created_by_name,
             task_type,
-            status,
+            status: 'ACTIVE', // Record-level status (for soft delete)
+            task_status, // Task business status (WORKING_ON_IT, DONE, etc.)
             file_upload,
             date_created,
             due_date,
@@ -1084,17 +1089,24 @@ app.put("/api/v1/task/update-task/:uuid", async (req, res) => {
 
   try {
     const { uuid } = req.params;
-    const updateData = req.body;
+    const updateData = { ...req.body };
 
     // Remove fields that shouldn't be updated directly
     delete updateData.task_module_wise_uuid;
     delete updateData.task_module_wise_code;
     delete updateData.create_ts;
+    
+    // Map status to task_status and always keep status='ACTIVE'
+    if (updateData.status) {
+      updateData.task_status = updateData.status;
+      delete updateData.status;
+    }
 
     const updatedTask = await prisma.taskModuleWise.update({
       where: { task_module_wise_uuid: uuid },
       data: {
         ...updateData,
+        status: 'ACTIVE', // Always set record-level status to ACTIVE
         insert_ts: new Date(),
       },
     });
@@ -1142,7 +1154,8 @@ app.post("/api/v1/task/upsert-subtask", async (req, res) => {
     
     // Map optional fields that exist in database (using exact database column names)
     if (requestData.description) taskData.description = requestData.description;
-    if (requestData.status) taskData.status = requestData.status;
+    taskData.task_status = requestData.status || 'NOT_ASSIGNED'; // Map status -> task_status with default
+    taskData.status = 'ACTIVE'; // Always set record-level status to ACTIVE
     if (requestData.priority || requestData.task_priority) taskData.task_priority = requestData.priority || requestData.task_priority; // Map priority -> task_priority
     if (requestData.due_date) taskData.due_date = requestData.due_date;
     if (requestData.upload_file !== undefined) taskData.file_upload = requestData.upload_file;
@@ -1279,7 +1292,8 @@ app.post("/api/v1/task/upsert-task", async (req, res) => {
     
     // Map optional fields that exist in database (using exact database column names)
     if (requestData.description) taskData.description = requestData.description;
-    if (requestData.status) taskData.status = requestData.status;
+    taskData.task_status = requestData.status || 'NOT_ASSIGNED'; // Map status -> task_status with default
+    taskData.status = 'ACTIVE'; // Always set record-level status to ACTIVE
     if (requestData.priority || requestData.task_priority) taskData.task_priority = requestData.priority || requestData.task_priority; // Map priority -> task_priority
     if (requestData.due_date) taskData.due_date = requestData.due_date;
     if (requestData.upload_file !== undefined) taskData.file_upload = requestData.upload_file;
