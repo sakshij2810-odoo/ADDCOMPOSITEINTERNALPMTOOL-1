@@ -2,8 +2,11 @@ import {
   Avatar,
   Box,
   Button,
+  Card,
   IconButton,
   Stack,
+  Tab,
+  Tabs,
   Tooltip,
   Typography,
   Grid,
@@ -49,6 +52,9 @@ import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 import Close from '@mui/icons-material/Close';
 import { UserAutoSearchMultiSelect } from 'src/views/application/management/user-profiles/views/auto-search/UserAutoSearchMultiSelect';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
+import { Label } from 'src/components/label';
+import { varAlpha } from 'src/theme/styles';
+import { generalApiService, RecordCountItem } from 'src/services/general-api';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -65,6 +71,7 @@ export const ProjectList: React.FC = () => {
   const [openProjectDialog, setOpenProjectDialog] = useState(false);
   const [status, setStatus] = useState<IProject['status'] | '-1'>('-1');
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
+  const [statusCounts, setStatusCounts] = useState<RecordCountItem[]>([]);
 
   const { 
     state, 
@@ -99,7 +106,22 @@ export const ProjectList: React.FC = () => {
   const projectName = useMemo(() => safeOtherProps['project_name'] || '', [safeOtherProps['project_name']]);
   const projectManagerUuid = useMemo(() => safeOtherProps['project_manager_uuid'] || '', [safeOtherProps['project_manager_uuid']]);
 
+  const fetchStatusCounts = async () => {
+    try {
+      const response = await generalApiService.getRecordCounts({
+        table_name: 'project_fact',
+        duration_type: 'ALL_TIMES',
+      });
+      if (response.success) {
+        setStatusCounts(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch project status counts:', error);
+    }
+  };
+
   const fetchProjects = () => {
+    fetchStatusCounts();
     
     // Extract search value from searchState if present
     const searchFilters = searchState?.filters || [];
@@ -237,26 +259,6 @@ export const ProjectList: React.FC = () => {
                   }
                 }}
               />
-            </Grid>
-
-            <Grid item xs={12} md={2}>
-              <CustomSelect
-                fullWidth
-                value={status}
-                onChange={(e) => {
-                  const value = e.target.value as string;
-                  setStatus(value as IProject['status'] | '-1');
-                }}
-                displayEmpty
-                placeholder="Select status"
-              >
-                <MenuItem value="-1">All</MenuItem>
-                <MenuItem value="ACTIVE">Active</MenuItem>
-                <MenuItem value="COMPLETED">Completed</MenuItem>
-                <MenuItem value="ON_HOLD">On Hold</MenuItem>
-                <MenuItem value="CANCELLED">Cancelled</MenuItem>
-              
-              </CustomSelect>
             </Grid>
           </Grid>
         </>
@@ -642,7 +644,92 @@ export const ProjectList: React.FC = () => {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <DataTableV2 {...projectsTableProps} selectionMode="multiple" />
+      <Card>
+        <Tabs
+          value={status}
+          onChange={(event, newValue) => {
+            setStatus(newValue);
+          }}
+          sx={{
+            px: 2.5,
+            boxShadow: (theme) =>
+              `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
+          }}
+        >
+          <Tab
+            key="all"
+            iconPosition="end"
+            value="-1"
+            label="All"
+            icon={
+              <Label
+                variant={status === '-1' ? 'filled' : 'soft'}
+                color="default"
+              >
+                {statusCounts.reduce((sum, item) => sum + item.count, 0) || totalRecords}
+              </Label>
+            }
+          />
+          <Tab
+            key="ACTIVE"
+            iconPosition="end"
+            value="ACTIVE"
+            label="Active"
+            icon={
+              <Label
+                variant={status === 'ACTIVE' ? 'filled' : 'soft'}
+                color="success"
+              >
+                {statusCounts.find((item) => item.status === 'ACTIVE')?.count || 0}
+              </Label>
+            }
+          />
+          <Tab
+            key="COMPLETED"
+            iconPosition="end"
+            value="COMPLETED"
+            label="Completed"
+            icon={
+              <Label
+                variant={status === 'COMPLETED' ? 'filled' : 'soft'}
+                color="info"
+              >
+                {statusCounts.find((item) => item.status === 'COMPLETED')?.count || 0}
+              </Label>
+            }
+          />
+          <Tab
+            key="ON_HOLD"
+            iconPosition="end"
+            value="ON_HOLD"
+            label="On Hold"
+            icon={
+              <Label
+                variant={status === 'ON_HOLD' ? 'filled' : 'soft'}
+                color="warning"
+              >
+                {statusCounts.find((item) => item.status === 'ON_HOLD')?.count || 0}
+              </Label>
+            }
+          />
+          <Tab
+            key="CANCELLED"
+            iconPosition="end"
+            value="CANCELLED"
+            label="Cancelled"
+            icon={
+              <Label
+                variant={status === 'CANCELLED' ? 'filled' : 'soft'}
+                color="error"
+              >
+                {statusCounts.find((item) => item.status === 'CANCELLED')?.count || 0}
+              </Label>
+            }
+          />
+        </Tabs>
+
+        <DataTableV2 {...projectsTableProps} selectionMode="multiple" />
+      </Card>
 
       {openProjectDialog && (
         <ManageProjects
