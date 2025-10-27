@@ -132,6 +132,18 @@ export const fetchTaskStatusesAsync = createAsyncThunk(
       );
       return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const state = getState() as IStoreState;
+      const { loading, data } = state.common.taskStatuses;
+      
+      // Prevent fetch if already loading or if successfully loaded
+      if (loading === ILoadState.pending || (loading === ILoadState.succeeded && data.length > 0)) {
+        return false;
+      }
+      return true;
+    },
   }
 );
 
@@ -158,5 +170,17 @@ export const fetchProjectStatusesAsync = createAsyncThunk(
       );
       return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const state = getState() as IStoreState;
+      const { loading, data } = state.common.projectStatuses;
+      
+      // Prevent fetch if already loading or if successfully loaded
+      if (loading === ILoadState.pending || (loading === ILoadState.succeeded && data.length > 0)) {
+        return false;
+      }
+      return true;
+    },
   }
 );

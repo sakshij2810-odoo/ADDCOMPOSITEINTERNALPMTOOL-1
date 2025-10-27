@@ -220,6 +220,22 @@ async function importTasksFast() {
                 FROM parent_uuids
                 RETURNING task_uuid
             ),
+            first_assignee_lookup AS (
+                SELECT 
+                    pu.*,
+                    TRIM(SPLIT_PART(pu.assignees, ',', 1)) as first_assignee_name
+                FROM parent_uuids pu
+            ),
+            assignee_matched AS (
+                SELECT 
+                    fal.*,
+                    u.user_uuid as first_assignee_uuid,
+                    u.full_name as first_assignee_full_name
+                FROM first_assignee_lookup fal
+                LEFT JOIN user_mapping_temp u 
+                    ON (LOWER(fal.first_assignee_name) = u.name_lower 
+                        OR LOWER(fal.first_assignee_name) = u.alt_name_lower)
+            ),
             insert_module_wise AS (
                 INSERT INTO task_module_wise (
                     task_module_wise_uuid,
@@ -234,6 +250,8 @@ async function importTasksFast() {
                     due_date,
                     schedule_date,
                     parent_uuid,
+                    assigned_to_uuid,
+                    assigned_to_name,
                     created_by_uuid,
                     created_by_name
                 )
@@ -258,9 +276,11 @@ async function importTasksFast() {
                         ELSE NULL 
                     END as schedule_date,
                     parent_uuid,
+                    first_assignee_uuid as assigned_to_uuid,
+                    first_assignee_full_name as assigned_to_name,
                     'system' as created_by_uuid,
                     'CSV Import' as created_by_name
-                FROM parent_uuids
+                FROM assignee_matched
                 RETURNING task_module_wise_uuid
             ),
             assignee_rows AS (
