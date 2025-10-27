@@ -73,6 +73,14 @@ The task management system uses three core tables for comprehensive task trackin
 - **task_assignees**: Links tasks to assigned users (many-to-many relationship)
 - **task_user_taskboard**: Task board view for Kanban-style task management
 
+**Critical Schema Note** (October 27, 2025):
+- The `task_module_wise` table uses TWO status fields:
+  - `status` - Record-level status (ACTIVE/INACTIVE/DELETED) for soft deletes
+  - `task_status` - Business status (WORKING_ON_IT, DONE, CANCELLED, NOT_ASSIGNED, STUCK)
+- All queries MUST use `task_status` for grouping/filtering business statuses
+- All create/update operations MUST set `status='ACTIVE'` and use `task_status` for business logic
+- Backend endpoints automatically map incoming `status` → `task_status` to prevent confusion
+
 **Task Import Feature** (Added October 24, 2025):
 - Script location: `ADDCOMP PM TOOL/scripts/import-tasks-fast.js`
 - Imports task CSV data from Odoo exports using optimized staging table approach
@@ -97,6 +105,47 @@ The task management system uses three core tables for comprehensive task trackin
 - **Authorization**: Role-based access control (RBAC) with module permissions
 - **Roles**: ADMIN, EMPLOYEE, PROJECT_MANAGER with granular permissions
 - **Security Features**: CORS protection, rate limiting, request validation
+
+### API Features
+
+#### General Record Counts Endpoint (Added October 27, 2025)
+
+**Endpoint**: `GET /api/v1/general/get-record-counts`
+
+**Purpose**: Universal status counter for list page tabs across all modules (tasks, projects, users, etc.)
+
+**Query Parameters**:
+- `table_name` (required) - Table to query: `task_module_wise`, `project_fact`, `users`, `latest_leads`
+- `duration_type` (optional) - Time filter: `ALL_TIMES`, `TODAY`, `THIS_WEEK`, `THIS_MONTH`, `THIS_YEAR`, `CUSTOM`
+- `from_date` (optional) - Start date for CUSTOM duration (format: YYYY-MM-DD)
+- `to_date` (optional) - End date for CUSTOM duration (format: YYYY-MM-DD)
+
+**Response Format**:
+```json
+{
+  "success": true,
+  "message": "Total records",
+  "data": [
+    {"status": "WORKING_ON_IT", "count": 814},
+    {"status": "DONE", "count": 499},
+    {"status": "CANCELLED", "count": 85}
+  ]
+}
+```
+
+**Implementation Details**:
+- Service: Company Information Service (Port 3005)
+- Security: Whitelist validation for table names
+- Smart Column Selection: Uses `task_status` for tasks, `status` for other tables
+- Record-Level Filtering: Excludes soft-deleted records (`status != 'DELETED'` or `status = 'ACTIVE'`)
+- Database: Raw PostgreSQL queries via pg Pool for performance
+
+**Example Usage**:
+```
+GET /api/v1/general/get-record-counts?table_name=task_module_wise&duration_type=THIS_MONTH
+GET /api/v1/general/get-record-counts?table_name=project_fact&duration_type=ALL_TIMES
+GET /api/v1/general/get-record-counts?table_name=users&duration_type=CUSTOM&from_date=2025-01-01&to_date=2025-12-31
+```
 
 ## Design Decisions
 
