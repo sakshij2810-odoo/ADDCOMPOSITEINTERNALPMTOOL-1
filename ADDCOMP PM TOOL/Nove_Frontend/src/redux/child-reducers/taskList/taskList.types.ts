@@ -61,6 +61,22 @@ export interface ITaskListItem {
     | 'QC'
     | 'DEPLOYED'
     | 'READY_TO_PUBLISH';
+  task_status:
+    | 'NOT_ASSIGNED'
+    | 'ASSIGNED'
+    | 'WORKING_ON_IT'
+    | 'STUCK'
+    | 'DONE'
+    | 'CANCELLED'
+    // Old status values for backward compatibility
+    | 'TODO'
+    | 'PROGRESS'
+    | 'HOLD'
+    | 'COMPLETED'
+    | 'ARCHIVE'
+    | 'QC'
+    | 'DEPLOYED'
+    | 'READY_TO_PUBLISH';
   is_expanded?: number;
   parent_uuid?: string; // Present only in subtasks
   subtasks?: ITaskListItem[]; // Recursive structure for nested subtasks

@@ -36,6 +36,7 @@ interface Task {
   title: string;
   description: string;
   status: string;
+  task_status: string;
   task_priority: string;
   assigned_to_name: string;
   due_date: string;
@@ -111,11 +112,11 @@ export const TaskDashboard: React.FC = () => {
   };
 
   const getTasksByStatus = (status: string) => {
-    return tasks.filter((task) => task.status === status);
+    return tasks.filter((task) => task.task_status === status);
   };
 
   const getDailyTasks = () => {
-    return tasks.filter((task) => task.status === 'WORKING_ON_IT').slice(0, 3);
+    return tasks.filter((task) => task.task_status === 'WORKING_ON_IT').slice(0, 3);
   };
 
   return (

@@ -195,11 +195,11 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
     setSubtasks(updated);
   };
 
-  const completedStatuses = ['DONE'];
+  const completedStatuses = ['DONE', 'CANCELLED'];
 
   const onToggleComplete = (idx: number) => {
     const updated = [...subtasks];
-    updated[idx].status = completedStatuses.includes(updated[idx].status) ? 'NOT_ASSIGNED' : 'DONE';
+    updated[idx].task_status = completedStatuses.includes(updated[idx].task_status) ? 'NOT_ASSIGNED' : 'DONE';
     setSubtasks(updated);
   };
 
@@ -389,7 +389,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
               {/* Enhanced Subtask Rows */}
               {subtasks.map((row, index) => {
                 const assignees = Array.isArray(row.assignee) ? row.assignee : [];
-                const isCompleted = completedStatuses.includes(row.status);
+                const isCompleted = completedStatuses.includes(row.task_status);
                 // const isOverdue = row.due_date && new Date(row.due_date) < new Date() && !isCompleted;
 
                 return (
