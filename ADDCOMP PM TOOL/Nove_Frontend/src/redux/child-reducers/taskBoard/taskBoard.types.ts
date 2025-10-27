@@ -33,7 +33,8 @@ export interface ITaskBoardItem {
   category_uuid: string | null;
   project_manager: string | null;
   project_manager_uuid: string | null;
-  status: 'TODO' | 'PROGRESS' | 'HOLD' | 'COMPLETED' | 'ARCHIVE' | 'CANCELLED';
+  status: 'NOT_ASSIGNED' | 'ASSIGNED' | 'WORKING_ON_IT' | 'STUCK' | 'DONE' | 'CANCELLED' | 
+          'TODO' | 'PROGRESS' | 'HOLD' | 'COMPLETED' | 'ARCHIVE' | 'QC' | 'DEPLOYED' | 'READY_TO_PUBLISH';
   overdue: string | null;
   derived_status_uuid: string | null;
   expected_time: string;
@@ -49,11 +50,18 @@ export interface ITaskBoardItem {
 
 export interface ITaskBaord {
   assigned_to_id: number | null;
-  TODO: ITaskBoardItem[];
-  PROGRESS: ITaskBoardItem[];
-  HOLD: ITaskBoardItem[];
-  COMPLETED: ITaskBoardItem[];
-  ARCHIVE: ITaskBoardItem[];
+  NOT_ASSIGNED?: ITaskBoardItem[];
+  ASSIGNED?: ITaskBoardItem[];
+  WORKING_ON_IT?: ITaskBoardItem[];
+  STUCK?: ITaskBoardItem[];
+  DONE?: ITaskBoardItem[];
+  CANCELLED?: ITaskBoardItem[];
+  // Old status keys for backward compatibility
+  TODO?: ITaskBoardItem[];
+  PROGRESS?: ITaskBoardItem[];
+  HOLD?: ITaskBoardItem[];
+  COMPLETED?: ITaskBoardItem[];
+  ARCHIVE?: ITaskBoardItem[];
   priority: string | null;
   status: string;
   create_ts?: string;

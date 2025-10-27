@@ -46,6 +46,13 @@ export interface ITaskListItem {
   billing_company_branch_uuid: string | null;
   billing_company_branch_name: string | null;
   status:
+    | 'NOT_ASSIGNED'
+    | 'ASSIGNED'
+    | 'WORKING_ON_IT'
+    | 'STUCK'
+    | 'DONE'
+    | 'CANCELLED'
+    // Old status values for backward compatibility
     | 'TODO'
     | 'PROGRESS'
     | 'HOLD'
