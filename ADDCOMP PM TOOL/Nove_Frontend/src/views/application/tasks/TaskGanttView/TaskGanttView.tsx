@@ -17,6 +17,7 @@ import {
   Avatar,
   Tab,
   Tabs,
+  ButtonGroup,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
 import FullCalendar from '@fullcalendar/react';
@@ -85,6 +86,7 @@ export const TaskGanttView: React.FC = () => {
   // Date range state
   const [startDate, setStartDate] = useState<Date>(dayjs().subtract(1, 'month').toDate());
   const [endDate, setEndDate] = useState<Date>(dayjs().add(2, 'months').toDate());
+  const [currentView, setCurrentView] = useState<'day' | 'week' | 'month'>('month');
 
   // Filter states
   const [projectFilter, setProjectFilter] = useState<string>('all');
@@ -93,6 +95,7 @@ export const TaskGanttView: React.FC = () => {
   );
   const [selectedTask, setSelectedTask] = useState<ITaskBoardItem | null>(null);
   const [openTaskDetail, setOpenTaskDetail] = useState(false);
+  const calendarRef = React.useRef<FullCalendar>(null);
 
   // Fetch all users on mount
   useEffect(() => {
@@ -433,16 +436,136 @@ export const TaskGanttView: React.FC = () => {
                   background-color: #f5f5f5 !important;
                   font-weight: 600;
                 }
+                
+                /* Odoo-style month headers - smaller text, align left */
+                .fc-timeline-header-row:first-child .fc-col-header-cell-cushion {
+                  font-size: 0.875rem !important;
+                  font-weight: 500 !important;
+                  text-align: left !important;
+                  justify-content: flex-start !important;
+                  padding-left: 8px !important;
+                }
+                
+                /* Odoo-style day numbers - normal font weight, just numbers */
+                .fc-timeline-header-row:last-child .fc-col-header-cell-cushion {
+                  font-size: 0.875rem !important;
+                  font-weight: 400 !important;
+                  color: #666 !important;
+                }
+                
+                /* Remove default FullCalendar header toolbar */
+                .fc-header-toolbar {
+                  display: none !important;
+                }
               `}
             </style>
+            {/* Custom Odoo-style header */}
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                px: 2,
+                py: 1.5,
+                borderBottom: '1px solid #e0e0e0',
+                backgroundColor: '#fafafa',
+              }}
+            >
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={() => {
+                    const calendarApi = calendarRef.current?.getApi();
+                    if (calendarApi) {
+                      calendarApi.today();
+                    }
+                  }}
+                  sx={{ minWidth: 60 }}
+                >
+                  today
+                </Button>
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    const calendarApi = calendarRef.current?.getApi();
+                    if (calendarApi) {
+                      calendarApi.prev();
+                    }
+                  }}
+                >
+                  <Iconify icon="eva:arrow-ios-back-fill" />
+                </IconButton>
+                <IconButton
+                  size="small"
+                  onClick={() => {
+                    const calendarApi = calendarRef.current?.getApi();
+                    if (calendarApi) {
+                      calendarApi.next();
+                    }
+                  }}
+                >
+                  <Iconify icon="eva:arrow-ios-forward-fill" />
+                </IconButton>
+              </Stack>
+
+              <ButtonGroup variant="contained" size="small" sx={{ bgcolor: '#424242' }}>
+                <Button
+                  onClick={() => {
+                    setCurrentView('day');
+                    const calendarApi = calendarRef.current?.getApi();
+                    if (calendarApi) {
+                      calendarApi.changeView('resourceTimelineDay');
+                    }
+                  }}
+                  sx={{
+                    bgcolor: currentView === 'day' ? '#000' : '#424242',
+                    color: '#fff',
+                    '&:hover': { bgcolor: currentView === 'day' ? '#000' : '#616161' },
+                  }}
+                >
+                  day
+                </Button>
+                <Button
+                  onClick={() => {
+                    setCurrentView('week');
+                    const calendarApi = calendarRef.current?.getApi();
+                    if (calendarApi) {
+                      calendarApi.changeView('resourceTimelineWeek');
+                    }
+                  }}
+                  sx={{
+                    bgcolor: currentView === 'week' ? '#000' : '#424242',
+                    color: '#fff',
+                    '&:hover': { bgcolor: currentView === 'week' ? '#000' : '#616161' },
+                  }}
+                >
+                  week
+                </Button>
+                <Button
+                  onClick={() => {
+                    setCurrentView('month');
+                    const calendarApi = calendarRef.current?.getApi();
+                    if (calendarApi) {
+                      calendarApi.changeView('resourceTimelineMonth');
+                    }
+                  }}
+                  sx={{
+                    bgcolor: currentView === 'month' ? '#000' : '#424242',
+                    color: '#fff',
+                    '&:hover': { bgcolor: currentView === 'month' ? '#000' : '#616161' },
+                  }}
+                >
+                  month
+                </Button>
+              </ButtonGroup>
+            </Box>
+
             <FullCalendar
+              ref={calendarRef}
               plugins={[resourceTimelinePlugin, interactionPlugin]}
               initialView="resourceTimelineMonth"
-              headerToolbar={{
-                left: 'today prev,next',
-                center: 'title',
-                right: 'resourceTimelineDay,resourceTimelineWeek,resourceTimelineMonth',
-              }}
+              headerToolbar={false}
               initialDate={startDate}
               validRange={{
                 start: startDate,
@@ -454,8 +577,43 @@ export const TaskGanttView: React.FC = () => {
               resourceAreaWidth="220px"
               resourceAreaHeaderContent="Employee"
               slotMinWidth={35}
-              height="100%"
+              height="calc(100% - 50px)"
               editable={false}
+              slotLabelFormat={[
+                {
+                  month: 'long',
+                  year: 'numeric',
+                },
+                {
+                  day: '2-digit',
+                },
+              ]}
+              slotLabelContent={(args) => {
+                // Only add tooltip for day-level headers (not month headers)
+                if (args.level === 1) {
+                  const weekday = dayjs(args.date).format('dddd');
+                  const dayNum = dayjs(args.date).format('DD');
+                  
+                  return (
+                    <Tooltip title={weekday} arrow placement="top">
+                      <Box
+                        component="span"
+                        sx={{
+                          cursor: 'default',
+                          display: 'block',
+                          width: '100%',
+                          height: '100%',
+                          textAlign: 'center',
+                        }}
+                      >
+                        {dayNum}
+                      </Box>
+                    </Tooltip>
+                  );
+                }
+                // For month headers, return default format
+                return { html: args.text };
+              }}
               eventContent={(arg) => {
                 const task = arg.event.extendedProps as ITaskBoardItem;
                 return (
