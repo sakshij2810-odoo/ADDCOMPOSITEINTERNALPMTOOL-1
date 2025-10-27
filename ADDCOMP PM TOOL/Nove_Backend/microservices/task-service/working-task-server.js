@@ -973,47 +973,44 @@ app.get("/api/v1/task/get-task", async (req, res) => {
   console.log("📋 [TASK SERVICE] Query params:", req.query);
   
   try {
-    // Fetch all non-deleted tasks
-    const tasks = await prisma.taskModuleWise.findMany({
-      where: {
-        status: {
-          not: 'DELETED'
-        }
-      },
-      orderBy: { create_ts: 'desc' },
-    });
+    // Fetch all non-deleted tasks with assignees using raw SQL
+    const tasks = await prisma.$queryRaw`
+      SELECT 
+        tmw.*,
+        COALESCE(
+          (SELECT json_agg(json_build_object(
+            'assignee_uuid', ta.assignee_uuid,
+            'assignee_name', u.full_name,
+            'assignee_email', u.email
+          ))
+          FROM task_assignees ta
+          LEFT JOIN users u ON ta.assignee_uuid = u.user_uuid
+          WHERE ta.task_uuid = tmw.task_module_wise_uuid),
+          '[]'::json
+        ) as assignees
+      FROM task_module_wise tmw
+      WHERE tmw.status != 'DELETED'
+      ORDER BY tmw.create_ts DESC
+    `;
 
     console.log(`📋 [TASK SERVICE] Found ${tasks.length} tasks`);
 
-    // Group tasks by status
+    // Group tasks by task_status (not record-level status)
     const groupedTasks = {};
     const statusCounts = {};
 
     tasks.forEach(task => {
-      const status = task.status || 'TODO';
+      const status = task.task_status || task.status || 'TODO';
       
       if (!groupedTasks[status]) {
         groupedTasks[status] = [];
         statusCounts[status] = 0;
       }
 
-      // Format assignee data
-      const assigneeData = [];
-      if (task.assigned_to_uuid && task.assigned_to_name) {
-        // Handle multiple assignees if stored as comma-separated values
-        const assigneeUuids = task.assigned_to_uuid.split(',').map(u => u.trim());
-        const assigneeNames = task.assigned_to_name.split(',').map(n => n.trim());
-        
-        assigneeUuids.forEach((uuid, index) => {
-          if (uuid) {
-            assigneeData.push({
-              assignee_uuid: uuid,
-              assignee_name: assigneeNames[index] || 'Unknown',
-              assignee_email: null // Email not stored in task_module_wise
-            });
-          }
-        });
-      }
+      // Parse assignees JSON if it's a string
+      const assigneeData = typeof task.assignees === 'string' 
+        ? JSON.parse(task.assignees) 
+        : (Array.isArray(task.assignees) ? task.assignees : []);
 
       // Map task_module_wise fields to EdgeNRoots-like structure
       const formattedTask = {
@@ -1043,7 +1040,7 @@ app.get("/api/v1/task/get-task", async (req, res) => {
         category_uuid: null,
         project_manager: null, // Not in current schema
         project_manager_uuid: null,
-        status: task.status,
+        status: task.task_status || task.status,
         overdue: task.due_date && new Date(task.due_date) < new Date() ? 1 : 0,
         derived_status_uuid: null,
         expected_time: task.expected_time || '',
