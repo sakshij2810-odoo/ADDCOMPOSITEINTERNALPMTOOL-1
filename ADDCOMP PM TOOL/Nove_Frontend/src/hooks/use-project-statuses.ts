@@ -18,7 +18,7 @@ export const useProjectStatuses = () => {
     if (loading === ILoadState.idle || (loading === ILoadState.failed && !data.length)) {
       dispatch(fetchProjectStatusesAsync());
     }
-  }, [dispatch, loading, data.length]);
+  }, [dispatch, loading]);
 
   const statusOptions: ProjectStatusOption[] = useMemo(() => {
     const options: ProjectStatusOption[] = [

@@ -18,7 +18,7 @@ export const useTaskStatuses = () => {
     if (loading === ILoadState.idle || (loading === ILoadState.failed && !data.length)) {
       dispatch(fetchTaskStatusesAsync());
     }
-  }, [dispatch, loading, data.length]);
+  }, [dispatch, loading]);
 
   const statusOptions: TaskStatusOption[] = useMemo(() => {
     const options: TaskStatusOption[] = [
