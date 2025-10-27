@@ -147,6 +147,16 @@ GET /api/v1/general/get-record-counts?table_name=project_fact&duration_type=ALL_
 GET /api/v1/general/get-record-counts?table_name=users&duration_type=CUSTOM&from_date=2025-01-01&to_date=2025-12-31
 ```
 
+**Frontend Integration** (October 27, 2025):
+- Service Layer: `src/services/general-api.ts` - TypeScript service with type-safe API calls
+- TaskList Integration: Status tabs now display accurate counts from database instead of filtering current page
+  - Fetches counts on component mount and when filters change
+  - "All" tab shows sum of all status counts
+  - Individual status tabs show counts from API response
+  - Properly handles task_status vs status column distinction
+- ProjectList: No integration needed (uses dropdown filters, not tabs)
+- UsersList: No integration needed (no status tabs)
+
 ## Design Decisions
 
 ### Google Ecosystem Integration
