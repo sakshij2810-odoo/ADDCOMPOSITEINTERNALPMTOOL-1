@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "addcomposites-platform",
+  "private_key_id": "510bdcf60b882318208cf3a5c1339d88d57c4aae",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDK/aKDFHHFGLnm\nD3tEI2ZYkXOAbXeq/pJbfbj6GfVLKIKhyjLC0BQEv+EEFtbY9AtmDOVpi6WgSPZK\nPDE+uzViS4W8Nt6TJYWzVwh+OKdzFADukkVY8HNqsetQsaVXOw6G1EzVA14TYeb0\nUrvxV3Vw+zIoOw+Kadn9vBQKrHRJTwp/VE8AoDS6Fvhg6xi1SSFrDFIte+bnIX/r\n8sDHQbw1ea/TpTUQb7gjgAAscbwhmry6Z5AwH6ffHEZRYC0H65sJvy5iSvOJ8sfP\nO5q+SNWnCrP3URpNxV+vZ0mRphbsFisirZ96m3KhFztfW3tB//zH7HmESXtA7Y1Q\nX0odsUYfAgMBAAECggEADXjO1888C74r3EprvmZxDPC+Tyg0uHsDwKGz7Jlbb70F\nCnLOcqJ3qacIaoqPgL+VoBS8Bwi3Gc+t1Nhw1j57eQYVHpwvomlrma7th97/sgIC\nW9MGWjQ/HLYpLWZU2Fi5ipY9cSezjyrAtrdk9Mv+pdxuBECDNAb5aj8Yv2qZnyHK\n9Vuizru/1HaypBZcYHdxJY7LuhJHIflT1ulcmNmwAwnGXGoLZhqCnydHZF1tSlDT\nvhRusv8mxerlQL1IwIvjiDzXgQ5Rt22utoj7E9uM9aMtM8E18EPlNMf+bw7kV4kh\nGLYuDWGe2NxHiIKhdeqAwAQUwnMbO/HEaPAdTvKbUQKBgQD0usGDEXOpFpCGuMh7\n7O7DZNufEchCYRzrU54hj6VKsygCm7Pm1xeAnWgCIcBYgUBwFZy640TCN24f9JlG\nHLuOR21l5kwUXdwls8aoai+FekKpQ9YyA8Yx+FS5lke3bs1tKNk2O5eKKEvkWUGj\nadGIIdqfLOaJuJWJJzRi9DhIkQKBgQDUVsyGoy+SqOEqmWQufn9pS52oQcCyba7H\nBY7U0uOyxMCKVZy9ErXJa+h2XfyZhoHoLgIGZDNnFAbWfCzX64hUywIiisd4kb2x\nA8jmY9XuqqtUMENGm/6uEpV6WUkpKxdw+G4pDwHGmb84uYSVKAYKUmJxGkVi44sN\n3DXOd7p7rwKBgAq6eSs+w5xBAfr19MwB+gGU1U/m3qmSSktCsib0fiGFMxbSLpPL\nEBuyStH1GtKGcAW53NIQjn4ZIfnCpkl9jvdQyEn0S5eE+dapR+cwKH8oee2jrKsq\noTClm0k7fk9bSyQi60rGWAFVfOY4x3jbdbULDuN1e3HEJsIJdvFzlVgRAoGBAJFW\nC82HulMexmd68CgmqxyuBe4Ze0RlcICGnFmtMu60XrkQmiSLvuNruYPzFqcaeqYp\nf3dSdCB0g62g9qyfaQPoo8Byzs8GqhiT55lR8ibWqEgKdLHKqgoJbEh+/mVwOi43\nzGbL/8Ioj8rKqCXTbDb6ZqjVe3KRHidRd36nUnu/AoGBANa9E+Fp6XhwwTviEtgo\nvhDqU25NR6oJENvfRuEeJy2K6oOAFzmv9sR/1YyNNw0u8qB2/hEX0EIPRbERnUeK\ntdQT9/d8qzqkyWbppDoXYHJ1b0eP9U2jgFgDiJeiPiOGVNsj21XAq9b2wBm+aHnZ\ntDBzbQgryXkEoNMmOnzm7xyh\n-----END PRIVATE KEY-----\n",
+  "client_email": "addcomposites-chat-bot@addcomposites-platform.iam.gserviceaccount.com",
+  "client_id": "109071426455868704214",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/addcomposites-chat-bot%40addcomposites-platform.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
