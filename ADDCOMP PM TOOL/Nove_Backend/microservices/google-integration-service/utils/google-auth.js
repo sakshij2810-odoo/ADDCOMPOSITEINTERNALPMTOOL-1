@@ -25,8 +25,14 @@ function getOAuth2Client() {
   return new OAuth2Client(CLIENT_ID, CLIENT_SECRET, REDIRECT_URI);
 }
 
-function generateAuthUrl(state = null) {
-  const oauth2Client = getOAuth2Client();
+function generateAuthUrl(state = null, redirectUri = null) {
+  let oauth2Client;
+  
+  if (redirectUri) {
+    oauth2Client = new OAuth2Client(CLIENT_ID, CLIENT_SECRET, redirectUri);
+  } else {
+    oauth2Client = getOAuth2Client();
+  }
   
   return oauth2Client.generateAuthUrl({
     access_type: 'offline',
@@ -36,8 +42,15 @@ function generateAuthUrl(state = null) {
   });
 }
 
-async function getTokensFromCode(code) {
-  const oauth2Client = getOAuth2Client();
+async function getTokensFromCode(code, redirectUri = null) {
+  let oauth2Client;
+  
+  if (redirectUri) {
+    oauth2Client = new OAuth2Client(CLIENT_ID, CLIENT_SECRET, redirectUri);
+  } else {
+    oauth2Client = getOAuth2Client();
+  }
+  
   const { tokens } = await oauth2Client.getToken(code);
   return tokens;
 }

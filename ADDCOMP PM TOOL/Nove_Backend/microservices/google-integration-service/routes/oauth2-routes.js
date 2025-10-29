@@ -242,4 +242,40 @@ router.delete('/revoke/:user_uuid', async (req, res) => {
   }
 });
 
+router.post('/exchange-code', async (req, res) => {
+  try {
+    const { code, redirectUri } = req.body;
+    
+    if (!code) {
+      return res.status(400).json({
+        success: false,
+        message: 'Authorization code is required'
+      });
+    }
+
+    const tokens = await getTokensFromCode(code, redirectUri);
+    const userInfo = await getUserInfo(tokens.access_token);
+
+    res.json({
+      success: true,
+      message: 'Successfully exchanged authorization code',
+      data: {
+        access_token: tokens.access_token,
+        refresh_token: tokens.refresh_token,
+        expiry_date: tokens.expiry_date,
+        token_type: tokens.token_type,
+        scope: tokens.scope,
+        userInfo
+      }
+    });
+  } catch (error) {
+    console.error('❌ Error exchanging code:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to exchange authorization code',
+      error: error.message
+    });
+  }
+});
+
 module.exports = router;

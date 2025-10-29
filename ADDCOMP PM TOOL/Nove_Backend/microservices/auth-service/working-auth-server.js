@@ -3,6 +3,7 @@ const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { PrismaClient } = require("@prisma/client");
+const axios = require("axios");
 
 const app = express();
 const PORT = process.env.AUTH_SERVICE_PORT || process.env.PORT || 3001;
@@ -214,6 +215,247 @@ app.post("/api/v1/authentication/login", async (req, res) => {
     );
   } catch (error) {
     console.error("Login error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+});
+
+// Google OAuth Login endpoint
+app.post("/api/v1/authentication/google-login", async (req, res) => {
+  try {
+    const { code, redirectUri } = req.body;
+
+    console.log("Google OAuth login attempt");
+
+    if (!code) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("MISSING_CODE", "Authorization code is required")
+          )
+        );
+    }
+
+    // Exchange authorization code for tokens via Google Integration Service
+    let tokenResponse;
+    try {
+      tokenResponse = await axios.post(
+        `http://localhost:3010/api/v1/google/oauth2/exchange-code`,
+        { code, redirectUri }
+      );
+    } catch (error) {
+      console.error("Error exchanging Google authorization code:", error.message);
+      return res
+        .status(401)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("GOOGLE_AUTH_FAILED", "Failed to authenticate with Google")
+          )
+        );
+    }
+
+    const { access_token, refresh_token, expiry_date, userInfo } = tokenResponse.data.data;
+
+    if (!userInfo || !userInfo.email) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("INVALID_GOOGLE_RESPONSE", "Invalid Google user information")
+          )
+        );
+    }
+
+    // Check if user exists by Google email
+    let user = await prisma.user.findUnique({
+      where: { email: userInfo.email },
+      select: {
+        user_fact_id: true,
+        user_uuid: true,
+        email: true,
+        status: true,
+        role_value: true,
+        role_uuid: true,
+        first_name: true,
+        last_name: true,
+        full_name: true,
+        department: true,
+        mobile: true,
+        branch_name: true,
+        referral_code: true,
+        create_ts: true,
+        google_user_id: true,
+        google_refresh_token: true,
+      },
+    });
+
+    if (user) {
+      // Update existing user with Google tokens
+      console.log("Existing user found, updating Google tokens");
+      
+      await prisma.user.update({
+        where: { user_uuid: user.user_uuid },
+        data: {
+          google_access_token: access_token,
+          google_refresh_token: refresh_token || user.google_refresh_token, // Keep existing refresh token if not provided
+          google_token_expiry: expiry_date ? new Date(expiry_date) : null,
+          google_user_id: userInfo.sub,
+          google_email: userInfo.email,
+          google_picture: userInfo.picture,
+          photo: userInfo.picture, // Update profile picture
+          insert_ts: new Date(),
+        },
+      });
+
+      // Check if user is active
+      if (user.status !== "ACTIVE") {
+        return res
+          .status(401)
+          .json(
+            createApiResponse(
+              false,
+              null,
+              createApiError("ACCOUNT_INACTIVE", "Account is inactive")
+            )
+          );
+      }
+    } else {
+      // Create new user with Google OAuth
+      console.log("New user, creating account with Google OAuth");
+      
+      const uniqueId = Math.floor(Math.random() * 100000) + 1000;
+      const firstName = userInfo.given_name || userInfo.name?.split(' ')[0] || 'User';
+      const lastName = userInfo.family_name || userInfo.name?.split(' ').slice(1).join(' ') || '';
+      const fullName = userInfo.name || `${firstName} ${lastName}`;
+
+      user = await prisma.user.create({
+        data: {
+          user_fact_unique_id: uniqueId,
+          email: userInfo.email,
+          password_hash: await bcrypt.hash(Math.random().toString(36), 12), // Random password for Google users
+          status: "ACTIVE",
+          role_value: "EMPLOYEE",
+          first_name: firstName,
+          last_name: lastName,
+          full_name: fullName,
+          branch_name: "Addcomposites oy",
+          referral_code: `NU-${uniqueId}`,
+          created_by_name: "Google OAuth",
+          google_access_token: access_token,
+          google_refresh_token: refresh_token,
+          google_token_expiry: expiry_date ? new Date(expiry_date) : null,
+          google_user_id: userInfo.sub,
+          google_email: userInfo.email,
+          google_picture: userInfo.picture,
+          photo: userInfo.picture,
+        },
+        select: {
+          user_fact_id: true,
+          user_uuid: true,
+          email: true,
+          status: true,
+          role_value: true,
+          role_uuid: true,
+          first_name: true,
+          last_name: true,
+          full_name: true,
+          department: true,
+          mobile: true,
+          branch_name: true,
+          referral_code: true,
+          create_ts: true,
+        },
+      });
+    }
+
+    // Get module security for the user
+    let moduleSecurity = [];
+    if (user.role_uuid) {
+      try {
+        moduleSecurity = await prisma.moduleSecurity.findMany({
+          where: {
+            role_uuid: user.role_uuid,
+            status: "ACTIVE",
+          },
+          select: {
+            role_module_id: true,
+            role_module_unique_id: true,
+            role_module_uuid: true,
+            module_uuid: true,
+            role_uuid: true,
+            show_module: true,
+            view_access: true,
+            edit_access: true,
+            send_sms: true,
+            send_mail: true,
+            send_whatsapp: true,
+            send_call: true,
+            filter_values: true,
+            status: true,
+            created_by_uuid: true,
+            created_by_name: true,
+            modified_by_uuid: true,
+            modified_by_name: true,
+            create_ts: true,
+            insert_ts: true,
+            module_name: true,
+            submodule_name: true,
+            table_name: true,
+            module_key: true,
+          },
+        });
+      } catch (error) {
+        console.error("Error fetching module security:", error);
+        moduleSecurity = [];
+      }
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      {
+        userId: user.user_uuid,
+        email: user.email,
+        role: user.role_value,
+      },
+      process.env.JWT_SECRET ||
+        "your-super-secret-jwt-key-change-this-in-production-2024",
+      { expiresIn: process.env.JWT_EXPIRES_IN || "24h" }
+    );
+
+    console.log("Google OAuth login successful for:", userInfo.email);
+
+    res.json(
+      createApiResponse(true, {
+        user: {
+          id: user.user_uuid,
+          email: user.email,
+          name: user.full_name || `${user.first_name} ${user.last_name}`,
+          role: user.role_value,
+          isActive: user.status === "ACTIVE",
+          department: user.department,
+          branch: user.branch_name,
+          module_security: moduleSecurity,
+          googleConnected: true,
+        },
+        token,
+      })
+    );
+  } catch (error) {
+    console.error("Google OAuth login error:", error);
     res
       .status(500)
       .json(

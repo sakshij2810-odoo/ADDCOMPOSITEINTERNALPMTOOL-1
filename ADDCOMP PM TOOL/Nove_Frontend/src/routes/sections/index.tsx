@@ -19,6 +19,7 @@ import { tasksRoutes } from 'src/views/application/tasks';
 import { main_app_routes } from '../paths';
 import { projectsRoutes } from 'src/views/application/projects';
 import { googleCallbackRoutes } from 'src/views/application/google-callback/GoogleCallback.router';
+import { googleLoginCallbackRoutes } from 'src/views/application/google-login-callback';
 
 // ----------------------------------------------------------------------
 
@@ -66,6 +67,9 @@ export function Router() {
 
     // Google OAuth Callback (accessible without auth)
     ...googleCallbackRoutes,
+    
+    // Google OAuth Login Callback (accessible without auth)
+    ...googleLoginCallbackRoutes,
 
     // Public
     ...publicNavRoutes,

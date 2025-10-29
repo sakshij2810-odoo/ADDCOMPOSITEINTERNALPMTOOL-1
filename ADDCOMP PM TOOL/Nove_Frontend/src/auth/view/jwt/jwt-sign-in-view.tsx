@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import Box from '@mui/material/Box';
-import { Card } from '@mui/material';
+import { Card, Button, Divider, Typography } from '@mui/material';
 import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
 import IconButton from '@mui/material/IconButton';
@@ -51,6 +51,7 @@ export function JwtSignInView() {
   const { checkUserSession } = useAuthContext();
 
   const [errorMsg, setErrorMsg] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const password = useBoolean();
 
@@ -99,6 +100,47 @@ export function JwtSignInView() {
     }
   });
 
+  const handleGoogleLogin = async () => {
+    try {
+      setGoogleLoading(true);
+      setErrorMsg('');
+
+      const replitDomain = window.location.origin;
+      const returnTo = queryParam || '/dashboard';
+      
+      const redirectUri = `${replitDomain}/auth/google/login-callback`;
+      
+      const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+      
+      const scopes = [
+        'https://www.googleapis.com/auth/userinfo.profile',
+        'https://www.googleapis.com/auth/userinfo.email',
+        'https://www.googleapis.com/auth/chat.spaces',
+        'https://www.googleapis.com/auth/chat.messages',
+        'https://www.googleapis.com/auth/calendar',
+        'https://www.googleapis.com/auth/drive',
+        'https://www.googleapis.com/auth/drive.file'
+      ].join(' ');
+
+      const state = JSON.stringify({ returnTo, type: 'login' });
+
+      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+        `client_id=${CLIENT_ID}&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+        `response_type=code&` +
+        `scope=${encodeURIComponent(scopes)}&` +
+        `access_type=offline&` +
+        `prompt=consent&` +
+        `state=${encodeURIComponent(state)}`;
+
+      window.location.href = authUrl;
+    } catch (error) {
+      console.error('Error initiating Google login:', error);
+      setErrorMsg('Failed to initiate Google login');
+      setGoogleLoading(false);
+    }
+  };
+
   const renderForm = (
     <Box gap={3} display="flex" flexDirection="column">
       <Field.Text name="email" label="Email address" InputLabelProps={{ shrink: true }} />
@@ -143,6 +185,37 @@ export function JwtSignInView() {
       >
         Sign in
       </LoadingButton>
+
+      <Divider sx={{ my: 2 }}>
+        <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+          OR
+        </Typography>
+      </Divider>
+
+      <Button
+        fullWidth
+        size="large"
+        variant="outlined"
+        color="inherit"
+        onClick={handleGoogleLogin}
+        disabled={googleLoading || isSubmitting}
+        startIcon={
+          <Box
+            component="img"
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            alt="Google"
+            sx={{ width: 20, height: 20 }}
+          />
+        }
+        sx={{
+          borderColor: 'divider',
+          '&:hover': {
+            backgroundColor: 'action.hover',
+          },
+        }}
+      >
+        {googleLoading ? 'Redirecting to Google...' : 'Continue with Google'}
+      </Button>
 
       <Box sx={{ textAlign: 'center' }}>
         <Link component={RouterLink} href={paths.auth.jwt.signUp} variant="body2" color="inherit">
