@@ -80,6 +80,7 @@ app.get("/health", (req, res) => {
       analytics: "http://localhost:3007",
       security: "http://localhost:3008",
       conversation: "http://localhost:3009",
+      google: "http://localhost:3010",
     },
   });
 });
@@ -288,6 +289,12 @@ app.use("/api/v1/analytics", createDirectProxy(3007));
 // Conversation Service Routes
 app.use("/api/v1/conversation", createDirectProxy(3009));
 
+// Google Integration Service Routes
+app.use("/api/v1/google", createDirectProxy(3010));
+
+// Google Auth Routes (OAuth2 callbacks)
+app.use("/api/v1/auth/google", createDirectProxy(3010));
+
 // General/Other Routes (for backward compatibility)
 app.use("/api/v1/general", createDirectProxy(3005)); // Using company service for general routes
 
@@ -318,6 +325,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`   Analytics Service: http://localhost:3007`);
   console.log(`   Security Service: http://localhost:3008`);
   console.log(`   Conversation Service: http://localhost:3009`);
+  console.log(`   Google Integration Service: http://localhost:3010`);
 });
 
 // Graceful shutdown

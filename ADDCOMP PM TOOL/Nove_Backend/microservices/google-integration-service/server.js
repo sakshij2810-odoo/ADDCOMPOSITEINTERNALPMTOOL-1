@@ -1,0 +1,64 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const { Pool } = require('pg');
+require('dotenv').config({ path: '../../.env' });
+
+const app = express();
+const PORT = process.env.GOOGLE_SERVICE_PORT || 3010;
+
+app.use(cors({ origin: '*', credentials: true }));
+app.use(helmet());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan('dev'));
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+});
+
+pool.connect()
+  .then(() => console.log('✅ Google Integration Service connected to database'))
+  .catch(err => console.error('❌ Database connection error:', err));
+
+app.use((req, res, next) => {
+  req.db = pool;
+  next();
+});
+
+const oauth2Routes = require('./routes/oauth2-routes');
+const chatRoutes = require('./routes/chat-routes');
+const calendarRoutes = require('./routes/calendar-routes');
+const driveRoutes = require('./routes/drive-routes');
+
+app.use('/oauth2', oauth2Routes);
+app.use('/chat', chatRoutes);
+app.use('/calendar', calendarRoutes);
+app.use('/drive', driveRoutes);
+
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'healthy', 
+    service: 'google-integration-service',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.use((err, req, res, next) => {
+  console.error('❌ Error:', err);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'Internal server error',
+    error: process.env.NODE_ENV === 'development' ? err.stack : undefined
+  });
+});
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Google Integration Service running on port ${PORT}`);
+  console.log(`🌐 Service URL: http://0.0.0.0:${PORT}`);
+  console.log(`📡 Health check: http://localhost:${PORT}/health`);
+});
+
+module.exports = app;
