@@ -36,7 +36,6 @@
     "concurrently": "^8.2.2",
     "csv-parse": "^6.1.0",
     "fuse.js": "^7.1.0",
-    "notistack": "^3.0.2",
     "pg": "^8.16.3",
     "pg-copy-streams": "^7.0.0",
     "react-big-calendar": "^1.19.4",

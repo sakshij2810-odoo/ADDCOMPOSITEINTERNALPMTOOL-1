@@ -15,7 +15,7 @@ import {
 import { Google as GoogleIcon } from '@mui/icons-material';
 import { useAuthContext } from 'src/auth/hooks';
 import { googleIntegrationAPI, GoogleAuthStatus } from 'src/services/google-integration-api';
-import { useSnackbar } from 'notistack';
+import { toast } from 'sonner';
 
 interface GoogleAccountConnectionProps {
   onConnectionChange?: (connected: boolean) => void;
@@ -23,7 +23,6 @@ interface GoogleAccountConnectionProps {
 
 export function GoogleAccountConnection({ onConnectionChange }: GoogleAccountConnectionProps) {
   const { user } = useAuthContext();
-  const { enqueueSnackbar } = useSnackbar();
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
   const [authStatus, setAuthStatus] = useState<GoogleAuthStatus | null>(null);
@@ -47,7 +46,7 @@ export function GoogleAccountConnection({ onConnectionChange }: GoogleAccountCon
       }
     } catch (error) {
       console.error('Error checking Google auth status:', error);
-      enqueueSnackbar('Failed to check Google account status', { variant: 'error' });
+      toast.error('Failed to check Google account status');
     } finally {
       setLoading(false);
     }
@@ -66,12 +65,12 @@ export function GoogleAccountConnection({ onConnectionChange }: GoogleAccountCon
       if (urlResponse.success && urlResponse.data?.authUrl) {
         window.location.href = urlResponse.data.authUrl;
       } else {
-        enqueueSnackbar(urlResponse.message || 'Failed to generate authorization URL', { variant: 'error' });
+        toast.error(urlResponse.message || 'Failed to generate authorization URL');
         setConnecting(false);
       }
     } catch (error) {
       console.error('Error connecting Google account:', error);
-      enqueueSnackbar('Failed to connect Google account', { variant: 'error' });
+      toast.error('Failed to connect Google account');
       setConnecting(false);
     }
   };
@@ -88,14 +87,14 @@ export function GoogleAccountConnection({ onConnectionChange }: GoogleAccountCon
       const response = await googleIntegrationAPI.disconnectAccount(user.user_uuid);
       
       if (response.success) {
-        enqueueSnackbar('Google account disconnected successfully', { variant: 'success' });
+        toast.success('Google account disconnected successfully');
         await checkAuthStatus();
       } else {
-        enqueueSnackbar(response.message || 'Failed to disconnect Google account', { variant: 'error' });
+        toast.error(response.message || 'Failed to disconnect Google account');
       }
     } catch (error) {
       console.error('Error disconnecting Google account:', error);
-      enqueueSnackbar('Failed to disconnect Google account', { variant: 'error' });
+      toast.error('Failed to disconnect Google account');
     } finally {
       setConnecting(false);
     }
