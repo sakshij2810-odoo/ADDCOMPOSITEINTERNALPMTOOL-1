@@ -8,7 +8,27 @@ require('dotenv').config({ path: '../../.env' });
 const app = express();
 const PORT = process.env.GOOGLE_SERVICE_PORT || 3010;
 
-app.use(cors({ origin: '*', credentials: true }));
+const REPLIT_DOMAIN = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
+const PUBLISHED_DOMAIN = 'addcompositeinternalpmtool-1-sakshijadhav26.replit.app';
+
+const allowedOrigins = [
+  'http://localhost:5000',
+  'http://localhost:3000',
+  `https://${REPLIT_DOMAIN}`,
+  `https://${PUBLISHED_DOMAIN}`,
+  'https://chat.google.com'
+];
+
+app.use(cors({ 
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true 
+}));
 app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

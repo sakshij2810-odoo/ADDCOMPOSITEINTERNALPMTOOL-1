@@ -65,21 +65,38 @@ router.post('/callback', async (req, res) => {
       );
 
       if (existingToken.rows.length > 0) {
-        await req.db.query(
-          `UPDATE google_oauth_tokens 
-           SET access_token = $1, refresh_token = $2, token_type = $3, 
-               expiry_date = $4, scope = $5, google_user_info = $6, updated_at = CURRENT_TIMESTAMP
-           WHERE user_uuid = $7`,
-          [
-            tokens.access_token,
-            tokens.refresh_token,
-            tokens.token_type,
-            tokens.expiry_date,
-            tokens.scope,
-            JSON.stringify(userInfo),
-            user_uuid
-          ]
-        );
+        if (tokens.refresh_token) {
+          await req.db.query(
+            `UPDATE google_oauth_tokens 
+             SET access_token = $1, refresh_token = $2, token_type = $3, 
+                 expiry_date = $4, scope = $5, google_user_info = $6, updated_at = CURRENT_TIMESTAMP
+             WHERE user_uuid = $7`,
+            [
+              tokens.access_token,
+              tokens.refresh_token,
+              tokens.token_type,
+              tokens.expiry_date,
+              tokens.scope,
+              JSON.stringify(userInfo),
+              user_uuid
+            ]
+          );
+        } else {
+          await req.db.query(
+            `UPDATE google_oauth_tokens 
+             SET access_token = $1, token_type = $2, 
+                 expiry_date = $3, scope = $4, google_user_info = $5, updated_at = CURRENT_TIMESTAMP
+             WHERE user_uuid = $6`,
+            [
+              tokens.access_token,
+              tokens.token_type,
+              tokens.expiry_date,
+              tokens.scope,
+              JSON.stringify(userInfo),
+              user_uuid
+            ]
+          );
+        }
       } else {
         await req.db.query(
           `INSERT INTO google_oauth_tokens 
