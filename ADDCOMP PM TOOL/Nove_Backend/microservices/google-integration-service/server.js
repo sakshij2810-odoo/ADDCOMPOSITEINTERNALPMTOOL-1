@@ -63,10 +63,10 @@ const chatRoutes = require('./routes/chat-routes');
 const calendarRoutes = require('./routes/calendar-routes');
 const driveRoutes = require('./routes/drive-routes');
 
-app.use('/oauth2', oauth2Routes);
-app.use('/chat', chatRoutes);
-app.use('/calendar', calendarRoutes);
-app.use('/drive', driveRoutes);
+app.use('/api/v1/google/oauth2', oauth2Routes);
+app.use('/api/v1/google/chat', chatRoutes);
+app.use('/api/v1/google/calendar', calendarRoutes);
+app.use('/api/v1/google/drive', driveRoutes);
 
 app.get('/health', (req, res) => {
   res.json({ 
