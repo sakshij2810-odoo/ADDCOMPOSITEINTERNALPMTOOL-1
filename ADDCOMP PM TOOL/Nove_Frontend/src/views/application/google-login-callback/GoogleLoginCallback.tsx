@@ -10,6 +10,9 @@ export function GoogleLoginCallback() {
   const navigate = useNavigate();
   const { checkUserSession } = useAuthContext();
   const [error, setError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [loginSuccess, setLoginSuccess] = useState(false);
+  const [redirectUrl, setRedirectUrl] = useState<string>('/dashboard');
   const hasProcessedRef = useRef(false);
 
   useEffect(() => {
@@ -130,8 +133,13 @@ export function GoogleLoginCallback() {
             // Don't throw - continue with redirect even if check fails
           }
 
-          console.log('🚀 [GOOGLE LOGIN] Redirecting to:', returnTo);
-          window.location.href = returnTo;
+          console.log('⏱️ [GOOGLE LOGIN] Starting 10-second countdown before redirect...');
+          console.log('🚀 [GOOGLE LOGIN] Will redirect to:', returnTo);
+          
+          // Start countdown instead of immediate redirect
+          setLoginSuccess(true);
+          setRedirectUrl(returnTo);
+          setCountdown(10);
         } else {
           throw new Error(response.data.message || 'Failed to authenticate with Google');
         }
@@ -146,6 +154,33 @@ export function GoogleLoginCallback() {
     handleCallback();
   }, [searchParams, navigate, checkUserSession]);
 
+  // Countdown timer effect
+  useEffect(() => {
+    if (countdown === null) return;
+
+    if (countdown > 0) {
+      const timer = setTimeout(() => {
+        setCountdown(countdown - 1);
+        console.log(`⏱️ [COUNTDOWN] ${countdown - 1} seconds remaining...`);
+        
+        // Log localStorage status every second
+        console.log('💾 [COUNTDOWN] Current localStorage state:', {
+          jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
+          auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌'
+        });
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    } else if (countdown === 0) {
+      console.log('🚀 [COUNTDOWN] Countdown complete! Redirecting now...');
+      console.log('💾 [COUNTDOWN] FINAL localStorage state:', {
+        jwt_access_token: localStorage.getItem('jwt_access_token'),
+        auth_user: localStorage.getItem('auth_user')
+      });
+      window.location.href = redirectUrl;
+    }
+  }, [countdown, redirectUrl]);
+
   return (
     <Box
       display="flex"
@@ -154,6 +189,7 @@ export function GoogleLoginCallback() {
       justifyContent="center"
       minHeight="100vh"
       gap={3}
+      sx={{ p: 3 }}
     >
       {error ? (
         <>
@@ -162,6 +198,53 @@ export function GoogleLoginCallback() {
           </Alert>
           <Typography variant="body2" color="text.secondary">
             Redirecting to login page...
+          </Typography>
+        </>
+      ) : loginSuccess && countdown !== null ? (
+        <>
+          <Alert severity="success" sx={{ maxWidth: 600, width: '100%' }}>
+            ✅ Google Login Successful!
+          </Alert>
+          
+          <Box 
+            sx={{ 
+              textAlign: 'center', 
+              p: 4, 
+              border: '2px solid', 
+              borderColor: 'primary.main',
+              borderRadius: 2,
+              bgcolor: 'background.paper',
+              minWidth: 400
+            }}
+          >
+            <Typography variant="h2" color="primary" sx={{ mb: 2, fontWeight: 'bold' }}>
+              {countdown}
+            </Typography>
+            <Typography variant="h6" sx={{ mb: 1 }}>
+              Redirecting in {countdown} second{countdown !== 1 ? 's' : ''}...
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              Check the browser console for localStorage debugging info
+            </Typography>
+            
+            <Box sx={{ textAlign: 'left', bgcolor: 'grey.100', p: 2, borderRadius: 1, fontFamily: 'monospace', fontSize: '0.85rem' }}>
+              <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 'bold' }}>
+                📊 Debug Info:
+              </Typography>
+              <Typography variant="caption" sx={{ display: 'block' }}>
+                jwt_access_token: {localStorage.getItem('jwt_access_token') ? '✅ STORED' : '❌ MISSING'}
+              </Typography>
+              <Typography variant="caption" sx={{ display: 'block' }}>
+                auth_user: {localStorage.getItem('auth_user') ? '✅ STORED' : '❌ MISSING'}
+              </Typography>
+              <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'primary.main' }}>
+                Redirecting to: {redirectUrl}
+              </Typography>
+            </Box>
+          </Box>
+
+          <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+            💡 Open Developer Tools (F12) → Console tab to see detailed logs
           </Typography>
         </>
       ) : (
