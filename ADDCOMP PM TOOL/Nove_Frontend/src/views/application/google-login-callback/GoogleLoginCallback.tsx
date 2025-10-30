@@ -14,12 +14,16 @@ export function GoogleLoginCallback() {
 
   useEffect(() => {
     const handleCallback = async () => {
+      console.log('🚀 [GOOGLE LOGIN CALLBACK] Effect triggered, hasProcessed:', hasProcessedRef.current);
+      
       if (hasProcessedRef.current) {
         console.log('⏭️ [GOOGLE LOGIN CALLBACK] Already processed, skipping duplicate');
         return;
       }
       
       hasProcessedRef.current = true;
+      console.log('🔐 [GOOGLE LOGIN CALLBACK] Starting Google login callback flow...');
+      
       try {
         const code = searchParams.get('code');
         const state = searchParams.get('state');
@@ -80,20 +84,51 @@ export function GoogleLoginCallback() {
         });
 
         if (response.data.success && response.data.data.token) {
-          console.log('✅ [GOOGLE LOGIN] Login successful');
+          console.log('✅ [GOOGLE LOGIN] Login successful!');
+          console.log('💾 [GOOGLE LOGIN] Response data:', {
+            hasToken: !!response.data.data.token,
+            hasUser: !!response.data.data.user,
+            tokenPreview: response.data.data.token ? `${response.data.data.token.substring(0, 20)}...` : 'none'
+          });
+          
           console.log('💾 [GOOGLE LOGIN] Storing session with correct keys...');
+          console.log('💾 [GOOGLE LOGIN] Current localStorage BEFORE:', {
+            jwt_access_token: localStorage.getItem('jwt_access_token'),
+            auth_user: localStorage.getItem('auth_user')
+          });
           
           // ✅ FIX: Use correct localStorage keys (jwt_access_token and auth_user)
-          await setSession(response.data.data.token);
-          console.log('✅ [GOOGLE LOGIN] Stored token as jwt_access_token');
+          try {
+            await setSession(response.data.data.token);
+            console.log('✅ [GOOGLE LOGIN] setSession() completed successfully');
+          } catch (sessionError) {
+            console.error('❌ [GOOGLE LOGIN] Error in setSession:', sessionError);
+            throw sessionError;
+          }
           
           if (response.data.data.user) {
-            saveAuthUserIntoStorage(response.data.data.user);
-            console.log('✅ [GOOGLE LOGIN] Stored user as auth_user');
+            try {
+              saveAuthUserIntoStorage(response.data.data.user);
+              console.log('✅ [GOOGLE LOGIN] saveAuthUserIntoStorage() completed successfully');
+            } catch (userError) {
+              console.error('❌ [GOOGLE LOGIN] Error in saveAuthUserIntoStorage:', userError);
+              throw userError;
+            }
           }
+          
+          console.log('💾 [GOOGLE LOGIN] Current localStorage AFTER:', {
+            jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
+            auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌'
+          });
 
           console.log('🔄 [GOOGLE LOGIN] Calling checkUserSession to verify auth state...');
-          await checkUserSession?.();
+          try {
+            await checkUserSession?.();
+            console.log('✅ [GOOGLE LOGIN] checkUserSession() completed');
+          } catch (checkError) {
+            console.error('❌ [GOOGLE LOGIN] Error in checkUserSession:', checkError);
+            // Don't throw - continue with redirect even if check fails
+          }
 
           console.log('🚀 [GOOGLE LOGIN] Redirecting to:', returnTo);
           window.location.href = returnTo;
