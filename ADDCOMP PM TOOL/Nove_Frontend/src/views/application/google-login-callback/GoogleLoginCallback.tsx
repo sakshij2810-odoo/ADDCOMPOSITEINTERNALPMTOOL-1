@@ -10,8 +10,6 @@ export function GoogleLoginCallback() {
   const navigate = useNavigate();
   const { checkUserSession } = useAuthContext();
   const [error, setError] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string>('');
   const hasProcessedRef = useRef(false);
 
   useEffect(() => {
@@ -132,29 +130,8 @@ export function GoogleLoginCallback() {
             // Don't throw - continue with redirect even if check fails
           }
 
-          console.log('⏰ [GOOGLE LOGIN] Starting 5-second countdown before redirect...');
-          console.log('📋 [GOOGLE LOGIN] FINAL localStorage check:', {
-            jwt_access_token: localStorage.getItem('jwt_access_token') ? `${localStorage.getItem('jwt_access_token')?.substring(0, 30)}...` : 'MISSING ❌',
-            auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌'
-          });
-          
-          // Show success message and start countdown
-          setSuccessMessage(`✅ Login successful! Redirecting to ${returnTo} in...`);
-          setCountdown(5);
-          
-          // Countdown timer
-          let timeLeft = 5;
-          const countdownInterval = setInterval(() => {
-            timeLeft--;
-            console.log(`⏰ [GOOGLE LOGIN] Redirecting in ${timeLeft} seconds...`);
-            setCountdown(timeLeft);
-            
-            if (timeLeft <= 0) {
-              clearInterval(countdownInterval);
-              console.log('🚀 [GOOGLE LOGIN] Redirecting NOW to:', returnTo);
-              window.location.href = returnTo;
-            }
-          }, 1000);
+          console.log('🚀 [GOOGLE LOGIN] Redirecting to:', returnTo);
+          window.location.href = returnTo;
         } else {
           throw new Error(response.data.message || 'Failed to authenticate with Google');
         }
@@ -185,21 +162,6 @@ export function GoogleLoginCallback() {
           </Alert>
           <Typography variant="body2" color="text.secondary">
             Redirecting to login page...
-          </Typography>
-        </>
-      ) : countdown !== null ? (
-        <>
-          <Alert severity="success" sx={{ maxWidth: 600 }}>
-            {successMessage}
-          </Alert>
-          <Typography variant="h1" color="primary" sx={{ fontSize: '72px', fontWeight: 'bold' }}>
-            {countdown}
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            ✅ Check your browser console for detailed logs
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            📋 Open DevTools → Application → Local Storage to verify data was stored
           </Typography>
         </>
       ) : (
