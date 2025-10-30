@@ -246,15 +246,37 @@ router.post('/exchange-code', async (req, res) => {
   try {
     const { code, redirectUri } = req.body;
     
+    console.log('🔐 [GOOGLE OAUTH] Exchange code request received');
+    console.log('📋 [GOOGLE OAUTH] Request body:', { 
+      code: code ? `${code.substring(0, 20)}...` : 'missing',
+      redirectUri 
+    });
+    
     if (!code) {
+      console.log('❌ [GOOGLE OAUTH] Missing authorization code');
       return res.status(400).json({
         success: false,
         message: 'Authorization code is required'
       });
     }
 
+    console.log('🔄 [GOOGLE OAUTH] Calling getTokensFromCode...');
     const tokens = await getTokensFromCode(code, redirectUri);
+    console.log('✅ [GOOGLE OAUTH] Successfully got tokens from code');
+    console.log('📋 [GOOGLE OAUTH] Token info:', {
+      hasAccessToken: !!tokens.access_token,
+      hasRefreshToken: !!tokens.refresh_token,
+      expiryDate: tokens.expiry_date,
+      scope: tokens.scope
+    });
+    
+    console.log('🔄 [GOOGLE OAUTH] Calling getUserInfo...');
     const userInfo = await getUserInfo(tokens.access_token);
+    console.log('✅ [GOOGLE OAUTH] Successfully got user info:', {
+      email: userInfo.email,
+      name: userInfo.name,
+      id: userInfo.id
+    });
 
     res.json({
       success: true,
@@ -269,7 +291,13 @@ router.post('/exchange-code', async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('❌ Error exchanging code:', error);
+    console.error('❌ [GOOGLE OAUTH] Error exchanging code:', error.message);
+    console.error('❌ [GOOGLE OAUTH] Error details:', {
+      name: error.name,
+      message: error.message,
+      code: error.code,
+      status: error.status
+    });
     res.status(500).json({
       success: false,
       message: 'Failed to exchange authorization code',

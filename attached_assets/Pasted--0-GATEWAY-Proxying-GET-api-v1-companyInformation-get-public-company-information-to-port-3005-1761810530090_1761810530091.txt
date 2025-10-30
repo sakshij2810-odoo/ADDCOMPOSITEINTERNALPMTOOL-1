@@ -1,0 +1,346 @@
+[0] 🔄 [GATEWAY] Proxying GET /api/v1/companyInformation/get-public-company-information to port 3005
+[0] 📦 [GATEWAY] Request body: undefined
+[0] 📋 [GATEWAY] Request headers: {
+[0]   host: 'localhost:3000',
+[0]   'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+[0]   accept: 'application/json, text/plain, */*',
+[0]   'accept-encoding': 'gzip, deflate, br, zstd',
+[0]   'accept-language': 'en-US,en;q=0.9',
+[0]   'if-none-match': 'W/"2b8-PIlCKzu8bnEhjXKVyuk0xDrjHKM"',
+[0]   referer: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/jwt/sign-in?returnTo=%2F',
+[0]   'sec-ch-ua': '"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"',
+[0]   'sec-ch-ua-mobile': '?0',
+[0]   'sec-ch-ua-platform': '"macOS"',
+[0]   'sec-fetch-dest': 'empty',
+[0]   'sec-fetch-mode': 'cors',
+[0]   'sec-fetch-site': 'same-origin',
+[0]   'x-forwarded-for': '106.213.84.71, 10.84.6.79',
+[0]   'x-forwarded-proto': 'https',
+[0]   'x-replit-user-bio': '',
+[0]   'x-replit-user-id': '',
+[0]   'x-replit-user-name': '',
+[0]   'x-replit-user-profile-image': '',
+[0]   'x-replit-user-roles': '',
+[0]   'x-replit-user-teams': '',
+[0]   'x-replit-user-url': '',
+[0]   connection: 'close'
+[0] }
+[5] 🏢 Public company information request received
+[5] 🏢 Company info from database: Found
+[5] 🏢 Company info data: {
+[5]   id: 3,
+[5]   company_name: 'Addcomposites oy',
+[5]   preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+[5]   preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+[5]   company_title: 'Additive Manufacturing for Lightweight Structural Components',
+[5]   company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+[5]   adsense_header_code: null,
+[5]   created_at: 2025-09-22T19:40:01.142Z,
+[5]   updated_at: 2025-09-25T14:46:13.544Z
+[5] }
+[5] 127.0.0.1 - - [30/Oct/2025:07:43:44 +0000] "GET /api/v1/companyInformation/get-public-company-information HTTP/1.1" 304 - "https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/jwt/sign-in?returnTo=%2F" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+[0] ✅ [GATEWAY] Response from port 3005: 304
+[0] 📋 [GATEWAY] Response headers: {
+[0]   'content-security-policy': "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+[0]   'cross-origin-opener-policy': 'same-origin',
+[0]   'cross-origin-resource-policy': 'same-origin',
+[0]   'origin-agent-cluster': '?1',
+[0]   'referrer-policy': 'no-referrer',
+[0]   'strict-transport-security': 'max-age=15552000; includeSubDomains',
+[0]   'x-content-type-options': 'nosniff',
+[0]   'x-dns-prefetch-control': 'off',
+[0]   'x-download-options': 'noopen',
+[0]   'x-frame-options': 'SAMEORIGIN',
+[0]   'x-permitted-cross-domain-policies': 'none',
+[0]   'x-xss-protection': '0',
+[0]   vary: 'Origin',
+[0]   'access-control-allow-credentials': 'true',
+[0]   'ratelimit-policy': '100;w=900',
+[0]   'ratelimit-limit': '100',
+[0]   'ratelimit-remaining': '85',
+[0]   'ratelimit-reset': '708',
+[0]   etag: 'W/"2b8-PIlCKzu8bnEhjXKVyuk0xDrjHKM"',
+[0]   date: 'Thu, 30 Oct 2025 07:43:44 GMT',
+[0]   connection: 'close'
+[0] }
+[0] 🔄 [GATEWAY] Proxying GET /api/v1/companyInformation/get-public-company-information to port 3005
+[0] 📦 [GATEWAY] Request body: undefined
+[0] 📋 [GATEWAY] Request headers: {
+[0]   host: 'localhost:3000',
+[0]   'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+[0]   accept: 'application/json, text/plain, */*',
+[0]   'accept-encoding': 'gzip, deflate, br, zstd',
+[0]   'accept-language': 'en-US,en;q=0.9',
+[0]   'if-none-match': 'W/"2b8-PIlCKzu8bnEhjXKVyuk0xDrjHKM"',
+[0]   referer: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/google/login-callback?state=%7B%22returnTo%22:%22/%22,%22type%22:%22login%22%7D&code=4/0Ab32j90y_LoI7OfgDhbxyZ2lLTr-KVnSvAYAzejp0sWuM0VBcnK4CSfZoeTCDhwxLosfSQ&scope=email%20profile%20https://www.googleapis.com/auth/userinfo.profile%20https://www.googleapis.com/auth/userinfo.email%20https://www.googleapis.com/auth/chat.spaces%20https://www.googleapis.com/auth/chat.messages%20https://www.googleapis.com/auth/calendar%20https://www.googleapis.com/auth/drive%20https://www.googleapis.com/auth/drive.file%20openid&authuser=0&hd=addcomposites.com&prompt=consent',
+[0]   'sec-ch-ua': '"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"',
+[0]   'sec-ch-ua-mobile': '?0',
+[0]   'sec-ch-ua-platform': '"macOS"',
+[0]   'sec-fetch-dest': 'empty',
+[0]   'sec-fetch-mode': 'cors',
+[0]   'sec-fetch-site': 'same-origin',
+[0]   'x-forwarded-for': '106.213.84.71, 10.84.6.79',
+[0]   'x-forwarded-proto': 'https',
+[0]   'x-replit-user-bio': '',
+[0]   'x-replit-user-id': '',
+[0]   'x-replit-user-name': '',
+[0]   'x-replit-user-profile-image': '',
+[0]   'x-replit-user-roles': '',
+[0]   'x-replit-user-teams': '',
+[0]   'x-replit-user-url': '',
+[0]   connection: 'close'
+[0] }
+[5] 🏢 Public company information request received
+[0] 🔄 [GATEWAY] Proxying POST /api/v1/authentication/google-login to port 3001
+[0] 📦 [GATEWAY] Request body: undefined
+[0] 📋 [GATEWAY] Request headers: {
+[0]   host: 'localhost:3000',
+[0]   'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+[0]   'content-length': '204',
+[0]   accept: 'application/json, text/plain, */*',
+[0]   'accept-encoding': 'gzip, deflate, br, zstd',
+[0]   'accept-language': 'en-US,en;q=0.9',
+[0]   'content-type': 'application/json',
+[0]   origin: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev',
+[0]   referer: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/google/login-callback?state=%7B%22returnTo%22:%22/%22,%22type%22:%22login%22%7D&code=4/0Ab32j90y_LoI7OfgDhbxyZ2lLTr-KVnSvAYAzejp0sWuM0VBcnK4CSfZoeTCDhwxLosfSQ&scope=email%20profile%20https://www.googleapis.com/auth/userinfo.profile%20https://www.googleapis.com/auth/userinfo.email%20https://www.googleapis.com/auth/chat.spaces%20https://www.googleapis.com/auth/chat.messages%20https://www.googleapis.com/auth/calendar%20https://www.googleapis.com/auth/drive%20https://www.googleapis.com/auth/drive.file%20openid&authuser=0&hd=addcomposites.com&prompt=consent',
+[0]   'sec-ch-ua': '"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"',
+[0]   'sec-ch-ua-mobile': '?0',
+[0]   'sec-ch-ua-platform': '"macOS"',
+[0]   'sec-fetch-dest': 'empty',
+[0]   'sec-fetch-mode': 'cors',
+[0]   'sec-fetch-site': 'same-origin',
+[0]   'x-forwarded-for': '106.213.84.71, 10.84.6.79',
+[0]   'x-forwarded-proto': 'https',
+[0]   'x-replit-user-bio': '',
+[0]   'x-replit-user-id': '',
+[0]   'x-replit-user-name': '',
+[0]   'x-replit-user-profile-image': '',
+[0]   'x-replit-user-roles': '',
+[0]   'x-replit-user-teams': '',
+[0]   'x-replit-user-url': '',
+[0]   connection: 'close'
+[0] }
+[0] 🔄 [GATEWAY] Streaming raw body for auth route
+[0] 🔄 [GATEWAY] Proxying POST /api/v1/authentication/google-login to port 3001
+[0] 📦 [GATEWAY] Request body: undefined
+[0] 📋 [GATEWAY] Request headers: {
+[0]   host: 'localhost:3000',
+[0]   'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
+[0]   'content-length': '204',
+[0]   accept: 'application/json, text/plain, */*',
+[0]   'accept-encoding': 'gzip, deflate, br, zstd',
+[0]   'accept-language': 'en-US,en;q=0.9',
+[0]   'content-type': 'application/json',
+[0]   origin: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev',
+[0]   referer: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/google/login-callback?state=%7B%22returnTo%22:%22/%22,%22type%22:%22login%22%7D&code=4/0Ab32j90y_LoI7OfgDhbxyZ2lLTr-KVnSvAYAzejp0sWuM0VBcnK4CSfZoeTCDhwxLosfSQ&scope=email%20profile%20https://www.googleapis.com/auth/userinfo.profile%20https://www.googleapis.com/auth/userinfo.email%20https://www.googleapis.com/auth/chat.spaces%20https://www.googleapis.com/auth/chat.messages%20https://www.googleapis.com/auth/calendar%20https://www.googleapis.com/auth/drive%20https://www.googleapis.com/auth/drive.file%20openid&authuser=0&hd=addcomposites.com&prompt=consent',
+[0]   'sec-ch-ua': '"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"',
+[0]   'sec-ch-ua-mobile': '?0',
+[0]   'sec-ch-ua-platform': '"macOS"',
+[0]   'sec-fetch-dest': 'empty',
+[0]   'sec-fetch-mode': 'cors',
+[0]   'sec-fetch-site': 'same-origin',
+[0]   'x-forwarded-for': '106.213.84.71, 10.84.6.79',
+[0]   'x-forwarded-proto': 'https',
+[0]   'x-replit-user-bio': '',
+[0]   'x-replit-user-id': '',
+[0]   'x-replit-user-name': '',
+[0]   'x-replit-user-profile-image': '',
+[0]   'x-replit-user-roles': '',
+[0]   'x-replit-user-teams': '',
+[0]   'x-replit-user-url': '',
+[0]   connection: 'close'
+[0] }
+[0] 🔄 [GATEWAY] Streaming raw body for auth route
+[1] Google OAuth login attempt
+[1] Google OAuth login attempt
+[10] ❌ Error exchanging code: GaxiosError: invalid_grant
+[10]     at Gaxios._request (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/google-integration-service/node_modules/gaxios/build/cjs/src/gaxios.js:154:23)
+[10]     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+[10]     at async OAuth2Client.getTokenAsync (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/google-integration-service/node_modules/google-auth-library/build/src/auth/oauth2client.js:205:21)
+[10]     at async getTokensFromCode (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/google-integration-service/utils/google-auth.js:54:22)
+[10]     at async /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/google-integration-service/routes/oauth2-routes.js:256:20 {
+[10]   config: {
+[10]     retry: true,
+[10]     retryConfig: {
+[10]       httpMethodsToRetry: [Array],
+[10]       currentRetryAttempt: 0,
+[10]       retry: 3,
+[10]       noResponseRetries: 2,
+[10]       retryDelayMultiplier: 2,
+[10]       timeOfFirstRequest: 1761810443290,
+[10]       totalTimeout: 9007199254740991,
+[10]       maxRetryDelay: 9007199254740991,
+[10]       statusCodesToRetry: [Array]
+[10]     },
+[10]     method: 'POST',
+[10]     url: URL {
+[10]       href: 'https://oauth2.googleapis.com/token',
+[10]       origin: 'https://oauth2.googleapis.com',
+[10]       protocol: 'https:',
+[10]       username: '',
+[10]       password: '',
+[10]       host: 'oauth2.googleapis.com',
+[10]       hostname: 'oauth2.googleapis.com',
+[10]       port: '',
+[10]       pathname: '/token',
+[10]       search: '',
+[10]       searchParams: URLSearchParams {},
+[10]       hash: ''
+[10]     },
+[10]     data: URLSearchParams {
+[10]       'client_id' => '533648404319-l4noms9ukt0dtgsq5bfoc8biav2nivmo.apps.googleusercontent.com',
+[10]       'code' => '4/0Ab32j90y_LoI7OfgDhbxyZ2lLTr-KVnSvAYAzejp0sWuM0VBcnK4CSfZoeTCDhwxLosfSQ',
+[10]       'grant_type' => '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[10]       'redirect_uri' => 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/google/login-callback',
+[10]       'client_secret' => '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.' },
+[10]     headers: Headers {
+[10]       'x-goog-api-client': 'gl-node/20.19.3',
+[10]       'User-Agent': 'google-api-nodejs-client/10.4.2'
+[10]     },
+[10]     body: URLSearchParams {
+[10]       'client_id' => '533648404319-l4noms9ukt0dtgsq5bfoc8biav2nivmo.apps.googleusercontent.com',
+[10]       'code' => '4/0Ab32j90y_LoI7OfgDhbxyZ2lLTr-KVnSvAYAzejp0sWuM0VBcnK4CSfZoeTCDhwxLosfSQ',
+[10]       'grant_type' => '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.',
+[10]       'redirect_uri' => 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/google/login-callback',
+[10]       'client_secret' => '<<REDACTED> - See `errorRedactor` option in `gaxios` for configuration>.' },
+[10]     validateStatus: [Function: validateStatus],
+[10]     responseType: 'unknown',
+[10]     errorRedactor: [Function: defaultErrorRedactor],
+[10]     duplex: 'half'
+[10]   },
+[10]   response: Response {
+[10]     size: 0,
+[10]     data: { error: 'invalid_grant', error_description: 'Bad Request' },
+[10]     config: {
+[10]       retry: true,
+[10]       retryConfig: [Object],
+[10]       method: 'POST',
+[10]       url: URL {},
+[10]       data: [Object],
+[10]       headers: Headers {
+[10]         'x-goog-api-client': 'gl-node/20.19.3',
+[10]         'User-Agent': 'google-api-nodejs-client/10.4.2'
+[10]       },
+[10]       body: [Object],
+[10]       validateStatus: [Function: validateStatus],
+[10]       responseType: 'unknown',
+[10]       errorRedactor: [Function: defaultErrorRedactor],
+[10]       duplex: 'half'
+[10]     },
+[10]     [Symbol(Body internals)]: {
+[10]       body: [Gunzip],
+[10]       stream: [Gunzip],
+[10]       boundary: null,
+[10]       disturbed: true,
+[10]       error: null
+[10]     },
+[10]     [Symbol(Response internals)]: {
+[10]       type: 'default',
+[10]       url: 'https://oauth2.googleapis.com/token',
+[10]       status: 400,
+[10]       statusText: 'Bad Request',
+[10]       headers: [Object],
+[10]       counter: 0,
+[10]       highWaterMark: 16384
+[10]     }
+[10]   },
+[10]   code: 400,
+[10]   status: 400,
+[10]   error: undefined,
+[10]   [Symbol(gaxios-gaxios-error)]: '7.1.2',
+[10]   [cause]: { message: 'invalid_grant', code: 400, status: 'Bad Request' }
+[10] }
+[10] POST /api/v1/google/oauth2/exchange-code 500 110.266 ms - 91
+[1] Error exchanging Google authorization code: Request failed with status code 500
+[0] ✅ [GATEWAY] Response from port 3001: 401
+[0] 📋 [GATEWAY] Response headers: {
+[0]   'x-powered-by': 'Express',
+[0]   'access-control-allow-origin': '*',
+[0]   'content-type': 'application/json; charset=utf-8',
+[0]   'content-length': '153',
+[0]   etag: 'W/"99-++Go162v+4bNHmlJ13AML3A+VVU"',
+[0]   date: 'Thu, 30 Oct 2025 07:47:23 GMT',
+[0]   connection: 'close'
+[0] }
+[10] POST /api/v1/google/oauth2/exchange-code 200 215.787 ms - 1155
+[1] Google OAuth login error: PrismaClientValidationError: 
+[1] Invalid `prisma.user.findUnique()` invocation in
+[1] /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service/working-auth-server.js:284:34
+[1] 
+[1]   281 }
+[1]   282 
+[1]   283 // Check if user exists by Google email
+[1] → 284 let user = await prisma.user.findUnique({
+[1]         where: {
+[1]           email: "sakshi.jadhav@addcomposites.com"
+[1]         },
+[1]         select: {
+[1]           user_fact_id: true,
+[1]           user_uuid: true,
+[1]           email: true,
+[1]           status: true,
+[1]           role_value: true,
+[1]           role_uuid: true,
+[1]           first_name: true,
+[1]           last_name: true,
+[1]           full_name: true,
+[1]           department: true,
+[1]           mobile: true,
+[1]           branch_name: true,
+[1]           referral_code: true,
+[1]           create_ts: true,
+[1]           google_user_id: true,
+[1]           ~~~~~~~~~~~~~~
+[1]           google_refresh_token: true,
+[1]       ?   user_fact_unique_id?: true,
+[1]       ?   password_hash?: true,
+[1]       ?   created_by_uuid?: true,
+[1]       ?   created_by_name?: true,
+[1]       ?   insert_ts?: true,
+[1]       ?   user_dim_id?: true,
+[1]       ?   user_profile_id?: true,
+[1]       ?   personal_email?: true,
+[1]       ?   job_title?: true,
+[1]       ?   user_type?: true,
+[1]       ?   assigned_phone_number?: true,
+[1]       ?   shared_email?: true,
+[1]       ?   home_phone?: true,
+[1]       ?   linkedin_profile?: true,
+[1]       ?   hire_date?: true,
+[1]       ?   last_day_at_work?: true,
+[1]       ?   fax?: true,
+[1]       ?   date_of_birth?: true,
+[1]       ?   mother_maiden_name?: true,
+[1]       ?   photo?: true,
+[1]       ?   signature?: true,
+[1]       ?   street_address?: true,
+[1]       ?   unit_or_suite?: true,
+[1]       ?   city?: true,
+[1]       ?   csr?: true,
+[1]       ?   csr_code?: true,
+[1]       ?   marketer?: true,
+[1]       ?   marketer_code?: true,
+[1]       ?   producer_one?: true,
+[1]       ?   producer_one_code?: true,
+[1]       ?   producer_two?: true,
+[1]       ?   producer_two_code?: true,
+[1]       ?   producer_three?: true,
+[1]       ?   producer_three_code?: true,
+[1]       ?   branch_code?: true,
+[1]       ?   province_or_state?: true,
+[1]       ?   postal_code?: true,
+[1]       ?   country?: true,
+[1]       ?   languages_known?: true,
+[1]       ?   documents?: true,
+[1]       ?   branch_uuid?: true
+[1]         }
+[1]       })
+[1] 
+[1] Unknown field `google_user_id` for select statement on model `User`. Available options are marked with ?.
+[1]     at wn (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service/node_modules/@prisma/client/runtime/library.js:29:1363)
+[1]     at $n.handleRequestError (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service/node_modules/@prisma/client/runtime/library.js:121:6958)
+[1]     at $n.handleAndLogRequestError (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service/node_modules/@prisma/client/runtime/library.js:121:6623)
+[1]     at $n.request (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service/node_modules/@prisma/client/runtime/library.js:121:6307)
+[1]     at async l (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service/node_modules/@prisma/client/runtime/library.js:130:9633)
+[1]     at async /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service/working-auth-server.js:284:16 {
+[1]   clientVersion: '5.22.0'

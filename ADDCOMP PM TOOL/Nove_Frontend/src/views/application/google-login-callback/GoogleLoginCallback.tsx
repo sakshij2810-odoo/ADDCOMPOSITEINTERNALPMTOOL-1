@@ -17,13 +17,23 @@ export function GoogleLoginCallback() {
         const state = searchParams.get('state');
         const errorParam = searchParams.get('error');
 
+        console.log('🔐 [GOOGLE LOGIN CALLBACK] Started processing callback');
+        console.log('📋 [GOOGLE LOGIN CALLBACK] URL params:', {
+          hasCode: !!code,
+          codePreview: code ? `${code.substring(0, 20)}...` : 'none',
+          state,
+          error: errorParam
+        });
+
         if (errorParam) {
+          console.error('❌ [GOOGLE LOGIN CALLBACK] Google OAuth error:', errorParam);
           setError(`Google OAuth error: ${errorParam}`);
           setTimeout(() => navigate('/auth/jwt/sign-in'), 3000);
           return;
         }
 
         if (!code) {
+          console.error('❌ [GOOGLE LOGIN CALLBACK] No authorization code received');
           setError('No authorization code received from Google');
           setTimeout(() => navigate('/auth/jwt/sign-in'), 3000);
           return;
@@ -32,20 +42,34 @@ export function GoogleLoginCallback() {
         let parsedState: any = {};
         try {
           parsedState = state ? JSON.parse(state) : {};
+          console.log('📋 [GOOGLE LOGIN CALLBACK] Parsed state:', parsedState);
         } catch {
-          console.warn('Could not parse state parameter');
+          console.warn('⚠️ [GOOGLE LOGIN CALLBACK] Could not parse state parameter');
         }
 
         const returnTo = parsedState.returnTo || '/dashboard';
         const replitDomain = window.location.origin;
         const redirectUri = `${replitDomain}/auth/google/login-callback`;
 
-        console.log('🔐 [GOOGLE LOGIN] Exchanging code for tokens...');
+        console.log('🔐 [GOOGLE LOGIN CALLBACK] Exchanging code for tokens...');
+        console.log('📋 [GOOGLE LOGIN CALLBACK] Request details:', {
+          url: `${import.meta.env.VITE_API_URL || ''}/api/v1/authentication/google-login`,
+          redirectUri,
+          codePreview: code ? `${code.substring(0, 20)}...` : 'none',
+          returnTo
+        });
 
         const response = await axios.post(
           `${import.meta.env.VITE_API_URL || ''}/api/v1/authentication/google-login`,
           { code, redirectUri }
         );
+
+        console.log('✅ [GOOGLE LOGIN CALLBACK] Received response from backend');
+        console.log('📋 [GOOGLE LOGIN CALLBACK] Response:', {
+          success: response.data.success,
+          hasToken: !!response.data.data?.token,
+          hasUser: !!response.data.data?.user
+        });
 
         if (response.data.success && response.data.data.token) {
           console.log('✅ [GOOGLE LOGIN] Login successful');

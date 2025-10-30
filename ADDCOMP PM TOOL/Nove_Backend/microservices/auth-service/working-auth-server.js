@@ -232,9 +232,12 @@ app.post("/api/v1/authentication/google-login", async (req, res) => {
   try {
     const { code, redirectUri } = req.body;
 
-    console.log("Google OAuth login attempt");
+    console.log("🔐 [AUTH] Google OAuth login attempt");
+    console.log("📋 [AUTH] Received code:", code ? `${code.substring(0, 20)}...` : 'missing');
+    console.log("📋 [AUTH] Received redirectUri:", redirectUri);
 
     if (!code) {
+      console.log("❌ [AUTH] Missing authorization code");
       return res
         .status(400)
         .json(
@@ -249,12 +252,27 @@ app.post("/api/v1/authentication/google-login", async (req, res) => {
     // Exchange authorization code for tokens via Google Integration Service
     let tokenResponse;
     try {
+      console.log("🔄 [AUTH] Sending request to Google Integration Service...");
+      console.log("📋 [AUTH] Request URL:", `http://localhost:3010/api/v1/google/oauth2/exchange-code`);
+      console.log("📋 [AUTH] Request payload:", { 
+        code: code ? `${code.substring(0, 20)}...` : 'missing',
+        redirectUri 
+      });
+      
       tokenResponse = await axios.post(
         `http://localhost:3010/api/v1/google/oauth2/exchange-code`,
         { code, redirectUri }
       );
+      
+      console.log("✅ [AUTH] Successfully received token response from Google Integration Service");
+      console.log("📋 [AUTH] Response data keys:", Object.keys(tokenResponse.data.data || {}));
     } catch (error) {
-      console.error("Error exchanging Google authorization code:", error.message);
+      console.error("❌ [AUTH] Error exchanging Google authorization code:", error.message);
+      console.error("❌ [AUTH] Error details:", {
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data
+      });
       return res
         .status(401)
         .json(
