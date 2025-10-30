@@ -91,7 +91,7 @@ export function JwtSignInView() {
 
       const returnTo = queryParam || '/';
       console.log('🚀 [LOGIN] Login successful, redirecting to:', returnTo);
-      
+
       // Force a full page redirect to ensure auth state is recognized
       window.location.href = returnTo;
     } catch (error) {
@@ -107,11 +107,14 @@ export function JwtSignInView() {
 
       const replitDomain = window.location.origin;
       const returnTo = queryParam || '/dashboard';
-      
+
       const redirectUri = `${replitDomain}/auth/google/login-callback`;
-      
+
+      console.log('🚀 [returnTo] :', returnTo);
+      console.log('🚀 [redirectUri] :', redirectUri);
+
       const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-      
+
       const scopes = [
         'https://www.googleapis.com/auth/userinfo.profile',
         'https://www.googleapis.com/auth/userinfo.email',
@@ -119,12 +122,13 @@ export function JwtSignInView() {
         'https://www.googleapis.com/auth/chat.messages',
         'https://www.googleapis.com/auth/calendar',
         'https://www.googleapis.com/auth/drive',
-        'https://www.googleapis.com/auth/drive.file'
+        'https://www.googleapis.com/auth/drive.file',
       ].join(' ');
 
       const state = JSON.stringify({ returnTo, type: 'login' });
 
-      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+      const authUrl =
+        `https://accounts.google.com/o/oauth2/v2/auth?` +
         `client_id=${CLIENT_ID}&` +
         `redirect_uri=${encodeURIComponent(redirectUri)}&` +
         `response_type=code&` +
@@ -132,6 +136,8 @@ export function JwtSignInView() {
         `access_type=offline&` +
         `prompt=consent&` +
         `state=${encodeURIComponent(state)}`;
+
+      console.log('🚀 [authUrl] :', authUrl);
 
       window.location.href = authUrl;
     } catch (error) {

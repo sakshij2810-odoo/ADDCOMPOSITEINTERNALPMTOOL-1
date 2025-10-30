@@ -1,0 +1,57 @@
+GoogleLoginCallback.tsx:69  POST https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/authentication/google-login 500 (Internal Server Error)
+dispatchXhrRequest @ axios.js?v=5cf55e9b:1677
+xhr @ axios.js?v=5cf55e9b:1557
+dispatchRequest @ axios.js?v=5cf55e9b:2012
+_request @ axios.js?v=5cf55e9b:2217
+request @ axios.js?v=5cf55e9b:2118
+httpMethod @ axios.js?v=5cf55e9b:2246
+wrap @ axios.js?v=5cf55e9b:8
+handleCallback @ GoogleLoginCallback.tsx:69
+(anonymous) @ GoogleLoginCallback.tsx:105
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18868
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=5cf55e9b:9119
+commitRootImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19432
+commitRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=5cf55e9b:18805
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18718
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+GoogleLoginCallback.tsx:98 ❌ [GOOGLE LOGIN] Error: AxiosError {message: 'Request failed with status code 500', name: 'AxiosError', code: 'ERR_BAD_RESPONSE', config: {…}, request: XMLHttpRequest, …}code: "ERR_BAD_RESPONSE"config: {transitional: {…}, adapter: Array(3), transformRequest: Array(1), transformResponse: Array(1), timeout: 0, …}message: "Request failed with status code 500"name: "AxiosError"request: XMLHttpRequestonabort: ƒ handleAbort()onerror: ƒ handleError()onload: nullonloadend: ƒ onloadend()onloadstart: nullonprogress: nullonreadystatechange: nullontimeout: ƒ handleTimeout()readyState: 4response: "{\"success\":false,\"data\":null,\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"Internal server error\"},\"timestamp\":\"2025-10-30T09:05:56.571Z\"}"responseText: "{\"success\":false,\"data\":null,\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"Internal server error\"},\"timestamp\":\"2025-10-30T09:05:56.571Z\"}"responseType: ""responseURL: "https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/authentication/google-login"responseXML: nullstatus: 500statusText: "Internal Server Error"timeout: 0upload: XMLHttpRequestUpload {onloadstart: null, onprogress: null, onabort: null, onerror: null, onload: null, …}withCredentials: false[[Prototype]]: XMLHttpRequestresponse: config: {transitional: {…}, adapter: Array(3), transformRequest: Array(1), transformResponse: Array(1), timeout: 0, …}data: {success: false, data: null, error: {…}, timestamp: '2025-10-30T09:05:56.571Z'}headers: AxiosHeaders {access-control-allow-credentials: 'true', access-control-allow-origin: '*', content-length: '136', content-type: 'application/json; charset=utf-8', date: 'Thu, 30 Oct 2025 09:05:56 GMT', …}request: XMLHttpRequest {onreadystatechange: null, readyState: 4, timeout: 0, withCredentials: false, upload: XMLHttpRequestUpload, …}status: 500statusText: "Internal Server Error"[[Prototype]]: Objectstack: "AxiosError: Request failed with status code 500\n    at settle (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/axios.js?v=5cf55e9b:1227:12)\n    at XMLHttpRequest.onloadend (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/axios.js?v=5cf55e9b:1590:7)\n    at Axios.request (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/axios.js?v=5cf55e9b:2122:41)\n    at async handleCallback (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/google-login-callback/GoogleLoginCallback.tsx:70:34)"[[Prototype]]: Error
+handleCallback @ GoogleLoginCallback.tsx:98
+await in handleCallback
+(anonymous) @ GoogleLoginCallback.tsx:105
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18868
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=5cf55e9b:9119
+commitRootImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19432
+commitRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=5cf55e9b:18805
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18718
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: false, userUuid: undefined, loading: false, status: 'unauthenticated', authenticated: false}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: false, userUuid: undefined, loading: false, status: 'unauthenticated', authenticated: false}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+index.tsx:84 🔄 [ROUTER] Current routes configuration
+index.tsx:84 🔄 [ROUTER] Current routes configuration
+jwt-sign-in-view.tsx:50 queryParam ==> null
+jwt-sign-in-view.tsx:50 queryParam ==> null
+ydoc.ts:11 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 

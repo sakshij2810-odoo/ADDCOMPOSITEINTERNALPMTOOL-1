@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Box, CircularProgress, Alert, Typography } from '@mui/material';
 import axios from 'axios';
 import { useAuthContext } from 'src/auth/hooks';
+import { setSession, saveAuthUserIntoStorage } from 'src/auth/context/jwt/utils';
 
 export function GoogleLoginCallback() {
   const [searchParams] = useSearchParams();
@@ -80,13 +81,18 @@ export function GoogleLoginCallback() {
 
         if (response.data.success && response.data.data.token) {
           console.log('✅ [GOOGLE LOGIN] Login successful');
+          console.log('💾 [GOOGLE LOGIN] Storing session with correct keys...');
           
-          localStorage.setItem('accessToken', response.data.data.token);
+          // ✅ FIX: Use correct localStorage keys (jwt_access_token and auth_user)
+          await setSession(response.data.data.token);
+          console.log('✅ [GOOGLE LOGIN] Stored token as jwt_access_token');
           
           if (response.data.data.user) {
-            localStorage.setItem('user', JSON.stringify(response.data.data.user));
+            saveAuthUserIntoStorage(response.data.data.user);
+            console.log('✅ [GOOGLE LOGIN] Stored user as auth_user');
           }
 
+          console.log('🔄 [GOOGLE LOGIN] Calling checkUserSession to verify auth state...');
           await checkUserSession?.();
 
           console.log('🚀 [GOOGLE LOGIN] Redirecting to:', returnTo);
