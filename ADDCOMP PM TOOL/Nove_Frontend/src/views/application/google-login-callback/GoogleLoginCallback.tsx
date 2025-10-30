@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Box, CircularProgress, Alert, Typography } from '@mui/material';
 import axios from 'axios';
@@ -9,9 +9,16 @@ export function GoogleLoginCallback() {
   const navigate = useNavigate();
   const { checkUserSession } = useAuthContext();
   const [error, setError] = useState<string | null>(null);
+  const hasProcessedRef = useRef(false);
 
   useEffect(() => {
     const handleCallback = async () => {
+      if (hasProcessedRef.current) {
+        console.log('⏭️ [GOOGLE LOGIN CALLBACK] Already processed, skipping duplicate');
+        return;
+      }
+      
+      hasProcessedRef.current = true;
       try {
         const code = searchParams.get('code');
         const state = searchParams.get('state');
