@@ -131,27 +131,40 @@ export function tokenExpired(exp: number) {
 export async function setSession(accessToken: string | null) {
   try {
     if (accessToken) {
+      console.log('💾 [SET SESSION] Storing token in localStorage with key:', TOKEN_STORAGE_KEY);
       localStorage.setItem(TOKEN_STORAGE_KEY, accessToken);
+      console.log('✅ [SET SESSION] Token stored successfully');
+      
       axios_base_api.defaults.headers.common["auth-Token"] = `${accessToken}`;
 
-      const decodedToken = jwtDecode(accessToken); // ~3 days by minimals server
+      const decodedToken = jwtDecode(accessToken);
 
+      // ✅ FIX: Don't throw error if exp is missing (Google OAuth tokens may not have exp)
       if (decodedToken && 'exp' in decodedToken) {
+        console.log('⏰ [SET SESSION] Token has expiration, setting tokenExpired handler');
         tokenExpired(decodedToken.exp);
       } else {
-        throw new Error('Invalid access token!');
+        console.log('⚠️ [SET SESSION] Token does not have exp field, skipping expiration handler (this is normal for some OAuth tokens)');
       }
+      
+      console.log('✅ [SET SESSION] Session setup complete');
     } else {
+      console.log('🗑️ [SET SESSION] Removing token from localStorage');
       localStorage.removeItem(TOKEN_STORAGE_KEY);
       delete axios_base_api.defaults.headers.common["auth-Token"];
     }
   } catch (error) {
-    console.error('Error during set session:', error);
+    console.error('❌ [SET SESSION] Error during set session:', error);
     throw error;
   }
 }
 
-export const saveAuthUserIntoStorage = (authInfo: IUserProfile) => localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authInfo));
+export const saveAuthUserIntoStorage = (authInfo: IUserProfile) => {
+  console.log('👤 [SAVE USER] Storing user data in localStorage with key:', AUTH_STORAGE_KEY);
+  console.log('👤 [SAVE USER] User data:', { email: authInfo.email, full_name: authInfo.full_name, user_uuid: authInfo.user_uuid });
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authInfo));
+  console.log('✅ [SAVE USER] User data stored successfully');
+};
 
 
 
