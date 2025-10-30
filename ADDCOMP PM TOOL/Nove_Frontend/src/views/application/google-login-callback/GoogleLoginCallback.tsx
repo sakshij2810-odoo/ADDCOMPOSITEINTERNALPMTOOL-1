@@ -100,23 +100,19 @@ export function GoogleLoginCallback() {
             auth_user: localStorage.getItem('auth_user')
           });
           
-          // ✅ FIX: Use correct localStorage keys (jwt_access_token and auth_user)
-          try {
-            await setSession(response.data.data.token);
-            console.log('✅ [GOOGLE LOGIN] setSession() completed successfully');
-          } catch (sessionError) {
-            console.error('❌ [GOOGLE LOGIN] Error in setSession:', sessionError);
-            throw sessionError;
-          }
+          // ✅ SIMPLIFIED FIX: Use direct localStorage.setItem() to bypass any utility function issues
+          console.log('💾 [GOOGLE LOGIN] Using DIRECT localStorage.setItem()...');
+          console.log('💾 [GOOGLE LOGIN] Token to store:', response.data.data.token ? `${response.data.data.token.substring(0, 30)}...` : 'NONE');
+          console.log('💾 [GOOGLE LOGIN] User to store:', response.data.data.user ? response.data.data.user.email : 'NONE');
           
+          // Store token directly
+          localStorage.setItem('jwt_access_token', response.data.data.token);
+          console.log('✅ [GOOGLE LOGIN] Token stored with key: jwt_access_token');
+          
+          // Store user data directly
           if (response.data.data.user) {
-            try {
-              saveAuthUserIntoStorage(response.data.data.user);
-              console.log('✅ [GOOGLE LOGIN] saveAuthUserIntoStorage() completed successfully');
-            } catch (userError) {
-              console.error('❌ [GOOGLE LOGIN] Error in saveAuthUserIntoStorage:', userError);
-              throw userError;
-            }
+            localStorage.setItem('auth_user', JSON.stringify(response.data.data.user));
+            console.log('✅ [GOOGLE LOGIN] User data stored with key: auth_user');
           }
           
           console.log('💾 [GOOGLE LOGIN] Current localStorage AFTER:', {
