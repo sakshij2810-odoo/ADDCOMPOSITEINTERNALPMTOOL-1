@@ -66,6 +66,12 @@ model User {
   branch_name             String?
   branch_uuid             String?
   referral_code           String?
+  google_user_id          String?
+  google_email            String?
+  google_picture          String?
+  google_access_token     String?
+  google_refresh_token    String?
+  google_token_expiry     DateTime?
 
   @@map("users")
 }
