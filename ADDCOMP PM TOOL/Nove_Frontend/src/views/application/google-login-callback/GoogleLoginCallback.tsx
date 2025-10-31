@@ -1,14 +1,15 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Box, CircularProgress, Alert, Typography } from '@mui/material';
 import axios from 'axios';
 import { useAuthContext } from 'src/auth/hooks';
-import { setSession, saveAuthUserIntoStorage } from 'src/auth/context/jwt/utils';
 
-// Global counters to track API calls across all component instances
-let globalEffectRunCounter = 0;
-let globalApiCallCounter = 0;
-let globalApiCallAttempts: Array<{ timestamp: number; stackTrace: string }> = [];
+// Extend Window interface to include our global processing flag
+declare global {
+  interface Window {
+    googleLoginProcessing?: boolean;
+  }
+}
 
 export function GoogleLoginCallback() {
   const [searchParams] = useSearchParams();
@@ -18,45 +19,38 @@ export function GoogleLoginCallback() {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [loginSuccess, setLoginSuccess] = useState(false);
   const [redirectUrl, setRedirectUrl] = useState<string>('/dashboard');
-  const hasProcessedRef = useRef(false);
-  const effectRunCountRef = useRef(0);
 
   useEffect(() => {
     const handleCallback = async () => {
-      // Increment counters
-      globalEffectRunCounter++;
-      effectRunCountRef.current++;
-
-      const currentEffectRun = effectRunCountRef.current;
-      const currentGlobalRun = globalEffectRunCounter;
-
       console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log('🚀 [GOOGLE LOGIN CALLBACK - EFFECT RUN]');
-      console.log(`📊 Instance Effect Run #${currentEffectRun}`);
-      console.log(`📊 Global Effect Run #${currentGlobalRun}`);
+      console.log('🚀 [GOOGLE LOGIN CALLBACK] Effect triggered');
       console.log(`⏰ Timestamp: ${new Date().toISOString()}`);
-      console.log(`🔍 hasProcessedRef.current: ${hasProcessedRef.current}`);
+      console.log(`🔍 window.googleLoginProcessing: ${window.googleLoginProcessing}`);
       console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
-      if (hasProcessedRef.current) {
-        console.log('⏭️ [GOOGLE LOGIN CALLBACK] Already processed, skipping duplicate');
-        console.log(
-          `   (This component instance already ran, skipping Effect Run #${currentEffectRun})`
-        );
+      // ✅ CRITICAL FIX: Global window flag prevents duplicate processing across component remounts
+      if (window.googleLoginProcessing) {
+        console.log('⏭️ [GOOGLE LOGIN] Already processing, skipping duplicate call');
         return;
       }
 
-      hasProcessedRef.current = true;
-      console.log('🔐 [GOOGLE LOGIN CALLBACK] Starting Google login callback flow...');
-      console.log(`   Component Instance: First run (Effect Run #${currentEffectRun})`);
+      const code = searchParams.get('code');
+      const state = searchParams.get('state');
+      const errorParam = searchParams.get('error');
+
+      // Early exit if no code (already processed)
+      if (!code && !errorParam) {
+        console.log('⏭️ [GOOGLE LOGIN] No code in URL, already processed');
+        return;
+      }
+
+      // Set global flag IMMEDIATELY to block duplicate attempts
+      window.googleLoginProcessing = true;
+      console.log('🔒 [GOOGLE LOGIN] Global flag set, processing login...');
 
       try {
-        const code = searchParams.get('code');
-        const state = searchParams.get('state');
-        const errorParam = searchParams.get('error');
-
-        console.log('🔐 [GOOGLE LOGIN CALLBACK] Started processing callback');
-        console.log('📋 [GOOGLE LOGIN CALLBACK] URL params:', {
+        console.log('🔐 [GOOGLE LOGIN] Started processing callback');
+        console.log('📋 [GOOGLE LOGIN] URL params:', {
           hasCode: !!code,
           codePreview: code ? `${code.substring(0, 20)}...` : 'none',
           state,
@@ -64,15 +58,17 @@ export function GoogleLoginCallback() {
         });
 
         if (errorParam) {
-          console.error('❌ [GOOGLE LOGIN CALLBACK] Google OAuth error:', errorParam);
+          console.error('❌ [GOOGLE LOGIN] OAuth error:', errorParam);
           setError(`Google OAuth error: ${errorParam}`);
+          window.googleLoginProcessing = false;
           setTimeout(() => navigate('/auth/jwt/sign-in'), 3000);
           return;
         }
 
         if (!code) {
-          console.error('❌ [GOOGLE LOGIN CALLBACK] No authorization code received');
+          console.error('❌ [GOOGLE LOGIN] No authorization code received');
           setError('No authorization code received from Google');
+          window.googleLoginProcessing = false;
           setTimeout(() => navigate('/auth/jwt/sign-in'), 3000);
           return;
         }
@@ -80,50 +76,25 @@ export function GoogleLoginCallback() {
         let parsedState: any = {};
         try {
           parsedState = state ? JSON.parse(state) : {};
-          console.log('📋 [GOOGLE LOGIN CALLBACK] Parsed state:', parsedState);
+          console.log('📋 [GOOGLE LOGIN] Parsed state:', parsedState);
         } catch {
-          console.warn('⚠️ [GOOGLE LOGIN CALLBACK] Could not parse state parameter');
+          console.warn('⚠️ [GOOGLE LOGIN] Could not parse state parameter');
         }
 
         const returnTo = parsedState.returnTo || '/dashboard';
         const replitDomain = window.location.origin;
         const redirectUri = `${replitDomain}/auth/google/login-callback`;
 
-        // Track API call attempt
-        globalApiCallCounter++;
-        const currentApiCall = globalApiCallCounter;
-        const callStackTrace = new Error().stack || 'No stack trace available';
-
-        globalApiCallAttempts.push({
-          timestamp: Date.now(),
-          stackTrace: callStackTrace,
-        });
-
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        console.log('🌐 [GOOGLE LOGIN API CALL]');
-        console.log(`📊 API Call #${currentApiCall} (Total calls: ${globalApiCallCounter})`);
+        console.log('🌐 [GOOGLE LOGIN] Exchanging code for tokens');
         console.log(`⏰ Timestamp: ${new Date().toISOString()}`);
-        console.log(`🔍 Effect Run: Instance #${currentEffectRun}, Global #${currentGlobalRun}`);
-        console.log('📋 [GOOGLE LOGIN CALLBACK] Request details:', {
+        console.log('📋 Request:', {
           url: `${import.meta.env.VITE_API_URL || ''}/api/v1/authentication/google-login`,
           redirectUri,
-          codePreview: code ? `${code.substring(0, 20)}...` : 'none',
+          codePreview: code.substring(0, 20) + '...',
           returnTo,
         });
-        console.log('📜 Call Stack:');
-        console.log(callStackTrace);
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-
-        // Log all previous API calls
-        if (globalApiCallCounter > 1) {
-          console.log('⚠️ WARNING: Multiple API calls detected!');
-          console.log(`📊 Previous API calls: ${globalApiCallCounter - 1}`);
-          console.log('📜 Call history:');
-          globalApiCallAttempts.forEach((attempt, index) => {
-            const timeAgo = Date.now() - attempt.timestamp;
-            console.log(`  Call #${index + 1}: ${timeAgo}ms ago`);
-          });
-        }
 
         const response = await axios.post(
           `${import.meta.env.VITE_API_URL || ''}/api/v1/authentication/google-login`,
@@ -131,8 +102,8 @@ export function GoogleLoginCallback() {
         );
 
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        console.log(`✅ [GOOGLE LOGIN CALLBACK] API Call #${currentApiCall} - Response received`);
-        console.log('📋 [GOOGLE LOGIN CALLBACK] Response:', {
+        console.log('✅ [GOOGLE LOGIN] API call successful');
+        console.log('📋 Response:', {
           success: response.data.success,
           hasToken: !!response.data.data?.token,
           hasUser: !!response.data.data?.user,
@@ -141,65 +112,35 @@ export function GoogleLoginCallback() {
 
         if (response.data.success && response.data.data.token) {
           console.log('✅ [GOOGLE LOGIN] Login successful!');
-          console.log('💾 [GOOGLE LOGIN] Response data:', {
-            hasToken: !!response.data.data.token,
-            hasUser: !!response.data.data.user,
-            tokenPreview: response.data.data.token
-              ? `${response.data.data.token.substring(0, 20)}...`
-              : 'none',
-          });
+          console.log('💾 [GOOGLE LOGIN] Storing session...');
 
-          console.log('💾 [GOOGLE LOGIN] Storing session with correct keys...');
-          console.log('💾 [GOOGLE LOGIN] Current localStorage BEFORE:', {
-            jwt_access_token: localStorage.getItem('jwt_access_token'),
-            auth_user: localStorage.getItem('auth_user'),
-          });
-
-          // ✅ SIMPLIFIED FIX: Use direct localStorage.setItem() to bypass any utility function issues
-          console.log('💾 [GOOGLE LOGIN] Using DIRECT localStorage.setItem()...');
-
-          console.log('💾 response//////////////////////...', response);
-
-          console.log(
-            '💾 [GOOGLE LOGIN] Token to store:',
-            response.data.data.token ? `${response.data.data.token.substring(0, 30)}...` : 'NONE'
-          );
-          console.log(
-            '💾 [GOOGLE LOGIN] User to store:',
-            response.data.data.user ? response.data.data.user.email : 'NONE'
-          );
-
-          // Store token directly
+          // Store token and user directly in localStorage
           localStorage.setItem('jwt_access_token', response.data.data.token);
-          console.log('✅ [GOOGLE LOGIN] Token stored with key: jwt_access_token');
+          console.log('✅ [GOOGLE LOGIN] Token stored');
 
-          // Store user data directly
           if (response.data.data.user) {
             localStorage.setItem('auth_user', JSON.stringify(response.data.data.user));
-            console.log('✅ [GOOGLE LOGIN] User data stored with key: auth_user');
+            console.log('✅ [GOOGLE LOGIN] User data stored');
           }
 
-          console.log('💾 [GOOGLE LOGIN] Current localStorage AFTER:', {
-            jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
-            auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌',
-          });
-
-          console.log('🔄 [GOOGLE LOGIN] Calling checkUserSession to verify auth state...');
+          console.log('🔄 [GOOGLE LOGIN] Calling checkUserSession...');
           try {
             await checkUserSession?.();
-            console.log('✅ [GOOGLE LOGIN] checkUserSession() completed');
+            console.log('✅ [GOOGLE LOGIN] checkUserSession completed');
           } catch (checkError) {
             console.error('❌ [GOOGLE LOGIN] Error in checkUserSession:', checkError);
-            // Don't throw - continue with redirect even if check fails
           }
 
-          console.log('⏱️ [GOOGLE LOGIN] Starting 10-second countdown before redirect...');
+          // Clean up URL to prevent reprocessing
+          console.log('🧹 [GOOGLE LOGIN] Cleaning up URL...');
+          window.history.replaceState({}, document.title, '/auth/google/login-callback');
+
+          console.log('⏱️ [GOOGLE LOGIN] Starting 3-second countdown...');
           console.log('🚀 [GOOGLE LOGIN] Will redirect to:', returnTo);
 
-          // Start countdown instead of immediate redirect
           setLoginSuccess(true);
           setRedirectUrl(returnTo);
-          setCountdown(120);
+          setCountdown(3);
         } else {
           throw new Error(response.data.message || 'Failed to authenticate with Google');
         }
@@ -208,12 +149,13 @@ export function GoogleLoginCallback() {
         const errorMessage =
           err.response?.data?.error?.message || err.message || 'Failed to complete Google login';
         setError(errorMessage);
+        window.googleLoginProcessing = false; // Reset flag to allow retry
         setTimeout(() => navigate('/auth/jwt/sign-in'), 3000);
       }
     };
 
     handleCallback();
-  }, [searchParams, navigate]);
+  }, [searchParams, navigate, checkUserSession]);
 
   // Countdown timer effect
   useEffect(() => {
@@ -223,20 +165,14 @@ export function GoogleLoginCallback() {
       const timer = setTimeout(() => {
         setCountdown(countdown - 1);
         console.log(`⏱️ [COUNTDOWN] ${countdown - 1} seconds remaining...`);
-
-        // Log localStorage status every second
-        console.log('💾 [COUNTDOWN] Current localStorage state:', {
-          jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
-          auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌',
-        });
       }, 1000);
 
       return () => clearTimeout(timer);
     } else if (countdown === 0) {
-      console.log('🚀 [COUNTDOWN] Countdown complete! Redirecting now...');
-      console.log('💾 [COUNTDOWN] FINAL localStorage state:', {
-        jwt_access_token: localStorage.getItem('jwt_access_token'),
-        auth_user: localStorage.getItem('auth_user'),
+      console.log('🚀 [COUNTDOWN] Redirecting now...');
+      console.log('💾 [COUNTDOWN] Final localStorage:', {
+        jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
+        auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌',
       });
       window.location.href = redirectUrl;
     }
@@ -285,7 +221,7 @@ export function GoogleLoginCallback() {
               Redirecting in {countdown} second{countdown !== 1 ? 's' : ''}...
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Check the browser console for localStorage debugging info
+              Check console for details
             </Typography>
 
             <Box
@@ -299,31 +235,26 @@ export function GoogleLoginCallback() {
               }}
             >
               <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 'bold' }}>
-                📊 Debug Info:
+                📊 Status:
               </Typography>
               <Typography variant="caption" sx={{ display: 'block' }}>
-                jwt_access_token:{' '}
-                {localStorage.getItem('jwt_access_token') ? '✅ STORED' : '❌ MISSING'}
+                Token: {localStorage.getItem('jwt_access_token') ? '✅ STORED' : '❌ MISSING'}
               </Typography>
               <Typography variant="caption" sx={{ display: 'block' }}>
-                auth_user: {localStorage.getItem('auth_user') ? '✅ STORED' : '❌ MISSING'}
+                User: {localStorage.getItem('auth_user') ? '✅ STORED' : '❌ MISSING'}
               </Typography>
               <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'primary.main' }}>
-                Redirecting to: {redirectUrl}
+                → {redirectUrl}
               </Typography>
             </Box>
           </Box>
-
-          <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
-            💡 Open Developer Tools (F12) → Console tab to see detailed logs
-          </Typography>
         </>
       ) : (
         <>
           <CircularProgress size={60} />
           <Typography variant="h6">Completing Google sign in...</Typography>
           <Typography variant="body2" color="text.secondary">
-            Please wait while we log you in
+            Please wait...
           </Typography>
         </>
       )}
