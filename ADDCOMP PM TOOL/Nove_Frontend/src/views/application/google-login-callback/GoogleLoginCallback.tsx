@@ -163,7 +163,7 @@ export function GoogleLoginCallback() {
     };
 
     handleCallback();
-  }, [searchParams, navigate, checkUserSession]);
+  }, [searchParams, navigate]);
 
   // Countdown timer effect
   useEffect(() => {
