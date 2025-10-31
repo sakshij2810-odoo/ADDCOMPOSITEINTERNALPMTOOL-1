@@ -13,19 +13,20 @@ import { AppHeader } from "./mui-components/AppHeader/AppHeader";
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 
+// Note: StrictMode disabled to prevent duplicate OAuth callback processing
+// StrictMode intentionally mounts components twice in development to detect issues
+// This causes problems with OAuth single-use authorization codes
 root.render(
-  <StrictMode>
-    <HelmetProvider>
-      <Provider store={appStore}>
-        <BrowserRouter>
-          <AppConfigurationProvider>
-            <Suspense fallback={<div>Loading...</div>}>
-              <AppHeader />
-              <App />
-            </Suspense>
-          </AppConfigurationProvider>
-        </BrowserRouter>
-      </Provider>
-    </HelmetProvider>
-  </StrictMode>
+  <HelmetProvider>
+    <Provider store={appStore}>
+      <BrowserRouter>
+        <AppConfigurationProvider>
+          <Suspense fallback={<div>Loading...</div>}>
+            <AppHeader />
+            <App />
+          </Suspense>
+        </AppConfigurationProvider>
+      </BrowserRouter>
+    </Provider>
+  </HelmetProvider>
 );
