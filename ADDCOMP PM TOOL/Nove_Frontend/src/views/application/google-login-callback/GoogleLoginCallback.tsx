@@ -17,16 +17,19 @@ export function GoogleLoginCallback() {
 
   useEffect(() => {
     const handleCallback = async () => {
-      console.log('🚀 [GOOGLE LOGIN CALLBACK] Effect triggered, hasProcessed:', hasProcessedRef.current);
-      
+      console.log(
+        '🚀 [GOOGLE LOGIN CALLBACK] Effect triggered, hasProcessed:',
+        hasProcessedRef.current
+      );
+
       if (hasProcessedRef.current) {
         console.log('⏭️ [GOOGLE LOGIN CALLBACK] Already processed, skipping duplicate');
         return;
       }
-      
+
       hasProcessedRef.current = true;
       console.log('🔐 [GOOGLE LOGIN CALLBACK] Starting Google login callback flow...');
-      
+
       try {
         const code = searchParams.get('code');
         const state = searchParams.get('state');
@@ -37,7 +40,7 @@ export function GoogleLoginCallback() {
           hasCode: !!code,
           codePreview: code ? `${code.substring(0, 20)}...` : 'none',
           state,
-          error: errorParam
+          error: errorParam,
         });
 
         if (errorParam) {
@@ -71,7 +74,7 @@ export function GoogleLoginCallback() {
           url: `${import.meta.env.VITE_API_URL || ''}/api/v1/authentication/google-login`,
           redirectUri,
           codePreview: code ? `${code.substring(0, 20)}...` : 'none',
-          returnTo
+          returnTo,
         });
 
         const response = await axios.post(
@@ -83,7 +86,7 @@ export function GoogleLoginCallback() {
         console.log('📋 [GOOGLE LOGIN CALLBACK] Response:', {
           success: response.data.success,
           hasToken: !!response.data.data?.token,
-          hasUser: !!response.data.data?.user
+          hasUser: !!response.data.data?.user,
         });
 
         if (response.data.success && response.data.data.token) {
@@ -91,33 +94,41 @@ export function GoogleLoginCallback() {
           console.log('💾 [GOOGLE LOGIN] Response data:', {
             hasToken: !!response.data.data.token,
             hasUser: !!response.data.data.user,
-            tokenPreview: response.data.data.token ? `${response.data.data.token.substring(0, 20)}...` : 'none'
+            tokenPreview: response.data.data.token
+              ? `${response.data.data.token.substring(0, 20)}...`
+              : 'none',
           });
-          
+
           console.log('💾 [GOOGLE LOGIN] Storing session with correct keys...');
           console.log('💾 [GOOGLE LOGIN] Current localStorage BEFORE:', {
             jwt_access_token: localStorage.getItem('jwt_access_token'),
-            auth_user: localStorage.getItem('auth_user')
+            auth_user: localStorage.getItem('auth_user'),
           });
-          
+
           // ✅ SIMPLIFIED FIX: Use direct localStorage.setItem() to bypass any utility function issues
           console.log('💾 [GOOGLE LOGIN] Using DIRECT localStorage.setItem()...');
-          console.log('💾 [GOOGLE LOGIN] Token to store:', response.data.data.token ? `${response.data.data.token.substring(0, 30)}...` : 'NONE');
-          console.log('💾 [GOOGLE LOGIN] User to store:', response.data.data.user ? response.data.data.user.email : 'NONE');
-          
+          console.log(
+            '💾 [GOOGLE LOGIN] Token to store:',
+            response.data.data.token ? `${response.data.data.token.substring(0, 30)}...` : 'NONE'
+          );
+          console.log(
+            '💾 [GOOGLE LOGIN] User to store:',
+            response.data.data.user ? response.data.data.user.email : 'NONE'
+          );
+
           // Store token directly
           localStorage.setItem('jwt_access_token', response.data.data.token);
           console.log('✅ [GOOGLE LOGIN] Token stored with key: jwt_access_token');
-          
+
           // Store user data directly
           if (response.data.data.user) {
             localStorage.setItem('auth_user', JSON.stringify(response.data.data.user));
             console.log('✅ [GOOGLE LOGIN] User data stored with key: auth_user');
           }
-          
+
           console.log('💾 [GOOGLE LOGIN] Current localStorage AFTER:', {
             jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
-            auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌'
+            auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌',
           });
 
           console.log('🔄 [GOOGLE LOGIN] Calling checkUserSession to verify auth state...');
@@ -131,17 +142,18 @@ export function GoogleLoginCallback() {
 
           console.log('⏱️ [GOOGLE LOGIN] Starting 10-second countdown before redirect...');
           console.log('🚀 [GOOGLE LOGIN] Will redirect to:', returnTo);
-          
+
           // Start countdown instead of immediate redirect
           setLoginSuccess(true);
           setRedirectUrl(returnTo);
-          setCountdown(10);
+          setCountdown(30);
         } else {
           throw new Error(response.data.message || 'Failed to authenticate with Google');
         }
       } catch (err: any) {
         console.error('❌ [GOOGLE LOGIN] Error:', err);
-        const errorMessage = err.response?.data?.error?.message || err.message || 'Failed to complete Google login';
+        const errorMessage =
+          err.response?.data?.error?.message || err.message || 'Failed to complete Google login';
         setError(errorMessage);
         setTimeout(() => navigate('/auth/jwt/sign-in'), 3000);
       }
@@ -158,11 +170,11 @@ export function GoogleLoginCallback() {
       const timer = setTimeout(() => {
         setCountdown(countdown - 1);
         console.log(`⏱️ [COUNTDOWN] ${countdown - 1} seconds remaining...`);
-        
+
         // Log localStorage status every second
         console.log('💾 [COUNTDOWN] Current localStorage state:', {
           jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
-          auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌'
+          auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌',
         });
       }, 1000);
 
@@ -171,7 +183,7 @@ export function GoogleLoginCallback() {
       console.log('🚀 [COUNTDOWN] Countdown complete! Redirecting now...');
       console.log('💾 [COUNTDOWN] FINAL localStorage state:', {
         jwt_access_token: localStorage.getItem('jwt_access_token'),
-        auth_user: localStorage.getItem('auth_user')
+        auth_user: localStorage.getItem('auth_user'),
       });
       window.location.href = redirectUrl;
     }
@@ -201,16 +213,16 @@ export function GoogleLoginCallback() {
           <Alert severity="success" sx={{ maxWidth: 600, width: '100%' }}>
             ✅ Google Login Successful!
           </Alert>
-          
-          <Box 
-            sx={{ 
-              textAlign: 'center', 
-              p: 4, 
-              border: '2px solid', 
+
+          <Box
+            sx={{
+              textAlign: 'center',
+              p: 4,
+              border: '2px solid',
               borderColor: 'primary.main',
               borderRadius: 2,
               bgcolor: 'background.paper',
-              minWidth: 400
+              minWidth: 400,
             }}
           >
             <Typography variant="h2" color="primary" sx={{ mb: 2, fontWeight: 'bold' }}>
@@ -222,13 +234,23 @@ export function GoogleLoginCallback() {
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
               Check the browser console for localStorage debugging info
             </Typography>
-            
-            <Box sx={{ textAlign: 'left', bgcolor: 'grey.100', p: 2, borderRadius: 1, fontFamily: 'monospace', fontSize: '0.85rem' }}>
+
+            <Box
+              sx={{
+                textAlign: 'left',
+                bgcolor: 'grey.100',
+                p: 2,
+                borderRadius: 1,
+                fontFamily: 'monospace',
+                fontSize: '0.85rem',
+              }}
+            >
               <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 'bold' }}>
                 📊 Debug Info:
               </Typography>
               <Typography variant="caption" sx={{ display: 'block' }}>
-                jwt_access_token: {localStorage.getItem('jwt_access_token') ? '✅ STORED' : '❌ MISSING'}
+                jwt_access_token:{' '}
+                {localStorage.getItem('jwt_access_token') ? '✅ STORED' : '❌ MISSING'}
               </Typography>
               <Typography variant="caption" sx={{ display: 'block' }}>
                 auth_user: {localStorage.getItem('auth_user') ? '✅ STORED' : '❌ MISSING'}
