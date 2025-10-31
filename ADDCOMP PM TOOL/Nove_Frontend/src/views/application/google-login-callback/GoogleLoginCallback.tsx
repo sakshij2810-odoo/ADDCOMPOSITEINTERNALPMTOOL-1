@@ -107,6 +107,9 @@ export function GoogleLoginCallback() {
 
           // ✅ SIMPLIFIED FIX: Use direct localStorage.setItem() to bypass any utility function issues
           console.log('💾 [GOOGLE LOGIN] Using DIRECT localStorage.setItem()...');
+
+          console.log('💾 response//////////////////////...', response);
+
           console.log(
             '💾 [GOOGLE LOGIN] Token to store:',
             response.data.data.token ? `${response.data.data.token.substring(0, 30)}...` : 'NONE'
@@ -146,7 +149,7 @@ export function GoogleLoginCallback() {
           // Start countdown instead of immediate redirect
           setLoginSuccess(true);
           setRedirectUrl(returnTo);
-          setCountdown(30);
+          setCountdown(120);
         } else {
           throw new Error(response.data.message || 'Failed to authenticate with Google');
         }
