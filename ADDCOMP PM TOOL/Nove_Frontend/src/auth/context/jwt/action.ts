@@ -1,5 +1,5 @@
 import axios_base_api, { server_base_endpoints } from 'src/utils/axios-base-api';
-import { saveAuthUserIntoStorage, setSession } from './utils';
+import { saveAuthUserIntoStorage, setSession, clearUserSession } from './utils';
 import { IUserProfile } from 'src/redux';
 
 // ----------------------------------------------------------------------
@@ -172,9 +172,19 @@ export const resetPassword = async ({ token, newPassword }: ResetPasswordParams)
  *************************************** */
 export const signOut = async (): Promise<void> => {
   try {
-    await setSession(null);
+    console.log('🚪 [SIGN OUT] Starting logout process...');
+    console.log('🗑️ [SIGN OUT] Clearing user session (token + user data)...');
+    
+    // Clear both token AND user data from localStorage
+    clearUserSession();
+    
+    console.log('✅ [SIGN OUT] User session cleared successfully');
+    console.log('💾 [SIGN OUT] localStorage after logout:', {
+      jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STILL EXISTS ❌' : 'REMOVED ✅',
+      auth_user: localStorage.getItem('auth_user') ? 'STILL EXISTS ❌' : 'REMOVED ✅',
+    });
   } catch (error) {
-    console.error('Error during sign out:', error);
+    console.error('❌ [SIGN OUT] Error during sign out:', error);
     throw error;
   }
 };
