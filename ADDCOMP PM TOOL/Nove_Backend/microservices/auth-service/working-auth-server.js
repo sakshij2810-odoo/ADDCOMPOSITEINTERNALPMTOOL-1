@@ -454,21 +454,40 @@ app.post("/api/v1/authentication/google-login", async (req, res) => {
       { expiresIn: process.env.JWT_EXPIRES_IN || "24h" }
     );
 
-    console.log("Google OAuth login successful for:", userInfo.email);
+    console.log("✅ [AUTH] Google OAuth login successful for:", userInfo.email);
+    console.log("🔄 [AUTH] Fetching complete user data from User Service...");
+
+    // Fetch complete user data from User Service (same as regular login)
+    let completeUserData;
+    try {
+      const userServiceResponse = await axios.get(
+        `http://localhost:3002/api/v1/user/get-user?user_uuid=${user.user_uuid}`
+      );
+      
+      if (userServiceResponse.data && userServiceResponse.data.data && userServiceResponse.data.data.length > 0) {
+        completeUserData = userServiceResponse.data.data[0]; // Get first user from array
+        console.log("✅ [AUTH] Retrieved complete user data with all fields including module_security");
+      } else {
+        console.warn("⚠️ [AUTH] User Service returned empty data, using basic user info");
+        completeUserData = {
+          ...user,
+          module_security: moduleSecurity,
+        };
+      }
+    } catch (error) {
+      console.error("❌ [AUTH] Error fetching complete user data from User Service:", error.message);
+      // Fallback to basic user data with module_security
+      completeUserData = {
+        ...user,
+        module_security: moduleSecurity,
+      };
+    }
+
+    console.log("✅ [AUTH] Sending response with complete user data");
 
     res.json(
       createApiResponse(true, {
-        user: {
-          id: user.user_uuid,
-          email: user.email,
-          name: user.full_name || `${user.first_name} ${user.last_name}`,
-          role: user.role_value,
-          isActive: user.status === "ACTIVE",
-          department: user.department,
-          branch: user.branch_name,
-          module_security: moduleSecurity,
-          googleConnected: true,
-        },
+        user: completeUserData,
         token,
       })
     );
