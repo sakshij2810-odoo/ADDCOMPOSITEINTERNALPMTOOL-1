@@ -227,14 +227,45 @@ app.post("/api/v1/authentication/login", async (req, res) => {
   }
 });
 
+// Global counter for tracking Google login API calls
+let googleLoginCallCounter = 0;
+let googleLoginCallHistory = [];
+
 // Google OAuth Login endpoint
 app.post("/api/v1/authentication/google-login", async (req, res) => {
   try {
     const { code, redirectUri } = req.body;
+    
+    // Increment and track call
+    googleLoginCallCounter++;
+    const currentCallNumber = googleLoginCallCounter;
+    const callTimestamp = new Date().toISOString();
+    
+    googleLoginCallHistory.push({
+      callNumber: currentCallNumber,
+      timestamp: callTimestamp,
+      code: code ? `${code.substring(0, 20)}...` : 'missing',
+      redirectUri: redirectUri
+    });
 
-    console.log("🔐 [AUTH] Google OAuth login attempt");
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.log("🔐 [AUTH SERVICE - GOOGLE LOGIN]");
+    console.log(`📊 Call #${currentCallNumber} (Total calls: ${googleLoginCallCounter})`);
+    console.log(`⏰ Timestamp: ${callTimestamp}`);
     console.log("📋 [AUTH] Received code:", code ? `${code.substring(0, 20)}...` : 'missing');
     console.log("📋 [AUTH] Received redirectUri:", redirectUri);
+    
+    // Log call history if multiple calls
+    if (googleLoginCallCounter > 1) {
+      console.log("⚠️ WARNING: Multiple Google login calls detected!");
+      console.log("📜 Call History:");
+      googleLoginCallHistory.forEach((call) => {
+        console.log(`  Call #${call.callNumber} at ${call.timestamp}`);
+        console.log(`    Code: ${call.code}`);
+        console.log(`    RedirectUri: ${call.redirectUri}`);
+      });
+    }
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 
     if (!code) {
       console.log("❌ [AUTH] Missing authorization code");
@@ -252,7 +283,7 @@ app.post("/api/v1/authentication/google-login", async (req, res) => {
     // Exchange authorization code for tokens via Google Integration Service
     let tokenResponse;
     try {
-      console.log("🔄 [AUTH] Sending request to Google Integration Service...");
+      console.log(`🔄 [AUTH Call #${currentCallNumber}] Sending request to Google Integration Service...`);
       console.log("📋 [AUTH] Request URL:", `http://localhost:3010/api/v1/google/oauth2/exchange-code`);
       console.log("📋 [AUTH] Request payload:", { 
         code: code ? `${code.substring(0, 20)}...` : 'missing',
@@ -264,15 +295,18 @@ app.post("/api/v1/authentication/google-login", async (req, res) => {
         { code, redirectUri }
       );
       
-      console.log("✅ [AUTH] Successfully received token response from Google Integration Service");
+      console.log(`✅ [AUTH Call #${currentCallNumber}] Successfully received token response from Google Integration Service`);
       console.log("📋 [AUTH] Response data keys:", Object.keys(tokenResponse.data.data || {}));
     } catch (error) {
-      console.error("❌ [AUTH] Error exchanging Google authorization code:", error.message);
+      console.error(`❌ [AUTH Call #${currentCallNumber}] Error exchanging Google authorization code:`, error.message);
       console.error("❌ [AUTH] Error details:", {
         status: error.response?.status,
         statusText: error.response?.statusText,
         data: error.response?.data
       });
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log(`❌ [AUTH Call #${currentCallNumber}] FAILED`);
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       return res
         .status(401)
         .json(

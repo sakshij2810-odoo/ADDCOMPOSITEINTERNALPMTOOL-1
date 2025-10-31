@@ -5,6 +5,11 @@ import axios from 'axios';
 import { useAuthContext } from 'src/auth/hooks';
 import { setSession, saveAuthUserIntoStorage } from 'src/auth/context/jwt/utils';
 
+// Global counters to track API calls across all component instances
+let globalEffectRunCounter = 0;
+let globalApiCallCounter = 0;
+let globalApiCallAttempts: Array<{timestamp: number, stackTrace: string}> = [];
+
 export function GoogleLoginCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -14,21 +19,34 @@ export function GoogleLoginCallback() {
   const [loginSuccess, setLoginSuccess] = useState(false);
   const [redirectUrl, setRedirectUrl] = useState<string>('/dashboard');
   const hasProcessedRef = useRef(false);
+  const effectRunCountRef = useRef(0);
 
   useEffect(() => {
     const handleCallback = async () => {
-      console.log(
-        '🚀 [GOOGLE LOGIN CALLBACK] Effect triggered, hasProcessed:',
-        hasProcessedRef.current
-      );
+      // Increment counters
+      globalEffectRunCounter++;
+      effectRunCountRef.current++;
+      
+      const currentEffectRun = effectRunCountRef.current;
+      const currentGlobalRun = globalEffectRunCounter;
+      
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      console.log('🚀 [GOOGLE LOGIN CALLBACK - EFFECT RUN]');
+      console.log(`📊 Instance Effect Run #${currentEffectRun}`);
+      console.log(`📊 Global Effect Run #${currentGlobalRun}`);
+      console.log(`⏰ Timestamp: ${new Date().toISOString()}`);
+      console.log(`🔍 hasProcessedRef.current: ${hasProcessedRef.current}`);
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
       if (hasProcessedRef.current) {
         console.log('⏭️ [GOOGLE LOGIN CALLBACK] Already processed, skipping duplicate');
+        console.log(`   (This component instance already ran, skipping Effect Run #${currentEffectRun})`);
         return;
       }
 
       hasProcessedRef.current = true;
       console.log('🔐 [GOOGLE LOGIN CALLBACK] Starting Google login callback flow...');
+      console.log(`   Component Instance: First run (Effect Run #${currentEffectRun})`);
 
       try {
         const code = searchParams.get('code');
@@ -69,25 +87,55 @@ export function GoogleLoginCallback() {
         const replitDomain = window.location.origin;
         const redirectUri = `${replitDomain}/auth/google/login-callback`;
 
-        console.log('🔐 [GOOGLE LOGIN CALLBACK] Exchanging code for tokens...');
+        // Track API call attempt
+        globalApiCallCounter++;
+        const currentApiCall = globalApiCallCounter;
+        const callStackTrace = new Error().stack || 'No stack trace available';
+        
+        globalApiCallAttempts.push({
+          timestamp: Date.now(),
+          stackTrace: callStackTrace
+        });
+        
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('🌐 [GOOGLE LOGIN API CALL]');
+        console.log(`📊 API Call #${currentApiCall} (Total calls: ${globalApiCallCounter})`);
+        console.log(`⏰ Timestamp: ${new Date().toISOString()}`);
+        console.log(`🔍 Effect Run: Instance #${currentEffectRun}, Global #${currentGlobalRun}`);
         console.log('📋 [GOOGLE LOGIN CALLBACK] Request details:', {
           url: `${import.meta.env.VITE_API_URL || ''}/api/v1/authentication/google-login`,
           redirectUri,
           codePreview: code ? `${code.substring(0, 20)}...` : 'none',
           returnTo,
         });
+        console.log('📜 Call Stack:');
+        console.log(callStackTrace);
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        
+        // Log all previous API calls
+        if (globalApiCallCounter > 1) {
+          console.log('⚠️ WARNING: Multiple API calls detected!');
+          console.log(`📊 Previous API calls: ${globalApiCallCounter - 1}`);
+          console.log('📜 Call history:');
+          globalApiCallAttempts.forEach((attempt, index) => {
+            const timeAgo = Date.now() - attempt.timestamp;
+            console.log(`  Call #${index + 1}: ${timeAgo}ms ago`);
+          });
+        }
 
         const response = await axios.post(
           `${import.meta.env.VITE_API_URL || ''}/api/v1/authentication/google-login`,
           { code, redirectUri }
         );
 
-        console.log('✅ [GOOGLE LOGIN CALLBACK] Received response from backend');
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log(`✅ [GOOGLE LOGIN CALLBACK] API Call #${currentApiCall} - Response received`);
         console.log('📋 [GOOGLE LOGIN CALLBACK] Response:', {
           success: response.data.success,
           hasToken: !!response.data.data?.token,
           hasUser: !!response.data.data?.user,
         });
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
         if (response.data.success && response.data.data.token) {
           console.log('✅ [GOOGLE LOGIN] Login successful!');
