@@ -8,7 +8,7 @@ import { setSession, saveAuthUserIntoStorage } from 'src/auth/context/jwt/utils'
 // Global counters to track API calls across all component instances
 let globalEffectRunCounter = 0;
 let globalApiCallCounter = 0;
-let globalApiCallAttempts: Array<{timestamp: number, stackTrace: string}> = [];
+let globalApiCallAttempts: Array<{ timestamp: number; stackTrace: string }> = [];
 
 export function GoogleLoginCallback() {
   const [searchParams] = useSearchParams();
@@ -26,10 +26,10 @@ export function GoogleLoginCallback() {
       // Increment counters
       globalEffectRunCounter++;
       effectRunCountRef.current++;
-      
+
       const currentEffectRun = effectRunCountRef.current;
       const currentGlobalRun = globalEffectRunCounter;
-      
+
       console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       console.log('🚀 [GOOGLE LOGIN CALLBACK - EFFECT RUN]');
       console.log(`📊 Instance Effect Run #${currentEffectRun}`);
@@ -40,7 +40,9 @@ export function GoogleLoginCallback() {
 
       if (hasProcessedRef.current) {
         console.log('⏭️ [GOOGLE LOGIN CALLBACK] Already processed, skipping duplicate');
-        console.log(`   (This component instance already ran, skipping Effect Run #${currentEffectRun})`);
+        console.log(
+          `   (This component instance already ran, skipping Effect Run #${currentEffectRun})`
+        );
         return;
       }
 
@@ -91,12 +93,12 @@ export function GoogleLoginCallback() {
         globalApiCallCounter++;
         const currentApiCall = globalApiCallCounter;
         const callStackTrace = new Error().stack || 'No stack trace available';
-        
+
         globalApiCallAttempts.push({
           timestamp: Date.now(),
-          stackTrace: callStackTrace
+          stackTrace: callStackTrace,
         });
-        
+
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
         console.log('🌐 [GOOGLE LOGIN API CALL]');
         console.log(`📊 API Call #${currentApiCall} (Total calls: ${globalApiCallCounter})`);
@@ -111,7 +113,7 @@ export function GoogleLoginCallback() {
         console.log('📜 Call Stack:');
         console.log(callStackTrace);
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        
+
         // Log all previous API calls
         if (globalApiCallCounter > 1) {
           console.log('⚠️ WARNING: Multiple API calls detected!');
