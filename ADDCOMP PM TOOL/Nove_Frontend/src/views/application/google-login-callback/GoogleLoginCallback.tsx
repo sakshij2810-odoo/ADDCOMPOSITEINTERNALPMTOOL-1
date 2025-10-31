@@ -16,9 +16,6 @@ export function GoogleLoginCallback() {
   const navigate = useNavigate();
   const { checkUserSession } = useAuthContext();
   const [error, setError] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [loginSuccess, setLoginSuccess] = useState(false);
-  const [redirectUrl, setRedirectUrl] = useState<string>('/dashboard');
 
   useEffect(() => {
     const handleCallback = async () => {
@@ -131,16 +128,14 @@ export function GoogleLoginCallback() {
             console.error('❌ [GOOGLE LOGIN] Error in checkUserSession:', checkError);
           }
 
-          // Clean up URL to prevent reprocessing
-          console.log('🧹 [GOOGLE LOGIN] Cleaning up URL...');
-          window.history.replaceState({}, document.title, '/auth/google/login-callback');
-
-          console.log('⏱️ [GOOGLE LOGIN] Starting 3-second countdown...');
-          console.log('🚀 [GOOGLE LOGIN] Will redirect to:', returnTo);
-
-          setLoginSuccess(true);
-          setRedirectUrl(returnTo);
-          setCountdown(3);
+          console.log('💾 [GOOGLE LOGIN] Final localStorage check:');
+          console.log('  - Token:', localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌');
+          console.log('  - User:', localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌');
+          
+          console.log('🚀 [GOOGLE LOGIN] Redirecting immediately to:', returnTo);
+          
+          // Redirect immediately using window.location to avoid remount issues
+          window.location.href = returnTo;
         } else {
           throw new Error(response.data.message || 'Failed to authenticate with Google');
         }
@@ -156,27 +151,6 @@ export function GoogleLoginCallback() {
 
     handleCallback();
   }, [searchParams, navigate, checkUserSession]);
-
-  // Countdown timer effect
-  useEffect(() => {
-    if (countdown === null) return;
-
-    if (countdown > 0) {
-      const timer = setTimeout(() => {
-        setCountdown(countdown - 1);
-        console.log(`⏱️ [COUNTDOWN] ${countdown - 1} seconds remaining...`);
-      }, 1000);
-
-      return () => clearTimeout(timer);
-    } else if (countdown === 0) {
-      console.log('🚀 [COUNTDOWN] Redirecting now...');
-      console.log('💾 [COUNTDOWN] Final localStorage:', {
-        jwt_access_token: localStorage.getItem('jwt_access_token') ? 'STORED ✅' : 'MISSING ❌',
-        auth_user: localStorage.getItem('auth_user') ? 'STORED ✅' : 'MISSING ❌',
-      });
-      window.location.href = redirectUrl;
-    }
-  }, [countdown, redirectUrl]);
 
   return (
     <Box
@@ -197,64 +171,12 @@ export function GoogleLoginCallback() {
             Redirecting to login page...
           </Typography>
         </>
-      ) : loginSuccess && countdown !== null ? (
-        <>
-          <Alert severity="success" sx={{ maxWidth: 600, width: '100%' }}>
-            ✅ Google Login Successful!
-          </Alert>
-
-          <Box
-            sx={{
-              textAlign: 'center',
-              p: 4,
-              border: '2px solid',
-              borderColor: 'primary.main',
-              borderRadius: 2,
-              bgcolor: 'background.paper',
-              minWidth: 400,
-            }}
-          >
-            <Typography variant="h2" color="primary" sx={{ mb: 2, fontWeight: 'bold' }}>
-              {countdown}
-            </Typography>
-            <Typography variant="h6" sx={{ mb: 1 }}>
-              Redirecting in {countdown} second{countdown !== 1 ? 's' : ''}...
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Check console for details
-            </Typography>
-
-            <Box
-              sx={{
-                textAlign: 'left',
-                bgcolor: 'grey.100',
-                p: 2,
-                borderRadius: 1,
-                fontFamily: 'monospace',
-                fontSize: '0.85rem',
-              }}
-            >
-              <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 'bold' }}>
-                📊 Status:
-              </Typography>
-              <Typography variant="caption" sx={{ display: 'block' }}>
-                Token: {localStorage.getItem('jwt_access_token') ? '✅ STORED' : '❌ MISSING'}
-              </Typography>
-              <Typography variant="caption" sx={{ display: 'block' }}>
-                User: {localStorage.getItem('auth_user') ? '✅ STORED' : '❌ MISSING'}
-              </Typography>
-              <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'primary.main' }}>
-                → {redirectUrl}
-              </Typography>
-            </Box>
-          </Box>
-        </>
       ) : (
         <>
           <CircularProgress size={60} />
           <Typography variant="h6">Completing Google sign in...</Typography>
           <Typography variant="body2" color="text.secondary">
-            Please wait...
+            Please wait while we log you in...
           </Typography>
         </>
       )}
