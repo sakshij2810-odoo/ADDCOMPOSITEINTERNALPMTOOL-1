@@ -82,5 +82,20 @@ export default defineConfig({
       '.replit.app', // Allow all Replit app domains
       'localhost', // Allow localhost
     ].filter(Boolean),
+    proxy: {
+      // Proxy all API calls to our local API Gateway
+      '/api/v1': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        secure: false,
+      },
+      // Proxy socket.io connections to backend
+      '/socket.io': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        secure: false,
+        ws: true,
+      },
+    },
   },
 });
