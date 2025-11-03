@@ -16,11 +16,13 @@ let shutdownInitiated = false;
 const app = express();
 const PORT = 5000;
 
-// API Proxy to API Gateway
+// CRITICAL: Middleware order matters!
+// 1. API Proxy FIRST - intercepts /api/v1/* before anything else
 app.use('/api/v1', createProxyMiddleware({
   target: 'http://localhost:3000',
   changeOrigin: true,
   secure: false,
+  logLevel: 'error',
   onError: (err, req, res) => {
     console.error('❌ Proxy error:', err.message);
     if (!res.headersSent) {
@@ -35,24 +37,21 @@ app.use('/api/v1', createProxyMiddleware({
   }
 }));
 
-// Socket.IO Proxy
+// 2. Socket.IO Proxy
 app.use('/socket.io', createProxyMiddleware({
   target: 'http://localhost:3000',
   changeOrigin: true,
   secure: false,
-  ws: true
+  ws: true,
+  logLevel: 'error'
 }));
 
-// Serve static files from the built frontend
+// 3. Serve static files from the built frontend
 const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dist');
 app.use(express.static(frontendDistPath));
 
-// SPA fallback - serve index.html for all other routes
-app.use((req, res, next) => {
-  // Skip API and socket routes
-  if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io')) {
-    return next();
-  }
+// 4. SPA fallback - THIS MUST BE LAST - serves index.html for all unmatched routes
+app.get('*', (req, res) => {
   res.sendFile(path.join(frontendDistPath, 'index.html'));
 });
 

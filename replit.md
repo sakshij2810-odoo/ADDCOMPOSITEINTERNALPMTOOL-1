@@ -76,10 +76,17 @@ The backend consists of several Express.js-based microservices, including:
 
 ## Production Deployment Strategy
 
-- **Target**: Replit Autoscale, utilizing a single external port model.
-- **Architecture**: Frontend (port 5000) is externally exposed. Backend microservices (ports 3000-3009) run internally. The frontend proxies `/api/v1` requests to the API Gateway.
-- **Orchestration**: `production-start.js` script manages sequential startup of backend services and then the frontend.
-- **Build**: Frontend is built to `dist/` using `npm run build:skip-ts`.
+- **Platform**: Replit Autoscale with single external port (5000).
+- **Architecture**: Unified Express server serves static frontend AND proxies `/api/v1` requests to internal microservices (ports 3000-3010).
+- **Build Phase**: `build-for-production.sh` builds frontend to `dist/` and generates all Prisma clients with correct binary targets for Replit's OpenSSL version.
+- **Runtime**: `production-server.js` starts Express server on port 5000 IMMEDIATELY (critical for deployment success), then launches backend services asynchronously with 2-second stagger.
+- **Middleware Order (Critical)**: 
+  1. `/api/v1` proxy → `localhost:3000` (API Gateway)
+  2. `/socket.io` proxy → `localhost:3000` (WebSocket)
+  3. Static files → serve from `dist/`
+  4. `app.get('*')` → serve `index.html` (SPA fallback)
+- **Key Files**: `production-server.js` (runtime), `build-for-production.sh` (build), `DEPLOYMENT_FLOW.md` (documentation)
+- **Why Development Works but Production Doesn't**: Development uses Vite dev server with built-in proxy. Production uses Express with http-proxy-middleware where middleware order is critical - proxies MUST intercept requests before static file serving.
 
 # External Dependencies
 
