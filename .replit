@@ -96,4 +96,4 @@ externalPort = 80
 [deployment]
 deploymentTarget = "autoscale"
 run = ["node", "production-server.js"]
-build = ["sh", "-c", "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build:skip-ts"]
+build = ["bash", "build-for-production.sh"]

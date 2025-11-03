@@ -9,7 +9,73 @@ console.log('🚀 Starting NOVE Full-Stack Platform for Production...');
 
 process.env.NODE_ENV = 'production';
 
+const processes = [];
+let shutdownInitiated = false;
+
+// Start Frontend Server FIRST (port 5000 must open immediately for Replit)
+const app = express();
+const PORT = 5000;
+
+// API Proxy to API Gateway
+app.use('/api/v1', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  onError: (err, req, res) => {
+    console.error('❌ Proxy error:', err.message);
+    if (!res.headersSent) {
+      res.status(503).json({
+        success: false,
+        error: {
+          code: 'SERVICE_UNAVAILABLE',
+          message: 'Backend service is starting up, please try again in a moment'
+        }
+      });
+    }
+  }
+}));
+
+// Socket.IO Proxy
+app.use('/socket.io', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  ws: true
+}));
+
+// Serve static files from the built frontend
+const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dist');
+app.use(express.static(frontendDistPath));
+
+// SPA fallback - serve index.html for all other routes
+app.use((req, res, next) => {
+  // Skip API and socket routes
+  if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io')) {
+    return next();
+  }
+  res.sendFile(path.join(frontendDistPath, 'index.html'));
+});
+
+// Start the frontend server immediately
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✅ Frontend server running on port ${PORT}`);
+  console.log(`🌍 External URL: https://${process.env.REPLIT_DEV_DOMAIN || 'localhost:5000'}`);
+  console.log(`🔧 Backend services will be accessible via /api/v1 proxy`);
+  
+  // Now start backend services in the background
+  startBackendServicesAsync();
+});
+
+// Backend services configuration
 const backendServices = [
+  {
+    name: 'API Gateway',
+    port: '3000',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend'),
+    command: 'node',
+    args: ['simple-api-gateway-with-socket.js'],
+    env: { PORT: '3000' }
+  },
   {
     name: 'Auth Service',
     port: '3001',
@@ -81,148 +147,73 @@ const backendServices = [
     command: 'node',
     args: ['-r', 'dotenv/config', 'server.js'],
     env: { PORT: '3009', DOTENV_CONFIG_PATH: '../../.env' }
-  },
-  {
-    name: 'API Gateway',
-    port: '3000',
-    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend'),
-    command: 'node',
-    args: ['simple-api-gateway-with-socket.js'],
-    env: { PORT: '3000' }
   }
 ];
 
-const processes = [];
-let shutdownInitiated = false;
-let backendReady = false;
-
-const startBackendService = (service, index) => {
-  return new Promise((resolve) => {
-    if (shutdownInitiated) return resolve();
-
-    console.log(`🔄 Starting ${service.name} on port ${service.port}...`);
-
-    const serviceEnv = {
-      ...process.env,
-      ...service.env
-    };
-
-    const proc = spawn(service.command, service.args, {
-      cwd: service.cwd,
-      env: serviceEnv,
-      stdio: ['ignore', 'pipe', 'pipe']
-    });
-
-    proc.stdout.on('data', (data) => {
-      console.log(`[${service.name}] ${data.toString().trim()}`);
-    });
-
-    proc.stderr.on('data', (data) => {
-      console.error(`[${service.name}] ERROR: ${data.toString().trim()}`);
-    });
-
-    proc.on('error', (err) => {
-      console.error(`❌ Failed to start ${service.name}:`, err);
-    });
-
-    proc.on('exit', (code) => {
-      if (!shutdownInitiated && code !== 0) {
-        console.error(`❌ ${service.name} exited with code ${code}. Restarting in 5s...`);
-        setTimeout(() => startBackendService(service, index), 5000);
-      }
-    });
-
-    processes.push({ name: service.name, process: proc, type: 'backend' });
-
-    // Give service time to start
+function startBackendServicesAsync() {
+  console.log('🏗️  Starting backend services in the background...');
+  
+  backendServices.forEach((service, index) => {
+    // Stagger service starts to avoid port conflicts
     setTimeout(() => {
-      console.log(`✅ ${service.name} started`);
-      resolve();
-    }, 2000);
+      startBackendService(service);
+    }, index * 2000);
   });
-};
+}
 
-const startAllBackendServices = async () => {
-  console.log('🏗️  Starting all backend services...');
+function startBackendService(service) {
+  if (shutdownInitiated) return;
   
-  for (let i = 0; i < backendServices.length; i++) {
-    await startBackendService(backendServices[i], i);
-  }
+  console.log(`🔄 Starting ${service.name} on port ${service.port}...`);
   
-  console.log('✅ All backend services started');
-  backendReady = true;
-};
-
-const startFrontendServer = () => {
-  const app = express();
-  const PORT = 5000;
-
-  // API Proxy to API Gateway
-  app.use('/api/v1', createProxyMiddleware({
-    target: 'http://localhost:3000',
-    changeOrigin: true,
-    secure: false,
-    logLevel: 'debug',
-    onError: (err, req, res) => {
-      console.error('❌ Proxy error:', err.message);
-      res.status(503).json({
-        success: false,
-        error: {
-          code: 'SERVICE_UNAVAILABLE',
-          message: `Service on port ${err.port || '3000'} is currently unavailable`
-        }
-      });
-    },
-    onProxyReq: (proxyReq, req, res) => {
-      console.log(`🔀 Proxying: ${req.method} ${req.url} -> http://localhost:3000${req.url}`);
+  const serviceEnv = {
+    ...process.env,
+    ...service.env
+  };
+  
+  const proc = spawn(service.command, service.args, {
+    cwd: service.cwd,
+    env: serviceEnv,
+    stdio: 'inherit'
+  });
+  
+  proc.on('error', (err) => {
+    console.error(`❌ Failed to start ${service.name}:`, err.message);
+  });
+  
+  proc.on('exit', (code) => {
+    if (!shutdownInitiated && code !== 0) {
+      console.error(`❌ ${service.name} exited with code ${code}. Restarting in 10s...`);
+      setTimeout(() => startBackendService(service), 10000);
     }
-  }));
-
-  // Socket.IO Proxy
-  app.use('/socket.io', createProxyMiddleware({
-    target: 'http://localhost:3000',
-    changeOrigin: true,
-    secure: false,
-    ws: true,
-    logLevel: 'debug'
-  }));
-
-  // Serve static files from the built frontend
-  const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dist');
-  app.use(express.static(frontendDistPath));
-
-  // SPA fallback - serve index.html for all other routes
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(frontendDistPath, 'index.html'));
   });
-
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🎨 Frontend server running on port ${PORT}`);
-    console.log(`🌍 External URL: https://${process.env.REPLIT_DEV_DOMAIN || 'localhost:5000'}`);
-    console.log(`🔧 Backend services accessible via /api/v1 proxy`);
-    console.log('✅ NOVE Platform is ready!');
-  });
-};
+  
+  processes.push({ name: service.name, process: proc });
+}
 
 const shutdown = () => {
   shutdownInitiated = true;
   console.log('\n🛑 Shutting down all services...');
-
+  
+  // Close the frontend server
+  server.close();
+  
+  // Kill all backend processes
   processes.forEach(({ name, process }) => {
     console.log(`🛑 Stopping ${name}...`);
     try {
       process.kill('SIGTERM');
     } catch (err) {
-      console.log(`⚠️  ${name} already stopped`);
+      // Already stopped
     }
   });
-
+  
   setTimeout(() => {
     processes.forEach(({ name, process }) => {
       try {
         process.kill('SIGKILL');
       } catch (err) {
-        // Process already dead
+        // Already dead
       }
     });
     console.log('✅ All services stopped');
@@ -232,14 +223,3 @@ const shutdown = () => {
 
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
-
-// Start everything
-(async () => {
-  try {
-    await startAllBackendServices();
-    startFrontendServer();
-  } catch (err) {
-    console.error('❌ Failed to start platform:', err);
-    process.exit(1);
-  }
-})();
