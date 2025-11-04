@@ -4,9 +4,31 @@ This project is an internal project management (PM) tool for Addcomposites, desi
 
 # Recent Changes
 
-## November 4, 2025 - Port Standardization & Codebase Cleanup
+## November 4, 2025 - Enhanced Error Logging & Debugging
 
-### API Gateway Port Change (3000 → 3100)
+### Comprehensive Error Detection System
+- **Frontend (ConfigurationProvider.tsx)**: Added intelligent HTML vs JSON response detection
+  - Case-insensitive checks for `<!doctype html>`, `<html>`, `<head>` patterns
+  - Clear CRITICAL error logging when backend returns HTML with status 200
+  - Shows 200-char HTML preview, status code, and affected endpoint
+  - Distinguishes between backend down vs actual API errors
+  - Preserves original response for debugging
+  
+- **Production Server (production-server.js)**: Enhanced proxy error logging
+  - Specific error code detection (ECONNREFUSED, ETIMEDOUT)
+  - Shows request method, URL, and target for failed proxies
+  - Returns proper 503 JSON errors instead of HTML fallback
+  - Logs full request/response headers for debugging
+  
+- **Backend Services**: Detailed startup and crash logging
+  - Logs working directory, command, and arguments for each service
+  - CRITICAL markers for spawn failures and crashes
+  - Auto-restart logic with 10-second delay for crashed services
+  - Clear exit code and signal reporting
+
+### Port Standardization & Codebase Cleanup
+
+#### API Gateway Port Change (3000 → 3100)
 - **Standardized API Gateway to port 3100** across all configuration files
 - Updated `simple-api-gateway-with-socket.js` CORS and Socket.IO configurations
 - Fixed `package.json` dev:gateway script to use PORT=3100
