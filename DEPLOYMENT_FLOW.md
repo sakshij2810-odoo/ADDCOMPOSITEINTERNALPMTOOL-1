@@ -164,25 +164,39 @@ run = ["node", "production-server.js"]
 ### Issue 1: APIs Return HTML Instead of JSON
 
 **Symptom:**
-- Status: `200 OK`
+- Status: `200 OK` or `304 Not Modified`
 - Response body: HTML content (the `index.html`)
 - Network tab shows HTML instead of JSON
 
-**Root Cause:**
-Express middleware order is wrong. The SPA fallback catches API requests before the proxy.
+**Root Causes:**
 
-**Wrong Order:**
+**A) Wrong Middleware Order:**
 ```javascript
 app.use(express.static(frontendDistPath));      // ❌ Catches /api/v1
 app.use('/api/v1', createProxyMiddleware(...));  // ❌ Never reached
 app.get('*', (req, res) => ...);                 // ❌ Catches everything
 ```
 
-**Correct Order:**
+**B) Using `req.path` Instead of `req.originalUrl` (CRITICAL):**
+
+When Express routes match `/api/v1`, the `req.path` is stripped:
+- `req.originalUrl` = `/api/v1/companyInformation/get-public-company-information` ✅
+- `req.path` = `/companyInformation/get-public-company-information` ❌
+
+So checking `req.path.startsWith('/api/')` returns `false` and serves HTML!
+
+**Correct Order + Correct URL Checking:**
 ```javascript
 app.use('/api/v1', createProxyMiddleware(...));  // ✅ Intercepts first
 app.use(express.static(frontendDistPath));       // ✅ Static files
-app.get('*', (req, res) => ...);                 // ✅ SPA fallback LAST
+
+// SPA fallback - MUST use req.originalUrl
+app.use((req, res) => {
+  if (req.originalUrl.startsWith('/api/')) {     // ✅ Use originalUrl
+    return res.status(503).json({...});
+  }
+  res.sendFile('index.html');
+});
 ```
 
 ### Issue 2: Deployment Timeout

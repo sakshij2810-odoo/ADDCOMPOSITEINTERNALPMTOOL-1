@@ -17,12 +17,22 @@ const app = express();
 const PORT = 5000;
 
 // CRITICAL: Middleware order matters!
+
+// 0. Request logging for debugging
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.originalUrl} - Path: ${req.path}`);
+  next();
+});
+
 // 1. API Proxy FIRST - intercepts /api/v1/* before anything else
 app.use('/api/v1', createProxyMiddleware({
   target: 'http://localhost:3000',
   changeOrigin: true,
   secure: false,
-  logLevel: 'error',
+  logLevel: 'debug',
+  onProxyReq: (proxyReq, req, res) => {
+    console.log(`🔄 Proxying: ${req.method} ${req.originalUrl} to backend`);
+  },
   onError: (err, req, res) => {
     console.error('❌ Proxy error:', err.message);
     if (!res.headersSent) {
@@ -51,12 +61,25 @@ const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dis
 app.use(express.static(frontendDistPath));
 
 // 4. SPA fallback - THIS MUST BE LAST - serves index.html for all unmatched routes
-// IMPORTANT: Skip API and socket routes - let them 404 if backend isn't ready
+// IMPORTANT: Use originalUrl to properly detect API routes
 app.use((req, res, next) => {
-  // Don't serve HTML for API or socket routes
-  if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/')) {
-    return next();
+  console.log(`🔍 SPA Fallback Check: ${req.method} ${req.originalUrl}`);
+  
+  // Don't serve HTML for API or socket routes - use originalUrl for accurate path checking
+  if (req.originalUrl.startsWith('/api/') || req.originalUrl.startsWith('/socket.io/')) {
+    console.log(`🚫 Blocking HTML for API route: ${req.originalUrl}`);
+    // Return 503 for API routes when backend isn't ready
+    return res.status(503).json({
+      success: false,
+      error: {
+        code: 'BACKEND_UNAVAILABLE',
+        message: 'Backend service is starting up or unavailable. Please try again in a moment.',
+        timestamp: new Date().toISOString()
+      }
+    });
   }
+  
+  console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
   // Serve index.html for all other routes (SPA routing)
   res.sendFile(path.join(frontendDistPath, 'index.html'));
 });

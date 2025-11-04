@@ -211,23 +211,53 @@ generator client {
 
 **Critical order to prevent API → HTML issues:**
 ```javascript
+// 0. Request Logging (for debugging)
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.originalUrl}`);
+  next();
+});
+
 // 1. API Proxy (FIRST - intercepts /api/v1/*)
-app.use('/api/v1', createProxyMiddleware({ target: 'http://localhost:3000' }));
+app.use('/api/v1', createProxyMiddleware({ 
+  target: 'http://localhost:3000',
+  logLevel: 'debug',
+  onProxyReq: (proxyReq, req) => {
+    console.log(`🔄 Proxying: ${req.originalUrl} to backend`);
+  }
+}));
 
 // 2. Socket.IO Proxy
-app.use('/socket.io', createProxyMiddleware({ target: 'http://localhost:3000', ws: true }));
+app.use('/socket.io', createProxyMiddleware({ 
+  target: 'http://localhost:3000', 
+  ws: true 
+}));
 
 // 3. Static Files (serves from dist/)
 app.use(express.static('ADDCOMP PM TOOL/Nove_Frontend/dist'));
 
-// 4. SPA Fallback (LAST - only for non-API routes)
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/')) {
-    return next(); // Skip API routes
+// 4. SPA Fallback (LAST - MUST use req.originalUrl!)
+app.use((req, res) => {
+  // CRITICAL: Use originalUrl, NOT path!
+  // req.path strips the matched route prefix
+  // req.originalUrl keeps the full URL path
+  if (req.originalUrl.startsWith('/api/') || req.originalUrl.startsWith('/socket.io/')) {
+    return res.status(503).json({
+      success: false,
+      error: {
+        code: 'BACKEND_UNAVAILABLE',
+        message: 'Backend service is starting up or unavailable.'
+      }
+    });
   }
   res.sendFile('index.html'); // Serve for all other routes
 });
 ```
+
+**Why `req.originalUrl` is Critical:**
+- When `/api/v1/users` matches `app.use('/api/v1', ...)`:
+  - `req.originalUrl` = `/api/v1/users` ✅ (full URL)
+  - `req.path` = `/users` ❌ (stripped prefix)
+- Using `req.path.startsWith('/api/')` returns `false` → serves HTML instead of JSON!
 
 ---
 
