@@ -1,0 +1,112 @@
+2025-11-04 19:31:24.84
+ab5b8e08
+User
+🔄 [BACKEND] Starting Conversation Service on port 3009...
+2025-11-04 19:31:24.84
+ab5b8e08
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service
+2025-11-04 19:31:24.84
+ab5b8e08
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-04 19:31:29.04
+ab5b8e08
+User
+✅ [BACKEND] Conversation Service process spawned (PID will be shown by service)
+2025-11-04 19:33:38.84
+ab5b8e08
+User
+[Auth Service] 🚀 Auth service running on port 3001
+2025-11-04 19:33:38.84
+ab5b8e08
+User
+📡 Bound to 0.0.0.0 for external access
+2025-11-04 19:33:38.84
+ab5b8e08
+User
+📊 Database: Connected to PostgreSQL
+2025-11-04 19:35:01.44
+ab5b8e08
+User
+[Conversation Service] [dotenv@17.2.2] injecting env (0) from .env -- tip: ⚙️ suppress all logs with { quiet: true }
+2025-11-04 19:35:05.64
+ab5b8e08
+User
+[Conversation Service] 💬 Conversation Service running on port 3009
+2025-11-04 19:35:05.64
+ab5b8e08
+User
+🌐 Service URL: http://0.0.0.0:3009
+2025-11-04 19:35:19.34
+ab5b8e08
+User
+[Security Service] ✅ Connected to database successfully
+2025-11-04 19:35:21.04
+ab5b8e08
+User
+[Security Service] 🚀 Security service running on port 3008
+2025-11-04 19:35:21.04
+ab5b8e08
+User
+📡 Health check: http://localhost:3008/health
+2025-11-04 19:35:21.04
+ab5b8e08
+User
+📋 User roles endpoint: http://localhost:3008/get-user-roles
+2025-11-04 19:35:21.04
+ab5b8e08
+User
+📋 Role groups endpoint: http://localhost:3008/get-role-group
+2025-11-04 19:36:44.54
+ab5b8e08
+User
+[Analytics Service] 📊 Analytics service running on port 3007
+2025-11-04 19:36:44.54
+ab5b8e08
+User
+📡 Bound to 0.0.0.0 for external access
+2025-11-04 19:36:44.54
+ab5b8e08
+User
+📊 Health check: http://localhost:3007/health
+2025-11-04 19:36:44.54
+ab5b8e08
+User
+📊 Analytics API: http://localhost:3007/api/v1/analytics/get-analytics
+2025-11-04 19:36:49.74
+ab5b8e08
+User
+[Leads Service] 📋 Leads service running on port 3006
+2025-11-04 19:36:49.74
+ab5b8e08
+User
+📡 Bound to 0.0.0.0 for external access
+2025-11-04 19:36:49.74
+ab5b8e08
+User
+📊 Health check: http://localhost:3006/health
+2025-11-04 19:36:49.74
+ab5b8e08
+User
+📋 Leads API: http://localhost:3006/api/v1/lead/get-leads
+2025-11-04 19:37:03.24
+ab5b8e08
+User
+[User Service] 🚀 User service running on port 3002
+2025-11-04 19:37:03.24
+ab5b8e08
+User
+📊 Database: Connected to PostgreSQL
+2025-11-04 19:37:19.74
+ab5b8e08
+User
+[User Service] ✅ Database connected successfully!
+2025-11-04 19:37:32.64
+ab5b8e08
+User
+[Task Service] 🚀 Task service running on port 3004
+2025-11-04 19:37:32.64
+ab5b8e08
+User
+📊 Database: Connected to PostgreSQL
