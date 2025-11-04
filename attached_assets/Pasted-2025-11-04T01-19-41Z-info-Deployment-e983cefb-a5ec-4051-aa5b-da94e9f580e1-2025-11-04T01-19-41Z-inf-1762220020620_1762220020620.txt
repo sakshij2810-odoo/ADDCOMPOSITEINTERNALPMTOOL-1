@@ -1,0 +1,90 @@
+2025-11-04T01:19:41Z info: Deployment: e983cefb-a5ec-4051-aa5b-da94e9f580e1
+2025-11-04T01:19:41Z info: Connecting to builder
+2025-11-04T01:19:42Z info: Builder connected
+2025-11-04T01:19:43Z info: Installing packages
+2025-11-04T01:19:44Z info: Starting Build
+🏗️  Building NOVE Platform for Production...
+📦 Building frontend...
+
+
+> @minimal-kit/vite-ts@6.1.0 build:skip-ts
+> vite build
+
+
+vite v5.4.20 building for production...
+
+transforming...
+
+✓ 16373 modules transformed.
+
+rendering chunks...
+
+computing gzip size...
+
+dist/index.html                                                      0.51 kB │ gzip:     0.31 kB
+dist/assets/barlow-vietnamese-400-normal-Dcxa7Lg7.woff               5.18 kB
+dist/assets/Pravin Luthada-CJ8-S-_8.jpg                              5.23 kB
+
+dist/assets/upload-3zq_nRB2.js                                       4.21 kB │ gzip:     1.77 kB
+
+dist/assets/SecurityRoleGroupTableView-BKgF3I-V.js                   4.21 kB │ gzip:     1.99 kB
+
+dist/assets/ManageCompanyInformation-HyJP0z1U.js                     8.50 kB │ gzip:     2.86 kB
+
+✓ built in 49.74s
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+npm notice To update run: npm install -g npm@11.6.2
+npm notice
+
+🔧 Generating Prisma clients for all microservices...
+
+Prisma schema loaded from prisma/schema.prisma
+
+
+✔ Generated Prisma Client (v5.22.0) to ./node_modules/@prisma/client in 106ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+
+build-for-production.sh: line 15: cd: ADDCOMP PM TOOL/Nove_Backend/microservices/user-service: No such file or directory
+
+build-for-production.sh: line 17: cd: ADDCOMP PM TOOL/Nove_Backend/microservices/project-service: No such file or directory
+
+build-for-production.sh: line 21: cd: ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service: No such file or directory
+✅ Build complete!
+
+2025-11-04T01:20:45Z info: Pushing pid1 binary layer...
+2025-11-04T01:20:51Z info: Pushing Repl layer...
+2025-11-04T01:20:51Z info: Pushing hosting layer...
+2025-11-04T01:20:52Z info: Created hosting layer
+2025-11-04T01:20:54Z info: Created pid1 binary layer
+2025-11-04T01:27:06Z info: Created Repl layer
+2025-11-04T01:27:14Z info: Pushed image manifest
+2025-11-04T01:27:17Z info: Pushed soci index manifest
+2025-11-04T01:27:23Z info: Creating Autoscale service
+forwarding local port 5000 to external port 80 (mapped as 1104)
+    at new Layer (/home/runner/workspace/node_modules/router/lib/layer.js:93:62)
+    at pathToRegexp (/home/runner/workspace/node_modules/path-to-regexp/dist/index.js:267:58)
+}
+            ^
+PathError [TypeError]: Missing parameter name at index 6: /api/*; visit https://git.new/pathToRegexpError for info
+    at Function.<anonymous> (/home/runner/workspace/node_modules/express/lib/application.js:222:21)
+    at Function.<anonymous> (/home/runner/workspace/node_modules/express/lib/application.js:222:21)
+🚀 Starting NOVE Full-Stack Platform for Production...
+    at Array.forEach (<anonymous>)
+  originalPath: '/api/*'
+
+/home/runner/workspace/node_modules/path-to-regexp/dist/index.js:96
+    at Array.forEach (<anonymous>)
+    at Function.use (/home/runner/workspace/node_modules/express/lib/application.js:219:7) {
+
+/home/runner/workspace/node_modules/path-to-regexp/dist/index.js:96
+    at Object.match (/home/runner/workspace/node_modules/path-to-regexp/dist/index.js:237:30)
+  originalPath: '/api/*'
+crash loop detected
+2025-11-04T01:31:26Z error: The deployment is crash looping. This can happen if the run command fails or exits immediately after starting. Check the logs for more information.
