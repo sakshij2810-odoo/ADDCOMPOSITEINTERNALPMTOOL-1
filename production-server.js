@@ -37,7 +37,7 @@ app.use((req, res, next) => {
 app.use(
   "/api/v1",
   createProxyMiddleware({
-    target: "http://localhost:3000",
+    target: "http://localhost:3100",
     changeOrigin: true,
     secure: false,
     logLevel: "debug",
@@ -45,7 +45,7 @@ app.use(
     proxyTimeout: 10000,
     onProxyReq: (proxyReq, req, res) => {
       console.log(
-        `🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3000`,
+        `🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3100`,
       );
     },
     onError: (err, req, res) => {
@@ -74,7 +74,7 @@ app.use(
 app.use(
   "/socket.io",
   createProxyMiddleware({
-    target: "http://localhost:3000",
+    target: "http://localhost:3100",
     changeOrigin: true,
     secure: false,
     ws: true,
@@ -144,11 +144,11 @@ const server = app.listen(PORT, "0.0.0.0", () => {
 const backendServices = [
   {
     name: "API Gateway",
-    port: "3000",
+    port: "3100",
     cwd: path.join(__dirname, "ADDCOMP PM TOOL/Nove_Backend"),
     command: "node",
     args: ["simple-api-gateway-with-socket.js"],
-    env: { PORT: "3000" },
+    env: { PORT: "3100" },
   },
   {
     name: "Auth Service",
@@ -282,11 +282,12 @@ function startBackendService(service) {
     console.error(`❌ Failed to start ${service.name}:`, err.message);
   });
 
-  proc.on("exit", (code) => {
+  proc.on("exit", (code, signal) => {
+    console.log(
+      `[${service.name}] Process exited - Code: ${code}, Signal: ${signal}`,
+    );
     if (!shutdownInitiated && code !== 0) {
-      console.error(
-        `❌ ${service.name} exited with code ${code}. Restarting in 10s...`,
-      );
+      console.error(`❌ ${service.name} crashed. Restarting in 10s...`);
       setTimeout(() => startBackendService(service), 10000);
     }
   });

@@ -6,58 +6,62 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3100;
 
 // Path to built frontend files
-const FRONTEND_BUILD_PATH = path.join(__dirname, '../Nove_Frontend/dist');
+const FRONTEND_BUILD_PATH = path.join(__dirname, "../Nove_Frontend/dist");
 
 // Get Replit domain from environment
-const REPLIT_DOMAIN = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
-const PUBLISHED_DOMAIN = 'addcompositeinternalpmtool-1-sakshijadhav26.replit.app';
+const REPLIT_DOMAIN =
+  process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
+const PUBLISHED_DOMAIN =
+  "addcompositeinternalpmtool-1-sakshijadhav26.replit.app";
 
 // Initialize Socket.IO
 const io = new Server(server, {
   cors: {
     origin: [
-      "http://localhost:8004", 
+      "http://localhost:8004",
       "http://localhost:8005",
       "http://localhost:5000",
       `https://${REPLIT_DOMAIN}`,
       `https://${REPLIT_DOMAIN}:5000`,
       `https://${REPLIT_DOMAIN}:3000`,
       `https://${PUBLISHED_DOMAIN}`,
-      `http://${PUBLISHED_DOMAIN}`
+      `http://${PUBLISHED_DOMAIN}`,
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
-    allowedHeaders: ["Content-Type", "Authorization", "auth-token"]
+    allowedHeaders: ["Content-Type", "Authorization", "auth-token"],
   },
   transports: ["polling", "websocket"],
   allowEIO3: true,
   pingTimeout: 20000,
   pingInterval: 25000,
-  maxHttpBufferSize: 1e6
+  maxHttpBufferSize: 1e6,
 });
 
 // Middleware - Updated CORS for Socket.IO compatibility
-app.use(cors({
-  origin: [
-    "http://localhost:8004", 
-    "http://localhost:8005",
-    "http://localhost:5000",
-    `https://${REPLIT_DOMAIN}`,
-    `https://${REPLIT_DOMAIN}:5000`,
-    `https://${REPLIT_DOMAIN}:3000`,
-    `https://${PUBLISHED_DOMAIN}`,
-    `http://${PUBLISHED_DOMAIN}`
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  credentials: true,
-  allowedHeaders: ["Content-Type", "Authorization", "auth-token"]
-}));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:8004",
+      "http://localhost:8005",
+      "http://localhost:5000",
+      `https://${REPLIT_DOMAIN}`,
+      `https://${REPLIT_DOMAIN}:5000`,
+      `https://${REPLIT_DOMAIN}:3000`,
+      `https://${PUBLISHED_DOMAIN}`,
+      `http://${PUBLISHED_DOMAIN}`,
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "auth-token"],
+  }),
+);
 // DON'T parse JSON for authentication routes - let auth service handle it
 app.use((req, res, next) => {
-  if (req.originalUrl.startsWith('/api/v1/authentication')) {
+  if (req.originalUrl.startsWith("/api/v1/authentication")) {
     return next(); // Skip JSON parsing for auth routes
   }
   express.json()(req, res, next); // Parse JSON for other routes
@@ -92,14 +96,16 @@ app.use(express.static(FRONTEND_BUILD_PATH));
 // This must come AFTER all API routes are defined
 
 // Socket.IO connection handling
-console.log(`🔌 [SOCKET] Socket.IO initialized with CORS for domain: ${REPLIT_DOMAIN}`);
+console.log(
+  `🔌 [SOCKET] Socket.IO initialized with CORS for domain: ${REPLIT_DOMAIN}`,
+);
 console.log(`🔌 [SOCKET] Allowed origins:`, [
-  "http://localhost:8004", 
+  "http://localhost:8004",
   "http://localhost:8005",
   "http://localhost:5000",
   `https://${REPLIT_DOMAIN}`,
   `https://${REPLIT_DOMAIN}:5000`,
-  `https://${REPLIT_DOMAIN}:3000`
+  `https://${REPLIT_DOMAIN}:3000`,
 ]);
 
 io.on("connection", (socket) => {
@@ -126,14 +132,22 @@ io.on("connection", (socket) => {
   socket.on("user_join", (data) => {
     console.log("👤 [SOCKET] User joined:", data);
     socket.broadcast.emit("user_joined", data);
-    socket.broadcast.emit("user_status", { user_uuid: data.user_uuid, isOnline: true, timestamp: new Date() });
+    socket.broadcast.emit("user_status", {
+      user_uuid: data.user_uuid,
+      isOnline: true,
+      timestamp: new Date(),
+    });
   });
 
   // Handle user leave
   socket.on("user_leave", (data) => {
     console.log("👋 [SOCKET] User left:", data);
     socket.broadcast.emit("user_left", data);
-    socket.broadcast.emit("user_status", { user_uuid: data.user_uuid, isOnline: false, timestamp: new Date() });
+    socket.broadcast.emit("user_status", {
+      user_uuid: data.user_uuid,
+      isOnline: false,
+      timestamp: new Date(),
+    });
   });
 
   // Handle disconnect
@@ -152,7 +166,7 @@ function createDirectProxy(targetPort) {
   return (req, res) => {
     // Log ALL requests for debugging
     console.log(
-      `🔄 [GATEWAY] Proxying ${req.method} ${req.originalUrl} to port ${targetPort}`
+      `🔄 [GATEWAY] Proxying ${req.method} ${req.originalUrl} to port ${targetPort}`,
     );
     console.log(`📦 [GATEWAY] Request body:`, req.body);
     console.log(`📋 [GATEWAY] Request headers:`, req.headers);
@@ -173,7 +187,7 @@ function createDirectProxy(targetPort) {
     const proxyReq = http.request(options, (proxyRes) => {
       // Log ALL responses for debugging
       console.log(
-        `✅ [GATEWAY] Response from port ${targetPort}: ${proxyRes.statusCode}`
+        `✅ [GATEWAY] Response from port ${targetPort}: ${proxyRes.statusCode}`,
       );
       console.log(`📋 [GATEWAY] Response headers:`, proxyRes.headers);
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
@@ -198,7 +212,7 @@ function createDirectProxy(targetPort) {
     proxyReq.on("error", (err) => {
       console.error(
         `❌ [GATEWAY] Proxy error for port ${targetPort}:`,
-        err.message
+        err.message,
       );
       if (!res.headersSent) {
         res.status(503).json({
@@ -218,7 +232,7 @@ function createDirectProxy(targetPort) {
     ) {
       // Stream the request data directly for file uploads
       req.pipe(proxyReq);
-    } else if (req.originalUrl.startsWith('/api/v1/authentication')) {
+    } else if (req.originalUrl.startsWith("/api/v1/authentication")) {
       // For authentication routes, stream the raw body directly
       console.log(`🔄 [GATEWAY] Streaming raw body for auth route`);
       req.pipe(proxyReq);
@@ -228,7 +242,7 @@ function createDirectProxy(targetPort) {
         // Use already parsed body
         const body = JSON.stringify(req.body);
         // Update Content-Length header to match the stringified body
-        options.headers['content-length'] = Buffer.byteLength(body);
+        options.headers["content-length"] = Buffer.byteLength(body);
         proxyReq.write(body);
         proxyReq.end();
       } else {
@@ -252,7 +266,7 @@ app.use("/api/v1/projects", (req, res) => {
   const originalUrl = req.originalUrl;
   req.originalUrl = originalUrl.replace(
     "/api/v1/projects/get-projects",
-    "/api/v1/project"
+    "/api/v1/project",
   );
   createDirectProxy(3003)(req, res);
 });
@@ -301,32 +315,48 @@ app.use("/api/v1/general", createDirectProxy(3005)); // Using company service fo
 // Catch-all: Serve React app for all non-API routes (client-side routing)
 app.use((req, res, next) => {
   // If path doesn't start with /api, serve the React app
-  if (!req.path.startsWith('/api')) {
-    return res.sendFile(path.join(FRONTEND_BUILD_PATH, 'index.html'));
+  if (!req.path.startsWith("/api")) {
+    return res.sendFile(path.join(FRONTEND_BUILD_PATH, "index.html"));
   }
   next();
 });
 
-// Start server - bind to 0.0.0.0 for Replit deployment
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 API Gateway with Socket.IO running on port ${PORT}`);
-  console.log(`🌐 Gateway URL: http://0.0.0.0:${PORT}`);
-  if (REPLIT_DOMAIN) {
-    console.log(`🌍 External URL: https://${REPLIT_DOMAIN}`);
+// Add port checking before starting server
+const checkPort = require("net").createServer();
+
+checkPort.once("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`❌ Port ${PORT} is already in use by another process`);
+    console.error(`💡 Try: kill -9 $(lsof -t -i:3000)`);
+    process.exit(1);
   }
-  console.log(`🔌 Socket.IO enabled for real-time communication`);
-  console.log(`📡 Proxying requests to microservices...`);
-  console.log(`   Auth Service: http://localhost:3001`);
-  console.log(`   User Service: http://localhost:3002`);
-  console.log(`   Project Service: http://localhost:3003`);
-  console.log(`   Task Service: http://localhost:3004`);
-  console.log(`   Company Service: http://localhost:3005`);
-  console.log(`   Leads Service: http://localhost:3006`);
-  console.log(`   Analytics Service: http://localhost:3007`);
-  console.log(`   Security Service: http://localhost:3008`);
-  console.log(`   Conversation Service: http://localhost:3009`);
-  console.log(`   Google Integration Service: http://localhost:3010`);
 });
+
+checkPort.once("listening", () => {
+  checkPort.close();
+  // Now start the actual server
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`🚀 API Gateway with Socket.IO running on port ${PORT}`);
+    console.log(`🌐 Gateway URL: http://0.0.0.0:${PORT}`);
+    if (REPLIT_DOMAIN) {
+      console.log(`🌍 External URL: https://${REPLIT_DOMAIN}`);
+    }
+    console.log(`🔌 Socket.IO enabled for real-time communication`);
+    console.log(`📡 Proxying requests to microservices...`);
+    console.log(`   Auth Service: http://localhost:3001`);
+    console.log(`   User Service: http://localhost:3002`);
+    console.log(`   Project Service: http://localhost:3003`);
+    console.log(`   Task Service: http://localhost:3004`);
+    console.log(`   Company Service: http://localhost:3005`);
+    console.log(`   Leads Service: http://localhost:3006`);
+    console.log(`   Analytics Service: http://localhost:3007`);
+    console.log(`   Security Service: http://localhost:3008`);
+    console.log(`   Conversation Service: http://localhost:3009`);
+    console.log(`   Google Integration Service: http://localhost:3010`);
+  });
+});
+
+checkPort.listen(PORT, "0.0.0.0");
 
 // Graceful shutdown
 process.on("SIGINT", () => {
