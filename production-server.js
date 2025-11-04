@@ -297,8 +297,24 @@ function startBackendService(service) {
   const proc = spawn(service.command, service.args, {
     cwd: service.cwd,
     env: serviceEnv,
-    stdio: "inherit",
+    stdio: ["ignore", "pipe", "pipe"], // Capture stdout and stderr
   });
+
+  // Log stdout from service
+  if (proc.stdout) {
+    proc.stdout.on("data", (data) => {
+      const output = data.toString().trim();
+      console.log(`[${service.name}] ${output}`);
+    });
+  }
+
+  // Log stderr from service
+  if (proc.stderr) {
+    proc.stderr.on("data", (data) => {
+      const output = data.toString().trim();
+      console.error(`[${service.name}] ERROR: ${output}`);
+    });
+  }
 
   proc.on("error", (err) => {
     console.error(`❌ [BACKEND] Failed to start ${service.name}:`, err.message);

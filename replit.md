@@ -4,7 +4,15 @@ This project is an internal project management (PM) tool for Addcomposites, desi
 
 # Recent Changes
 
-## November 4, 2025 - Enhanced Error Logging & Debugging
+## November 4, 2025 - Production Deployment Fix & Enhanced Logging
+
+### Production Backend Service Startup Fix
+- **Root Cause Identified**: Backend services were failing silently in production because `stdio: "inherit"` doesn't capture output in Replit's autoscale deployment
+- **Solution**: Changed `production-server.js` to explicitly capture stdout/stderr from spawned backend services
+  - Changed stdio from `"inherit"` to `["ignore", "pipe", "pipe"]`
+  - Added stdout/stderr event handlers to log all service output with `[Service Name]` prefix
+  - Service errors now visible in deployment logs for debugging
+- **Impact**: Production deployments will now show exactly why backend services fail to start
 
 ### Comprehensive Error Detection System
 - **Frontend (ConfigurationProvider.tsx)**: Added intelligent HTML vs JSON response detection

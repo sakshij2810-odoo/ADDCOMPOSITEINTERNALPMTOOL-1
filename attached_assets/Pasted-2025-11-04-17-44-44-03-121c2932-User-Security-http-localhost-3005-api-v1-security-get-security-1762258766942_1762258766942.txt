@@ -1,0 +1,164 @@
+2025-11-04 17:44:44.03
+121c2932
+User
+🔒 Security: http://localhost:3005/api/v1/security/get-security-settings
+2025-11-04 17:44:44.03
+121c2932
+User
+⚙️ Settings: http://localhost:3005/api/v1/settings/get-application-settings
+2025-11-04 17:44:44.11
+121c2932
+User
+✅ Connected to database successfully!
+2025-11-04 17:44:44.85
+121c2932
+User
+📨 GET /api/v1/companyInformation/get-public-company-information - Path: /api/v1/companyInformation/get-public-company-information
+2025-11-04 17:44:44.89
+121c2932
+User
+🚀 Auth service running on port 3001
+2025-11-04 17:44:44.89
+121c2932
+User
+📡 Bound to 0.0.0.0 for external access
+2025-11-04 17:44:44.89
+121c2932
+User
+📊 Database: Connected to PostgreSQL
+2025-11-04 17:44:44.93
+121c2932
+User
+📨 GET /assets/common-CAObGQSC.js - Path: /assets/common-CAObGQSC.js
+2025-11-04 17:44:45.29
+121c2932
+User
+📨 GET /assets/sign-in-CmYoVcxj.js - Path: /assets/sign-in-CmYoVcxj.js
+2025-11-04 17:44:45.29
+121c2932
+User
+📨 GET /assets/countries-Bf7aSDZv.js - Path: /assets/countries-Bf7aSDZv.js
+2025-11-04 17:44:45.29
+121c2932
+User
+📨 GET /assets/editor-CxEezY7_.js - Path: /assets/editor-CxEezY7_.js
+2025-11-04 17:44:45.29
+121c2932
+User
+📨 GET /assets/LoadingButton-B-OZmWRx.js - Path: /assets/LoadingButton-B-OZmWRx.js
+2025-11-04 17:44:45.30
+121c2932
+User
+📨 GET /assets/MobileDateTimePicker-BGaDGCE9.js - Path: /assets/MobileDateTimePicker-BGaDGCE9.js
+2025-11-04 17:44:45.30
+121c2932
+User
+📨 GET /assets/upload-avatar-CkYu8x88.js - Path: /assets/upload-avatar-CkYu8x88.js
+2025-11-04 17:44:45.30
+121c2932
+User
+📨 GET /assets/upload-C8l3YZXa.js - Path: /assets/upload-C8l3YZXa.js
+2025-11-04 17:44:45.30
+121c2932
+User
+📨 GET /assets/public-sans-latin-wght-normal-RswtdM0r.woff2 - Path: /assets/public-sans-latin-wght-normal-RswtdM0r.woff2
+2025-11-04 17:44:45.35
+121c2932
+User
+📨 GET /assets/index-z3I8s9wK.js - Path: /assets/index-z3I8s9wK.js
+2025-11-04 17:44:45.35
+121c2932
+User
+📨 GET /assets/jwt-reset-password-view-BCEx39dq.js - Path: /assets/jwt-reset-password-view-BCEx39dq.js
+2025-11-04 17:44:45.35
+121c2932
+User
+📨 GET /assets/image-Cf_aieCh.js - Path: /assets/image-Cf_aieCh.js
+2025-11-04 17:44:45.64
+121c2932
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-04 17:44:47.85
+121c2932
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-04 17:44:47.87
+121c2932
+User
+📨 GET /assets/index-D4wAMu9d.css - Path: /assets/index-D4wAMu9d.css
+2025-11-04 17:44:51.21
+121c2932
+User
+📨 GET /auth/jwt/sign-in?returnTo=%2F - Path: /auth/jwt/sign-in
+2025-11-04 17:44:51.21
+121c2932
+User
+🌐 Serving SPA for: /auth/jwt/sign-in?returnTo=%2F
+2025-11-04 17:44:51.54
+121c2932
+User
+📨 GET /assets/index-D4wAMu9d.css - Path: /assets/index-D4wAMu9d.css
+2025-11-04 17:44:51.56
+121c2932
+User
+📨 GET /assets/index-BHnLlT9L.js - Path: /assets/index-BHnLlT9L.js
+2025-11-04 17:44:52.63
+121c2932
+User
+📨 GET /assets/common-CAObGQSC.js - Path: /assets/common-CAObGQSC.js
+2025-11-04 17:44:52.64
+121c2932
+User
+📨 GET /api/v1/companyInformation/get-public-company-information - Path: /api/v1/companyInformation/get-public-company-information
+2025-11-04 17:44:52.64
+121c2932
+User
+📨 GET /favicon.ico - Path: /favicon.ico
+2025-11-04 17:44:52.99
+121c2932
+User
+📨 GET /assets/public-sans-latin-wght-normal-RswtdM0r.woff2 - Path: /assets/public-sans-latin-wght-normal-RswtdM0r.woff2
+2025-11-04 17:44:53.00
+121c2932
+User
+📨 GET /assets/jwt-reset-password-view-BCEx39dq.js - Path: /assets/jwt-reset-password-view-BCEx39dq.js
+2025-11-04 17:44:53.00
+121c2932
+User
+📨 GET /assets/image-Cf_aieCh.js - Path: /assets/image-Cf_aieCh.js
+2025-11-04 17:44:53.00
+121c2932
+User
+📨 GET /assets/MobileDateTimePicker-BGaDGCE9.js - Path: /assets/MobileDateTimePicker-BGaDGCE9.js
+2025-11-04 17:44:53.00
+121c2932
+User
+📨 GET /assets/countries-Bf7aSDZv.js - Path: /assets/countries-Bf7aSDZv.js
+2025-11-04 17:44:53.01
+121c2932
+User
+📨 GET /assets/upload-C8l3YZXa.js - Path: /assets/upload-C8l3YZXa.js
+2025-11-04 17:44:53.01
+121c2932
+User
+📨 GET /assets/upload-avatar-CkYu8x88.js - Path: /assets/upload-avatar-CkYu8x88.js
+2025-11-04 17:44:53.01
+121c2932
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-04 17:44:53.01
+121c2932
+User
+📨 GET /assets/index-z3I8s9wK.js - Path: /assets/index-z3I8s9wK.js
+2025-11-04 17:44:53.01
+121c2932
+User
+📨 GET /assets/editor-CxEezY7_.js - Path: /assets/editor-CxEezY7_.js
+2025-11-04 17:44:53.01
+121c2932
+User
+📨 GET /assets/sign-in-CmYoVcxj.js - Path: /assets/sign-in-CmYoVcxj.js
+2025-11-04 17:44:53.02
+121c2932
+User
+📨 GET /assets/LoadingButton-B-OZmWRx.js - Path: /assets/LoadingButton-B-OZmWRx.js
