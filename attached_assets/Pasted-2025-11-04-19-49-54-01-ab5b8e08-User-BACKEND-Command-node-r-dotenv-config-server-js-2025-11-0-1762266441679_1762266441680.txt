@@ -1,0 +1,167 @@
+2025-11-04 19:49:54.01
+ab5b8e08
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-04 19:49:55.71
+ab5b8e08
+User
+✅ [BACKEND] Conversation Service process spawned (PID will be shown by service)
+2025-11-04 19:53:22.51
+ab5b8e08
+User
+[Conversation Service] [dotenv@17.2.2] injecting env (0) from .env -- tip: ⚙️ override existing env vars with { override: true }
+2025-11-04 19:53:24.51
+ab5b8e08
+User
+[Conversation Service] 💬 Conversation Service running on port 3009
+2025-11-04 19:53:24.51
+ab5b8e08
+User
+🌐 Service URL: http://0.0.0.0:3009
+2025-11-04 19:53:43.91
+ab5b8e08
+User
+[Security Service] ✅ Connected to database successfully
+2025-11-04 19:53:44.81
+ab5b8e08
+User
+[Security Service] 🚀 Security service running on port 3008
+2025-11-04 19:53:44.81
+ab5b8e08
+User
+📡 Health check: http://localhost:3008/health
+2025-11-04 19:53:44.81
+ab5b8e08
+User
+[Security Service] 📋 User roles endpoint: http://localhost:3008/get-user-roles
+2025-11-04 19:53:44.81
+ab5b8e08
+User
+📋 Role groups endpoint: http://localhost:3008/get-role-group
+2025-11-04 19:54:59.01
+ab5b8e08
+User
+[Analytics Service] 📊 Analytics service running on port 3007
+2025-11-04 19:54:59.01
+ab5b8e08
+User
+[Analytics Service] 📡 Bound to 0.0.0.0 for external access
+2025-11-04 19:54:59.01
+ab5b8e08
+User
+[Analytics Service] 📊 Health check: http://localhost:3007/health
+2025-11-04 19:54:59.01
+ab5b8e08
+User
+📊 Analytics API: http://localhost:3007/api/v1/analytics/get-analytics
+2025-11-04 19:55:11.01
+ab5b8e08
+User
+[Leads Service] 📋 Leads service running on port 3006
+2025-11-04 19:55:11.01
+ab5b8e08
+User
+📡 Bound to 0.0.0.0 for external access
+2025-11-04 19:55:11.01
+ab5b8e08
+User
+📊 Health check: http://localhost:3006/health
+2025-11-04 19:55:11.01
+ab5b8e08
+User
+📋 Leads API: http://localhost:3006/api/v1/lead/get-leads
+2025-11-04 19:55:18.61
+ab5b8e08
+User
+[User Service] 🚀 User service running on port 3002
+2025-11-04 19:55:18.61
+ab5b8e08
+User
+[User Service] 📊 Database: Connected to PostgreSQL
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+[User Service] ERROR: ❌ Database connection failed: PrismaClientInitializationError: Can't reach database server at `ep-raspy-field-a5wywuz3.us-east-2.aws.neon.tech:5432`
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+Please make sure your database server is running at `ep-raspy-field-a5wywuz3.us-east-2.aws.neon.tech:5432`.
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+at t (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service/node_modules/@prisma/client/runtime/library.js:112:2488)
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+at async Server. (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service/working-user-server.js:891:5) {
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+clientVersion: '5.22.0',
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+errorCode: 'P1001'
+2025-11-04 19:55:38.61
+ab5b8e08
+User
+}
+2025-11-04 19:55:42.71
+ab5b8e08
+User
+[Task Service] 🚀 Task service running on port 3004
+2025-11-04 19:55:42.71
+ab5b8e08
+User
+📊 Database: Connected to PostgreSQL
+2025-11-04 19:56:02.51
+ab5b8e08
+User
+[Task Service] ✅ Connected to database successfully!
+2025-11-04 19:56:05.21
+ab5b8e08
+User
+[Project Service] 🚀 [PROJECT SERVICE] Server running on port 3003
+2025-11-04 19:56:06.01
+ab5b8e08
+User
+[Project Service] 🔗 [PROJECT SERVICE] Health check: http://localhost:3003/health
+2025-11-04 19:56:06.01
+ab5b8e08
+User
+📊 [PROJECT SERVICE] Database connected: Yes
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+[Company Service] 🏢 Enhanced Company Information service running on port 3005
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+📡 Bound to 0.0.0.0 for external access
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+📊 Health check: http://localhost:3005/health
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+🏢 Company Info: http://localhost:3005/api/v1/companyInformation/get-public-company-information
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+🏢 Branch Offices: http://localhost:3005/api/v1/branch/get-branches
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+👥 Users: http://localhost:3005/api/v1/user/get-users
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+🔒 Security: http://localhost:3005/api/v1/security/get-security-settings
+2025-11-04 19:56:14.71
+ab5b8e08
+User
+⚙️ Settings: http://localhost:3005/api/v1/settings/get-application-settings
