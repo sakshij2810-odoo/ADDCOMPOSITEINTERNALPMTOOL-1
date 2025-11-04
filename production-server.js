@@ -167,8 +167,8 @@ const backendServices = [
     port: "3100",
     cwd: path.join(__dirname, "ADDCOMP PM TOOL/Nove_Backend"),
     command: "node",
-    args: ["simple-api-gateway-with-socket.js"],
-    env: { PORT: "3100" },
+    args: ["-r", "dotenv/config", "simple-api-gateway-with-socket.js"],
+    env: { PORT: "3100", DOTENV_CONFIG_PATH: ".env" },
   },
   {
     name: "Auth Service",
