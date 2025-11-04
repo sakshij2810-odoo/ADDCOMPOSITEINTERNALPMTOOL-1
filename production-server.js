@@ -51,7 +51,7 @@ const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dis
 app.use(express.static(frontendDistPath));
 
 // 4. SPA fallback - THIS MUST BE LAST - serves index.html for all unmatched routes
-app.get('*', (req, res) => {
+app.use((req, res) => {
   res.sendFile(path.join(frontendDistPath, 'index.html'));
 });
 
