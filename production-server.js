@@ -67,17 +67,20 @@ const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dis
 app.use(express.static(frontendDistPath));
 
 // 4. Catch-all for API routes that weren't handled by proxy (backend not ready)
-app.use('/api/*', (req, res) => {
-  console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
-  res.status(503).json({
-    success: false,
-    error: {
-      code: 'BACKEND_SERVICE_UNAVAILABLE',
-      message: 'Backend services are starting up. Please wait a moment and refresh.',
-      service: 'API Gateway',
-      timestamp: new Date().toISOString()
-    }
-  });
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith('/api/')) {
+    console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
+    return res.status(503).json({
+      success: false,
+      error: {
+        code: 'BACKEND_SERVICE_UNAVAILABLE',
+        message: 'Backend services are starting up. Please wait a moment and refresh.',
+        service: 'API Gateway',
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+  next();
 });
 
 // 5. SPA fallback - serves index.html for all non-API routes

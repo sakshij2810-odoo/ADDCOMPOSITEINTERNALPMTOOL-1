@@ -1,0 +1,368 @@
+I can see multiple critical issues from your deployment logs. Let's fix them one by one:
+
+Issue 1: Path Error in Express Route
+The main crash is caused by this error:
+
+text
+PathError [TypeError]: Missing parameter name at index 6: /api/*; 
+Fix: Change the problematic route from /api/* to /api/:
+
+javascript
+// 4. Catch-all for API routes that weren't handled by proxy (backend not ready)
+app.use('/api/', (req, res) => {
+  console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
+  res.status(503).json({
+    success: false,
+    error: {
+      code: 'BACKEND_SERVICE_UNAVAILABLE',
+      message: 'Backend services are starting up. Please wait a moment and refresh.',
+      service: 'API Gateway',
+      timestamp: new Date().toISOString()
+    }
+  });
+});
+Issue 2: Build Script Failures
+The build script is failing because of incorrect paths:
+
+text
+build-for-production.sh: line 15: cd: ADDCOMP PM TOOL/Nove_Backend/microservices/user-service: No such file or directory
+Fix: Update your build-for-production.sh:
+
+bash
+#!/bin/bash
+
+echo "🏗️  Building NOVE Platform for Production..."
+
+# Build frontend
+echo "📦 Building frontend..."
+cd "ADDCOMP PM TOOL/Nove_Frontend" && npm run build:skip-ts
+cd ../..
+
+# Generate all Prisma clients with correct binaries
+echo "🔧 Generating Prisma clients for all microservices..."
+
+# Use absolute paths to avoid cd issues
+cd "$(pwd)/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service" && npx prisma generate
+cd ../../../../..
+
+cd "$(pwd)/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service" && npx prisma generate
+cd ../../../../..
+
+cd "$(pwd)/ADDCOMP PM TOOL/Nove_Backend/microservices/project-service" && npx prisma generate
+cd ../../../../..
+
+cd "$(pwd)/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service" && npx prisma generate
+cd ../../../../..
+
+cd "$(pwd)/ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service" && npx prisma generate
+cd ../../../../..
+
+echo "✅ Build complete!"
+Complete Fixed production-server.js
+Here's the complete fixed version:
+
+javascript
+#!/usr/bin/env node
+
+const express = require('express');
+const { createProxyMiddleware } = require('http-proxy-middleware');
+const path = require('path');
+const { spawn } = require('child_process');
+
+console.log('🚀 Starting NOVE Full-Stack Platform for Production...');
+
+process.env.NODE_ENV = 'production';
+
+const processes = [];
+let shutdownInitiated = false;
+
+// Start Frontend Server FIRST (port 5000 must open immediately for Replit)
+const app = express();
+const PORT = 5000;
+
+// CRITICAL: Middleware order matters!
+
+// 0. Request logging for debugging
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.originalUrl} - Path: ${req.path}`);
+  next();
+});
+
+// 1. API Proxy FIRST - intercepts /api/v1/* before anything else
+app.use('/api/v1', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  logLevel: 'debug',
+  timeout: 10000,
+  proxyTimeout: 10000,
+  onProxyReq: (proxyReq, req, res) => {
+    console.log(`🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3000`);
+  },
+  onError: (err, req, res) => {
+    console.error('❌ Proxy error:', err.message);
+    if (!res.headersSent) {
+      res.status(503).json({
+        success: false,
+        error: {
+          code: 'PROXY_ERROR',
+          message: 'Cannot connect to backend services. They may be starting up.',
+          details: err.message
+        }
+      });
+    }
+  },
+  onProxyRes: (proxyRes, req, res) => {
+    console.log(`✅ Proxy response: ${proxyRes.statusCode} for ${req.originalUrl}`);
+  }
+}));
+
+// 2. Socket.IO Proxy
+app.use('/socket.io', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  ws: true,
+  logLevel: 'error'
+}));
+
+// 3. Serve static files from the built frontend
+const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dist');
+app.use(express.static(frontendDistPath));
+
+// 4. Catch-all for API routes that weren't handled by proxy (backend not ready)
+// FIX: Use '/api/' instead of '/api/*' to avoid path parameter error
+app.use('/api/', (req, res) => {
+  console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
+  res.status(503).json({
+    success: false,
+    error: {
+      code: 'BACKEND_SERVICE_UNAVAILABLE',
+      message: 'Backend services are starting up. Please wait a moment and refresh.',
+      service: 'API Gateway',
+      timestamp: new Date().toISOString()
+    }
+  });
+});
+
+// 5. SPA fallback - serves index.html for all non-API routes
+app.use((req, res) => {
+  console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
+  // Only serve HTML for non-API routes
+  if (!req.originalUrl.startsWith('/api/')) {
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  } else {
+    // This should not happen, but just in case
+    res.status(404).json({
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'API endpoint not found'
+      }
+    });
+  }
+});
+
+// Start the frontend server immediately
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✅ Frontend server running on port ${PORT}`);
+  console.log(`🌍 External URL: https://${process.env.REPLIT_DEV_DOMAIN || 'localhost:5000'}`);
+  console.log(`🔧 Backend services will be accessible via /api/v1 proxy`);
+  
+  // Now start backend services in the background
+  startBackendServicesAsync();
+});
+
+// Backend services configuration
+const backendServices = [
+  {
+    name: 'API Gateway',
+    port: '3000',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend'),
+    command: 'node',
+    args: ['simple-api-gateway-with-socket.js'],
+    env: { PORT: '3000' }
+  },
+  {
+    name: 'Auth Service',
+    port: '3001',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'working-auth-server.js'],
+    env: { AUTH_SERVICE_PORT: '3001', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'User Service',
+    port: '3002',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/user-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'working-user-server.js'],
+    env: { USER_SERVICE_PORT: '3002', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Project Service',
+    port: '3003',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/project-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'project-api-server.js'],
+    env: { PROJECT_SERVICE_PORT: '3003', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Task Service',
+    port: '3004',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/task-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'working-task-server.js'],
+    env: { TASK_SERVICE_PORT: '3004', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Company Service',
+    port: '3005',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'enhanced-company-server.js'],
+    env: { COMPANY_SERVICE_PORT: '3005', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Leads Service',
+    port: '3006',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/leads-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'simple-server.js'],
+    env: { LEADS_SERVICE_PORT: '3006', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Analytics Service',
+    port: '3007',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/analytics-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'simple-server.js'],
+    env: { ANALYTICS_SERVICE_PORT: '3007', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Security Service',
+    port: '3008',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/security-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'server.js'],
+    env: { SECURITY_SERVICE_PORT: '3008', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Conversation Service',
+    port: '3009',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'server.js'],
+    env: { PORT: '3009', DOTENV_CONFIG_PATH: '../../.env' }
+  }
+];
+
+function startBackendServicesAsync() {
+  console.log('🏗️  Starting backend services in the background...');
+  
+  backendServices.forEach((service, index) => {
+    // Stagger service starts to avoid port conflicts
+    setTimeout(() => {
+      startBackendService(service);
+    }, index * 2000);
+  });
+}
+
+function startBackendService(service) {
+  if (shutdownInitiated) return;
+  
+  console.log(`🔄 Starting ${service.name} on port ${service.port}...`);
+  
+  const serviceEnv = {
+    ...process.env,
+    ...service.env
+  };
+  
+  const proc = spawn(service.command, service.args, {
+    cwd: service.cwd,
+    env: serviceEnv,
+    stdio: 'inherit'
+  });
+  
+  proc.on('error', (err) => {
+    console.error(`❌ Failed to start ${service.name}:`, err.message);
+  });
+  
+  proc.on('exit', (code) => {
+    if (!shutdownInitiated && code !== 0) {
+      console.error(`❌ ${service.name} exited with code ${code}. Restarting in 10s...`);
+      setTimeout(() => startBackendService(service), 10000);
+    }
+  });
+  
+  processes.push({ name: service.name, process: proc });
+}
+
+const shutdown = () => {
+  shutdownInitiated = true;
+  console.log('\n🛑 Shutting down all services...');
+  
+  // Close the frontend server
+  server.close();
+  
+  // Kill all backend processes
+  processes.forEach(({ name, process }) => {
+    console.log(`🛑 Stopping ${name}...`);
+    try {
+      process.kill('SIGTERM');
+    } catch (err) {
+      // Already stopped
+    }
+  });
+  
+  setTimeout(() => {
+    processes.forEach(({ name, process }) => {
+      try {
+        process.kill('SIGKILL');
+      } catch (err) {
+        // Already dead
+      }
+    });
+    console.log('✅ All services stopped');
+    process.exit(0);
+  }, 5000);
+};
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+Alternative: Simplified Route Fix
+If you still get path errors, use this simpler approach:
+
+javascript
+// 4. Simplified API catch-all - handle any remaining API routes
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith('/api/')) {
+    console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
+    return res.status(503).json({
+      success: false,
+      error: {
+        code: 'BACKEND_SERVICE_UNAVAILABLE',
+        message: 'Backend services are starting up. Please wait a moment and refresh.',
+        service: 'API Gateway',
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+  next();
+});
+
+// 5. SPA fallback - serves index.html for all non-API routes
+app.use((req, res) => {
+  console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
+  res.sendFile(path.join(frontendDistPath, 'index.html'));
+});
+Key Changes Made:
+Fixed Express route: Changed /api/* to /api/ to avoid path parameter parsing errors
+
+Improved build script: Used absolute paths to prevent directory navigation issues
+
+Enhanced error handling: Better logging and JSON responses for API routes
+
+Added safety checks: Ensure API routes never serve HTML
+
+Deploy these fixes and your production server should start without crashing and properly handle API routes with JSON responses.
