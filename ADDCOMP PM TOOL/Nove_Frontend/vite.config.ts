@@ -8,20 +8,7 @@ import react from '@vitejs/plugin-react-swc';
 const PORT = 5000;
 
 export default defineConfig({
-  plugins: [
-    react(),
-    // checker({
-    //   typescript: true,
-    //   eslint: {
-    //     lintCommand: 'eslint "./src/**/*.{js,jsx,ts,tsx}"',
-    //     dev: { logLevel: ['error'] },
-    //   },
-    //   overlay: {
-    //     position: 'tl',
-    //     initialIsOpen: false,
-    //   },
-    // }),
-  ],
+  plugins: [react()],
   optimizeDeps: {
     include: ['@tinymce/tinymce-react', 'juice'],
     esbuildOptions: {
@@ -72,8 +59,8 @@ export default defineConfig({
       },
     },
   },
-  preview: { 
-    port: PORT, 
+  preview: {
+    port: PORT,
     host: '0.0.0.0',
     allowedHosts: [
       'addcompositeinternalpmtool-1-sakshijadhav26.replit.app', // Published production domain
