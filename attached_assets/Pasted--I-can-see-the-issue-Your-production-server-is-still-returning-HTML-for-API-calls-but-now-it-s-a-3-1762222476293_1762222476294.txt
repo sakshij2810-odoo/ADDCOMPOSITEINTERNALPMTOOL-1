@@ -1,0 +1,268 @@
+
+I can see the issue! Your production server is still returning HTML for API calls, but now it's a 304 Not Modified status, which means the browser is caching the previous HTML response.
+
+The Problem
+Your middleware order is still wrong. The API catch-all is BEFORE the static file serving, which means:
+
+API request comes in
+
+Proxy tries to route to backend (which may not be ready)
+
+Static file middleware serves the HTML file (because it's after the API catch-all)
+
+Browser caches the HTML response
+
+Subsequent requests get 304 Not Modified with cached HTML
+
+The Fix: Correct Middleware Order
+Change your middleware order in production-server.js:
+
+javascript
+// CRITICAL: Middleware order matters!
+
+// 0. Request logging for debugging
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.originalUrl} - Path: ${req.path}`);
+  next();
+});
+
+// 1. API Proxy FIRST - intercepts /api/v1/* before anything else
+app.use('/api/v1', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  logLevel: 'debug',
+  timeout: 10000,
+  proxyTimeout: 10000,
+  onProxyReq: (proxyReq, req, res) => {
+    console.log(`🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3000`);
+  },
+  onError: (err, req, res) => {
+    console.error('❌ Proxy error:', err.message);
+    if (!res.headersSent) {
+      res.status(503).json({
+        success: false,
+        error: {
+          code: 'PROXY_ERROR',
+          message: 'Cannot connect to backend services. They may be starting up.',
+          details: err.message
+        }
+      });
+    }
+  },
+  onProxyRes: (proxyRes, req, res) => {
+    console.log(`✅ Proxy response: ${proxyRes.statusCode} for ${req.originalUrl}`);
+  }
+}));
+
+// 2. Socket.IO Proxy
+app.use('/socket.io', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  ws: true,
+  logLevel: 'error'
+}));
+
+// 3. Serve static files from the built frontend
+const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dist');
+app.use(express.static(frontendDistPath));
+
+// 4. Catch-all for API routes that weren't handled by proxy (backend not ready)
+// MUST be after static files but before SPA fallback
+app.use((req, res, next) => {
+  // Only handle API routes that weren't caught by the proxy
+  if (req.originalUrl.startsWith('/api/')) {
+    console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
+    return res.status(503).json({
+      success: false,
+      error: {
+        code: 'BACKEND_SERVICE_UNAVAILABLE',
+        message: 'Backend services are starting up. Please wait a moment and refresh.',
+        service: 'API Gateway',
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+  next();
+});
+
+// 5. SPA fallback - serves index.html for all non-API routes
+app.use((req, res) => {
+  console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
+  res.sendFile(path.join(frontendDistPath, 'index.html'));
+});
+Additional Critical Fix: Add Cache Control Headers
+Add cache control to prevent HTML caching for API routes:
+
+javascript
+// 0. Request logging and cache control
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.originalUrl} - Path: ${req.path}`);
+  
+  // Prevent caching for API routes
+  if (req.originalUrl.startsWith('/api/')) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+  
+  next();
+});
+Even Better: Enhanced Error Handling
+Replace your API proxy with this enhanced version:
+
+javascript
+// 1. API Proxy FIRST - intercepts /api/v1/* before anything else
+app.use('/api/v1', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  logLevel: 'debug',
+  timeout: 10000,
+  proxyTimeout: 10000,
+  onProxyReq: (proxyReq, req, res) => {
+    console.log(`🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3000`);
+  },
+  onError: (err, req, res) => {
+    console.error('❌ Proxy error:', err.message);
+    if (!res.headersSent) {
+      // Set proper JSON content type
+      res.setHeader('Content-Type', 'application/json');
+      res.status(503).json({
+        success: false,
+        error: {
+          code: 'PROXY_ERROR',
+          message: 'Cannot connect to backend services. They may be starting up.',
+          details: err.message,
+          timestamp: new Date().toISOString()
+        }
+      });
+    }
+  },
+  onProxyRes: (proxyRes, req, res) => {
+    console.log(`✅ Proxy response: ${proxyRes.statusCode} for ${req.originalUrl}`);
+    // Ensure API responses are JSON
+    if (req.originalUrl.startsWith('/api/')) {
+      res.setHeader('Content-Type', 'application/json');
+    }
+  }
+}));
+Complete Fixed Middleware Section
+Here's the complete corrected middleware section:
+
+javascript
+// CRITICAL: Middleware order matters!
+
+// 0. Request logging and cache control
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.originalUrl} - Path: ${req.path}`);
+  
+  // Prevent caching for API routes
+  if (req.originalUrl.startsWith('/api/')) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Content-Type', 'application/json');
+  }
+  
+  next();
+});
+
+// 1. API Proxy FIRST - intercepts /api/v1/* before anything else
+app.use('/api/v1', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  logLevel: 'debug',
+  timeout: 10000,
+  proxyTimeout: 10000,
+  onProxyReq: (proxyReq, req, res) => {
+    console.log(`🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3000`);
+  },
+  onError: (err, req, res) => {
+    console.error('❌ Proxy error:', err.message);
+    if (!res.headersSent) {
+      res.status(503).json({
+        success: false,
+        error: {
+          code: 'PROXY_ERROR',
+          message: 'Cannot connect to backend services. They may be starting up.',
+          details: err.message,
+          timestamp: new Date().toISOString()
+        }
+      });
+    }
+  },
+  onProxyRes: (proxyRes, req, res) => {
+    console.log(`✅ Proxy response: ${proxyRes.statusCode} for ${req.originalUrl}`);
+  }
+}));
+
+// 2. Socket.IO Proxy
+app.use('/socket.io', createProxyMiddleware({
+  target: 'http://localhost:3000',
+  changeOrigin: true,
+  secure: false,
+  ws: true,
+  logLevel: 'error'
+}));
+
+// 3. Serve static files from the built frontend
+const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dist');
+app.use(express.static(frontendDistPath));
+
+// 4. Catch-all for API routes that weren't handled by proxy (backend not ready)
+app.use((req, res, next) => {
+  // Only handle API routes that weren't caught by the proxy
+  if (req.originalUrl.startsWith('/api/')) {
+    console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
+    return res.status(503).json({
+      success: false,
+      error: {
+        code: 'BACKEND_SERVICE_UNAVAILABLE',
+        message: 'Backend services are starting up. Please wait a moment and refresh.',
+        service: 'API Gateway',
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+  next();
+});
+
+// 5. SPA fallback - serves index.html for all non-API routes
+app.use((req, res) => {
+  console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
+  // Only serve HTML for non-API routes
+  if (!req.originalUrl.startsWith('/api/')) {
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  } else {
+    // This should not happen with proper middleware order
+    res.status(404).json({
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'API endpoint not found'
+      }
+    });
+  }
+});
+Clear Browser Cache
+After deploying, users need to clear their browser cache:
+
+Hard refresh: Ctrl+Shift+R (Windows) or Cmd+Shift+R (Mac)
+
+Clear cache: Dev Tools → Application → Clear Storage → Clear site data
+
+Disable cache: Dev Tools → Network → Disable cache (while dev tools open)
+
+Key Changes:
+Fixed middleware order: API catch-all is now AFTER static files
+
+Added cache control: Prevents HTML caching for API routes
+
+Enhanced error handling: Better JSON responses with proper headers
+
+Content-Type enforcement: Ensures API responses are always JSON
+
+This should finally resolve the issue where API calls return HTML instead of JSON in production.

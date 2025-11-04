@@ -18,9 +18,18 @@ const PORT = 5000;
 
 // CRITICAL: Middleware order matters!
 
-// 0. Request logging for debugging
+// 0. Request logging and cache control
 app.use((req, res, next) => {
   console.log(`📨 ${req.method} ${req.originalUrl} - Path: ${req.path}`);
+  
+  // Prevent caching for API routes
+  if (req.originalUrl.startsWith('/api/')) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Content-Type', 'application/json');
+  }
+  
   next();
 });
 
@@ -85,8 +94,21 @@ app.use((req, res, next) => {
 
 // 5. SPA fallback - serves index.html for all non-API routes
 app.use((req, res) => {
-  console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
-  res.sendFile(path.join(frontendDistPath, 'index.html'));
+  // Double-check: Only serve HTML for non-API routes
+  if (!req.originalUrl.startsWith('/api/')) {
+    console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  } else {
+    // This should not happen with proper middleware order
+    console.log(`❌ API route reached SPA fallback: ${req.originalUrl}`);
+    res.status(404).json({
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'API endpoint not found'
+      }
+    });
+  }
 });
 
 // Start the frontend server immediately
