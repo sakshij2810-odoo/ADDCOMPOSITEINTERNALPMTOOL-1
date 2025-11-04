@@ -51,7 +51,13 @@ const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dis
 app.use(express.static(frontendDistPath));
 
 // 4. SPA fallback - THIS MUST BE LAST - serves index.html for all unmatched routes
-app.use((req, res) => {
+// IMPORTANT: Skip API and socket routes - let them 404 if backend isn't ready
+app.use((req, res, next) => {
+  // Don't serve HTML for API or socket routes
+  if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/')) {
+    return next();
+  }
+  // Serve index.html for all other routes (SPA routing)
   res.sendFile(path.join(frontendDistPath, 'index.html'));
 });
 
