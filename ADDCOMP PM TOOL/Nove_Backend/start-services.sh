@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# start-services.sh =======>
 # Environment variables
 export DATABASE_URL="postgresql://postgres:password@localhost:5432/pm_platform"
 export JWT_SECRET="your-super-secret-jwt-key-change-this-in-production-2024"

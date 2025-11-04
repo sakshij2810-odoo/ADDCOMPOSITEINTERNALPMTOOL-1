@@ -329,7 +329,7 @@ const checkPort = require("net").createServer();
 checkPort.once("error", (err) => {
   if (err.code === "EADDRINUSE") {
     console.error(`❌ Port ${PORT} is already in use by another process`);
-    console.error(`💡 Try: kill -9 $(lsof -t -i:3000)`);
+    console.error(`💡 Try: kill -9 $(lsof -t -i:3100)`);
     process.exit(1);
   }
 });
