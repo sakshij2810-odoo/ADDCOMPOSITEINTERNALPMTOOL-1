@@ -1,0 +1,120 @@
+2025-11-04 21:02:39.25
+770ee8e5
+User
+[API Gateway] Google Integration Service: http://localhost:3010
+2025-11-04 21:02:40.79
+770ee8e5
+User
+🔄 [BACKEND] Starting Auth Service on port 3001...
+2025-11-04 21:02:40.79
+770ee8e5
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service
+2025-11-04 21:02:40.86
+770ee8e5
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-auth-server.js
+2025-11-04 21:02:41.07
+770ee8e5
+User
+✅ [BACKEND] Auth Service process spawned (PID will be shown by service)
+2025-11-04 21:02:42.79
+770ee8e5
+User
+🔄 [BACKEND] Starting User Service on port 3002...
+2025-11-04 21:02:42.79
+770ee8e5
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service
+2025-11-04 21:02:42.79
+770ee8e5
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-user-server.js
+2025-11-04 21:02:43.86
+770ee8e5
+User
+✅ [BACKEND] User Service process spawned (PID will be shown by service)
+2025-11-04 21:02:44.96
+770ee8e5
+User
+🔄 [BACKEND] Starting Project Service on port 3003...
+2025-11-04 21:02:44.96
+770ee8e5
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/project-service
+2025-11-04 21:02:44.96
+770ee8e5
+User
+🔄 [BACKEND] Command: node -r dotenv/config project-api-server.js
+2025-11-04 21:02:46.46
+770ee8e5
+User
+✅ [BACKEND] Project Service process spawned (PID will be shown by service)
+2025-11-04 21:02:53.56
+770ee8e5
+User
+🔄 [BACKEND] Starting Task Service on port 3004...
+2025-11-04 21:02:53.56
+770ee8e5
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service
+2025-11-04 21:02:53.56
+770ee8e5
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-task-server.js
+2025-11-04 21:02:55.46
+770ee8e5
+User
+✅ [BACKEND] Task Service process spawned (PID will be shown by service)
+2025-11-04 21:02:55.46
+770ee8e5
+User
+🔄 [BACKEND] Starting Company Service on port 3005...
+2025-11-04 21:02:56.97
+770ee8e5
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service
+2025-11-04 21:02:56.97
+770ee8e5
+User
+🔄 [BACKEND] Command: node -r dotenv/config enhanced-company-server.js
+2025-11-04 21:03:00.06
+770ee8e5
+User
+🔄 [BACKEND] Starting Leads Service on port 3006...
+2025-11-04 21:03:00.06
+770ee8e5
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-server.js
+2025-11-04 21:03:03.66
+770ee8e5
+User
+✅ [BACKEND] Leads Service process spawned (PID will be shown by service)
+2025-11-04 21:03:03.66
+770ee8e5
+User
+🔄 [BACKEND] Starting Analytics Service on port 3007...
+2025-11-04 21:03:03.66
+770ee8e5
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/analytics-service
+2025-11-04 21:03:03.66
+770ee8e5
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-server.js
+2025-11-04 21:02:59.87
+770ee8e5
+User
+✅ [BACKEND] Company Service process spawned (PID will be shown by service)
+2025-11-04 21:03:00.06
+770ee8e5
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/leads-service
+2025-11-04 21:03:03.42
+770ee8e5
+User
+✅ [BACKEND] Company Service process spawned (PID will be shown by service)
+2025-11-04 21:03:03.52
+770ee8e5
+User
+🔄 [BACKEND] Starting Leads Service on port 3006...
