@@ -1,0 +1,196 @@
+production api and response ======> Request URL
+https://addcompositeinternalpmtool-1-sakshijadhav26.replit.app/api/v1/companyInformation/get-public-company-information
+Request Method
+GET
+Status Code
+304 Not Modified
+Remote Address
+34.117.33.233:443
+Referrer Policy
+strict-origin-when-cross-origin
+accept-ranges
+bytes
+access-control-allow-credentials
+true
+alt-svc
+h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+cache-control
+public, max-age=0
+date
+Tue, 04 Nov 2025 00:33:54 GMT
+etag
+W/"1f9-19a4c38bc50"
+last-modified
+Tue, 04 Nov 2025 00:16:18 GMT
+server
+Google Frontend
+strict-transport-security
+max-age=63072000; includeSubDomains
+vary
+Origin
+via
+1.1 google
+x-cloud-trace-context
+984edccbcc76945afe2d99ca8cc95792
+x-powered-by
+Express
+:authority
+addcompositeinternalpmtool-1-sakshijadhav26.replit.app
+:method
+GET
+:path
+/api/v1/companyInformation/get-public-company-information
+:scheme
+https
+accept
+application/json, text/plain, */*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-US,en;q=0.9
+cookie
+__REPLSHIELD=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQxODQ3MDU3LCJkZXBsb3ltZW50SWQiOiJlOTgzY2VmYi1hNWVjLTQwNTEtYWE1Yi1kYTk0ZTlmNTgwZTEiLCJqdGkiOiJlNTAtZlo0cHU5b1duV05ZNlUxSDIiLCJpYXQiOjE3NjIxNDI4NzgsImV4cCI6MTc2MjIyOTI3OH0.meeCLmbXWZLKRFRzdHBcOM_K5PbcVQ0aMpvUG8wtFNgkCsC-vnP7w9Wqm7ly4ZkarwE8l_n2dr-txk4ovq478Q
+if-modified-since
+Tue, 04 Nov 2025 00:16:18 GMT
+if-none-match
+W/"1f9-19a4c38bc50"
+priority
+u=1, i
+referer
+https://addcompositeinternalpmtool-1-sakshijadhav26.replit.app/auth/jwt/sign-in?returnTo=%2F
+sec-ch-ua
+"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"macOS"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+resposne => <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- <link rel="icon" href="/favicon.ico" /> -->
+    <meta name="theme-color" content="#000000" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Addcomposites oy</title>
+    <script type="module" crossorigin src="/assets/index-Dx1DBAks.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D4wAMu9d.css">
+  </head>
+
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
+
+Development apis and response ========> 
+Request URL
+https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/companyInformation/get-public-company-information
+Request Method
+GET
+Status Code
+304 Not Modified
+Remote Address
+[64:ff9b::225d:dd8e]:443
+Referrer Policy
+strict-origin-when-cross-origin
+access-control-allow-credentials
+true
+content-security-policy
+default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests
+cross-origin-opener-policy
+same-origin
+cross-origin-resource-policy
+same-origin
+date
+Tue, 04 Nov 2025 00:38:37 GMT
+etag
+W/"2b8-PIlCKzu8bnEhjXKVyuk0xDrjHKM"
+origin-agent-cluster
+?1
+ratelimit-limit
+100
+ratelimit-policy
+100;w=900
+ratelimit-remaining
+97
+ratelimit-reset
+671
+referrer-policy
+no-referrer
+replit-cluster
+pike
+strict-transport-security
+max-age=15552000; includeSubDomains
+vary
+Origin
+x-content-type-options
+nosniff
+x-dns-prefetch-control
+off
+x-download-options
+noopen
+x-frame-options
+SAMEORIGIN
+x-permitted-cross-domain-policies
+none
+x-powered-by
+Express
+x-robots-tag
+none, noindex, noarchive, nofollow, nositelinkssearchbox, noimageindex
+x-robots-tag
+none, noindex, noarchive, nofollow, nositelinkssearchbox, noimageindex
+x-xss-protection
+0
+accept
+application/json, text/plain, */*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-US,en;q=0.9
+connection
+keep-alive
+host
+e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev
+if-none-match
+W/"2b8-PIlCKzu8bnEhjXKVyuk0xDrjHKM"
+referer
+https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/
+sec-ch-ua
+"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"macOS"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36
+response => {
+    "success": true,
+    "message": "Company information retrieved successfully",
+    "data": {
+        "id": 3,
+        "company_name": "Addcomposites oy",
+        "preview_logo": "https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png",
+        "preview_fav_icon": "https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png",
+        "company_title": "Additive Manufacturing for Lightweight Structural Components",
+        "company_description": "Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.",
+        "adsense_header_code": null,
+        "created_at": "2025-09-22T19:40:01.142Z",
+        "updated_at": "2025-09-25T14:46:13.544Z"
+    }
+}
+
+i am using replit to build my project, and in my development everthing is working perfect, but when i publish the app, then in production apis are not sending JSON response what would be the reason of it?
