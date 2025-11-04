@@ -1,0 +1,175 @@
+Looking at your logs, I can see the issue! The API Gateway (port 3000) is not starting, which means your API requests are falling through to the static file serving and returning HTML.
+
+The Problem
+From your logs:
+
+✅ Auth Service (3001) started
+
+✅ Security Service (3008) started
+
+❌ API Gateway (3000) NOT started - missing from logs
+
+API requests are hitting the static file middleware and returning HTML
+
+Immediate Fix
+The issue is in your production-server.js backend services configuration. The API Gateway should start FIRST but it's not appearing in the logs.
+
+Replace your backend services array with this:
+
+javascript
+// Backend services configuration - API Gateway MUST be first
+const backendServices = [
+  {
+    name: 'API Gateway',
+    port: '3000',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend'),
+    command: 'node',
+    args: ['simple-api-gateway-with-socket.js'],
+    env: { PORT: '3000' }
+  },
+  {
+    name: 'Auth Service',
+    port: '3001',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'working-auth-server.js'],
+    env: { AUTH_SERVICE_PORT: '3001', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'User Service',
+    port: '3002',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/user-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'working-user-server.js'],
+    env: { USER_SERVICE_PORT: '3002', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Project Service',
+    port: '3003',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/project-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'project-api-server.js'],
+    env: { PROJECT_SERVICE_PORT: '3003', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Task Service',
+    port: '3004',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/task-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'working-task-server.js'],
+    env: { TASK_SERVICE_PORT: '3004', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Company Service',
+    port: '3005',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'enhanced-company-server.js'],
+    env: { COMPANY_SERVICE_PORT: '3005', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Leads Service',
+    port: '3006',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/leads-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'simple-server.js'],
+    env: { LEADS_SERVICE_PORT: '3006', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Analytics Service',
+    port: '3007',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/analytics-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'simple-server.js'],
+    env: { ANALYTICS_SERVICE_PORT: '3007', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Security Service',
+    port: '3008',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/security-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'server.js'],
+    env: { SECURITY_SERVICE_PORT: '3008', DOTENV_CONFIG_PATH: '../../.env' }
+  },
+  {
+    name: 'Conversation Service',
+    port: '3009',
+    cwd: path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service'),
+    command: 'node',
+    args: ['-r', 'dotenv/config', 'server.js'],
+    env: { PORT: '3009', DOTENV_CONFIG_PATH: '../../.env' }
+  }
+];
+Enhanced Debugging Version
+Also update your startBackendServicesAsync function to add better logging:
+
+javascript
+function startBackendServicesAsync() {
+  console.log('🏗️  Starting backend services in the background...');
+  
+  backendServices.forEach((service, index) => {
+    // Stagger service starts to avoid port conflicts
+    setTimeout(() => {
+      console.log(`⏰ Starting ${service.name} in ${index * 2} seconds...`);
+      startBackendService(service);
+    }, index * 2000);
+  });
+}
+
+function startBackendService(service) {
+  if (shutdownInitiated) return;
+  
+  console.log(`🔄 Starting ${service.name} on port ${service.port}...`);
+  console.log(`📁 Directory: ${service.cwd}`);
+  console.log(`⚡ Command: ${service.command} ${service.args.join(' ')}`);
+  
+  const serviceEnv = {
+    ...process.env,
+    ...service.env
+  };
+  
+  const proc = spawn(service.command, service.args, {
+    cwd: service.cwd,
+    env: serviceEnv,
+    stdio: 'inherit'
+  });
+  
+  proc.on('error', (err) => {
+    console.error(`❌ Failed to start ${service.name}:`, err.message);
+    console.error(`📁 Failed in directory: ${service.cwd}`);
+  });
+  
+  proc.on('exit', (code) => {
+    if (!shutdownInitiated && code !== 0) {
+      console.error(`❌ ${service.name} exited with code ${code}. Restarting in 10s...`);
+      setTimeout(() => startBackendService(service), 10000);
+    }
+  });
+  
+  processes.push({ name: service.name, process: proc });
+}
+Quick Test
+Before publishing, test if the API Gateway file exists:
+
+bash
+# In your Replit shell, run:
+ls -la "ADDCOMP PM TOOL/Nove_Backend/simple-api-gateway-with-socket.js"
+If it doesn't exist, you need to fix the file path.
+
+Why This Happens
+Your proxy targets http://localhost:3000 (API Gateway)
+
+If API Gateway isn't running, requests fall through middleware
+
+Static files middleware serves index.html for unmatched routes
+
+Browser caches the HTML response
+
+Publish Now!
+Yes, publish with these fixes. The key is ensuring the API Gateway starts first and actually runs on port 3000.
+
+After publishing, check the logs for:
+
+text
+🚀 API Gateway with Socket.IO running on port 3000
+If you see that, your APIs will return JSON instead of HTML! 🎉
