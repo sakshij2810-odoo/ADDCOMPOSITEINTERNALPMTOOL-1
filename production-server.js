@@ -30,8 +30,10 @@ app.use('/api/v1', createProxyMiddleware({
   changeOrigin: true,
   secure: false,
   logLevel: 'debug',
+  timeout: 10000,
+  proxyTimeout: 10000,
   onProxyReq: (proxyReq, req, res) => {
-    console.log(`🔄 Proxying: ${req.method} ${req.originalUrl} to backend`);
+    console.log(`🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3000`);
   },
   onError: (err, req, res) => {
     console.error('❌ Proxy error:', err.message);
@@ -39,11 +41,15 @@ app.use('/api/v1', createProxyMiddleware({
       res.status(503).json({
         success: false,
         error: {
-          code: 'SERVICE_UNAVAILABLE',
-          message: 'Backend service is starting up, please try again in a moment'
+          code: 'PROXY_ERROR',
+          message: 'Cannot connect to backend services. They may be starting up.',
+          details: err.message
         }
       });
     }
+  },
+  onProxyRes: (proxyRes, req, res) => {
+    console.log(`✅ Proxy response: ${proxyRes.statusCode} for ${req.originalUrl}`);
   }
 }));
 
@@ -60,27 +66,23 @@ app.use('/socket.io', createProxyMiddleware({
 const frontendDistPath = path.join(__dirname, 'ADDCOMP PM TOOL/Nove_Frontend/dist');
 app.use(express.static(frontendDistPath));
 
-// 4. SPA fallback - THIS MUST BE LAST - serves index.html for all unmatched routes
-// IMPORTANT: Use originalUrl to properly detect API routes
-app.use((req, res, next) => {
-  console.log(`🔍 SPA Fallback Check: ${req.method} ${req.originalUrl}`);
-  
-  // Don't serve HTML for API or socket routes - use originalUrl for accurate path checking
-  if (req.originalUrl.startsWith('/api/') || req.originalUrl.startsWith('/socket.io/')) {
-    console.log(`🚫 Blocking HTML for API route: ${req.originalUrl}`);
-    // Return 503 for API routes when backend isn't ready
-    return res.status(503).json({
-      success: false,
-      error: {
-        code: 'BACKEND_UNAVAILABLE',
-        message: 'Backend service is starting up or unavailable. Please try again in a moment.',
-        timestamp: new Date().toISOString()
-      }
-    });
-  }
-  
+// 4. Catch-all for API routes that weren't handled by proxy (backend not ready)
+app.use('/api/*', (req, res) => {
+  console.log(`❌ API route without backend service: ${req.method} ${req.originalUrl}`);
+  res.status(503).json({
+    success: false,
+    error: {
+      code: 'BACKEND_SERVICE_UNAVAILABLE',
+      message: 'Backend services are starting up. Please wait a moment and refresh.',
+      service: 'API Gateway',
+      timestamp: new Date().toISOString()
+    }
+  });
+});
+
+// 5. SPA fallback - serves index.html for all non-API routes
+app.use((req, res) => {
   console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
-  // Serve index.html for all other routes (SPA routing)
   res.sendFile(path.join(frontendDistPath, 'index.html'));
 });
 
