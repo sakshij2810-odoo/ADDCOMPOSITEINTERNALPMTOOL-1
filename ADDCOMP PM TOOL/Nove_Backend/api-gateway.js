@@ -1,3 +1,5 @@
+// api-gateway.js ======================>
+
 const express = require("express");
 const { createProxyMiddleware } = require("http-proxy-middleware");
 const cors = require("cors");
@@ -45,7 +47,7 @@ app.use(
     changeOrigin: true,
     onProxyReq: (proxyReq, req, res) => {
       console.log(
-        `Proxying auth request: ${req.method} ${req.url} -> ${proxyReq.path}`
+        `Proxying auth request: ${req.method} ${req.url} -> ${proxyReq.path}`,
       );
     },
     onError: (err, req, res) => {
@@ -58,7 +60,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // User Service Routes
@@ -69,7 +71,7 @@ app.use(
     changeOrigin: true,
     onProxyReq: (proxyReq, req, res) => {
       console.log(
-        `Proxying user request: ${req.method} ${req.url} -> ${proxyReq.path}`
+        `Proxying user request: ${req.method} ${req.url} -> ${proxyReq.path}`,
       );
     },
     onError: (err, req, res) => {
@@ -82,7 +84,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // Project Service Routes
@@ -101,7 +103,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // Project Create Route
@@ -120,7 +122,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // Task Service Routes
@@ -139,7 +141,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // Company Information Service Routes
@@ -158,7 +160,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // Leads Service Routes
@@ -177,7 +179,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // Analytics Service Routes
@@ -196,7 +198,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // Security Service Routes
@@ -207,7 +209,7 @@ app.use(
     changeOrigin: true,
     onProxyReq: (proxyReq, req, res) => {
       console.log(
-        `Proxying security request: ${req.method} ${req.url} -> ${proxyReq.path}`
+        `Proxying security request: ${req.method} ${req.url} -> ${proxyReq.path}`,
       );
     },
     onError: (err, req, res) => {
@@ -220,7 +222,7 @@ app.use(
         },
       });
     },
-  })
+  }),
 );
 
 // General/Other Routes (for backward compatibility)
@@ -229,7 +231,7 @@ app.use(
   createProxyMiddleware({
     target: "http://localhost:3005", // Using company service for general routes
     changeOrigin: true,
-  })
+  }),
 );
 
 // 404 handler for unmatched routes

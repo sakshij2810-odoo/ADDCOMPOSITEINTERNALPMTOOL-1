@@ -1,0 +1,104 @@
+Looking at your files, I found multiple critical issues that are causing HTML instead of JSON responses. Let me analyze each file:
+
+🚨 Critical Issues Found:
+1. Vite Config Still Targets Port 3000
+In vite.config.ts:
+
+javascript
+proxy: {
+  '/api/v1': {
+    target: 'http://localhost:3000',  // ❌ WRONG - should be 3100
+    changeOrigin: true,
+    secure: false,
+  },
+}
+2. API Gateway Still Has Port 3000 References
+In simple-api-gateway-with-socket.js:
+
+javascript
+const REPLIT_DOMAIN = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
+const PUBLISHED_DOMAIN = "addcompositeinternalpmtool-1-sakshijadhav26.replit.app";
+
+// In CORS origins - still has port 3000 references:
+origin: [
+  // ... other origins ...
+  `https://${REPLIT_DOMAIN}:3000`,  // ❌ Should be 3100
+  // ... other origins ...
+]
+3. Multiple Conflicting API Gateway Files
+You have multiple API gateway files that might be conflicting:
+
+simple-api-gateway-with-socket.js (port 3100)
+
+simple-api-gateway.js (port 3000)
+
+api-gateway.js (port 3000)
+
+direct-proxy.js (port 3000)
+
+🔧 Immediate Fixes Needed:
+1. Update Vite Config
+javascript
+// vite.config.ts - Update both server and preview proxy
+proxy: {
+  '/api/v1': {
+    target: 'http://localhost:3100',  // ✅ CORRECT
+    changeOrigin: true,
+    secure: false,
+  },
+  '/socket.io': {
+    target: 'http://localhost:3100',  // ✅ CORRECT
+    changeOrigin: true,
+    secure: false,
+    ws: true,
+  },
+}
+2. Clean Up API Gateway Files
+Delete or disable these conflicting files:
+
+simple-api-gateway.js
+
+api-gateway.js
+
+direct-proxy.js
+
+3. Update API Gateway CORS
+In simple-api-gateway-with-socket.js:
+
+javascript
+// Update CORS origins to use port 3100
+origin: [
+  "http://localhost:8004",
+  "http://localhost:8005", 
+  "http://localhost:5000",
+  `https://${REPLIT_DOMAIN}`,
+  `https://${REPLIT_DOMAIN}:5000`,
+  `https://${REPLIT_DOMAIN}:3100`,  // ✅ CHANGED FROM 3000
+  `https://${PUBLISHED_DOMAIN}`,
+  `http://${PUBLISHED_DOMAIN}`,
+]
+4. Check Your Deployment Logs
+Look for these messages in your production logs:
+
+text
+🚀 API Gateway with Socket.IO running on port 3100
+✅ Frontend server running on port 5000
+🎯 Root Cause Analysis:
+The issue is mixed port configurations:
+
+Production server proxies to port 3100 ✅
+
+Vite dev server proxies to port 3000 ❌
+
+API Gateway CORS allows port 3000 ❌
+
+Multiple conflicting gateways ❌
+
+🚀 Quick Fix Steps:
+Update Vite config to use port 3100
+
+Delete conflicting gateway files
+
+Update API Gateway CORS to use 3100
+
+Republish

@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:user\" \"npm run dev:project\" \"npm run dev:task\" \"npm run dev:company\" \"npm run dev:leads\" \"npm run dev:analytics\" \"npm run dev:security\" \"npm run dev:conversation\" \"npm run dev:google\"",
-    "dev:gateway": "PORT=3000 node simple-api-gateway-with-socket.js",
+    "dev:gateway": "PORT=3100 node simple-api-gateway-with-socket.js",
     "dev:auth": "cd microservices/auth-service && AUTH_SERVICE_PORT=3001 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config working-auth-server.js",
     "dev:user": "cd microservices/user-service && USER_SERVICE_PORT=3002 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config working-user-server.js",
     "dev:project": "cd microservices/project-service && PROJECT_SERVICE_PORT=3003 DOTENV_CONFIG_PATH=../../.env node -r dotenv/config project-api-server.js",

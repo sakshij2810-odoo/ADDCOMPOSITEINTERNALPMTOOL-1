@@ -1,3 +1,5 @@
+// simple-api-gateway-with-socket.js ======================>
+
 const express = require("express");
 const http = require("http");
 const cors = require("cors");
@@ -26,7 +28,7 @@ const io = new Server(server, {
       "http://localhost:5000",
       `https://${REPLIT_DOMAIN}`,
       `https://${REPLIT_DOMAIN}:5000`,
-      `https://${REPLIT_DOMAIN}:3000`,
+      `https://${REPLIT_DOMAIN}:3100`,
       `https://${PUBLISHED_DOMAIN}`,
       `http://${PUBLISHED_DOMAIN}`,
     ],
@@ -50,7 +52,7 @@ app.use(
       "http://localhost:5000",
       `https://${REPLIT_DOMAIN}`,
       `https://${REPLIT_DOMAIN}:5000`,
-      `https://${REPLIT_DOMAIN}:3000`,
+      `https://${REPLIT_DOMAIN}:3100`,
       `https://${PUBLISHED_DOMAIN}`,
       `http://${PUBLISHED_DOMAIN}`,
     ],
@@ -105,7 +107,7 @@ console.log(`🔌 [SOCKET] Allowed origins:`, [
   "http://localhost:5000",
   `https://${REPLIT_DOMAIN}`,
   `https://${REPLIT_DOMAIN}:5000`,
-  `https://${REPLIT_DOMAIN}:3000`,
+  `https://${REPLIT_DOMAIN}:3100`,
 ]);
 
 io.on("connection", (socket) => {

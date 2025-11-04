@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 
+// view-database.js ======================>
 /**
  * Database Viewer Script
  * This script helps you view your database tables and data in Cursor
  */
 
 const { PrismaClient } = require("@prisma/client");
+const { DatabaseError } = require("pg");
 
 const prisma = new PrismaClient({
   datasources: {
@@ -69,7 +71,7 @@ async function viewDatabase() {
         console.table(users);
       } else {
         console.log(
-          "No users found. Run the setup script to populate sample data."
+          "No users found. Run the setup script to populate sample data.",
         );
       }
     } catch (error) {

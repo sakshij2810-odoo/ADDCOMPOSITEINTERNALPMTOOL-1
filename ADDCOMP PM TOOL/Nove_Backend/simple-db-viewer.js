@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-
+// simple-db-ServiceWorker.js ======================>
 /**
  * Simple Database Viewer Script
  * This script helps you view your database tables and data without Prisma
@@ -37,7 +37,7 @@ async function viewDatabase() {
     for (const table of tablesResult.rows) {
       try {
         const countResult = await client.query(
-          `SELECT COUNT(*) as count FROM ${table.table_name}`
+          `SELECT COUNT(*) as count FROM ${table.table_name}`,
         );
         console.log(`${table.table_name}: ${countResult.rows[0].count} rows`);
       } catch (error) {
@@ -58,7 +58,7 @@ async function viewDatabase() {
         console.table(usersResult.rows);
       } else {
         console.log(
-          "No users found. Run the setup script to populate sample data."
+          "No users found. Run the setup script to populate sample data.",
         );
       }
     } catch (error) {
@@ -82,7 +82,7 @@ async function viewDatabase() {
     } catch (error) {
       console.log(
         "Company information table not found or error:",
-        error.message
+        error.message,
       );
     }
 

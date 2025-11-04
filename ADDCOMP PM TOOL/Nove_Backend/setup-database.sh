@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# setup-database.sh ==================>
+
 # Database Setup Script for PM Platform
 echo "🚀 Setting up PM Platform Database..."
 

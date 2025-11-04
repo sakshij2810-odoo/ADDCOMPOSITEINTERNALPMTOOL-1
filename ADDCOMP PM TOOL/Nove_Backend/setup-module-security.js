@@ -1,3 +1,5 @@
+// setup-module-security.js ======================>
+
 const axios = require("axios");
 
 async function setupModuleSecurity() {
@@ -22,7 +24,7 @@ async function setupModuleSecurity() {
         {
           email: "developer2haleetech@gmail.com",
           password: "12345678",
-        }
+        },
       );
 
       console.log("📊 Current user state:");
@@ -31,15 +33,15 @@ async function setupModuleSecurity() {
       console.log("   Role UUID:", loginResponse.data.data.user.role_uuid);
       console.log(
         "   Module Security Count:",
-        loginResponse.data.data.user.module_security.length
+        loginResponse.data.data.user.module_security.length,
       );
 
       if (loginResponse.data.data.user.module_security.length === 0) {
         console.log(
-          "❌ No module security found! This is why the user can't see Company Information."
+          "❌ No module security found! This is why the user can't see Company Information.",
         );
         console.log(
-          "🔧 The SQL file needs to be executed to set up module security."
+          "🔧 The SQL file needs to be executed to set up module security.",
         );
         console.log("");
         console.log("📋 To fix this, you need to:");
@@ -60,10 +62,10 @@ async function setupModuleSecurity() {
     } catch (loginError) {
       console.log(
         "❌ Login failed:",
-        loginError.response?.data?.error?.message || loginError.message
+        loginError.response?.data?.error?.message || loginError.message,
       );
       console.log(
-        "🔧 This might be because the database connection is not properly configured."
+        "🔧 This might be because the database connection is not properly configured.",
       );
     }
   } catch (error) {

@@ -1,3 +1,4 @@
+// simple-api-gateway.js ======================>
 const express = require("express");
 const http = require("http");
 const cors = require("cors");
@@ -40,7 +41,7 @@ app.get("/", (req, res) => {
 function createDirectProxy(targetPort) {
   return (req, res) => {
     console.log(
-      `🔄 [GATEWAY] Proxying ${req.method} ${req.originalUrl} to port ${targetPort}`
+      `🔄 [GATEWAY] Proxying ${req.method} ${req.originalUrl} to port ${targetPort}`,
     );
     console.log(`🔄 [GATEWAY] Request headers:`, req.headers);
     console.log(`🔄 [GATEWAY] Request body:`, req.body);
@@ -60,7 +61,7 @@ function createDirectProxy(targetPort) {
 
     const proxyReq = http.request(options, (proxyRes) => {
       console.log(
-        `✅ [GATEWAY] Response from port ${targetPort}: ${proxyRes.statusCode}`
+        `✅ [GATEWAY] Response from port ${targetPort}: ${proxyRes.statusCode}`,
       );
       console.log(`✅ [GATEWAY] Response headers:`, proxyRes.headers);
       res.writeHead(proxyRes.statusCode, proxyRes.headers);
@@ -70,7 +71,7 @@ function createDirectProxy(targetPort) {
     proxyReq.on("error", (err) => {
       console.error(
         `❌ [GATEWAY] Proxy error for port ${targetPort}:`,
-        err.message
+        err.message,
       );
       res.status(503).json({
         success: false,

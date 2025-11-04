@@ -1,5 +1,5 @@
+// vite.config.ts ================>
 import path from 'path';
-import checker from 'vite-plugin-checker';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 
@@ -46,13 +46,13 @@ export default defineConfig({
     proxy: {
       // Proxy all API calls to our local API Gateway
       '/api/v1': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:3100',
         changeOrigin: true,
         secure: false,
       },
       // Proxy socket.io connections to backend
       '/socket.io': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:3100',
         changeOrigin: true,
         secure: false,
         ws: true,
@@ -72,13 +72,13 @@ export default defineConfig({
     proxy: {
       // Proxy all API calls to our local API Gateway
       '/api/v1': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:3100',
         changeOrigin: true,
         secure: false,
       },
       // Proxy socket.io connections to backend
       '/socket.io': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:3100',
         changeOrigin: true,
         secure: false,
         ws: true,

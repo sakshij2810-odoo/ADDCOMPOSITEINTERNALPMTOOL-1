@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# build-for-production.sh======> 
+
 echo "🏗️  Building NOVE Platform for Production..."
 
 # Save the root directory
