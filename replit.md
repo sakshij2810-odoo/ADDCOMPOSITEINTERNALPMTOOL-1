@@ -2,6 +2,49 @@
 
 This project is an internal project management (PM) tool for Addcomposites, designed to replace their existing Odoo-based system. Its primary purpose is human resource optimization through AI-powered daily task generation, simplified mobile-first interfaces, and deep integration with the Google ecosystem (Drive, Calendar, Meet, Chat). The tool aims to ensure every employee has 1-3 clear daily tasks while providing comprehensive project management capabilities for managers. The business vision is to streamline operations, improve employee productivity, and enhance communication within the organization.
 
+# Recent Changes
+
+## November 4, 2025 - Port Standardization & Codebase Cleanup
+
+### API Gateway Port Change (3000 → 3100)
+- **Standardized API Gateway to port 3100** across all configuration files
+- Updated `simple-api-gateway-with-socket.js` CORS and Socket.IO configurations
+- Fixed `package.json` dev:gateway script to use PORT=3100
+- Updated `vite.config.ts` proxy configuration (already correct)
+- Updated `production-server.js` proxy configuration (already correct)
+- **Development environment fully operational** with all 11 services running
+
+### Codebase Cleanup (33 files removed)
+**Deleted unnecessary markdown files (5):**
+- Root README.md (empty)
+- PRODUCTION-SYNC-INSTRUCTIONS.md (one-time use)
+- Backend schema-analysis.md (temporary analysis)
+- Frontend README.md (generic template)
+- Frontend ROUTE_IMPLEMENTATION_SUMMARY.md (temporary notes)
+
+**Deleted obsolete backend files (6):**
+- simple-api-gateway.js, simple-gateway.js (old gateway versions)
+- simple-db-viewer.js, view-database.js (debug tools)
+- setup-database.sh (old setup script)
+- test-auth.js, test-proxy.js, test-security.js, quick-test.js (test files)
+- api-gateway.js, deploy.js (old scripts)
+
+**Deleted unused microservice server files (15):**
+- Auth service: 6 old server files
+- User service: 5 old server files  
+- Project service: 4 old server files
+
+**Deleted backup files (1):**
+- schema.prisma.bak
+
+**Preserved files:**
+- replit.md (project memory)
+- PRDV2/* documentation (product requirements)
+- DEPLOYMENT_FLOW.md, PRODUCTION_DEPLOYMENT_FILES.md (deployment docs)
+- Backend README.md, SECURITY.md (technical documentation)
+- simple-api-gateway-with-socket.js (currently in use)
+- All actively used server files per package.json
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -15,7 +58,7 @@ The system employs a microservices architecture, featuring a React-based fronten
 ### Backend Microservices
 
 The backend consists of several Express.js-based microservices, including:
-- **API Gateway**: Handles incoming requests and Socket.IO communication (Port 3000).
+- **API Gateway**: Handles incoming requests and Socket.IO communication (Port 3100).
 - **Authentication Service**: Manages JWT-based authentication with Google OAuth (Port 3001).
 - **User Service**: Manages user profiles and roles (Port 3002).
 - **Project Service**: Oversees project lifecycle management (Port 3003).
@@ -77,12 +120,12 @@ The backend consists of several Express.js-based microservices, including:
 ## Production Deployment Strategy
 
 - **Platform**: Replit Autoscale with single external port (5000).
-- **Architecture**: Unified Express server serves static frontend AND proxies `/api/v1` requests to internal microservices (ports 3000-3010).
+- **Architecture**: Unified Express server serves static frontend AND proxies `/api/v1` requests to internal microservices (ports 3100, 3001-3010).
 - **Build Phase**: `build-for-production.sh` builds frontend to `dist/` and generates all Prisma clients with correct binary targets for Replit's OpenSSL version.
 - **Runtime**: `production-server.js` starts Express server on port 5000 IMMEDIATELY (critical for deployment success), then launches backend services asynchronously with 2-second stagger.
 - **Middleware Order (Critical)**: 
-  1. `/api/v1` proxy → `localhost:3000` (API Gateway)
-  2. `/socket.io` proxy → `localhost:3000` (WebSocket)
+  1. `/api/v1` proxy → `localhost:3100` (API Gateway)
+  2. `/socket.io` proxy → `localhost:3100` (WebSocket)
   3. Static files → serve from `dist/`
   4. `app.get('*')` → serve `index.html` (SPA fallback)
 - **Key Files**: `production-server.js` (runtime), `build-for-production.sh` (build), `DEPLOYMENT_FLOW.md` (documentation)
