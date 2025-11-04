@@ -46,27 +46,46 @@ app.use(
     proxyTimeout: 10000,
     onProxyReq: (proxyReq, req, res) => {
       console.log(
-        `🔄 Proxying: ${req.method} ${req.originalUrl} to backend port 3100`,
+        `🔄 [PROXY] Proxying: ${req.method} ${req.originalUrl} to backend port 3100`,
       );
+      console.log(`🔄 [PROXY] Target: http://localhost:3100${req.originalUrl}`);
     },
     onError: (err, req, res) => {
-      console.error("❌ Proxy error:", err.message);
+      console.error("❌ [PROXY] Proxy error occurred:");
+      console.error(`❌ [PROXY] Error Type: ${err.name}`);
+      console.error(`❌ [PROXY] Error Message: ${err.message}`);
+      console.error(`❌ [PROXY] Error Code: ${err.code}`);
+      console.error(`❌ [PROXY] Request: ${req.method} ${req.originalUrl}`);
+      console.error(`❌ [PROXY] Target: http://localhost:3100${req.originalUrl}`);
+      
+      if (err.code === 'ECONNREFUSED') {
+        console.error("🚨 [PROXY] CRITICAL: Backend API Gateway (port 3100) is not running!");
+        console.error("🚨 [PROXY] This means backend services failed to start.");
+      } else if (err.code === 'ETIMEDOUT') {
+        console.error("🚨 [PROXY] CRITICAL: Backend API Gateway (port 3100) timed out!");
+        console.error("🚨 [PROXY] Backend may be overloaded or crashed.");
+      }
+      
       if (!res.headersSent) {
         res.status(503).json({
           success: false,
           error: {
-            code: "PROXY_ERROR",
+            code: err.code || "PROXY_ERROR",
             message:
               "Cannot connect to backend services. They may be starting up.",
             details: err.message,
+            timestamp: new Date().toISOString(),
+            endpoint: req.originalUrl,
+            target: "http://localhost:3100",
           },
         });
       }
     },
     onProxyRes: (proxyRes, req, res) => {
       console.log(
-        `✅ Proxy response: ${proxyRes.statusCode} for ${req.originalUrl}`,
+        `✅ [PROXY] Response: ${proxyRes.statusCode} for ${req.method} ${req.originalUrl}`,
       );
+      console.log(`✅ [PROXY] Response Headers:`, proxyRes.headers);
     },
   }),
 );
@@ -266,7 +285,9 @@ function startBackendServicesAsync() {
 function startBackendService(service) {
   if (shutdownInitiated) return;
 
-  console.log(`🔄 Starting ${service.name} on port ${service.port}...`);
+  console.log(`🔄 [BACKEND] Starting ${service.name} on port ${service.port}...`);
+  console.log(`🔄 [BACKEND] Working directory: ${service.cwd}`);
+  console.log(`🔄 [BACKEND] Command: ${service.command} ${service.args.join(' ')}`);
 
   const serviceEnv = {
     ...process.env,
@@ -280,20 +301,30 @@ function startBackendService(service) {
   });
 
   proc.on("error", (err) => {
-    console.error(`❌ Failed to start ${service.name}:`, err.message);
+    console.error(`❌ [BACKEND] Failed to start ${service.name}:`, err.message);
+    console.error(`❌ [BACKEND] Error Code:`, err.code);
+    console.error(`❌ [BACKEND] Error Type:`, err.name);
+    console.error(`🚨 [BACKEND] CRITICAL: ${service.name} could not be spawned!`);
   });
 
   proc.on("exit", (code, signal) => {
     console.log(
-      `[${service.name}] Process exited - Code: ${code}, Signal: ${signal}`,
+      `🛑 [BACKEND] ${service.name} exited - Code: ${code}, Signal: ${signal}`,
     );
-    if (!shutdownInitiated && code !== 0) {
-      console.error(`❌ ${service.name} crashed. Restarting in 10s...`);
+    
+    if (code !== 0 && !shutdownInitiated) {
+      console.error(`❌ [BACKEND] ${service.name} crashed with exit code ${code}!`);
+      console.error(`🚨 [BACKEND] CRITICAL: ${service.name} is NOT running!`);
+      console.error(`🚨 [BACKEND] API requests to port ${service.port} will fail!`);
+      console.error(`🔄 [BACKEND] Attempting to restart ${service.name} in 10s...`);
       setTimeout(() => startBackendService(service), 10000);
+    } else if (code === 0) {
+      console.log(`✅ [BACKEND] ${service.name} stopped cleanly.`);
     }
   });
 
   processes.push({ name: service.name, process: proc });
+  console.log(`✅ [BACKEND] ${service.name} process spawned (PID will be shown by service)`);
 }
 
 const shutdown = () => {
