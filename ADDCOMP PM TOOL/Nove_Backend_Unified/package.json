@@ -1,0 +1,30 @@
+{
+  "name": "nove-unified-backend",
+  "version": "2.0.0",
+  "description": "NOVE Platform - Unified Modular Monolith Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "NODE_ENV=development node server.js"
+  },
+  "keywords": [
+    "project-management",
+    "ai-powered",
+    "google-integration",
+    "addcomposites-oy",
+    "modular-monolith"
+  ],
+  "author": "Sakshi Jadhav",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^6.16.2",
+    "axios": "^1.12.2",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3",
+    "socket.io": "^4.8.1"
+  }
+}

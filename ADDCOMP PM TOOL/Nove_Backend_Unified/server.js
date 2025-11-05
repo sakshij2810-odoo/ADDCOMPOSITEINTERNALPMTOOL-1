@@ -1,0 +1,120 @@
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+const config = require("./config/environment");
+const { getDatabaseClient, closeDatabaseConnection } = require("./config/database");
+const corsMiddleware = require("./middleware/cors");
+const requestLogger = require("./middleware/requestLogger");
+const errorHandler = require("./middleware/errorHandler");
+const { createApiResponse } = require("./utils/apiResponse");
+
+const app = express();
+const server = http.createServer(app);
+const PORT = config.port;
+
+console.log(`🚀 [NOVE] Starting NOVE Platform Unified Backend...`);
+console.log(`🌍 [NOVE] Environment: ${config.nodeEnv}`);
+console.log(`📡 [NOVE] Port: ${PORT}`);
+
+const io = new Server(server, {
+  cors: {
+    origin: config.cors.allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "auth-token"],
+  },
+  transports: ["polling", "websocket"],
+  allowEIO3: true,
+  pingTimeout: 20000,
+  pingInterval: 25000,
+  maxHttpBufferSize: 1e6,
+});
+
+app.use(corsMiddleware);
+app.use(requestLogger);
+
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith("/api/v1/authentication")) {
+    return next();
+  }
+  express.json()(req, res, next);
+});
+app.use(express.urlencoded({ extended: true }));
+
+const prisma = getDatabaseClient();
+
+app.get("/health", (req, res) => {
+  res.json(
+    createApiResponse(true, {
+      service: "nove-unified-backend",
+      status: "healthy",
+      port: PORT,
+      environment: config.nodeEnv,
+      timestamp: new Date().toISOString(),
+    })
+  );
+});
+
+app.use("/api/v1/authentication", require("./routes/auth"));
+app.use("/api/v1/user", require("./routes/users"));
+app.use("/api/v1/project", require("./routes/projects"));
+app.use("/api/v1/task", require("./routes/tasks"));
+app.use("/api/v1/companyInformation", require("./routes/company"));
+app.use("/api/v1/branch", require("./routes/company"));
+app.use("/api/v1/settings", require("./routes/company"));
+app.use("/api/v1/lead", require("./routes/leads"));
+app.use("/api/v1/analytics", require("./routes/analytics"));
+app.use("/api/v1/security", require("./routes/security"));
+app.use("/api/v1/conversation", require("./routes/conversations"));
+app.use("/api/v1/google", require("./routes/google"));
+app.use("/api/v1/general", require("./routes/general"));
+
+app.use(errorHandler);
+
+io.on("connection", (socket) => {
+  console.log(`🔌 [SOCKET] Client connected: ${socket.id}`);
+
+  socket.on("disconnect", () => {
+    console.log(`🔌 [SOCKET] Client disconnected: ${socket.id}`);
+  });
+
+  socket.on("join-project-room", (projectId) => {
+    socket.join(`project-${projectId}`);
+    console.log(`🔌 [SOCKET] Client ${socket.id} joined project room: ${projectId}`);
+  });
+
+  socket.on("leave-project-room", (projectId) => {
+    socket.leave(`project-${projectId}`);
+    console.log(`🔌 [SOCKET] Client ${socket.id} left project room: ${projectId}`);
+  });
+});
+
+app.set("io", io);
+
+const shutdown = async (signal) => {
+  console.log(`\n🛑 [NOVE] Received ${signal}, shutting down gracefully...`);
+  
+  server.close(async () => {
+    console.log("🛑 [NOVE] HTTP server closed");
+    await closeDatabaseConnection();
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    console.error("❌ [NOVE] Forced shutdown after timeout");
+    process.exit(1);
+  }, 10000);
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`\n✅ [NOVE] NOVE Platform Unified Backend is running!`);
+  console.log(`📡 [NOVE] Server: http://0.0.0.0:${PORT}`);
+  console.log(`🌍 [NOVE] External URL: https://${config.replit.domain}`);
+  console.log(`🔌 [NOVE] Socket.IO enabled for real-time communication`);
+  console.log(`📊 [NOVE] Health check: http://localhost:${PORT}/health\n`);
+});
+
+module.exports = { app, server, io, prisma };

@@ -1,0 +1,812 @@
+const express = require("express");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const axios = require("axios");
+const { getDatabaseClient } = require("../../config/database");
+const { createApiResponse, createApiError } = require("../../utils/apiResponse");
+const config = require("../../config/environment");
+
+const router = express.Router();
+
+router.get("/health", (req, res) => {
+  res.json(
+    createApiResponse(true, {
+      service: "authentication",
+      status: "healthy",
+    })
+  );
+});
+
+let googleLoginCallCounter = 0;
+let googleLoginCallHistory = [];
+
+router.post("/login", async (req, res) => {
+  try {
+    const prisma = getDatabaseClient();
+    const { email, password } = req.body;
+
+    console.log("Login attempt for:", email);
+
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("MISSING_CREDENTIALS", "Email and password required")
+          )
+        );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        user_fact_id: true,
+        user_uuid: true,
+        email: true,
+        password_hash: true,
+        status: true,
+        role_value: true,
+        role_uuid: true,
+        first_name: true,
+        last_name: true,
+        full_name: true,
+        department: true,
+        mobile: true,
+        branch_name: true,
+        referral_code: true,
+        create_ts: true,
+      },
+    });
+
+    console.log("User found:", user ? "Yes" : "No");
+
+    if (!user) {
+      return res
+        .status(401)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("INVALID_CREDENTIALS", "Invalid email or password")
+          )
+        );
+    }
+
+    const isValidPassword = await bcrypt.compare(password, user.password_hash);
+    console.log("Password valid:", isValidPassword);
+
+    if (!isValidPassword) {
+      return res
+        .status(401)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("INVALID_CREDENTIALS", "Invalid email or password")
+          )
+        );
+    }
+
+    if (user.status !== "ACTIVE") {
+      return res
+        .status(401)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("ACCOUNT_INACTIVE", "Account is inactive")
+          )
+        );
+    }
+
+    let moduleSecurity = [];
+    if (user.role_uuid) {
+      try {
+        moduleSecurity = await prisma.moduleSecurity.findMany({
+          where: {
+            role_uuid: user.role_uuid,
+            status: "ACTIVE",
+          },
+          select: {
+            role_module_id: true,
+            role_module_unique_id: true,
+            role_module_uuid: true,
+            module_uuid: true,
+            role_uuid: true,
+            show_module: true,
+            view_access: true,
+            edit_access: true,
+            send_sms: true,
+            send_mail: true,
+            send_whatsapp: true,
+            send_call: true,
+            filter_values: true,
+            status: true,
+            created_by_uuid: true,
+            created_by_name: true,
+            modified_by_uuid: true,
+            modified_by_name: true,
+            create_ts: true,
+            insert_ts: true,
+            module_name: true,
+            submodule_name: true,
+            table_name: true,
+            module_key: true,
+          },
+        });
+        console.log(
+          `Found ${moduleSecurity.length} module security records for user ${user.email}`
+        );
+      } catch (error) {
+        console.error(
+          `Error fetching module security for user ${user.email}:`,
+          error
+        );
+        moduleSecurity = [];
+      }
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user.user_uuid,
+        email: user.email,
+        role: user.role_value,
+      },
+      config.jwt.secret,
+      { expiresIn: config.jwt.expiresIn }
+    );
+
+    await prisma.user.update({
+      where: { user_uuid: user.user_uuid },
+      data: { insert_ts: new Date() },
+    });
+
+    console.log("Login successful for:", email);
+
+    res.json(
+      createApiResponse(true, {
+        user: {
+          id: user.user_uuid,
+          email: user.email,
+          name: user.full_name || `${user.first_name} ${user.last_name}`,
+          role: user.role_value,
+          isActive: user.status === "ACTIVE",
+          department: user.department,
+          branch: user.branch_name,
+          module_security: moduleSecurity,
+        },
+        token,
+      })
+    );
+  } catch (error) {
+    console.error("Login error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+});
+
+router.post("/google-login", async (req, res) => {
+  try {
+    const prisma = getDatabaseClient();
+    const { code, redirectUri } = req.body;
+    
+    googleLoginCallCounter++;
+    const currentCallNumber = googleLoginCallCounter;
+    const callTimestamp = new Date().toISOString();
+    
+    googleLoginCallHistory.push({
+      callNumber: currentCallNumber,
+      timestamp: callTimestamp,
+      code: code ? `${code.substring(0, 20)}...` : 'missing',
+      redirectUri: redirectUri
+    });
+
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.log("🔐 [AUTH - GOOGLE LOGIN]");
+    console.log(`📊 Call #${currentCallNumber} (Total calls: ${googleLoginCallCounter})`);
+    console.log(`⏰ Timestamp: ${callTimestamp}`);
+    
+    if (googleLoginCallCounter > 1) {
+      console.log("⚠️ WARNING: Multiple Google login calls detected!");
+    }
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+    if (!code) {
+      console.log("❌ [AUTH] Missing authorization code");
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("MISSING_CODE", "Authorization code is required")
+          )
+        );
+    }
+
+    let tokenResponse;
+    try {
+      console.log(`🔄 [AUTH Call #${currentCallNumber}] Calling Google Integration Service...`);
+      
+      const googleServiceUrl = `http://localhost:${config.port}/api/v1/google/oauth2/exchange-code`;
+      tokenResponse = await axios.post(googleServiceUrl, { code, redirectUri });
+      
+      console.log(`✅ [AUTH Call #${currentCallNumber}] Successfully received token response`);
+    } catch (error) {
+      console.error(`❌ [AUTH Call #${currentCallNumber}] Error exchanging Google authorization code:`, error.message);
+      return res
+        .status(401)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("GOOGLE_AUTH_FAILED", "Failed to authenticate with Google")
+          )
+        );
+    }
+
+    const { access_token, refresh_token, expiry_date, userInfo } = tokenResponse.data.data;
+
+    if (!userInfo || !userInfo.email) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("INVALID_GOOGLE_RESPONSE", "Invalid Google user info")
+          )
+        );
+    }
+
+    let user = await prisma.user.findUnique({
+      where: { email: userInfo.email },
+      select: {
+        user_fact_id: true,
+        user_uuid: true,
+        email: true,
+        status: true,
+        role_value: true,
+        role_uuid: true,
+        first_name: true,
+        last_name: true,
+        full_name: true,
+        department: true,
+        mobile: true,
+        branch_name: true,
+        referral_code: true,
+        create_ts: true,
+      },
+    });
+
+    if (user) {
+      await prisma.user.update({
+        where: { user_uuid: user.user_uuid },
+        data: {
+          google_access_token: access_token,
+          google_refresh_token: refresh_token,
+          google_token_expiry: expiry_date ? new Date(expiry_date) : null,
+          google_user_id: userInfo.sub,
+          google_email: userInfo.email,
+          google_picture: userInfo.picture,
+          photo: userInfo.picture,
+          insert_ts: new Date(),
+        },
+      });
+
+      if (user.status !== "ACTIVE") {
+        return res
+          .status(401)
+          .json(
+            createApiResponse(
+              false,
+              null,
+              createApiError("ACCOUNT_INACTIVE", "Account is inactive")
+            )
+          );
+      }
+    } else {
+      console.log("New user, creating account with Google OAuth");
+      
+      const uniqueId = Math.floor(Math.random() * 100000) + 1000;
+      const firstName = userInfo.given_name || userInfo.name?.split(' ')[0] || 'User';
+      const lastName = userInfo.family_name || userInfo.name?.split(' ').slice(1).join(' ') || '';
+      const fullName = userInfo.name || `${firstName} ${lastName}`;
+
+      user = await prisma.user.create({
+        data: {
+          user_fact_unique_id: uniqueId,
+          email: userInfo.email,
+          password_hash: await bcrypt.hash(Math.random().toString(36), 12),
+          status: "ACTIVE",
+          role_value: "EMPLOYEE",
+          first_name: firstName,
+          last_name: lastName,
+          full_name: fullName,
+          branch_name: "Addcomposites oy",
+          referral_code: `NU-${uniqueId}`,
+          created_by_name: "Google OAuth",
+          google_access_token: access_token,
+          google_refresh_token: refresh_token,
+          google_token_expiry: expiry_date ? new Date(expiry_date) : null,
+          google_user_id: userInfo.sub,
+          google_email: userInfo.email,
+          google_picture: userInfo.picture,
+          photo: userInfo.picture,
+        },
+        select: {
+          user_fact_id: true,
+          user_uuid: true,
+          email: true,
+          status: true,
+          role_value: true,
+          role_uuid: true,
+          first_name: true,
+          last_name: true,
+          full_name: true,
+          department: true,
+          mobile: true,
+          branch_name: true,
+          referral_code: true,
+          create_ts: true,
+        },
+      });
+    }
+
+    let moduleSecurity = [];
+    if (user.role_uuid) {
+      try {
+        moduleSecurity = await prisma.moduleSecurity.findMany({
+          where: {
+            role_uuid: user.role_uuid,
+            status: "ACTIVE",
+          },
+          select: {
+            role_module_id: true,
+            role_module_unique_id: true,
+            role_module_uuid: true,
+            module_uuid: true,
+            role_uuid: true,
+            show_module: true,
+            view_access: true,
+            edit_access: true,
+            send_sms: true,
+            send_mail: true,
+            send_whatsapp: true,
+            send_call: true,
+            filter_values: true,
+            status: true,
+            created_by_uuid: true,
+            created_by_name: true,
+            modified_by_uuid: true,
+            modified_by_name: true,
+            create_ts: true,
+            insert_ts: true,
+            module_name: true,
+            submodule_name: true,
+            table_name: true,
+            module_key: true,
+          },
+        });
+      } catch (error) {
+        console.error("Error fetching module security:", error);
+        moduleSecurity = [];
+      }
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user.user_uuid,
+        email: user.email,
+        role: user.role_value,
+      },
+      config.jwt.secret,
+      { expiresIn: config.jwt.expiresIn }
+    );
+
+    console.log("✅ [AUTH] Google OAuth login successful for:", userInfo.email);
+
+    let completeUserData;
+    try {
+      const userServiceUrl = `http://localhost:${config.port}/api/v1/user/get-user?user_uuid=${user.user_uuid}`;
+      const userServiceResponse = await axios.get(userServiceUrl);
+      
+      if (userServiceResponse.data && userServiceResponse.data.data && userServiceResponse.data.data.length > 0) {
+        completeUserData = userServiceResponse.data.data[0];
+        console.log("✅ [AUTH] Retrieved complete user data");
+      } else {
+        completeUserData = {
+          ...user,
+          module_security: moduleSecurity,
+        };
+      }
+    } catch (error) {
+      console.error("❌ [AUTH] Error fetching complete user data:", error.message);
+      completeUserData = {
+        ...user,
+        module_security: moduleSecurity,
+      };
+    }
+
+    res.json(
+      createApiResponse(true, {
+        user: completeUserData,
+        token,
+      })
+    );
+  } catch (error) {
+    console.error("Google OAuth login error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+});
+
+router.post("/signup", async (req, res) => {
+  try {
+    const prisma = getDatabaseClient();
+    const { email, password, firstName, lastName, department, mobile, role } = req.body;
+
+    console.log("Signup attempt for:", email);
+
+    if (!email || !password || !firstName || !lastName) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError(
+              "MISSING_FIELDS",
+              "Email, password, first name, and last name are required"
+            )
+          )
+        );
+    }
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (existingUser) {
+      return res
+        .status(409)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("USER_EXISTS", "User with this email already exists")
+          )
+        );
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const uniqueId = Math.floor(Math.random() * 100000) + 1000;
+
+    const user = await prisma.user.create({
+      data: {
+        user_fact_unique_id: uniqueId,
+        email,
+        password_hash: hashedPassword,
+        status: "ACTIVE",
+        role_value: role || "EMPLOYEE",
+        first_name: firstName,
+        last_name: lastName,
+        full_name: `${firstName} ${lastName}`,
+        department: department || null,
+        mobile: mobile || null,
+        branch_name: "NOVA SCOTIA",
+        referral_code: `NU-${uniqueId}`,
+        created_by_name: "Self Registration",
+      },
+    });
+
+    const token = jwt.sign(
+      {
+        userId: user.user_uuid,
+        email: user.email,
+        role: user.role_value,
+      },
+      config.jwt.secret,
+      { expiresIn: config.jwt.expiresIn }
+    );
+
+    console.log("Signup successful for:", email);
+
+    res.status(201).json(
+      createApiResponse(true, {
+        user: {
+          id: user.user_uuid,
+          email: user.email,
+          name: user.full_name,
+          role: user.role_value,
+          isActive: user.status === "ACTIVE",
+          department: user.department,
+          mobile: user.mobile,
+          branch: user.branch_name,
+          referralCode: user.referral_code,
+        },
+        token,
+      })
+    );
+  } catch (error) {
+    console.error("Signup error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+});
+
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const prisma = getDatabaseClient();
+    const { email } = req.body;
+
+    console.log("Forgot password request for:", email);
+
+    if (!email) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("MISSING_EMAIL", "Email is required")
+          )
+        );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        user_uuid: true,
+        email: true,
+        first_name: true,
+        last_name: true,
+        status: true,
+      },
+    });
+
+    if (!user) {
+      return res.json(
+        createApiResponse(true, {
+          message:
+            "If an account with this email exists, a password reset link has been sent.",
+        })
+      );
+    }
+
+    if (user.status !== "ACTIVE") {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("ACCOUNT_INACTIVE", "Account is inactive")
+          )
+        );
+    }
+
+    const resetToken = jwt.sign(
+      { userId: user.user_uuid, email: user.email, type: "password_reset" },
+      config.jwt.secret,
+      { expiresIn: "1h" }
+    );
+
+    console.log(`Password reset token for ${email}: ${resetToken}`);
+
+    res.json(
+      createApiResponse(true, {
+        message:
+          "If an account with this email exists, a password reset link has been sent.",
+        resetToken: resetToken,
+      })
+    );
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+});
+
+router.post("/reset-password", async (req, res) => {
+  try {
+    const prisma = getDatabaseClient();
+    const { token, newPassword } = req.body;
+
+    console.log("Reset password attempt");
+
+    if (!token || !newPassword) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError(
+              "MISSING_FIELDS",
+              "Token and new password are required"
+            )
+          )
+        );
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, config.jwt.secret);
+    } catch (error) {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("INVALID_TOKEN", "Invalid or expired reset token")
+          )
+        );
+    }
+
+    if (decoded.type !== "password_reset") {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("INVALID_TOKEN", "Invalid reset token")
+          )
+        );
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    await prisma.user.update({
+      where: { user_uuid: decoded.userId },
+      data: {
+        password_hash: hashedPassword,
+        insert_ts: new Date(),
+      },
+    });
+
+    console.log("Password reset successful for:", decoded.email);
+
+    res.json(
+      createApiResponse(true, {
+        message: "Password has been reset successfully",
+      })
+    );
+  } catch (error) {
+    console.error("Reset password error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+});
+
+router.post("/user-verification", async (req, res) => {
+  try {
+    const prisma = getDatabaseClient();
+    const { email, verificationCode } = req.body;
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        user_fact_id: true,
+        user_uuid: true,
+        email: true,
+        status: true,
+        role_value: true,
+        first_name: true,
+        last_name: true,
+        full_name: true,
+        department: true,
+        mobile: true,
+        branch_name: true,
+        referral_code: true,
+        create_ts: true,
+      },
+    });
+
+    if (!user) {
+      return res
+        .status(404)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("USER_NOT_FOUND", "User not found")
+          )
+        );
+    }
+
+    if (user.status !== "ACTIVE") {
+      return res
+        .status(400)
+        .json(
+          createApiResponse(
+            false,
+            null,
+            createApiError("ACCOUNT_INACTIVE", "Account is inactive")
+          )
+        );
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user.user_uuid,
+        email: user.email,
+        role: user.role_value,
+      },
+      config.jwt.secret,
+      { expiresIn: config.jwt.expiresIn }
+    );
+
+    await prisma.user.update({
+      where: { user_uuid: user.user_uuid },
+      data: { insert_ts: new Date() },
+    });
+
+    res.json(
+      createApiResponse(true, {
+        user: {
+          id: user.user_uuid,
+          email: user.email,
+          name: user.full_name || `${user.first_name} ${user.last_name}`,
+          role: user.role_value,
+          isActive: user.status === "ACTIVE",
+          department: user.department,
+          branch: user.branch_name,
+        },
+        token,
+      })
+    );
+  } catch (error) {
+    console.error("User verification error:", error);
+    res
+      .status(500)
+      .json(
+        createApiResponse(
+          false,
+          null,
+          createApiError("INTERNAL_ERROR", "Internal server error")
+        )
+      );
+  }
+});
+
+module.exports = router;
