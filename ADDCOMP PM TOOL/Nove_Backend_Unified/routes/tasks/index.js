@@ -1,6 +1,6 @@
 const express = require("express");
 const { v4: uuidv4 } = require("uuid");
-const { getDatabaseClient } = require("../../config/database");
+const { getPool } = require("../../config/pgPool");
 const { createApiResponse, createApiError } = require("../../utils/apiResponse");
 const { generateTaskCode } = require("../../utils/helpers");
 
@@ -19,7 +19,7 @@ router.post("/create-task-module-wise", async (req, res) => {
   console.log("📝 [TASK SERVICE] Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const {
       task_module_wise_uuid,
       task_module_wise_code,
@@ -63,122 +63,69 @@ router.post("/create-task-module-wise", async (req, res) => {
     let isUpdate = false;
 
     if (task_module_wise_uuid) {
-      const existingTask = await prisma.taskModuleWise.findUnique({
-        where: { task_module_wise_uuid: task_module_wise_uuid },
-      });
+      const existingResult = await pool.query(
+        'SELECT * FROM task_module_wise WHERE task_module_wise_uuid = $1',
+        [task_module_wise_uuid]
+      );
 
-      if (existingTask) {
-        taskResult = await prisma.taskModuleWise.update({
-          where: { task_module_wise_uuid: task_module_wise_uuid },
-          data: {
-            task_module_wise_code: finalTaskCode,
-            module_name,
-            sub_module_name,
-            module_reference_column: module_reference_column || null,
-            module_reference_code_or_id: module_reference_code_or_id || null,
-            title,
-            description: description || null,
-            task_completed_date: task_completed_date
-              ? new Date(task_completed_date)
-              : null,
-            task_priority: task_priority || null,
-            assigned_to_uuid: assigned_to_uuid || null,
-            assigned_to_name: assigned_to_name || null,
-            modified_by_uuid: created_by_uuid || null,
-            modified_by_name: created_by_name || null,
-            task_type,
-            status: 'ACTIVE',
-            task_status,
-            file_upload: file_upload || null,
-            date_created: date_created || null,
-            due_date: due_date || null,
-            due_time: due_time || null,
-            date_completed: date_completed || null,
-            time_completed: time_completed || null,
-            insert_ts: new Date(),
-          },
-        });
+      if (existingResult.rows.length > 0) {
+        const updateResult = await pool.query(
+          `UPDATE task_module_wise 
+           SET task_module_wise_code = $1, module_name = $2, sub_module_name = $3,
+               module_reference_column = $4, module_reference_code_or_id = $5, title = $6,
+               description = $7, task_completed_date = $8, task_priority = $9,
+               assigned_to_uuid = $10, assigned_to_name = $11, modified_by_uuid = $12,
+               modified_by_name = $13, task_type = $14, status = $15, task_status = $16,
+               file_upload = $17, date_created = $18, due_date = $19, due_time = $20,
+               date_completed = $21, time_completed = $22, insert_ts = $23
+           WHERE task_module_wise_uuid = $24 RETURNING *`,
+          [finalTaskCode, module_name, sub_module_name, module_reference_column, module_reference_code_or_id,
+           title, description, task_completed_date ? new Date(task_completed_date) : null, task_priority,
+           assigned_to_uuid, assigned_to_name, created_by_uuid, created_by_name, task_type, 'ACTIVE',
+           task_status, file_upload, date_created, due_date, due_time, date_completed, time_completed,
+           new Date(), task_module_wise_uuid]
+        );
+        taskResult = updateResult.rows[0];
         isUpdate = true;
-        console.log(
-          "✅ [TASK SERVICE] Task updated successfully:",
-          taskResult.task_module_wise_uuid
-        );
+        console.log("✅ [TASK SERVICE] Task updated successfully:", taskResult.task_module_wise_uuid);
       } else {
-        taskResult = await prisma.taskModuleWise.create({
-          data: {
-            task_module_wise_uuid: task_module_wise_uuid,
-            task_module_wise_code: finalTaskCode,
-            module_name,
-            sub_module_name,
-            module_reference_column: module_reference_column || null,
-            module_reference_code_or_id: module_reference_code_or_id || null,
-            title,
-            description: description || null,
-            task_completed_date: task_completed_date
-              ? new Date(task_completed_date)
-              : null,
-            task_priority: task_priority || null,
-            assigned_to_uuid: assigned_to_uuid || null,
-            assigned_to_name: assigned_to_name || null,
-            created_by_uuid: created_by_uuid || null,
-            created_by_name: created_by_name || null,
-            modified_by_uuid: created_by_uuid || null,
-            modified_by_name: created_by_name || null,
-            task_type,
-            status: 'ACTIVE',
-            task_status,
-            file_upload: file_upload || null,
-            date_created: date_created || null,
-            due_date: due_date || null,
-            due_time: due_time || null,
-            date_completed: date_completed || null,
-            time_completed: time_completed || null,
-            create_ts: new Date(),
-            insert_ts: new Date(),
-          },
-        });
-        console.log(
-          "✅ [TASK SERVICE] Task created successfully with provided UUID:",
-          taskResult.task_module_wise_uuid
+        const createResult = await pool.query(
+          `INSERT INTO task_module_wise 
+           (task_module_wise_uuid, task_module_wise_code, module_name, sub_module_name,
+            module_reference_column, module_reference_code_or_id, title, description,
+            task_completed_date, task_priority, assigned_to_uuid, assigned_to_name,
+            created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+            task_type, status, task_status, file_upload, date_created, due_date,
+            due_time, date_completed, time_completed, create_ts, insert_ts)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)
+           RETURNING *`,
+          [task_module_wise_uuid, finalTaskCode, module_name, sub_module_name, module_reference_column,
+           module_reference_code_or_id, title, description, task_completed_date ? new Date(task_completed_date) : null,
+           task_priority, assigned_to_uuid, assigned_to_name, created_by_uuid, created_by_name,
+           created_by_uuid, created_by_name, task_type, 'ACTIVE', task_status, file_upload,
+           date_created, due_date, due_time, date_completed, time_completed, new Date(), new Date()]
         );
+        taskResult = createResult.rows[0];
+        console.log("✅ [TASK SERVICE] Task created successfully with provided UUID:", taskResult.task_module_wise_uuid);
       }
     } else {
-      taskResult = await prisma.taskModuleWise.create({
-        data: {
-          task_module_wise_code: finalTaskCode,
-          module_name,
-          sub_module_name,
-          module_reference_column: module_reference_column || null,
-          module_reference_code_or_id: module_reference_code_or_id || null,
-          title,
-          description: description || null,
-          task_completed_date: task_completed_date
-            ? new Date(task_completed_date)
-            : null,
-          task_priority: task_priority || null,
-          assigned_to_uuid: assigned_to_uuid || null,
-          assigned_to_name: assigned_to_name || null,
-          created_by_uuid: created_by_uuid || null,
-          created_by_name: created_by_name || null,
-          modified_by_uuid: created_by_uuid || null,
-          modified_by_name: created_by_name || null,
-          task_type,
-          status: 'ACTIVE',
-          task_status,
-          file_upload: file_upload || null,
-          date_created: date_created || null,
-          due_date: due_date || null,
-          due_time: due_time || null,
-          date_completed: date_completed || null,
-          time_completed: time_completed || null,
-          create_ts: new Date(),
-          insert_ts: new Date(),
-        },
-      });
-      console.log(
-        "✅ [TASK SERVICE] Task created successfully:",
-        taskResult.task_module_wise_uuid
+      const createResult = await pool.query(
+        `INSERT INTO task_module_wise 
+         (task_module_wise_code, module_name, sub_module_name, module_reference_column,
+          module_reference_code_or_id, title, description, task_completed_date, task_priority,
+          assigned_to_uuid, assigned_to_name, created_by_uuid, created_by_name,
+          modified_by_uuid, modified_by_name, task_type, status, task_status, file_upload,
+          date_created, due_date, due_time, date_completed, time_completed, create_ts, insert_ts)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26)
+         RETURNING *`,
+        [finalTaskCode, module_name, sub_module_name, module_reference_column, module_reference_code_or_id,
+         title, description, task_completed_date ? new Date(task_completed_date) : null, task_priority,
+         assigned_to_uuid, assigned_to_name, created_by_uuid, created_by_name, created_by_uuid,
+         created_by_name, task_type, 'ACTIVE', task_status, file_upload, date_created, due_date,
+         due_time, date_completed, time_completed, new Date(), new Date()]
       );
+      taskResult = createResult.rows[0];
+      console.log("✅ [TASK SERVICE] Task created successfully:", taskResult.task_module_wise_uuid);
     }
 
     const responseData = {
@@ -238,7 +185,7 @@ router.get("/get-tasks", async (req, res) => {
   console.log("📝 [TASK SERVICE] Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const {
       status,
       assigned_to_uuid,
@@ -247,32 +194,42 @@ router.get("/get-tasks", async (req, res) => {
       itemPerPage = 10,
     } = req.query;
 
-    let where = {};
+    const whereClauses = [];
+    const params = [];
+    let paramIndex = 1;
 
     if (status) {
-      where.status = status;
+      whereClauses.push(`status = $${paramIndex++}`);
+      params.push(status);
     }
 
     if (assigned_to_uuid) {
-      where.assigned_to_uuid = assigned_to_uuid;
+      whereClauses.push(`assigned_to_uuid = $${paramIndex++}`);
+      params.push(assigned_to_uuid);
     }
 
     if (module_name) {
-      where.module_name = module_name;
+      whereClauses.push(`module_name = $${paramIndex++}`);
+      params.push(module_name);
     }
 
-    const skip = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
-    const take = parseInt(itemPerPage);
+    const whereClause = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+    const offset = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    const limit = parseInt(itemPerPage);
 
-    const [tasks, totalCount] = await Promise.all([
-      prisma.taskModuleWise.findMany({
-        where,
-        orderBy: { create_ts: "desc" },
-        skip,
-        take,
-      }),
-      prisma.taskModuleWise.count({ where }),
+    const [tasksResult, countResult] = await Promise.all([
+      pool.query(
+        `SELECT * FROM task_module_wise ${whereClause} ORDER BY create_ts DESC LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
+        [...params, limit, offset]
+      ),
+      pool.query(
+        `SELECT COUNT(*) FROM task_module_wise ${whereClause}`,
+        params
+      ),
     ]);
+
+    const tasks = tasksResult.rows;
+    const totalCount = parseInt(countResult.rows[0].count, 10);
 
     console.log("✅ [TASK SERVICE] Returning tasks, count:", tasks.length);
 
@@ -300,8 +257,8 @@ router.get("/get-task-calender", async (req, res) => {
   console.log("📅 [TASK SERVICE] Get task calendar request received");
   
   try {
-    const prisma = getDatabaseClient();
-    const tasks = await prisma.$queryRaw`
+    const pool = getPool();
+    const tasksResult = await pool.query(`
       SELECT 
         task_module_wise_uuid as task_uuid,
         task_name as title,
@@ -313,7 +270,8 @@ router.get("/get-task-calender", async (req, res) => {
       WHERE status != 'DELETED'
       ORDER BY create_ts DESC
       LIMIT 100
-    `;
+    `);
+    const tasks = tasksResult.rows;
 
     console.log(`📅 [TASK SERVICE] Returning ${tasks.length} calendar tasks`);
 
@@ -337,36 +295,38 @@ router.get("/get-task-module-wise", async (req, res) => {
   console.log("📝 [TASK SERVICE] Get task module wise request received");
   console.log("📝 [TASK SERVICE] Query params:", req.query);
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { from_date, to_date, pageNo = 1, itemPerPage = 11 } = req.query;
 
-    const whereClause = {};
+    const whereClauses = [];
+    const params = [];
+    let paramIndex = 1;
 
-    if (from_date || to_date) {
-      whereClause.create_ts = {};
-      if (from_date) {
-        whereClause.create_ts.gte = new Date(from_date);
-      }
-      if (to_date) {
-        const endDate = new Date(to_date);
-        endDate.setDate(endDate.getDate() + 1);
-        whereClause.create_ts.lte = endDate;
-      }
+    if (from_date) {
+      whereClauses.push(`create_ts >= $${paramIndex++}`);
+      params.push(new Date(from_date));
+    }
+    if (to_date) {
+      const endDate = new Date(to_date);
+      endDate.setDate(endDate.getDate() + 1);
+      whereClauses.push(`create_ts <= $${paramIndex++}`);
+      params.push(endDate);
     }
 
-    const skip = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
-    const take = parseInt(itemPerPage);
+    const whereClause = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+    const offset = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    const limit = parseInt(itemPerPage);
 
-    const totalRecords = await prisma.taskModuleWise.count({
-      where: whereClause,
-    });
+    const [countResult, tasksResult] = await Promise.all([
+      pool.query(`SELECT COUNT(*) FROM task_module_wise ${whereClause}`, params),
+      pool.query(
+        `SELECT * FROM task_module_wise ${whereClause} ORDER BY create_ts DESC LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
+        [...params, limit, offset]
+      ),
+    ]);
 
-    const tasks = await prisma.taskModuleWise.findMany({
-      where: whereClause,
-      skip,
-      take,
-      orderBy: { create_ts: "desc" },
-    });
+    const totalRecords = parseInt(countResult.rows[0].count, 10);
+    const tasks = tasksResult.rows;
 
     const formattedTasks = tasks.map((task, index) => ({
       task_module_wise_id: task.task_module_wise_id,
@@ -426,7 +386,7 @@ router.get("/get-task-list", async (req, res) => {
   console.log("📝 [TASK SERVICE] Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const {
       pageNo = 1,
       itemPerPage = 10,
@@ -441,45 +401,69 @@ router.get("/get-task-list", async (req, res) => {
       module_reference_code_or_id
     } = req.query;
 
-    const whereClause = {};
+    const whereClauses = [];
+    const params = [];
+    let paramIndex = 1;
 
     if (search) {
-      whereClause.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-        { task_module_wise_code: { contains: search, mode: 'insensitive' } },
-      ];
+      whereClauses.push(`(title ILIKE $${paramIndex} OR description ILIKE $${paramIndex} OR task_module_wise_code ILIKE $${paramIndex})`);
+      params.push(`%${search}%`);
+      paramIndex++;
     }
 
-    if (status) whereClause.status = status;
-    if (assigned_to_uuid) whereClause.assigned_to_uuid = assigned_to_uuid;
-    if (created_by_uuid) whereClause.created_by_uuid = created_by_uuid;
-    if (task_priority) whereClause.task_priority = task_priority;
-    if (module_name) whereClause.module_name = module_name;
-    if (module_reference_code_or_id) whereClause.module_reference_code_or_id = module_reference_code_or_id;
-
-    if (from_date || to_date) {
-      whereClause.create_ts = {};
-      if (from_date) whereClause.create_ts.gte = new Date(from_date);
-      if (to_date) {
-        const endDate = new Date(to_date);
-        endDate.setDate(endDate.getDate() + 1);
-        whereClause.create_ts.lte = endDate;
-      }
+    if (status) {
+      whereClauses.push(`status = $${paramIndex++}`);
+      params.push(status);
+    }
+    if (assigned_to_uuid) {
+      whereClauses.push(`assigned_to_uuid = $${paramIndex++}`);
+      params.push(assigned_to_uuid);
+    }
+    if (created_by_uuid) {
+      whereClauses.push(`created_by_uuid = $${paramIndex++}`);
+      params.push(created_by_uuid);
+    }
+    if (task_priority) {
+      whereClauses.push(`task_priority = $${paramIndex++}`);
+      params.push(task_priority);
+    }
+    if (module_name) {
+      whereClauses.push(`module_name = $${paramIndex++}`);
+      params.push(module_name);
+    }
+    if (module_reference_code_or_id) {
+      whereClauses.push(`module_reference_code_or_id = $${paramIndex++}`);
+      params.push(module_reference_code_or_id);
     }
 
-    const skip = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
-    const take = parseInt(itemPerPage);
+    if (from_date) {
+      whereClauses.push(`create_ts >= $${paramIndex++}`);
+      params.push(new Date(from_date));
+    }
+    if (to_date) {
+      const endDate = new Date(to_date);
+      endDate.setDate(endDate.getDate() + 1);
+      whereClauses.push(`create_ts <= $${paramIndex++}`);
+      params.push(endDate);
+    }
 
-    const [tasks, totalCount] = await Promise.all([
-      prisma.taskModuleWise.findMany({
-        where: whereClause,
-        orderBy: { create_ts: "desc" },
-        skip,
-        take,
-      }),
-      prisma.taskModuleWise.count({ where: whereClause }),
+    const whereClause = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+    const offset = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    const limit = parseInt(itemPerPage);
+
+    const [tasksResult, countResult] = await Promise.all([
+      pool.query(
+        `SELECT * FROM task_module_wise ${whereClause} ORDER BY create_ts DESC LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
+        [...params, limit, offset]
+      ),
+      pool.query(
+        `SELECT COUNT(*) FROM task_module_wise ${whereClause}`,
+        params
+      ),
     ]);
+
+    const tasks = tasksResult.rows;
+    const totalCount = parseInt(countResult.rows[0].count, 10);
 
     console.log("✅ [TASK SERVICE] Task list retrieved, count:", tasks.length);
 
@@ -506,7 +490,7 @@ router.get("/get-subtask-list", async (req, res) => {
   console.log("📝 [TASK SERVICE] Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { parent_uuid } = req.query;
 
     if (!parent_uuid) {
@@ -519,13 +503,11 @@ router.get("/get-subtask-list", async (req, res) => {
       });
     }
 
-    const subtasks = await prisma.taskModuleWise.findMany({
-      where: {
-        parent_uuid: parent_uuid,
-        status: { not: 'DELETED' },
-      },
-      orderBy: { create_ts: "desc" },
-    });
+    const subtasksResult = await pool.query(
+      `SELECT * FROM task_module_wise WHERE parent_uuid = $1 AND status != $2 ORDER BY create_ts DESC`,
+      [parent_uuid, 'DELETED']
+    );
+    const subtasks = subtasksResult.rows;
 
     console.log(`✅ [TASK SERVICE] Found ${subtasks.length} subtasks for parent ${parent_uuid}`);
 
@@ -552,12 +534,14 @@ router.get("/get-task/:uuid", async (req, res) => {
   console.log("📝 [TASK SERVICE] UUID:", req.params.uuid);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { uuid } = req.params;
 
-    const task = await prisma.taskModuleWise.findUnique({
-      where: { task_module_wise_uuid: uuid },
-    });
+    const taskResult = await pool.query(
+      'SELECT * FROM task_module_wise WHERE task_module_wise_uuid = $1',
+      [uuid]
+    );
+    const task = taskResult.rows[0];
 
     if (!task) {
       return res.status(404).json({
@@ -592,8 +576,8 @@ router.get("/get-task", async (req, res) => {
   console.log("📋 [TASK SERVICE] Query params:", req.query);
   
   try {
-    const prisma = getDatabaseClient();
-    const tasks = await prisma.$queryRaw`
+    const pool = getPool();
+    const tasksResult = await pool.query(`
       SELECT 
         tmw.*,
         COALESCE(
@@ -610,7 +594,8 @@ router.get("/get-task", async (req, res) => {
       FROM task_module_wise tmw
       WHERE tmw.status != 'DELETED'
       ORDER BY tmw.create_ts DESC
-    `;
+    `);
+    const tasks = tasksResult.rows;
 
     console.log(`📋 [TASK SERVICE] Found ${tasks.length} tasks`);
 
@@ -698,7 +683,7 @@ router.put("/update-task/:uuid", async (req, res) => {
   console.log("📝 [TASK SERVICE] Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { uuid } = req.params;
     const updateData = { ...req.body };
 
@@ -711,14 +696,36 @@ router.put("/update-task/:uuid", async (req, res) => {
       delete updateData.status;
     }
 
-    const updatedTask = await prisma.taskModuleWise.update({
-      where: { task_module_wise_uuid: uuid },
-      data: {
-        ...updateData,
-        status: 'ACTIVE',
-        insert_ts: new Date(),
-      },
+    const allowedFields = [
+      'title', 'description', 'task_completed_date', 'task_priority', 'assigned_to_uuid',
+      'assigned_to_name', 'modified_by_uuid', 'modified_by_name', 'task_type', 'task_status',
+      'file_upload', 'date_created', 'due_date', 'due_time', 'date_completed', 'time_completed',
+      'module_name', 'sub_module_name', 'module_reference_column', 'module_reference_code_or_id',
+      'parent_uuid', 'schedule_date', 'schedule_status'
+    ];
+
+    const setClauses = [];
+    const values = [];
+    let paramIndex = 1;
+
+    Object.keys(updateData).forEach((key) => {
+      if (allowedFields.includes(key)) {
+        setClauses.push(`${key} = $${paramIndex++}`);
+        values.push(updateData[key]);
+      }
     });
+
+    setClauses.push(`status = $${paramIndex++}`);
+    values.push('ACTIVE');
+    setClauses.push(`insert_ts = $${paramIndex++}`);
+    values.push(new Date());
+    values.push(uuid);
+
+    const updatedTaskResult = await pool.query(
+      `UPDATE task_module_wise SET ${setClauses.join(', ')} WHERE task_module_wise_uuid = $${paramIndex} RETURNING *`,
+      values
+    );
+    const updatedTask = updatedTaskResult.rows[0];
 
     console.log(
       "✅ [TASK SERVICE] Task updated successfully:",
@@ -748,7 +755,7 @@ router.post("/upsert-subtask", async (req, res) => {
   console.log("📝 [TASK SERVICE] Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const requestData = { ...req.body };
     
     const taskData = {};
@@ -810,47 +817,63 @@ router.post("/upsert-subtask", async (req, res) => {
     let task;
 
     if (taskUuid) {
-      const existingTask = await prisma.taskModuleWise.findUnique({
-        where: { task_module_wise_uuid: taskUuid },
-      });
+      const existingTaskResult = await pool.query(
+        'SELECT * FROM task_module_wise WHERE task_module_wise_uuid = $1',
+        [taskUuid]
+      );
+      const existingTask = existingTaskResult.rows[0];
 
       if (existingTask) {
+        delete taskData.task_module_wise_uuid;
         delete taskData.create_ts;
 
-        task = await prisma.taskModuleWise.update({
-          where: { task_module_wise_uuid: taskUuid },
-          data: {
-            ...taskData,
-            insert_ts: new Date(),
-          },
-        });
+        const fields = Object.keys(taskData);
+        const setClauses = fields.map((field, index) => `${field} = $${index + 1}`);
+        setClauses.push(`insert_ts = $${fields.length + 1}`);
+        
+        const values = [...fields.map(field => taskData[field]), new Date(), taskUuid];
+
+        const updateResult = await pool.query(
+          `UPDATE task_module_wise SET ${setClauses.join(', ')} WHERE task_module_wise_uuid = $${fields.length + 2} RETURNING *`,
+          values
+        );
+        task = updateResult.rows[0];
         console.log("✅ [TASK SERVICE] Subtask updated:", task.task_module_wise_uuid);
       } else {
         const taskCode = generateTaskCode();
-        task = await prisma.taskModuleWise.create({
-          data: {
-            ...taskData,
-            task_module_wise_uuid: taskUuid,
-            task_module_wise_code: taskCode,
-            create_ts: new Date(),
-            insert_ts: new Date(),
-          },
-        });
+        taskData.task_module_wise_code = taskCode;
+        
+        const fields = Object.keys(taskData);
+        const placeholders = fields.map((_, index) => `$${index + 1}`);
+        
+        const now = new Date();
+        const values = [...fields.map(field => taskData[field]), now, now];
+
+        const createResult = await pool.query(
+          `INSERT INTO task_module_wise (${fields.join(', ')}, create_ts, insert_ts) VALUES (${placeholders.join(', ')}, $${fields.length + 1}, $${fields.length + 2}) RETURNING *`,
+          values
+        );
+        task = createResult.rows[0];
         console.log("✅ [TASK SERVICE] New subtask created:", task.task_module_wise_uuid);
       }
     } else {
       const newUuid = uuidv4();
       const taskCode = generateTaskCode();
+      
+      taskData.task_module_wise_uuid = newUuid;
+      taskData.task_module_wise_code = taskCode;
 
-      task = await prisma.taskModuleWise.create({
-        data: {
-          ...taskData,
-          task_module_wise_uuid: newUuid,
-          task_module_wise_code: taskCode,
-          create_ts: new Date(),
-          insert_ts: new Date(),
-        },
-      });
+      const fields = Object.keys(taskData);
+      const placeholders = fields.map((_, index) => `$${index + 1}`);
+      
+      const now = new Date();
+      const values = [...fields.map(field => taskData[field]), now, now];
+
+      const createResult = await pool.query(
+        `INSERT INTO task_module_wise (${fields.join(', ')}, create_ts, insert_ts) VALUES (${placeholders.join(', ')}, $${fields.length + 1}, $${fields.length + 2}) RETURNING *`,
+        values
+      );
+      task = createResult.rows[0];
       console.log("✅ [TASK SERVICE] New subtask created:", task.task_module_wise_uuid);
     }
 
@@ -875,7 +898,7 @@ router.post("/upsert-task", async (req, res) => {
   console.log("📝 [TASK SERVICE] Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const requestData = { ...req.body };
     
     const taskData = {};
@@ -927,47 +950,63 @@ router.post("/upsert-task", async (req, res) => {
     let task;
 
     if (taskUuid) {
-      const existingTask = await prisma.taskModuleWise.findUnique({
-        where: { task_module_wise_uuid: taskUuid },
-      });
+      const existingTaskResult = await pool.query(
+        'SELECT * FROM task_module_wise WHERE task_module_wise_uuid = $1',
+        [taskUuid]
+      );
+      const existingTask = existingTaskResult.rows[0];
 
       if (existingTask) {
+        delete taskData.task_module_wise_uuid;
         delete taskData.create_ts;
 
-        task = await prisma.taskModuleWise.update({
-          where: { task_module_wise_uuid: taskUuid },
-          data: {
-            ...taskData,
-            insert_ts: new Date(),
-          },
-        });
+        const fields = Object.keys(taskData);
+        const setClauses = fields.map((field, index) => `${field} = $${index + 1}`);
+        setClauses.push(`insert_ts = $${fields.length + 1}`);
+        
+        const values = [...fields.map(field => taskData[field]), new Date(), taskUuid];
+
+        const updateResult = await pool.query(
+          `UPDATE task_module_wise SET ${setClauses.join(', ')} WHERE task_module_wise_uuid = $${fields.length + 2} RETURNING *`,
+          values
+        );
+        task = updateResult.rows[0];
         console.log("✅ [TASK SERVICE] Task updated:", task.task_module_wise_uuid);
       } else {
         const taskCode = generateTaskCode();
-        task = await prisma.taskModuleWise.create({
-          data: {
-            ...taskData,
-            task_module_wise_uuid: taskUuid,
-            task_module_wise_code: taskCode,
-            create_ts: new Date(),
-            insert_ts: new Date(),
-          },
-        });
+        taskData.task_module_wise_code = taskCode;
+        
+        const fields = Object.keys(taskData);
+        const placeholders = fields.map((_, index) => `$${index + 1}`);
+        
+        const now = new Date();
+        const values = [...fields.map(field => taskData[field]), now, now];
+
+        const createResult = await pool.query(
+          `INSERT INTO task_module_wise (${fields.join(', ')}, create_ts, insert_ts) VALUES (${placeholders.join(', ')}, $${fields.length + 1}, $${fields.length + 2}) RETURNING *`,
+          values
+        );
+        task = createResult.rows[0];
         console.log("✅ [TASK SERVICE] New task created:", task.task_module_wise_uuid);
       }
     } else {
       const newUuid = uuidv4();
       const taskCode = generateTaskCode();
+      
+      taskData.task_module_wise_uuid = newUuid;
+      taskData.task_module_wise_code = taskCode;
 
-      task = await prisma.taskModuleWise.create({
-        data: {
-          ...taskData,
-          task_module_wise_uuid: newUuid,
-          task_module_wise_code: taskCode,
-          create_ts: new Date(),
-          insert_ts: new Date(),
-        },
-      });
+      const fields = Object.keys(taskData);
+      const placeholders = fields.map((_, index) => `$${index + 1}`);
+      
+      const now = new Date();
+      const values = [...fields.map(field => taskData[field]), now, now];
+
+      const createResult = await pool.query(
+        `INSERT INTO task_module_wise (${fields.join(', ')}, create_ts, insert_ts) VALUES (${placeholders.join(', ')}, $${fields.length + 1}, $${fields.length + 2}) RETURNING *`,
+        values
+      );
+      task = createResult.rows[0];
       console.log("✅ [TASK SERVICE] New task created:", task.task_module_wise_uuid);
     }
 
@@ -992,7 +1031,7 @@ router.get("/assign-task-with-ai", async (req, res) => {
   console.log("🤖 [TASK SERVICE] Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { project_uuid, prompt } = req.query;
 
     if (!project_uuid || !prompt) {
@@ -1007,23 +1046,19 @@ router.get("/assign-task-with-ai", async (req, res) => {
 
     const newUuid = uuidv4();
     const taskCode = generateTaskCode();
+    const now = new Date();
 
-    const task = await prisma.taskModuleWise.create({
-      data: {
-        task_module_wise_uuid: newUuid,
-        task_module_wise_code: taskCode,
-        module_name: "PROJECT",
-        sub_module_name: "GENERAL",
-        module_reference_code_or_id: project_uuid,
-        title: prompt,
-        task_type: "TASK",
-        status: "ACTIVE",
-        task_status: "TODO",
-        task_priority: "MEDIUM",
-        create_ts: new Date(),
-        insert_ts: new Date(),
-      },
-    });
+    const result = await pool.query(
+      `INSERT INTO task_module_wise (
+        task_module_wise_uuid, task_module_wise_code, module_name, sub_module_name,
+        module_reference_code_or_id, title, task_type, status, task_status,
+        task_priority, create_ts, insert_ts
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+      RETURNING *`,
+      [newUuid, taskCode, "PROJECT", "GENERAL", project_uuid, prompt, "TASK", "ACTIVE", "TODO", "MEDIUM", now, now]
+    );
+
+    const task = result.rows[0];
 
     console.log("✅ [TASK SERVICE] AI task created:", task.task_module_wise_uuid);
 
@@ -1048,12 +1083,13 @@ router.delete("/delete-task/:uuid", async (req, res) => {
   console.log("📝 [TASK SERVICE] UUID:", req.params.uuid);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { uuid } = req.params;
 
-    await prisma.taskModuleWise.delete({
-      where: { task_module_wise_uuid: uuid },
-    });
+    await pool.query(
+      'DELETE FROM task_module_wise WHERE task_module_wise_uuid = $1',
+      [uuid]
+    );
 
     console.log("✅ [TASK SERVICE] Task deleted successfully:", uuid);
 
@@ -1078,9 +1114,9 @@ router.get("/get-task-status", async (req, res) => {
   console.log("🏷️  [TASK SERVICE] Get task statuses request received");
   
   try {
-    const prisma = getDatabaseClient();
-    const result = await prisma.$queryRaw`
-      SELECT 
+    const pool = getPool();
+    const result = await pool.query(
+      `SELECT 
         status_code,
         status_label,
         status_description AS description,
@@ -1089,12 +1125,12 @@ router.get("/get-task-status", async (req, res) => {
         is_active
       FROM task_status
       WHERE is_active = true
-      ORDER BY display_order ASC
-    `;
+      ORDER BY display_order ASC`
+    );
 
-    console.log(`✅ [TASK SERVICE] Retrieved ${result.length} task statuses`);
+    console.log(`✅ [TASK SERVICE] Retrieved ${result.rows.length} task statuses`);
     
-    res.json(createApiResponse(true, result));
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
     console.error("❌ [TASK SERVICE] Get task statuses error:", error);
     res

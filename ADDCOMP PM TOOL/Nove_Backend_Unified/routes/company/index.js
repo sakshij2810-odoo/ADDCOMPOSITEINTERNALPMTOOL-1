@@ -256,24 +256,25 @@ router.get("/get-company-information", async (req, res) => {
   console.log("🏢 Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { pageNo = 1, itemPerPage = 10 } = req.query;
     const page = parseInt(pageNo, 10);
     const limit = parseInt(itemPerPage, 10);
     const offset = (page - 1) * limit;
 
-    const totalCount = await prisma.companyInformation.count();
+    const countResult = await pool.query('SELECT COUNT(*) FROM company_information');
+    const totalCount = parseInt(countResult.rows[0].count, 10);
 
-    const companyInfo = await prisma.companyInformation.findMany({
-      orderBy: { created_at: "desc" },
-      skip: offset,
-      take: limit,
-    });
+    const companyInfoResult = await pool.query(
+      'SELECT * FROM company_information ORDER BY created_at DESC LIMIT $1 OFFSET $2',
+      [limit, offset]
+    );
+    const companyInfo = companyInfoResult.rows;
 
     const transformedData = companyInfo.map((info, index) => ({
       company_information_id: info.id,
       company_information_unique_id: info.id,
-      company_uuid: `company-${info.id}-${Date.now()}`,
+      company_uuid: info.company_uuid || info.id,
       company_name: info.company_name,
       company_title: info.company_title,
       company_description: info.company_description,
@@ -390,7 +391,7 @@ router.post("/upsert-company-information", async (req, res) => {
   console.log("🏢 Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const {
       company_name,
       company_title,
@@ -411,58 +412,81 @@ router.post("/upsert-company-information", async (req, res) => {
       });
     }
 
-    let companyInfo = await prisma.companyInformation.findFirst();
+    const existingResult = await pool.query('SELECT * FROM company_information LIMIT 1');
+    let companyInfo = existingResult.rows[0];
 
     if (companyInfo) {
-      const updateData = {
-        company_name,
-        updated_at: new Date(),
-      };
+      const setClauses = ['company_name = $1', 'updated_at = $2'];
+      const values = [company_name, new Date()];
+      let paramIndex = 3;
 
-      if (company_title !== undefined)
-        updateData.company_title = company_title;
-      if (company_description !== undefined)
-        updateData.company_description = company_description;
-      if (preview_logo !== undefined)
-        updateData.preview_logo = preview_logo === "" ? null : preview_logo;
-      if (preview_fav_icon !== undefined)
-        updateData.preview_fav_icon =
-          preview_fav_icon === "" ? null : preview_fav_icon;
-      if (adsense_header_code !== undefined)
-        updateData.adsense_header_code = adsense_header_code;
+      if (company_title !== undefined) {
+        setClauses.push(`company_title = $${paramIndex++}`);
+        values.push(company_title);
+      }
+      if (company_description !== undefined) {
+        setClauses.push(`company_description = $${paramIndex++}`);
+        values.push(company_description);
+      }
+      if (preview_logo !== undefined) {
+        setClauses.push(`preview_logo = $${paramIndex++}`);
+        values.push(preview_logo === "" ? null : preview_logo);
+      }
+      if (preview_fav_icon !== undefined) {
+        setClauses.push(`preview_fav_icon = $${paramIndex++}`);
+        values.push(preview_fav_icon === "" ? null : preview_fav_icon);
+      }
+      if (adsense_header_code !== undefined) {
+        setClauses.push(`adsense_header_code = $${paramIndex++}`);
+        values.push(adsense_header_code);
+      }
 
-      companyInfo = await prisma.companyInformation.update({
-        where: { id: companyInfo.id },
-        data: updateData,
-      });
-      console.log(
-        `✅ Updated company information: ${companyInfo.company_name}`
+      values.push(companyInfo.id);
+      const updateResult = await pool.query(
+        `UPDATE company_information SET ${setClauses.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
+        values
       );
+      companyInfo = updateResult.rows[0];
+      console.log(`✅ Updated company information: ${companyInfo.company_name}`);
     } else {
-      const createData = {
-        company_name,
-        created_at: new Date(),
-        updated_at: new Date(),
-      };
+      const columns = ['company_name', 'created_at', 'updated_at'];
+      const valuePlaceholders = ['$1', '$2', '$3'];
+      const values = [company_name, new Date(), new Date()];
+      let paramIndex = 4;
 
-      if (company_title !== undefined)
-        createData.company_title = company_title;
-      if (company_description !== undefined)
-        createData.company_description = company_description;
-      if (preview_logo !== undefined)
-        createData.preview_logo = preview_logo === "" ? null : preview_logo;
-      if (preview_fav_icon !== undefined)
-        createData.preview_fav_icon =
-          preview_fav_icon === "" ? null : preview_fav_icon;
-      if (adsense_header_code !== undefined)
-        createData.adsense_header_code = adsense_header_code;
+      if (company_title !== undefined) {
+        columns.push('company_title');
+        valuePlaceholders.push(`$${paramIndex++}`);
+        values.push(company_title);
+      }
+      if (company_description !== undefined) {
+        columns.push('company_description');
+        valuePlaceholders.push(`$${paramIndex++}`);
+        values.push(company_description);
+      }
+      if (preview_logo !== undefined) {
+        columns.push('preview_logo');
+        valuePlaceholders.push(`$${paramIndex++}`);
+        values.push(preview_logo === "" ? null : preview_logo);
+      }
+      if (preview_fav_icon !== undefined) {
+        columns.push('preview_fav_icon');
+        valuePlaceholders.push(`$${paramIndex++}`);
+        values.push(preview_fav_icon === "" ? null : preview_fav_icon);
+      }
+      if (adsense_header_code !== undefined) {
+        columns.push('adsense_header_code');
+        valuePlaceholders.push(`$${paramIndex++}`);
+        values.push(adsense_header_code);
+      }
 
-      companyInfo = await prisma.companyInformation.create({
-        data: createData,
-      });
-      console.log(
-        `✅ Created new company information: ${companyInfo.company_name}`
+      const createResult = await pool.query(
+        `INSERT INTO company_information (${columns.join(', ')}) 
+         VALUES (${valuePlaceholders.join(', ')}) RETURNING *`,
+        values
       );
+      companyInfo = createResult.rows[0];
+      console.log(`✅ Created new company information: ${companyInfo.company_name}`);
     }
 
     const response = {
@@ -489,7 +513,7 @@ router.put("/update-company-information", async (req, res) => {
   console.log("🏢 Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const {
       company_name,
       company_title,
@@ -499,34 +523,30 @@ router.put("/update-company-information", async (req, res) => {
       adsense_header_code,
     } = req.body;
 
-    let companyInfo = await prisma.companyInformation.findFirst();
+    const existingResult = await pool.query('SELECT * FROM company_information LIMIT 1');
+    let companyInfo = existingResult.rows[0];
 
     if (companyInfo) {
-      companyInfo = await prisma.companyInformation.update({
-        where: { id: companyInfo.id },
-        data: {
-          company_name,
-          company_title,
-          company_description,
-          preview_logo,
-          preview_fav_icon,
-          adsense_header_code,
-          updated_at: new Date(),
-        },
-      });
+      const updateResult = await pool.query(
+        `UPDATE company_information 
+         SET company_name = $1, company_title = $2, company_description = $3,
+             preview_logo = $4, preview_fav_icon = $5, adsense_header_code = $6,
+             updated_at = $7
+         WHERE id = $8 RETURNING *`,
+        [company_name, company_title, company_description, preview_logo, 
+         preview_fav_icon, adsense_header_code, new Date(), companyInfo.id]
+      );
+      companyInfo = updateResult.rows[0];
     } else {
-      companyInfo = await prisma.companyInformation.create({
-        data: {
-          company_name,
-          company_title,
-          company_description,
-          preview_logo,
-          preview_fav_icon,
-          adsense_header_code,
-          created_at: new Date(),
-          updated_at: new Date(),
-        },
-      });
+      const createResult = await pool.query(
+        `INSERT INTO company_information 
+         (company_name, company_title, company_description, preview_logo, 
+          preview_fav_icon, adsense_header_code, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+        [company_name, company_title, company_description, preview_logo,
+         preview_fav_icon, adsense_header_code, new Date(), new Date()]
+      );
+      companyInfo = createResult.rows[0];
     }
 
     res.json({
@@ -553,20 +573,27 @@ router.get("/get-branches", async (req, res) => {
   console.log("🏢 Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { status, pageNo = 1, itemPerPage = 10 } = req.query;
+    const offset = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    const limit = parseInt(itemPerPage);
 
-    const whereClause = status ? { status } : {};
+    const whereClause = status ? 'WHERE status = $1' : '';
+    const params = status ? [status] : [];
 
-    const [branches, totalCount] = await Promise.all([
-      prisma.branchOffices.findMany({
-        where: whereClause,
-        skip: (parseInt(pageNo) - 1) * parseInt(itemPerPage),
-        take: parseInt(itemPerPage),
-        orderBy: { create_ts: "desc" },
-      }),
-      prisma.branchOffices.count({ where: whereClause }),
+    const [branchesResult, countResult] = await Promise.all([
+      pool.query(
+        `SELECT * FROM branch_offices ${whereClause} ORDER BY create_ts DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+        [...params, limit, offset]
+      ),
+      pool.query(
+        `SELECT COUNT(*) FROM branch_offices ${whereClause}`,
+        params
+      ),
     ]);
+
+    const branches = branchesResult.rows;
+    const totalCount = parseInt(countResult.rows[0].count, 10);
 
     res.json({
       success: true,
@@ -594,7 +621,7 @@ router.post("/create-branch", async (req, res) => {
   console.log("🏢 Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const {
       branch_name,
       branch_code,
@@ -625,33 +652,27 @@ router.post("/create-branch", async (req, res) => {
         );
     }
 
-    const newBranch = await prisma.branchOffices.create({
-      data: {
-        branch_name,
-        branch_code,
-        branch_address,
-        city,
-        province_or_state,
-        postal_code,
-        country,
-        phone,
-        email,
-        manager_uuid,
-        manager_name,
-        status,
-        created_by_uuid: req.headers["auth-token"]
-          ? JSON.parse(
-              Buffer.from(
-                req.headers["auth-token"].split(".")[1],
-                "base64"
-              ).toString()
-            ).userId
-          : null,
-        created_by_name: "System",
-        create_ts: new Date(),
-        insert_ts: new Date(),
-      },
-    });
+    const created_by_uuid = req.headers["auth-token"]
+      ? JSON.parse(
+          Buffer.from(
+            req.headers["auth-token"].split(".")[1],
+            "base64"
+          ).toString()
+        ).userId
+      : null;
+
+    const newBranchResult = await pool.query(
+      `INSERT INTO branch_offices 
+       (branch_name, branch_code, branch_address, city, province_or_state, postal_code,
+        country, phone, email, manager_uuid, manager_name, status, created_by_uuid,
+        created_by_name, create_ts, insert_ts)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+       RETURNING *`,
+      [branch_name, branch_code, branch_address, city, province_or_state, postal_code,
+       country, phone, email, manager_uuid, manager_name, status, created_by_uuid,
+       "System", new Date(), new Date()]
+    );
+    const newBranch = newBranchResult.rows[0];
 
     res.json({
       success: true,
@@ -678,26 +699,49 @@ router.put("/update-branch/:branchUuid", async (req, res) => {
   console.log("🏢 Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { branchUuid } = req.params;
     const updateData = req.body;
 
-    const updatedBranch = await prisma.branchOffices.update({
-      where: { branch_uuid: branchUuid },
-      data: {
-        ...updateData,
-        modified_by_uuid: req.headers["auth-token"]
-          ? JSON.parse(
-              Buffer.from(
-                req.headers["auth-token"].split(".")[1],
-                "base64"
-              ).toString()
-            ).userId
-          : null,
-        modified_by_name: "System",
-        insert_ts: new Date(),
-      },
+    const modified_by_uuid = req.headers["auth-token"]
+      ? JSON.parse(
+          Buffer.from(
+            req.headers["auth-token"].split(".")[1],
+            "base64"
+          ).toString()
+        ).userId
+      : null;
+
+    const allowedFields = [
+      'branch_name', 'branch_code', 'branch_address', 'city', 'province_or_state',
+      'postal_code', 'country', 'phone', 'email', 'manager_uuid', 'manager_name', 'status'
+    ];
+
+    const setClauses = [];
+    const values = [];
+    let paramIndex = 1;
+
+    Object.keys(updateData).forEach((key) => {
+      if (allowedFields.includes(key)) {
+        setClauses.push(`${key} = $${paramIndex++}`);
+        values.push(updateData[key]);
+      }
     });
+
+    setClauses.push(`modified_by_uuid = $${paramIndex++}`);
+    values.push(modified_by_uuid);
+    setClauses.push(`modified_by_name = $${paramIndex++}`);
+    values.push("System");
+    setClauses.push(`insert_ts = $${paramIndex++}`);
+    values.push(new Date());
+    values.push(branchUuid);
+
+    const updatedBranchResult = await pool.query(
+      `UPDATE branch_offices SET ${setClauses.join(', ')} 
+       WHERE branch_uuid = $${paramIndex} RETURNING *`,
+      values
+    );
+    const updatedBranch = updatedBranchResult.rows[0];
 
     res.json({
       success: true,
@@ -723,12 +767,13 @@ router.delete("/delete-branch/:branchUuid", async (req, res) => {
   console.log("🏢 Branch UUID:", req.params.branchUuid);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { branchUuid } = req.params;
 
-    await prisma.branchOffices.delete({
-      where: { branch_uuid: branchUuid },
-    });
+    await pool.query(
+      'DELETE FROM branch_offices WHERE branch_uuid = $1',
+      [branchUuid]
+    );
 
     res.json({
       success: true,
@@ -753,7 +798,7 @@ router.get("/get-users", async (req, res) => {
   console.log("👥 Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const {
       status,
       role_value,
@@ -763,21 +808,44 @@ router.get("/get-users", async (req, res) => {
       itemPerPage = 10,
     } = req.query;
 
-    const whereClause = {};
-    if (status) whereClause.status = status;
-    if (role_value) whereClause.role_value = role_value;
-    if (department) whereClause.department = department;
-    if (branch_name) whereClause.branch_name = branch_name;
+    const whereClauses = [];
+    const params = [];
+    let paramIndex = 1;
 
-    const [users, totalCount] = await Promise.all([
-      prisma.users.findMany({
-        where: whereClause,
-        skip: (parseInt(pageNo) - 1) * parseInt(itemPerPage),
-        take: parseInt(itemPerPage),
-        orderBy: { create_ts: "desc" },
-      }),
-      prisma.users.count({ where: whereClause }),
+    if (status) {
+      whereClauses.push(`status = $${paramIndex++}`);
+      params.push(status);
+    }
+    if (role_value) {
+      whereClauses.push(`role_value = $${paramIndex++}`);
+      params.push(role_value);
+    }
+    if (department) {
+      whereClauses.push(`department = $${paramIndex++}`);
+      params.push(department);
+    }
+    if (branch_name) {
+      whereClauses.push(`branch_name = $${paramIndex++}`);
+      params.push(branch_name);
+    }
+
+    const whereClause = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+    const offset = (parseInt(pageNo) - 1) * parseInt(itemPerPage);
+    const limit = parseInt(itemPerPage);
+
+    const [usersResult, countResult] = await Promise.all([
+      pool.query(
+        `SELECT * FROM users ${whereClause} ORDER BY create_ts DESC LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
+        [...params, limit, offset]
+      ),
+      pool.query(
+        `SELECT COUNT(*) FROM users ${whereClause}`,
+        params
+      ),
     ]);
+
+    const users = usersResult.rows;
+    const totalCount = parseInt(countResult.rows[0].count, 10);
 
     res.json({
       success: true,
@@ -805,15 +873,17 @@ router.get("/get-security-settings", async (req, res) => {
   console.log("🔒 Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { category } = req.query;
 
-    const whereClause = category ? { category } : {};
+    const whereClause = category ? 'WHERE category = $1' : '';
+    const params = category ? [category] : [];
 
-    const settings = await prisma.securitySettings.findMany({
-      where: whereClause,
-      orderBy: { category: "asc" },
-    });
+    const settingsResult = await pool.query(
+      `SELECT * FROM security_settings ${whereClause} ORDER BY category ASC`,
+      params
+    );
+    const settings = settingsResult.rows;
 
     res.json({
       success: true,
@@ -839,46 +909,42 @@ router.put("/update-security-settings", async (req, res) => {
   console.log("🔒 Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { settings } = req.body;
 
+    const modified_by_uuid = req.headers["auth-token"]
+      ? JSON.parse(
+          Buffer.from(
+            req.headers["auth-token"].split(".")[1],
+            "base64"
+          ).toString()
+        ).userId
+      : null;
+
     const updatePromises = settings.map(async (setting) => {
-      return prisma.securitySettings.upsert({
-        where: { setting_name: setting.setting_name },
-        update: {
-          setting_value: setting.setting_value,
-          modified_by_uuid: req.headers["auth-token"]
-            ? JSON.parse(
-                Buffer.from(
-                  req.headers["auth-token"].split(".")[1],
-                  "base64"
-                ).toString()
-              ).userId
-            : null,
-          modified_by_name: "System",
-          insert_ts: new Date(),
-        },
-        create: {
-          setting_name: setting.setting_name,
-          setting_value: setting.setting_value,
-          setting_type: setting.setting_type || "TEXT",
-          category: setting.category || "AUTHENTICATION",
-          description: setting.description,
-          is_encrypted: setting.is_encrypted || true,
-          status: "ACTIVE",
-          created_by_uuid: req.headers["auth-token"]
-            ? JSON.parse(
-                Buffer.from(
-                  req.headers["auth-token"].split(".")[1],
-                  "base64"
-                ).toString()
-              ).userId
-            : null,
-          created_by_name: "System",
-          create_ts: new Date(),
-          insert_ts: new Date(),
-        },
-      });
+      const existingResult = await pool.query(
+        'SELECT setting_id FROM security_settings WHERE setting_name = $1',
+        [setting.setting_name]
+      );
+
+      if (existingResult.rows.length > 0) {
+        return pool.query(
+          `UPDATE security_settings 
+           SET setting_value = $1, modified_by_uuid = $2, modified_by_name = $3, insert_ts = $4
+           WHERE setting_name = $5`,
+          [setting.setting_value, modified_by_uuid, "System", new Date(), setting.setting_name]
+        );
+      } else {
+        return pool.query(
+          `INSERT INTO security_settings 
+           (setting_name, setting_value, setting_type, category, description, is_encrypted,
+            status, created_by_uuid, created_by_name, create_ts, insert_ts)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+          [setting.setting_name, setting.setting_value, setting.setting_type || "TEXT",
+           setting.category || "AUTHENTICATION", setting.description, setting.is_encrypted || true,
+           "ACTIVE", modified_by_uuid, "System", new Date(), new Date()]
+        );
+      }
     });
 
     await Promise.all(updatePromises);
@@ -908,7 +974,7 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
   console.log("🔒 Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { role_uuid } = req.query;
 
     if (!role_uuid) {
@@ -922,17 +988,12 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
       });
     }
 
-    const role = await prisma.roles.findUnique({
-      where: {
-        role_uuid: role_uuid,
-        status: "ACTIVE",
-      },
-      select: {
-        role_name: true,
-        role_group: true,
-        status: true,
-      },
-    });
+    const roleResult = await pool.query(
+      `SELECT role_name, role_group, status FROM user_roles 
+       WHERE role_uuid = $1 AND status = $2`,
+      [role_uuid, 'ACTIVE']
+    );
+    const role = roleResult.rows[0];
 
     if (!role) {
       return res.status(404).json({
@@ -945,32 +1006,17 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
       });
     }
 
-    const roleModules = await prisma.roleModule.findMany({
-      where: {
-        role_uuid: role_uuid,
-        status: "ACTIVE",
-      },
-      select: {
-        role_module_uuid: true,
-        module_uuid: true,
-        module_name: true,
-        submodule_name: true,
-        table_name: true,
-        map_column_user_uuid: true,
-        column_relation_options: true,
-        role_uuid: true,
-        show_module: true,
-        view_access: true,
-        edit_access: true,
-        send_sms: true,
-        send_mail: true,
-        send_whatsapp: true,
-        send_call: true,
-        filter_values: true,
-        status: true,
-      },
-      orderBy: { module_name: "asc" },
-    });
+    const roleModulesResult = await pool.query(
+      `SELECT role_module_uuid, module_uuid, module_name, submodule_name, table_name,
+              map_column_user_uuid, column_relation_options, role_uuid, show_module,
+              view_access, edit_access, send_sms, send_mail, send_whatsapp, send_call,
+              filter_values, status
+       FROM module_security
+       WHERE role_uuid = $1 AND status = $2
+       ORDER BY module_name ASC`,
+      [role_uuid, 'ACTIVE']
+    );
+    const roleModules = roleModulesResult.rows;
 
     const response = {
       message: "Record Access Permission",
@@ -1004,36 +1050,29 @@ router.get("/get-roles", async (req, res) => {
   console.log("🔒 Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { pageNo = 1, itemPerPage = 10 } = req.query;
     const page = parseInt(pageNo, 10);
     const limit = parseInt(itemPerPage, 10);
     const offset = (page - 1) * limit;
 
-    const totalCount = await prisma.roles.count({
-      where: { status: "ACTIVE" },
-    });
+    const countResult = await pool.query(
+      `SELECT COUNT(*) FROM user_roles WHERE status = $1`,
+      ['ACTIVE']
+    );
+    const totalCount = parseInt(countResult.rows[0].count, 10);
 
-    const roles = await prisma.roles.findMany({
-      where: { status: "ACTIVE" },
-      orderBy: { role_name: "asc" },
-      skip: offset,
-      take: limit,
-      select: {
-        role_id: true,
-        role_uuid: true,
-        role_name: true,
-        role_value: true,
-        role_group: true,
-        status: true,
-        created_by_uuid: true,
-        created_by_name: true,
-        modified_by_uuid: true,
-        modified_by_name: true,
-        create_ts: true,
-        insert_ts: true,
-      },
-    });
+    const rolesResult = await pool.query(
+      `SELECT role_id, role_uuid, role_name, role_value, role_group, status,
+              created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+              create_ts, insert_ts
+       FROM user_roles
+       WHERE status = $1
+       ORDER BY role_name ASC
+       LIMIT $2 OFFSET $3`,
+      ['ACTIVE', limit, offset]
+    );
+    const roles = rolesResult.rows;
 
     const response = {
       message: "Role ",
@@ -1062,32 +1101,28 @@ router.get("/get-role-group", async (req, res) => {
   console.log("🔒 Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { pageNo = 1, itemPerPage = 10 } = req.query;
     const page = parseInt(pageNo, 10);
     const limit = parseInt(itemPerPage, 10);
     const offset = (page - 1) * limit;
 
-    const totalCount = await prisma.roleGroups.count({
-      where: { status: "ACTIVE" },
-    });
+    const countResult = await pool.query(
+      `SELECT COUNT(*) FROM latest_role_group WHERE status = $1`,
+      ['ACTIVE']
+    );
+    const totalCount = parseInt(countResult.rows[0].count, 10);
 
-    const roleGroups = await prisma.roleGroups.findMany({
-      where: { status: "ACTIVE" },
-      orderBy: { role_group: "asc" },
-      skip: offset,
-      take: limit,
-      select: {
-        role_group_id: true,
-        role_group_unique_id: true,
-        role_group_uuid: true,
-        role_group: true,
-        status: true,
-        created_by_uuid: true,
-        create_ts: true,
-        insert_ts: true,
-      },
-    });
+    const roleGroupsResult = await pool.query(
+      `SELECT role_group_id, role_group_unique_id, role_group_uuid, role_group, status,
+              created_by_uuid, create_ts, insert_ts
+       FROM latest_role_group
+       WHERE status = $1
+       ORDER BY role_group ASC
+       LIMIT $2 OFFSET $3`,
+      ['ACTIVE', limit, offset]
+    );
+    const roleGroups = roleGroupsResult.rows;
 
     const response = {
       message: "Role Groups ",
@@ -1116,7 +1151,7 @@ router.post("/upsert-role-group", async (req, res) => {
   console.log("🔒 Request body:", req.body);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { role_group_uuid, role_group, status = "ACTIVE" } = req.body;
 
     if (!role_group) {
@@ -1134,58 +1169,49 @@ router.post("/upsert-role-group", async (req, res) => {
     let isUpdate = false;
 
     if (role_group_uuid) {
-      const existingRoleGroup = await prisma.roleGroups.findUnique({
-        where: { role_group_uuid: role_group_uuid },
-      });
+      const existingResult = await pool.query(
+        'SELECT * FROM latest_role_group WHERE role_group_uuid = $1',
+        [role_group_uuid]
+      );
 
-      if (existingRoleGroup) {
-        roleGroupResult = await prisma.roleGroups.update({
-          where: { role_group_uuid: role_group_uuid },
-          data: {
-            role_group: role_group,
-            status: status,
-            insert_ts: new Date(),
-          },
-        });
+      if (existingResult.rows.length > 0) {
+        const updateResult = await pool.query(
+          `UPDATE latest_role_group 
+           SET role_group = $1, status = $2, insert_ts = $3
+           WHERE role_group_uuid = $4 RETURNING *`,
+          [role_group, status, new Date(), role_group_uuid]
+        );
+        roleGroupResult = updateResult.rows[0];
         isUpdate = true;
         console.log(`✅ Updated role group: ${role_group_uuid}`);
       } else {
-        const maxUniqueId = await prisma.roleGroups.findFirst({
-          orderBy: { role_group_unique_id: "desc" },
-          select: { role_group_unique_id: true },
-        });
-        const nextUniqueId = (maxUniqueId?.role_group_unique_id || 0) + 1;
+        const maxIdResult = await pool.query(
+          'SELECT MAX(role_group_unique_id) as max_id FROM latest_role_group'
+        );
+        const nextUniqueId = (maxIdResult.rows[0].max_id || 0) + 1;
 
-        roleGroupResult = await prisma.roleGroups.create({
-          data: {
-            role_group_uuid: role_group_uuid,
-            role_group: role_group,
-            status: status,
-            role_group_unique_id: nextUniqueId,
-            created_by_uuid: req.body.created_by_uuid || null,
-            create_ts: new Date(),
-            insert_ts: new Date(),
-          },
-        });
+        const createResult = await pool.query(
+          `INSERT INTO latest_role_group 
+           (role_group_uuid, role_group, status, role_group_unique_id, created_by_uuid, create_ts, insert_ts)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+          [role_group_uuid, role_group, status, nextUniqueId, req.body.created_by_uuid || null, new Date(), new Date()]
+        );
+        roleGroupResult = createResult.rows[0];
         console.log(`✅ Created new role group with UUID: ${role_group_uuid}`);
       }
     } else {
-      const maxUniqueId = await prisma.roleGroups.findFirst({
-        orderBy: { role_group_unique_id: "desc" },
-        select: { role_group_unique_id: true },
-      });
-      const nextUniqueId = (maxUniqueId?.role_group_unique_id || 0) + 1;
+      const maxIdResult = await pool.query(
+        'SELECT MAX(role_group_unique_id) as max_id FROM latest_role_group'
+      );
+      const nextUniqueId = (maxIdResult.rows[0].max_id || 0) + 1;
 
-      roleGroupResult = await prisma.roleGroups.create({
-        data: {
-          role_group: role_group,
-          status: status,
-          role_group_unique_id: nextUniqueId,
-          created_by_uuid: req.body.created_by_uuid || null,
-          create_ts: new Date(),
-          insert_ts: new Date(),
-        },
-      });
+      const createResult = await pool.query(
+        `INSERT INTO latest_role_group 
+         (role_group, status, role_group_unique_id, created_by_uuid, create_ts, insert_ts)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+        [role_group, status, nextUniqueId, req.body.created_by_uuid || null, new Date(), new Date()]
+      );
+      roleGroupResult = createResult.rows[0];
       console.log(
         `✅ Created new role group with generated UUID: ${roleGroupResult.role_group_uuid}`
       );
@@ -1228,14 +1254,12 @@ router.get("/departments/get-count", async (req, res) => {
   try {
     console.log("📊 Getting departments count");
     
-    const prisma = getDatabaseClient();
-    const count = await prisma.$queryRaw`
-      SELECT COUNT(*) as total
-      FROM departments
-      WHERE status = 'ACTIVE'
-    `;
+    const pool = getPool();
+    const count = await pool.query(
+      `SELECT COUNT(*) as total FROM departments WHERE status = 'ACTIVE'`
+    );
     
-    const totalCount = parseInt(count[0].total);
+    const totalCount = parseInt(count.rows[0].total, 10);
     
     res.json({
       success: true,
@@ -1260,8 +1284,8 @@ router.get("/departments/get-departments", async (req, res) => {
   try {
     console.log("📊 Getting all departments with user counts");
     
-    const prisma = getDatabaseClient();
-    const departments = await prisma.$queryRaw`
+    const pool = getPool();
+    const departments = await pool.query(`
       SELECT 
         d.department_id,
         d.department_name,
@@ -1273,13 +1297,13 @@ router.get("/departments/get-departments", async (req, res) => {
       WHERE d.status = 'ACTIVE'
       GROUP BY d.department_id, d.department_name, d.status, d.create_ts
       ORDER BY d.department_name ASC
-    `;
+    `);
     
-    console.log("📊 Departments with counts:", departments);
+    console.log("📊 Departments with counts:", departments.rows);
     
     res.json({
       success: true,
-      data: departments
+      data: departments.rows
     });
   } catch (error) {
     console.error("❌ Error getting departments:", error);
@@ -1298,14 +1322,14 @@ router.get("/roles/get-count", async (req, res) => {
   try {
     console.log("📊 Getting user roles count");
     
-    const prisma = getDatabaseClient();
-    const count = await prisma.$queryRaw`
+    const pool = getPool();
+    const count = await pool.query(`
       SELECT COUNT(DISTINCT role_group) as total
       FROM latest_role_group
       WHERE status = 'ACTIVE'
-    `;
+    `);
     
-    const totalCount = parseInt(count[0].total);
+    const totalCount = parseInt(count.rows[0].total, 10);
     
     res.json({
       success: true,
