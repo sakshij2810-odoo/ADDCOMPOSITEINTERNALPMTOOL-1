@@ -41,7 +41,8 @@ app.use((req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 
-const prisma = getDatabaseClient();
+// Prisma temporarily disabled - routes using pg Pool instead
+// const prisma = getDatabaseClient();
 
 app.get("/health", (req, res) => {
   res.json(
@@ -120,4 +121,4 @@ server.listen(PORT, "0.0.0.0", () => {
   console.log(`📊 [NOVE] Health check: http://localhost:${PORT}/health\n`);
 });
 
-module.exports = { app, server, io, prisma };
+module.exports = { app, server, io };

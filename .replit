@@ -15,22 +15,11 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "NOVE Development"
+args = "Frontend"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Frontend"
-
-[[workflows.workflow]]
-name = "NOVE Development"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd \"ADDCOMP PM TOOL/Nove_Backend\" && npm start"
-
-[workflows.workflow.metadata]
-outputType = "console"
+args = "NOVE Backend (Unified)"
 
 [[workflows.workflow]]
 name = "Frontend"
@@ -44,13 +33,21 @@ waitForPort = 5000
 [workflows.workflow.metadata]
 outputType = "webview"
 
-[[ports]]
-localPort = 3000
-externalPort = 3002
+[[workflows.workflow]]
+name = "NOVE Backend (Unified)"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd \"ADDCOMP PM TOOL/Nove_Backend_Unified\" && npm run dev"
+waitForPort = 3000
 
 [[ports]]
-localPort = 3001
-externalPort = 5173
+localPort = 3000
+externalPort = 3000
 
 [[ports]]
 localPort = 3002

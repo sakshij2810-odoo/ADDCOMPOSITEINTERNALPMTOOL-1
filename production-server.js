@@ -38,7 +38,7 @@ app.use((req, res, next) => {
 app.use(
   "/api/v1",
   createProxyMiddleware({
-    target: "http://localhost:3100",
+    target: "http://localhost:3000",
     changeOrigin: true,
     secure: false,
     logLevel: "debug",
@@ -46,9 +46,9 @@ app.use(
     proxyTimeout: 10000,
     onProxyReq: (proxyReq, req, res) => {
       console.log(
-        `🔄 [PROXY] Proxying: ${req.method} ${req.originalUrl} to backend port 3100`,
+        `🔄 [PROXY] Proxying: ${req.method} ${req.originalUrl} to unified backend port 3000`,
       );
-      console.log(`🔄 [PROXY] Target: http://localhost:3100${req.originalUrl}`);
+      console.log(`🔄 [PROXY] Target: http://localhost:3000${req.originalUrl}`);
     },
     onError: (err, req, res) => {
       console.error("❌ [PROXY] Proxy error occurred:");
@@ -59,10 +59,10 @@ app.use(
       console.error(`❌ [PROXY] Target: http://localhost:3100${req.originalUrl}`);
       
       if (err.code === 'ECONNREFUSED') {
-        console.error("🚨 [PROXY] CRITICAL: Backend API Gateway (port 3100) is not running!");
-        console.error("🚨 [PROXY] This means backend services failed to start.");
+        console.error("🚨 [PROXY] CRITICAL: Unified Backend (port 3000) is not running!");
+        console.error("🚨 [PROXY] This means the unified backend failed to start.");
       } else if (err.code === 'ETIMEDOUT') {
-        console.error("🚨 [PROXY] CRITICAL: Backend API Gateway (port 3100) timed out!");
+        console.error("🚨 [PROXY] CRITICAL: Unified Backend (port 3000) timed out!");
         console.error("🚨 [PROXY] Backend may be overloaded or crashed.");
       }
       
@@ -76,7 +76,7 @@ app.use(
             details: err.message,
             timestamp: new Date().toISOString(),
             endpoint: req.originalUrl,
-            target: "http://localhost:3100",
+            target: "http://localhost:3000",
           },
         });
       }
@@ -94,7 +94,7 @@ app.use(
 app.use(
   "/socket.io",
   createProxyMiddleware({
-    target: "http://localhost:3100",
+    target: "http://localhost:3000",
     changeOrigin: true,
     secure: false,
     ws: true,
