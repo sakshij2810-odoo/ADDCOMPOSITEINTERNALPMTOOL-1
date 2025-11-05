@@ -2,7 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const axios = require("axios");
-const { getDatabaseClient } = require("../../config/database");
+const { getPool } = require("../../config/pgPool");
 const { createApiResponse, createApiError } = require("../../utils/apiResponse");
 const config = require("../../config/environment");
 
@@ -22,7 +22,7 @@ let googleLoginCallHistory = [];
 
 router.post("/login", async (req, res) => {
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { email, password } = req.body;
 
     console.log("Login attempt for:", email);
@@ -39,26 +39,13 @@ router.post("/login", async (req, res) => {
         );
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-      select: {
-        user_fact_id: true,
-        user_uuid: true,
-        email: true,
-        password_hash: true,
-        status: true,
-        role_value: true,
-        role_uuid: true,
-        first_name: true,
-        last_name: true,
-        full_name: true,
-        department: true,
-        mobile: true,
-        branch_name: true,
-        referral_code: true,
-        create_ts: true,
-      },
-    });
+    const userResult = await pool.query(
+      `SELECT user_fact_id, user_uuid, email, password_hash, status, role_value, role_uuid,
+              first_name, last_name, full_name, department, mobile, branch_name, referral_code, create_ts
+       FROM users WHERE email = $1`,
+      [email]
+    );
+    const user = userResult.rows[0];
 
     console.log("User found:", user ? "Yes" : "No");
 
@@ -104,38 +91,16 @@ router.post("/login", async (req, res) => {
     let moduleSecurity = [];
     if (user.role_uuid) {
       try {
-        moduleSecurity = await prisma.moduleSecurity.findMany({
-          where: {
-            role_uuid: user.role_uuid,
-            status: "ACTIVE",
-          },
-          select: {
-            role_module_id: true,
-            role_module_unique_id: true,
-            role_module_uuid: true,
-            module_uuid: true,
-            role_uuid: true,
-            show_module: true,
-            view_access: true,
-            edit_access: true,
-            send_sms: true,
-            send_mail: true,
-            send_whatsapp: true,
-            send_call: true,
-            filter_values: true,
-            status: true,
-            created_by_uuid: true,
-            created_by_name: true,
-            modified_by_uuid: true,
-            modified_by_name: true,
-            create_ts: true,
-            insert_ts: true,
-            module_name: true,
-            submodule_name: true,
-            table_name: true,
-            module_key: true,
-          },
-        });
+        const moduleSecurityResult = await pool.query(
+          `SELECT role_module_id, role_module_unique_id, role_module_uuid, module_uuid, role_uuid,
+                  show_module, view_access, edit_access, send_sms, send_mail, send_whatsapp, send_call,
+                  filter_values, status, created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+                  create_ts, insert_ts, module_name, submodule_name, table_name, module_key
+           FROM module_security
+           WHERE role_uuid = $1 AND status = $2`,
+          [user.role_uuid, 'ACTIVE']
+        );
+        moduleSecurity = moduleSecurityResult.rows;
         console.log(
           `Found ${moduleSecurity.length} module security records for user ${user.email}`
         );
@@ -158,10 +123,10 @@ router.post("/login", async (req, res) => {
       { expiresIn: config.jwt.expiresIn }
     );
 
-    await prisma.user.update({
-      where: { user_uuid: user.user_uuid },
-      data: { insert_ts: new Date() },
-    });
+    await pool.query(
+      'UPDATE users SET insert_ts = $1 WHERE user_uuid = $2',
+      [new Date(), user.user_uuid]
+    );
 
     console.log("Login successful for:", email);
 
@@ -170,7 +135,7 @@ router.post("/login", async (req, res) => {
         user: {
           id: user.user_uuid,
           email: user.email,
-          name: user.full_name || `${user.first_name} ${user.last_name}`,
+          name: user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim(),
           role: user.role_value,
           isActive: user.status === "ACTIVE",
           department: user.department,
@@ -196,7 +161,6 @@ router.post("/login", async (req, res) => {
 
 router.post("/google-login", async (req, res) => {
   try {
-    const prisma = getDatabaseClient();
     const { code, redirectUri } = req.body;
     
     googleLoginCallCounter++;
@@ -268,40 +232,40 @@ router.post("/google-login", async (req, res) => {
         );
     }
 
-    let user = await prisma.user.findUnique({
-      where: { email: userInfo.email },
-      select: {
-        user_fact_id: true,
-        user_uuid: true,
-        email: true,
-        status: true,
-        role_value: true,
-        role_uuid: true,
-        first_name: true,
-        last_name: true,
-        full_name: true,
-        department: true,
-        mobile: true,
-        branch_name: true,
-        referral_code: true,
-        create_ts: true,
-      },
-    });
+    const pool = getPool();
+    
+    const userResult = await pool.query(
+      `SELECT user_fact_id, user_uuid, email, status, role_value, role_uuid, first_name, last_name, 
+              full_name, department, mobile, branch_name, referral_code, create_ts
+       FROM users WHERE email = $1`,
+      [userInfo.email]
+    );
+    let user = userResult.rows[0];
 
     if (user) {
-      await prisma.user.update({
-        where: { user_uuid: user.user_uuid },
-        data: {
-          google_access_token: access_token,
-          google_refresh_token: refresh_token,
-          google_token_expiry: expiry_date ? new Date(expiry_date) : null,
-          google_user_id: userInfo.sub,
-          google_email: userInfo.email,
-          google_picture: userInfo.picture,
-          photo: userInfo.picture,
-          insert_ts: new Date(),
-        },
-      });
+      await pool.query(
+        `UPDATE users SET 
+          google_access_token = $1,
+          google_refresh_token = $2,
+          google_token_expiry = $3,
+          google_user_id = $4,
+          google_email = $5,
+          google_picture = $6,
+          photo = $7,
+          insert_ts = $8
+         WHERE user_uuid = $9`,
+        [
+          access_token,
+          refresh_token,
+          expiry_date ? new Date(expiry_date) : null,
+          userInfo.sub,
+          userInfo.email,
+          userInfo.picture,
+          userInfo.picture,
+          new Date(),
+          user.user_uuid
+        ]
+      );
 
       if (user.status !== "ACTIVE") {
         return res
@@ -322,81 +286,52 @@ router.post("/google-login", async (req, res) => {
       const lastName = userInfo.family_name || userInfo.name?.split(' ').slice(1).join(' ') || '';
       const fullName = userInfo.name || `${firstName} ${lastName}`;
 
-      user = await prisma.user.create({
-        data: {
-          user_fact_unique_id: uniqueId,
-          email: userInfo.email,
-          password_hash: await bcrypt.hash(Math.random().toString(36), 12),
-          status: "ACTIVE",
-          role_value: "EMPLOYEE",
-          first_name: firstName,
-          last_name: lastName,
-          full_name: fullName,
-          branch_name: "Addcomposites oy",
-          referral_code: `NU-${uniqueId}`,
-          created_by_name: "Google OAuth",
-          google_access_token: access_token,
-          google_refresh_token: refresh_token,
-          google_token_expiry: expiry_date ? new Date(expiry_date) : null,
-          google_user_id: userInfo.sub,
-          google_email: userInfo.email,
-          google_picture: userInfo.picture,
-          photo: userInfo.picture,
-        },
-        select: {
-          user_fact_id: true,
-          user_uuid: true,
-          email: true,
-          status: true,
-          role_value: true,
-          role_uuid: true,
-          first_name: true,
-          last_name: true,
-          full_name: true,
-          department: true,
-          mobile: true,
-          branch_name: true,
-          referral_code: true,
-          create_ts: true,
-        },
-      });
+      const createResult = await pool.query(
+        `INSERT INTO users (
+          user_fact_unique_id, email, password_hash, status, role_value,
+          first_name, last_name, full_name, branch_name, referral_code,
+          created_by_name, google_access_token, google_refresh_token, google_token_expiry,
+          google_user_id, google_email, google_picture, photo
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+        RETURNING user_fact_id, user_uuid, email, status, role_value, role_uuid, first_name,
+                  last_name, full_name, department, mobile, branch_name, referral_code, create_ts`,
+        [
+          uniqueId,
+          userInfo.email,
+          await bcrypt.hash(Math.random().toString(36), 12),
+          'ACTIVE',
+          'EMPLOYEE',
+          firstName,
+          lastName,
+          fullName,
+          'Addcomposites oy',
+          `NU-${uniqueId}`,
+          'Google OAuth',
+          access_token,
+          refresh_token,
+          expiry_date ? new Date(expiry_date) : null,
+          userInfo.sub,
+          userInfo.email,
+          userInfo.picture,
+          userInfo.picture
+        ]
+      );
+      user = createResult.rows[0];
     }
 
     let moduleSecurity = [];
     if (user.role_uuid) {
       try {
-        moduleSecurity = await prisma.moduleSecurity.findMany({
-          where: {
-            role_uuid: user.role_uuid,
-            status: "ACTIVE",
-          },
-          select: {
-            role_module_id: true,
-            role_module_unique_id: true,
-            role_module_uuid: true,
-            module_uuid: true,
-            role_uuid: true,
-            show_module: true,
-            view_access: true,
-            edit_access: true,
-            send_sms: true,
-            send_mail: true,
-            send_whatsapp: true,
-            send_call: true,
-            filter_values: true,
-            status: true,
-            created_by_uuid: true,
-            created_by_name: true,
-            modified_by_uuid: true,
-            modified_by_name: true,
-            create_ts: true,
-            insert_ts: true,
-            module_name: true,
-            submodule_name: true,
-            table_name: true,
-            module_key: true,
-          },
-        });
+        const moduleSecurityResult = await pool.query(
+          `SELECT role_module_id, role_module_unique_id, role_module_uuid, module_uuid, role_uuid,
+                  show_module, view_access, edit_access, send_sms, send_mail, send_whatsapp, send_call,
+                  filter_values, status, created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+                  create_ts, insert_ts, module_name, submodule_name, table_name, module_key
+           FROM module_security
+           WHERE role_uuid = $1 AND status = $2`,
+          [user.role_uuid, 'ACTIVE']
+        );
+        moduleSecurity = moduleSecurityResult.rows;
       } catch (error) {
         console.error("Error fetching module security:", error);
         moduleSecurity = [];

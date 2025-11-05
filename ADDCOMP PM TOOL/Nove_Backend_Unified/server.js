@@ -2,7 +2,7 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const config = require("./config/environment");
-const { getDatabaseClient, closeDatabaseConnection } = require("./config/database");
+const pool = require("./config/pgPool");
 const corsMiddleware = require("./middleware/cors");
 const requestLogger = require("./middleware/requestLogger");
 const errorHandler = require("./middleware/errorHandler");
@@ -41,8 +41,7 @@ app.use((req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 
-// Prisma temporarily disabled - routes using pg Pool instead
-// const prisma = getDatabaseClient();
+console.log("✅ [NOVE] Database: Using pg Pool for all queries");
 
 app.get("/health", (req, res) => {
   res.json(
@@ -121,4 +120,4 @@ server.listen(PORT, "0.0.0.0", () => {
   console.log(`📊 [NOVE] Health check: http://localhost:${PORT}/health\n`);
 });
 
-module.exports = { app, server, io };
+module.exports = { app, server, io, pool };

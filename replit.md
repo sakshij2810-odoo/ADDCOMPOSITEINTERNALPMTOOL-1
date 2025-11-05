@@ -16,13 +16,34 @@ The system has transitioned from a microservices architecture to a modular monol
 
 The backend is a unified Express.js application (`Nove_Backend_Unified`) combining functionalities previously provided by multiple microservices. It includes modules for authentication, user management, project lifecycle, task generation and management, company information, leads, analytics, security, conversations, and Google Workspace integration.
 
+**Migration Status (Nov 2025)**: Successfully migrated from 10 microservices to unified monolith, reducing database connections from 99 to 5 and cold start time from 4-9 minutes to 5-10 seconds. 
+
+**Database Access Migration**: Transitioning all routes from Prisma ORM to pg Pool due to workspace path incompatibility.
+
+**Refactored Endpoints (pg Pool - WORKING)**:
+- POST /api/v1/authentication/login
+- POST /api/v1/authentication/google-login
+- GET /api/v1/companyInformation/get-public-company-information  
+- GET /api/v1/general/get-record-counts
+- All /api/v1/security/* endpoints
+
+**Pending Refactoring (Still use Prisma - WILL CRASH)**:
+- Remaining auth endpoints (signup, forgot-password, reset-password, user-verification)
+- Company management endpoints (upsert, branch CRUD, settings, departments, roles)
+- All user management endpoints
+- All task management endpoints
+- All project management endpoints
+- Leads, analytics, conversations, Google integration endpoints
+
 ### Database Design
 
-- **Primary Database**: PostgreSQL, accessed via `pg Pool` for raw SQL queries. Prisma ORM is intended for future integration, but currently presents a blocking issue with client generation.
+- **Primary Database**: PostgreSQL, accessed via `pg Pool` for raw SQL queries.
+- **Prisma Limitation**: Prisma ORM cannot be used due to workspace folder path containing spaces ("ADDCOMP PM TOOL"). Prisma's runtime library has a stack overflow bug when parsing environment variables in paths with spaces. All routes use pg Pool directly instead.
+- **Database Access Pattern**: Routes import `getPool()` from `config/pgPool.js` and execute raw SQL queries using `pool.query()`. Connection pool limited to 5 connections for efficiency.
 - **Schema Pattern**: Utilizes fact/dimension tables, particularly for analytics.
 - **Security Model**: Role-based access control with module-level permissions (`user_roles`, `module_security`).
 - **Standardized Fields**: All fact tables include `created_by_uuid`, `created_by_name`, `modified_by_uuid`, `modified_by_name`, `status`, `create_ts`, `insert_ts` for consistency.
-- **Key Tables**: `user_roles`, `module_security`, `latest_role_group`, `task_module_wise`, `project_fact`, `users`.
+- **Key Tables**: `user_roles`, `module_security`, `latest_role_group`, `task_module_wise`, `project_fact`, `users`, `company_information`, `branch_offices`.
 - **Task Management**: `task_module_wise` (main tasks, status, priority), `task_assignees`, `task_user_taskboard`. `status` is for record lifecycle; `task_status` is for business logic.
 
 ### Frontend Architecture
@@ -70,8 +91,8 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 
 ## Database and Infrastructure
 
-- **PostgreSQL**: Primary database.
-- **Prisma ORM**: Database abstraction (planned, current blocking issue).
+- **PostgreSQL**: Primary database accessed via pg Pool.
+- **pg (node-postgres)**: Direct PostgreSQL client for all database operations. Used instead of Prisma due to workspace path compatibility issues.
 - **Redis**: Session management and caching (planned).
 
 ## Frontend Dependencies

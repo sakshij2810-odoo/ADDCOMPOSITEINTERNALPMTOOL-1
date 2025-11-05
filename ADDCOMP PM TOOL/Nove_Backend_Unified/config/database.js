@@ -1,32 +1,14 @@
-const { PrismaClient } = require("@prisma/client");
-
-let prisma;
-
-const getDatabaseClient = () => {
-  if (!prisma) {
-    prisma = new PrismaClient({
-      datasources: {
-        db: {
-          url: process.env.DATABASE_URL,
-        },
-      },
-      log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
-    });
-
-    console.log("✅ Database connection initialized");
-  }
-
-  return prisma;
-};
-
-const closeDatabaseConnection = async () => {
-  if (prisma) {
-    await prisma.$disconnect();
-    console.log("🔌 Database connection closed");
-  }
-};
+// Prisma disabled due to workspace path incompatibility
+// Use pgPool.js or queryHelper.js for all database access
 
 module.exports = {
-  getDatabaseClient,
-  closeDatabaseConnection,
+  // Temporary guard - returns warning instead of throwing
+  // This prevents hard crashes for unrefactored endpoints
+  getDatabaseClient: () => {
+    console.warn('⚠️ getDatabaseClient() called - Prisma disabled, endpoint needs pg Pool refactoring');
+    return null; // Return null instead of throwing
+  },
+  closeDatabaseConnection: async () => {
+    console.log("⚠️ Prisma not in use - database managed by pg Pool");
+  },
 };

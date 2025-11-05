@@ -1,0 +1,209 @@
+// Comprehensive merged schema for NOVE Platform
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// From auth-service and user-service
+model User {
+  user_fact_id            Int       @id @default(autoincrement())
+  user_fact_unique_id     Int       @unique
+  user_uuid               String    @unique @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
+  email                   String    @unique @db.VarChar(255)
+  password_hash           String    @db.VarChar(255)
+  status                  String    @default("ACTIVE") @db.VarChar(50)
+  created_by_uuid         String?   @db.VarChar(255)
+  created_by_name         String?   @db.VarChar(255)
+  modified_by_uuid        String?   @db.VarChar(255)
+  modified_by_name        String?   @db.VarChar(255)
+  create_ts               DateTime  @default(now()) @db.Timestamp(6)
+  insert_ts               DateTime  @default(now()) @db.Timestamp(6)
+  user_dim_id             Int?
+  role_uuid               String?   @db.VarChar(255)
+  role_value              String    @default("EMPLOYEE") @db.VarChar(50)
+  user_profile_id         Int?
+  first_name              String?   @db.VarChar(255)
+  last_name               String?   @db.VarChar(255)
+  full_name               String?   @db.VarChar(255)
+  personal_email          String?   @db.VarChar(255)
+  job_title               String?   @db.VarChar(255)
+  user_type               String?   @db.VarChar(50)
+  assigned_phone_number   String?   @db.VarChar(50)
+  shared_email            String?   @db.VarChar(255)
+  mobile                  String?   @db.VarChar(50)
+  home_phone              String?   @db.VarChar(50)
+  linkedin_profile        String?   @db.VarChar(255)
+  hire_date               DateTime? @db.Timestamp(6)
+  last_day_at_work        DateTime? @db.Timestamp(6)
+  department              String?   @db.VarChar(255)
+  fax                     String?   @db.VarChar(50)
+  date_of_birth           DateTime? @db.Timestamp(6)
+  mother_maiden_name      String?   @db.VarChar(255)
+  photo                   String?
+  signature               String?
+  street_address          String?   @db.VarChar(255)
+  unit_or_suite           String?   @db.VarChar(100)
+  city                    String?   @db.VarChar(100)
+  province_or_state       String?   @db.VarChar(100)
+  postal_code             String?   @db.VarChar(20)
+  country                 String?   @db.VarChar(100)
+  languages_known         String?   @db.VarChar(255)
+  documents               Json?
+  branch_name             String?   @db.VarChar(255)
+  branch_uuid             String?   @db.VarChar(255)
+  referral_code           String?   @db.VarChar(100)
+  google_user_id          String?   @db.VarChar(255)
+  google_email            String?   @db.VarChar(255)
+  google_picture          String?
+  google_access_token     String?
+  google_refresh_token    String?
+  google_token_expiry     DateTime? @db.Timestamp(6)
+
+  @@map("users")
+}
+
+// From company-information-service
+model CompanyInformation {
+  id                  Int      @id @default(autoincrement())
+  company_name        String   @db.VarChar(255)
+  preview_logo        String?
+  preview_fav_icon    String?
+  company_title       String?
+  company_description String?
+  adsense_header_code String?
+  created_at          DateTime @default(now()) @db.Timestamp(6)
+  updated_at          DateTime @default(now()) @db.Timestamp(6)
+
+  @@map("company_information")
+}
+
+model BranchOffices {
+  branch_id         Int      @id @default(autoincrement())
+  branch_uuid       String   @unique @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
+  branch_name       String   @db.VarChar(255)
+  branch_code       String   @db.VarChar(100)
+  branch_address    String?
+  city              String?  @db.VarChar(100)
+  province_or_state String?  @db.VarChar(100)
+  postal_code       String?  @db.VarChar(20)
+  country           String?  @db.VarChar(100)
+  phone             String?  @db.VarChar(50)
+  email             String?  @db.VarChar(255)
+  manager_uuid      String?  @db.VarChar(255)
+  manager_name      String?  @db.VarChar(255)
+  status            String   @default("ACTIVE") @db.VarChar(50)
+  created_by_uuid   String?  @db.VarChar(255)
+  created_by_name   String?  @db.VarChar(255)
+  modified_by_uuid  String?  @db.VarChar(255)
+  modified_by_name  String?  @db.VarChar(255)
+  create_ts         DateTime @default(now()) @db.Timestamp(6)
+  insert_ts         DateTime @default(now()) @db.Timestamp(6)
+
+  @@map("branch_offices")
+}
+
+// From project-service
+model ProjectFact {
+  id                      String    @id @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
+  project_uuid            String    @unique @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
+  name                    String    @db.VarChar(255)
+  description             String?
+  status                  String    @default("PLANNING") @db.VarChar(50)
+  priority                String    @default("MEDIUM") @db.VarChar(50)
+  start_date              DateTime? @db.Timestamp(6)
+  end_date                DateTime? @db.Timestamp(6)
+  estimated_days          Int?
+  actual_days             Int?
+  budget                  Decimal?  @db.Decimal(15, 2)
+  actual_cost             Decimal?  @db.Decimal(15, 2)
+  client_uuid             String?   @db.VarChar(255)
+  client_name             String?   @db.VarChar(255)
+  project_manager_uuid    String?   @db.VarChar(255)
+  project_manager_name    String?   @db.VarChar(255)
+  google_drive_folder_id  String?   @db.VarChar(255)
+  google_calendar_id      String?   @db.VarChar(255)
+  google_chat_space_id    String?   @db.VarChar(255)
+  tags                    String[]
+  metadata                Json?
+  created_by_uuid         String?   @db.VarChar(255)
+  created_by_name         String?   @db.VarChar(255)
+  modified_by_uuid        String?   @db.VarChar(255)
+  modified_by_name        String?   @db.VarChar(255)
+  create_ts               DateTime  @default(now()) @db.Timestamp(6)
+  insert_ts               DateTime  @default(now()) @db.Timestamp(6)
+
+  @@map("project_fact")
+}
+
+// From task-service
+model TaskModuleWise {
+  task_module_wise_id         Int       @id @default(autoincrement())
+  task_module_wise_uuid       String    @unique @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
+  task_module_wise_code       String?   @db.VarChar(255)
+  module_name                 String    @db.VarChar(255)
+  sub_module_name             String    @db.VarChar(255)
+  module_reference_column     String?   @db.VarChar(255)
+  module_reference_code_or_id String?   @db.VarChar(255)
+  title                       String    @db.VarChar(255)
+  description                 String?
+  task_completed_date         DateTime? @db.Timestamp(6)
+  task_priority               String?   @db.VarChar(50)
+  assigned_to_uuid            String?   @db.VarChar(255)
+  assigned_to_name            String?   @db.VarChar(255)
+  created_by_uuid             String?   @db.VarChar(255)
+  created_by_name             String?   @db.VarChar(255)
+  modified_by_uuid            String?   @db.VarChar(255)
+  modified_by_name            String?   @db.VarChar(255)
+  parent_uuid                 String?   @db.VarChar(255)
+  task_type                   String    @db.VarChar(50)
+  task_status                 String?   @default("NOT_ASSIGNED") @db.VarChar(50)
+  status                      String    @default("ACTIVE") @db.VarChar(50)
+  file_upload                 Json?
+  date_created                String?   @db.VarChar(50)
+  due_date                    String?   @db.VarChar(50)
+  due_time                    String?   @db.VarChar(50)
+  date_completed              String?   @db.VarChar(50)
+  time_completed              String?   @db.VarChar(50)
+  schedule_date               String?   @db.VarChar(50)
+  schedule_status             String?   @default("UNFLAGGED") @db.VarChar(50)
+  create_ts                   DateTime  @default(now()) @db.Timestamp(6)
+  insert_ts                   DateTime  @default(now()) @db.Timestamp(6)
+
+  @@map("task_module_wise")
+}
+
+// From security-service
+model ModuleSecurity {
+  role_module_id              Int      @id @default(autoincrement())
+  role_module_unique_id       Int?     @unique
+  role_module_uuid            String   @unique @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
+  module_uuid                 String   @db.VarChar(255)
+  module_name                 String   @db.VarChar(255)
+  submodule_name              String?  @db.VarChar(255)
+  table_name                  String?  @db.VarChar(255)
+  map_column_user_uuid        String[]
+  column_relation_options     Json?
+  role_uuid                   String   @db.VarChar(255)
+  show_module                 Boolean  @default(true)
+  view_access                 Boolean  @default(false)
+  edit_access                 Boolean  @default(false)
+  send_sms                    Boolean  @default(false)
+  send_mail                   Boolean  @default(false)
+  send_whatsapp               Boolean  @default(false)
+  send_call                   Boolean  @default(false)
+  filter_values               Json?
+  status                      String   @default("ACTIVE") @db.VarChar(50)
+  created_by_uuid             String?  @db.VarChar(255)
+  created_by_name             String?  @db.VarChar(255)
+  modified_by_uuid            String?  @db.VarChar(255)
+  modified_by_name            String?  @db.VarChar(255)
+  create_ts                   DateTime @default(now()) @db.Timestamp(6)
+  insert_ts                   DateTime @default(now()) @db.Timestamp(6)
+
+  @@map("module_security")
+}

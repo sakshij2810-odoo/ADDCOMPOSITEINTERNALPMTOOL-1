@@ -336,10 +336,11 @@ router.get("/get-company-information", async (req, res) => {
 router.get("/get-public-company-information", async (req, res) => {
   console.log("🏢 Public company information request received");
   try {
-    const prisma = getDatabaseClient();
-    const companyInfo = await prisma.companyInformation.findFirst({
-      orderBy: { created_at: "desc" },
-    });
+    const pool = getPool();
+    const result = await pool.query(
+      'SELECT * FROM company_information ORDER BY created_at DESC LIMIT 1'
+    );
+    const companyInfo = result.rows[0] || null;
 
     console.log("🏢 Company info from database:", companyInfo ? "Found" : "Not found");
     console.log("🏢 Company info data:", companyInfo);
@@ -348,11 +349,11 @@ router.get("/get-public-company-information", async (req, res) => {
       console.log("📋 No company information in database, returning default data");
       const defaultCompanyInfo = {
         id: 3,
-        company_name: "Nova World Immigration Services Incorporated",
-        preview_logo: "https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png",
-        preview_fav_icon: "https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png",
-        company_title: "Leading Immigration Services",
-        company_description: "Professional immigration consulting services",
+        company_name: "ADDCOMP OY",
+        preview_logo: "https://www.addcomposites.com/wp-content/uploads/2023/09/AddComposites-Logo-3.png",
+        preview_fav_icon: "https://www.addcomposites.com/wp-content/uploads/2023/09/AddComposites-Logo-3.png",
+        company_title: "Advanced Composites Manufacturing",
+        company_description: "Innovative automated fiber placement solutions",
         adsense_header_code: null,
         created_at: new Date("2025-09-22T19:40:01.142Z"),
         updated_at: new Date("2025-09-25T14:46:13.544Z")
