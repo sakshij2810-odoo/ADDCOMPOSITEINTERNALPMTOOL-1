@@ -1,0 +1,900 @@
+2025-11-05 14:36:13.73
+2837fe01
+System
+starting up user application
+2025-11-05 14:36:13.73
+2837fe01
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-05 14:36:13.74
+2837fe01
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-05 14:36:15.96
+2837fe01
+User
+'http://localhost:8004',
+2025-11-05 14:36:15.96
+2837fe01
+User
+'http://localhost:8005',
+2025-11-05 14:36:15.96
+2837fe01
+User
+'http://localhost:5000',
+2025-11-05 14:36:15.96
+2837fe01
+User
+'https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev',
+2025-11-05 14:36:15.96
+2837fe01
+User
+'https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev:5000',
+2025-11-05 14:36:15.96
+2837fe01
+User
+'https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev:3100'
+2025-11-05 14:36:15.96
+2837fe01
+User
+]
+2025-11-05 14:36:15.96
+2837fe01
+User
+[API Gateway] 🚀 API Gateway with Socket.IO running on port 3100
+2025-11-05 14:36:15.96
+2837fe01
+User
+🌐 Gateway URL: http://0.0.0.0:3100
+2025-11-05 14:36:15.96
+2837fe01
+User
+[API Gateway] 🌍 External URL: https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev
+2025-11-05 14:36:15.96
+2837fe01
+User
+🔌 Socket.IO enabled for real-time communication
+2025-11-05 14:36:15.96
+2837fe01
+User
+📡 Proxying requests to microservices...
+2025-11-05 14:36:15.96
+2837fe01
+User
+Auth Service: http://localhost:3001
+2025-11-05 14:36:15.96
+2837fe01
+User
+User Service: http://localhost:3002
+2025-11-05 14:36:15.96
+2837fe01
+User
+Project Service: http://localhost:3003
+2025-11-05 14:36:15.96
+2837fe01
+User
+Task Service: http://localhost:3004
+2025-11-05 14:36:15.96
+2837fe01
+User
+Company Service: http://localhost:3005
+2025-11-05 14:36:15.96
+2837fe01
+User
+Leads Service: http://localhost:3006
+2025-11-05 14:36:15.96
+2837fe01
+User
+Analytics Service: http://localhost:3007
+2025-11-05 14:36:15.96
+2837fe01
+User
+Security Service: http://localhost:3008
+2025-11-05 14:36:15.96
+2837fe01
+User
+[API Gateway] Conversation Service: http://localhost:3009
+2025-11-05 14:36:15.96
+2837fe01
+User
+Google Integration Service: http://localhost:3010
+2025-11-05 14:36:16.05
+2837fe01
+User
+📨 GET / - Path: /
+2025-11-05 14:36:17.46
+2837fe01
+User
+🔄 [BACKEND] Starting Auth Service on port 3001...
+2025-11-05 14:36:17.46
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service
+2025-11-05 14:36:17.46
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-auth-server.js
+2025-11-05 14:36:17.66
+2837fe01
+User
+✅ [BACKEND] Auth Service process spawned (PID will be shown by service)
+2025-11-05 14:36:19.66
+2837fe01
+User
+🔄 [BACKEND] Starting User Service on port 3002...
+2025-11-05 14:36:19.66
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service
+2025-11-05 14:36:19.66
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-user-server.js
+2025-11-05 14:36:21.66
+2837fe01
+User
+✅ [BACKEND] User Service process spawned (PID will be shown by service)
+2025-11-05 14:36:21.66
+2837fe01
+User
+🔄 [BACKEND] Starting Project Service on port 3003...
+2025-11-05 14:36:21.66
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/project-service
+2025-11-05 14:36:21.66
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config project-api-server.js
+2025-11-05 14:36:23.26
+2837fe01
+User
+✅ [BACKEND] Project Service process spawned (PID will be shown by service)
+2025-11-05 14:36:24.36
+2837fe01
+User
+🔄 [BACKEND] Starting Task Service on port 3004...
+2025-11-05 14:36:24.36
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service
+2025-11-05 14:36:24.36
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-task-server.js
+2025-11-05 14:36:29.96
+2837fe01
+User
+✅ [BACKEND] Task Service process spawned (PID will be shown by service)
+2025-11-05 14:36:29.96
+2837fe01
+User
+🔄 [BACKEND] Starting Company Service on port 3005...
+2025-11-05 14:36:29.96
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service
+2025-11-05 14:36:29.96
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config enhanced-company-server.js
+2025-11-05 14:36:34.86
+2837fe01
+User
+✅ [BACKEND] Company Service process spawned (PID will be shown by service)
+2025-11-05 14:36:35.26
+2837fe01
+User
+🔄 [BACKEND] Starting Leads Service on port 3006...
+2025-11-05 14:36:35.26
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/leads-service
+2025-11-05 14:36:35.26
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-server.js
+2025-11-05 14:36:37.16
+2837fe01
+User
+✅ [BACKEND] Leads Service process spawned (PID will be shown by service)
+2025-11-05 14:36:37.16
+2837fe01
+User
+🔄 [BACKEND] Starting Analytics Service on port 3007...
+2025-11-05 14:36:37.16
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/analytics-service
+2025-11-05 14:36:37.16
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-server.js
+2025-11-05 14:36:39.06
+2837fe01
+User
+✅ [BACKEND] Analytics Service process spawned (PID will be shown by service)
+2025-11-05 14:36:39.06
+2837fe01
+User
+🔄 [BACKEND] Starting Security Service on port 3008...
+2025-11-05 14:36:39.06
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/security-service
+2025-11-05 14:36:39.06
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-05 14:36:41.56
+2837fe01
+User
+✅ [BACKEND] Security Service process spawned (PID will be shown by service)
+2025-11-05 14:36:41.56
+2837fe01
+User
+🔄 [BACKEND] Starting Conversation Service on port 3009...
+2025-11-05 14:36:41.56
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service
+2025-11-05 14:36:41.56
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-05 14:36:48.16
+2837fe01
+User
+✅ [BACKEND] Conversation Service process spawned (PID will be shown by service)
+2025-11-05 14:40:49.96
+2837fe01
+User
+[Conversation Service] [dotenv@17.2.2] injecting env (0) from .env -- tip: 📡 observe env with Radar: https://dotenvx.com/radar
+2025-11-05 14:40:51.96
+2837fe01
+User
+[Conversation Service] 💬 Conversation Service running on port 3009
+2025-11-05 14:40:51.96
+2837fe01
+User
+🌐 Service URL: http://0.0.0.0:3009
+2025-11-05 14:41:21.46
+2837fe01
+User
+[Security Service] ✅ Connected to database successfully
+2025-11-05 14:41:21.46
+2837fe01
+User
+🚀 Security service running on port 3008
+2025-11-05 14:41:21.46
+2837fe01
+User
+📡 Health check: http://localhost:3008/health
+2025-11-05 14:41:21.46
+2837fe01
+User
+📋 User roles endpoint: http://localhost:3008/get-user-roles
+2025-11-05 14:41:21.46
+2837fe01
+User
+📋 Role groups endpoint: http://localhost:3008/get-role-group
+2025-11-05 14:43:08.56
+2837fe01
+User
+[Analytics Service] 📊 Analytics service running on port 3007
+2025-11-05 14:43:08.56
+2837fe01
+User
+[Analytics Service] 📡 Bound to 0.0.0.0 for external access
+2025-11-05 14:43:08.56
+2837fe01
+User
+📊 Health check: http://localhost:3007/health
+2025-11-05 14:43:09.16
+2837fe01
+User
+[Analytics Service] 📊 Analytics API: http://localhost:3007/api/v1/analytics/get-analytics
+2025-11-05 14:43:09.96
+2837fe01
+User
+[Leads Service] 📋 Leads service running on port 3006
+2025-11-05 14:43:09.96
+2837fe01
+User
+📡 Bound to 0.0.0.0 for external access
+2025-11-05 14:43:09.96
+2837fe01
+User
+📊 Health check: http://localhost:3006/health
+2025-11-05 14:43:09.96
+2837fe01
+User
+📋 Leads API: http://localhost:3006/api/v1/lead/get-leads
+2025-11-05 14:43:38.06
+2837fe01
+User
+[User Service] 🚀 User service running on port 3002
+2025-11-05 14:43:38.06
+2837fe01
+User
+📊 Database: Connected to PostgreSQL
+2025-11-05 14:44:01.06
+2837fe01
+User
+[Task Service] 🚀 Task service running on port 3004
+2025-11-05 14:44:01.06
+2837fe01
+User
+📊 Database: Connected to PostgreSQL
+2025-11-05 14:44:06.16
+2837fe01
+User
+[User Service] ERROR: ❌ Database connection failed: PrismaClientInitializationError: Timed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 10, connection limit: 9)
+2025-11-05 14:44:06.16
+2837fe01
+User
+at t (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service/node_modules/@prisma/client/runtime/library.js:112:2488)
+2025-11-05 14:44:06.16
+2837fe01
+User
+at async Server. (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service/working-user-server.js:891:5) {
+2025-11-05 14:44:06.16
+2837fe01
+User
+clientVersion: '5.22.0',
+2025-11-05 14:44:06.16
+2837fe01
+User
+errorCode: 'P2024'
+2025-11-05 14:44:06.16
+2837fe01
+User
+}
+2025-11-05 14:44:20.26
+2837fe01
+User
+[Task Service] ✅ Connected to database successfully!
+2025-11-05 14:44:23.16
+2837fe01
+User
+[Project Service] 🚀 [PROJECT SERVICE] Server running on port 3003
+2025-11-05 14:44:23.16
+2837fe01
+User
+🔗 [PROJECT SERVICE] Health check: http://localhost:3003/health
+2025-11-05 14:44:23.16
+2837fe01
+User
+📊 [PROJECT SERVICE] Database connected: Yes
+2025-11-05 14:44:39.36
+2837fe01
+User
+[Company Service] 🏢 Enhanced Company Information service running on port 3005
+2025-11-05 14:44:39.36
+2837fe01
+User
+[Company Service] 📡 Bound to 0.0.0.0 for external access
+2025-11-05 14:44:39.36
+2837fe01
+User
+📊 Health check: http://localhost:3005/health
+2025-11-05 14:44:39.36
+2837fe01
+User
+🏢 Company Info: http://localhost:3005/api/v1/companyInformation/get-public-company-information
+2025-11-05 14:44:39.36
+2837fe01
+User
+🏢 Branch Offices: http://localhost:3005/api/v1/branch/get-branches
+2025-11-05 14:44:39.36
+2837fe01
+User
+👥 Users: http://localhost:3005/api/v1/user/get-users
+2025-11-05 14:44:39.36
+2837fe01
+User
+🔒 Security: http://localhost:3005/api/v1/security/get-security-settings
+2025-11-05 14:44:39.36
+2837fe01
+User
+⚙️ Settings: http://localhost:3005/api/v1/settings/get-application-settings
+2025-11-05 14:45:03.06
+2837fe01
+User
+[Auth Service] 🚀 Auth service running on port 3001
+2025-11-05 14:45:03.06
+2837fe01
+User
+[Auth Service] 📡 Bound to 0.0.0.0 for external access
+2025-11-05 14:45:03.06
+2837fe01
+User
+[Auth Service] 📊 Database: Connected to PostgreSQL
+2025-11-05 14:51:17.70
+2837fe01
+User
+[API Gateway] 🛑 Shutting down API Gateway...
+2025-11-05 14:51:17.70
+2837fe01
+User
+[Company Service] 🛑 Shutting down Company Information service...
+2025-11-05 14:51:17.70
+2837fe01
+User
+[API Gateway] ✅ Server closed
+2025-11-05 14:51:17.71
+2837fe01
+User
+[Task Service] 🛑 Shutting down task service...
+2025-11-05 14:51:17.71
+2837fe01
+User
+[Conversation Service] 🛑 Shutting down Conversation Service...
+2025-11-05 14:51:17.71
+2837fe01
+User
+🛑 [BACKEND] Leads Service exited - Code: null, Signal: SIGTERM
+2025-11-05 14:51:17.71
+2837fe01
+User
+🛑 [BACKEND] Analytics Service exited - Code: null, Signal: SIGTERM
+2025-11-05 14:51:17.71
+2837fe01
+User
+🛑 [BACKEND] Auth Service exited - Code: null, Signal: SIGTERM
+2025-11-05 14:51:17.71
+2837fe01
+User
+🛑 [BACKEND] Security Service exited - Code: null, Signal: SIGTERM
+2025-11-05 14:51:17.71
+2837fe01
+User
+🛑 [BACKEND] Project Service exited - Code: null, Signal: SIGTERM
+2025-11-05 14:51:17.71
+2837fe01
+User
+🛑 [BACKEND] API Gateway exited - Code: 0, Signal: null
+2025-11-05 14:51:17.71
+2837fe01
+User
+✅ [BACKEND] API Gateway stopped cleanly.
+2025-11-05 14:51:17.72
+2837fe01
+User
+🛑 [BACKEND] User Service exited - Code: 0, Signal: null
+2025-11-05 14:51:17.72
+2837fe01
+User
+✅ [BACKEND] User Service stopped cleanly.
+2025-11-05 14:51:17.72
+2837fe01
+User
+🛑 [BACKEND] Conversation Service exited - Code: 0, Signal: null
+2025-11-05 14:51:17.72
+2837fe01
+User
+✅ [BACKEND] Conversation Service stopped cleanly.
+2025-11-05 14:51:17.72
+2837fe01
+User
+🛑 [BACKEND] Task Service exited - Code: 0, Signal: null
+2025-11-05 14:51:17.72
+2837fe01
+User
+✅ [BACKEND] Task Service stopped cleanly.
+2025-11-05 14:51:17.72
+2837fe01
+User
+🛑 [BACKEND] Company Service exited - Code: 0, Signal: null
+2025-11-05 14:51:17.72
+2837fe01
+User
+✅ [BACKEND] Company Service stopped cleanly.
+2025-11-05 14:51:22.70
+2837fe01
+User
+✅ All services stopped
+2025-11-05 14:51:22.71
+2837fe01
+System
+command finished successfully with exit code 0
+2025-11-05 14:51:22.71
+2837fe01
+System
+main done, exiting
+2025-11-05 14:53:05.91
+2837fe01
+System
+starting up user application
+2025-11-05 14:53:05.91
+2837fe01
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-05 14:53:05.91
+2837fe01
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-05 14:53:06.83
+2837fe01
+User
+🚀 Starting NOVE Full-Stack Platform for Production...
+2025-11-05 14:53:06.84
+2837fe01
+User
+✅ Frontend server running on port 5000
+2025-11-05 14:53:06.84
+2837fe01
+User
+🌍 External URL: https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev
+2025-11-05 14:53:06.84
+2837fe01
+User
+🔧 Backend services will be accessible via /api/v1 proxy
+2025-11-05 14:53:06.84
+2837fe01
+User
+🏗️ Starting backend services in the background...
+2025-11-05 14:53:06.84
+2837fe01
+User
+🔄 [BACKEND] Starting API Gateway on port 3100...
+2025-11-05 14:53:06.84
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend
+2025-11-05 14:53:06.84
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-api-gateway-with-socket.js
+2025-11-05 14:53:06.85
+2837fe01
+User
+✅ [BACKEND] API Gateway process spawned (PID will be shown by service)
+2025-11-05 14:53:07.37
+2837fe01
+User
+[API Gateway] 🔌 [SOCKET] Socket.IO initialized with CORS for domain: 2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev
+2025-11-05 14:53:07.37
+2837fe01
+User
+[API Gateway] 🔌 [SOCKET] Allowed origins: [
+2025-11-05 14:53:07.37
+2837fe01
+User
+'http://localhost:8004',
+2025-11-05 14:53:07.37
+2837fe01
+User
+'http://localhost:8005',
+2025-11-05 14:53:07.37
+2837fe01
+User
+'http://localhost:5000',
+2025-11-05 14:53:07.37
+2837fe01
+User
+'https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev',
+2025-11-05 14:53:07.37
+2837fe01
+User
+'https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev:5000',
+2025-11-05 14:53:07.37
+2837fe01
+User
+'https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev:3100'
+2025-11-05 14:53:07.37
+2837fe01
+User
+]
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] 🚀 API Gateway with Socket.IO running on port 3100
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] 🌐 Gateway URL: http://0.0.0.0:3100
+2025-11-05 14:53:07.38
+2837fe01
+User
+🌍 External URL: https://2837fe01-d1eb-4b77-be75-aedd88b8f9d1-00-3bw67ovv6f1lb.pike.replit.dev
+2025-11-05 14:53:07.38
+2837fe01
+User
+🔌 Socket.IO enabled for real-time communication
+2025-11-05 14:53:07.38
+2837fe01
+User
+📡 Proxying requests to microservices...
+2025-11-05 14:53:07.38
+2837fe01
+User
+Auth Service: http://localhost:3001
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] User Service: http://localhost:3002
+2025-11-05 14:53:07.38
+2837fe01
+User
+Project Service: http://localhost:3003
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] Task Service: http://localhost:3004
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] Company Service: http://localhost:3005
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] Leads Service: http://localhost:3006
+2025-11-05 14:53:07.38
+2837fe01
+User
+Analytics Service: http://localhost:3007
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] Security Service: http://localhost:3008
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] Conversation Service: http://localhost:3009
+2025-11-05 14:53:07.38
+2837fe01
+User
+[API Gateway] Google Integration Service: http://localhost:3010
+2025-11-05 14:53:07.43
+2837fe01
+User
+📨 GET / - Path: /
+2025-11-05 14:53:08.22
+2837fe01
+User
+📨 GET / - Path: /
+2025-11-05 14:53:08.84
+2837fe01
+User
+🔄 [BACKEND] Starting Auth Service on port 3001...
+2025-11-05 14:53:08.84
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-auth-server.js
+2025-11-05 14:53:08.88
+2837fe01
+User
+✅ [BACKEND] Auth Service process spawned (PID will be shown by service)
+2025-11-05 14:53:08.88
+2837fe01
+User
+📨 GET /assets/index-C1lDugGA.js - Path: /assets/index-C1lDugGA.js
+2025-11-05 14:53:11.02
+2837fe01
+User
+🔄 [BACKEND] Starting User Service on port 3002...
+2025-11-05 14:53:11.02
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service
+2025-11-05 14:53:11.02
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-user-server.js
+2025-11-05 14:53:11.13
+2837fe01
+User
+✅ [BACKEND] User Service process spawned (PID will be shown by service)
+2025-11-05 14:53:11.13
+2837fe01
+User
+📨 GET /assets/common-CAObGQSC.js - Path: /assets/common-CAObGQSC.js
+2025-11-05 14:53:11.13
+2837fe01
+User
+📨 GET /api/v1/companyInformation/get-public-company-information - Path: /api/v1/companyInformation/get-public-company-information
+2025-11-05 14:53:11.33
+2837fe01
+User
+[Auth Service] 🚀 Auth service running on port 3001
+2025-11-05 14:53:11.33
+2837fe01
+User
+[Auth Service] 📡 Bound to 0.0.0.0 for external access
+2025-11-05 14:53:11.33
+2837fe01
+User
+📊 Database: Connected to PostgreSQL
+2025-11-05 14:53:11.65
+2837fe01
+User
+📨 GET /assets/public-sans-latin-wght-normal-RswtdM0r.woff2 - Path: /assets/public-sans-latin-wght-normal-RswtdM0r.woff2
+2025-11-05 14:53:11.65
+2837fe01
+User
+📨 GET /assets/sign-in-BdDQzJSg.js - Path: /assets/sign-in-BdDQzJSg.js
+2025-11-05 14:53:11.65
+2837fe01
+User
+📨 GET /assets/jwt-reset-password-view-e14zG1BE.js - Path: /assets/jwt-reset-password-view-e14zG1BE.js
+2025-11-05 14:53:11.75
+2837fe01
+User
+[User Service] 🚀 User service running on port 3002
+2025-11-05 14:53:11.75
+2837fe01
+User
+[User Service] 📊 Database: Connected to PostgreSQL
+2025-11-05 14:53:12.03
+2837fe01
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-05 14:53:12.04
+2837fe01
+User
+📨 GET /assets/image-CJPDJjy-.js - Path: /assets/image-CJPDJjy-.js
+2025-11-05 14:53:12.09
+2837fe01
+User
+📨 GET /assets/editor-DP6wtudT.js - Path: /assets/editor-DP6wtudT.js
+2025-11-05 14:53:12.44
+2837fe01
+User
+📨 GET /assets/index-Cx-UaxQQ.js - Path: /assets/index-Cx-UaxQQ.js
+2025-11-05 14:53:12.44
+2837fe01
+User
+📨 GET /assets/LoadingButton-BUGXO_sZ.js - Path: /assets/LoadingButton-BUGXO_sZ.js
+2025-11-05 14:53:12.51
+2837fe01
+User
+📨 GET /assets/countries-BX6KXxd-.js - Path: /assets/countries-BX6KXxd-.js
+2025-11-05 14:53:12.83
+2837fe01
+User
+📨 GET /assets/upload-BU6X_n__.js - Path: /assets/upload-BU6X_n__.js
+2025-11-05 14:53:12.84
+2837fe01
+User
+🔄 [BACKEND] Starting Project Service on port 3003...
+2025-11-05 14:53:12.84
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/project-service
+2025-11-05 14:53:12.84
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config project-api-server.js
+2025-11-05 14:53:12.85
+2837fe01
+User
+✅ [BACKEND] Project Service process spawned (PID will be shown by service)
+2025-11-05 14:53:12.99
+2837fe01
+User
+📨 GET /assets/upload-avatar-D-pjKjSl.js - Path: /assets/upload-avatar-D-pjKjSl.js
+2025-11-05 14:53:13.00
+2837fe01
+User
+📨 GET /assets/MobileDateTimePicker-DkJnt3li.js - Path: /assets/MobileDateTimePicker-DkJnt3li.js
+2025-11-05 14:53:13.15
+2837fe01
+User
+[User Service] ✅ Database connected successfully!
+2025-11-05 14:53:13.17
+2837fe01
+User
+[Project Service] 🚀 [PROJECT SERVICE] Server running on port 3003
+2025-11-05 14:53:13.17
+2837fe01
+User
+[Project Service] 🔗 [PROJECT SERVICE] Health check: http://localhost:3003/health
+2025-11-05 14:53:13.17
+2837fe01
+User
+📊 [PROJECT SERVICE] Database connected: Yes
+2025-11-05 14:53:14.84
+2837fe01
+User
+🔄 [BACKEND] Starting Task Service on port 3004...
+2025-11-05 14:53:14.84
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service
+2025-11-05 14:53:14.84
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-task-server.js
+2025-11-05 14:53:15.02
+2837fe01
+User
+✅ [BACKEND] Task Service process spawned (PID will be shown by service)
+2025-11-05 14:53:17.93
+2837fe01
+User
+🔄 [BACKEND] Starting Company Service on port 3005...
+2025-11-05 14:53:17.93
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service
+2025-11-05 14:53:17.93
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config enhanced-company-server.js
+2025-11-05 14:53:18.84
+2837fe01
+User
+🔄 [BACKEND] Starting Leads Service on port 3006...
+2025-11-05 14:53:18.84
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/leads-service
+2025-11-05 14:53:18.84
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-server.js
+2025-11-05 14:53:20.22
+2837fe01
+User
+✅ [BACKEND] Leads Service process spawned (PID will be shown by service)
+2025-11-05 14:53:27.02
+2837fe01
+User
+🔄 [BACKEND] Starting Analytics Service on port 3007...
+2025-11-05 14:53:27.02
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/analytics-service
+2025-11-05 14:53:27.02
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-server.js
+2025-11-05 14:53:30.22
+2837fe01
+User
+✅ [BACKEND] Analytics Service process spawned (PID will be shown by service)
+2025-11-05 14:53:30.52
+2837fe01
+User
+🔄 [BACKEND] Starting Security Service on port 3008...
+2025-11-05 14:53:30.52
+2837fe01
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-05 14:53:31.42
+2837fe01
+User
+✅ [BACKEND] Security Service process spawned (PID will be shown by service)
+2025-11-05 14:53:31.42
+2837fe01
+User
+🔄 [BACKEND] Starting Conversation Service on port 3009...
+2025-11-05 14:53:31.42
+2837fe01
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service
+2025-11-05 14:53:33.62
+2837fe01
+User
+✅ [BACKEND] Conversation Service process spawned (PID will be shown by service)
+2025-11-05 14:56:49.22
+2837fe01
+User
+[Security Service] ✅ Connected to database successfully
+2025-11-05 14:56:50.62
+2837fe01
+User
+[Security Service] 🚀 Security service running on port 3008
+2025-11-05 14:56:50.62
+2837fe01
+User
+📡 Health check: http://localhost:3008/health
+2025-11-05 14:56:50.62
+2837fe01
+User
+📋 User roles endpoint: http://localhost:3008/get-user-roles
+2025-11-05 14:56:50.62
+2837fe01
+User
+📋 Role groups endpoint: http://localhost:3008/get-role-group
