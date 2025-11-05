@@ -59,15 +59,18 @@ app.use("/api/v1/authentication", require("./routes/auth"));
 app.use("/api/v1/user", require("./routes/users"));
 app.use("/api/v1/project", require("./routes/projects"));
 app.use("/api/v1/task", require("./routes/tasks"));
+app.use("/api/v1/tasks", require("./routes/tasks"));
+app.use("/api/v1/general", require("./routes/company"));
 app.use("/api/v1/companyInformation", require("./routes/company"));
 app.use("/api/v1/branch", require("./routes/company"));
 app.use("/api/v1/settings", require("./routes/company"));
+app.use("/api/v1/departments", require("./routes/company"));
+app.use("/api/v1/roles", require("./routes/company"));
+app.use("/api/v1/security", require("./routes/security"));
 app.use("/api/v1/lead", require("./routes/leads"));
 app.use("/api/v1/analytics", require("./routes/analytics"));
-app.use("/api/v1/security", require("./routes/security"));
 app.use("/api/v1/conversation", require("./routes/conversations"));
 app.use("/api/v1/google", require("./routes/google"));
-app.use("/api/v1/general", require("./routes/general"));
 
 app.use(errorHandler);
 
