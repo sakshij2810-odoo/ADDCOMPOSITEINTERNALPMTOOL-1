@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDatabaseClient } = require("../../config/database");
+const { getPool } = require("../../config/pgPool");
 const { createApiResponse, createApiError } = require("../../utils/apiResponse");
 
 const router = express.Router();
@@ -17,22 +17,33 @@ router.get("/get-user", async (req, res) => {
   console.log("👤 [USER] Query params:", req.query);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { status, user_uuid, email, department, role } = req.query;
 
-    let where = {};
-
-    if (user_uuid) where.user_uuid = user_uuid;
-    if (email) where.email = email;
-    if (status) where.status = status;
-    if (department) where.department = department;
-    if (role) where.role_value = role;
-
     if (!user_uuid && !email) {
-      const users = await prisma.user.findMany({
-        where,
-        orderBy: { create_ts: "desc" },
-      });
+      const whereClauses = [];
+      const params = [];
+      let paramIndex = 1;
+
+      if (status) {
+        whereClauses.push(`status = $${paramIndex++}`);
+        params.push(status);
+      }
+      if (department) {
+        whereClauses.push(`department = $${paramIndex++}`);
+        params.push(department);
+      }
+      if (role) {
+        whereClauses.push(`role_value = $${paramIndex++}`);
+        params.push(role);
+      }
+
+      const whereClause = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+      const usersResult = await pool.query(
+        `SELECT * FROM users ${whereClause} ORDER BY create_ts DESC`,
+        params
+      );
+      const users = usersResult.rows;
 
       console.log("✅ [USER] Returning users list, count:", users.length);
 
@@ -42,38 +53,16 @@ router.get("/get-user", async (req, res) => {
 
           if (user.role_uuid) {
             try {
-              moduleSecurity = await prisma.moduleSecurity.findMany({
-                where: {
-                  role_uuid: user.role_uuid,
-                  status: "ACTIVE",
-                },
-                select: {
-                  role_module_id: true,
-                  role_module_unique_id: true,
-                  role_module_uuid: true,
-                  module_uuid: true,
-                  role_uuid: true,
-                  show_module: true,
-                  view_access: true,
-                  edit_access: true,
-                  send_sms: true,
-                  send_mail: true,
-                  send_whatsapp: true,
-                  send_call: true,
-                  filter_values: true,
-                  status: true,
-                  created_by_uuid: true,
-                  created_by_name: true,
-                  modified_by_uuid: true,
-                  modified_by_name: true,
-                  create_ts: true,
-                  insert_ts: true,
-                  module_name: true,
-                  submodule_name: true,
-                  table_name: true,
-                  module_key: true,
-                },
-              });
+              const moduleSecurityResult = await pool.query(
+                `SELECT role_module_id, role_module_unique_id, role_module_uuid, module_uuid, role_uuid,
+                        show_module, view_access, edit_access, send_sms, send_mail, send_whatsapp, send_call,
+                        filter_values, status, created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+                        create_ts, insert_ts, module_name, submodule_name, table_name, module_key
+                 FROM module_security
+                 WHERE role_uuid = $1 AND status = $2`,
+                [user.role_uuid, 'ACTIVE']
+              );
+              moduleSecurity = moduleSecurityResult.rows;
             } catch (error) {
               console.error(`❌ [USER] Error fetching module security for user ${user.email}:`, error);
               moduleSecurity = [];
@@ -151,12 +140,14 @@ router.get("/get-user", async (req, res) => {
       return res.json(response);
     }
 
-    const user = await prisma.user.findUnique({
-      where: user_uuid ? { user_uuid } : { email },
-    });
+    const userResult = await pool.query(
+      `SELECT * FROM users WHERE ${user_uuid ? 'user_uuid = $1' : 'email = $1'}`,
+      [user_uuid || email]
+    );
+    const user = userResult.rows[0];
 
     if (!user) {
-      console.log("❌ [USER] User not found for query:", where);
+      console.log("❌ [USER] User not found for query:", { user_uuid, email });
       return res
         .status(404)
         .json(
@@ -171,38 +162,16 @@ router.get("/get-user", async (req, res) => {
     let moduleSecurity = [];
     if (user.role_uuid) {
       try {
-        moduleSecurity = await prisma.moduleSecurity.findMany({
-          where: {
-            role_uuid: user.role_uuid,
-            status: "ACTIVE",
-          },
-          select: {
-            role_module_id: true,
-            role_module_unique_id: true,
-            role_module_uuid: true,
-            module_uuid: true,
-            role_uuid: true,
-            show_module: true,
-            view_access: true,
-            edit_access: true,
-            send_sms: true,
-            send_mail: true,
-            send_whatsapp: true,
-            send_call: true,
-            filter_values: true,
-            status: true,
-            created_by_uuid: true,
-            created_by_name: true,
-            modified_by_uuid: true,
-            modified_by_name: true,
-            create_ts: true,
-            insert_ts: true,
-            module_name: true,
-            submodule_name: true,
-            table_name: true,
-            module_key: true,
-          },
-        });
+        const moduleSecurityResult = await pool.query(
+          `SELECT role_module_id, role_module_unique_id, role_module_uuid, module_uuid, role_uuid,
+                  show_module, view_access, edit_access, send_sms, send_mail, send_whatsapp, send_call,
+                  filter_values, status, created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+                  create_ts, insert_ts, module_name, submodule_name, table_name, module_key
+           FROM module_security
+           WHERE role_uuid = $1 AND status = $2`,
+          [user.role_uuid, 'ACTIVE']
+        );
+        moduleSecurity = moduleSecurityResult.rows;
       } catch (error) {
         console.error(`❌ [USER] Error fetching module security:`, error);
         moduleSecurity = [];
@@ -293,12 +262,14 @@ router.get("/:id", async (req, res) => {
   console.log("👤 [USER] User UUID:", req.params.id);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { id } = req.params;
 
-    const user = await prisma.user.findUnique({
-      where: { user_uuid: id },
-    });
+    const userResult = await pool.query(
+      'SELECT * FROM users WHERE user_uuid = $1',
+      [id]
+    );
+    const user = userResult.rows[0];
 
     if (!user) {
       return res
@@ -315,38 +286,16 @@ router.get("/:id", async (req, res) => {
     let moduleSecurity = [];
     if (user.role_uuid) {
       try {
-        moduleSecurity = await prisma.moduleSecurity.findMany({
-          where: {
-            role_uuid: user.role_uuid,
-            status: "ACTIVE",
-          },
-          select: {
-            role_module_id: true,
-            role_module_unique_id: true,
-            role_module_uuid: true,
-            module_uuid: true,
-            role_uuid: true,
-            show_module: true,
-            view_access: true,
-            edit_access: true,
-            send_sms: true,
-            send_mail: true,
-            send_whatsapp: true,
-            send_call: true,
-            filter_values: true,
-            status: true,
-            created_by_uuid: true,
-            created_by_name: true,
-            modified_by_uuid: true,
-            modified_by_name: true,
-            create_ts: true,
-            insert_ts: true,
-            module_name: true,
-            submodule_name: true,
-            table_name: true,
-            module_key: true,
-          },
-        });
+        const moduleSecurityResult = await pool.query(
+          `SELECT role_module_id, role_module_unique_id, role_module_uuid, module_uuid, role_uuid,
+                  show_module, view_access, edit_access, send_sms, send_mail, send_whatsapp, send_call,
+                  filter_values, status, created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+                  create_ts, insert_ts, module_name, submodule_name, table_name, module_key
+           FROM module_security
+           WHERE role_uuid = $1 AND status = $2`,
+          [user.role_uuid, 'ACTIVE']
+        );
+        moduleSecurity = moduleSecurityResult.rows;
       } catch (error) {
         console.error(`Error fetching module security:`, error);
         moduleSecurity = [];
@@ -384,15 +333,16 @@ router.put("/:id", async (req, res) => {
   console.log("👤 [USER] User UUID:", req.params.id);
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { id } = req.params;
     const updateData = req.body;
 
-    const existingUser = await prisma.user.findUnique({
-      where: { user_uuid: id },
-    });
+    const existingUserResult = await pool.query(
+      'SELECT user_uuid FROM users WHERE user_uuid = $1',
+      [id]
+    );
 
-    if (!existingUser) {
+    if (existingUserResult.rows.length === 0) {
       return res
         .status(404)
         .json(
@@ -432,10 +382,16 @@ router.put("/:id", async (req, res) => {
 
     filteredUpdateData.insert_ts = new Date();
 
-    const updatedUser = await prisma.user.update({
-      where: { user_uuid: id },
-      data: filteredUpdateData,
-    });
+    const keys = Object.keys(filteredUpdateData);
+    const setClauses = keys.map((key, idx) => `${key} = $${idx + 1}`);
+    const values = keys.map(key => filteredUpdateData[key]);
+    values.push(id);
+
+    const updateResult = await pool.query(
+      `UPDATE users SET ${setClauses.join(', ')} WHERE user_uuid = $${keys.length + 1} RETURNING *`,
+      values
+    );
+    const updatedUser = updateResult.rows[0];
 
     const response = {
       message: "User profile updated successfully",
@@ -464,7 +420,7 @@ router.post("/update-profile", async (req, res) => {
   console.log("👤 [USER] Update user profile (POST) request received");
 
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { user_uuid, ...updateData } = req.body;
 
     if (!user_uuid) {
@@ -478,11 +434,12 @@ router.post("/update-profile", async (req, res) => {
       });
     }
 
-    const existingUser = await prisma.user.findUnique({
-      where: { user_uuid: user_uuid },
-    });
+    const existingUserResult = await pool.query(
+      'SELECT user_uuid FROM users WHERE user_uuid = $1',
+      [user_uuid]
+    );
 
-    if (!existingUser) {
+    if (existingUserResult.rows.length === 0) {
       return res.status(404).json({
         success: false,
         data: null,
@@ -523,10 +480,16 @@ router.post("/update-profile", async (req, res) => {
 
     filteredUpdateData.insert_ts = new Date();
 
-    const updatedUser = await prisma.user.update({
-      where: { user_uuid: user_uuid },
-      data: filteredUpdateData,
-    });
+    const keys = Object.keys(filteredUpdateData);
+    const setClauses = keys.map((key, idx) => `${key} = $${idx + 1}`);
+    const values = keys.map(key => filteredUpdateData[key]);
+    values.push(user_uuid);
+
+    const updateResult = await pool.query(
+      `UPDATE users SET ${setClauses.join(', ')} WHERE user_uuid = $${keys.length + 1} RETURNING *`,
+      values
+    );
+    const updatedUser = updateResult.rows[0];
 
     const response = {
       message: "User Profile updated successfully.",

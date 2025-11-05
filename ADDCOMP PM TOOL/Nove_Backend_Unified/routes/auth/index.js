@@ -394,7 +394,7 @@ router.post("/google-login", async (req, res) => {
 
 router.post("/signup", async (req, res) => {
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { email, password, firstName, lastName, department, mobile, role } = req.body;
 
     console.log("Signup attempt for:", email);
@@ -414,11 +414,12 @@ router.post("/signup", async (req, res) => {
         );
     }
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
+    const existingUserResult = await pool.query(
+      'SELECT user_uuid FROM users WHERE email = $1',
+      [email]
+    );
 
-    if (existingUser) {
+    if (existingUserResult.rows.length > 0) {
       return res
         .status(409)
         .json(
@@ -433,23 +434,31 @@ router.post("/signup", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 12);
     const uniqueId = Math.floor(Math.random() * 100000) + 1000;
 
-    const user = await prisma.user.create({
-      data: {
-        user_fact_unique_id: uniqueId,
+    const createResult = await pool.query(
+      `INSERT INTO users (
+        user_fact_unique_id, email, password_hash, status, role_value,
+        first_name, last_name, full_name, department, mobile,
+        branch_name, referral_code, created_by_name
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      RETURNING user_uuid, email, status, role_value, first_name, last_name,
+                full_name, department, mobile, branch_name, referral_code`,
+      [
+        uniqueId,
         email,
-        password_hash: hashedPassword,
-        status: "ACTIVE",
-        role_value: role || "EMPLOYEE",
-        first_name: firstName,
-        last_name: lastName,
-        full_name: `${firstName} ${lastName}`,
-        department: department || null,
-        mobile: mobile || null,
-        branch_name: "NOVA SCOTIA",
-        referral_code: `NU-${uniqueId}`,
-        created_by_name: "Self Registration",
-      },
-    });
+        hashedPassword,
+        'ACTIVE',
+        role || 'EMPLOYEE',
+        firstName,
+        lastName,
+        `${firstName} ${lastName}`,
+        department || null,
+        mobile || null,
+        'NOVA SCOTIA',
+        `NU-${uniqueId}`,
+        'Self Registration'
+      ]
+    );
+    const user = createResult.rows[0];
 
     const token = jwt.sign(
       {
@@ -495,7 +504,7 @@ router.post("/signup", async (req, res) => {
 
 router.post("/forgot-password", async (req, res) => {
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { email } = req.body;
 
     console.log("Forgot password request for:", email);
@@ -512,16 +521,12 @@ router.post("/forgot-password", async (req, res) => {
         );
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-      select: {
-        user_uuid: true,
-        email: true,
-        first_name: true,
-        last_name: true,
-        status: true,
-      },
-    });
+    const userResult = await pool.query(
+      `SELECT user_uuid, email, first_name, last_name, status
+       FROM users WHERE email = $1`,
+      [email]
+    );
+    const user = userResult.rows[0];
 
     if (!user) {
       return res.json(
@@ -575,7 +580,7 @@ router.post("/forgot-password", async (req, res) => {
 
 router.post("/reset-password", async (req, res) => {
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { token, newPassword } = req.body;
 
     console.log("Reset password attempt");
@@ -624,13 +629,10 @@ router.post("/reset-password", async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    await prisma.user.update({
-      where: { user_uuid: decoded.userId },
-      data: {
-        password_hash: hashedPassword,
-        insert_ts: new Date(),
-      },
-    });
+    await pool.query(
+      `UPDATE users SET password_hash = $1, insert_ts = $2 WHERE user_uuid = $3`,
+      [hashedPassword, new Date(), decoded.userId]
+    );
 
     console.log("Password reset successful for:", decoded.email);
 
@@ -655,27 +657,16 @@ router.post("/reset-password", async (req, res) => {
 
 router.post("/user-verification", async (req, res) => {
   try {
-    const prisma = getDatabaseClient();
+    const pool = getPool();
     const { email, verificationCode } = req.body;
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-      select: {
-        user_fact_id: true,
-        user_uuid: true,
-        email: true,
-        status: true,
-        role_value: true,
-        first_name: true,
-        last_name: true,
-        full_name: true,
-        department: true,
-        mobile: true,
-        branch_name: true,
-        referral_code: true,
-        create_ts: true,
-      },
-    });
+    const userResult = await pool.query(
+      `SELECT user_fact_id, user_uuid, email, status, role_value, first_name,
+              last_name, full_name, department, mobile, branch_name, referral_code, create_ts
+       FROM users WHERE email = $1`,
+      [email]
+    );
+    const user = userResult.rows[0];
 
     if (!user) {
       return res
@@ -711,10 +702,10 @@ router.post("/user-verification", async (req, res) => {
       { expiresIn: config.jwt.expiresIn }
     );
 
-    await prisma.user.update({
-      where: { user_uuid: user.user_uuid },
-      data: { insert_ts: new Date() },
-    });
+    await pool.query(
+      'UPDATE users SET insert_ts = $1 WHERE user_uuid = $2',
+      [new Date(), user.user_uuid]
+    );
 
     res.json(
       createApiResponse(true, {
