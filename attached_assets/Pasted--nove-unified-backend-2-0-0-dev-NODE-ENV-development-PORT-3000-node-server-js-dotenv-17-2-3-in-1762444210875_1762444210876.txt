@@ -1,0 +1,162 @@
+> nove-unified-backend@2.0.0 dev
+> NODE_ENV=development PORT=3000 node server.js
+
+[dotenv@17.2.3] injecting env (0) from ../.env -- tip: ✅ audit secrets and track compliance: https://dotenvx.com/ops
+🚀 [NOVE] Starting NOVE Platform Unified Backend...
+🌍 [NOVE] Environment: development
+📡 [NOVE] Port: 3000
+✅ [NOVE] Database: Using pg Pool for all queries
+
+✅ [NOVE] NOVE Platform Unified Backend is running!
+📡 [NOVE] Server: http://0.0.0.0:3000
+🌍 [NOVE] External URL: https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev
+🔌 [NOVE] Socket.IO enabled for real-time communication
+📊 [NOVE] Health check: http://localhost:3000/health
+
+📨 [2025-11-06T15:37:50.896Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+✅ PostgreSQL Pool initialized (max 5 connections)
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+📨 [2025-11-06T15:48:55.340Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-11-06T15:48:55.579Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {
+  status: 'ACTIVE',
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+✅ [USER] Returning single user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+📨 [2025-11-06T15:48:57.956Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+🔌 [SOCKET] Client connected: 32qjAH94B8ZP1wEVAAAB
+📨 [2025-11-06T15:48:58.039Z] GET /api/v1/conversation/get-conversation
+📋 [CONVERSATION] Get conversations request received
+📋 [CONVERSATION] Query params: [Object: null prototype] {
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+✅ [CONVERSATION] Found 0 conversations
+✅ [USER] Returning users list, count: 26
+📨 [2025-11-06T15:49:05.139Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+📨 [2025-11-06T15:49:17.300Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+📨 [2025-11-06T15:49:34.632Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-11-06T15:49:34.724Z] POST /api/v1/authentication/google-login
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔐 [AUTH - GOOGLE LOGIN]
+📊 Call #1 (Total calls: 1)
+⏰ Timestamp: 2025-11-06T15:49:34.742Z
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔄 [AUTH Call #1] Calling Google Integration Service...
+📨 [2025-11-06T15:49:34.748Z] POST /api/v1/google/oauth2/exchange-code
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔐 [GOOGLE INTEGRATION - EXCHANGE CODE]
+📊 Call #1 (Total calls: 1)
+⏰ Timestamp: 2025-11-06T15:49:34.749Z
+📋 [GOOGLE OAUTH] Request body: {
+  code: '4/0Ab32j92vHNpsMx4zD...',
+  redirectUri: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/auth/google/login-callback'
+}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔄 [GOOGLE OAUTH Call #1] Calling getTokensFromCode...
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+✅ [GOOGLE OAUTH Call #1] Successfully got tokens from code
+📋 [GOOGLE OAUTH] Token info: {
+  hasAccessToken: true,
+  hasRefreshToken: true,
+  expiryDate: 1762447773905,
+  scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/chat.messages https://www.googleapis.com/auth/drive openid https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/chat.spaces https://www.googleapis.com/auth/userinfo.profile'
+}
+🔄 [GOOGLE OAUTH Call #1] Calling getUserInfo...
+✅ [GOOGLE OAUTH Call #1] Successfully got user info: {
+  email: 'rushikesh.jadhav@addcomposites.com',
+  name: 'Rushikesh Jadhav',
+  id: '111338576220444689263'
+}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ [GOOGLE OAUTH Call #1] SUCCESS - Returning response
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ [AUTH Call #1] Successfully received token response
+New user, creating account with Google OAuth
+Google OAuth login error: error: null value in column "user_uuid" of relation "users" violates not-null constraint
+    at /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/routes/auth/index.js:289:28 {
+  length: 1079,
+  severity: 'ERROR',
+  code: '23502',
+  detail: 'Failing row contains (50, 8698, null, rushikesh.jadhav@addcomposites.com, $2b$12$Hf1K6Bn2V35kLr3YCG242.kGd7G99xzHl2bNOh97JEKL9cCcrplha, ACTIVE, null, Google OAuth, 2025-11-06 15:49:35.669, 2025-11-06 15:49:35.669, null, null, EMPLOYEE, null, Rushikesh, Jadhav, Rushikesh Jadhav, null, null, null, null, null, null, null, null, null, null, null, null, null, null, https://lh3.googleusercontent.com/a/ACg8ocLRWpPAq8M9_Yo3DVwZxCd4..., null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Addcomposites oy, null, NU-8698, null, null, null, null, null, null, null, null, ya29.a0ATi6K2s-oc3WQ_viL44ftFDLeVcRFgZwg_CEz-OXq9DqDFCnYi0l88cwL..., 1//0gioZGn0gAVT9CgYIARAAGBASNwF-L9IrpAwelbyQAH-gwpZgJ9-SzW6IVK11..., 2025-11-06 16:49:33.905, null, rushikesh.jadhav@addcomposites.com, https://lh3.googleusercontent.com/a/ACg8ocLRWpPAq8M9_Yo3DVwZxCd4...).',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'public',
+  table: 'users',
+  column: 'user_uuid',
+  dataType: undefined,
+  constraint: undefined,
+  file: 'execMain.c',
+  line: '2021',
+  routine: 'ExecConstraints'
+}

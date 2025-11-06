@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const axios = require("axios");
+const { v4: uuidv4 } = require("uuid");
 const { getPool } = require("../../config/pgPool");
 const { createApiResponse, createApiError } = require("../../utils/apiResponse");
 const config = require("../../config/environment");
@@ -281,21 +282,25 @@ router.post("/google-login", async (req, res) => {
     } else {
       console.log("New user, creating account with Google OAuth");
       
+      const newUserUuid = uuidv4();
       const uniqueId = Math.floor(Math.random() * 100000) + 1000;
       const firstName = userInfo.given_name || userInfo.name?.split(' ')[0] || 'User';
       const lastName = userInfo.family_name || userInfo.name?.split(' ').slice(1).join(' ') || '';
       const fullName = userInfo.name || `${firstName} ${lastName}`;
 
+      console.log(`🆔 [AUTH] Generated UUID for new user: ${newUserUuid}`);
+
       const createResult = await pool.query(
         `INSERT INTO users (
-          user_fact_unique_id, email, password_hash, status, role_value,
+          user_uuid, user_fact_unique_id, email, password_hash, status, role_value,
           first_name, last_name, full_name, branch_name, referral_code,
           created_by_name, google_access_token, google_refresh_token, google_token_expiry,
           google_user_id, google_email, google_picture, photo
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
         RETURNING user_fact_id, user_uuid, email, status, role_value, role_uuid, first_name,
                   last_name, full_name, department, mobile, branch_name, referral_code, create_ts`,
         [
+          newUserUuid,
           uniqueId,
           userInfo.email,
           await bcrypt.hash(Math.random().toString(36), 12),
@@ -317,6 +322,7 @@ router.post("/google-login", async (req, res) => {
         ]
       );
       user = createResult.rows[0];
+      console.log(`✅ [AUTH] New user created with UUID: ${user.user_uuid}`);
     }
 
     let moduleSecurity = [];
