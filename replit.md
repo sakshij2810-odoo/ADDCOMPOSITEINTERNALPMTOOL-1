@@ -25,6 +25,8 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **User routes (4 endpoints)**: get-user, get by ID, update, update-profile  
 - **Company routes (17 endpoints)**: company info, branches, users list, security settings, roles, departments, role groups
 - **Task routes (14 endpoints)**: CRUD operations, calendar, module-wise, subtask management, AI assignment, status, complex upserts
+- **Security routes (6 endpoints)**: get/upsert user roles, get/upsert role groups, get/upsert module permissions with bulk operations
+- **Approval routes (2 endpoints)**: get/upsert approval configurations with pagination and filtering
 - **Google Integration (OAuth2)**: exchange-code endpoint, token management, user info retrieval
 
 **Migration Achievements**:
@@ -39,6 +41,8 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 
 **Architecture Notes**: 
 - Only `Nove_Backend_Unified` exists now - old `Nove_Backend` microservices have been permanently removed
+- Security module fully implemented (Nov 6, 2025): role-based access control, module permissions, approval workflows
+- JSONB fields properly handled: all objects/arrays passed directly to pg for correct PostgreSQL JSONB storage
 - Project management, leads, analytics, and conversations routes exist but use placeholder implementations
 - Google integration expanded with OAuth2 token exchange and user authentication
 
@@ -50,8 +54,9 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Schema Pattern**: Utilizes fact/dimension tables, particularly for analytics.
 - **Security Model**: Role-based access control with module-level permissions (`user_roles`, `module_security`).
 - **Standardized Fields**: All fact tables include `created_by_uuid`, `created_by_name`, `modified_by_uuid`, `modified_by_name`, `status`, `create_ts`, `insert_ts` for consistency.
-- **Key Tables**: `user_roles`, `module_security`, `latest_role_group`, `task_module_wise`, `project_fact`, `users`, `company_information`, `branch_offices`.
+- **Key Tables**: `user_roles`, `module_security`, `latest_role_group`, `approval_count`, `task_module_wise`, `project_fact`, `users`, `company_information`, `branch_offices`.
 - **Task Management**: `task_module_wise` (main tasks, status, priority), `task_assignees`, `task_user_taskboard`. `status` is for record lifecycle; `task_status` is for business logic.
+- **Security Tables**: `user_roles` (security roles), `module_security` (role-module-content access permissions with JSONB fields), `latest_role_group` (role groups), `approval_count` (approval configurations with JSONB hierarchy).
 
 ### Frontend Architecture
 
