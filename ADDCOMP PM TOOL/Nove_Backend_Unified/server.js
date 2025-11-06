@@ -66,6 +66,7 @@ app.use("/api/v1/lead", require("./routes/leads"));
 app.use("/api/v1/analytics", require("./routes/analytics"));
 app.use("/api/v1/conversation", require("./routes/conversations"));
 app.use("/api/v1/google", require("./routes/google"));
+app.use("/api/v1/google-chat", require("./routes/googleChat"));
 
 app.use(errorHandler);
 
