@@ -364,14 +364,166 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
 
 router.post("/upsert-role-module-content-access-permission", async (req, res) => {
   try {
-    console.log("📝 [SECURITY SERVICE] Upsert RMAP request received");
-    console.log("📝 [SECURITY SERVICE] Request body:", req.body);
+    console.log("📝 [SECURITY SERVICE] Upsert RMCAP request received");
+    console.log(`📝 [SECURITY SERVICE] Processing ${Array.isArray(req.body) ? req.body.length : 0} module permissions`);
 
-    res.json(
-      createApiResponse(true, { message: "RMAP endpoint - to be implemented" })
-    );
+    const pool = getPool();
+    const permissions = Array.isArray(req.body) ? req.body : [req.body];
+
+    if (permissions.length === 0) {
+      return res
+        .status(400)
+        .json(createApiError("BAD_REQUEST", "No permissions provided"));
+    }
+
+    const results = [];
+    const skipped = [];
+
+    for (let i = 0; i < permissions.length; i++) {
+      const permission = permissions[i];
+      const {
+        role_module_uuid,
+        module_uuid,
+        module_name,
+        module_key,
+        submodule_name,
+        table_name,
+        map_column_user_uuid,
+        column_relation_options,
+        role_uuid,
+        role_name,
+        role_id,
+        show_module = 0,
+        view_access = 0,
+        edit_access = 0,
+        send_sms = 0,
+        send_mail = 0,
+        send_whatsapp = 0,
+        send_call = 0,
+        filter_values = {},
+        status = "ACTIVE",
+      } = permission;
+
+      if (!role_uuid || !module_uuid) {
+        console.warn(`⚠️ [SECURITY SERVICE] Skipping permission ${i} - missing role_uuid or module_uuid`);
+        skipped.push({
+          index: i,
+          module_name: module_name || "Unknown",
+          reason: "Missing role_uuid or module_uuid"
+        });
+        continue;
+      }
+
+      const checkQuery = `
+        SELECT role_module_uuid 
+        FROM module_security 
+        WHERE role_uuid = $1 AND module_uuid = $2 AND submodule_name = $3
+      `;
+      const checkResult = await pool.query(checkQuery, [
+        role_uuid,
+        module_uuid,
+        submodule_name || "",
+      ]);
+
+      let result;
+      if (checkResult.rows.length > 0) {
+        const updateQuery = `
+          UPDATE module_security SET
+            module_name = $4,
+            module_key = $5,
+            table_name = $6,
+            map_column_user_uuid = $7,
+            column_relation_options = $8,
+            show_module = $9,
+            view_access = $10,
+            edit_access = $11,
+            send_sms = $12,
+            send_mail = $13,
+            send_whatsapp = $14,
+            send_call = $15,
+            filter_values = $16,
+            status = $17,
+            insert_ts = NOW()
+          WHERE role_uuid = $1 AND module_uuid = $2 AND submodule_name = $3
+          RETURNING *
+        `;
+        result = await pool.query(updateQuery, [
+          role_uuid,
+          module_uuid,
+          submodule_name || "",
+          module_name,
+          module_key,
+          table_name,
+          map_column_user_uuid || ["created_by_uuid", "modified_by_uuid"],
+          column_relation_options || [],
+          show_module,
+          view_access,
+          edit_access,
+          send_sms,
+          send_mail,
+          send_whatsapp,
+          send_call,
+          filter_values || {},
+          status,
+        ]);
+      } else {
+        const insertQuery = `
+          INSERT INTO module_security (
+            role_module_uuid, module_uuid, module_name, module_key, submodule_name,
+            table_name, map_column_user_uuid, column_relation_options,
+            role_uuid, show_module, view_access, edit_access,
+            send_sms, send_mail, send_whatsapp, send_call,
+            filter_values, status, create_ts, insert_ts
+          ) VALUES (
+            gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, NOW(), NOW()
+          )
+          RETURNING *
+        `;
+        result = await pool.query(insertQuery, [
+          module_uuid,
+          module_name,
+          module_key,
+          submodule_name || "",
+          table_name,
+          map_column_user_uuid || ["created_by_uuid", "modified_by_uuid"],
+          column_relation_options || [],
+          role_uuid,
+          show_module,
+          view_access,
+          edit_access,
+          send_sms,
+          send_mail,
+          send_whatsapp,
+          send_call,
+          filter_values || {},
+          status,
+        ]);
+      }
+
+      results.push(result.rows[0]);
+    }
+
+    console.log(`✅ [SECURITY SERVICE] Successfully processed ${results.length} module permissions`);
+
+    if (skipped.length > 0) {
+      console.warn(`⚠️ [SECURITY SERVICE] Skipped ${skipped.length} permissions`, skipped);
+    }
+
+    if (skipped.length > 0 && results.length === 0) {
+      return res
+        .status(400)
+        .json(createApiError("BAD_REQUEST", `All permissions skipped. Missing required identifiers for ${skipped.length} items`, skipped));
+    }
+
+    res.json(createApiResponse(true, {
+      message: "Module permissions saved successfully",
+      count: results.length,
+      skipped: skipped.length,
+      skipped_details: skipped.length > 0 ? skipped : undefined,
+      data: results,
+    }));
   } catch (error) {
-    console.error("❌ [SECURITY SERVICE] Error upserting RMAP:", error);
+    console.error("❌ [SECURITY SERVICE] Error upserting RMCAP:", error);
     res
       .status(500)
       .json(createApiError("INTERNAL_ERROR", "Internal server error"));
