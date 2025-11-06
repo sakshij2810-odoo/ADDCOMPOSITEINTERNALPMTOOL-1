@@ -304,53 +304,50 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
       `📊 [SECURITY SERVICE] Found ${moduleResult.rows.length} module permissions for role ${role.role_name}`
     );
 
-    const response = {
-      message: "Record Access Permission",
-      data: {
-        role_name: role.role_name,
-        role_group: role.role_group,
-        status: role.status,
-        data: moduleResult.rows.map((row) => ({
-          role_module_uuid: row.role_module_uuid,
-          module_uuid: row.module_uuid,
-          module_name: row.module_name,
-          submodule_name: row.submodule_name,
-          table_name: row.table_name,
-          map_column_user_uuid: row.map_column_user_uuid || [
-            "created_by_uuid",
-            "modified_by_uuid",
-          ],
-          column_relation_options: row.column_relation_options || [
-            {
-              api: "/user/get-user",
-              field: "email",
-              value: "user_uuid",
-              column_key: "user_uuid",
-              column_label: "User",
-            },
-            {
-              api: "/user/get-branch",
-              field: "branch_name",
-              value: "branch_uuid",
-              column_key: "branch_uuid",
-              column_label: "Branch",
-            },
-          ],
-          role_uuid: row.role_uuid,
-          show_module: row.show_module,
-          view_access: row.view_access,
-          edit_access: row.edit_access,
-          send_sms: row.send_sms,
-          send_mail: row.send_mail,
-          send_whatsapp: row.send_whatsapp,
-          send_call: row.send_call,
-          filter_values: row.filter_values || {},
-          status: row.status,
-        })),
-      },
+    const responseData = {
+      role_name: role.role_name,
+      role_group: role.role_group,
+      status: role.status,
+      data: moduleResult.rows.map((row) => ({
+        role_module_uuid: row.role_module_uuid,
+        module_uuid: row.module_uuid,
+        module_name: row.module_name,
+        submodule_name: row.submodule_name,
+        table_name: row.table_name,
+        map_column_user_uuid: row.map_column_user_uuid || [
+          "created_by_uuid",
+          "modified_by_uuid",
+        ],
+        column_relation_options: row.column_relation_options || [
+          {
+            api: "/user/get-user",
+            field: "email",
+            value: "user_uuid",
+            column_key: "user_uuid",
+            column_label: "User",
+          },
+          {
+            api: "/user/get-branch",
+            field: "branch_name",
+            value: "branch_uuid",
+            column_key: "branch_uuid",
+            column_label: "Branch",
+          },
+        ],
+        role_uuid: row.role_uuid,
+        show_module: row.show_module,
+        view_access: row.view_access,
+        edit_access: row.edit_access,
+        send_sms: row.send_sms,
+        send_mail: row.send_mail,
+        send_whatsapp: row.send_whatsapp,
+        send_call: row.send_call,
+        filter_values: row.filter_values || {},
+        status: row.status,
+      })),
     };
 
-    res.json(response);
+    res.json(createApiResponse(true, responseData));
   } catch (error) {
     console.error(
       "❌ [SECURITY SERVICE] Error fetching role module content access permission:",
