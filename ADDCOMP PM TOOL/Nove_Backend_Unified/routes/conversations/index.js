@@ -21,7 +21,7 @@ router.get("/get-conversation", async (req, res) => {
     const pool = getPool();
 
     let query = `
-      SELECT DISTINCT
+      SELECT
         c.conversation_uuid,
         c.conversation_name,
         c.status,
