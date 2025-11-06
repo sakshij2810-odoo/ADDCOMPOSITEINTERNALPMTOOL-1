@@ -28,6 +28,8 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Security routes (6 endpoints)**: get/upsert user roles, get/upsert role groups, get/upsert module permissions with bulk operations
 - **Approval routes (2 endpoints)**: get/upsert approval configurations with pagination and filtering
 - **Google Integration (OAuth2)**: exchange-code endpoint, token management, user info retrieval
+- **User Google Chat routes (5 endpoints)**: JWT-authenticated personal Google Chat integration - fetch spaces, members, messages, send messages, sync to conversations
+- **Conversation routes (enhanced)**: Messages in "gchat_" conversations auto-sync to Google Chat with graceful degradation
 
 **Migration Achievements**:
 - ✅ Old backend deleted: Removed 10-microservices architecture
@@ -38,13 +40,17 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - ✅ Google OAuth 2.0 fully integrated with googleapis library
 - ✅ Backend runs stably: "Database: Using pg Pool for all queries"
 - ✅ Development environment: Frontend successfully connected to unified backend (port 3000)
+- ✅ User Google Chat integration: JWT-authenticated endpoints with automatic token refresh and persistence
+- ✅ Security middleware: authenticateToken and authorizeUser protect user-specific routes
 
 **Architecture Notes**: 
 - Only `Nove_Backend_Unified` exists now - old `Nove_Backend` microservices have been permanently removed
 - Security module fully implemented (Nov 6, 2025): role-based access control, module permissions, approval workflows
 - JSONB fields properly handled: all objects/arrays passed directly to pg for correct PostgreSQL JSONB storage
-- Project management, leads, analytics, and conversations routes exist but use placeholder implementations
-- Google integration expanded with OAuth2 token exchange and user authentication
+- Project management, leads, analytics routes exist but use placeholder implementations
+- Conversations module fully implemented: database storage + auto-sync to Google Chat for "gchat_" conversations
+- Google integration expanded with OAuth2 token exchange, user authentication, and personal Google Chat operations
+- User Google Chat Service: Separate from bot service, uses individual user OAuth tokens with automatic refresh and database persistence
 
 ### Database Design
 
