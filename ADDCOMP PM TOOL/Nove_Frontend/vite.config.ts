@@ -44,15 +44,15 @@ export default defineConfig({
       interval: 1000, // Poll every second
     },
     proxy: {
-      // Proxy all API calls to our local API Gateway
+      // Proxy all API calls to unified backend
       '/api/v1': {
-        target: 'http://localhost:3100',
+        target: 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
       },
-      // Proxy socket.io connections to backend
+      // Proxy socket.io connections to unified backend
       '/socket.io': {
-        target: 'http://localhost:3100',
+        target: 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
         ws: true,
@@ -70,15 +70,15 @@ export default defineConfig({
       'localhost', // Allow localhost
     ].filter(Boolean),
     proxy: {
-      // Proxy all API calls to our local API Gateway
+      // Proxy all API calls to unified backend
       '/api/v1': {
-        target: 'http://localhost:3100',
+        target: 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
       },
-      // Proxy socket.io connections to backend
+      // Proxy socket.io connections to unified backend
       '/socket.io': {
-        target: 'http://localhost:3100',
+        target: 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
         ws: true,
