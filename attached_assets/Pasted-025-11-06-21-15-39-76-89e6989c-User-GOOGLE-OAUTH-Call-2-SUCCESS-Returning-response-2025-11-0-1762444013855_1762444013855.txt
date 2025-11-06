@@ -1,0 +1,141 @@
+025-11-06 21:15:39.76
+89e6989c
+User
+✅ [GOOGLE OAUTH Call #2] SUCCESS - Returning response
+
+2025-11-06 21:15:39.79
+89e6989c
+User
+[UNIFIED BACKEND] New user, creating account with Google OAuth
+2025-11-06 21:15:40.22
+89e6989c
+User
+[UNIFIED BACKEND] ERROR: Google OAuth login error: error: null value in column "user_uuid" of relation "users" violates not-null constraint
+2025-11-06 21:15:40.22
+89e6989c
+User
+at /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/node_modules/pg-pool/index.js:45:11
+2025-11-06 21:15:40.22
+89e6989c
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-11-06 21:15:40.22
+89e6989c
+User
+at async /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/routes/auth/index.js:289:28 {
+2025-11-06 21:15:40.22
+89e6989c
+User
+length: 1080,
+2025-11-06 21:15:40.22
+89e6989c
+User
+severity: 'ERROR',
+2025-11-06 21:15:40.22
+89e6989c
+User
+code: '23502',
+2025-11-06 21:15:40.22
+89e6989c
+User
+detail: 'Failing row contains (1, 92251, null, rushikesh.jadhav@addcomposites.com, $2b$12$idi9XMD.gJf9lFaWQ2QIJOXIT3SntkYTG0a7EBnuWb9Ifqs2q7eH2, ACTIVE, null, Google OAuth, 2025-11-06 15:45:40.207, 2025-11-06 15:45:40.207, null, null, EMPLOYEE, null, Rushikesh, Jadhav, Rushikesh Jadhav, null, null, null, null, null, null, null, null, null, null, null, null, null, null, https://lh3.googleusercontent.com/a/ACg8ocLRWpPAq8M9_Yo3DVwZxCd4..., null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Addcomposites oy, null, NU-92251, null, null, null, null, null, null, null, null, ya29.a0ATi6K2si50rVIIKxZvkJNIg75B_2an6Rh5A6TZMzZrDrzqSXUhriK2yK5..., 1//042swWGHy_j4zCgYIARAAGAQSNwF-L9IrfQDS2tJPyJ3y5j9vGr8jZX8dRP8C..., 2025-11-06 16:45:38.704, null, rushikesh.jadhav@addcomposites.com, https://lh3.googleusercontent.com/a/ACg8ocLRWpPAq8M9_Yo3DVwZxCd4...).',
+2025-11-06 21:15:40.22
+89e6989c
+User
+hint: undefined,
+2025-11-06 21:15:40.22
+89e6989c
+User
+position: undefined,
+2025-11-06 21:15:40.22
+89e6989c
+User
+internalPosition: undefined,
+2025-11-06 21:15:40.22
+89e6989c
+User
+internalQuery: undefined,
+2025-11-06 21:15:40.22
+89e6989c
+User
+where: undefined,
+2025-11-06 21:15:40.22
+89e6989c
+User
+schema: 'public',
+2025-11-06 21:15:40.22
+89e6989c
+User
+table: 'users',
+2025-11-06 21:15:40.22
+89e6989c
+User
+column: 'user_uuid',
+2025-11-06 21:15:40.22
+89e6989c
+User
+dataType: undefined,
+2025-11-06 21:15:40.22
+89e6989c
+User
+constraint: undefined,
+2025-11-06 21:15:40.22
+89e6989c
+User
+file: 'execMain.c',
+2025-11-06 21:15:40.22
+89e6989c
+User
+line: '2021',
+2025-11-06 21:15:40.22
+89e6989c
+User
+routine: 'ExecConstraints'
+2025-11-06 21:15:40.22
+89e6989c
+User
+}
+2025-11-06 21:15:43.57
+89e6989c
+User
+📨 GET /assets/upload-C8l3YZXa.js - Path: /assets/upload-C8l3YZXa.js
+2025-11-06 21:15:43.57
+89e6989c
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-06 21:15:43.58
+89e6989c
+User
+📨 GET /assets/editor-CxEezY7_.js - Path: /assets/editor-CxEezY7_.js
+2025-11-06 21:15:43.58
+89e6989c
+User
+📨 GET /assets/upload-avatar-CkYu8x88.js - Path: /assets/upload-avatar-CkYu8x88.js
+2025-11-06 21:15:43.58
+89e6989c
+User
+📨 GET /assets/sign-in-CmYoVcxj.js - Path: /assets/sign-in-CmYoVcxj.js
+2025-11-06 21:15:43.58
+89e6989c
+User
+📨 GET /assets/image-Cf_aieCh.js - Path: /assets/image-Cf_aieCh.js
+2025-11-06 21:15:43.58
+89e6989c
+User
+📨 GET /assets/LoadingButton-B-OZmWRx.js - Path: /assets/LoadingButton-B-OZmWRx.js
+2025-11-06 21:15:43.59
+89e6989c
+User
+📨 GET /assets/countries-Bf7aSDZv.js - Path: /assets/countries-Bf7aSDZv.js
+2025-11-06 21:15:43.59
+89e6989c
+User
+📨 GET /assets/jwt-reset-password-view-BCEx39dq.js - Path: /assets/jwt-reset-password-view-BCEx39dq.js
+2025-11-06 21:15:43.59
+89e6989c
+User
+📨 GET /assets/index-z3I8s9wK.js - Path: /assets/index-z3I8s9wK.js
+2025-11-06 21:15:43.60
+89e6989c
+User
+📨 GET /assets/MobileDateTimePicker-BGaDGCE9.js - Path: /assets/MobileDateTimePicker-BGaDGCE9.js
