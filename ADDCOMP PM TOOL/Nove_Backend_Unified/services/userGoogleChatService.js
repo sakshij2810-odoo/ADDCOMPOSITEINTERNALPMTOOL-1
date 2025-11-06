@@ -11,8 +11,10 @@ class UserGoogleChatService {
    * @param {string} accessToken - User's Google OAuth access token
    * @param {string} refreshToken - User's Google OAuth refresh token
    * @param {Date} tokenExpiry - Token expiration date
+   * @param {string} userUuid - User UUID for token persistence
+   * @param {Function} onTokenRefresh - Callback to persist refreshed tokens
    */
-  createUserClient(accessToken, refreshToken, tokenExpiry) {
+  createUserClient(accessToken, refreshToken, tokenExpiry, userUuid = null, onTokenRefresh = null) {
     const oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_CLIENT_ID,
       process.env.GOOGLE_CLIENT_SECRET,
@@ -25,15 +27,55 @@ class UserGoogleChatService {
       expiry_date: tokenExpiry ? new Date(tokenExpiry).getTime() : null
     });
 
-    // Auto-refresh tokens
-    oauth2Client.on('tokens', (tokens) => {
+    // Auto-refresh tokens and persist to database
+    oauth2Client.on('tokens', async (tokens) => {
       console.log('🔄 [USER GOOGLE CHAT] Tokens refreshed');
+      
+      if (onTokenRefresh && userUuid) {
+        try {
+          await onTokenRefresh(userUuid, tokens);
+          console.log(`✅ [USER GOOGLE CHAT] Tokens persisted for user ${userUuid}`);
+        } catch (error) {
+          console.error(`❌ [USER GOOGLE CHAT] Failed to persist tokens for user ${userUuid}:`, error.message);
+        }
+      }
+      
       if (tokens.refresh_token) {
         console.log('✅ [USER GOOGLE CHAT] New refresh token received');
       }
     });
 
     return oauth2Client;
+  }
+
+  /**
+   * Helper to persist refreshed tokens to database
+   */
+  async persistTokens(pool, userUuid, tokens) {
+    const { access_token, refresh_token, expiry_date } = tokens;
+    
+    const updates = ['google_access_token = $1'];
+    const params = [access_token];
+    let paramIndex = 2;
+
+    if (refresh_token) {
+      updates.push(`google_refresh_token = $${paramIndex}`);
+      params.push(refresh_token);
+      paramIndex++;
+    }
+
+    if (expiry_date) {
+      updates.push(`google_token_expiry = $${paramIndex}`);
+      params.push(new Date(expiry_date));
+      paramIndex++;
+    }
+
+    params.push(userUuid);
+
+    await pool.query(
+      `UPDATE users SET ${updates.join(', ')} WHERE user_uuid = $${paramIndex}`,
+      params
+    );
   }
 
   /**

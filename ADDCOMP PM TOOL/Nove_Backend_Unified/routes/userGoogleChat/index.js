@@ -2,8 +2,13 @@ const express = require('express');
 const { getPool } = require('../../config/pgPool');
 const userGoogleChatService = require('../../services/userGoogleChatService');
 const { createApiResponse, createApiError } = require('../../utils/apiResponse');
+const { authenticateToken, authorizeUser } = require('../../middleware/auth');
 
 const router = express.Router();
+
+// Apply authentication and authorization middleware to all routes
+router.use(authenticateToken);
+router.use(authorizeUser);
 
 /**
  * Get user's Google Chat spaces (DMs and conversations)
@@ -46,11 +51,13 @@ router.get('/my-spaces', async (req, res) => {
       );
     }
 
-    // Create OAuth client with user tokens
+    // Create OAuth client with user tokens and token persistence
     const auth = userGoogleChatService.createUserClient(
       user.google_access_token,
       user.google_refresh_token,
-      user.google_token_expiry
+      user.google_token_expiry,
+      user_uuid,
+      async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
     );
 
     // Fetch user's spaces
@@ -120,7 +127,9 @@ router.get('/space/:spaceName/members', async (req, res) => {
     const auth = userGoogleChatService.createUserClient(
       user.google_access_token,
       user.google_refresh_token,
-      user.google_token_expiry
+      user.google_token_expiry,
+      user_uuid,
+      async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
     );
 
     // Fetch space members
@@ -182,7 +191,9 @@ router.get('/space/:spaceName/messages', async (req, res) => {
     const auth = userGoogleChatService.createUserClient(
       user.google_access_token,
       user.google_refresh_token,
-      user.google_token_expiry
+      user.google_token_expiry,
+      user_uuid,
+      async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
     );
 
     // Fetch messages
@@ -252,7 +263,9 @@ router.post('/space/:spaceName/send-message', async (req, res) => {
     const auth = userGoogleChatService.createUserClient(
       user.google_access_token,
       user.google_refresh_token,
-      user.google_token_expiry
+      user.google_token_expiry,
+      user_uuid,
+      async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
     );
 
     // Send message
@@ -327,7 +340,9 @@ router.post('/sync-to-conversations', async (req, res) => {
     const auth = userGoogleChatService.createUserClient(
       user.google_access_token,
       user.google_refresh_token,
-      user.google_token_expiry
+      user.google_token_expiry,
+      user_uuid,
+      async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
     );
 
     // Fetch user's spaces

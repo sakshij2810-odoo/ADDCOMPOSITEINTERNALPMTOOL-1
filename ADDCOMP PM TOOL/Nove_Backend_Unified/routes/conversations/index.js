@@ -1,6 +1,7 @@
 const express = require("express");
 const { createApiResponse, createApiError } = require("../../utils/apiResponse");
 const { getPool } = require("../../config/pgPool");
+const userGoogleChatService = require("../../services/userGoogleChatService");
 
 const router = express.Router();
 
@@ -257,6 +258,45 @@ router.post("/upsert-messages", async (req, res) => {
       'UPDATE conversations SET update_ts = NOW() WHERE conversation_uuid = $1',
       [finalConversationUuid]
     );
+
+    // If this is a Google Chat conversation, also send the message via Google Chat
+    if (finalConversationUuid.startsWith('gchat_')) {
+      try {
+        console.log(`🔄 [CONVERSATION] Sending message to Google Chat: ${finalConversationUuid}`);
+        
+        // Get sender's Google OAuth tokens
+        const senderResult = await pool.query(
+          `SELECT google_access_token, google_refresh_token, google_token_expiry
+           FROM users 
+           WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+          [sender_uuid]
+        );
+
+        if (senderResult.rows.length > 0 && senderResult.rows[0].google_access_token) {
+          const sender = senderResult.rows[0];
+          const auth = userGoogleChatService.createUserClient(
+            sender.google_access_token,
+            sender.google_refresh_token,
+            sender.google_token_expiry,
+            sender_uuid,
+            async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
+          );
+
+          // Extract Google Chat space ID from conversation_uuid (format: gchat_SPACE_ID)
+          const spaceId = finalConversationUuid.replace('gchat_', '');
+          const spaceName = `spaces/${spaceId}`;
+
+          // Send message to Google Chat
+          await userGoogleChatService.sendMessage(auth, spaceName, message);
+          console.log(`✅ [CONVERSATION] Message sent to Google Chat space: ${spaceName}`);
+        } else {
+          console.warn(`⚠️ [CONVERSATION] Sender ${sender_uuid} does not have Google OAuth tokens`);
+        }
+      } catch (gchatError) {
+        console.error(`❌ [CONVERSATION] Error sending to Google Chat:`, gchatError.message);
+        // Don't fail the whole request if Google Chat fails, message is already saved
+      }
+    }
 
     res.json(createApiResponse(true, result.rows[0]));
   } catch (error) {
