@@ -1,0 +1,68 @@
+> nove-unified-backend@2.0.0 dev
+> NODE_ENV=development PORT=3000 node server.js
+
+[dotenv@17.2.3] injecting env (0) from ../.env -- tip: 🔐 encrypt with Dotenvx: https://dotenvx.com
+🚀 [NOVE] Starting NOVE Platform Unified Backend...
+🌍 [NOVE] Environment: development
+📡 [NOVE] Port: 3000
+✅ [NOVE] Database: Using pg Pool for all queries
+
+✅ [NOVE] NOVE Platform Unified Backend is running!
+📡 [NOVE] Server: http://0.0.0.0:3000
+🌍 [NOVE] External URL: https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev
+🔌 [NOVE] Socket.IO enabled for real-time communication
+📊 [NOVE] Health check: http://localhost:3000/health
+
+📨 [2025-11-06T06:02:00.558Z] GET /
+📨 [2025-11-06T06:24:51.235Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+✅ PostgreSQL Pool initialized (max 5 connections)
+❌ Error fetching company information: Error: Connection terminated due to connection timeout
+    at /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/routes/company/index.js:341:20 {
+  [cause]: Error: Connection terminated unexpectedly
+      at Connection.<anonymous> (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/node_modules/pg/lib/client.js:136:73)
+      at Object.onceWrapper (node:events:638:28)
+      at Connection.emit (node:events:524:28)
+      at Socket.<anonymous> (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/node_modules/pg/lib/connection.js:62:12)
+      at Socket.emit (node:events:536:35)
+      at TCP.<anonymous> (node:net:343:12)
+}
+📨 [2025-11-06T06:25:27.399Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+📨 [2025-11-06T06:26:13.304Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-11-06T06:26:13.409Z] POST /api/v1/authentication/google-login
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔐 [AUTH - GOOGLE LOGIN]
+📊 Call #1 (Total calls: 1)
+⏰ Timestamp: 2025-11-06T06:26:13.474Z
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔄 [AUTH Call #1] Calling Google Integration Service...
+📨 [2025-11-06T06:26:13.490Z] POST /api/v1/google/oauth2/exchange-code
+❌ [AUTH Call #1] Error exchanging Google authorization code: Request failed with status code 404
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}

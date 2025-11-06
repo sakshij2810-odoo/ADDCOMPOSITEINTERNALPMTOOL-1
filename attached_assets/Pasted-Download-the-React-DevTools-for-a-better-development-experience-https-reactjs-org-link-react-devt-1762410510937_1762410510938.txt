@@ -1,0 +1,70 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+index.tsx:40 CONFIG.auth.skip ==> false
+ConfigurationProvider.tsx:32 🔍 [CONFIG] Cleared localStorage cache
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: 
+{hasUser: false, userUuid: undefined, loading: true, status: 'loading', authenticated: false}
+SocketProvider.tsx:61 🔌 Socket state: 
+{user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+index.tsx:84 🔄 [ROUTER] Current routes configuration
+store.hooks.ts:12 Selector unknown returned the root state when called. This can lead to unnecessary rerenders.
+Selectors that return the entire state are almost certainly a mistake, as they will cause a rerender whenever *anything* in state changes. 
+{stack: 'Error\n    at https://e02710ab-ceaa-4596-baf5-4f5a3…ents/RMSnackbarDialog/RMSnackbarDialog.tsx:17:56)'}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: 
+{hasUser: false, userUuid: undefined, loading: true, status: 'loading', authenticated: false}
+SocketProvider.tsx:61 🔌 Socket state: 
+{user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+index.tsx:84 🔄 [ROUTER] Current routes configuration
+store.hooks.ts:12 Selector unknown returned the root state when called. This can lead to unnecessary rerenders.
+Selectors that return the entire state are almost certainly a mistake, as they will cause a rerender whenever *anything* in state changes. 
+{stack: 'Error\n    at https://e02710ab-ceaa-4596-baf5-4f5a3…ents/RMSnackbarDialog/RMSnackbarDialog.tsx:17:56)'}
+GoogleLoginCallback.tsx:22 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+GoogleLoginCallback.tsx:23 🚀 [GOOGLE LOGIN CALLBACK] Effect triggered
+GoogleLoginCallback.tsx:24 ⏰ Timestamp: 2025-11-06T06:26:13.274Z
+GoogleLoginCallback.tsx:25 🔍 window.googleLoginProcessing: undefined
+GoogleLoginCallback.tsx:26 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+GoogleLoginCallback.tsx:46 🔒 [GOOGLE LOGIN] Global flag set, processing login...
+GoogleLoginCallback.tsx:49 🔐 [GOOGLE LOGIN] Started processing callback
+GoogleLoginCallback.tsx:50 📋 [GOOGLE LOGIN] URL params: 
+{hasCode: true, codePreview: '4/0Ab32j92hOEzdntA7U...', state: '{"returnTo":"/","type":"login"}', error: null}
+GoogleLoginCallback.tsx:76 📋 [GOOGLE LOGIN] Parsed state: 
+{returnTo: '/', type: 'login'}
+GoogleLoginCallback.tsx:85 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+GoogleLoginCallback.tsx:86 🌐 [GOOGLE LOGIN] Exchanging code for tokens
+GoogleLoginCallback.tsx:87 ⏰ Timestamp: 2025-11-06T06:26:13.274Z
+GoogleLoginCallback.tsx:88 📋 Request: 
+{url: '/api/v1/authentication/google-login', redirectUri: 'https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4c…syv1xi.pike.replit.dev/auth/google/login-callback', codePreview: '4/0Ab32j92hOEzdntA7U...', returnTo: '/'}
+GoogleLoginCallback.tsx:94 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SocketProvider.tsx:18 ⏸️ No user_uuid, skipping socket initialization
+auth-provider.tsx:31 🔐 [AUTH-PROVIDER] checkUserSession called
+auth-provider.tsx:36 🔐 [AUTH-PROVIDER] Retrieved from storage: 
+{hasToken: false, tokenValid: false, hasUserInfo: false, userInfo: null}
+auth-provider.tsx:74 🔐 [AUTH-PROVIDER] No valid session found, setting unauthenticated
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: 
+{hasUser: false, userUuid: undefined, loading: false, status: 'unauthenticated', authenticated: false}
+SocketProvider.tsx:61 🔌 Socket state: 
+{user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+GoogleLoginCallback.tsx:96 
+ POST https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/authentication/google-login 401 (Unauthorized)
+GoogleLoginCallback.tsx:143 ❌ [GOOGLE LOGIN] Error: 
+AxiosError {message: 'Request failed with status code 401', name: 'AxiosError', code: 'ERR_BAD_REQUEST', config: {…}, request: XMLHttpRequest, …}
+ConfigurationProvider.tsx:50 🔍 [CONFIG] API Response: 
+{success: true, message: 'Company information retrieved successfully', data: {…}}
+ConfigurationProvider.tsx:51 🔍 [CONFIG] Response Status: 200
+ConfigurationProvider.tsx:52 🔍 [CONFIG] Response Type: object
+ConfigurationProvider.tsx:81 🔍 [CONFIG] Company Data: 
+{id: 3, company_name: 'Addcomposites oy', preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', company_title: 'Additive Manufacturing for Lightweight Structural Components', …}
+ConfigurationProvider.tsx:82 🔍 [CONFIG] Preview Logo: https://cdn.prod.website-files.com/65d8589…/65dc150…_hdr-logo.png
+ConfigurationProvider.tsx:83 🔍 [CONFIG] Preview Favicon: https://cdn.prod.website-files.com/65d8589…/65dc150…_hdr-logo.png
+ConfigurationProvider.tsx:91 🔍 [CONFIG] Config Data: 
+{companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: 
+{hasUser: false, userUuid: undefined, loading: false, status: 'unauthenticated', authenticated: false}
+SocketProvider.tsx:61 🔌 Socket state: 
+{user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+index.tsx:84 🔄 [ROUTER] Current routes configuration
+jwt-sign-in-view.tsx:50 queryParam ==> null
+ydoc.ts:11 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
