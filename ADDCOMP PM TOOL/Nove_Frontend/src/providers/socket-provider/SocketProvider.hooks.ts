@@ -97,7 +97,10 @@ export const useChatNotifications = (socket: ISocket) => {
       axios_base_api
         .get(CHAT_ENDPOINT.get_messages, { params: { conversation_uuid: uuid } })
         .then((res) => {
-          setAllParticipants((prev) => ({ ...prev, messages: res.data.data }));
+          // Backend returns { success: true, data: { data: [...messages...], totalRecords, pageNo, itemPerPage } }
+          // Extract the actual messages array from the nested structure
+          const messagesData = res.data.data?.data || res.data.data || [];
+          setAllParticipants((prev) => ({ ...prev, messages: Array.isArray(messagesData) ? messagesData : [] }));
         })
         .catch((error) => console.error("fetchUserChatMessages Error: ", error));
     };
