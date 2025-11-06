@@ -32,13 +32,7 @@ const io = new Server(server, {
 
 app.use(corsMiddleware);
 app.use(requestLogger);
-
-app.use((req, res, next) => {
-  if (req.originalUrl.startsWith("/api/v1/authentication")) {
-    return next();
-  }
-  express.json()(req, res, next);
-});
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 console.log("✅ [NOVE] Database: Using pg Pool for all queries");
