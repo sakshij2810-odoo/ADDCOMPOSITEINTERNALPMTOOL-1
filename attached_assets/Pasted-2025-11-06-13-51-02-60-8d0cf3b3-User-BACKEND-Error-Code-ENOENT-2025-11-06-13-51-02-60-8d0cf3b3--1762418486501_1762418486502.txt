@@ -1,0 +1,100 @@
+2025-11-06 13:51:02.60
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 13:51:02.60
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 13:51:02.60
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Security Service could not be spawned!
+2025-11-06 13:51:02.60
+8d0cf3b3
+User
+✅ [BACKEND] Security Service process spawned (PID will be shown by service)
+2025-11-06 13:51:04.52
+8d0cf3b3
+User
+🔄 [BACKEND] Starting Conversation Service on port 3009...
+2025-11-06 13:51:04.52
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service
+2025-11-06 13:51:04.52
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-06 13:51:04.70
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start Conversation Service: spawn node ENOENT
+2025-11-06 13:51:04.70
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 13:51:04.70
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 13:51:04.70
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Conversation Service could not be spawned!
+2025-11-06 13:51:04.70
+8d0cf3b3
+User
+✅ [BACKEND] Conversation Service process spawned (PID will be shown by service)
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Shutting down all services...
+2025-11-06 14:02:42.61
+8d0cf3b3
+System
+system: received signal terminated
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping API Gateway...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Auth Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping User Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Project Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Task Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Company Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Leads Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Analytics Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Security Service...
+2025-11-06 14:02:42.61
+8d0cf3b3
+User
+🛑 Stopping Conversation Service...
+2025-11-06 14:02:47.61
+8d0cf3b3
+User
+✅ All services stopped

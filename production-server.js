@@ -160,134 +160,31 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   startBackendServicesAsync();
 });
 
-// Backend services configuration
-const backendServices = [
-  {
-    name: "API Gateway",
-    port: "3100",
-    cwd: path.join(__dirname, "ADDCOMP PM TOOL/Nove_Backend"),
-    command: "node",
-    args: ["-r", "dotenv/config", "simple-api-gateway-with-socket.js"],
-    env: { PORT: "3100", DOTENV_CONFIG_PATH: ".env" },
+// Unified Backend Configuration
+const unifiedBackend = {
+  name: "Unified Backend",
+  port: "3000",
+  cwd: path.join(__dirname, "ADDCOMP PM TOOL/Nove_Backend_Unified"),
+  command: "node",
+  args: ["server.js"],
+  env: { 
+    PORT: "3000",
+    NODE_ENV: "production"
   },
-  {
-    name: "Auth Service",
-    port: "3001",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "working-auth-server.js"],
-    env: { AUTH_SERVICE_PORT: "3001", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "User Service",
-    port: "3002",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/user-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "working-user-server.js"],
-    env: { USER_SERVICE_PORT: "3002", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "Project Service",
-    port: "3003",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/project-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "project-api-server.js"],
-    env: { PROJECT_SERVICE_PORT: "3003", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "Task Service",
-    port: "3004",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/task-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "working-task-server.js"],
-    env: { TASK_SERVICE_PORT: "3004", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "Company Service",
-    port: "3005",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "enhanced-company-server.js"],
-    env: { COMPANY_SERVICE_PORT: "3005", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "Leads Service",
-    port: "3006",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/leads-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "simple-server.js"],
-    env: { LEADS_SERVICE_PORT: "3006", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "Analytics Service",
-    port: "3007",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/analytics-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "simple-server.js"],
-    env: { ANALYTICS_SERVICE_PORT: "3007", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "Security Service",
-    port: "3008",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/security-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "server.js"],
-    env: { SECURITY_SERVICE_PORT: "3008", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-  {
-    name: "Conversation Service",
-    port: "3009",
-    cwd: path.join(
-      __dirname,
-      "ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service",
-    ),
-    command: "node",
-    args: ["-r", "dotenv/config", "server.js"],
-    env: { PORT: "3009", DOTENV_CONFIG_PATH: "../../.env" },
-  },
-];
+};
 
 function startBackendServicesAsync() {
-  console.log("🏗️  Starting backend services in the background...");
-
-  backendServices.forEach((service, index) => {
-    // Stagger service starts to avoid port conflicts
-    setTimeout(() => {
-      startBackendService(service);
-    }, index * 2000);
-  });
+  console.log("🏗️  Starting unified backend...");
+  startUnifiedBackend();
 }
 
-function startBackendService(service) {
+function startUnifiedBackend() {
   if (shutdownInitiated) return;
 
-  console.log(`🔄 [BACKEND] Starting ${service.name} on port ${service.port}...`);
-  console.log(`🔄 [BACKEND] Working directory: ${service.cwd}`);
-  console.log(`🔄 [BACKEND] Command: ${service.command} ${service.args.join(' ')}`);
+  const service = unifiedBackend;
+  console.log(`🔄 [UNIFIED BACKEND] Starting on port ${service.port}...`);
+  console.log(`🔄 [UNIFIED BACKEND] Working directory: ${service.cwd}`);
+  console.log(`🔄 [UNIFIED BACKEND] Command: ${service.command} ${service.args.join(' ')}`);
 
   const serviceEnv = {
     ...process.env,
@@ -297,50 +194,47 @@ function startBackendService(service) {
   const proc = spawn(service.command, service.args, {
     cwd: service.cwd,
     env: serviceEnv,
-    stdio: ["ignore", "pipe", "pipe"], // Capture stdout and stderr
+    stdio: ["ignore", "pipe", "pipe"],
   });
 
-  // Log stdout from service
   if (proc.stdout) {
     proc.stdout.on("data", (data) => {
       const output = data.toString().trim();
-      console.log(`[${service.name}] ${output}`);
+      console.log(`[UNIFIED BACKEND] ${output}`);
     });
   }
 
-  // Log stderr from service
   if (proc.stderr) {
     proc.stderr.on("data", (data) => {
       const output = data.toString().trim();
-      console.error(`[${service.name}] ERROR: ${output}`);
+      console.error(`[UNIFIED BACKEND] ERROR: ${output}`);
     });
   }
 
   proc.on("error", (err) => {
-    console.error(`❌ [BACKEND] Failed to start ${service.name}:`, err.message);
-    console.error(`❌ [BACKEND] Error Code:`, err.code);
-    console.error(`❌ [BACKEND] Error Type:`, err.name);
-    console.error(`🚨 [BACKEND] CRITICAL: ${service.name} could not be spawned!`);
+    console.error(`❌ [UNIFIED BACKEND] Failed to start:`, err.message);
+    console.error(`❌ [UNIFIED BACKEND] Error Code:`, err.code);
+    console.error(`❌ [UNIFIED BACKEND] Error Type:`, err.name);
+    console.error(`🚨 [UNIFIED BACKEND] CRITICAL: Backend could not be spawned!`);
   });
 
   proc.on("exit", (code, signal) => {
     console.log(
-      `🛑 [BACKEND] ${service.name} exited - Code: ${code}, Signal: ${signal}`,
+      `🛑 [UNIFIED BACKEND] Exited - Code: ${code}, Signal: ${signal}`,
     );
     
     if (code !== 0 && !shutdownInitiated) {
-      console.error(`❌ [BACKEND] ${service.name} crashed with exit code ${code}!`);
-      console.error(`🚨 [BACKEND] CRITICAL: ${service.name} is NOT running!`);
-      console.error(`🚨 [BACKEND] API requests to port ${service.port} will fail!`);
-      console.error(`🔄 [BACKEND] Attempting to restart ${service.name} in 10s...`);
-      setTimeout(() => startBackendService(service), 10000);
+      console.error(`❌ [UNIFIED BACKEND] Crashed with exit code ${code}!`);
+      console.error(`🚨 [UNIFIED BACKEND] CRITICAL: Backend is NOT running!`);
+      console.error(`🔄 [UNIFIED BACKEND] Attempting to restart in 10s...`);
+      setTimeout(() => startUnifiedBackend(), 10000);
     } else if (code === 0) {
-      console.log(`✅ [BACKEND] ${service.name} stopped cleanly.`);
+      console.log(`✅ [UNIFIED BACKEND] Stopped cleanly.`);
     }
   });
 
   processes.push({ name: service.name, process: proc });
-  console.log(`✅ [BACKEND] ${service.name} process spawned (PID will be shown by service)`);
+  console.log(`✅ [UNIFIED BACKEND] Process spawned successfully`);
 }
 
 const shutdown = () => {

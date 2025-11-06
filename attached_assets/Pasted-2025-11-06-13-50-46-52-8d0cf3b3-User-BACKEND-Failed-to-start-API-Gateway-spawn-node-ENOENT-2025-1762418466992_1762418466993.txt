@@ -1,0 +1,111 @@
+2025-11-06 13:50:46.52
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start API Gateway: spawn node ENOENT
+2025-11-06 13:50:46.52
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 13:50:46.52
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 13:50:46.52
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: API Gateway could not be spawned!
+2025-11-06 13:50:48.60
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start Auth Service: spawn node ENOENT
+2025-11-06 13:50:48.60
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 13:50:48.60
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 13:50:48.60
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Auth Service could not be spawned!
+2025-11-06 13:50:50.52
+8d0cf3b3
+User
+🔄 [BACKEND] Starting User Service on port 3002...
+2025-11-06 13:50:50.52
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service
+2025-11-06 13:50:50.52
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-user-server.js
+2025-11-06 13:50:50.70
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start User Service: spawn node ENOENT
+2025-11-06 13:50:50.70
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 13:50:50.70
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 13:50:50.70
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: User Service could not be spawned!
+2025-11-06 13:50:50.70
+8d0cf3b3
+User
+✅ [BACKEND] User Service process spawned (PID will be shown by service)
+2025-11-06 13:50:52.60
+8d0cf3b3
+User
+🔄 [BACKEND] Starting Project Service on port 3003...
+2025-11-06 13:50:52.60
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/project-service
+2025-11-06 13:50:52.60
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config project-api-server.js
+2025-11-06 13:50:53.00
+8d0cf3b3
+User
+✅ [BACKEND] Project Service process spawned (PID will be shown by service)
+2025-11-06 13:50:53.30
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start Project Service: spawn node ENOENT
+2025-11-06 13:50:53.30
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 13:50:53.30
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 13:50:53.30
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Project Service could not be spawned!
+2025-11-06 13:50:54.60
+8d0cf3b3
+User
+🔄 [BACKEND] Starting Task Service on port 3004...
+2025-11-06 13:50:54.60
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service
+2025-11-06 13:50:54.60
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-task-server.js
+2025-11-06 13:50:55.20
+8d0cf3b3
+User

@@ -1,0 +1,112 @@
+2025-11-06 14:09:39.54
+8d0cf3b3
+User
+🔄 [BACKEND] Starting Analytics Service on port 3007...
+2025-11-06 14:09:39.54
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/analytics-service
+2025-11-06 14:09:39.54
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-server.js
+2025-11-06 14:09:40.84
+8d0cf3b3
+User
+✅ [BACKEND] Analytics Service process spawned (PID will be shown by service)
+2025-11-06 14:09:41.24
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start Analytics Service: spawn node ENOENT
+2025-11-06 14:09:41.24
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 14:09:41.24
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 14:09:41.24
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Analytics Service could not be spawned!
+2025-11-06 14:09:41.34
+8d0cf3b3
+User
+🔄 [BACKEND] Starting Security Service on port 3008...
+2025-11-06 14:09:41.34
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/security-service
+2025-11-06 14:09:41.34
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-06 14:09:41.64
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start Security Service: spawn node ENOENT
+2025-11-06 14:09:41.64
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 14:09:41.64
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 14:09:41.64
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Security Service could not be spawned!
+2025-11-06 14:09:41.64
+8d0cf3b3
+User
+✅ [BACKEND] Security Service process spawned (PID will be shown by service)
+2025-11-06 14:09:42.96
+8d0cf3b3
+User
+🔄 [BACKEND] Starting Conversation Service on port 3009...
+2025-11-06 14:09:42.96
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/conversation-service
+2025-11-06 14:09:42.96
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config server.js
+2025-11-06 14:09:43.14
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start Conversation Service: spawn node ENOENT
+2025-11-06 14:09:43.14
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 14:09:43.14
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 14:09:43.14
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Conversation Service could not be spawned!
+2025-11-06 14:09:43.14
+8d0cf3b3
+User
+✅ [BACKEND] Conversation Service process spawned (PID will be shown by service)
+2025-11-06 14:09:45.65
+8d0cf3b3
+User
+📨 GET /auth/jwt/sign-in?returnTo=%2F - Path: /auth/jwt/sign-in
+2025-11-06 14:09:45.65
+8d0cf3b3
+User
+🌐 Serving SPA for: /auth/jwt/sign-in?returnTo=%2F
+2025-11-06 14:09:45.97
+8d0cf3b3
+User
+📨 GET /assets/index-C1lDugGA.js - Path: /assets/index-C1lDugGA.js
+2025-11-06 14:09:45.97
+8d0cf3b3
+User
+📨 GET /assets/index-D4wAMu9d.css - Path: /assets/index-D4wAMu9d.

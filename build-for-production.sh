@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# build-for-production.sh======> 
+# build-for-production.sh ======================>
+# Simplified build script for unified backend architecture
 
 echo "🏗️  Building NOVE Platform for Production..."
 
@@ -11,20 +12,11 @@ ROOT_DIR=$(pwd)
 echo "📦 Building frontend..."
 cd "$ROOT_DIR/ADDCOMP PM TOOL/Nove_Frontend" && npm run build:skip-ts
 
-# Generate all Prisma clients with correct binaries
-echo "🔧 Generating Prisma clients for all microservices..."
-
-cd "$ROOT_DIR/ADDCOMP PM TOOL/Nove_Backend/microservices/auth-service" && npx prisma generate
-
-cd "$ROOT_DIR/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service" && npx prisma generate
-
-cd "$ROOT_DIR/ADDCOMP PM TOOL/Nove_Backend/microservices/project-service" && npx prisma generate
-
-cd "$ROOT_DIR/ADDCOMP PM TOOL/Nove_Backend/microservices/task-service" && npx prisma generate
-
-cd "$ROOT_DIR/ADDCOMP PM TOOL/Nove_Backend/microservices/company-information-service" && npx prisma generate
+# Note: Unified backend uses pg Pool (raw SQL), not Prisma
+# No Prisma client generation needed
 
 # Return to root
 cd "$ROOT_DIR"
 
 echo "✅ Build complete!"
+echo "ℹ️  Backend uses pg Pool for database access (no Prisma)"

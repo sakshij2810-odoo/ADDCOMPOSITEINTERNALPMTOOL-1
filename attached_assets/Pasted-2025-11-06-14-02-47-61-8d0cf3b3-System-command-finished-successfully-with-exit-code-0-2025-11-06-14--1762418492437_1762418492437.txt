@@ -1,0 +1,108 @@
+2025-11-06 14:02:47.61
+8d0cf3b3
+System
+command finished successfully with exit code 0
+2025-11-06 14:02:47.61
+8d0cf3b3
+System
+main done, exiting
+2025-11-06 14:09:23.99
+8d0cf3b3
+System
+starting up user application
+2025-11-06 14:09:23.99
+8d0cf3b3
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-06 14:09:24.00
+8d0cf3b3
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-06 14:09:24.95
+8d0cf3b3
+User
+🚀 Starting NOVE Full-Stack Platform for Production...
+2025-11-06 14:09:24.96
+8d0cf3b3
+User
+✅ Frontend server running on port 5000
+2025-11-06 14:09:24.96
+8d0cf3b3
+User
+🌍 External URL: https://8d0cf3b3-15e4-4998-a461-e7ea589ef66f-00-27xkrctbjbluc.pike.replit.dev
+2025-11-06 14:09:24.96
+8d0cf3b3
+User
+🔧 Backend services will be accessible via /api/v1 proxy
+2025-11-06 14:09:24.96
+8d0cf3b3
+User
+🏗️ Starting backend services in the background...
+2025-11-06 14:09:24.96
+8d0cf3b3
+User
+🔄 [BACKEND] Starting API Gateway on port 3100...
+2025-11-06 14:09:24.96
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend
+2025-11-06 14:09:24.96
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config simple-api-gateway-with-socket.js
+2025-11-06 14:09:24.97
+8d0cf3b3
+User
+✅ [BACKEND] API Gateway process spawned (PID will be shown by service)
+2025-11-06 14:09:24.97
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start API Gateway: spawn node ENOENT
+2025-11-06 14:09:24.97
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 14:09:24.97
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 14:09:24.97
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: API Gateway could not be spawned!
+2025-11-06 14:09:25.65
+8d0cf3b3
+User
+📨 GET / - Path: /
+2025-11-06 14:09:26.99
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Auth Service could not be spawned!
+2025-11-06 14:09:26.99
+8d0cf3b3
+User
+📨 GET /assets/index-D4wAMu9d.css - Path: /assets/index-D4wAMu9d.css
+2025-11-06 14:09:27.03
+8d0cf3b3
+User
+📨 GET /assets/index-C1lDugGA.js - Path: /assets/index-C1lDugGA.js
+2025-11-06 14:09:28.90
+8d0cf3b3
+User
+📨 GET /api/v1/companyInformation/get-public-company-information - Path: /api/v1/companyInformation/get-public-company-information
+2025-11-06 14:09:28.92
+8d0cf3b3
+User
+📨 GET /assets/common-CAObGQSC.js - Path: /assets/common-CAObGQSC.js
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+🔄 [BACKEND] Starting User Service on port 3002...
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-user-server.js

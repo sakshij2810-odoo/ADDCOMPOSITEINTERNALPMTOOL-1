@@ -1,0 +1,108 @@
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/user-service
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config working-user-server.js
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start User Service: spawn node ENOENT
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: User Service could not be spawned!
+2025-11-06 14:09:28.96
+8d0cf3b3
+User
+✅ [BACKEND] User Service process spawned (PID will be shown by service)
+2025-11-06 14:09:29.30
+8d0cf3b3
+User
+📨 GET /assets/sign-in-BdDQzJSg.js - Path: /assets/sign-in-BdDQzJSg.js
+2025-11-06 14:09:29.30
+8d0cf3b3
+User
+📨 GET /assets/upload-BU6X_n__.js - Path: /assets/upload-BU6X_n__.js
+2025-11-06 14:09:29.31
+8d0cf3b3
+User
+📨 GET /assets/editor-DP6wtudT.js - Path: /assets/editor-DP6wtudT.js
+2025-11-06 14:09:29.31
+8d0cf3b3
+User
+📨 GET /assets/index-Cx-UaxQQ.js - Path: /assets/index-Cx-UaxQQ.js
+2025-11-06 14:09:29.31
+8d0cf3b3
+User
+📨 GET /assets/MobileDateTimePicker-DkJnt3li.js - Path: /assets/MobileDateTimePicker-DkJnt3li.js
+2025-11-06 14:09:29.31
+8d0cf3b3
+User
+📨 GET /assets/countries-BX6KXxd-.js - Path: /assets/countries-BX6KXxd-.js
+2025-11-06 14:09:29.31
+8d0cf3b3
+User
+📨 GET /assets/image-CJPDJjy-.js - Path: /assets/image-CJPDJjy-.js
+2025-11-06 14:09:29.32
+8d0cf3b3
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-06 14:09:29.32
+8d0cf3b3
+User
+📨 GET /assets/upload-avatar-D-pjKjSl.js - Path: /assets/upload-avatar-D-pjKjSl.js
+2025-11-06 14:09:29.33
+8d0cf3b3
+User
+📨 GET /assets/public-sans-latin-wght-normal-RswtdM0r.woff2 - Path: /assets/public-sans-latin-wght-normal-RswtdM0r.woff2
+2025-11-06 14:09:29.35
+8d0cf3b3
+User
+📨 GET /assets/LoadingButton-BUGXO_sZ.js - Path: /assets/LoadingButton-BUGXO_sZ.js
+2025-11-06 14:09:29.36
+8d0cf3b3
+User
+📨 GET /assets/jwt-reset-password-view-e14zG1BE.js - Path: /assets/jwt-reset-password-view-e14zG1BE.js
+2025-11-06 14:09:30.96
+8d0cf3b3
+User
+🔄 [BACKEND] Starting Project Service on port 3003...
+2025-11-06 14:09:30.96
+8d0cf3b3
+User
+🔄 [BACKEND] Working directory: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend/microservices/project-service
+2025-11-06 14:09:30.96
+8d0cf3b3
+User
+🔄 [BACKEND] Command: node -r dotenv/config project-api-server.js
+2025-11-06 14:09:31.04
+8d0cf3b3
+User
+✅ [BACKEND] Project Service process spawned (PID will be shown by service)
+2025-11-06 14:09:31.14
+8d0cf3b3
+User
+❌ [BACKEND] Failed to start Project Service: spawn node ENOENT
+2025-11-06 14:09:31.14
+8d0cf3b3
+User
+❌ [BACKEND] Error Code: ENOENT
+2025-11-06 14:09:31.14
+8d0cf3b3
+User
+❌ [BACKEND] Error Type: Error
+2025-11-06 14:09:31.14
+8d0cf3b3
+User
+🚨 [BACKEND] CRITICAL: Project Service could not be spawned!
