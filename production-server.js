@@ -56,7 +56,7 @@ app.use(
       console.error(`❌ [PROXY] Error Message: ${err.message}`);
       console.error(`❌ [PROXY] Error Code: ${err.code}`);
       console.error(`❌ [PROXY] Request: ${req.method} ${req.originalUrl}`);
-      console.error(`❌ [PROXY] Target: http://localhost:3100${req.originalUrl}`);
+      console.error(`❌ [PROXY] Target: http://localhost:3000${req.originalUrl}`);
       
       if (err.code === 'ECONNREFUSED') {
         console.error("🚨 [PROXY] CRITICAL: Unified Backend (port 3000) is not running!");
