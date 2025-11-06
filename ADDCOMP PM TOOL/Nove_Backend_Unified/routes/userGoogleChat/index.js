@@ -1,0 +1,427 @@
+const express = require('express');
+const { getPool } = require('../../config/pgPool');
+const userGoogleChatService = require('../../services/userGoogleChatService');
+const { createApiResponse, createApiError } = require('../../utils/apiResponse');
+
+const router = express.Router();
+
+/**
+ * Get user's Google Chat spaces (DMs and conversations)
+ * Requires user to be authenticated and have Google OAuth tokens
+ */
+router.get('/my-spaces', async (req, res) => {
+  try {
+    const { user_uuid } = req.query;
+
+    if (!user_uuid) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('MISSING_PARAMS', 'user_uuid is required'))
+      );
+    }
+
+    console.log(`📋 [USER GOOGLE CHAT] Fetching spaces for user: ${user_uuid}`);
+
+    const pool = getPool();
+
+    // Get user's Google OAuth tokens
+    const userResult = await pool.query(
+      `SELECT user_uuid, email, google_access_token, google_refresh_token, 
+              google_token_expiry, google_user_id
+       FROM users 
+       WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+      [user_uuid]
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(404).json(
+        createApiResponse(false, null, createApiError('USER_NOT_FOUND', 'User not found'))
+      );
+    }
+
+    const user = userResult.rows[0];
+
+    if (!user.google_access_token) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('NO_GOOGLE_AUTH', 'User has not connected Google account'))
+      );
+    }
+
+    // Create OAuth client with user tokens
+    const auth = userGoogleChatService.createUserClient(
+      user.google_access_token,
+      user.google_refresh_token,
+      user.google_token_expiry
+    );
+
+    // Fetch user's spaces
+    const { spaces, nextPageToken } = await userGoogleChatService.listUserSpaces(auth, 100);
+
+    console.log(`✅ [USER GOOGLE CHAT] Retrieved ${spaces.length} spaces for user ${user_uuid}`);
+
+    res.json(
+      createApiResponse(true, {
+        spaces: spaces.map(space => ({
+          space_id: userGoogleChatService.extractSpaceMetadata(space).space_id,
+          space_name: space.name,
+          display_name: space.displayName,
+          space_type: space.spaceType,
+          space_threading_state: space.spaceThreadingState,
+          create_time: space.createTime,
+          admin_installed: space.adminInstalled,
+          is_dm: space.spaceType === 'DIRECT_MESSAGE',
+          is_group: space.spaceType === 'GROUP_CHAT',
+          metadata: userGoogleChatService.extractSpaceMetadata(space)
+        })),
+        nextPageToken,
+        totalSpaces: spaces.length
+      })
+    );
+  } catch (error) {
+    console.error('❌ [USER GOOGLE CHAT] Error fetching spaces:', error);
+    res.status(500).json(
+      createApiResponse(false, null, createApiError('INTERNAL_ERROR', error.message))
+    );
+  }
+});
+
+/**
+ * Get members of a specific Google Chat space
+ */
+router.get('/space/:spaceName/members', async (req, res) => {
+  try {
+    const { spaceName } = req.params;
+    const { user_uuid } = req.query;
+
+    if (!user_uuid) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('MISSING_PARAMS', 'user_uuid is required'))
+      );
+    }
+
+    console.log(`📋 [USER GOOGLE CHAT] Fetching members for space: ${spaceName}`);
+
+    const pool = getPool();
+
+    // Get user's Google OAuth tokens
+    const userResult = await pool.query(
+      `SELECT google_access_token, google_refresh_token, google_token_expiry
+       FROM users 
+       WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+      [user_uuid]
+    );
+
+    if (userResult.rows.length === 0 || !userResult.rows[0].google_access_token) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('NO_GOOGLE_AUTH', 'User has not connected Google account'))
+      );
+    }
+
+    const user = userResult.rows[0];
+    const auth = userGoogleChatService.createUserClient(
+      user.google_access_token,
+      user.google_refresh_token,
+      user.google_token_expiry
+    );
+
+    // Fetch space members
+    const members = await userGoogleChatService.listMembers(auth, spaceName);
+
+    console.log(`✅ [USER GOOGLE CHAT] Retrieved ${members.length} members`);
+
+    res.json(
+      createApiResponse(true, {
+        members: members.map(member => ({
+          name: member.name,
+          state: member.state,
+          role: member.role,
+          create_time: member.createTime,
+          member: member.member
+        })),
+        totalMembers: members.length
+      })
+    );
+  } catch (error) {
+    console.error('❌ [USER GOOGLE CHAT] Error fetching members:', error);
+    res.status(500).json(
+      createApiResponse(false, null, createApiError('INTERNAL_ERROR', error.message))
+    );
+  }
+});
+
+/**
+ * Get messages from a Google Chat space
+ */
+router.get('/space/:spaceName/messages', async (req, res) => {
+  try {
+    const { spaceName } = req.params;
+    const { user_uuid, page_size = 50, page_token } = req.query;
+
+    if (!user_uuid) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('MISSING_PARAMS', 'user_uuid is required'))
+      );
+    }
+
+    console.log(`📋 [USER GOOGLE CHAT] Fetching messages for space: ${spaceName}`);
+
+    const pool = getPool();
+    const userResult = await pool.query(
+      `SELECT google_access_token, google_refresh_token, google_token_expiry
+       FROM users 
+       WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+      [user_uuid]
+    );
+
+    if (userResult.rows.length === 0 || !userResult.rows[0].google_access_token) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('NO_GOOGLE_AUTH', 'User has not connected Google account'))
+      );
+    }
+
+    const user = userResult.rows[0];
+    const auth = userGoogleChatService.createUserClient(
+      user.google_access_token,
+      user.google_refresh_token,
+      user.google_token_expiry
+    );
+
+    // Fetch messages
+    const { messages, nextPageToken } = await userGoogleChatService.listMessages(
+      auth,
+      spaceName,
+      parseInt(page_size),
+      page_token
+    );
+
+    console.log(`✅ [USER GOOGLE CHAT] Retrieved ${messages.length} messages`);
+
+    res.json(
+      createApiResponse(true, {
+        messages: messages.map(msg => ({
+          name: msg.name,
+          sender: msg.sender,
+          create_time: msg.createTime,
+          text: msg.text?.text || '',
+          thread: msg.thread,
+          attachment: msg.attachment,
+          matched_url: msg.matchedUrl
+        })),
+        nextPageToken,
+        totalMessages: messages.length
+      })
+    );
+  } catch (error) {
+    console.error('❌ [USER GOOGLE CHAT] Error fetching messages:', error);
+    res.status(500).json(
+      createApiResponse(false, null, createApiError('INTERNAL_ERROR', error.message))
+    );
+  }
+});
+
+/**
+ * Send a message to a Google Chat space
+ */
+router.post('/space/:spaceName/send-message', async (req, res) => {
+  try {
+    const { spaceName } = req.params;
+    const { user_uuid, message_text, thread_key } = req.body;
+
+    if (!user_uuid || !message_text) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('MISSING_PARAMS', 'user_uuid and message_text are required'))
+      );
+    }
+
+    console.log(`📨 [USER GOOGLE CHAT] Sending message to space: ${spaceName}`);
+
+    const pool = getPool();
+    const userResult = await pool.query(
+      `SELECT google_access_token, google_refresh_token, google_token_expiry
+       FROM users 
+       WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+      [user_uuid]
+    );
+
+    if (userResult.rows.length === 0 || !userResult.rows[0].google_access_token) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('NO_GOOGLE_AUTH', 'User has not connected Google account'))
+      );
+    }
+
+    const user = userResult.rows[0];
+    const auth = userGoogleChatService.createUserClient(
+      user.google_access_token,
+      user.google_refresh_token,
+      user.google_token_expiry
+    );
+
+    // Send message
+    const sentMessage = await userGoogleChatService.sendMessage(
+      auth,
+      spaceName,
+      message_text,
+      thread_key
+    );
+
+    console.log(`✅ [USER GOOGLE CHAT] Message sent successfully`);
+
+    res.json(
+      createApiResponse(true, {
+        message: {
+          name: sentMessage.name,
+          sender: sentMessage.sender,
+          create_time: sentMessage.createTime,
+          text: sentMessage.text?.text || ''
+        }
+      })
+    );
+  } catch (error) {
+    console.error('❌ [USER GOOGLE CHAT] Error sending message:', error);
+    res.status(500).json(
+      createApiResponse(false, null, createApiError('INTERNAL_ERROR', error.message))
+    );
+  }
+});
+
+/**
+ * Sync user's Google Chat spaces to NOVE conversations
+ * This creates conversation records for all Google Chat DMs and groups
+ */
+router.post('/sync-to-conversations', async (req, res) => {
+  try {
+    const { user_uuid } = req.body;
+
+    if (!user_uuid) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('MISSING_PARAMS', 'user_uuid is required'))
+      );
+    }
+
+    console.log(`🔄 [USER GOOGLE CHAT] Syncing Google Chat spaces for user: ${user_uuid}`);
+
+    const pool = getPool();
+
+    // Get user's Google OAuth tokens
+    const userResult = await pool.query(
+      `SELECT user_uuid, email, google_access_token, google_refresh_token, 
+              google_token_expiry, google_user_id, full_name
+       FROM users 
+       WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+      [user_uuid]
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(404).json(
+        createApiResponse(false, null, createApiError('USER_NOT_FOUND', 'User not found'))
+      );
+    }
+
+    const user = userResult.rows[0];
+
+    if (!user.google_access_token) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('NO_GOOGLE_AUTH', 'User has not connected Google account'))
+      );
+    }
+
+    const auth = userGoogleChatService.createUserClient(
+      user.google_access_token,
+      user.google_refresh_token,
+      user.google_token_expiry
+    );
+
+    // Fetch user's spaces
+    const { spaces } = await userGoogleChatService.listUserSpaces(auth, 100);
+
+    let syncedCount = 0;
+    let errors = [];
+
+    for (const space of spaces) {
+      try {
+        const metadata = userGoogleChatService.extractSpaceMetadata(space);
+        const conversationName = space.displayName || `Google Chat ${metadata.space_type}`;
+        const conversationUuid = `gchat_${metadata.space_id}`;
+
+        // Check if conversation already exists
+        const existingConv = await pool.query(
+          `SELECT conversation_uuid FROM conversations WHERE conversation_uuid = $1`,
+          [conversationUuid]
+        );
+
+        if (existingConv.rows.length === 0) {
+          // Create new conversation
+          await pool.query(
+            `INSERT INTO conversations (conversation_uuid, conversation_name, status, create_ts, update_ts)
+             VALUES ($1, $2, $3, NOW(), NOW())
+             ON CONFLICT (conversation_uuid) DO NOTHING`,
+            [conversationUuid, conversationName, 'ACTIVE']
+          );
+
+          // Add user as participant
+          await pool.query(
+            `INSERT INTO conversation_participants (conversation_uuid, participant_uuid, joined_at)
+             VALUES ($1, $2, NOW())
+             ON CONFLICT (conversation_uuid, participant_uuid) DO NOTHING`,
+            [conversationUuid, user_uuid]
+          );
+
+          // Fetch members and add them as participants
+          if (metadata.is_dm || metadata.is_group) {
+            try {
+              const members = await userGoogleChatService.listMembers(auth, space.name);
+              
+              for (const member of members) {
+                if (member.member?.type === 'HUMAN' && member.member?.name) {
+                  // Try to find user by Google user ID
+                  const googleUserId = member.member.name.split('/').pop();
+                  const memberResult = await pool.query(
+                    `SELECT user_uuid FROM users WHERE google_user_id = $1 OR google_email = $2`,
+                    [googleUserId, member.member.name]
+                  );
+
+                  if (memberResult.rows.length > 0) {
+                    const memberUuid = memberResult.rows[0].user_uuid;
+                    await pool.query(
+                      `INSERT INTO conversation_participants (conversation_uuid, participant_uuid, joined_at)
+                       VALUES ($1, $2, NOW())
+                       ON CONFLICT (conversation_uuid, participant_uuid) DO NOTHING`,
+                      [conversationUuid, memberUuid]
+                    );
+                  }
+                }
+              }
+            } catch (memberError) {
+              console.warn(`⚠️ Could not fetch members for ${space.name}:`, memberError.message);
+            }
+          }
+
+          syncedCount++;
+        }
+      } catch (spaceError) {
+        console.error(`❌ Error syncing space ${space.name}:`, spaceError.message);
+        errors.push({
+          space: space.name,
+          error: spaceError.message
+        });
+      }
+    }
+
+    console.log(`✅ [USER GOOGLE CHAT] Synced ${syncedCount} spaces to conversations`);
+
+    res.json(
+      createApiResponse(true, {
+        totalSpaces: spaces.length,
+        syncedCount,
+        errors: errors.length > 0 ? errors : null,
+        message: `Successfully synced ${syncedCount} Google Chat spaces to NOVE conversations`
+      })
+    );
+  } catch (error) {
+    console.error('❌ [USER GOOGLE CHAT] Error syncing spaces:', error);
+    res.status(500).json(
+      createApiResponse(false, null, createApiError('INTERNAL_ERROR', error.message))
+    );
+  }
+});
+
+module.exports = router;
