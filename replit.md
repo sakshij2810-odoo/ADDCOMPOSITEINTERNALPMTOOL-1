@@ -81,10 +81,12 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 ## Production Deployment Strategy
 
 - **Platform**: Replit Autoscale with a single external port (5000).
-- **Architecture**: A unified Express server serves the static frontend and proxies `/api/v1` requests to an internal API Gateway (port 3100), which then routes to the modular monolith backend (port 3000).
-- **Build Phase**: `build-for-production.sh` builds the frontend to `dist/`.
-- **Runtime**: `production-server.js` starts the Express server on port 5000, then launches the backend services.
+- **Architecture**: A unified Express server (`production-server.js`) serves the static frontend and proxies `/api/v1` requests directly to the unified backend on port 3000.
+- **Build Phase**: `build-for-production.sh` builds the frontend to `dist/` (no Prisma generation needed since backend uses pg Pool).
+- **Runtime**: `production-server.js` starts the Express server on port 5000, then spawns the unified backend (`Nove_Backend_Unified/server.js` on port 3000).
 - **Middleware Order (Critical)**: `/api/v1` proxy and `/socket.io` proxy must intercept requests before static file serving.
+- **Environment Variables**: Backend requires `DATABASE_URL` (or PG connection vars), `NODE_ENV`, `PORT`, `JWT_SECRET`, Google OAuth credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), and any service account keys.
+- **Auto-Restart**: Production server automatically restarts the backend if it crashes, ensuring high availability.
 
 # External Dependencies
 
