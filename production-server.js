@@ -44,6 +44,11 @@ app.use(
     logLevel: "debug",
     timeout: 10000,
     proxyTimeout: 10000,
+    pathRewrite: function (path, req) {
+      const newPath = '/api/v1' + path;
+      console.log(`🔄 [PROXY] Path rewrite: ${path} -> ${newPath}`);
+      return newPath;
+    },
     onProxyReq: (proxyReq, req, res) => {
       console.log(
         `🔄 [PROXY] Proxying: ${req.method} ${req.originalUrl} to unified backend port 3000`,

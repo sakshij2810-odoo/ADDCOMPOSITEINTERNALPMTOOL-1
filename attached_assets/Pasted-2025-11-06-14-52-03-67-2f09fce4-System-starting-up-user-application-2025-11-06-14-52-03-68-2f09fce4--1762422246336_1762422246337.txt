@@ -1,0 +1,272 @@
+2025-11-06 14:52:03.67
+2f09fce4
+System
+starting up user application
+2025-11-06 14:52:03.68
+2f09fce4
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-06 14:52:03.68
+2f09fce4
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-06 14:52:05.63
+2f09fce4
+User
+[UNIFIED BACKEND] [dotenv@17.2.3] injecting env (0) from ../.env -- tip: ✅ audit secrets and track compliance: https://dotenvx.com/ops
+2025-11-06 14:52:05.70
+2f09fce4
+User
+📨 GET / - Path: /
+2025-11-06 14:52:05.81
+2f09fce4
+User
+[UNIFIED BACKEND] 🚀 [NOVE] Starting NOVE Platform Unified Backend...
+2025-11-06 14:52:05.81
+2f09fce4
+User
+🌍 [NOVE] Environment: production
+2025-11-06 14:52:05.81
+2f09fce4
+User
+📡 [NOVE] Port: 3000
+2025-11-06 14:52:05.81
+2f09fce4
+User
+[UNIFIED BACKEND] ✅ [NOVE] Database: Using pg Pool for all queries
+2025-11-06 14:53:29.04
+8d0cf3b3
+System
+system: received signal terminated
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Shutting down all services...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping API Gateway...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Auth Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping User Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Project Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Task Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Company Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Leads Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Analytics Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Security Service...
+2025-11-06 14:53:29.04
+8d0cf3b3
+User
+🛑 Stopping Conversation Service...
+2025-11-06 14:53:34.05
+8d0cf3b3
+User
+✅ All services stopped
+2025-11-06 14:53:34.05
+8d0cf3b3
+System
+command finished successfully with exit code 0
+2025-11-06 14:53:34.05
+8d0cf3b3
+System
+main done, exiting
+2025-11-06 14:56:54.79
+2f09fce4
+User
+[UNIFIED BACKEND] ✅ [NOVE] NOVE Platform Unified Backend is running!
+2025-11-06 14:56:54.79
+2f09fce4
+User
+📡 [NOVE] Server: http://0.0.0.0:3000
+2025-11-06 14:56:54.89
+2f09fce4
+User
+[UNIFIED BACKEND] 🌍 [NOVE] External URL: https://2f09fce4-b4df-4138-a30d-2d700af5e726-00-1i4m6ggwnhx1d.pike.replit.dev
+2025-11-06 14:56:54.89
+2f09fce4
+User
+🔌 [NOVE] Socket.IO enabled for real-time communication
+2025-11-06 14:56:54.89
+2f09fce4
+User
+📊 [NOVE] Health check: http://localhost:3000/health
+2025-11-06 15:11:45.13
+2f09fce4
+User
+📨 GET / - Path: /
+2025-11-06 15:11:45.47
+2f09fce4
+User
+📨 GET /assets/index-C1lDugGA.js - Path: /assets/index-C1lDugGA.js
+2025-11-06 15:11:45.51
+2f09fce4
+User
+📨 GET /assets/index-D4wAMu9d.css - Path: /assets/index-D4wAMu9d.css
+2025-11-06 15:11:46.81
+2f09fce4
+User
+📨 GET /assets/common-CAObGQSC.js - Path: /assets/common-CAObGQSC.js
+2025-11-06 15:11:46.82
+2f09fce4
+User
+📨 GET /api/v1/companyInformation/get-public-company-information - Path: /api/v1/companyInformation/get-public-company-information
+2025-11-06 15:11:46.85
+2f09fce4
+User
+[UNIFIED BACKEND] 📨 [2025-11-06T09:41:46.856Z] GET /companyInformation/get-public-company-information
+2025-11-06 15:11:47.16
+2f09fce4
+User
+📨 GET /assets/public-sans-latin-wght-normal-RswtdM0r.woff2 - Path: /assets/public-sans-latin-wght-normal-RswtdM0r.woff2
+2025-11-06 15:11:47.20
+2f09fce4
+User
+📨 GET /assets/editor-DP6wtudT.js - Path: /assets/editor-DP6wtudT.js
+2025-11-06 15:11:47.20
+2f09fce4
+User
+📨 GET /assets/image-CJPDJjy-.js - Path: /assets/image-CJPDJjy-.js
+2025-11-06 15:11:47.20
+2f09fce4
+User
+📨 GET /assets/sign-in-BdDQzJSg.js - Path: /assets/sign-in-BdDQzJSg.js
+2025-11-06 15:11:47.20
+2f09fce4
+User
+📨 GET /assets/jwt-reset-password-view-e14zG1BE.js - Path: /assets/jwt-reset-password-view-e14zG1BE.js
+2025-11-06 15:11:47.20
+2f09fce4
+User
+📨 GET /assets/upload-BU6X_n__.js - Path: /assets/upload-BU6X_n__.js
+2025-11-06 15:11:47.21
+2f09fce4
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-06 15:11:47.21
+2f09fce4
+User
+📨 GET /assets/LoadingButton-BUGXO_sZ.js - Path: /assets/LoadingButton-BUGXO_sZ.js
+2025-11-06 15:11:47.21
+2f09fce4
+User
+📨 GET /assets/upload-avatar-D-pjKjSl.js - Path: /assets/upload-avatar-D-pjKjSl.js
+2025-11-06 15:11:47.21
+2f09fce4
+User
+📨 GET /assets/countries-BX6KXxd-.js - Path: /assets/countries-BX6KXxd-.js
+2025-11-06 15:11:47.21
+2f09fce4
+User
+📨 GET /assets/MobileDateTimePicker-DkJnt3li.js - Path: /assets/MobileDateTimePicker-DkJnt3li.js
+2025-11-06 15:11:47.21
+2f09fce4
+User
+📨 GET /assets/index-Cx-UaxQQ.js - Path: /assets/index-Cx-UaxQQ.js
+2025-11-06 15:11:47.31
+2f09fce4
+User
+📨 GET /assets/index-D4wAMu9d.css - Path: /assets/index-D4wAMu9d.css
+2025-11-06 15:11:52.01
+2f09fce4
+User
+📨 GET /auth/jwt/sign-in?returnTo=%2F - Path: /auth/jwt/sign-in
+2025-11-06 15:11:52.01
+2f09fce4
+User
+🌐 Serving SPA for: /auth/jwt/sign-in?returnTo=%2F
+2025-11-06 15:11:52.47
+2f09fce4
+User
+📨 GET /assets/index-D4wAMu9d.css - Path: /assets/index-D4wAMu9d.css
+2025-11-06 15:11:52.47
+2f09fce4
+User
+📨 GET /assets/index-C1lDugGA.js - Path: /assets/index-C1lDugGA.js
+2025-11-06 15:11:56.94
+2f09fce4
+User
+📨 GET /assets/common-CAObGQSC.js - Path: /assets/common-CAObGQSC.js
+2025-11-06 15:11:56.95
+2f09fce4
+User
+📨 GET /favicon.ico - Path: /favicon.ico
+2025-11-06 15:11:56.95
+2f09fce4
+User
+📨 GET /api/v1/companyInformation/get-public-company-information - Path: /api/v1/companyInformation/get-public-company-information
+2025-11-06 15:11:56.95
+2f09fce4
+User
+[UNIFIED BACKEND] 📨 [2025-11-06T09:41:56.954Z] GET /companyInformation/get-public-company-information
+2025-11-06 15:11:57.48
+2f09fce4
+User
+📨 GET /assets/editor-DP6wtudT.js - Path: /assets/editor-DP6wtudT.js
+2025-11-06 15:11:57.48
+2f09fce4
+User
+📨 GET /assets/public-sans-latin-wght-normal-RswtdM0r.woff2 - Path: /assets/public-sans-latin-wght-normal-RswtdM0r.woff2
+2025-11-06 15:11:57.48
+2f09fce4
+User
+📨 GET /assets/LoadingButton-BUGXO_sZ.js - Path: /assets/LoadingButton-BUGXO_sZ.js
+2025-11-06 15:11:57.48
+2f09fce4
+User
+📨 GET /assets/upload-BU6X_n__.js - Path: /assets/upload-BU6X_n__.js
+2025-11-06 15:11:57.48
+2f09fce4
+User
+📨 GET /assets/image-CJPDJjy-.js - Path: /assets/image-CJPDJjy-.js
+2025-11-06 15:11:57.48
+2f09fce4
+User
+📨 GET /assets/countries-BX6KXxd-.js - Path: /assets/countries-BX6KXxd-.js
+2025-11-06 15:11:57.49
+2f09fce4
+User
+📨 GET /assets/jwt-reset-password-view-e14zG1BE.js - Path: /assets/jwt-reset-password-view-e14zG1BE.js
+2025-11-06 15:11:57.49
+2f09fce4
+User
+📨 GET /assets/index-Cx-UaxQQ.js - Path: /assets/index-Cx-UaxQQ.js
+2025-11-06 15:11:57.49
+2f09fce4
+User
+📨 GET /assets/editor-o-4C0GzD.css - Path: /assets/editor-o-4C0GzD.css
+2025-11-06 15:11:57.50
+2f09fce4
+User
+📨 GET /assets/sign-in-BdDQzJSg.js - Path: /assets/sign-in-BdDQzJSg.js
+2025-11-06 15:11:57.50
+2f09fce4
+User
+📨 GET /assets/MobileDateTimePicker-DkJnt3li.js - Path: /assets/MobileDateTimePicker-DkJnt3li.js
+2025-11-06 15:11:57.50
+2f09fce4
+User
+📨 GET /assets/upload-avatar-D-pjKjSl.js - Path: /assets/upload-avatar-D-pjKjSl.js
