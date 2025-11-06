@@ -1,0 +1,80 @@
+
+Google Chat API
+The Google Chat API lets you build Chat apps to integrate your services with Google Chat and manage Chat resources such as spaces, members, and messages.
+
+By Google Enterprise API 
+Service name
+chat.googleapis.com
+Type
+Public API
+Status
+Enabled
+Documentation
+Explore
+Metrics
+Quotas & System Limits
+Credentials
+Configuration
+Configuration
+App status
+App status
+LIVE - available to users
+Application info
+Project number (App ID): 533648404319
+App name
+Addcomposites Bot
+How the app appears to users who interact with or consume content created by this app, such as in messages, search, and @mentions.
+Avatar URL
+https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc55103e0d29f530c0617e_footer-logo.png
+The app's avatar image. Specify an HTTPS URL that hosts a square (aspect ratio of 1:1) PNG image. Recommended minimum size: 256 by 256 pixels.
+Description
+Addcomposites Platform Assistant
+Max 40 characters
+Interactive features
+Enable and configure interactive features for a Google Workspace add-on. In Google Chat, add-ons appear to users as Chat apps. View documentation .
+Functionality
+Users can find and message the app directly in Google Chat. When a user sends the app a direct message, it receives a MESSAGE event .
+
+Join spaces and group conversations
+The app can join spaces and group conversations by getting added to them, receiving an ADDED_TO_SPACE event .
+Connection settings
+Specify a deployment for your Chat app. For guidance, view the documentation .
+
+HTTP endpoint URL
+
+Apps Script
+Note: It's recommended to use a versioned deployment for Chat apps in staging or production environments, not a head deployment
+Service Account Email
+service-533648404319@gcp-sa-gsuiteaddons.iam.gserviceaccount.com
+Triggers
+Specify how to handle interactions with your Chat app. View documentation 
+
+Use a common HTTP endpoint URL for all triggers
+
+Specify an HTTP endpoint URL for each trigger
+App command
+https://addcompositeinternalpmtool-1-sakshijadhav26.replit.app/api/v1/google/chat/command
+The HTTP endpoint URL to call when a user uses a Chat app command.
+Added to space
+https://addcompositeinternalpmtool-1-sakshijadhav26.replit.app/api/v1/google/chat/added-to-space
+The HTTP endpoint URL to call when a user adds the Chat app to a space.
+Message
+https://addcompositeinternalpmtool-1-sakshijadhav26.replit.app/api/v1/google/chat/message
+The HTTP endpoint URL to call when a user sends the Chat app a message, including @mentions and link previews.
+Removed from space
+https://addcompositeinternalpmtool-1-sakshijadhav26.replit.app/api/v1/google/chat/removed-from-space
+The HTTP endpoint URL to call when a user removes the Chat app from a space.
+
+Commands
+Users can issue commands to the Chat app invoking specific actions. Learn more 
+
+Link previews
+Specify URL patterns that the Chat app recognizes and can provide additional content for when users send links. Learn more about link previews 
+Visibility
+To make this Chat app available to everyone in Addcomposites, or to make it available to the public, publish it to the Google Workspace Marketplace . For details, see Publish Google Chat apps .
+
+Make this Chat app available to specific people and groups in Addcomposites
+Logs
+
+Log errors to Logging
+Log Chat app errors to Logging . Debug errors with Logs Explorer .

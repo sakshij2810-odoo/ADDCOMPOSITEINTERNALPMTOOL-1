@@ -1,0 +1,236 @@
+const { google } = require('googleapis');
+
+/**
+ * User-level Google Chat Service
+ * Handles Google Chat operations on behalf of individual users using their OAuth tokens
+ * Different from googleChatService.js which uses Service Account (bot) authentication
+ */
+class UserGoogleChatService {
+  /**
+   * Create OAuth2 client with user tokens
+   * @param {string} accessToken - User's Google OAuth access token
+   * @param {string} refreshToken - User's Google OAuth refresh token
+   * @param {Date} tokenExpiry - Token expiration date
+   */
+  createUserClient(accessToken, refreshToken, tokenExpiry) {
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+      `${process.env.REPLIT_DOMAINS}/auth/google/login-callback`
+    );
+
+    oauth2Client.setCredentials({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expiry_date: tokenExpiry ? new Date(tokenExpiry).getTime() : null
+    });
+
+    // Auto-refresh tokens
+    oauth2Client.on('tokens', (tokens) => {
+      console.log('🔄 [USER GOOGLE CHAT] Tokens refreshed');
+      if (tokens.refresh_token) {
+        console.log('✅ [USER GOOGLE CHAT] New refresh token received');
+      }
+    });
+
+    return oauth2Client;
+  }
+
+  /**
+   * Get Google Chat API client for user
+   */
+  getChatClient(auth) {
+    return google.chat({
+      version: 'v1',
+      auth: auth
+    });
+  }
+
+  /**
+   * List user's Google Chat spaces (DMs and group conversations)
+   * @param {Object} auth - OAuth2 client
+   * @param {number} pageSize - Number of spaces to return
+   * @param {string} pageToken - Token for pagination
+   */
+  async listUserSpaces(auth, pageSize = 100, pageToken = null) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      const params = {
+        pageSize: pageSize,
+        filter: 'spaceType = "SPACE" OR spaceType = "DIRECT_MESSAGE" OR spaceType = "GROUP_CHAT"'
+      };
+
+      if (pageToken) {
+        params.pageToken = pageToken;
+      }
+
+      const response = await chat.spaces.list(params);
+      
+      console.log(`✅ [USER GOOGLE CHAT] Retrieved ${response.data.spaces?.length || 0} spaces`);
+      
+      return {
+        spaces: response.data.spaces || [],
+        nextPageToken: response.data.nextPageToken
+      };
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error listing spaces:', error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Get details of a specific space
+   */
+  async getSpace(auth, spaceName) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      const response = await chat.spaces.get({ name: spaceName });
+      return response.data;
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error getting space:', error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * List members of a space
+   */
+  async listMembers(auth, spaceName) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      const response = await chat.spaces.members.list({
+        parent: spaceName,
+        pageSize: 100
+      });
+      
+      return response.data.memberships || [];
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error listing members:', error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * List messages in a space
+   */
+  async listMessages(auth, spaceName, pageSize = 50, pageToken = null, orderBy = null) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      const params = {
+        parent: spaceName,
+        pageSize: pageSize
+      };
+
+      if (pageToken) {
+        params.pageToken = pageToken;
+      }
+
+      if (orderBy) {
+        params.orderBy = orderBy;
+      }
+
+      const response = await chat.spaces.messages.list(params);
+      
+      return {
+        messages: response.data.messages || [],
+        nextPageToken: response.data.nextPageToken
+      };
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error listing messages:', error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Send a message to a space
+   */
+  async sendMessage(auth, spaceName, messageText, threadKey = null) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      const params = {
+        parent: spaceName,
+        requestBody: {
+          text: messageText
+        }
+      };
+
+      if (threadKey) {
+        params.requestBody.thread = { threadKey };
+        params.messageReplyOption = 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD';
+      }
+
+      const response = await chat.spaces.messages.create(params);
+      console.log(`✅ [USER GOOGLE CHAT] Message sent to ${spaceName}`);
+      
+      return response.data;
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error sending message:', error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Get a specific message
+   */
+  async getMessage(auth, messageName) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      const response = await chat.spaces.messages.get({ name: messageName });
+      return response.data;
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error getting message:', error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Extract participant UUIDs from a DM space name
+   * Format: spaces/{space_id} - we need to look up users by Google user ID
+   */
+  extractSpaceMetadata(space) {
+    const metadata = {
+      space_id: null,
+      space_name: space.displayName || space.name,
+      space_type: space.spaceType,
+      is_dm: space.spaceType === 'DIRECT_MESSAGE',
+      is_group: space.spaceType === 'GROUP_CHAT',
+      is_space: space.spaceType === 'SPACE'
+    };
+
+    if (space.name) {
+      const match = space.name.match(/spaces\/([^\/]+)/);
+      if (match) {
+        metadata.space_id = match[1];
+      }
+    }
+
+    return metadata;
+  }
+
+  /**
+   * Format Google Chat message for NOVE conversation format
+   */
+  formatMessageForNove(message, conversationUuid) {
+    return {
+      conversation_uuid: conversationUuid,
+      sender_uuid: null, // Will be resolved from google_user_id
+      receiver_uuid: null, // Will be resolved from space participants
+      message: message.text?.text || '',
+      attachment: message.attachment ? JSON.stringify(message.attachment) : null,
+      is_read: false,
+      status: 'ACTIVE',
+      google_message_id: message.name,
+      create_ts: message.createTime || new Date().toISOString(),
+      sender_type: 'EMPLOYEE',
+      receiver_type: 'EMPLOYEE'
+    };
+  }
+}
+
+module.exports = new UserGoogleChatService();
