@@ -259,7 +259,7 @@ router.post("/google-login", async (req, res) => {
           access_token,
           refresh_token,
           expiry_date ? new Date(expiry_date) : null,
-          userInfo.sub,
+          userInfo.id,
           userInfo.email,
           userInfo.picture,
           userInfo.picture,
@@ -267,6 +267,9 @@ router.post("/google-login", async (req, res) => {
           user.user_uuid
         ]
       );
+      
+      console.log(`✅ [AUTH] Google OAuth login successful for: ${userInfo.email}`);
+      console.log(`✅ [AUTH] Saved google_user_id: ${userInfo.id}`);
 
       if (user.status !== "ACTIVE") {
         return res
@@ -315,7 +318,7 @@ router.post("/google-login", async (req, res) => {
           access_token,
           refresh_token,
           expiry_date ? new Date(expiry_date) : null,
-          userInfo.sub,
+          userInfo.id,
           userInfo.email,
           userInfo.picture,
           userInfo.picture
@@ -323,6 +326,7 @@ router.post("/google-login", async (req, res) => {
       );
       user = createResult.rows[0];
       console.log(`✅ [AUTH] New user created with UUID: ${user.user_uuid}`);
+      console.log(`✅ [AUTH] Saved google_user_id for new user: ${userInfo.id}`);
     }
 
     let moduleSecurity = [];
