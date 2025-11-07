@@ -319,15 +319,48 @@ function toIsoIfNotAlready(input: string): string {
     return moment(input, "YYYY-MM-DD HH:mm:ss").toISOString();
 }
 export const createNewMessageConversation = (conversationData: IUserChatMessage) => new Promise<IUserChatMessage>((resolve, reject) => {
-    axios_base_api.post(CHAT_ENDPOINT.upsert_messages, conversationData).then((res) => {
-        const data: IUserChatMessage = res.data.data
-        resolve({
-            ...data,
-            create_ts: moment().toISOString()
-        })
-    }).catch((error) => {
-        console.error("createNewMessageConversation Error: ", error)
-    })
+    // Check if this is a Google Chat conversation (space names start with "spaces/")
+    const isGoogleChat = conversationData.conversation_uuid?.startsWith('spaces/');
+    
+    if (isGoogleChat) {
+        // Send message via Google Chat API
+        const spaceName = conversationData.conversation_uuid;
+        const endpoint = server_base_endpoints.google_chat.send_message.replace('{spaceName}', spaceName);
+        
+        console.log('📨 [GOOGLE CHAT] Sending message to space:', spaceName);
+        
+        axios_base_api.post(endpoint, {
+            user_uuid: conversationData.sender_uuid,
+            message_text: conversationData.message,
+            thread_key: null // Can be extended to support threaded messages
+        }).then((res) => {
+            console.log('✅ [GOOGLE CHAT] Message sent successfully');
+            
+            // Return data in NOVE format for UI consistency
+            resolve({
+                ...conversationData,
+                messages_uuid: res.data.data.message?.name || null,
+                create_ts: moment().toISOString(),
+                is_read: false,
+                status: 'ACTIVE'
+            });
+        }).catch((error) => {
+            console.error("❌ [GOOGLE CHAT] Error sending message:", error);
+            reject(error);
+        });
+    } else {
+        // Send message via NOVE internal API
+        axios_base_api.post(CHAT_ENDPOINT.upsert_messages, conversationData).then((res) => {
+            const data: IUserChatMessage = res.data.data;
+            resolve({
+                ...data,
+                create_ts: moment().toISOString()
+            });
+        }).catch((error) => {
+            console.error("createNewMessageConversation Error: ", error);
+            reject(error);
+        });
+    }
 })
 
 type IMessgaesData = {

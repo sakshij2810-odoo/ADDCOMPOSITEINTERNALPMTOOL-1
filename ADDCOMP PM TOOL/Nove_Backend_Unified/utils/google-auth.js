@@ -5,6 +5,7 @@ const config = require('../config/environment');
 const SCOPES = [
   'https://www.googleapis.com/auth/chat.spaces',
   'https://www.googleapis.com/auth/chat.messages',
+  'https://www.googleapis.com/auth/chat.memberships.readonly',
   'https://www.googleapis.com/auth/calendar',
   'https://www.googleapis.com/auth/drive',
   'https://www.googleapis.com/auth/drive.file',
