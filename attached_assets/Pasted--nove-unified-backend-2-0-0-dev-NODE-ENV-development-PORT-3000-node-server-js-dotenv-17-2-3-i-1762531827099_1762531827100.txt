@@ -1,0 +1,192 @@
+
+> nove-unified-backend@2.0.0 dev
+> NODE_ENV=development PORT=3000 node server.js
+
+[dotenv@17.2.3] injecting env (0) from ../.env -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+🚀 [NOVE] Starting NOVE Platform Unified Backend...
+🌍 [NOVE] Environment: development
+📡 [NOVE] Port: 3000
+✅ [NOVE] Database: Using pg Pool for all queries
+
+✅ [NOVE] NOVE Platform Unified Backend is running!
+📡 [NOVE] Server: http://0.0.0.0:3000
+🌍 [NOVE] External URL: https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev
+🔌 [NOVE] Socket.IO enabled for real-time communication
+📊 [NOVE] Health check: http://localhost:3000/health
+
+📨 [2025-11-07T16:06:20.501Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+✅ PostgreSQL Pool initialized (max 5 connections)
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+📨 [2025-11-07T16:06:46.547Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-11-07T16:06:46.644Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {
+  status: 'ACTIVE',
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+✅ [USER] Returning single user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+📨 [2025-11-07T16:06:49.170Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+📨 [2025-11-07T16:06:49.176Z] GET /api/v1/conversation/get-conversation
+📋 [CONVERSATION] Get conversations request received
+📋 [CONVERSATION] Query params: [Object: null prototype] {
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🔌 [SOCKET] Client connected: 9qQXoQ2tGImSL_TmAAAB
+✅ [CONVERSATION] Found 1 conversations
+✅ [USER] Returning users list, count: 24
+🔌 [SOCKET] Client disconnected: 9qQXoQ2tGImSL_TmAAAB
+📨 [2025-11-07T16:07:17.763Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-11-07T16:07:17.873Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {
+  status: 'ACTIVE',
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+✅ [USER] Returning single user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+📨 [2025-11-07T16:07:18.862Z] GET /api/v1/conversation/get-conversation
+📋 [CONVERSATION] Get conversations request received
+📋 [CONVERSATION] Query params: [Object: null prototype] {
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+📨 [2025-11-07T16:07:18.869Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+🔌 [SOCKET] Client connected: MOJnRf83n80u1r92AAAD
+✅ [CONVERSATION] Found 1 conversations
+✅ [USER] Returning users list, count: 24
+📨 [2025-11-07T16:07:20.101Z] GET /api/v1/task/get-tasks
+📝 [TASK SERVICE] Get tasks request received
+📝 [TASK SERVICE] Query params: [Object: null prototype] { pageNo: '1', itemPerPage: '1000' }
+📨 [2025-11-07T16:07:20.104Z] GET /api/v1/project/get-projects
+📨 [2025-11-07T16:07:20.106Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+📨 [2025-11-07T16:07:20.113Z] GET /api/v1/project/get-projects
+📨 [2025-11-07T16:07:20.142Z] GET /api/v1/branch/get-branches
+🏢 Get branches request received
+🏢 Query params: [Object: null prototype] { pageNo: '1', itemPerPage: '100' }
+📨 [2025-11-07T16:07:20.218Z] GET /api/v1/task/get-tasks
+📝 [TASK SERVICE] Get tasks request received
+📝 [TASK SERVICE] Query params: [Object: null prototype] { pageNo: '1', itemPerPage: '1000' }
+📨 [2025-11-07T16:07:21.011Z] GET /api/v1/project/get-projects
+✅ [TASK SERVICE] Returning tasks, count: 1000
+📋 [PROJECT] Retrieved 3 projects
+✅ [USER] Returning users list, count: 24
+✅ [TASK SERVICE] Returning tasks, count: 1000
+📋 [PROJECT] Retrieved 78 projects
+📨 [2025-11-07T16:07:22.224Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+✅ [USER] Returning users list, count: 24
+📨 [2025-11-07T16:07:22.476Z] GET /api/v1/departments/get-count
+📋 [PROJECT] Retrieved 78 projects
+📨 [2025-11-07T16:07:22.594Z] GET /api/v1/branch/get-branches
+🏢 Get branches request received
+🏢 Query params: [Object: null prototype] { pageNo: '1', itemPerPage: '1000' }
+📨 [2025-11-07T16:07:22.767Z] GET /api/v1/departments/get-departments
+📨 [2025-11-07T16:07:22.863Z] GET /api/v1/roles/get-count
+📨 [2025-11-07T16:07:22.875Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] { status: 'ACTIVE' }
+✅ [USER] Returning users list, count: 24
+📨 [2025-11-07T16:07:24.664Z] GET /api/v1/user-google-chat/my-spaces
+📋 [USER GOOGLE CHAT] Fetching spaces for user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+🔄 [USER GOOGLE CHAT] Tokens refreshed
+✅ [USER GOOGLE CHAT] Tokens persisted for user b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+✅ [USER GOOGLE CHAT] New refresh token received
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces for user b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/rgJrAcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iLWjGsAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/jgv1qcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iN5YACAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/5jRb0CAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/v9odAcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_UJQOCAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/9r87rcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/hX9NVcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/vBiBp8AAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/wlBT08AAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_fXM3cAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/juu1ICAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/xSQQ2sAAAAE: Request had insufficient authentication scopes.
+📨 [2025-11-07T16:07:29.925Z] GET /api/v1/user-google-chat/space/spaces%2F5jRb0CAAAAE/messages
+📋 [USER GOOGLE CHAT] Fetching messages for space: spaces/5jRb0CAAAAE
+📥 [USER GOOGLE CHAT] First message sample: {
+  "name": "spaces/5jRb0CAAAAE/messages/-_JqfPvHdzQ.-_JqfPvHdzQ",
+  "sender": {
+    "name": "users/111338576220444689263",
+    "type": "HUMAN"
+  },
+  "createTime": "2025-07-07T13:47:28.712887Z",
+  "text": "Hi pillu",
+  "thread": {
+    "name": "spaces/5jRb0CAAAAE/threads/-_JqfPvHdzQ"
+  },
+  "space": {
+    "name": "spaces/5jRb0CAAAAE"
+  },
+  "argumentText": "Hi pillu",
+  "formattedText": "Hi pillu"
+}
+✅ [USER GOOGLE CHAT] Retrieved 23 messages
+📧 [USER GOOGLE CHAT] Fetching member info for 2 unique senders
+🔍 [USER GOOGLE CHAT] Listing members to find users/111338576220444689263 in spaces/5jRb0CAAAAE
+🔍 [USER GOOGLE CHAT] Listing members to find users/100304500134320069758 in spaces/5jRb0CAAAAE
+❌ [USER GOOGLE CHAT] Error fetching member info for users/100304500134320069758: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error fetching member info for users/111338576220444689263: Request had insufficient authentication scopes.
+✅ [USER GOOGLE CHAT] Fetched member info for 0/2 senders (with emails)
