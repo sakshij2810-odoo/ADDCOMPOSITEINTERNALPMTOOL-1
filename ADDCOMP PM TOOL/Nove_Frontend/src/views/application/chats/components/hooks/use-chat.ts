@@ -238,17 +238,39 @@ export function useGetMessagess(conversation_uuid: string | null) {
 
     React.useEffect(() => {
         if (conversation_uuid) {
-            fetchUserConversations(conversation_uuid);
+            fetchGoogleChatMessages(conversation_uuid);
         } else {
             setAllMessages([])
         }
     }, [conversation_uuid]);
 
-    const fetchUserConversations = (uuid: string) => {
-        axios_base_api.get(CHAT_ENDPOINT.get_messages, { params: { conversation_uuid: uuid } }).then((res) => {
-            setAllMessages(res.data.data)
+    const fetchGoogleChatMessages = (spaceName: string) => {
+        // Fetch messages from Google Chat API
+        const endpoint = server_base_endpoints.google_chat.get_space_messages.replace('{spaceName}', encodeURIComponent(spaceName));
+        
+        console.log('📥 [GOOGLE CHAT] Fetching messages from space:', spaceName);
+        
+        axios_base_api.get(endpoint).then((res) => {
+            console.log('✅ [GOOGLE CHAT] Messages fetched:', res.data);
+            
+            // Transform Google Chat messages to NOVE format
+            const googleMessages = res.data.data.messages || [];
+            const transformedMessages: IUserChatMessage[] = googleMessages.map((msg: any) => ({
+                messages_uuid: msg.name,
+                conversation_uuid: spaceName,
+                sender_uuid: msg.sender?.name || '',
+                sender_name: msg.sender?.displayName || 'Unknown',
+                sender_email: msg.sender?.email || '',
+                message: msg.text || msg.formattedText || '',
+                create_ts: msg.createTime || new Date().toISOString(),
+                is_read: false,
+                status: 'ACTIVE'
+            }));
+            
+            setAllMessages(transformedMessages);
         }).catch((error) => {
-            console.error("createNewMessageConversation Error: ", error)
+            console.error("❌ [GOOGLE CHAT] Error fetching messages:", error);
+            setAllMessages([]);
         })
     }
 
