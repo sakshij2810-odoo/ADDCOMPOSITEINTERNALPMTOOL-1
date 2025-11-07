@@ -8,6 +8,7 @@ import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
+import { Chip, Typography, Divider } from '@mui/material';
 
 import { main_app_routes, paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
@@ -28,6 +29,7 @@ import { ChatNavItemSkeleton } from './chat-skeleton';
 import { ChatNavSearchResults } from './chat-nav-search-results';
 import type { UseNavCollapseReturn } from './hooks/use-collapse-nav';
 import { IChatConversations, IChatParticipant } from './types/IChatTypes';
+import { useGoogleChatSpaces } from './hooks/use-google-chat';
 
 // ----------------------------------------------------------------------
 
@@ -59,6 +61,14 @@ export function ChatNav({
   const mdUp = useResponsive('up', 'md');
 
   const { user } = useAuthContext();
+
+  // Fetch Google Chat spaces
+  const { googleChatSpaces, googleChatLoading, refetchGoogleChatSpaces } = useGoogleChatSpaces(user.user_uuid || null);
+
+  // Merge NOVE conversations and Google Chat spaces
+  const mergedChats = useMemo(() => {
+    return [...chats, ...googleChatSpaces];
+  }, [chats, googleChatSpaces]);
 
   const {
     openMobile,
@@ -103,14 +113,24 @@ export function ChatNav({
       setSearchContacts((prevState) => ({ ...prevState, query: inputValue }));
 
       if (inputValue) {
-        const results = contacts.filter((contact) =>
-          contact.user_name.toLowerCase().includes(inputValue)
+        // Search in both contacts and merged chats
+        const contactResults = contacts.filter((contact) =>
+          contact.user_name.toLowerCase().includes(inputValue.toLowerCase())
+        );
+        const chatResults = mergedChats.filter((chat) =>
+          chat.user_name.toLowerCase().includes(inputValue.toLowerCase())
         );
 
-        setSearchContacts((prevState) => ({ ...prevState, results }));
+        // Combine and deduplicate results
+        const allResults = [...contactResults, ...chatResults];
+        const uniqueResults = allResults.filter(
+          (item, index, self) => index === self.findIndex((t) => t.user_uuid === item.user_uuid)
+        );
+
+        setSearchContacts((prevState) => ({ ...prevState, results: uniqueResults }));
       }
     },
-    [contacts]
+    [contacts, mergedChats]
   );
 
   const handleClickAwaySearch = useCallback(() => {
@@ -163,18 +183,86 @@ export function ChatNav({
 
   const renderList = (
     <nav>
-      <Box component="ul">
-        {chats.map((chat) => (
-          <ChatNavItem
-            key={chat.user_uuid}
-            collapse={collapseDesktop}
-            participant={chat}
-            selected={chat.user_uuid === selectedParticipent?.user_uuid}
-            onCloseMobile={onCloseMobile}
-            onSelect={onSelect}
-          />
-        ))}
-      </Box>
+      {/* NOVE Internal Conversations */}
+      {chats.length > 0 && (
+        <>
+          {!collapseDesktop && (
+            <Typography
+              variant="overline"
+              sx={{
+                px: 2.5,
+                py: 1,
+                color: 'text.secondary',
+                display: 'block',
+              }}
+            >
+              Internal Chats ({chats.length})
+            </Typography>
+          )}
+          <Box component="ul">
+            {chats.map((chat) => (
+              <ChatNavItem
+                key={chat.user_uuid}
+                collapse={collapseDesktop}
+                participant={chat}
+                selected={chat.user_uuid === selectedParticipent?.user_uuid}
+                onCloseMobile={onCloseMobile}
+                onSelect={onSelect}
+              />
+            ))}
+          </Box>
+        </>
+      )}
+
+      {/* Google Chat Spaces */}
+      {googleChatSpaces.length > 0 && (
+        <>
+          {!collapseDesktop && chats.length > 0 && (
+            <Divider sx={{ my: 1, borderStyle: 'dashed' }} />
+          )}
+          {!collapseDesktop && (
+            <Stack direction="row" alignItems="center" sx={{ px: 2.5, py: 1 }}>
+              <Typography
+                variant="overline"
+                sx={{
+                  color: 'text.secondary',
+                  flex: 1,
+                }}
+              >
+                Google Chat ({googleChatSpaces.length})
+              </Typography>
+              <Chip
+                label="External"
+                size="small"
+                color="primary"
+                variant="outlined"
+                sx={{ height: 20, fontSize: '0.65rem' }}
+              />
+            </Stack>
+          )}
+          <Box component="ul">
+            {googleChatSpaces.map((space) => (
+              <ChatNavItem
+                key={space.user_uuid}
+                collapse={collapseDesktop}
+                participant={space}
+                selected={space.user_uuid === selectedParticipent?.user_uuid}
+                onCloseMobile={onCloseMobile}
+                onSelect={onSelect}
+              />
+            ))}
+          </Box>
+        </>
+      )}
+
+      {/* Empty state */}
+      {chats.length === 0 && googleChatSpaces.length === 0 && !loading && (
+        <Box sx={{ p: 3, textAlign: 'center' }}>
+          <Typography variant="body2" color="text.secondary">
+            No conversations yet
+          </Typography>
+        </Box>
+      )}
     </nav>
   );
 

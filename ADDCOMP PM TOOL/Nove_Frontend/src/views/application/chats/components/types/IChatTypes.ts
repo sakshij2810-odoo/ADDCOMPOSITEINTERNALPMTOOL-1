@@ -50,7 +50,37 @@ export type IChatParticipant = {
         last_messsage: string,
         attachment: string | null
     } | null
+    // Google Chat metadata (optional)
+    google_chat_metadata?: {
+        space_id: string;
+        space_name: string; // e.g., "spaces/AAAAmzD3aJQ"
+        display_name?: string;
+        space_type: 'DIRECT_MESSAGE' | 'SPACE' | 'GROUP_CHAT';
+        is_dm: boolean;
+        is_group: boolean;
+        is_space: boolean;
+    }
 
+};
+
+// Google Chat Space from API
+export type IGoogleChatSpace = {
+    space_id: string;
+    space_name: string;
+    display_name?: string;
+    space_type: 'DIRECT_MESSAGE' | 'SPACE' | 'GROUP_CHAT';
+    space_threading_state?: string;
+    create_time?: string;
+    is_dm: boolean;
+    is_group: boolean;
+    metadata: {
+        space_id: string;
+        space_name: string;
+        space_type: string;
+        is_dm: boolean;
+        is_group: boolean;
+        is_space: boolean;
+    };
 };
 
 export type IChatConversation = {

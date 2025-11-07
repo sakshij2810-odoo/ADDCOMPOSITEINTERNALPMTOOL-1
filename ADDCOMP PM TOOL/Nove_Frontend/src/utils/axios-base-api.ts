@@ -163,6 +163,13 @@ export const server_base_endpoints = {
     upsert_messages: '/api/v1/conversation/upsert-messages',
     get_messages: '/api/v1/conversation/get-messages',
   },
+  google_chat: {
+    get_my_spaces: '/api/v1/user-google-chat/my-spaces',
+    get_space_members: '/api/v1/user-google-chat/space/{spaceName}/members',
+    get_space_messages: '/api/v1/user-google-chat/space/{spaceName}/messages',
+    send_message: '/api/v1/user-google-chat/space/{spaceName}/send-message',
+    sync_to_conversation: '/api/v1/user-google-chat/sync-to-conversation',
+  },
   workflow: {
     get_apis_endpoints: '/api/v1/workflow/get-apis-endpoints',
     get_workflow_basic: '/api/v1/workflow/get-workflow-basic',
