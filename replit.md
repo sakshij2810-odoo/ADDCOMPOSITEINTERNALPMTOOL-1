@@ -78,11 +78,13 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Custom Hook**: `useGoogleChatSpaces` hook fetches user's Google Chat spaces via `/api/v1/user-google-chat/my-spaces` and converts them to `IChatParticipant` format
 - **Type Extensions**: `IChatTypes.ts` extended with `IGoogleChatSpace` and `google_chat_metadata` field for proper typing
 - **Message Operations**: All message sending uses Google Chat API (`/api/v1/user-google-chat/space/{spaceName}/send-message`)
-- **Message Fetching**: All message history retrieved from Google Chat API (`/api/v1/user-google-chat/space/{spaceName}/messages`)
-- **OAuth Scopes**: Includes `chat.memberships.readonly`, `chat.messages`, `chat.spaces.readonly` for complete Google Chat access
+- **Message Fetching**: All message history retrieved from Google Chat API with user authentication (`/api/v1/user-google-chat/space/{spaceName}/messages?user_uuid={uuid}`)
+- **OAuth Scopes**: Includes `chat.memberships.readonly`, `chat.messages`, `chat.spaces` for complete Google Chat access
 - **DM Partner Enrichment**: Backend automatically enriches Direct Message spaces with partner's name, email, and avatar for better user experience
 - **Visual Features**: Google Chat spaces show appropriate badges (DM/Group/Space) and user avatars in the chat navigation
 - **Architecture**: NOVE acts as a beautiful UI wrapper over Google Chat API, providing a familiar interface for Google Chat interactions
+- **Authentication Pattern**: Frontend passes `user_uuid` query parameter to all Google Chat endpoints for proper user token retrieval
+- **Re-authentication Required**: Users must sign out and sign in again after OAuth scope updates to grant new permissions
 
 ### Security Implementation
 
