@@ -253,7 +253,9 @@ router.get('/space/:spaceName/messages', async (req, res) => {
           name: msg.name,
           sender: msg.sender,
           create_time: msg.createTime,
-          text: msg.text?.text || '',
+          // CRITICAL: Use formattedText or argumentText instead of text.text
+          // Google Chat API often returns empty text field in list operations
+          text: msg.formattedText || msg.argumentText || msg.text?.text || '',
           thread: msg.thread,
           attachment: msg.attachment,
           matched_url: msg.matchedUrl

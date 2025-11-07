@@ -164,7 +164,9 @@ class UserGoogleChatService {
     try {
       const params = {
         parent: spaceName,
-        pageSize: pageSize
+        pageSize: pageSize,
+        // CRITICAL: Without showDeleted=false, API returns empty text fields
+        showDeleted: false
       };
 
       if (pageToken) {
@@ -176,6 +178,8 @@ class UserGoogleChatService {
       }
 
       const response = await chat.spaces.messages.list(params);
+      
+      console.log(`📥 [USER GOOGLE CHAT] First message sample:`, JSON.stringify(response.data.messages?.[0], null, 2));
       
       return {
         messages: response.data.messages || [],
