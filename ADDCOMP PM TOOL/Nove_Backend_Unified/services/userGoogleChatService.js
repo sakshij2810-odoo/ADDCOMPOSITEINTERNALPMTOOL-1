@@ -108,15 +108,23 @@ class UserGoogleChatService {
     const people = this.getPeopleClient(auth);
 
     try {
+      // Convert Google Chat format "users/123" to People API format "people/123"
+      const peopleResourceName = userResourceName.replace(/^users\//, 'people/');
+      
+      console.log(`🔍 [USER GOOGLE CHAT] Fetching email for: ${userResourceName} → ${peopleResourceName}`);
+
       const response = await people.people.get({
-        resourceName: userResourceName,
+        resourceName: peopleResourceName,
         personFields: 'emailAddresses,names'
       });
 
       const emailAddresses = response.data.emailAddresses || [];
       const primaryEmail = emailAddresses.find(email => email.metadata?.primary);
+      const email = primaryEmail?.value || emailAddresses[0]?.value || null;
       
-      return primaryEmail?.value || emailAddresses[0]?.value || null;
+      console.log(`✅ [USER GOOGLE CHAT] Found email for ${peopleResourceName}: ${email}`);
+      
+      return email;
     } catch (error) {
       console.error(`❌ [USER GOOGLE CHAT] Error fetching email for ${userResourceName}:`, error.message);
       return null;

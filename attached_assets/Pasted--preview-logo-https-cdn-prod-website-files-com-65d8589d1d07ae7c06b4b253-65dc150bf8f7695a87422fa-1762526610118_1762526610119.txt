@@ -1,0 +1,185 @@
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+🔌 [SOCKET] Client disconnected: 7-0i2LD9ulmi5PpqAAAB
+🔌 [SOCKET] Client disconnected: wb-pt-G3tnKJxxJLAAAD
+📨 [2025-11-07T14:40:36.208Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-11-07T14:40:36.337Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {
+  status: 'ACTIVE',
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+✅ [USER] Returning single user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+📨 [2025-11-07T14:40:38.777Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+📨 [2025-11-07T14:40:38.782Z] GET /api/v1/conversation/get-conversation
+📋 [CONVERSATION] Get conversations request received
+📋 [CONVERSATION] Query params: [Object: null prototype] {
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🔌 [SOCKET] Client connected: DZMHUHcD0Snib2RGAAAF
+✅ [CONVERSATION] Found 1 conversations
+✅ [USER] Returning users list, count: 24
+📨 [2025-11-07T14:40:40.127Z] GET /api/v1/user-google-chat/my-spaces
+📋 [USER GOOGLE CHAT] Fetching spaces for user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces for user b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iLWjGsAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_UJQOCAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/jgv1qcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/5jRb0CAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/rgJrAcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/vBiBp8AAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/9r87rcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/xSQQ2sAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/hX9NVcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_fXM3cAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iN5YACAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/juu1ICAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/wlBT08AAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/v9odAcAAAAE: Request had insufficient authentication scopes.
+🔌 [SOCKET] Client disconnected: DZMHUHcD0Snib2RGAAAF
+📨 [2025-11-07T14:41:59.046Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-11-07T14:41:59.148Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {
+  status: 'ACTIVE',
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-09-25T14:46:13.544Z
+}
+✅ [USER] Returning single user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+📨 [2025-11-07T14:42:01.431Z] GET /api/v1/conversation/get-conversation
+📋 [CONVERSATION] Get conversations request received
+📋 [CONVERSATION] Query params: [Object: null prototype] {
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+📨 [2025-11-07T14:42:01.433Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+✅ [CONVERSATION] Found 1 conversations
+🔌 [SOCKET] Client connected: h3pQA2MN16nnSbp1AAAH
+✅ [USER] Returning users list, count: 24
+📨 [2025-11-07T14:42:02.420Z] GET /api/v1/user-google-chat/my-spaces
+📋 [USER GOOGLE CHAT] Fetching spaces for user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces for user b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/5jRb0CAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/rgJrAcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/hX9NVcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/vBiBp8AAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iLWjGsAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/xSQQ2sAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_fXM3cAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iN5YACAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/9r87rcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_UJQOCAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/jgv1qcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/juu1ICAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/v9odAcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/wlBT08AAAAE: Request had insufficient authentication scopes.
+📨 [2025-11-07T14:42:09.339Z] GET /api/v1/user-google-chat/space/spaces%2F5jRb0CAAAAE/messages
+📋 [USER GOOGLE CHAT] Fetching messages for space: spaces/5jRb0CAAAAE
+📥 [USER GOOGLE CHAT] First message sample: {
+  "name": "spaces/5jRb0CAAAAE/messages/-_JqfPvHdzQ.-_JqfPvHdzQ",
+  "sender": {
+    "name": "users/111338576220444689263",
+    "type": "HUMAN"
+  },
+  "createTime": "2025-07-07T13:47:28.712887Z",
+  "text": "Hi pillu",
+  "thread": {
+    "name": "spaces/5jRb0CAAAAE/threads/-_JqfPvHdzQ"
+  },
+  "space": {
+    "name": "spaces/5jRb0CAAAAE"
+  },
+  "argumentText": "Hi pillu",
+  "formattedText": "Hi pillu"
+}
+✅ [USER GOOGLE CHAT] Retrieved 23 messages
+📧 [USER GOOGLE CHAT] Fetching emails for 2 unique senders
+❌ [USER GOOGLE CHAT] Error fetching email for users/111338576220444689263: <!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 404 (Not Found)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflow:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-resolution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:54px;width:150px}
+  </style>
+  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>
+  <p><b>404.</b> <ins>That’s an error.</ins>
+  <p>The requested URL <code>/v1/users/111338576220444689263?personFields=emailAddresses%2Cnames</code> was not found on this server.  <ins>That’s all we know.</ins>
+
+❌ [USER GOOGLE CHAT] Error fetching email for users/100304500134320069758: <!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 404 (Not Found)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflow:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-resolution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:54px;width:150px}
+  </style>
+  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>
+  <p><b>404.</b> <ins>That’s an error.</ins>
+  <p>The requested URL <code>/v1/users/100304500134320069758?personFields=emailAddresses%2Cnames</code> was not found on this server.  <ins>That’s all we know.</ins>
+
+✅ [USER GOOGLE CHAT] Fetched emails for 0/2 senders
