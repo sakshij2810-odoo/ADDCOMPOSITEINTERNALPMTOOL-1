@@ -1,0 +1,259 @@
+Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+index.tsx:40 CONFIG.auth.skip ==> false
+ConfigurationProvider.tsx:32 🔍 [CONFIG] Cleared localStorage cache
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: false, userUuid: undefined, loading: true, status: 'loading', authenticated: false}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+index.tsx:84 🔄 [ROUTER] Current routes configuration
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: false, isLoading: true, fullContext: {…}}
+auth-guard.tsx:59 🔐 [AUTH-GUARD] Loading, showing splash screen
+store.hooks.ts:12 Selector unknown returned the root state when called. This can lead to unnecessary rerenders.
+Selectors that return the entire state are almost certainly a mistake, as they will cause a rerender whenever *anything* in state changes. {stack: 'Error\n    at https://e02710ab-ceaa-4596-baf5-4f5a3…ents/RMSnackbarDialog/RMSnackbarDialog.tsx:17:56)'}
+(anonymous) @ react-redux.js?v=5cf55e9b:229
+memoizedSelector @ react-redux.js?v=5cf55e9b:46
+getSnapshotWithSelector @ react-redux.js?v=5cf55e9b:74
+mountSyncExternalStore @ chunk-GJBVD5LX.js?v=5cf55e9b:11886
+useSyncExternalStore @ chunk-GJBVD5LX.js?v=5cf55e9b:12573
+useSyncExternalStore @ chunk-NKBGLYTV.js?v=5cf55e9b:1120
+useSyncExternalStoreWithSelector3 @ react-redux.js?v=5cf55e9b:81
+useSelector2 @ react-redux.js?v=5cf55e9b:243
+useAppStore @ store.hooks.ts:12
+RMSnackbarDialog @ RMSnackbarDialog.tsx:11
+renderWithHooks @ chunk-GJBVD5LX.js?v=5cf55e9b:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=5cf55e9b:14926
+beginWork @ chunk-GJBVD5LX.js?v=5cf55e9b:15914
+beginWork$1 @ chunk-GJBVD5LX.js?v=5cf55e9b:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=5cf55e9b:19198
+workLoopConcurrent @ chunk-GJBVD5LX.js?v=5cf55e9b:19189
+renderRootConcurrent @ chunk-GJBVD5LX.js?v=5cf55e9b:19164
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18678
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this warning
+auth-guard.tsx:30 🔐 [AUTH-GUARD] Still loading...
+SocketProvider.tsx:18 ⏸️ No user_uuid, skipping socket initialization
+auth-provider.tsx:31 🔐 [AUTH-PROVIDER] checkUserSession called
+auth-provider.tsx:36 🔐 [AUTH-PROVIDER] Retrieved from storage: {hasToken: true, tokenValid: true, hasUserInfo: true, userInfo: {…}}
+utils.ts:134 💾 [SET SESSION] Storing token in localStorage with key: jwt_access_token
+utils.ts:136 ✅ [SET SESSION] Token stored successfully
+utils.ts:140 🔑 [SET SESSION] Authorization header set with Bearer token
+utils.ts:146 ⏰ [SET SESSION] Token has expiration, setting tokenExpired handler
+utils.ts:152 ✅ [SET SESSION] Session setup complete
+auth-provider.tsx:48 🔐 [AUTH-PROVIDER] User UUID: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+action.ts:202 🔍 [FRONTEND] Getting user info for UUID: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+action.ts:203 🔍 [FRONTEND] Making API call to: /api/v1/user/get-user?status=ACTIVE&user_uuid=b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:71 ⏸️ Waiting for user_uuid...
+ConfigurationProvider.tsx:50 🔍 [CONFIG] API Response: {success: true, message: 'Company information retrieved successfully', data: {…}}
+ConfigurationProvider.tsx:51 🔍 [CONFIG] Response Status: 200
+ConfigurationProvider.tsx:52 🔍 [CONFIG] Response Type: object
+ConfigurationProvider.tsx:81 🔍 [CONFIG] Company Data: {id: 3, company_name: 'Addcomposites oy', preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', company_title: 'Additive Manufacturing for Lightweight Structural Components', …}
+ConfigurationProvider.tsx:82 🔍 [CONFIG] Preview Logo: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:83 🔍 [CONFIG] Preview Favicon: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:91 🔍 [CONFIG] Config Data: {companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+action.ts:210 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+utils.ts:165 👤 [SAVE USER] Storing user data in localStorage with key: auth_user
+utils.ts:166 👤 [SAVE USER] User data: {email: 'sakshi.jadhav@addcomposites.com', full_name: 'Sakshi Jadhav', user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'}
+utils.ts:168 ✅ [SAVE USER] User data stored successfully
+auth-provider.tsx:71 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 42, user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', email: 'sakshi.jadhav@addcomposites.com', status: 'ACTIVE', created_by_uuid: 'system', …}
+auth-provider.tsx:94 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', loading: false, status: 'authenticated', authenticated: true}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:90 ⏸️ Socket not connected yet, but rendering children anyway
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+SocketProvider.tsx:22 🔄 Initializing socket for user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'null', isConnecting: true, connectionError: null, connected: false}
+SocketProvider.tsx:77 🔄 Socket connecting...
+SocketProvider.tsx:29 ✅ Socket connected: VnNfWFFi_HxlEfD7AAAD
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'VnNfWFFi_HxlEfD7AAAD', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:94 ✅ Socket ready, providing context
+SocketProvider.tsx:95 💬 Chat notifications: []
+index.tsx:84 🔄 [ROUTER] Current routes configuration
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (4) [{…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'VnNfWFFi_HxlEfD7AAAD', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:94 ✅ Socket ready, providing context
+SocketProvider.tsx:95 💬 Chat notifications: []
+index.tsx:14 🔍 [DASHBOARD] Current values: {favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+overview-app-view.tsx:43 ✅ [OverviewAppView] render successfully:
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'VnNfWFFi_HxlEfD7AAAD', isConnecting: false, connectionError: null, connected: true}appSocket: "VnNfWFFi_HxlEfD7AAAD"connected: trueconnectionError: nullisConnecting: falseuser_uuid: "b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd"[[Prototype]]: Object
+SocketProvider.tsx:94 ✅ Socket ready, providing context
+SocketProvider.tsx:95 💬 Chat notifications: []
+dashboard-data.service.ts:293  GET https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/roles/get-count 404 (Not Found)
+dispatchXhrRequest @ axios.js?v=5cf55e9b:1677
+xhr @ axios.js?v=5cf55e9b:1557
+dispatchRequest @ axios.js?v=5cf55e9b:2012
+_request @ axios.js?v=5cf55e9b:2217
+request @ axios.js?v=5cf55e9b:2118
+Axios.<computed> @ axios.js?v=5cf55e9b:2236
+wrap @ axios.js?v=5cf55e9b:8
+fetchUserRolesCount @ dashboard-data.service.ts:293
+fetchAllData @ overview-app-view.tsx:67
+(anonymous) @ overview-app-view.tsx:90
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:19328
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+dashboard-data.service.ts:296 ❌ [DASHBOARD] Error fetching user roles count: <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/v1/roles/get-count</pre>
+</body>
+</html>
+
+fetchUserRolesCount @ dashboard-data.service.ts:296
+await in fetchUserRolesCount
+fetchAllData @ overview-app-view.tsx:67
+(anonymous) @ overview-app-view.tsx:90
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:19328
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+dashboard-data.service.ts:304  GET https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/departments/get-count 404 (Not Found)
+dispatchXhrRequest @ axios.js?v=5cf55e9b:1677
+xhr @ axios.js?v=5cf55e9b:1557
+dispatchRequest @ axios.js?v=5cf55e9b:2012
+_request @ axios.js?v=5cf55e9b:2217
+request @ axios.js?v=5cf55e9b:2118
+Axios.<computed> @ axios.js?v=5cf55e9b:2236
+wrap @ axios.js?v=5cf55e9b:8
+fetchDepartmentsCount @ dashboard-data.service.ts:304
+fetchAllData @ overview-app-view.tsx:68
+(anonymous) @ overview-app-view.tsx:90
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:19328
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+dashboard-data.service.ts:307 ❌ [DASHBOARD] Error fetching departments count: <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/v1/departments/get-count</pre>
+</body>
+</html>
+
+fetchDepartmentsCount @ dashboard-data.service.ts:307
+await in fetchDepartmentsCount
+fetchAllData @ overview-app-view.tsx:68
+(anonymous) @ overview-app-view.tsx:90
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:19328
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+dashboard-data.service.ts:334  GET https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/departments/get-departments 404 (Not Found)
+dispatchXhrRequest @ axios.js?v=5cf55e9b:1677
+xhr @ axios.js?v=5cf55e9b:1557
+dispatchRequest @ axios.js?v=5cf55e9b:2012
+_request @ axios.js?v=5cf55e9b:2217
+request @ axios.js?v=5cf55e9b:2118
+Axios.<computed> @ axios.js?v=5cf55e9b:2236
+wrap @ axios.js?v=5cf55e9b:8
+fetchDepartmentsList @ dashboard-data.service.ts:334
+fetchAllData @ overview-app-view.tsx:70
+(anonymous) @ overview-app-view.tsx:90
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:19328
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+dashboard-data.service.ts:337 ❌ [DASHBOARD] Error fetching departments list: <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/v1/departments/get-departments</pre>
+</body>
+</html>
+
+fetchDepartmentsList @ dashboard-data.service.ts:337
+await in fetchDepartmentsList
+fetchAllData @ overview-app-view.tsx:70
+(anonymous) @ overview-app-view.tsx:90
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:19328
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+overview-app-view.tsx:43 ✅ [OverviewAppView] render successfully:
+// Test Google Chat API
+fetch('/api/v1/user-google-chat/my-spaces?user_uuid=b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', {
+  headers: {
+    'Authorization': 'Bearer ' + localStorage.getItem('jwt_access_token')
+  }
+})
+.then(r => r.json())
+.then(data => {
+  console.log('✅ SUCCESS! My Google Chat Spaces:', data);
+});
+Promise {<pending>}
+VM5563:2  GET https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/user-google-chat/my-spaces?user_uuid=b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd 401 (Unauthorized)
+(anonymous) @ VM5563:2Understand this error
+VM5563:9 ✅ SUCCESS! My Google Chat Spaces: {code: 'UNAUTHORIZED', message: 'Authentication required'}code: "UNAUTHORIZED"message: "Authentication required"[[Prototype]]: Object
+ydoc.ts:11 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=5cf55e9b:2661
+WebsocketClient @ y-webrtc.js?v=5cf55e9b:2734
+SignalingConn @ y-webrtc.js?v=5cf55e9b:3500
+(anonymous) @ y-webrtc.js?v=5cf55e9b:3643
+setIfUndefined @ chunk-3Y2XTF2S.js?v=5cf55e9b:13
+(anonymous) @ y-webrtc.js?v=5cf55e9b:3643
+connect @ y-webrtc.js?v=5cf55e9b:3642
+WebrtcProvider @ y-webrtc.js?v=5cf55e9b:3621
+(anonymous) @ ydoc.ts:11Understand this error
+y-webrtc.js?v=5cf55e9b:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
