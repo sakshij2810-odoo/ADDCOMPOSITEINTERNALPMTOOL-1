@@ -247,11 +247,49 @@ router.get('/space/:spaceName/messages', async (req, res) => {
 
     console.log(`✅ [USER GOOGLE CHAT] Retrieved ${messages.length} messages`);
 
+    // Get unique sender IDs to batch-fetch emails (more efficient than per-message)
+    const uniqueSenders = new Map();
+    messages.forEach(msg => {
+      if (msg.sender?.name && !uniqueSenders.has(msg.sender.name)) {
+        uniqueSenders.set(msg.sender.name, {
+          name: msg.sender.name,
+          displayName: msg.sender.displayName,
+          type: msg.sender.type,
+          avatarUrl: msg.sender.avatarUrl
+        });
+      }
+    });
+
+    // Fetch emails for all unique senders in parallel
+    console.log(`📧 [USER GOOGLE CHAT] Fetching emails for ${uniqueSenders.size} unique senders`);
+    const emailPromises = Array.from(uniqueSenders.keys()).map(async (senderName) => {
+      const email = await userGoogleChatService.getUserEmail(auth, senderName);
+      return { senderName, email };
+    });
+
+    const emailResults = await Promise.all(emailPromises);
+    
+    // Create sender email lookup map
+    const senderEmailMap = new Map();
+    emailResults.forEach(({ senderName, email }) => {
+      if (email) {
+        senderEmailMap.set(senderName, email);
+      }
+    });
+
+    console.log(`✅ [USER GOOGLE CHAT] Fetched emails for ${senderEmailMap.size}/${uniqueSenders.size} senders`);
+
     res.json(
       createApiResponse(true, {
         messages: messages.map(msg => ({
           name: msg.name,
-          sender: msg.sender,
+          sender: {
+            name: msg.sender?.name || '',
+            displayName: msg.sender?.displayName || 'Unknown',
+            email: senderEmailMap.get(msg.sender?.name) || null,
+            type: msg.sender?.type || 'HUMAN',
+            avatarUrl: msg.sender?.avatarUrl || null
+          },
           create_time: msg.createTime,
           // CRITICAL: Use formattedText or argumentText instead of text.text
           // Google Chat API often returns empty text field in list operations

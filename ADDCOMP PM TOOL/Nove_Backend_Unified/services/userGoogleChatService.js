@@ -89,6 +89,63 @@ class UserGoogleChatService {
   }
 
   /**
+   * Get Google People API client for user
+   */
+  getPeopleClient(auth) {
+    return google.people({
+      version: 'v1',
+      auth: auth
+    });
+  }
+
+  /**
+   * Get user email from Google People API
+   * @param {Object} auth - OAuth2 client
+   * @param {string} userResourceName - Google user resource name (e.g., "users/123456789")
+   * @returns {Promise<string|null>} User's email address or null if not found
+   */
+  async getUserEmail(auth, userResourceName) {
+    const people = this.getPeopleClient(auth);
+
+    try {
+      const response = await people.people.get({
+        resourceName: userResourceName,
+        personFields: 'emailAddresses,names'
+      });
+
+      const emailAddresses = response.data.emailAddresses || [];
+      const primaryEmail = emailAddresses.find(email => email.metadata?.primary);
+      
+      return primaryEmail?.value || emailAddresses[0]?.value || null;
+    } catch (error) {
+      console.error(`❌ [USER GOOGLE CHAT] Error fetching email for ${userResourceName}:`, error.message);
+      return null;
+    }
+  }
+
+  /**
+   * Enrich message sender with email address
+   * @param {Object} auth - OAuth2 client
+   * @param {Object} message - Google Chat message object
+   * @returns {Promise<Object>} Message with enriched sender info
+   */
+  async enrichMessageSenderWithEmail(auth, message) {
+    if (!message.sender || !message.sender.name) {
+      return message;
+    }
+
+    const email = await this.getUserEmail(auth, message.sender.name);
+    
+    return {
+      ...message,
+      sender: {
+        ...message.sender,
+        email: email
+      }
+    };
+  }
+
+  /**
    * List user's Google Chat spaces (DMs and group conversations)
    * @param {Object} auth - OAuth2 client
    * @param {number} pageSize - Number of spaces to return
