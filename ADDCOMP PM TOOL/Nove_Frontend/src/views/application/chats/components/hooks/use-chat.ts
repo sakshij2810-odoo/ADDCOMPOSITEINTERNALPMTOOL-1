@@ -10,6 +10,7 @@ import { IUserProfile } from 'src/redux';
 import { produce } from 'immer';
 import moment from 'moment';
 import { useSocketContext } from 'src/providers';
+import { useAuthContext } from 'src/contexts/AuthContext';
 
 // ----------------------------------------------------------------------
 
@@ -235,14 +236,15 @@ function sortByDateAsc(array: IUserChatMessage[]): IUserChatMessage[] {
 
 export function useGetMessagess(conversation_uuid: string | null) {
     const [allMessages, setAllMessages] = useState<IUserChatMessage[]>([])
+    const { user } = useAuthContext();
 
     React.useEffect(() => {
-        if (conversation_uuid) {
+        if (conversation_uuid && user?.user_uuid) {
             fetchGoogleChatMessages(conversation_uuid);
         } else {
             setAllMessages([])
         }
-    }, [conversation_uuid]);
+    }, [conversation_uuid, user?.user_uuid]);
 
     const fetchGoogleChatMessages = (spaceName: string) => {
         // Fetch messages from Google Chat API
@@ -250,7 +252,11 @@ export function useGetMessagess(conversation_uuid: string | null) {
         
         console.log('📥 [GOOGLE CHAT] Fetching messages from space:', spaceName);
         
-        axios_base_api.get(endpoint).then((res) => {
+        axios_base_api.get(endpoint, { 
+            params: { 
+                user_uuid: user.user_uuid 
+            } 
+        }).then((res) => {
             console.log('✅ [GOOGLE CHAT] Messages fetched:', res.data);
             
             // Transform Google Chat messages to NOVE format
@@ -261,8 +267,8 @@ export function useGetMessagess(conversation_uuid: string | null) {
                 sender_uuid: msg.sender?.name || '',
                 sender_name: msg.sender?.displayName || 'Unknown',
                 sender_email: msg.sender?.email || '',
-                message: msg.text || msg.formattedText || '',
-                create_ts: msg.createTime || new Date().toISOString(),
+                message: msg.text || '',
+                create_ts: msg.create_time || new Date().toISOString(),
                 is_read: false,
                 status: 'ACTIVE'
             }));
