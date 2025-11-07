@@ -72,6 +72,14 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Build Tool**: Vite.
 - **Routing**: React Router v6.
 
+**Google Chat Frontend Integration (Completed Nov 7, 2025)**:
+- **Unified Chat Interface**: Chat navigation seamlessly displays both internal NOVE conversations and Google Chat spaces side-by-side
+- **Visual Differentiation**: Google Chat spaces show Google Chat icon/logo in avatars, with badges (DM/Group/Space) and "External" chip to distinguish from internal chats
+- **Custom Hook**: `useGoogleChatSpaces` hook fetches user's Google Chat spaces via `/api/v1/user-google-chat/my-spaces` and converts them to `IChatParticipant` format
+- **Type Extensions**: `IChatTypes.ts` extended with `IGoogleChatSpace` and `google_chat_metadata` field for proper typing
+- **Smart Merging**: Chat list automatically merges, deduplicates, and displays both conversation types with section headers ("Internal Chats" and "Google Chat")
+- **Search Integration**: Unified search spans both internal and Google Chat conversations
+
 ### Security Implementation
 
 - **Authentication**: JWT tokens with Google OAuth 2.0.
