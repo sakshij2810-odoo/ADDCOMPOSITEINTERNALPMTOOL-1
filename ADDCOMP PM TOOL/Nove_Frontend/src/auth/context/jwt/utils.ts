@@ -135,7 +135,9 @@ export async function setSession(accessToken: string | null) {
       localStorage.setItem(TOKEN_STORAGE_KEY, accessToken);
       console.log('✅ [SET SESSION] Token stored successfully');
       
-      axios_base_api.defaults.headers.common["auth-Token"] = `${accessToken}`;
+      // ✅ FIX: Use standard Authorization header with Bearer prefix for JWT authentication
+      axios_base_api.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+      console.log('🔑 [SET SESSION] Authorization header set with Bearer token');
 
       const decodedToken = jwtDecode(accessToken);
 
@@ -151,7 +153,7 @@ export async function setSession(accessToken: string | null) {
     } else {
       console.log('🗑️ [SET SESSION] Removing token from localStorage');
       localStorage.removeItem(TOKEN_STORAGE_KEY);
-      delete axios_base_api.defaults.headers.common["auth-Token"];
+      delete axios_base_api.defaults.headers.common["Authorization"];
     }
   } catch (error) {
     console.error('❌ [SET SESSION] Error during set session:', error);
@@ -179,7 +181,7 @@ export const getAuthUserFromStorage = (): IUserProfile | null => {
 }
 
 export const clearUserSession = () => {
-  delete axios_base_api.defaults.headers.common["auth-Token"];
+  delete axios_base_api.defaults.headers.common["Authorization"];
   localStorage.removeItem(TOKEN_STORAGE_KEY);
   localStorage.removeItem(AUTH_STORAGE_KEY);
 }
