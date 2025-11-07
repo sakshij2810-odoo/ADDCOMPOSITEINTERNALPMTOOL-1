@@ -119,14 +119,35 @@ class UserGoogleChatService {
     }
 
     try {
-      const memberName = `${spaceName}/members/${userResourceName.split('/')[1]}`;
-      console.log(`🔍 [USER GOOGLE CHAT] Fetching member info: ${memberName}`);
+      // CRITICAL: We must use spaces.members.list() to find the actual membership resource
+      // We CANNOT construct the membership name ourselves!
+      console.log(`🔍 [USER GOOGLE CHAT] Listing members to find ${userResourceName} in ${spaceName}`);
 
-      const response = await chat.spaces.members.get({
-        name: memberName
+      const response = await chat.spaces.members.list({
+        parent: spaceName,
+        pageSize: 100
       });
 
-      const member = response.data.member || {};
+      const memberships = response.data.memberships || [];
+      
+      // Find the membership where member.name matches the userResourceName
+      const membership = memberships.find(m => m.member?.name === userResourceName);
+      
+      if (!membership || !membership.member) {
+        console.warn(`⚠️ [USER GOOGLE CHAT] Member ${userResourceName} not found in space ${spaceName}`);
+        
+        // Cache negative result
+        this.memberCache.set(cacheKey, {
+          email: null,
+          displayName: 'Unknown',
+          avatarUrl: null,
+          fetchedAt: Date.now()
+        });
+        
+        return { email: null, displayName: 'Unknown', avatarUrl: null };
+      }
+
+      const member = membership.member;
       const email = member.email || null;
       const displayName = member.displayName || member.name || 'Unknown';
       const avatarUrl = member.avatarUrl || null;
