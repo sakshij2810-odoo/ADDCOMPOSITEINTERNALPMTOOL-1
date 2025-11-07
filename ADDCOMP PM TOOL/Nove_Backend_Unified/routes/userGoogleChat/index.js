@@ -216,7 +216,7 @@ router.get('/space/:spaceName/messages', async (req, res) => {
 
     const pool = getPool();
     const userResult = await pool.query(
-      `SELECT google_access_token, google_refresh_token, google_token_expiry, email
+      `SELECT google_access_token, google_refresh_token, google_token_expiry, email, google_user_id
        FROM users 
        WHERE user_uuid = $1 AND status = 'ACTIVE'`,
       [user_uuid]
@@ -230,6 +230,12 @@ router.get('/space/:spaceName/messages', async (req, res) => {
 
     const user = userResult.rows[0];
     const currentUserEmail = user.email; // Current logged-in user's email for comparison
+    const currentUserGoogleId = user.google_user_id; // Current user's Google ID for isSelf determination
+    
+    console.log(`📋 [USER GOOGLE CHAT] Current user context:`, { 
+      email: currentUserEmail, 
+      googleId: currentUserGoogleId 
+    });
     
     const auth = userGoogleChatService.createUserClient(
       user.google_access_token,
@@ -287,10 +293,18 @@ router.get('/space/:spaceName/messages', async (req, res) => {
           const senderInfo = senderInfoMap.get(msg.sender?.name);
           const senderEmail = senderInfo?.email || null;
           
+          // Extract Google user ID from sender's resource name (e.g., "users/111338576220444689263")
+          const senderGoogleId = msg.sender?.name ? msg.sender.name.split('/').pop() : null;
+          
           // Determine if this message was sent by the current user
-          const isSelf = senderEmail 
-            ? senderEmail.toLowerCase() === currentUserEmail.toLowerCase()
-            : false;
+          // Use Google ID matching as the primary method (more reliable than email)
+          const isSelf = senderGoogleId && currentUserGoogleId
+            ? senderGoogleId === currentUserGoogleId
+            : (senderEmail && currentUserEmail)
+              ? senderEmail.toLowerCase() === currentUserEmail.toLowerCase()
+              : false;
+          
+          console.log(`📨 [MESSAGE] Sender: ${msg.sender?.name}, isSelf: ${isSelf}, senderGoogleId: ${senderGoogleId}, currentGoogleId: ${currentUserGoogleId}`);
           
           return {
             name: msg.name,
@@ -301,6 +315,8 @@ router.get('/space/:spaceName/messages', async (req, res) => {
               type: msg.sender?.type || 'HUMAN',
               avatarUrl: senderInfo?.avatarUrl || msg.sender?.avatarUrl || null
             },
+            sender_name: senderInfo?.displayName || msg.sender?.displayName || 'Unknown',
+            sender_email: senderEmail,
             create_time: msg.createTime,
             // CRITICAL: Use formattedText or argumentText instead of text.text
             // Google Chat API often returns empty text field in list operations
