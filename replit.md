@@ -79,6 +79,9 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Type Extensions**: `IChatTypes.ts` extended with `IGoogleChatSpace` and `google_chat_metadata` field for proper typing
 - **Smart Merging**: Chat list automatically merges, deduplicates, and displays both conversation types with section headers ("Internal Chats" and "Google Chat")
 - **Search Integration**: Unified search spans both internal and Google Chat conversations
+- **Smart Message Routing**: `createNewMessageConversation` automatically detects Google Chat conversations (conversation_uuid starting with "spaces/") and routes to Google Chat API endpoint, while internal NOVE messages use the database
+- **OAuth Scopes**: Includes `chat.memberships.readonly` scope for resolving DM partner names and avatars
+- **DM Partner Enrichment**: Backend automatically enriches Direct Message spaces with partner's name, email, and avatar for better user experience
 
 ### Security Implementation
 
