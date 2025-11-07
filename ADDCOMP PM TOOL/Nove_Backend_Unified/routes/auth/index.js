@@ -116,9 +116,9 @@ router.post("/login", async (req, res) => {
 
     const token = jwt.sign(
       {
-        userId: user.user_uuid,
+        user_uuid: user.user_uuid,
         email: user.email,
-        role: user.role_value,
+        role_value: user.role_value,
       },
       config.jwt.secret,
       { expiresIn: config.jwt.expiresIn }
@@ -346,9 +346,9 @@ router.post("/google-login", async (req, res) => {
 
     const token = jwt.sign(
       {
-        userId: user.user_uuid,
+        user_uuid: user.user_uuid,
         email: user.email,
-        role: user.role_value,
+        role_value: user.role_value,
       },
       config.jwt.secret,
       { expiresIn: config.jwt.expiresIn }
@@ -468,9 +468,9 @@ router.post("/signup", async (req, res) => {
 
     const token = jwt.sign(
       {
-        userId: user.user_uuid,
+        user_uuid: user.user_uuid,
         email: user.email,
-        role: user.role_value,
+        role_value: user.role_value,
       },
       config.jwt.secret,
       { expiresIn: config.jwt.expiresIn }
@@ -556,7 +556,7 @@ router.post("/forgot-password", async (req, res) => {
     }
 
     const resetToken = jwt.sign(
-      { userId: user.user_uuid, email: user.email, type: "password_reset" },
+      { user_uuid: user.user_uuid, email: user.email, type: "password_reset" },
       config.jwt.secret,
       { expiresIn: "1h" }
     );
@@ -700,9 +700,9 @@ router.post("/user-verification", async (req, res) => {
 
     const token = jwt.sign(
       {
-        userId: user.user_uuid,
+        user_uuid: user.user_uuid,
         email: user.email,
-        role: user.role_value,
+        role_value: user.role_value,
       },
       config.jwt.secret,
       { expiresIn: config.jwt.expiresIn }
