@@ -72,16 +72,17 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Build Tool**: Vite.
 - **Routing**: React Router v6.
 
-**Google Chat Frontend Integration (Completed Nov 7, 2025)**:
-- **Unified Chat Interface**: Chat navigation seamlessly displays both internal NOVE conversations and Google Chat spaces side-by-side
-- **Visual Differentiation**: Google Chat spaces show Google Chat icon/logo in avatars, with badges (DM/Group/Space) and "External" chip to distinguish from internal chats
+**Google Chat Frontend Integration (Google Chat Clone - Updated Nov 7, 2025)**:
+- **Pure Google Chat Interface**: NOVE chat module is a complete clone of Google Chat, using only Google Chat API for all chat operations
+- **No Internal Storage**: All chat messages, conversations, and data are stored in Google Chat, not in NOVE's database
 - **Custom Hook**: `useGoogleChatSpaces` hook fetches user's Google Chat spaces via `/api/v1/user-google-chat/my-spaces` and converts them to `IChatParticipant` format
 - **Type Extensions**: `IChatTypes.ts` extended with `IGoogleChatSpace` and `google_chat_metadata` field for proper typing
-- **Smart Merging**: Chat list automatically merges, deduplicates, and displays both conversation types with section headers ("Internal Chats" and "Google Chat")
-- **Search Integration**: Unified search spans both internal and Google Chat conversations
-- **Smart Message Routing**: `createNewMessageConversation` automatically detects Google Chat conversations (conversation_uuid starting with "spaces/") and routes to Google Chat API endpoint, while internal NOVE messages use the database
-- **OAuth Scopes**: Includes `chat.memberships.readonly` scope for resolving DM partner names and avatars
+- **Message Operations**: All message sending uses Google Chat API (`/api/v1/user-google-chat/space/{spaceName}/send-message`)
+- **Message Fetching**: All message history retrieved from Google Chat API (`/api/v1/user-google-chat/space/{spaceName}/messages`)
+- **OAuth Scopes**: Includes `chat.memberships.readonly`, `chat.messages`, `chat.spaces.readonly` for complete Google Chat access
 - **DM Partner Enrichment**: Backend automatically enriches Direct Message spaces with partner's name, email, and avatar for better user experience
+- **Visual Features**: Google Chat spaces show appropriate badges (DM/Group/Space) and user avatars in the chat navigation
+- **Architecture**: NOVE acts as a beautiful UI wrapper over Google Chat API, providing a familiar interface for Google Chat interactions
 
 ### Security Implementation
 
