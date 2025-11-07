@@ -10,7 +10,7 @@ import { IUserProfile } from 'src/redux';
 import { produce } from 'immer';
 import moment from 'moment';
 import { useSocketContext } from 'src/providers';
-import { useAuthContext } from 'src/contexts/AuthContext';
+import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
