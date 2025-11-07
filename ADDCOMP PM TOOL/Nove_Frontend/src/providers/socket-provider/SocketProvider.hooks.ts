@@ -93,25 +93,51 @@ export const useChatNotifications = (socket: ISocket) => {
 
   // Fetch messages when selected conversation changes
   useEffect(() => {
-    const fetchUserChatMessages = (uuid: string) => {
+    const fetchUserChatMessages = (spaceName: string) => {
+      if (!login_user_uuid) return;
+      
+      // Replace {spaceName} placeholder in the endpoint URL
+      const endpoint = server_base_endpoints.google_chat.get_space_messages.replace(
+        '{spaceName}', 
+        encodeURIComponent(spaceName)
+      );
+      
+      console.log('📥 [SOCKET PROVIDER] Fetching Google Chat messages for space:', spaceName);
+      
       axios_base_api
-        .get(CHAT_ENDPOINT.get_messages, { params: { conversation_uuid: uuid } })
+        .get(endpoint, { params: { user_uuid: login_user_uuid } })
         .then((res) => {
-          // Backend returns { success: true, data: { data: [...messages...], totalRecords, pageNo, itemPerPage } }
-          // Extract the actual messages array from the nested structure
-          const messagesData = res.data.data?.data || res.data.data || [];
-          setAllParticipants((prev) => ({ ...prev, messages: Array.isArray(messagesData) ? messagesData : [] }));
+          console.log('✅ [SOCKET PROVIDER] Google Chat messages fetched:', res.data);
+          
+          // Transform Google Chat messages to NOVE format
+          const googleMessages = res.data.data?.messages || [];
+          const transformedMessages: IUserChatMessage[] = googleMessages.map((msg: any) => ({
+            messages_uuid: msg.name,
+            conversation_uuid: spaceName,
+            sender_uuid: msg.sender?.name || '',
+            sender_name: msg.sender?.displayName || 'Unknown',
+            sender_email: msg.sender?.email || '',
+            message: msg.text || '',
+            create_ts: msg.create_time || new Date().toISOString(),
+            is_read: false,
+            status: 'ACTIVE'
+          }));
+          
+          setAllParticipants((prev) => ({ ...prev, messages: transformedMessages }));
         })
-        .catch((error) => console.error("fetchUserChatMessages Error: ", error));
+        .catch((error) => {
+          console.error("❌ [SOCKET PROVIDER] Error fetching Google Chat messages:", error);
+          setAllParticipants((prev) => ({ ...prev, messages: [] }));
+        });
     };
 
     const uuid = allParticipants.selected?.conversation?.conversation_uuid;
-    if (uuid) {
+    if (uuid && login_user_uuid) {
       fetchUserChatMessages(uuid);
     } else {
       setAllParticipants((prev) => ({ ...prev, messages: [] }));
     }
-  }, [allParticipants.selected?.conversation?.conversation_uuid]);
+  }, [allParticipants.selected?.conversation?.conversation_uuid, login_user_uuid]);
 
   // Handle socket new message events
   useEffect(() => {
