@@ -1,0 +1,34 @@
+📋 [USER GOOGLE CHAT] Fetching spaces for user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces
+✅ [USER GOOGLE CHAT] Retrieved 25 spaces for user b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/5jRb0CAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/jgv1qcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/v9odAcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/rgJrAcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iLWjGsAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_UJQOCAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/_fXM3cAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/vBiBp8AAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/xSQQ2sAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/iN5YACAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/juu1ICAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/9r87rcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/hX9NVcAAAAE: Request had insufficient authentication scopes.
+❌ [USER GOOGLE CHAT] Error listing members: Request had insufficient authentication scopes.
+⚠️ [USER GOOGLE CHAT] Could not fetch members for DM spaces/wlBT08AAAAE: Request had insufficient authentication scopes.
+📨 [2025-11-07T12:37:16.654Z] GET /api/v1/user-google-chat/space/spaces%2F5jRb0CAAAAE/messages
+📋 [USER GOOGLE CHAT] Fetching messages for space: spaces/5jRb0CAAAAE
+✅ [USER GOOGLE CHAT] Retrieved 17 messages
