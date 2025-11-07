@@ -120,9 +120,11 @@ export function JwtSignInView() {
         'https://www.googleapis.com/auth/userinfo.email',
         'https://www.googleapis.com/auth/chat.spaces',
         'https://www.googleapis.com/auth/chat.messages',
+        'https://www.googleapis.com/auth/chat.memberships.readonly',
         'https://www.googleapis.com/auth/calendar',
         'https://www.googleapis.com/auth/drive',
         'https://www.googleapis.com/auth/drive.file',
+        'https://www.googleapis.com/auth/contacts.readonly',
       ].join(' ');
 
       const state = JSON.stringify({ returnTo, type: 'login' });
