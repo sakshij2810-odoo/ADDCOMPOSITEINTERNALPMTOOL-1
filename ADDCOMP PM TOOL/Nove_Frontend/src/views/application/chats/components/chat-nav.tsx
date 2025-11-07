@@ -65,10 +65,10 @@ export function ChatNav({
   // Fetch Google Chat spaces
   const { googleChatSpaces, googleChatLoading, refetchGoogleChatSpaces } = useGoogleChatSpaces(user.user_uuid || null);
 
-  // Merge NOVE conversations and Google Chat spaces
+  // Only use Google Chat spaces (no internal NOVE conversations)
   const mergedChats = useMemo(() => {
-    return [...chats, ...googleChatSpaces];
-  }, [chats, googleChatSpaces]);
+    return googleChatSpaces;
+  }, [googleChatSpaces]);
 
   const {
     openMobile,
@@ -183,8 +183,8 @@ export function ChatNav({
 
   const renderList = (
     <nav>
-      {/* NOVE Internal Conversations */}
-      {chats.length > 0 && (
+      {/* Google Chat Spaces - Only showing Google Chat, no internal NOVE conversations */}
+      {googleChatSpaces.length > 0 && (
         <>
           {!collapseDesktop && (
             <Typography
@@ -196,49 +196,8 @@ export function ChatNav({
                 display: 'block',
               }}
             >
-              Internal Chats ({chats.length})
+              Chats ({googleChatSpaces.length})
             </Typography>
-          )}
-          <Box component="ul">
-            {chats.map((chat) => (
-              <ChatNavItem
-                key={chat.user_uuid}
-                collapse={collapseDesktop}
-                participant={chat}
-                selected={chat.user_uuid === selectedParticipent?.user_uuid}
-                onCloseMobile={onCloseMobile}
-                onSelect={onSelect}
-              />
-            ))}
-          </Box>
-        </>
-      )}
-
-      {/* Google Chat Spaces */}
-      {googleChatSpaces.length > 0 && (
-        <>
-          {!collapseDesktop && chats.length > 0 && (
-            <Divider sx={{ my: 1, borderStyle: 'dashed' }} />
-          )}
-          {!collapseDesktop && (
-            <Stack direction="row" alignItems="center" sx={{ px: 2.5, py: 1 }}>
-              <Typography
-                variant="overline"
-                sx={{
-                  color: 'text.secondary',
-                  flex: 1,
-                }}
-              >
-                Google Chat ({googleChatSpaces.length})
-              </Typography>
-              <Chip
-                label="External"
-                size="small"
-                color="primary"
-                variant="outlined"
-                sx={{ height: 20, fontSize: '0.65rem' }}
-              />
-            </Stack>
           )}
           <Box component="ul">
             {googleChatSpaces.map((space) => (
@@ -256,10 +215,13 @@ export function ChatNav({
       )}
 
       {/* Empty state */}
-      {chats.length === 0 && googleChatSpaces.length === 0 && !loading && (
+      {googleChatSpaces.length === 0 && !googleChatLoading && (
         <Box sx={{ p: 3, textAlign: 'center' }}>
           <Typography variant="body2" color="text.secondary">
-            No conversations yet
+            No Google Chat conversations found
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+            Make sure you've authorized access to Google Chat
           </Typography>
         </Box>
       )}
