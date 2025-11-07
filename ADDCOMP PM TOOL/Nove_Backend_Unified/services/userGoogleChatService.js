@@ -89,67 +89,103 @@ class UserGoogleChatService {
   }
 
   /**
-   * Get Google People API client for user
+   * Member info cache to avoid redundant API calls
+   * Structure: { 'spaceName|userResourceName': { email, displayName, avatarUrl, fetchedAt } }
    */
-  getPeopleClient(auth) {
-    return google.people({
-      version: 'v1',
-      auth: auth
-    });
-  }
+  memberCache = new Map();
+  
+  /**
+   * Cache TTL in milliseconds (5 minutes)
+   */
+  CACHE_TTL = 5 * 60 * 1000;
 
   /**
-   * Get user email from Google People API
+   * Get user email and info from Google Chat API membership
+   * This is more reliable than People API for getting colleague emails
    * @param {Object} auth - OAuth2 client
+   * @param {string} spaceName - Space name (e.g., "spaces/AAAA")
    * @param {string} userResourceName - Google user resource name (e.g., "users/123456789")
-   * @returns {Promise<string|null>} User's email address or null if not found
+   * @returns {Promise<Object|null>} User info {email, displayName, avatarUrl} or null
    */
-  async getUserEmail(auth, userResourceName) {
-    const people = this.getPeopleClient(auth);
+  async getUserInfoFromMembership(auth, spaceName, userResourceName) {
+    const chat = this.getChatClient(auth);
+    const cacheKey = `${spaceName}|${userResourceName}`;
+    
+    // Check cache first
+    const cached = this.memberCache.get(cacheKey);
+    if (cached && (Date.now() - cached.fetchedAt) < this.CACHE_TTL) {
+      console.log(`📦 [USER GOOGLE CHAT] Cache hit for ${userResourceName}`);
+      return { email: cached.email, displayName: cached.displayName, avatarUrl: cached.avatarUrl };
+    }
 
     try {
-      // Convert Google Chat format "users/123" to People API format "people/123"
-      const peopleResourceName = userResourceName.replace(/^users\//, 'people/');
-      
-      console.log(`🔍 [USER GOOGLE CHAT] Fetching email for: ${userResourceName} → ${peopleResourceName}`);
+      const memberName = `${spaceName}/members/${userResourceName.split('/')[1]}`;
+      console.log(`🔍 [USER GOOGLE CHAT] Fetching member info: ${memberName}`);
 
-      const response = await people.people.get({
-        resourceName: peopleResourceName,
-        personFields: 'emailAddresses,names'
+      const response = await chat.spaces.members.get({
+        name: memberName
       });
 
-      const emailAddresses = response.data.emailAddresses || [];
-      const primaryEmail = emailAddresses.find(email => email.metadata?.primary);
-      const email = primaryEmail?.value || emailAddresses[0]?.value || null;
+      const member = response.data.member || {};
+      const email = member.email || null;
+      const displayName = member.displayName || member.name || 'Unknown';
+      const avatarUrl = member.avatarUrl || null;
       
-      console.log(`✅ [USER GOOGLE CHAT] Found email for ${peopleResourceName}: ${email}`);
+      // Cache the result
+      this.memberCache.set(cacheKey, {
+        email,
+        displayName,
+        avatarUrl,
+        fetchedAt: Date.now()
+      });
       
-      return email;
+      console.log(`✅ [USER GOOGLE CHAT] Found member info for ${userResourceName}:`, { email, displayName });
+      
+      return { email, displayName, avatarUrl };
     } catch (error) {
-      console.error(`❌ [USER GOOGLE CHAT] Error fetching email for ${userResourceName}:`, error.message);
-      return null;
+      console.error(`❌ [USER GOOGLE CHAT] Error fetching member info for ${userResourceName}:`, error.message);
+      
+      // Cache negative result to avoid repeated failures
+      this.memberCache.set(cacheKey, {
+        email: null,
+        displayName: 'Unknown',
+        avatarUrl: null,
+        fetchedAt: Date.now()
+      });
+      
+      return { email: null, displayName: 'Unknown', avatarUrl: null };
     }
   }
 
   /**
-   * Enrich message sender with email address
+   * Enrich message sender with email address and determine if sender is current user
    * @param {Object} auth - OAuth2 client
+   * @param {string} spaceName - Space name
    * @param {Object} message - Google Chat message object
-   * @returns {Promise<Object>} Message with enriched sender info
+   * @param {string} currentUserEmail - Email of the authenticated user
+   * @returns {Promise<Object>} Message with enriched sender info and isSelf flag
    */
-  async enrichMessageSenderWithEmail(auth, message) {
+  async enrichMessageSenderWithEmail(auth, spaceName, message, currentUserEmail) {
     if (!message.sender || !message.sender.name) {
       return message;
     }
 
-    const email = await this.getUserEmail(auth, message.sender.name);
+    const memberInfo = await this.getUserInfoFromMembership(auth, spaceName, message.sender.name);
+    
+    // Determine if this message was sent by the current user
+    const isSelf = memberInfo.email 
+      ? memberInfo.email.toLowerCase() === currentUserEmail.toLowerCase()
+      : false;
     
     return {
       ...message,
       sender: {
         ...message.sender,
-        email: email
-      }
+        email: memberInfo.email,
+        displayName: memberInfo.displayName || message.sender.displayName || 'Unknown',
+        avatarUrl: memberInfo.avatarUrl || message.sender.avatarUrl || null
+      },
+      isSelf: isSelf
     };
   }
 

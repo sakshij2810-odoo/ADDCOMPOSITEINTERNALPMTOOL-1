@@ -216,7 +216,7 @@ router.get('/space/:spaceName/messages', async (req, res) => {
 
     const pool = getPool();
     const userResult = await pool.query(
-      `SELECT google_access_token, google_refresh_token, google_token_expiry
+      `SELECT google_access_token, google_refresh_token, google_token_expiry, email
        FROM users 
        WHERE user_uuid = $1 AND status = 'ACTIVE'`,
       [user_uuid]
@@ -229,6 +229,8 @@ router.get('/space/:spaceName/messages', async (req, res) => {
     }
 
     const user = userResult.rows[0];
+    const currentUserEmail = user.email; // Current logged-in user's email for comparison
+    
     const auth = userGoogleChatService.createUserClient(
       user.google_access_token,
       user.google_refresh_token,
@@ -247,7 +249,7 @@ router.get('/space/:spaceName/messages', async (req, res) => {
 
     console.log(`✅ [USER GOOGLE CHAT] Retrieved ${messages.length} messages`);
 
-    // Get unique sender IDs to batch-fetch emails (more efficient than per-message)
+    // Get unique sender IDs to batch-fetch member info (emails, display names, avatars)
     const uniqueSenders = new Map();
     messages.forEach(msg => {
       if (msg.sender?.name && !uniqueSenders.has(msg.sender.name)) {
@@ -260,44 +262,55 @@ router.get('/space/:spaceName/messages', async (req, res) => {
       }
     });
 
-    // Fetch emails for all unique senders in parallel
-    console.log(`📧 [USER GOOGLE CHAT] Fetching emails for ${uniqueSenders.size} unique senders`);
-    const emailPromises = Array.from(uniqueSenders.keys()).map(async (senderName) => {
-      const email = await userGoogleChatService.getUserEmail(auth, senderName);
-      return { senderName, email };
+    // Fetch member info for all unique senders in parallel using Chat API
+    console.log(`📧 [USER GOOGLE CHAT] Fetching member info for ${uniqueSenders.size} unique senders`);
+    const memberInfoPromises = Array.from(uniqueSenders.keys()).map(async (senderName) => {
+      const memberInfo = await userGoogleChatService.getUserInfoFromMembership(auth, spaceName, senderName);
+      return { senderName, memberInfo };
     });
 
-    const emailResults = await Promise.all(emailPromises);
+    const memberInfoResults = await Promise.all(memberInfoPromises);
     
-    // Create sender email lookup map
-    const senderEmailMap = new Map();
-    emailResults.forEach(({ senderName, email }) => {
-      if (email) {
-        senderEmailMap.set(senderName, email);
-      }
+    // Create sender info lookup map
+    const senderInfoMap = new Map();
+    let emailFetchCount = 0;
+    memberInfoResults.forEach(({ senderName, memberInfo }) => {
+      senderInfoMap.set(senderName, memberInfo);
+      if (memberInfo.email) emailFetchCount++;
     });
 
-    console.log(`✅ [USER GOOGLE CHAT] Fetched emails for ${senderEmailMap.size}/${uniqueSenders.size} senders`);
+    console.log(`✅ [USER GOOGLE CHAT] Fetched member info for ${emailFetchCount}/${uniqueSenders.size} senders (with emails)`);
 
     res.json(
       createApiResponse(true, {
-        messages: messages.map(msg => ({
-          name: msg.name,
-          sender: {
-            name: msg.sender?.name || '',
-            displayName: msg.sender?.displayName || 'Unknown',
-            email: senderEmailMap.get(msg.sender?.name) || null,
-            type: msg.sender?.type || 'HUMAN',
-            avatarUrl: msg.sender?.avatarUrl || null
-          },
-          create_time: msg.createTime,
-          // CRITICAL: Use formattedText or argumentText instead of text.text
-          // Google Chat API often returns empty text field in list operations
-          text: msg.formattedText || msg.argumentText || msg.text?.text || '',
-          thread: msg.thread,
-          attachment: msg.attachment,
-          matched_url: msg.matchedUrl
-        })),
+        messages: messages.map(msg => {
+          const senderInfo = senderInfoMap.get(msg.sender?.name);
+          const senderEmail = senderInfo?.email || null;
+          
+          // Determine if this message was sent by the current user
+          const isSelf = senderEmail 
+            ? senderEmail.toLowerCase() === currentUserEmail.toLowerCase()
+            : false;
+          
+          return {
+            name: msg.name,
+            sender: {
+              name: msg.sender?.name || '',
+              displayName: senderInfo?.displayName || msg.sender?.displayName || 'Unknown',
+              email: senderEmail,
+              type: msg.sender?.type || 'HUMAN',
+              avatarUrl: senderInfo?.avatarUrl || msg.sender?.avatarUrl || null
+            },
+            create_time: msg.createTime,
+            // CRITICAL: Use formattedText or argumentText instead of text.text
+            // Google Chat API often returns empty text field in list operations
+            text: msg.formattedText || msg.argumentText || msg.text?.text || '',
+            thread: msg.thread,
+            attachment: msg.attachment,
+            matched_url: msg.matchedUrl,
+            isSelf: isSelf // Flag indicating if message is from current user
+          };
+        }),
         nextPageToken,
         totalMessages: messages.length
       })
