@@ -13,15 +13,30 @@ const convertGoogleChatSpaceToParticipant = (space: IGoogleChatSpace): IChatPart
   // For Spaces/Groups, use space_name
   const identifier = space.is_dm ? space.space_id : space.space_name;
   
-  // Display name: use display_name for spaces, or "Direct Message" for DMs without names
-  const displayName = space.display_name || (space.is_dm ? 'Direct Message' : space.space_name);
+  // Display name priority:
+  // 1. For DMs with dm_partner: Use partner's name
+  // 2. For spaces/groups: Use display_name
+  // 3. Fallback: Use space_name or "Direct Message"
+  let displayName = space.space_name;
+  let avatarUrl = '';
+  let userEmail = '';
+
+  if (space.is_dm && space.dm_partner) {
+    // For DMs, use the partner's name and avatar
+    displayName = space.dm_partner.name || 'Direct Message';
+    avatarUrl = space.dm_partner.avatar_url || '';
+    userEmail = space.dm_partner.email || '';
+  } else {
+    // For spaces and groups, use display_name
+    displayName = space.display_name || space.space_name;
+  }
 
   return {
     user_uuid: identifier,
     user_name: displayName,
     user_role: space.space_type, // DIRECT_MESSAGE, SPACE, or GROUP_CHAT
-    user_email: '', // Not applicable for Google Chat spaces
-    avatar_url: '', // Could be fetched from Google Chat API if needed
+    user_email: userEmail,
+    avatar_url: avatarUrl,
     phone_number: '',
     is_online: false, // Not applicable for spaces
     lastOnlineAt: space.create_time || '',
@@ -34,11 +49,12 @@ const convertGoogleChatSpaceToParticipant = (space: IGoogleChatSpace): IChatPart
     google_chat_metadata: {
       space_id: space.space_id,
       space_name: space.space_name,
-      display_name: space.display_name,
+      display_name: displayName,
       space_type: space.space_type,
       is_dm: space.is_dm,
       is_group: space.is_group,
       is_space: space.metadata.is_space,
+      dm_partner: space.dm_partner,
     },
   };
 };

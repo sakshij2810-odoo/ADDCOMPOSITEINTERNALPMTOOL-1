@@ -65,10 +65,12 @@ router.get('/my-spaces', async (req, res) => {
 
     console.log(`✅ [USER GOOGLE CHAT] Retrieved ${spaces.length} spaces for user ${user_uuid}`);
 
-    res.json(
-      createApiResponse(true, {
-        spaces: spaces.map(space => ({
-          space_id: userGoogleChatService.extractSpaceMetadata(space).space_id,
+    // Enrich DM spaces with partner information
+    const enrichedSpaces = await Promise.all(
+      spaces.map(async (space) => {
+        const metadata = userGoogleChatService.extractSpaceMetadata(space);
+        const baseData = {
+          space_id: metadata.space_id,
           space_name: space.name,
           display_name: space.displayName,
           space_type: space.spaceType,
@@ -77,10 +79,49 @@ router.get('/my-spaces', async (req, res) => {
           admin_installed: space.adminInstalled,
           is_dm: space.spaceType === 'DIRECT_MESSAGE',
           is_group: space.spaceType === 'GROUP_CHAT',
-          metadata: userGoogleChatService.extractSpaceMetadata(space)
-        })),
+          metadata: metadata,
+          dm_partner: null
+        };
+
+        // For DMs, fetch members to get the partner's name
+        if (space.spaceType === 'DIRECT_MESSAGE') {
+          try {
+            const members = await userGoogleChatService.listMembers(auth, space.name);
+            
+            // Find the member who is NOT the authenticated user
+            const partner = members.find(member => {
+              if (member.member?.type === 'HUMAN' && member.member?.name) {
+                const memberGoogleId = member.member.name.split('/').pop();
+                return memberGoogleId !== user.google_user_id;
+              }
+              return false;
+            });
+
+            if (partner && partner.member) {
+              baseData.dm_partner = {
+                name: partner.member.displayName || partner.member.name,
+                email: partner.member.name, // Google user resource name
+                google_user_id: partner.member.name.split('/').pop(),
+                avatar_url: partner.member.avatarUrl || null
+              };
+              
+              // Use partner's name as display_name for DMs
+              baseData.display_name = partner.member.displayName || 'Direct Message';
+            }
+          } catch (memberError) {
+            console.warn(`⚠️ [USER GOOGLE CHAT] Could not fetch members for DM ${space.name}:`, memberError.message);
+          }
+        }
+
+        return baseData;
+      })
+    );
+
+    res.json(
+      createApiResponse(true, {
+        spaces: enrichedSpaces,
         nextPageToken,
-        totalSpaces: spaces.length
+        totalSpaces: enrichedSpaces.length
       })
     );
   } catch (error) {

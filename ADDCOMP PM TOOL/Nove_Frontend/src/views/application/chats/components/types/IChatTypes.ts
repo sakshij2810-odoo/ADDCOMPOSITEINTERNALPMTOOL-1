@@ -59,6 +59,12 @@ export type IChatParticipant = {
         is_dm: boolean;
         is_group: boolean;
         is_space: boolean;
+        dm_partner?: {
+            name: string;
+            email: string;
+            google_user_id: string;
+            avatar_url?: string;
+        } | null;
     }
 
 };
@@ -81,6 +87,13 @@ export type IGoogleChatSpace = {
         is_group: boolean;
         is_space: boolean;
     };
+    // DM partner information (only populated for direct messages)
+    dm_partner?: {
+        name: string;
+        email: string;
+        google_user_id: string;
+        avatar_url?: string;
+    } | null;
 };
 
 export type IChatConversation = {
