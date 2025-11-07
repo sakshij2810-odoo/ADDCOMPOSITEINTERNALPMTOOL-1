@@ -1,0 +1,429 @@
+{
+    "success": true,
+    "data": {
+        "spaces": [
+            {
+                "space_id": "AAAAmzD3aJQ",
+                "space_name": "spaces/AAAAmzD3aJQ",
+                "display_name": "Marketing",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2021-10-27T07:57:58.916110Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAAAmzD3aJQ",
+                    "space_name": "Marketing",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "5jRb0CAAAAE",
+                "space_name": "spaces/5jRb0CAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "5jRb0CAAAAE",
+                    "space_name": "spaces/5jRb0CAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "xSQQ2sAAAAE",
+                "space_name": "spaces/xSQQ2sAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "xSQQ2sAAAAE",
+                    "space_name": "spaces/xSQQ2sAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAAADn8M3Q4",
+                "space_name": "spaces/AAAADn8M3Q4",
+                "display_name": "Odoo Implementation",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2024-10-07T11:53:16.537989Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAAADn8M3Q4",
+                    "space_name": "Odoo Implementation",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "rgJrAcAAAAE",
+                "space_name": "spaces/rgJrAcAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "rgJrAcAAAAE",
+                    "space_name": "spaces/rgJrAcAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "iLWjGsAAAAE",
+                "space_name": "spaces/iLWjGsAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "iLWjGsAAAAE",
+                    "space_name": "spaces/iLWjGsAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "iN5YACAAAAE",
+                "space_name": "spaces/iN5YACAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "iN5YACAAAAE",
+                    "space_name": "spaces/iN5YACAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "_UJQOCAAAAE",
+                "space_name": "spaces/_UJQOCAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "_UJQOCAAAAE",
+                    "space_name": "spaces/_UJQOCAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAQA93P4FCQ",
+                "space_name": "spaces/AAQA93P4FCQ",
+                "display_name": "Addcomposites Internal Project Management Tool",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2025-08-20T04:19:23.650462Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAQA93P4FCQ",
+                    "space_name": "Addcomposites Internal Project Management Tool",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "jgv1qcAAAAE",
+                "space_name": "spaces/jgv1qcAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "jgv1qcAAAAE",
+                    "space_name": "spaces/jgv1qcAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "9r87rcAAAAE",
+                "space_name": "spaces/9r87rcAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "9r87rcAAAAE",
+                    "space_name": "spaces/9r87rcAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAQAHnsi_7A",
+                "space_name": "spaces/AAQAHnsi_7A",
+                "display_name": "website revamp",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2025-04-08T05:56:06.197429Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAQAHnsi_7A",
+                    "space_name": "website revamp",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "_fXM3cAAAAE",
+                "space_name": "spaces/_fXM3cAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "_fXM3cAAAAE",
+                    "space_name": "spaces/_fXM3cAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "vBiBp8AAAAE",
+                "space_name": "spaces/vBiBp8AAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "vBiBp8AAAAE",
+                    "space_name": "spaces/vBiBp8AAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAQAOY2X1b4",
+                "space_name": "spaces/AAQAOY2X1b4",
+                "display_name": "Odoo Q&A space",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2025-07-28T13:07:22.771940Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAQAOY2X1b4",
+                    "space_name": "Odoo Q&A space",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "hX9NVcAAAAE",
+                "space_name": "spaces/hX9NVcAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "hX9NVcAAAAE",
+                    "space_name": "spaces/hX9NVcAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "juu1ICAAAAE",
+                "space_name": "spaces/juu1ICAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "juu1ICAAAAE",
+                    "space_name": "spaces/juu1ICAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "v9odAcAAAAE",
+                "space_name": "spaces/v9odAcAAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "v9odAcAAAAE",
+                    "space_name": "spaces/v9odAcAAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAQAIXKq_WM",
+                "space_name": "spaces/AAQAIXKq_WM",
+                "display_name": "Marketing Web Applications",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2025-04-23T13:41:20.449825Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAQAIXKq_WM",
+                    "space_name": "Marketing Web Applications",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "AAQA-fj9wUQ",
+                "space_name": "spaces/AAQA-fj9wUQ",
+                "space_type": "GROUP_CHAT",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2025-06-02T07:16:04.667214Z",
+                "is_dm": false,
+                "is_group": true,
+                "metadata": {
+                    "space_id": "AAQA-fj9wUQ",
+                    "space_name": "spaces/AAQA-fj9wUQ",
+                    "space_type": "GROUP_CHAT",
+                    "is_dm": false,
+                    "is_group": true,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAAA5YOdsks",
+                "space_name": "spaces/AAAA5YOdsks",
+                "space_type": "GROUP_CHAT",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2024-10-28T11:57:32.810964Z",
+                "is_dm": false,
+                "is_group": true,
+                "metadata": {
+                    "space_id": "AAAA5YOdsks",
+                    "space_name": "spaces/AAAA5YOdsks",
+                    "space_type": "GROUP_CHAT",
+                    "is_dm": false,
+                    "is_group": true,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAQAjK0DliI",
+                "space_name": "spaces/AAQAjK0DliI",
+                "display_name": "Full team",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2025-04-03T10:20:07.093240Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAQAjK0DliI",
+                    "space_name": "Full team",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "wlBT08AAAAE",
+                "space_name": "spaces/wlBT08AAAAE",
+                "space_type": "DIRECT_MESSAGE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "is_dm": true,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "wlBT08AAAAE",
+                    "space_name": "spaces/wlBT08AAAAE",
+                    "space_type": "DIRECT_MESSAGE",
+                    "is_dm": true,
+                    "is_group": false,
+                    "is_space": false
+                }
+            },
+            {
+                "space_id": "AAAAq1hr_iU",
+                "space_name": "spaces/AAAAq1hr_iU",
+                "display_name": "Email Signature Group",
+                "space_type": "SPACE",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2024-12-13T12:18:51.933013Z",
+                "is_dm": false,
+                "is_group": false,
+                "metadata": {
+                    "space_id": "AAAAq1hr_iU",
+                    "space_name": "Email Signature Group",
+                    "space_type": "SPACE",
+                    "is_dm": false,
+                    "is_group": false,
+                    "is_space": true
+                }
+            },
+            {
+                "space_id": "AAAAI2qKu4Q",
+                "space_name": "spaces/AAAAI2qKu4Q",
+                "space_type": "GROUP_CHAT",
+                "space_threading_state": "THREADED_MESSAGES",
+                "create_time": "2024-09-06T12:07:13.692092Z",
+                "is_dm": false,
+                "is_group": true,
+                "metadata": {
+                    "space_id": "AAAAI2qKu4Q",
+                    "space_name": "spaces/AAAAI2qKu4Q",
+                    "space_type": "GROUP_CHAT",
+                    "is_dm": false,
+                    "is_group": true,
+                    "is_space": false
+                }
+            }
+        ],
+        "totalSpaces": 25
+    },
+    "error": null,
+    "timestamp": "2025-11-07T09:15:37.730Z"
+}
