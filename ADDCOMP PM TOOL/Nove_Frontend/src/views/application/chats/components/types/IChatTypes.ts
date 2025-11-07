@@ -114,6 +114,8 @@ export type IUserChatMessage = {
     messages_uuid: string | null,
     conversation_uuid: string | null,
     sender_uuid: string,
+    sender_name?: string,
+    sender_email?: string,
     sender_type: string,
     receiver_uuid: string,
     receiver_type: string,
@@ -121,6 +123,7 @@ export type IUserChatMessage = {
     attachment: string | null,
     is_read: boolean,
     status: "ACTIVE" | "INACTIVE"
+    isSelf?: boolean
 
     insert_ts?: string
     create_ts?: string

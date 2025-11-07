@@ -117,10 +117,15 @@ export const useChatNotifications = (socket: ISocket) => {
             sender_uuid: msg.sender?.name || '',
             sender_name: msg.sender?.displayName || 'Unknown',
             sender_email: msg.sender?.email || '',
+            sender_type: msg.sender?.type || 'HUMAN',
+            receiver_uuid: '',
+            receiver_type: '',
             message: msg.text || '',
+            attachment: null,
             create_ts: msg.create_time || new Date().toISOString(),
             is_read: false,
-            status: 'ACTIVE'
+            status: 'ACTIVE',
+            isSelf: msg.isSelf || false // Flag from backend indicating if message is from current user
           }));
           
           setAllParticipants((prev) => ({ ...prev, messages: transformedMessages }));
