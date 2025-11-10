@@ -105,15 +105,31 @@ router.get('/my-spaces', async (req, res) => {
             });
 
             if (partner && partner.member) {
+              const partnerGoogleId = partner.member.name.split('/').pop();
+              
+              // Try to get real user info from Admin SDK
+              let partnerName = partner.member.displayName || 'Direct Message';
+              let partnerEmail = null;
+              
+              try {
+                const adminUserInfo = await adminDirectoryService.getUserByGoogleId(partnerGoogleId, user.email);
+                if (adminUserInfo) {
+                  partnerName = adminUserInfo.displayName;
+                  partnerEmail = adminUserInfo.email;
+                }
+              } catch (adminError) {
+                console.warn(`⚠️ [USER GOOGLE CHAT] Admin SDK lookup failed for ${partnerGoogleId}:`, adminError.message);
+              }
+              
               baseData.dm_partner = {
-                name: partner.member.displayName || partner.member.name,
-                email: partner.member.name, // Google user resource name
-                google_user_id: partner.member.name.split('/').pop(),
+                name: partnerName,
+                email: partnerEmail || partner.member.name, // Fallback to resource name
+                google_user_id: partnerGoogleId,
                 avatar_url: partner.member.avatarUrl || null
               };
               
               // Use partner's name as display_name for DMs
-              baseData.display_name = partner.member.displayName || 'Direct Message';
+              baseData.display_name = partnerName;
             }
           } catch (memberError) {
             console.warn(`⚠️ [USER GOOGLE CHAT] Could not fetch members for DM ${space.name}:`, memberError.message);
