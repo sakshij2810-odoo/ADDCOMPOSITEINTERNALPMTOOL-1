@@ -103,6 +103,24 @@ router.post("/oauth2/exchange-code", async (req, res) => {
       code: error.code,
       status: error.status
     });
+    
+    if (error.response) {
+      console.error('❌ [GOOGLE OAUTH] HTTP Response Error:', {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data
+      });
+    }
+    
+    if (error.config) {
+      console.error('❌ [GOOGLE OAUTH] Request Config:', {
+        url: error.config.url,
+        method: error.config.method,
+        data: error.config.data ? 'present' : 'missing'
+      });
+    }
+    
+    console.error('❌ [GOOGLE OAUTH] Full error stack:', error.stack);
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     res.status(500).json(
       createApiResponse(
