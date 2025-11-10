@@ -1,0 +1,83 @@
+const express = require('express');
+const adminDirectoryService = require('../../services/adminDirectoryService');
+const { createApiResponse, createApiError } = require('../../utils/apiResponse');
+
+const router = express.Router();
+
+/**
+ * TEST ENDPOINT: Verify Admin SDK domain-wide delegation is working
+ * GET /api/v1/user-google-chat/test-admin-sdk?google_id=XXX&admin_email=YYY
+ */
+router.get('/test-admin-sdk', async (req, res) => {
+  try {
+    const { google_id, admin_email = 'sakshi.jadhav@addcomposites.com' } = req.query;
+
+    if (!google_id) {
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('MISSING_PARAMS', 'google_id is required'))
+      );
+    }
+
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('🧪 [TEST ADMIN SDK] Starting test...');
+    console.log(`📋 Google ID: ${google_id}`);
+    console.log(`👤 Impersonating: ${admin_email}`);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+    const userInfo = await adminDirectoryService.getUserByGoogleId(google_id, admin_email);
+
+    if (!userInfo) {
+      console.log('❌ [TEST ADMIN SDK] User not found or error occurred');
+      return res.status(404).json(
+        createApiResponse(false, null, createApiError('USER_NOT_FOUND', 'User not found in directory'))
+      );
+    }
+
+    console.log('✅ [TEST ADMIN SDK] Successfully fetched user info:');
+    console.log(`   Name: ${userInfo.displayName}`);
+    console.log(`   Email: ${userInfo.email}`);
+    console.log(`   Photo: ${userInfo.photoUrl || 'N/A'}`);
+    console.log(`   Admin: ${userInfo.isAdmin}`);
+    console.log(`   Suspended: ${userInfo.suspended}`);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+    res.json(
+      createApiResponse(true, {
+        success: true,
+        message: 'Admin SDK is working correctly!',
+        userInfo,
+        cacheSize: adminDirectoryService.getCacheSize()
+      })
+    );
+  } catch (error) {
+    console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.error('❌ [TEST ADMIN SDK] Test failed:', error.message);
+    console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    
+    let errorMessage = error.message;
+    let errorDetails = {};
+
+    if (error.code === 404) {
+      errorMessage = 'User not found in Google Workspace directory';
+    } else if (error.code === 403) {
+      errorMessage = 'Permission denied - Check domain-wide delegation setup in Google Admin Console';
+      errorDetails = {
+        requiredScope: 'https://www.googleapis.com/auth/admin.directory.user.readonly',
+        clientId: 'Should match service account Client ID',
+        adminEmail: admin_email
+      };
+    } else if (error.code === 401) {
+      errorMessage = 'Authentication failed - Check service account credentials';
+      errorDetails = {
+        serviceAccountEmail: 'Verify GOOGLE_SERVICE_ACCOUNT_EMAIL is set',
+        privateKey: 'Verify GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY is set'
+      };
+    }
+
+    res.status(error.code || 500).json(
+      createApiResponse(false, null, createApiError('ADMIN_SDK_ERROR', errorMessage, errorDetails))
+    );
+  }
+});
+
+module.exports = router;

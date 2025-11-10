@@ -1,10 +1,17 @@
 const express = require('express');
 const { getPool } = require('../../config/pgPool');
 const userGoogleChatService = require('../../services/userGoogleChatService');
+const adminDirectoryService = require('../../services/adminDirectoryService');
 const { createApiResponse, createApiError } = require('../../utils/apiResponse');
 const { authenticateToken, authorizeUser } = require('../../middleware/auth');
 
 const router = express.Router();
+
+// Import test routes
+const testAdminSDKRouter = require('./test-admin-sdk');
+
+// Test endpoint (no auth required for testing)
+router.use(testAdminSDKRouter);
 
 // Apply authentication and authorization middleware to all routes
 router.use(authenticateToken);
@@ -255,68 +262,61 @@ router.get('/space/:spaceName/messages', async (req, res) => {
 
     console.log(`✅ [USER GOOGLE CHAT] Retrieved ${messages.length} messages`);
 
-    // Get unique sender IDs to batch-fetch member info (emails, display names, avatars)
-    const uniqueSenders = new Map();
+    // Extract unique sender Google IDs from messages
+    const uniqueSenderIds = new Set();
     messages.forEach(msg => {
-      if (msg.sender?.name && !uniqueSenders.has(msg.sender.name)) {
-        uniqueSenders.set(msg.sender.name, {
-          name: msg.sender.name,
-          displayName: msg.sender.displayName,
-          type: msg.sender.type,
-          avatarUrl: msg.sender.avatarUrl
-        });
+      if (msg.sender?.name) {
+        const googleId = msg.sender.name.split('/').pop();
+        if (googleId) {
+          uniqueSenderIds.add(googleId);
+        }
       }
     });
 
-    // Fetch member info for all unique senders in parallel using Chat API
-    console.log(`📧 [USER GOOGLE CHAT] Fetching member info for ${uniqueSenders.size} unique senders`);
-    const memberInfoPromises = Array.from(uniqueSenders.keys()).map(async (senderName) => {
-      const memberInfo = await userGoogleChatService.getUserInfoFromMembership(auth, spaceName, senderName);
-      return { senderName, memberInfo };
-    });
-
-    const memberInfoResults = await Promise.all(memberInfoPromises);
+    console.log(`🔍 [USER GOOGLE CHAT] Fetching user info via Admin SDK for ${uniqueSenderIds.size} unique senders`);
     
-    // Create sender info lookup map
-    const senderInfoMap = new Map();
-    let emailFetchCount = 0;
-    memberInfoResults.forEach(({ senderName, memberInfo }) => {
-      senderInfoMap.set(senderName, memberInfo);
-      if (memberInfo.email) emailFetchCount++;
-    });
+    // Use Admin SDK to fetch user information by Google ID
+    const senderInfoMap = await adminDirectoryService.getUsersByGoogleIds(
+      Array.from(uniqueSenderIds),
+      currentUserEmail // Use current user's email to impersonate for Admin SDK
+    );
 
-    console.log(`✅ [USER GOOGLE CHAT] Fetched member info for ${emailFetchCount}/${uniqueSenders.size} senders (with emails)`);
+    const emailFetchCount = Array.from(senderInfoMap.values()).filter(info => info !== null && info.email).length;
+    console.log(`✅ [ADMIN SDK] Successfully fetched ${emailFetchCount}/${uniqueSenderIds.size} users with email addresses`);
 
     res.json(
       createApiResponse(true, {
         messages: messages.map(msg => {
-          const senderInfo = senderInfoMap.get(msg.sender?.name);
-          const senderEmail = senderInfo?.email || null;
-          
           // Extract Google user ID from sender's resource name (e.g., "users/111338576220444689263")
           const senderGoogleId = msg.sender?.name ? msg.sender.name.split('/').pop() : null;
           
+          // Get user info from Admin SDK (fetched via domain-wide delegation)
+          const adminUserInfo = senderGoogleId ? senderInfoMap.get(senderGoogleId) : null;
+          
           // Determine if this message was sent by the current user
-          // Use Google ID matching as the primary method (more reliable than email)
+          // Use Google ID matching as the primary method (most reliable)
           const isSelf = senderGoogleId && currentUserGoogleId
             ? senderGoogleId === currentUserGoogleId
-            : (senderEmail && currentUserEmail)
-              ? senderEmail.toLowerCase() === currentUserEmail.toLowerCase()
-              : false;
+            : false;
           
-          console.log(`📨 [MESSAGE] Sender: ${msg.sender?.name}, isSelf: ${isSelf}, senderGoogleId: ${senderGoogleId}, currentGoogleId: ${currentUserGoogleId}`);
+          // Log sender info for debugging
+          if (adminUserInfo) {
+            console.log(`📨 [MESSAGE] Sender: ${adminUserInfo.displayName} (${adminUserInfo.email}), isSelf: ${isSelf}`);
+          } else {
+            console.log(`📨 [MESSAGE] Sender: ${msg.sender?.name}, isSelf: ${isSelf}, Google ID: ${senderGoogleId}`);
+          }
           
           return {
             name: msg.name,
             sender: {
               name: msg.sender?.name || '',
-              displayName: senderInfo?.displayName || msg.sender?.displayName || 'Unknown',
-              email: senderEmail,
+              displayName: adminUserInfo?.displayName || msg.sender?.displayName || `User ${senderGoogleId}`,
+              email: adminUserInfo?.email || null,
               type: msg.sender?.type || 'HUMAN',
-              avatarUrl: senderInfo?.avatarUrl || msg.sender?.avatarUrl || null
+              avatarUrl: adminUserInfo?.photoUrl || msg.sender?.avatarUrl || null
             },
-            sender_name: senderInfo?.displayName || msg.sender?.displayName || 'Unknown',
-            sender_email: senderEmail,
+            sender_name: adminUserInfo?.displayName || msg.sender?.displayName || `User ${senderGoogleId}`,
+            sender_email: adminUserInfo?.email || null,
             create_time: msg.createTime,
             // CRITICAL: Use formattedText or argumentText instead of text.text
             // Google Chat API often returns empty text field in list operations
