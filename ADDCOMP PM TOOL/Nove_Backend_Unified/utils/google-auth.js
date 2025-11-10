@@ -16,8 +16,8 @@ const SCOPES = [
 
 function getOAuth2Client(redirectUri = null) {
   return new OAuth2Client(
-    config.google.clientId,
-    config.google.clientSecret,
+    config.google.oauthClientId,
+    config.google.oauthClientSecret,
     redirectUri
   );
 }
