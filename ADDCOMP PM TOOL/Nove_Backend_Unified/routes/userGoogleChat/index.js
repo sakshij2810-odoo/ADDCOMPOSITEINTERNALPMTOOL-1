@@ -112,7 +112,8 @@ router.get('/my-spaces', async (req, res) => {
               let partnerEmail = null;
               
               try {
-                const adminUserInfo = await adminDirectoryService.getUserByGoogleId(partnerGoogleId, user.email);
+                // IMPORTANT: Always use Super Admin email for domain-wide delegation
+                const adminUserInfo = await adminDirectoryService.getUserByGoogleId(partnerGoogleId, 'pravin.luthada@addcomposites.com');
                 if (adminUserInfo) {
                   partnerName = adminUserInfo.displayName;
                   partnerEmail = adminUserInfo.email;
@@ -292,9 +293,10 @@ router.get('/space/:spaceName/messages', async (req, res) => {
     console.log(`🔍 [USER GOOGLE CHAT] Fetching user info via Admin SDK for ${uniqueSenderIds.size} unique senders`);
     
     // Use Admin SDK to fetch user information by Google ID
+    // IMPORTANT: Always use Super Admin email for domain-wide delegation
     const senderInfoMap = await adminDirectoryService.getUsersByGoogleIds(
       Array.from(uniqueSenderIds),
-      currentUserEmail // Use current user's email to impersonate for Admin SDK
+      'pravin.luthada@addcomposites.com' // Super Admin for domain-wide delegation
     );
 
     const emailFetchCount = Array.from(senderInfoMap.values()).filter(info => info !== null && info.email).length;
