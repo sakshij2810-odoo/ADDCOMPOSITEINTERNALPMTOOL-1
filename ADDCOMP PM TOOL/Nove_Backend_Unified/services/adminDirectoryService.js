@@ -5,18 +5,69 @@ class AdminDirectoryService {
   constructor() {
     this.userCache = new Map();
     this.cacheExpiry = 60 * 60 * 1000; // 1 hour cache
+    this.initializeServiceAccount();
+  }
+
+  initializeServiceAccount() {
+    try {
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      console.log('🔐 [ADMIN DIRECTORY] Initializing Service Account');
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      const rawKey = config.google.serviceAccountPrivateKey;
+      
+      if (!rawKey) {
+        console.error('❌ [ADMIN DIRECTORY] No service account key found');
+        return;
+      }
+
+      console.log('📋 [ADMIN DIRECTORY] Key type:', typeof rawKey);
+      console.log('📋 [ADMIN DIRECTORY] Key length:', rawKey.length);
+      console.log('📋 [ADMIN DIRECTORY] First 50 chars:', rawKey.substring(0, 50));
+
+      try {
+        const keyObj = JSON.parse(rawKey);
+        console.log('✅ [ADMIN DIRECTORY] Service Account JSON parsed successfully');
+        console.log('   Email:', keyObj.client_email);
+        console.log('   Client ID:', keyObj.client_id);
+        console.log('   Project ID:', keyObj.project_id);
+        console.log('   Has private key:', !!keyObj.private_key);
+        this.serviceAccountConfig = keyObj;
+      } catch (e) {
+        console.log('⚠️ [ADMIN DIRECTORY] Key is not JSON, treating as raw PEM key');
+        this.serviceAccountConfig = null;
+      }
+
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    } catch (error) {
+      console.error('❌ [ADMIN DIRECTORY] Error initializing service account:', error.message);
+    }
   }
 
   getAuthClient(adminEmail = 'sakshi.jadhav@addcomposites.com') {
     try {
-      if (!config.google.serviceAccountEmail || !config.google.serviceAccountPrivateKey) {
-        throw new Error('Service account credentials not configured');
+      console.log('🔑 [ADMIN DIRECTORY] Creating auth client for:', adminEmail);
+
+      let email, privateKey;
+
+      if (this.serviceAccountConfig) {
+        console.log('✅ [ADMIN DIRECTORY] Using JSON service account config');
+        email = this.serviceAccountConfig.client_email;
+        privateKey = this.serviceAccountConfig.private_key;
+      } else {
+        console.log('⚠️ [ADMIN DIRECTORY] Using legacy env vars');
+        if (!config.google.serviceAccountEmail || !config.google.serviceAccountPrivateKey) {
+          throw new Error('Service account credentials not configured');
+        }
+        email = config.google.serviceAccountEmail;
+        privateKey = config.google.serviceAccountPrivateKey.replace(/\\n/g, '\n');
       }
 
-      const privateKey = config.google.serviceAccountPrivateKey.replace(/\\n/g, '\n');
+      console.log('📧 [ADMIN DIRECTORY] Service account email:', email);
+      console.log('🎯 [ADMIN DIRECTORY] Impersonating:', adminEmail);
 
       const auth = new google.auth.JWT({
-        email: config.google.serviceAccountEmail,
+        email: email,
         key: privateKey,
         scopes: [
           'https://www.googleapis.com/auth/admin.directory.user.readonly',
@@ -26,9 +77,11 @@ class AdminDirectoryService {
         subject: adminEmail
       });
 
+      console.log('✅ [ADMIN DIRECTORY] Auth client created successfully');
       return auth;
     } catch (error) {
       console.error('❌ [ADMIN DIRECTORY] Error creating auth client:', error.message);
+      console.error('❌ [ADMIN DIRECTORY] Stack:', error.stack);
       throw error;
     }
   }
