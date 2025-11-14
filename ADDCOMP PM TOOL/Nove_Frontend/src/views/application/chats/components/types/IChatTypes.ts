@@ -64,6 +64,7 @@ export type IChatParticipant = {
             email: string;
             google_user_id: string;
             avatar_url?: string;
+            user_uuid?: string | null; // NOVE database user_uuid
         } | null;
     }
 
@@ -93,6 +94,7 @@ export type IGoogleChatSpace = {
         email: string;
         google_user_id: string;
         avatar_url?: string;
+        user_uuid?: string | null; // NOVE database user_uuid
     } | null;
 };
 

@@ -9,9 +9,19 @@ const GOOGLE_CHAT_ENDPOINT = server_base_endpoints.google_chat;
  * This allows Google Chat spaces to appear alongside NOVE internal conversations
  */
 const convertGoogleChatSpaceToParticipant = (space: IGoogleChatSpace): IChatParticipant => {
-  // For DM (Direct Message), use the space_id as user_uuid
+  // For DM (Direct Message), use partner's user_uuid if available, otherwise fallback to space_id
   // For Spaces/Groups, use space_name
-  const identifier = space.is_dm ? space.space_id : space.space_name;
+  let identifier: string;
+  if (space.is_dm && space.dm_partner?.user_uuid) {
+    // Use the partner's NOVE user_uuid for DMs
+    identifier = space.dm_partner.user_uuid;
+  } else if (space.is_dm) {
+    // Fallback to space_id if user_uuid not available
+    identifier = space.space_id;
+  } else {
+    // For spaces/groups, use space_name
+    identifier = space.space_name;
+  }
   
   // Display name priority:
   // 1. For DMs with dm_partner: Use partner's name

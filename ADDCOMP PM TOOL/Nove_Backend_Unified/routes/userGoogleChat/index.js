@@ -122,11 +122,29 @@ router.get('/my-spaces', async (req, res) => {
                 console.warn(`⚠️ [USER GOOGLE CHAT] Admin SDK lookup failed for ${partnerGoogleId}:`, adminError.message);
               }
               
+              // Look up partner's NOVE user_uuid using email
+              let partnerUserUuid = null;
+              if (partnerEmail) {
+                try {
+                  const partnerResult = await pool.query(
+                    'SELECT user_uuid FROM users WHERE user_email = $1 AND status = $2',
+                    [partnerEmail, 'ACTIVE']
+                  );
+                  if (partnerResult.rows.length > 0) {
+                    partnerUserUuid = partnerResult.rows[0].user_uuid;
+                    console.log(`✅ [USER GOOGLE CHAT] Found NOVE user_uuid for ${partnerEmail}: ${partnerUserUuid}`);
+                  }
+                } catch (dbError) {
+                  console.warn(`⚠️ [USER GOOGLE CHAT] Failed to lookup user_uuid for ${partnerEmail}:`, dbError.message);
+                }
+              }
+              
               baseData.dm_partner = {
                 name: partnerName,
                 email: partnerEmail || partner.member.name, // Fallback to resource name
                 google_user_id: partnerGoogleId,
-                avatar_url: partner.member.avatarUrl || null
+                avatar_url: partner.member.avatarUrl || null,
+                user_uuid: partnerUserUuid // NOVE database user_uuid
               };
               
               // Use partner's name as display_name for DMs
