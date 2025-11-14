@@ -46,12 +46,21 @@ const ChatsMainView = () => {
             router.replace('/chats');
         } else if (selected.conversation?.conversation_uuid) {
             onParticipantChange(selected);
-            // Update URL to /chats/{userID}
-            router.replace(`/chats/${selected.user_uuid}`);
+            // Update URL only for DMs (Direct Messages)
+            // For Spaces/Groups, keep URL as /chats (no specific userID)
+            if (selected.google_chat_metadata?.is_dm) {
+                router.replace(`/chats/${selected.user_uuid}`);
+            } else {
+                router.replace('/chats');
+            }
         } else {
             onAddNewParticipant(selected);
-            // Update URL for new participant
-            router.replace(`/chats/${selected.user_uuid}`);
+            // Update URL only for DMs (Direct Messages)
+            if (selected.google_chat_metadata?.is_dm) {
+                router.replace(`/chats/${selected.user_uuid}`);
+            } else {
+                router.replace('/chats');
+            }
         }
     };
 
