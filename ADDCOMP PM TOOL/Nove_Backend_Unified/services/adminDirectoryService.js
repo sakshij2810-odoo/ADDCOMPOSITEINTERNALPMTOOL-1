@@ -134,11 +134,85 @@ class AdminDirectoryService {
         console.warn(`⚠️ [ADMIN DIRECTORY] User ${googleId} not found in directory`);
       } else if (error.code === 403) {
         console.error('❌ [ADMIN DIRECTORY] Permission denied - check domain-wide delegation setup');
+        console.error('❌ [ADMIN DIRECTORY] Full error:', error);
       } else if (error.code === 401) {
         console.error('❌ [ADMIN DIRECTORY] Authentication failed - check service account credentials');
       }
       
       return null;
+    }
+  }
+
+  async getUserByEmail(email, adminEmail = 'sakshi.jadhav@addcomposites.com') {
+    try {
+      console.log(`🔍 [ADMIN DIRECTORY] Fetching user info for email: ${email}`);
+
+      const auth = this.getAuthClient(adminEmail);
+      const directory = google.admin({ version: 'directory_v1', auth });
+
+      const response = await directory.users.get({
+        userKey: email
+      });
+
+      const user = response.data;
+      
+      const userInfo = {
+        googleId: user.id,
+        email: user.primaryEmail,
+        displayName: user.name?.fullName || user.primaryEmail,
+        firstName: user.name?.givenName || '',
+        lastName: user.name?.familyName || '',
+        photoUrl: user.thumbnailPhotoUrl || null,
+        isAdmin: user.isAdmin || false,
+        suspended: user.suspended || false,
+        orgPath: user.orgUnitPath || '/',
+        lastLogin: user.lastLoginTime || null
+      };
+
+      console.log(`✅ [ADMIN DIRECTORY] Found user: ${userInfo.displayName} (${userInfo.email})`);
+      return userInfo;
+    } catch (error) {
+      console.error(`❌ [ADMIN DIRECTORY] Error fetching user ${email}:`, error.message);
+      console.error('❌ [ADMIN DIRECTORY] Full error:', JSON.stringify(error, null, 2));
+      
+      if (error.code === 404) {
+        console.warn(`⚠️ [ADMIN DIRECTORY] User ${email} not found in directory`);
+      } else if (error.code === 403) {
+        console.error('❌ [ADMIN DIRECTORY] Permission denied - check domain-wide delegation setup');
+      } else if (error.code === 401) {
+        console.error('❌ [ADMIN DIRECTORY] Authentication failed - check service account credentials');
+      }
+      
+      return null;
+    }
+  }
+
+  async listUsers(adminEmail = 'sakshi.jadhav@addcomposites.com', maxResults = 10) {
+    try {
+      console.log(`🔍 [ADMIN DIRECTORY] Listing users (max: ${maxResults})`);
+
+      const auth = this.getAuthClient(adminEmail);
+      const directory = google.admin({ version: 'directory_v1', auth });
+
+      const response = await directory.users.list({
+        customer: 'my_customer',
+        maxResults: maxResults,
+        orderBy: 'email'
+      });
+
+      const users = response.data.users || [];
+      console.log(`✅ [ADMIN DIRECTORY] Found ${users.length} users`);
+      
+      return users.map(user => ({
+        googleId: user.id,
+        email: user.primaryEmail,
+        displayName: user.name?.fullName || user.primaryEmail,
+        isAdmin: user.isAdmin || false
+      }));
+    } catch (error) {
+      console.error('❌ [ADMIN DIRECTORY] Error listing users:', error.message);
+      console.error('❌ [ADMIN DIRECTORY] Full error:', JSON.stringify(error, null, 2));
+      throw error;
     }
   }
 

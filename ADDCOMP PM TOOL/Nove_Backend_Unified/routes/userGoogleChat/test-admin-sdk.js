@@ -6,49 +6,108 @@ const router = express.Router();
 
 /**
  * TEST ENDPOINT: Verify Admin SDK domain-wide delegation is working
- * GET /api/v1/user-google-chat/test-admin-sdk?google_id=XXX&admin_email=YYY
+ * GET /api/v1/user-google-chat/test-admin-sdk?email=XXX&admin_email=YYY
+ * GET /api/v1/user-google-chat/test-admin-sdk?list=true&admin_email=YYY
  */
 router.get('/test-admin-sdk', async (req, res) => {
   try {
-    const { google_id, admin_email = 'sakshi.jadhav@addcomposites.com' } = req.query;
-
-    if (!google_id) {
-      return res.status(400).json(
-        createApiResponse(false, null, createApiError('MISSING_PARAMS', 'google_id is required'))
-      );
-    }
+    const { 
+      email, 
+      google_id, 
+      list = 'false',
+      admin_email = 'sakshi.jadhav@addcomposites.com' 
+    } = req.query;
 
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('🧪 [TEST ADMIN SDK] Starting test...');
-    console.log(`📋 Google ID: ${google_id}`);
     console.log(`👤 Impersonating: ${admin_email}`);
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
-    const userInfo = await adminDirectoryService.getUserByGoogleId(google_id, admin_email);
-
-    if (!userInfo) {
-      console.log('❌ [TEST ADMIN SDK] User not found or error occurred');
-      return res.status(404).json(
-        createApiResponse(false, null, createApiError('USER_NOT_FOUND', 'User not found in directory'))
+    // Test 1: List all users
+    if (list === 'true') {
+      console.log('📋 Test Type: List all users in domain');
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      const users = await adminDirectoryService.listUsers(admin_email, 20);
+      
+      console.log('✅ [TEST ADMIN SDK] Successfully fetched users list');
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      return res.json(
+        createApiResponse(true, {
+          success: true,
+          message: 'Admin SDK is working correctly!',
+          userCount: users.length,
+          users: users
+        })
       );
     }
 
-    console.log('✅ [TEST ADMIN SDK] Successfully fetched user info:');
-    console.log(`   Name: ${userInfo.displayName}`);
-    console.log(`   Email: ${userInfo.email}`);
-    console.log(`   Photo: ${userInfo.photoUrl || 'N/A'}`);
-    console.log(`   Admin: ${userInfo.isAdmin}`);
-    console.log(`   Suspended: ${userInfo.suspended}`);
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    // Test 2: Get user by email
+    if (email) {
+      console.log(`📧 Test Type: Get user by email`);
+      console.log(`📋 Email: ${email}`);
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      const userInfo = await adminDirectoryService.getUserByEmail(email, admin_email);
+      
+      if (!userInfo) {
+        console.log('❌ [TEST ADMIN SDK] User not found or error occurred');
+        return res.status(404).json(
+          createApiResponse(false, null, createApiError('USER_NOT_FOUND', 'User not found in directory'))
+        );
+      }
 
-    res.json(
-      createApiResponse(true, {
-        success: true,
-        message: 'Admin SDK is working correctly!',
-        userInfo,
-        cacheSize: adminDirectoryService.getCacheSize()
-      })
+      console.log('✅ [TEST ADMIN SDK] Successfully fetched user info:');
+      console.log(`   Name: ${userInfo.displayName}`);
+      console.log(`   Email: ${userInfo.email}`);
+      console.log(`   Google ID: ${userInfo.googleId}`);
+      console.log(`   Photo: ${userInfo.photoUrl || 'N/A'}`);
+      console.log(`   Admin: ${userInfo.isAdmin}`);
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+      return res.json(
+        createApiResponse(true, {
+          success: true,
+          message: 'Admin SDK is working correctly!',
+          userInfo
+        })
+      );
+    }
+
+    // Test 3: Get user by Google ID
+    if (google_id) {
+      console.log(`📋 Test Type: Get user by Google ID`);
+      console.log(`📋 Google ID: ${google_id}`);
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      const userInfo = await adminDirectoryService.getUserByGoogleId(google_id, admin_email);
+
+      if (!userInfo) {
+        console.log('❌ [TEST ADMIN SDK] User not found or error occurred');
+        return res.status(404).json(
+          createApiResponse(false, null, createApiError('USER_NOT_FOUND', 'User not found in directory'))
+        );
+      }
+
+      console.log('✅ [TEST ADMIN SDK] Successfully fetched user info:');
+      console.log(`   Name: ${userInfo.displayName}`);
+      console.log(`   Email: ${userInfo.email}`);
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+      return res.json(
+        createApiResponse(true, {
+          success: true,
+          message: 'Admin SDK is working correctly!',
+          userInfo
+        })
+      );
+    }
+
+    // No test type specified
+    return res.status(400).json(
+      createApiResponse(false, null, createApiError('MISSING_PARAMS', 'Please provide email, google_id, or list=true'))
     );
+
   } catch (error) {
     console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.error('❌ [TEST ADMIN SDK] Test failed:', error.message);
