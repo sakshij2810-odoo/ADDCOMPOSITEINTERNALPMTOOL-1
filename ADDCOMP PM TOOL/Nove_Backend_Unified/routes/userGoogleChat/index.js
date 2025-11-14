@@ -269,12 +269,13 @@ router.get('/space/:spaceName/messages', async (req, res) => {
       async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
     );
 
-    // Fetch messages
+    // Fetch messages in reverse chronological order (newest first)
     const { messages, nextPageToken } = await userGoogleChatService.listMessages(
       auth,
       spaceName,
       parseInt(page_size),
-      page_token
+      page_token,
+      'createTime desc' // Get newest messages first
     );
 
     console.log(`✅ [USER GOOGLE CHAT] Retrieved ${messages.length} messages`);

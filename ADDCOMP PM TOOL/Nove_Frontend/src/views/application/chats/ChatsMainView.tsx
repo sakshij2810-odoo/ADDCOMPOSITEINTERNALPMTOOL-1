@@ -42,10 +42,16 @@ const ChatsMainView = () => {
     const handleUserSelect = (selected: IChatParticipant) => {
         if (selectedParticipiant && selectedParticipiant.user_uuid === selected.user_uuid) {
             onParticipantChange(null);
+            // Clear URL when closing chat
+            router.replace('/chats');
         } else if (selected.conversation?.conversation_uuid) {
             onParticipantChange(selected);
+            // Update URL to /chats/{userID}
+            router.replace(`/chats/${selected.user_uuid}`);
         } else {
             onAddNewParticipant(selected);
+            // Update URL for new participant
+            router.replace(`/chats/${selected.user_uuid}`);
         }
     };
 

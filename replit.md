@@ -72,16 +72,19 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Build Tool**: Vite.
 - **Routing**: React Router v6.
 
-**Google Chat Frontend Integration (Google Chat Clone - Updated Nov 7, 2025)**:
+**Google Chat Frontend Integration (Google Chat Clone - Updated Nov 14, 2025)**:
 - **Pure Google Chat Interface**: NOVE chat module is a complete clone of Google Chat, using only Google Chat API for all chat operations
 - **No Internal Storage**: All chat messages, conversations, and data are stored in Google Chat, not in NOVE's database
 - **Custom Hook**: `useGoogleChatSpaces` hook fetches user's Google Chat spaces via `/api/v1/user-google-chat/my-spaces` and converts them to `IChatParticipant` format
 - **Type Extensions**: `IChatTypes.ts` extended with `IGoogleChatSpace` and `google_chat_metadata` field for proper typing
 - **Message Operations**: All message sending uses Google Chat API (`/api/v1/user-google-chat/space/{spaceName}/send-message`)
-- **Message Fetching**: All message history retrieved from Google Chat API with user authentication (`/api/v1/user-google-chat/space/{spaceName}/messages?user_uuid={uuid}`)
+- **Message Fetching**: All message history retrieved from Google Chat API with user authentication, sorted by `createTime desc` to show newest messages first (`/api/v1/user-google-chat/space/{spaceName}/messages?user_uuid={uuid}`)
+- **Admin SDK Integration (Nov 14, 2025)**: Service account with domain-wide delegation enriches all chat messages with real user names and emails using `pravin.luthada@addcomposites.com` as Super Admin impersonation
+- **Real User Names**: Messages display actual user names (e.g., "Vikram Mallya") instead of numeric Google IDs, with email addresses visible
+- **URL Routing**: Opening a chat updates URL to `/chats/{userID}` for shareable direct links to conversations
 - **OAuth Scopes**: Includes `chat.memberships.readonly`, `chat.messages`, `chat.spaces` for complete Google Chat access
-- **DM Partner Enrichment**: Backend automatically enriches Direct Message spaces with partner's name, email, and avatar for better user experience
-- **Visual Features**: Google Chat spaces show appropriate badges (DM/Group/Space) and user avatars in the chat navigation
+- **DM Partner Enrichment**: Backend automatically enriches Direct Message spaces with partner's name, email, and avatar using Admin SDK
+- **Visual Features**: Google Chat spaces show appropriate badges (DM/Group/Space), real user names, and avatars in the chat navigation
 - **Architecture**: NOVE acts as a beautiful UI wrapper over Google Chat API, providing a familiar interface for Google Chat interactions
 - **Authentication Pattern**: Frontend passes `user_uuid` query parameter to all Google Chat endpoints for proper user token retrieval
 - **Re-authentication Required**: Users must sign out and sign in again after OAuth scope updates to grant new permissions
