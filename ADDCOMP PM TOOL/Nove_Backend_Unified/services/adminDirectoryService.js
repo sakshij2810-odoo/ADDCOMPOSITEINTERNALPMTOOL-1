@@ -44,7 +44,7 @@ class AdminDirectoryService {
     }
   }
 
-  getAuthClient(adminEmail = 'sakshi.jadhav@addcomposites.com') {
+  getAuthClient(adminEmail = 'pravin.luthada@addcomposites.com') {
     try {
       console.log('🔑 [ADMIN DIRECTORY] Creating auth client for:', adminEmail);
 
@@ -86,7 +86,7 @@ class AdminDirectoryService {
     }
   }
 
-  async getUserByGoogleId(googleId, adminEmail = 'sakshi.jadhav@addcomposites.com') {
+  async getUserByGoogleId(googleId, adminEmail = 'pravin.luthada@addcomposites.com') {
     try {
       const cacheKey = googleId;
       const cached = this.userCache.get(cacheKey);
@@ -143,7 +143,7 @@ class AdminDirectoryService {
     }
   }
 
-  async getUserByEmail(email, adminEmail = 'sakshi.jadhav@addcomposites.com') {
+  async getUserByEmail(email, adminEmail = 'pravin.luthada@addcomposites.com') {
     try {
       console.log(`🔍 [ADMIN DIRECTORY] Fetching user info for email: ${email}`);
 
@@ -187,7 +187,7 @@ class AdminDirectoryService {
     }
   }
 
-  async listUsers(adminEmail = 'sakshi.jadhav@addcomposites.com', maxResults = 10) {
+  async listUsers(adminEmail = 'pravin.luthada@addcomposites.com', maxResults = 10) {
     try {
       console.log(`🔍 [ADMIN DIRECTORY] Listing users (max: ${maxResults})`);
 
@@ -216,7 +216,7 @@ class AdminDirectoryService {
     }
   }
 
-  async getUsersByGoogleIds(googleIds, adminEmail = 'sakshi.jadhav@addcomposites.com') {
+  async getUsersByGoogleIds(googleIds, adminEmail = 'pravin.luthada@addcomposites.com') {
     try {
       console.log(`🔍 [ADMIN DIRECTORY] Batch fetching ${googleIds.length} users`);
       

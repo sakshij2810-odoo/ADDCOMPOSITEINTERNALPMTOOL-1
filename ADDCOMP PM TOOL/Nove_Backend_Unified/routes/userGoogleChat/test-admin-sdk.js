@@ -15,7 +15,7 @@ router.get('/test-admin-sdk', async (req, res) => {
       email, 
       google_id, 
       list = 'false',
-      admin_email = 'sakshi.jadhav@addcomposites.com' 
+      admin_email = 'pravin.luthada@addcomposites.com' 
     } = req.query;
 
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
