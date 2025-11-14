@@ -63,8 +63,12 @@ export type IChatParticipant = {
             name: string;
             email: string;
             google_user_id: string;
-            avatar_url?: string;
+            avatar_url?: string; // Google Workspace profile picture
             user_uuid?: string | null; // NOVE database user_uuid
+            nove_photo?: string | null; // NOVE internal photo path
+            job_title?: string | null;
+            role_value?: string | null;
+            department?: string | null;
         } | null;
     }
 
@@ -93,8 +97,12 @@ export type IGoogleChatSpace = {
         name: string;
         email: string;
         google_user_id: string;
-        avatar_url?: string;
+        avatar_url?: string; // Google Workspace profile picture
         user_uuid?: string | null; // NOVE database user_uuid
+        nove_photo?: string | null; // NOVE internal photo path
+        job_title?: string | null;
+        role_value?: string | null;
+        department?: string | null;
     } | null;
 };
 

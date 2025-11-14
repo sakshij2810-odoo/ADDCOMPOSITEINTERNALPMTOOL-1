@@ -111,40 +111,53 @@ router.get('/my-spaces', async (req, res) => {
               let partnerName = partner.member.displayName || 'Direct Message';
               let partnerEmail = null;
               
+              // Fetch complete user info from Admin SDK (includes Google profile picture)
+              let partnerGooglePhoto = null;
               try {
                 // IMPORTANT: Always use Super Admin email for domain-wide delegation
                 const adminUserInfo = await adminDirectoryService.getUserByGoogleId(partnerGoogleId, 'pravin.luthada@addcomposites.com');
                 if (adminUserInfo) {
                   partnerName = adminUserInfo.displayName;
                   partnerEmail = adminUserInfo.email;
+                  partnerGooglePhoto = adminUserInfo.photoUrl; // Google Workspace profile picture
+                  console.log(`✅ [USER GOOGLE CHAT] Got Google photo for ${partnerEmail}: ${partnerGooglePhoto ? 'Yes' : 'No'}`);
                 }
               } catch (adminError) {
                 console.warn(`⚠️ [USER GOOGLE CHAT] Admin SDK lookup failed for ${partnerGoogleId}:`, adminError.message);
               }
               
-              // Look up partner's NOVE user_uuid using email
+              // Look up partner's NOVE user data using email
               let partnerUserUuid = null;
+              let partnerNoveData = null;
               if (partnerEmail) {
                 try {
                   const partnerResult = await pool.query(
-                    'SELECT user_uuid FROM users WHERE user_email = $1 AND status = $2',
+                    `SELECT user_uuid, full_name, photo, job_title, role_value, department 
+                     FROM users 
+                     WHERE email = $1 AND status = $2`,
                     [partnerEmail, 'ACTIVE']
                   );
                   if (partnerResult.rows.length > 0) {
-                    partnerUserUuid = partnerResult.rows[0].user_uuid;
-                    console.log(`✅ [USER GOOGLE CHAT] Found NOVE user_uuid for ${partnerEmail}: ${partnerUserUuid}`);
+                    partnerNoveData = partnerResult.rows[0];
+                    partnerUserUuid = partnerNoveData.user_uuid;
+                    console.log(`✅ [USER GOOGLE CHAT] Found NOVE user for ${partnerEmail}: ${partnerNoveData.full_name}`);
                   }
                 } catch (dbError) {
-                  console.warn(`⚠️ [USER GOOGLE CHAT] Failed to lookup user_uuid for ${partnerEmail}:`, dbError.message);
+                  console.warn(`⚠️ [USER GOOGLE CHAT] Failed to lookup NOVE user for ${partnerEmail}:`, dbError.message);
                 }
               }
               
               baseData.dm_partner = {
                 name: partnerName,
-                email: partnerEmail || partner.member.name, // Fallback to resource name
+                email: partnerEmail || partner.member.name,
                 google_user_id: partnerGoogleId,
-                avatar_url: partner.member.avatarUrl || null,
-                user_uuid: partnerUserUuid // NOVE database user_uuid
+                avatar_url: partnerGooglePhoto || partner.member.avatarUrl || null, // Prefer Google Workspace photo
+                user_uuid: partnerUserUuid,
+                // NOVE user enrichment
+                nove_photo: partnerNoveData?.photo || null,
+                job_title: partnerNoveData?.job_title || null,
+                role_value: partnerNoveData?.role_value || null,
+                department: partnerNoveData?.department || null
               };
               
               // Use partner's name as display_name for DMs

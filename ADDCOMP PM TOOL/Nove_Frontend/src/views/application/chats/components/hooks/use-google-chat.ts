@@ -5,6 +5,27 @@ import { IChatParticipant, IGoogleChatSpace } from '../types/IChatTypes';
 const GOOGLE_CHAT_ENDPOINT = server_base_endpoints.google_chat;
 
 /**
+ * Resolve avatar URL with fallback chain:
+ * 1. Google Workspace photo (avatar_url)
+ * 2. NOVE internal photo (nove_photo)
+ * 3. null (will use initials-based Avatar component)
+ */
+const resolveAvatarUrl = (googlePhoto: string | null | undefined, novePhoto: string | null | undefined): string => {
+  if (googlePhoto) {
+    return googlePhoto;
+  }
+  if (novePhoto) {
+    // Handle NOVE photo paths (e.g., "/assets/Employee Images/James Li-Kuligoski.png")
+    // Ensure it's a valid URL - prepend base URL if it's a relative path
+    if (novePhoto.startsWith('/')) {
+      return novePhoto; // Will be resolved by browser relative to app URL
+    }
+    return novePhoto;
+  }
+  return ''; // Empty string will trigger Avatar component to show initials
+};
+
+/**
  * Convert Google Chat Space to IChatParticipant format
  * This allows Google Chat spaces to appear alongside NOVE internal conversations
  */
@@ -32,21 +53,26 @@ const convertGoogleChatSpaceToParticipant = (space: IGoogleChatSpace): IChatPart
   let userEmail = '';
 
   if (space.is_dm && space.dm_partner) {
-    // For DMs, use the partner's name and avatar
+    // For DMs, use the partner's name and avatar with fallback chain
     displayName = space.dm_partner.name || 'Direct Message';
-    avatarUrl = space.dm_partner.avatar_url || '';
+    avatarUrl = resolveAvatarUrl(space.dm_partner.avatar_url, space.dm_partner.nove_photo);
     userEmail = space.dm_partner.email || '';
   } else {
     // For spaces and groups, use display_name
     displayName = space.display_name || space.space_name;
   }
 
+  // Use enriched role and job title from NOVE user data if available (for DMs)
+  const userRole = space.is_dm && space.dm_partner?.role_value 
+    ? space.dm_partner.role_value 
+    : space.space_type; // DIRECT_MESSAGE, SPACE, or GROUP_CHAT
+
   return {
     user_uuid: identifier,
     user_name: displayName,
-    user_role: space.space_type, // DIRECT_MESSAGE, SPACE, or GROUP_CHAT
+    user_role: userRole, // Enriched with NOVE role_value for DMs
     user_email: userEmail,
-    avatar_url: avatarUrl,
+    avatar_url: avatarUrl, // Resolved with fallback chain
     phone_number: '',
     is_online: false, // Not applicable for spaces
     lastOnlineAt: space.create_time || '',
@@ -64,7 +90,7 @@ const convertGoogleChatSpaceToParticipant = (space: IGoogleChatSpace): IChatPart
       is_dm: space.is_dm,
       is_group: space.is_group,
       is_space: space.metadata.is_space,
-      dm_partner: space.dm_partner,
+      dm_partner: space.dm_partner, // Includes enriched NOVE data: job_title, role_value, department
     },
   };
 };

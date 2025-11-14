@@ -82,10 +82,12 @@ The backend is a unified Express.js application (`Nove_Backend_Unified`) combini
 - **Admin SDK Integration (Nov 14, 2025)**: Service account with domain-wide delegation enriches all chat messages with real user names and emails using `pravin.luthada@addcomposites.com` as Super Admin impersonation
 - **Real User Names**: Messages display actual user names (e.g., "Vikram Mallya") instead of numeric Google IDs, with email addresses visible
 - **URL Routing (Nov 14, 2025)**: Opening a chat updates URL to `/chats/{partnerUserID}` showing the chat partner's NOVE user_uuid (e.g., when opening Rushikesh's chat, URL shows Rushikesh's user_uuid). Backend enriches DM partners with NOVE user_uuid by matching email addresses with users table
+- **Profile Pictures (Nov 14, 2025)**: Avatar resolution with fallback chain - Google Workspace photo (Admin SDK `thumbnailPhotoUrl`) → NOVE internal photo → initials-based placeholder. Backend enriches DM partners with both Google and NOVE photos
+- **NOVE User Integration (Nov 14, 2025)**: Chat participants linked with NOVE users/staff module via email matching. Backend fetches full_name, photo, job_title, role_value, department from users table and includes in dm_partner metadata
 - **OAuth Scopes**: Includes `chat.memberships.readonly`, `chat.messages`, `chat.spaces` for complete Google Chat access
-- **DM Partner Enrichment**: Backend automatically enriches Direct Message spaces with partner's name, email, and avatar using Admin SDK
-- **Visual Features**: Google Chat spaces show appropriate badges (DM/Group/Space), real user names, and avatars in the chat navigation
-- **Architecture**: NOVE acts as a beautiful UI wrapper over Google Chat API, providing a familiar interface for Google Chat interactions
+- **DM Partner Enrichment**: Backend automatically enriches Direct Message spaces with partner's Google data (name, email, photo) and NOVE data (user_uuid, job_title, role, department) using Admin SDK + database lookup
+- **Visual Features**: Google Chat spaces show appropriate badges (DM/Group/Space), real user names, profile pictures, and job titles in the chat navigation
+- **Architecture**: NOVE acts as a beautiful UI wrapper over Google Chat API, providing a familiar interface for Google Chat interactions with seamless NOVE user integration
 - **Authentication Pattern**: Frontend passes `user_uuid` query parameter to all Google Chat endpoints for proper user token retrieval
 - **Re-authentication Required**: Users must sign out and sign in again after OAuth scope updates to grant new permissions
 
