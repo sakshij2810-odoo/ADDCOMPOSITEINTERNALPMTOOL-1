@@ -1,0 +1,196 @@
+const express = require('express');
+const router = express.Router();
+const { getPool } = require('../../config/pgPool');
+const { authenticateToken } = require('../../middleware/auth');
+
+router.get('/', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { status, search, limit = 50, offset = 0 } = req.query;
+  
+  try {
+    let query = `
+      SELECT 
+        p.project_uuid,
+        p.name,
+        p.identifier,
+        p.description,
+        p.status,
+        p.is_public,
+        p.start_date,
+        p.due_date,
+        p.progress,
+        p.parent_id,
+        parent.name as parent_name,
+        p.create_ts,
+        p.update_ts,
+        u_created.full_name as created_by_name,
+        u_modified.full_name as modified_by_name,
+        (SELECT COUNT(*) FROM op_members m WHERE m.project_id = p.id) as members_count,
+        (SELECT COUNT(*) FROM op_work_packages wp WHERE wp.project_id = p.id) as work_packages_count
+      FROM op_projects p
+      LEFT JOIN op_projects parent ON p.parent_id = parent.id
+      LEFT JOIN users u_created ON p.created_by_uuid = u_created.user_uuid
+      LEFT JOIN users u_modified ON p.modified_by_uuid = u_modified.user_uuid
+      WHERE 1=1
+    `;
+    
+    const params = [];
+    
+    if (status) {
+      params.push(status);
+      query += ` AND p.status = $${params.length}`;
+    }
+    
+    if (search) {
+      params.push(`%${search}%`);
+      query += ` AND (p.name ILIKE $${params.length} OR p.description ILIKE $${params.length})`;
+    }
+    
+    query += ` ORDER BY p.create_ts DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+    params.push(limit, offset);
+    
+    const result = await pool.query(query, params);
+    
+    const countQuery = `SELECT COUNT(*) FROM op_projects p WHERE 1=1 ${status ? 'AND status = $1' : ''}`;
+    const countResult = await pool.query(countQuery, status ? [status] : []);
+    
+    res.json({
+      success: true,
+      data: result.rows,
+      total: parseInt(countResult.rows[0].count),
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    });
+  } catch (error) {
+    console.error('Error fetching projects:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/:uuid', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { uuid } = req.params;
+  
+  try {
+    const result = await pool.query(`
+      SELECT 
+        p.*,
+        parent.name as parent_name,
+        u_created.full_name as created_by_name,
+        u_modified.full_name as modified_by_name
+      FROM op_projects p
+      LEFT JOIN op_projects parent ON p.parent_id = parent.id
+      LEFT JOIN users u_created ON p.created_by_uuid = u_created.user_uuid
+      LEFT JOIN users u_modified ON p.modified_by_uuid = u_modified.user_uuid
+      WHERE p.project_uuid = $1
+    `, [uuid]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Project not found' });
+    }
+    
+    res.json({
+      success: true,
+      data: result.rows[0]
+    });
+  } catch (error) {
+    console.error('Error fetching project:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { name, identifier, description, status, is_public, start_date, due_date, parent_id } = req.body;
+  const user_uuid = req.user.user_uuid;
+  const user_name = req.user.full_name;
+  
+  try {
+    const result = await pool.query(`
+      INSERT INTO op_projects (
+        name, identifier, description, status, is_public, start_date, due_date, parent_id,
+        created_by_uuid, modified_by_uuid, created_by_name, modified_by_name
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10, $10)
+      RETURNING *
+    `, [name, identifier, description, status || 'active', is_public || false, start_date, due_date, parent_id, user_uuid, user_name]);
+    
+    res.status(201).json({
+      success: true,
+      data: result.rows[0]
+    });
+  } catch (error) {
+    console.error('Error creating project:', error);
+    if (error.constraint === 'op_projects_identifier_key') {
+      return res.status(400).json({ success: false, error: 'Project identifier already exists' });
+    }
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.put('/:uuid', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { uuid } = req.params;
+  const { name, identifier, description, status, is_public, start_date, due_date, parent_id, progress } = req.body;
+  const user_uuid = req.user.user_uuid;
+  const user_name = req.user.full_name;
+  
+  try {
+    const result = await pool.query(`
+      UPDATE op_projects
+      SET 
+        name = COALESCE($1, name),
+        identifier = COALESCE($2, identifier),
+        description = COALESCE($3, description),
+        status = COALESCE($4, status),
+        is_public = COALESCE($5, is_public),
+        start_date = COALESCE($6, start_date),
+        due_date = COALESCE($7, due_date),
+        parent_id = COALESCE($8, parent_id),
+        progress = COALESCE($9, progress),
+        modified_by_uuid = $10,
+        modified_by_name = $11
+      WHERE project_uuid = $12
+      RETURNING *
+    `, [name, identifier, description, status, is_public, start_date, due_date, parent_id, progress, user_uuid, user_name, uuid]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Project not found' });
+    }
+    
+    res.json({
+      success: true,
+      data: result.rows[0]
+    });
+  } catch (error) {
+    console.error('Error updating project:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/:uuid', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { uuid } = req.params;
+  
+  try {
+    const result = await pool.query(`
+      DELETE FROM op_projects
+      WHERE project_uuid = $1
+      RETURNING *
+    `, [uuid]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Project not found' });
+    }
+    
+    res.json({
+      success: true,
+      message: 'Project deleted successfully',
+      data: result.rows[0]
+    });
+  } catch (error) {
+    console.error('Error deleting project:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+module.exports = router;

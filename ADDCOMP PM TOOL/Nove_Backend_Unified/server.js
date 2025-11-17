@@ -7,6 +7,7 @@ const corsMiddleware = require("./middleware/cors");
 const requestLogger = require("./middleware/requestLogger");
 const errorHandler = require("./middleware/errorHandler");
 const { createApiResponse } = require("./utils/apiResponse");
+const { initializeOpenProjectDatabase } = require("./utils/openProject/initDatabase");
 
 const app = express();
 const server = http.createServer(app);
@@ -68,6 +69,7 @@ app.use("/api/v1/conversation", require("./routes/conversations"));
 app.use("/api/v1/google", require("./routes/google"));
 app.use("/api/v1/google-chat", require("./routes/googleChat"));
 app.use("/api/v1/user-google-chat", require("./routes/userGoogleChat"));
+app.use("/api/v1/openproject", require("./routes/openProject"));
 
 app.use(errorHandler);
 
@@ -109,12 +111,14 @@ const shutdown = async (signal) => {
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
-server.listen(PORT, "0.0.0.0", () => {
+server.listen(PORT, "0.0.0.0", async () => {
   console.log(`\n✅ [NOVE] NOVE Platform Unified Backend is running!`);
   console.log(`📡 [NOVE] Server: http://0.0.0.0:${PORT}`);
   console.log(`🌍 [NOVE] External URL: https://${config.replit.domain}`);
   console.log(`🔌 [NOVE] Socket.IO enabled for real-time communication`);
   console.log(`📊 [NOVE] Health check: http://localhost:${PORT}/health\n`);
+  
+  await initializeOpenProjectDatabase();
 });
 
 module.exports = { app, server, io, pool };

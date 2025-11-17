@@ -18,6 +18,7 @@ import { chatsRoutes } from 'src/views/application/chats';
 import { tasksRoutes } from 'src/views/application/tasks';
 import { main_app_routes } from '../paths';
 import { projectsRoutes } from 'src/views/application/projects';
+import { openProjectRoutes } from 'src/views/application/openProject/OpenProject.router';
 import { googleCallbackRoutes } from 'src/views/application/google-callback/GoogleCallback.router';
 import { googleLoginCallbackRoutes } from 'src/views/application/google-login-callback';
 
@@ -59,7 +60,8 @@ export function Router() {
         .concat(dataManagementRoutes)
         .concat(chatsRoutes)
         .concat(tasksRoutes)
-        .concat(projectsRoutes),
+        .concat(projectsRoutes)
+        .concat(openProjectRoutes),
     },
 
     // Auth

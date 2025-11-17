@@ -1,0 +1,42 @@
+const express = require('express');
+const router = express.Router();
+
+const projectsRouter = require('./projects');
+const workPackagesRouter = require('./workPackages');
+const typesRouter = require('./types');
+const statusesRouter = require('./statuses');
+const prioritiesRouter = require('./priorities');
+const timeTrackingRouter = require('./timeTracking');
+const budgetsRouter = require('./budgets');
+const boardsRouter = require('./boards');
+const meetingsRouter = require('./meetings');
+const newsRouter = require('./news');
+const wikiRouter = require('./wiki');
+const forumsRouter = require('./forums');
+const queriesRouter = require('./queries');
+const activitiesRouter = require('./activities');
+
+router.use('/projects', projectsRouter);
+router.use('/work-packages', workPackagesRouter);
+router.use('/types', typesRouter);
+router.use('/statuses', statusesRouter);
+router.use('/priorities', prioritiesRouter);
+router.use('/time-tracking', timeTrackingRouter);
+router.use('/budgets', budgetsRouter);
+router.use('/boards', boardsRouter);
+router.use('/meetings', meetingsRouter);
+router.use('/news', newsRouter);
+router.use('/wiki', wikiRouter);
+router.use('/forums', forumsRouter);
+router.use('/queries', queriesRouter);
+router.use('/activities', activitiesRouter);
+
+router.get('/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'OpenProject module is running',
+    timestamp: new Date().toISOString()
+  });
+});
+
+module.exports = router;
