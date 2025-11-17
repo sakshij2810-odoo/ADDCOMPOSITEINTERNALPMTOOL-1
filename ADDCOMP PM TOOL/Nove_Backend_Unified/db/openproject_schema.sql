@@ -607,11 +607,11 @@ CREATE TABLE IF NOT EXISTS op_notifications (
 -- Projects indexes
 CREATE INDEX IF NOT EXISTS idx_op_projects_parent_id ON op_projects(parent_id);
 CREATE INDEX IF NOT EXISTS idx_op_projects_status ON op_projects(status);
-CREATE INDEX IF NOT EXISTS idx_op_projects_identifier ON op_projects(identifier);
 CREATE INDEX IF NOT EXISTS idx_op_projects_created_by ON op_projects(created_by_uuid);
 CREATE INDEX IF NOT EXISTS idx_op_projects_create_ts ON op_projects(create_ts DESC);
 CREATE INDEX IF NOT EXISTS idx_op_projects_update_ts ON op_projects(update_ts DESC);
 CREATE INDEX IF NOT EXISTS idx_op_projects_status_create_ts ON op_projects(status, create_ts DESC);
+CREATE INDEX IF NOT EXISTS idx_op_projects_identifier_name ON op_projects(COALESCE(identifier, name));
 
 -- Work Packages indexes
 CREATE INDEX IF NOT EXISTS idx_op_work_packages_project_id ON op_work_packages(project_id);

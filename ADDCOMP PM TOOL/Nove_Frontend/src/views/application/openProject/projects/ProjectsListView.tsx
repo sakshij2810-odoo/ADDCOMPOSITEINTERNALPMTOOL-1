@@ -229,6 +229,8 @@ export const ProjectsListView: React.FC = () => {
               <MenuItem value="created_asc">Oldest First</MenuItem>
               <MenuItem value="name_asc">Name (A-Z)</MenuItem>
               <MenuItem value="name_desc">Name (Z-A)</MenuItem>
+              <MenuItem value="identifier_asc">Identifier (A-Z)</MenuItem>
+              <MenuItem value="identifier_desc">Identifier (Z-A)</MenuItem>
               <MenuItem value="updated_desc">Recently Updated</MenuItem>
               <MenuItem value="updated_asc">Least Recently Updated</MenuItem>
             </Select>
@@ -290,7 +292,12 @@ export const ProjectsListView: React.FC = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Chip label={project.identifier} size="small" variant="outlined" />
+                        <Chip 
+                          label={project.identifier || project.name} 
+                          size="small" 
+                          variant={project.identifier ? "outlined" : "filled"}
+                          sx={!project.identifier ? { opacity: 0.6, fontStyle: 'italic' } : {}}
+                        />
                       </TableCell>
                       <TableCell>
                         <Chip 

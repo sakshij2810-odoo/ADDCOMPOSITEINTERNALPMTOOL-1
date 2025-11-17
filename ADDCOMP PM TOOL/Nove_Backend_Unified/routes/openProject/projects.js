@@ -72,6 +72,8 @@ router.get('/', authenticateToken, async (req, res) => {
     const sortMap = {
       'name_asc': 'p.name ASC',
       'name_desc': 'p.name DESC',
+      'identifier_asc': 'COALESCE(p.identifier, p.name) ASC',
+      'identifier_desc': 'COALESCE(p.identifier, p.name) DESC',
       'created_asc': 'p.create_ts ASC',
       'created_desc': 'p.create_ts DESC',
       'updated_asc': 'p.update_ts ASC',
