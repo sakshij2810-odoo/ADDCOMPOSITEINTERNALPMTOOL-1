@@ -608,6 +608,10 @@ CREATE TABLE IF NOT EXISTS op_notifications (
 CREATE INDEX IF NOT EXISTS idx_op_projects_parent_id ON op_projects(parent_id);
 CREATE INDEX IF NOT EXISTS idx_op_projects_status ON op_projects(status);
 CREATE INDEX IF NOT EXISTS idx_op_projects_identifier ON op_projects(identifier);
+CREATE INDEX IF NOT EXISTS idx_op_projects_created_by ON op_projects(created_by_uuid);
+CREATE INDEX IF NOT EXISTS idx_op_projects_create_ts ON op_projects(create_ts DESC);
+CREATE INDEX IF NOT EXISTS idx_op_projects_update_ts ON op_projects(update_ts DESC);
+CREATE INDEX IF NOT EXISTS idx_op_projects_status_create_ts ON op_projects(status, create_ts DESC);
 
 -- Work Packages indexes
 CREATE INDEX IF NOT EXISTS idx_op_work_packages_project_id ON op_work_packages(project_id);
@@ -636,6 +640,7 @@ CREATE INDEX IF NOT EXISTS idx_op_time_entries_spent_on ON op_time_entries(spent
 -- Members indexes
 CREATE INDEX IF NOT EXISTS idx_op_members_project_id ON op_members(project_id);
 CREATE INDEX IF NOT EXISTS idx_op_members_user_uuid ON op_members(user_uuid);
+CREATE INDEX IF NOT EXISTS idx_op_members_project_user ON op_members(project_id, user_uuid);
 
 -- Activities indexes
 CREATE INDEX IF NOT EXISTS idx_op_activities_project_id ON op_activities(project_id);

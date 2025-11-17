@@ -45,6 +45,13 @@
 - ✅ Production-ready logging and error handling
 - ✅ TypeScript type safety throughout frontend
 
+**Latest Enhancements (November 17, 2025 - Priority 1 Items Completed):**
+- ✅ My Projects filter (shows only projects where user is creator or member)
+- ✅ Status filter dropdown (All/Active/Archived/On Hold)
+- ✅ Sort dropdown with 6 options (Name, Created Date, Updated Date - ascending/descending)
+- ✅ Backend support for all filters with optimized SQL queries
+- ✅ Debounced search for better performance
+
 **Next Steps:**
 - Phase 2: Work Packages Module (45 features, 5 weeks estimated)
 - Enhanced project features (hierarchy, templates, dashboards)
@@ -56,7 +63,7 @@
 | Module | Total Features | Completed | In Progress | Not Started | Progress % |
 |--------|---------------|-----------|-------------|-------------|-----------|
 | **Foundation** | 15 | 15 | 0 | 0 | 100% |
-| **Projects** | 24 | 10 | 0 | 14 | 42% |
+| **Projects** | 24 | 13 | 0 | 11 | 54% |
 | **Work Packages** | 45 | 0 | 0 | 45 | 0% |
 | **Gantt Charts** | 18 | 0 | 0 | 18 | 0% |
 | **Boards** | 15 | 0 | 0 | 15 | 0% |
@@ -72,7 +79,7 @@
 | **Activity Feed** | 7 | 0 | 0 | 7 | 0% |
 | **Administration** | 35 | 0 | 0 | 35 | 0% |
 | **API & Integration** | 20 | 0 | 0 | 20 | 0% |
-| **TOTAL** | **288** | **25** | **0** | **263** | **9%** |
+| **TOTAL** | **288** | **28** | **0** | **260** | **10%** |
 
 ---
 
@@ -180,15 +187,15 @@
 
 ### Project Lists & Portfolio
 
-- [ ] **1.32** Global projects list view
-- [ ] **1.33** My projects list view
-- [ ] **1.34** Favorite projects marking
-- [ ] **1.35** Filter projects (by status, custom fields, dates)
-- [ ] **1.36** Sort projects (by name, created date, updated date)
-- [ ] **1.37** Project list columns customization
-- [ ] **1.38** Project cards view (grid layout)
-- [ ] **1.39** Project export (XLS, CSV, PDF)
-- [ ] **1.40** Bulk project operations
+- [x] **1.32** Global projects list view
+- [x] **1.33** My projects list view (filter by current user - creator or member)
+- [ ] **1.34** Favorite projects marking *(Deferred to Phase 1.5)*
+- [x] **1.35** Filter projects (by status with dropdown: All/Active/Archived/On Hold)
+- [x] **1.36** Sort projects (6 options: Newest/Oldest/Name A-Z/Name Z-A/Recently Updated/Least Recently Updated)
+- [ ] **1.37** Project list columns customization *(Deferred to Phase 1.5)*
+- [ ] **1.38** Project cards view (grid layout) *(Deferred to Phase 1.5)*
+- [ ] **1.39** Project export (XLS, CSV, PDF) *(Deferred to Phase 3 - Reporting)*
+- [ ] **1.40** Bulk project operations *(Deferred to Phase 1.5)*
 
 ### Project Dashboard
 
