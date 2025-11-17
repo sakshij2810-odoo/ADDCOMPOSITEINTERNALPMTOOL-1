@@ -124,24 +124,6 @@ export const appNavbarMenuData: INavbarMenu[] = [
   {
     subheader: 'Project Management',
     items: [
-      // {
-      //   title: 'Services/Document Checklists',
-      //   path: main_app_routes.app.documents_and_services,
-      //   icon: ICONS.course,
-      //   modules: [
-      //     MODULE_KEYS.QUESTIONS,
-      //     MODULE_KEYS.QUESTIONS_OPTIONS,
-      //     MODULE_KEYS.ANSWERS,
-      //     MODULE_KEYS.SERVICE,
-      //   ],
-      // },
-
-      // {
-      //   title: 'Programs',
-      //   path: main_app_routes.app.programs.root,
-      //   icon: ICONS.kanban,
-      //   modules: [MODULE_KEYS.NOC_CODES, MODULE_KEYS.CRS_DRAWS, MODULE_KEYS.STUDY_PROGRAM],
-      // },
       {
         title: 'Projects',
         path: main_app_routes.app.projects.root,
@@ -226,6 +208,251 @@ export const appNavbarMenuData: INavbarMenu[] = [
             modules: [MODULE_KEYS.TASKBOARD],
           },
         ],
+      },
+    ],
+  },
+
+  {
+    subheader: 'Open Project Management',
+    items: [
+      {
+        title: 'My Time Tracking',
+        path: main_app_routes.app.tasks.gantt,
+        icon: ICONS.projects,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
+      },
+      {
+        title: 'Projects',
+        path: main_app_routes.app.tasks.board,
+        allowFullAccess: true,
+        icon: ICONS.projects,
+        modules: [MODULE_KEYS.TASKBOARD],
+        children: [
+          {
+            title: 'Active Projects',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'My Projects',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Favourite Projects',
+            path: main_app_routes.app.tasks.create,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Archived Projects',
+            path: main_app_routes.app.tasks.management,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Projects Status',
+            path: main_app_routes.app.tasks.management,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+            children: [
+              {
+                title: 'On Track',
+                path: main_app_routes.app.tasks.gantt,
+                allowFullAccess: true,
+                modules: [MODULE_KEYS.TASKBOARD],
+              },
+              {
+                title: 'Off Track',
+                path: main_app_routes.app.tasks.board,
+                allowFullAccess: true,
+                modules: [MODULE_KEYS.TASKBOARD],
+              },
+              {
+                title: 'At Risk',
+                path: main_app_routes.app.tasks.create,
+                allowFullAccess: true,
+                modules: [MODULE_KEYS.TASKBOARD],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Work Packages',
+        icon: ICONS.projects,
+        path: main_app_routes.app.tasks.create,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
+        children: [
+          {
+            title: 'All Open',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Latest Activity',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Recently Created',
+            path: main_app_routes.app.tasks.create,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Overdue',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Created by me',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Assigned to me',
+            path: main_app_routes.app.tasks.create,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Shared with users',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Shared with me',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+        ],
+      },
+      {
+        title: 'Gantt Charts',
+        icon: ICONS.projects,
+        path: main_app_routes.app.tasks.management,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
+        children: [
+          {
+            title: 'All Open',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Milestones',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+        ],
+      },
+      {
+        title: 'Team Planner',
+        icon: ICONS.projects,
+        path: main_app_routes.app.tasks.calendar,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
+      },
+      {
+        title: 'Boards',
+        icon: ICONS.projects,
+        path: main_app_routes.app.tasks.board,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
+      },
+      {
+        title: 'Meetings',
+        icon: ICONS.projects,
+        path: main_app_routes.app.tasks.create,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
+        children: [
+          {
+            title: 'My meetings',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Recurring meetings',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'All Meetings',
+            path: main_app_routes.app.tasks.create,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Meeting Series',
+            path: main_app_routes.app.tasks.gantt,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+            children: [
+              {
+                title: 'Weekly',
+                path: main_app_routes.app.tasks.gantt,
+                allowFullAccess: true,
+                modules: [MODULE_KEYS.TASKBOARD],
+              },
+            ],
+          },
+          {
+            title: 'Involvement',
+            path: main_app_routes.app.tasks.board,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+            children: [
+              {
+                title: 'Invitations',
+                path: main_app_routes.app.tasks.gantt,
+                allowFullAccess: true,
+                modules: [MODULE_KEYS.TASKBOARD],
+              },
+              {
+                title: 'Attended',
+                path: main_app_routes.app.tasks.board,
+                allowFullAccess: true,
+                modules: [MODULE_KEYS.TASKBOARD],
+              },
+              {
+                title: 'Created by me',
+                path: main_app_routes.app.tasks.create,
+                allowFullAccess: true,
+                modules: [MODULE_KEYS.TASKBOARD],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'News',
+        icon: ICONS.projects,
+        path: main_app_routes.app.tasks.management,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
+      },
+      {
+        title: 'Time & Costs',
+        icon: ICONS.projects,
+        path: main_app_routes.app.tasks.calendar,
+        allowFullAccess: true,
+        modules: [MODULE_KEYS.TASKBOARD],
       },
     ],
   },
