@@ -62,8 +62,12 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
     try {
       setLoadingUsers(true);
       const token = localStorage.getItem('accessToken');
-      const response = await axios.get('/api/v1/user/get-user', {
-        headers: { Authorization: `Bearer ${token}` }
+      const response = await axios.get('/api/v1/company/get-users', {
+        headers: { Authorization: `Bearer ${token}` },
+        params: {
+          pageNo: 1,
+          itemPerPage: 1000
+        }
       });
       
       if (response.data.data) {
@@ -77,13 +81,14 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
   };
 
   const fetchRoles = async () => {
-    // For now, use mock roles until the roles API is implemented
-    setRoles([
-      { id: 1, name: 'Project Manager' },
-      { id: 2, name: 'Developer' },
-      { id: 3, name: 'Designer' },
-      { id: 4, name: 'Viewer' }
-    ]);
+    try {
+      const response = await openProjectService.getRoles();
+      if (response.data) {
+        setRoles(response.data);
+      }
+    } catch (err: any) {
+      console.error('Error fetching roles:', err);
+    }
   };
 
   const handleSubmit = async () => {

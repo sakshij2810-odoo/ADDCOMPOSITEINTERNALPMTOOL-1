@@ -46,6 +46,10 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
       setError(null);
       const response = await openProjectService.getProjectMembers(project.project_uuid);
       
+      console.log('👥 [MEMBERS TAB] Fetched members response:', response);
+      console.log('👥 [MEMBERS TAB] Members data:', response.data);
+      console.log('👥 [MEMBERS TAB] First member ID:', response.data?.[0]?.id);
+      
       if (response.success) {
         setMembers(response.data);
       }
@@ -58,6 +62,16 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
   };
 
   const handleRemoveMember = async (member: ProjectMember) => {
+    console.log('👥 [MEMBERS TAB] Attempting to remove member:', member);
+    console.log('👥 [MEMBERS TAB] Member ID:', member.id);
+    console.log('👥 [MEMBERS TAB] Project UUID:', project.project_uuid);
+    
+    if (!member.id) {
+      console.error('👥 [MEMBERS TAB] ERROR: Member ID is undefined!');
+      setError('Cannot remove member: Missing member ID');
+      return;
+    }
+    
     if (!project.project_uuid || !window.confirm(`Remove ${member.full_name || 'this member'} from the project?`)) {
       return;
     }
