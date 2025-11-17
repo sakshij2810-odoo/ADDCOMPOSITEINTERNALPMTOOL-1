@@ -10,7 +10,8 @@ router.get('/', authenticateToken, async (req, res) => {
   console.log('📁 [OPENPROJECT] Get projects list request received');
   console.log('📁 [OPENPROJECT] Query params:', req.query);
   const pool = getPool();
-  const { status, search, limit = 50, offset = 0 } = req.query;
+  const { status, search, limit = 50, offset = 0, my_projects, sort_by = 'created_desc' } = req.query;
+  const user_uuid = req.user.user_uuid;
   
   try {
     let query = `
@@ -40,26 +41,53 @@ router.get('/', authenticateToken, async (req, res) => {
     `;
     
     const params = [];
+    let countWhere = 'WHERE 1=1';
+    const countParams = [];
     
-    if (status) {
+    if (my_projects === 'true') {
+      params.push(user_uuid);
+      query += ` AND (p.created_by_uuid = $${params.length} OR EXISTS (
+        SELECT 1 FROM op_members m WHERE m.project_id = p.id AND m.user_uuid = $${params.length}
+      ))`;
+      countParams.push(user_uuid);
+      countWhere += ` AND (p.created_by_uuid = $${countParams.length} OR EXISTS (
+        SELECT 1 FROM op_members m WHERE m.project_id = p.id AND m.user_uuid = $${countParams.length}
+      ))`;
+    }
+    
+    if (status && status !== 'all') {
       params.push(status);
       query += ` AND p.status = $${params.length}`;
+      countParams.push(status);
+      countWhere += ` AND p.status = $${countParams.length}`;
     }
     
     if (search) {
       params.push(`%${search}%`);
       query += ` AND (p.name ILIKE $${params.length} OR p.description ILIKE $${params.length})`;
+      countParams.push(`%${search}%`);
+      countWhere += ` AND (p.name ILIKE $${countParams.length} OR p.description ILIKE $${countParams.length})`;
     }
     
-    query += ` ORDER BY p.create_ts DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+    const sortMap = {
+      'name_asc': 'p.name ASC',
+      'name_desc': 'p.name DESC',
+      'created_asc': 'p.create_ts ASC',
+      'created_desc': 'p.create_ts DESC',
+      'updated_asc': 'p.update_ts ASC',
+      'updated_desc': 'p.update_ts DESC'
+    };
+    
+    const orderBy = sortMap[sort_by] || 'p.create_ts DESC';
+    query += ` ORDER BY ${orderBy} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
     params.push(limit, offset);
     
     const result = await pool.query(query, params);
     
-    const countQuery = `SELECT COUNT(*) FROM op_projects p WHERE 1=1 ${status ? 'AND status = $1' : ''}`;
-    const countResult = await pool.query(countQuery, status ? [status] : []);
+    const countQuery = `SELECT COUNT(*) FROM op_projects p ${countWhere}`;
+    const countResult = await pool.query(countQuery, countParams);
     
-    console.log(`✅ [OPENPROJECT] Retrieved ${result.rows.length} projects`);
+    console.log(`✅ [OPENPROJECT] Retrieved ${result.rows.length} projects (my_projects: ${my_projects}, status: ${status}, sort: ${sort_by})`);
     res.json({
       success: true,
       data: result.rows,
