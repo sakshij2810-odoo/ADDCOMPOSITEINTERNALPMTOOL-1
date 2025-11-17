@@ -2,6 +2,12 @@
 
 This project is an internal project management (PM) tool for Addcomposites, designed to replace their existing Odoo-based system. Its primary purpose is human resource optimization through AI-powered daily task generation, simplified mobile-first interfaces, and deep integration with the Google ecosystem (Drive, Calendar, Meet, Chat). The tool aims to ensure every employee has 1-3 clear daily tasks while providing comprehensive project management capabilities for managers. The business vision is to streamline operations, improve employee productivity, and enhance communication within the organization.
 
+**NEW INITIATIVE (Nov 2025)**: OpenProject Module Integration - Clean room reimplementation of OpenProject features within NOVE Platform to provide comprehensive enterprise-grade project management capabilities including Work Packages, Gantt Charts, Boards, Team Planner, Time Tracking, Budgets, Meetings, and more. All features will be built from scratch to maintain NOVE's proprietary license while using OpenProject as a reference for feature design.
+
+# Recent Changes
+
+**OpenProject Module Initiative (Nov 17, 2025)**: 📋 Initiated clean room reimplementation of OpenProject features. Created comprehensive feature tracking document (`openproject-reimplementation-progress.md`) covering 288 features across 17 modules. Strategy: Build from scratch using OpenProject as feature reference only (no code copying) to maintain NOVE's proprietary license. Estimated timeline: 44 weeks for full feature parity.
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
