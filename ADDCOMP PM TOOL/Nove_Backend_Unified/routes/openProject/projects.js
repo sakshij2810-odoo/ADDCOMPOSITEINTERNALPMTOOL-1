@@ -2,8 +2,13 @@ const express = require('express');
 const router = express.Router();
 const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
+const { createApiResponse, createApiError } = require('../../utils/apiResponse');
+
+const membersRouter = require('./members');
 
 router.get('/', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Get projects list request received');
+  console.log('📁 [OPENPROJECT] Query params:', req.query);
   const pool = getPool();
   const { status, search, limit = 50, offset = 0 } = req.query;
   
@@ -54,6 +59,7 @@ router.get('/', authenticateToken, async (req, res) => {
     const countQuery = `SELECT COUNT(*) FROM op_projects p WHERE 1=1 ${status ? 'AND status = $1' : ''}`;
     const countResult = await pool.query(countQuery, status ? [status] : []);
     
+    console.log(`✅ [OPENPROJECT] Retrieved ${result.rows.length} projects`);
     res.json({
       success: true,
       data: result.rows,
@@ -62,12 +68,15 @@ router.get('/', authenticateToken, async (req, res) => {
       offset: parseInt(offset)
     });
   } catch (error) {
-    console.error('Error fetching projects:', error);
-    res.status(500).json({ success: false, error: error.message });
+    console.error('❌ [OPENPROJECT] Error fetching projects:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
   }
 });
 
 router.get('/:uuid', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Get project by UUID request received');
+  console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
+  
   const pool = getPool();
   const { uuid } = req.params;
   
@@ -86,24 +95,34 @@ router.get('/:uuid', authenticateToken, async (req, res) => {
     `, [uuid]);
     
     if (result.rows.length === 0) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
+      console.log('❌ [OPENPROJECT] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
     }
     
+    console.log(`✅ [OPENPROJECT] Project found: ${result.rows[0].name}`);
     res.json({
       success: true,
       data: result.rows[0]
     });
   } catch (error) {
-    console.error('Error fetching project:', error);
-    res.status(500).json({ success: false, error: error.message });
+    console.error('❌ [OPENPROJECT] Error fetching project:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
   }
 });
 
 router.post('/', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Create project request received');
+  console.log('📁 [OPENPROJECT] Request body:', req.body);
+  
   const pool = getPool();
   const { name, identifier, description, status, is_public, start_date, due_date, parent_id } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
+  
+  if (!name || !identifier) {
+    console.log('❌ [OPENPROJECT] Validation error: name and identifier are required');
+    return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'Project name and identifier are required')));
+  }
   
   try {
     const result = await pool.query(`
@@ -114,27 +133,33 @@ router.post('/', authenticateToken, async (req, res) => {
       RETURNING *
     `, [name, identifier, description, status || 'active', is_public || false, start_date, due_date, parent_id, user_uuid, user_name]);
     
+    console.log(`✅ [OPENPROJECT] Project created successfully: ${result.rows[0].name} (${result.rows[0].identifier})`);
     res.status(201).json({
       success: true,
-      data: result.rows[0]
+      data: result.rows[0],
+      message: 'Project created successfully'
     });
   } catch (error) {
-    console.error('Error creating project:', error);
+    console.error('❌ [OPENPROJECT] Error creating project:', error);
     if (error.constraint === 'op_projects_identifier_key') {
-      return res.status(400).json({ success: false, error: 'Project identifier already exists' });
+      return res.status(400).json(createApiResponse(false, null, createApiError('DUPLICATE_IDENTIFIER', 'Project identifier already exists')));
     }
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json(createApiResponse(false, null, createApiError('CREATE_ERROR', error.message)));
   }
 });
 
 router.put('/:uuid', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Update project request received');
+  console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
+  console.log('📁 [OPENPROJECT] Request body:', req.body);
+  
   const pool = getPool();
   const { uuid } = req.params;
   const { name, identifier, description, status, is_public, start_date, due_date, parent_id, progress } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
   
-  try {
+  try{
     const result = await pool.query(`
       UPDATE op_projects
       SET 
@@ -154,20 +179,66 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
     `, [name, identifier, description, status, is_public, start_date, due_date, parent_id, progress, user_uuid, user_name, uuid]);
     
     if (result.rows.length === 0) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
+      console.log('❌ [OPENPROJECT] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
     }
     
+    console.log(`✅ [OPENPROJECT] Project updated successfully: ${result.rows[0].name}`);
     res.json({
       success: true,
+      data: result.rows[0],
+      message: 'Project updated successfully'
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error updating project:', error);
+    if (error.constraint === 'op_projects_identifier_key') {
+      return res.status(400).json(createApiResponse(false, null, createApiError('DUPLICATE_IDENTIFIER', 'Project identifier already exists')));
+    }
+    res.status(500).json(createApiResponse(false, null, createApiError('UPDATE_ERROR', error.message)));
+  }
+});
+
+router.patch('/:uuid/archive', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Archive project request received');
+  console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
+  
+  const pool = getPool();
+  const { uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
+  const user_name = req.user.full_name;
+  
+  try {
+    const result = await pool.query(`
+      UPDATE op_projects
+      SET 
+        status = 'archived',
+        modified_by_uuid = $1,
+        modified_by_name = $2
+      WHERE project_uuid = $3
+      RETURNING *
+    `, [user_uuid, user_name, uuid]);
+    
+    if (result.rows.length === 0) {
+      console.log('❌ [OPENPROJECT] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
+    }
+    
+    console.log(`✅ [OPENPROJECT] Project archived successfully: ${result.rows[0].name}`);
+    res.json({
+      success: true,
+      message: 'Project archived successfully',
       data: result.rows[0]
     });
   } catch (error) {
-    console.error('Error updating project:', error);
-    res.status(500).json({ success: false, error: error.message });
+    console.error('❌ [OPENPROJECT] Error archiving project:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('ARCHIVE_ERROR', error.message)));
   }
 });
 
 router.delete('/:uuid', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Delete project request received');
+  console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
+  
   const pool = getPool();
   const { uuid } = req.params;
   
@@ -179,18 +250,22 @@ router.delete('/:uuid', authenticateToken, async (req, res) => {
     `, [uuid]);
     
     if (result.rows.length === 0) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
+      console.log('❌ [OPENPROJECT] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
     }
     
+    console.log(`✅ [OPENPROJECT] Project deleted successfully: ${result.rows[0].name}`);
     res.json({
       success: true,
       message: 'Project deleted successfully',
       data: result.rows[0]
     });
   } catch (error) {
-    console.error('Error deleting project:', error);
-    res.status(500).json({ success: false, error: error.message });
+    console.error('❌ [OPENPROJECT] Error deleting project:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('DELETE_ERROR', error.message)));
   }
 });
+
+router.use('/', membersRouter);
 
 module.exports = router;
