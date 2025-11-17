@@ -1,5 +1,6 @@
 import { RouteObject } from 'react-router-dom';
 import { OpenProjectLayout, ProjectsListView } from './index';
+import { ProjectDetailsView } from './projects/ProjectDetailsView';
 
 export const openProjectRoutes: RouteObject[] = [
   {
@@ -13,6 +14,10 @@ export const openProjectRoutes: RouteObject[] = [
       {
         path: 'projects',
         element: <ProjectsListView />
+      },
+      {
+        path: 'projects/:uuid',
+        element: <ProjectDetailsView />
       },
       {
         path: 'time-tracking',

@@ -15,38 +15,36 @@ import {
   TextField,
   InputAdornment,
   CircularProgress,
-  Alert
+  Alert,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText
 } from '@mui/material';
 import {
   Add as AddIcon,
   Search as SearchIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
-  Folder as FolderIcon
+  Folder as FolderIcon,
+  MoreVert as MoreVertIcon,
+  Archive as ArchiveIcon,
+  Visibility as VisibilityIcon
 } from '@mui/icons-material';
-import axios from 'axios';
-
-interface Project {
-  project_uuid: string;
-  name: string;
-  identifier: string;
-  description: string;
-  status: string;
-  is_public: boolean;
-  start_date: string;
-  due_date: string;
-  progress: number;
-  members_count: number;
-  work_packages_count: number;
-  created_by_name: string;
-  create_ts: string;
-}
+import { useNavigate } from 'react-router-dom';
+import openProjectService, { Project } from 'src/services/openProjectService';
+import { ProjectFormDialog } from './ProjectFormDialog';
 
 export const ProjectsListView: React.FC = () => {
+  const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   useEffect(() => {
     fetchProjects();
@@ -56,21 +54,84 @@ export const ProjectsListView: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await axios.get('/api/v1/openproject/projects', {
-        params: { search: search || undefined }
+      const response = await openProjectService.getProjects({ 
+        search: search || undefined,
+        status: 'active'
       });
       
-      if (response.data.success) {
-        setProjects(response.data.data);
+      if (response.success) {
+        setProjects(response.data);
       } else {
         setError('Failed to fetch projects');
       }
     } catch (err: any) {
       console.error('Error fetching projects:', err);
-      setError(err.response?.data?.error || 'Failed to fetch projects');
+      setError(err.response?.data?.error?.message || 'Failed to fetch projects');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, project: Project) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedProject(project);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedProject(null);
+  };
+
+  const handleCreateProject = () => {
+    setEditingProject(null);
+    setFormOpen(true);
+  };
+
+  const handleEditProject = (project: Project) => {
+    setEditingProject(project);
+    setFormOpen(true);
+    handleMenuClose();
+  };
+
+  const handleViewProject = (project: Project) => {
+    navigate(`/openproject/projects/${project.project_uuid}`);
+    handleMenuClose();
+  };
+
+  const handleArchiveProject = async (project: Project) => {
+    if (!window.confirm(`Are you sure you want to archive "${project.name}"?`)) {
+      return;
+    }
+
+    try {
+      await openProjectService.archiveProject(project.project_uuid!);
+      fetchProjects();
+      handleMenuClose();
+    } catch (err: any) {
+      console.error('Error archiving project:', err);
+      setError(err.response?.data?.error?.message || 'Failed to archive project');
+    }
+  };
+
+  const handleDeleteProject = async (project: Project) => {
+    if (!window.confirm(`Are you sure you want to permanently delete "${project.name}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      await openProjectService.deleteProject(project.project_uuid!);
+      fetchProjects();
+      handleMenuClose();
+    } catch (err: any) {
+      console.error('Error deleting project:', err);
+      setError(err.response?.data?.error?.message || 'Failed to delete project');
+    }
+  };
+
+  const handleFormSuccess = () => {
+    setFormOpen(false);
+    setEditingProject(null);
+    fetchProjects();
   };
 
   const getStatusColor = (status: string) => {
@@ -91,7 +152,7 @@ export const ProjectsListView: React.FC = () => {
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          onClick={() => {/* TODO: Open create dialog */}}
+          onClick={handleCreateProject}
         >
           New Project
         </Button>
@@ -216,11 +277,11 @@ export const ProjectsListView: React.FC = () => {
                         </Typography>
                       </TableCell>
                       <TableCell align="right">
-                        <IconButton size="small" onClick={() => {/* TODO: Edit */}}>
-                          <EditIcon fontSize="small" />
-                        </IconButton>
-                        <IconButton size="small" onClick={() => {/* TODO: Delete */}}>
-                          <DeleteIcon fontSize="small" />
+                        <IconButton 
+                          size="small" 
+                          onClick={(e) => handleMenuOpen(e, project)}
+                        >
+                          <MoreVertIcon fontSize="small" />
                         </IconButton>
                       </TableCell>
                     </TableRow>
@@ -231,6 +292,44 @@ export const ProjectsListView: React.FC = () => {
           </TableContainer>
         </Card>
       )}
+
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+      >
+        <MenuItem onClick={() => selectedProject && handleViewProject(selectedProject)}>
+          <ListItemIcon>
+            <VisibilityIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>View Details</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => selectedProject && handleEditProject(selectedProject)}>
+          <ListItemIcon>
+            <EditIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => selectedProject && handleArchiveProject(selectedProject)}>
+          <ListItemIcon>
+            <ArchiveIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Archive</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => selectedProject && handleDeleteProject(selectedProject)}>
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <ProjectFormDialog
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onSuccess={handleFormSuccess}
+        project={editingProject}
+      />
     </Box>
   );
 };
