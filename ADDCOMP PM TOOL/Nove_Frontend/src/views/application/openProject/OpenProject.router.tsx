@@ -1,6 +1,14 @@
 import { RouteObject } from 'react-router-dom';
 import { OpenProjectLayout, ProjectsListView } from './index';
 import { ProjectDetailsView } from './projects/ProjectDetailsView';
+import { TimeTrackingView } from './time-tracking/TimeTrackingView';
+import { WorkPackagesView } from './work-packages/WorkPackagesView';
+import { GanttView } from './gantt/GanttView';
+import { TeamPlannerView } from './team-planner/TeamPlannerView';
+import { BoardsView } from './boards/BoardsView';
+import { MeetingsView } from './meetings/MeetingsView';
+import { NewsView } from './news/NewsView';
+import { CostsView } from './costs/CostsView';
 
 export const openProjectRoutes: RouteObject[] = [
   {
@@ -21,35 +29,35 @@ export const openProjectRoutes: RouteObject[] = [
       },
       {
         path: 'time-tracking',
-        element: <div>Time Tracking - Coming Soon</div>
+        element: <TimeTrackingView />
       },
       {
         path: 'work-packages',
-        element: <div>Work Packages - Coming Soon</div>
+        element: <WorkPackagesView />
       },
       {
         path: 'gantt',
-        element: <div>Gantt Charts - Coming Soon</div>
+        element: <GanttView />
       },
       {
         path: 'teams',
-        element: <div>Team Planner - Coming Soon</div>
+        element: <TeamPlannerView />
       },
       {
         path: 'boards',
-        element: <div>Boards - Coming Soon</div>
+        element: <BoardsView />
       },
       {
         path: 'meetings',
-        element: <div>Meetings - Coming Soon</div>
+        element: <MeetingsView />
       },
       {
         path: 'news',
-        element: <div>News - Coming Soon</div>
+        element: <NewsView />
       },
       {
         path: 'costs',
-        element: <div>Time & Costs - Coming Soon</div>
+        element: <CostsView />
       }
     ]
   }
