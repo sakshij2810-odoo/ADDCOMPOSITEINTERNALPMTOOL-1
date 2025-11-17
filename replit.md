@@ -14,11 +14,11 @@ The system utilizes a modular monolith backend, a React-based frontend, and leve
 
 ### Backend (Modular Monolith)
 
-The backend is a unified Express.js application (`Nove_Backend_Unified`) that combines functionalities for authentication, user management, project lifecycle, task generation and management, company information, leads, analytics, security, conversations, and Google Workspace integration. All database access uses `pg Pool` directly instead of Prisma ORM due to workspace path incompatibilities. The OpenProject module foundation phase is complete, including 45 database tables, backend module structure, and automatic database initialization.
+The backend is a unified Express.js application (`Nove_Backend_Unified`) that combines functionalities for authentication, user management, project lifecycle, task generation and management, company information, leads, analytics, security, conversations, and Google Workspace integration. All database access uses `pg Pool` directly instead of Prisma ORM due to workspace path incompatibilities. The OpenProject module foundation phase is complete, including 45 database tables, backend module structure, and automatic database initialization. Phase 1 (Projects Module) Priority 1 enhancements are complete with production-ready filtering (My Projects, status, search), sorting (8 options: name/identifier/created/updated ascending/descending with COALESCE-based seamless blending), and comprehensive performance indexes.
 
 ### Database Design
 
-The primary database is PostgreSQL, accessed via `pg Pool` for raw SQL queries. The schema utilizes fact/dimension tables and includes standardized fields for consistency. Key tables manage user roles, module security, tasks, projects, and company information. The OpenProject module integrates 45 new tables, all prefixed `op_*`, with automatic initialization and seeding.
+The primary database is PostgreSQL, accessed via `pg Pool` for raw SQL queries. The schema utilizes fact/dimension tables and includes standardized fields for consistency. Key tables manage user roles, module security, tasks, projects, and company information. The OpenProject module integrates 45 new tables, all prefixed `op_*`, with automatic initialization and seeding. Production-ready performance indexes include: created_by, timestamps (create_ts, update_ts), status, composite indexes (status+create_ts, project_id+user_uuid), and a functional index on COALESCE(identifier, name) for seamless identifier sorting.
 
 ### Frontend Architecture
 
