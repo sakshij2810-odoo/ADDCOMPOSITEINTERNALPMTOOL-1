@@ -117,6 +117,8 @@ class OpenProjectService {
     search?: string;
     limit?: number;
     offset?: number;
+    my_projects?: string;
+    sort_by?: string;
   }): Promise<ApiResponse<Project[]>> {
     const response = await this.api.get('/projects', { params });
     return response.data;

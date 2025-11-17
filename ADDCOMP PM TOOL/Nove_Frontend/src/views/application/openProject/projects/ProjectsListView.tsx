@@ -19,7 +19,12 @@ import {
   Menu,
   MenuItem,
   ListItemIcon,
-  ListItemText
+  ListItemText,
+  Tabs,
+  Tab,
+  Select,
+  FormControl,
+  InputLabel
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -29,7 +34,9 @@ import {
   Folder as FolderIcon,
   MoreVert as MoreVertIcon,
   Archive as ArchiveIcon,
-  Visibility as VisibilityIcon
+  Visibility as VisibilityIcon,
+  FilterList as FilterListIcon,
+  Sort as SortIcon
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import openProjectService, { Project } from 'src/services/openProjectService';
@@ -45,10 +52,21 @@ export const ProjectsListView: React.FC = () => {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [tabValue, setTabValue] = useState(0);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('created_desc');
 
   useEffect(() => {
     fetchProjects();
-  }, []);
+  }, [tabValue, statusFilter, sortBy]);
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      fetchProjects();
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [search]);
 
   const fetchProjects = async () => {
     try {
@@ -56,7 +74,9 @@ export const ProjectsListView: React.FC = () => {
       setError(null);
       const response = await openProjectService.getProjects({ 
         search: search || undefined,
-        status: 'active'
+        status: statusFilter !== 'all' ? statusFilter : undefined,
+        my_projects: tabValue === 1 ? 'true' : undefined,
+        sort_by: sortBy
       });
       
       if (response.success) {
@@ -158,25 +178,62 @@ export const ProjectsListView: React.FC = () => {
         </Button>
       </Box>
 
-      <Card sx={{ mb: 3, p: 2 }}>
-        <TextField
-          fullWidth
-          placeholder="Search projects..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyPress={(e) => {
-            if (e.key === 'Enter') {
-              fetchProjects();
-            }
-          }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
-          }}
-        />
+      <Card sx={{ mb: 3 }}>
+        <Tabs 
+          value={tabValue} 
+          onChange={(_, newValue) => setTabValue(newValue)}
+          sx={{ borderBottom: 1, borderColor: 'divider' }}
+        >
+          <Tab label="All Projects" />
+          <Tab label="My Projects" />
+        </Tabs>
+
+        <Box sx={{ p: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+          <TextField
+            placeholder="Search projects..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            sx={{ flexGrow: 1, minWidth: 200 }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
+            size="small"
+          />
+
+          <FormControl size="small" sx={{ minWidth: 140 }}>
+            <InputLabel>Status</InputLabel>
+            <Select
+              value={statusFilter}
+              label="Status"
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <MenuItem value="all">All Status</MenuItem>
+              <MenuItem value="active">Active</MenuItem>
+              <MenuItem value="archived">Archived</MenuItem>
+              <MenuItem value="on_hold">On Hold</MenuItem>
+            </Select>
+          </FormControl>
+
+          <FormControl size="small" sx={{ minWidth: 160 }}>
+            <InputLabel>Sort By</InputLabel>
+            <Select
+              value={sortBy}
+              label="Sort By"
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <MenuItem value="created_desc">Newest First</MenuItem>
+              <MenuItem value="created_asc">Oldest First</MenuItem>
+              <MenuItem value="name_asc">Name (A-Z)</MenuItem>
+              <MenuItem value="name_desc">Name (Z-A)</MenuItem>
+              <MenuItem value="updated_desc">Recently Updated</MenuItem>
+              <MenuItem value="updated_asc">Least Recently Updated</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
       </Card>
 
       {error && (
