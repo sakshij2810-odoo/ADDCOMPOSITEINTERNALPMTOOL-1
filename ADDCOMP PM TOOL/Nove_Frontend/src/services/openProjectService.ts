@@ -79,11 +79,12 @@ class OpenProjectService {
 
     this.api.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem('accessToken');
+        const token = localStorage.getItem('jwt_access_token');
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
         console.log(`📡 [OPENPROJECT API] ${config.method?.toUpperCase()} ${config.url}`);
+        console.log(`📡 [OPENPROJECT API] Token present: ${token ? 'YES ✅' : 'NO ❌'}`);
         return config;
       },
       (error) => {
