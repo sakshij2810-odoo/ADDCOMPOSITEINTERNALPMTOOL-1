@@ -131,12 +131,11 @@ export const ProjectsListView: React.FC = () => {
     }
   }, [pagination.pageNumber, pagination.rowsInPerPage]);
 
-
   const fetchProjects = async () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Fetch status counts and projects in parallel
       const [countsResponse, projectsResponse] = await Promise.all([
         openProjectService.getStatusCounts({
@@ -182,7 +181,7 @@ export const ProjectsListView: React.FC = () => {
   };
 
   const handleViewProject = (project: Project) => {
-    navigate(`/openproject/projects/${project.project_uuid}`);
+    navigate(`/openProjects/${project.project_uuid}`);
   };
 
   const handleArchiveProject = async (project: Project) => {
@@ -330,7 +329,7 @@ export const ProjectsListView: React.FC = () => {
         headerName: 'Actions',
         fieldName: '',
         isFirstColumnSticky: true,
-        width: '150px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
           return (
@@ -354,7 +353,7 @@ export const ProjectsListView: React.FC = () => {
         key: 'name',
         headerName: 'Project',
         fieldName: 'name',
-        width: '300px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
           return (
@@ -376,7 +375,7 @@ export const ProjectsListView: React.FC = () => {
         key: 'identifier',
         headerName: 'Identifier',
         fieldName: 'identifier',
-        width: '150px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
           return (
@@ -393,23 +392,17 @@ export const ProjectsListView: React.FC = () => {
         key: 'status',
         headerName: 'Status',
         fieldName: 'status',
-        width: '120px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
-          return (
-            <Chip
-              label={row.status}
-              size="small"
-              color={getStatusColor(row.status)}
-            />
-          );
+          return <Chip label={row.status} size="small" color={getStatusColor(row.status)} />;
         },
       },
       {
         key: 'progress',
         headerName: 'Progress',
         fieldName: 'progress',
-        width: '150px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
           return (
@@ -440,7 +433,7 @@ export const ProjectsListView: React.FC = () => {
         key: 'members_count',
         headerName: 'Members',
         fieldName: 'members_count',
-        width: '100px',
+
         headingAlign: 'center',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
@@ -455,7 +448,7 @@ export const ProjectsListView: React.FC = () => {
         key: 'work_packages_count',
         headerName: 'Work Packages',
         fieldName: 'work_packages_count',
-        width: '140px',
+
         headingAlign: 'center',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
@@ -470,7 +463,7 @@ export const ProjectsListView: React.FC = () => {
         key: 'created_by_name',
         headerName: 'Created By',
         fieldName: 'created_by_name',
-        width: '180px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
           return (
@@ -505,7 +498,11 @@ export const ProjectsListView: React.FC = () => {
           { name: 'Projects' },
         ]}
         action={
-          <Button variant="contained" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleCreateProject}>
+          <Button
+            variant="contained"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={handleCreateProject}
+          >
             New Project
           </Button>
         }
@@ -520,7 +517,9 @@ export const ProjectsListView: React.FC = () => {
 
       <Card>
         <Tabs
-          value={otherCustomStateProperties.status === 'all' ? 'all' : otherCustomStateProperties.status}
+          value={
+            otherCustomStateProperties.status === 'all' ? 'all' : otherCustomStateProperties.status
+          }
           onChange={(event, newValue) => {
             setOtherCustomStateProperties('status', newValue);
           }}

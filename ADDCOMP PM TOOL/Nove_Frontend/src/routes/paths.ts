@@ -57,7 +57,7 @@ export const main_app_routes = {
       root: `${ROOTS.MAIN}/openProjects`,
       dashboard: `${ROOTS.MAIN}/openProjects/dashboard`,
       projectList: `${ROOTS.MAIN}/openProjects/projects-list`,
-      detail: `${ROOTS.MAIN}/openProjects/:id`,
+      detail: `${ROOTS.MAIN}/openProjects/:uuid`,
       timeTracking: `${ROOTS.MAIN}/openProjects/time-tracking`,
       workPackages: `${ROOTS.MAIN}/openProjects/workpackages`,
       gantt: `${ROOTS.MAIN}/openProjects/gantt`,
