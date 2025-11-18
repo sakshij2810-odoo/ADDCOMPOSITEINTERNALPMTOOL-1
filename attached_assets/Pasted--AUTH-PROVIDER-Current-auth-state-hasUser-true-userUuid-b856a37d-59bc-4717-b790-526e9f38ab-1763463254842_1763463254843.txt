@@ -1,0 +1,81 @@
+🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', loading: false, status: 'authenticated', authenticated: true}
+SocketProvider.tsx:61 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'J_1m5EPSLeROqtfqAAAd', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:94 ✅ Socket ready, providing context
+SocketProvider.tsx:95 💬 Chat notifications: []
+index.tsx:86 🔄 [ROUTER] Current routes configuration
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (5) [{…}, {…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+custom-tabs.tsx:12  GET https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material_Tabs.js?v=4efe3e13 net::ERR_ABORTED 504 (Gateway Timeout)Understand this error
+2chunk-NKBGLYTV.js?v=5cf55e9b:903 Uncaught TypeError: Failed to fetch dynamically imported module: https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/projects/ProjectDetailsView.tsxUnderstand this error
+chunk-GJBVD5LX.js?v=5cf55e9b:14032 The above error occurred in the <Route.Provider> component:
+
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=5cf55e9b:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=5cf55e9b:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=5cf55e9b:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=5cf55e9b:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=5cf55e9b:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=5cf55e9b:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx:67:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=5cf55e9b:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JSOG2WI7.js?v=5cf55e9b:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-7YHAMCYV.js?v=5cf55e9b:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JI66BZRR.js?v=5cf55e9b:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=5cf55e9b:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=5cf55e9b:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=5cf55e9b:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=5cf55e9b:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=5cf55e9b:593:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-GJBVD5LX.js?v=5cf55e9b:14032
+update.callback @ chunk-GJBVD5LX.js?v=5cf55e9b:14052
+callCallback @ chunk-GJBVD5LX.js?v=5cf55e9b:11248
+commitUpdateQueue @ chunk-GJBVD5LX.js?v=5cf55e9b:11265
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:17093
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:17969
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19353
+commitRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=5cf55e9b:18760
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18718
+workLoop @ chunk-GJBVD5LX.js?v=5cf55e9b:197
+flushWork @ chunk-GJBVD5LX.js?v=5cf55e9b:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=5cf55e9b:384Understand this error
+chunk-GJBVD5LX.js?v=5cf55e9b:19413 Uncaught TypeError: Failed to fetch dynamically imported module: https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/projects/ProjectDetailsView.tsxUnderstand this error
+SocketProvider.tsx:49 🧹 Cleaning up socket connection
