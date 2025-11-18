@@ -15,6 +15,7 @@ import {
   MenuItem,
   TextField,
   InputAdornment,
+  Stack,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -26,6 +27,12 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import openProjectService, { Project } from 'src/services/openProjectService';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { Iconify } from 'src/components/iconify';
+import { Label } from 'src/components/label';
+import { varAlpha } from 'src/theme/styles';
+import { paths } from 'src/routes/paths';
 import { ProjectFormDialog } from './ProjectFormDialog';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import {
@@ -55,10 +62,16 @@ const SORT_OPTIONS = [
   { value: 'updated_asc', label: 'Least Recently Updated' },
 ];
 
+interface StatusCount {
+  status: string;
+  count: number;
+}
+
 export const ProjectsListView: React.FC = () => {
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [totalRecords, setTotalRecords] = useState(0);
+  const [statusCounts, setStatusCounts] = useState<StatusCount[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -118,23 +131,35 @@ export const ProjectsListView: React.FC = () => {
     }
   }, [pagination.pageNumber, pagination.rowsInPerPage]);
 
+
   const fetchProjects = async () => {
     try {
       setLoading(true);
       setError(null);
       
-      const response = await openProjectService.getProjects({
-        search: debouncedOtherProps.search || undefined,
-        status: debouncedOtherProps.status !== 'all' ? debouncedOtherProps.status : undefined,
-        my_projects: debouncedOtherProps.my_projects ? 'true' : undefined,
-        sort_by: debouncedOtherProps.sort_by,
-        limit: pagination.rowsInPerPage,
-        offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
-      });
+      // Fetch status counts and projects in parallel
+      const [countsResponse, projectsResponse] = await Promise.all([
+        openProjectService.getStatusCounts({
+          my_projects: debouncedOtherProps.my_projects ? 'true' : undefined,
+          search: debouncedOtherProps.search || undefined,
+        }),
+        openProjectService.getProjects({
+          search: debouncedOtherProps.search || undefined,
+          status: debouncedOtherProps.status !== 'all' ? debouncedOtherProps.status : undefined,
+          my_projects: debouncedOtherProps.my_projects ? 'true' : undefined,
+          sort_by: debouncedOtherProps.sort_by,
+          limit: pagination.rowsInPerPage,
+          offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
+        }),
+      ]);
 
-      if (response.success) {
-        setProjects(response.data);
-        setTotalRecords(response.total || response.data.length);
+      if (countsResponse.success) {
+        setStatusCounts(countsResponse.data);
+      }
+
+      if (projectsResponse.success) {
+        setProjects(projectsResponse.data);
+        setTotalRecords(projectsResponse.total || projectsResponse.data.length);
       } else {
         setError('Failed to fetch projects');
       }
@@ -221,37 +246,32 @@ export const ProjectsListView: React.FC = () => {
     onRowDoubleClick: (row: Project) => handleViewProject(row),
 
     tableCommandBarProps: {
-      customCommandBar: (
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Typography variant="h4" sx={{ fontWeight: 600 }}>
-            Projects
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreateProject}>
-            New Project
-          </Button>
-        </Box>
-      ),
       leftItems: {
-        customPlugins: [
-          {
-            key: 'tabs',
-            onRender: () => (
-              <Tabs
-                value={otherCustomStateProperties.my_projects ? 1 : 0}
-                onChange={(_, newValue) => {
-                  setOtherCustomStateProperties('my_projects', newValue === 1);
-                }}
-                sx={{ mr: 2 }}
-              >
-                <Tab label="All Projects" />
-                <Tab label="My Projects" />
-              </Tabs>
-            ),
-          },
-        ],
+        customPlugins: [],
       },
       afterRefreshItems: {
         customPlugins: [
+          {
+            key: 'my-projects-toggle',
+            onRender: () => (
+              <Stack direction="row" spacing={0.5}>
+                <Button
+                  size="small"
+                  variant={!otherCustomStateProperties.my_projects ? 'contained' : 'outlined'}
+                  onClick={() => setOtherCustomStateProperties('my_projects', false)}
+                >
+                  All Projects
+                </Button>
+                <Button
+                  size="small"
+                  variant={otherCustomStateProperties.my_projects ? 'contained' : 'outlined'}
+                  onClick={() => setOtherCustomStateProperties('my_projects', true)}
+                >
+                  My Projects
+                </Button>
+              </Stack>
+            ),
+          },
           {
             key: 'search',
             onRender: () => (
@@ -260,7 +280,7 @@ export const ProjectsListView: React.FC = () => {
                 value={otherCustomStateProperties.search}
                 onChange={(e) => setOtherCustomStateProperties('search', e.target.value)}
                 size="small"
-                sx={{ minWidth: 250 }}
+                sx={{ minWidth: 220 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -272,28 +292,9 @@ export const ProjectsListView: React.FC = () => {
             ),
           },
           {
-            key: 'status-filter',
-            onRender: () => (
-              <FormControl size="small" sx={{ minWidth: 140 }}>
-                <InputLabel>Status</InputLabel>
-                <Select
-                  value={otherCustomStateProperties.status}
-                  label="Status"
-                  onChange={(e) => setOtherCustomStateProperties('status', e.target.value)}
-                >
-                  {STATUS_OPTIONS.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            ),
-          },
-          {
             key: 'sort-filter',
             onRender: () => (
-              <FormControl size="small" sx={{ minWidth: 160 }}>
+              <FormControl size="small" sx={{ minWidth: 180 }}>
                 <InputLabel>Sort By</InputLabel>
                 <Select
                   value={otherCustomStateProperties.sort_by}
@@ -485,8 +486,32 @@ export const ProjectsListView: React.FC = () => {
     ] as IDataTableV2MasterColumn[],
   };
 
+  const getTotalCount = () => {
+    return statusCounts.reduce((sum, item) => sum + item.count, 0) || totalRecords;
+  };
+
+  const getStatusCount = (status: string) => {
+    const countItem = statusCounts.find((item) => item.status === status);
+    return countItem ? countItem.count : 0;
+  };
+
   return (
-    <Box>
+    <DashboardContent metaTitle="Projects">
+      <CustomBreadcrumbs
+        heading="Projects"
+        links={[
+          { name: 'Dashboard', href: paths.dashboard.root },
+          { name: 'OpenProject', href: '/openproject' },
+          { name: 'Projects' },
+        ]}
+        action={
+          <Button variant="contained" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleCreateProject}>
+            New Project
+          </Button>
+        }
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
+
       {error && (
         <Box sx={{ mb: 2, p: 2, bgcolor: 'error.lighter', borderRadius: 1 }}>
           <Typography color="error">{error}</Typography>
@@ -494,6 +519,57 @@ export const ProjectsListView: React.FC = () => {
       )}
 
       <Card>
+        <Tabs
+          value={otherCustomStateProperties.status === 'all' ? 'all' : otherCustomStateProperties.status}
+          onChange={(event, newValue) => {
+            setOtherCustomStateProperties('status', newValue);
+          }}
+          sx={{
+            px: 2.5,
+            boxShadow: (theme) =>
+              `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
+          }}
+        >
+          <Tab
+            key="all"
+            iconPosition="end"
+            value="all"
+            label="All"
+            icon={
+              <Label
+                variant={otherCustomStateProperties.status === 'all' ? 'filled' : 'soft'}
+                color="default"
+              >
+                {getTotalCount()}
+              </Label>
+            }
+          />
+          {STATUS_OPTIONS.filter((opt) => opt.value !== 'all').map((status) => {
+            const count = getStatusCount(status.value);
+
+            return (
+              <Tab
+                key={status.value}
+                iconPosition="end"
+                value={status.value}
+                label={status.label}
+                icon={
+                  <Label
+                    variant={otherCustomStateProperties.status === status.value ? 'filled' : 'soft'}
+                    color={
+                      (status.value === 'active' && 'success') ||
+                      (status.value === 'on_hold' && 'warning') ||
+                      'default'
+                    }
+                  >
+                    {count}
+                  </Label>
+                }
+              />
+            );
+          })}
+        </Tabs>
+
         <DataTableV2 {...projectsTableProps} />
       </Card>
 
@@ -503,6 +579,6 @@ export const ProjectsListView: React.FC = () => {
         onSuccess={handleFormSuccess}
         project={editingProject}
       />
-    </Box>
+    </DashboardContent>
   );
 };

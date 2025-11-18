@@ -117,6 +117,14 @@ class OpenProjectService {
     return response.data;
   }
 
+  async getStatusCounts(params?: {
+    my_projects?: string;
+    search?: string;
+  }): Promise<ApiResponse<Array<{ status: string; count: number }>>> {
+    const response = await this.api.get('/projects/status-counts', { params });
+    return response.data;
+  }
+
   async getProjectByUuid(uuid: string): Promise<ApiResponse<Project>> {
     const response = await this.api.get(`/projects/${uuid}`);
     return response.data;

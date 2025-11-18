@@ -6,6 +6,52 @@ const { createApiResponse, createApiError } = require('../../utils/apiResponse')
 
 const membersRouter = require('./members');
 
+router.get('/status-counts', authenticateToken, async (req, res) => {
+  console.log('📊 [OPENPROJECT] Get project status counts request received');
+  console.log('📊 [OPENPROJECT] Query params:', req.query);
+  const pool = getPool();
+  const { my_projects, search } = req.query;
+  const user_uuid = req.user.user_uuid;
+  
+  try {
+    let whereClause = 'WHERE 1=1';
+    const params = [];
+    
+    if (my_projects === 'true') {
+      params.push(user_uuid);
+      whereClause += ` AND (p.created_by_uuid = $${params.length} OR EXISTS (
+        SELECT 1 FROM op_members m WHERE m.project_id = p.id AND m.user_uuid = $${params.length}
+      ))`;
+    }
+    
+    if (search) {
+      params.push(`%${search}%`);
+      whereClause += ` AND (p.name ILIKE $${params.length} OR p.identifier ILIKE $${params.length} OR p.description ILIKE $${params.length})`;
+    }
+    
+    const query = `
+      SELECT 
+        status,
+        COUNT(*)::integer as count
+      FROM op_projects p
+      ${whereClause}
+      GROUP BY status
+      ORDER BY status
+    `;
+    
+    const result = await pool.query(query, params);
+    
+    console.log(`✅ [OPENPROJECT] Retrieved status counts (my_projects: ${my_projects}, search: ${search}): ${JSON.stringify(result.rows)}`);
+    res.json({
+      success: true,
+      data: result.rows
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error fetching status counts:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
+  }
+});
+
 router.get('/', authenticateToken, async (req, res) => {
   console.log('📁 [OPENPROJECT] Get projects list request received');
   console.log('📁 [OPENPROJECT] Query params:', req.query);
@@ -64,9 +110,9 @@ router.get('/', authenticateToken, async (req, res) => {
     
     if (search) {
       params.push(`%${search}%`);
-      query += ` AND (p.name ILIKE $${params.length} OR p.description ILIKE $${params.length})`;
+      query += ` AND (p.name ILIKE $${params.length} OR p.identifier ILIKE $${params.length} OR p.description ILIKE $${params.length})`;
       countParams.push(`%${search}%`);
-      countWhere += ` AND (p.name ILIKE $${countParams.length} OR p.description ILIKE $${countParams.length})`;
+      countWhere += ` AND (p.name ILIKE $${countParams.length} OR p.identifier ILIKE $${countParams.length} OR p.description ILIKE $${countParams.length})`;
     }
     
     const sortMap = {
