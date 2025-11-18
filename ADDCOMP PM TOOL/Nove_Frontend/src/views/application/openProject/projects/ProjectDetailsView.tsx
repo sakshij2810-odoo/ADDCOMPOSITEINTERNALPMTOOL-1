@@ -4,33 +4,39 @@ import {
   Card,
   Typography,
   Button,
-  Tab,
-  Tabs,
   CircularProgress,
   Alert,
   Chip,
   Grid,
   Breadcrumbs,
-  Link
+  Link,
+  Stack,
+  ButtonBase
 } from '@mui/material';
 import {
   Edit as EditIcon,
   Archive as ArchiveIcon,
   ArrowBack as ArrowBackIcon,
   Home as HomeIcon,
-  Folder as FolderIcon
+  Folder as FolderIcon,
+  Dashboard as OverviewIcon,
+  People as MembersIcon,
+  Settings as SettingsIcon
 } from '@mui/icons-material';
 import { useParams, useNavigate, Link as RouterLink } from 'react-router-dom';
+import { alpha } from '@mui/material/styles';
 import openProjectService, { Project } from 'src/services/openProjectService';
 import { ProjectFormDialog } from './ProjectFormDialog';
 import { ProjectOverviewTab } from './tabs/ProjectOverviewTab';
 import { ProjectMembersTab } from './tabs/ProjectMembersTab';
 import { ProjectSettingsTab } from './tabs/ProjectSettingsTab';
 
+type TabType = 'overview' | 'members' | 'settings';
+
 export const ProjectDetailsView: React.FC = () => {
   const { uuid } = useParams<{ uuid: string }>();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -171,24 +177,49 @@ export const ProjectDetailsView: React.FC = () => {
         </Box>
       </Box>
 
-      {/* Tabs */}
-      <Card sx={{ mb: 3 }}>
-        <Tabs
-          value={activeTab}
-          onChange={(e, newValue) => setActiveTab(newValue)}
-          variant="fullWidth"
-          sx={{ borderBottom: 1, borderColor: 'divider' }}
+      {/* Horizontal Navigation Tabs */}
+      <Box
+        sx={{
+          borderBottom: 1,
+          borderColor: 'divider',
+          mb: 3,
+          bgcolor: 'background.paper'
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={0}
+          sx={{
+            px: 2,
+            minHeight: 48,
+            alignItems: 'center'
+          }}
         >
-          <Tab label="Overview" />
-          <Tab label="Members" />
-          <Tab label="Settings" />
-        </Tabs>
-      </Card>
+          <NavTab
+            icon={<OverviewIcon />}
+            label="Overview"
+            active={activeTab === 'overview'}
+            onClick={() => setActiveTab('overview')}
+          />
+          <NavTab
+            icon={<MembersIcon />}
+            label="Members"
+            active={activeTab === 'members'}
+            onClick={() => setActiveTab('members')}
+          />
+          <NavTab
+            icon={<SettingsIcon />}
+            label="Settings"
+            active={activeTab === 'settings'}
+            onClick={() => setActiveTab('settings')}
+          />
+        </Stack>
+      </Box>
 
       {/* Tab Content */}
-      {activeTab === 0 && <ProjectOverviewTab project={project} onRefresh={fetchProject} />}
-      {activeTab === 1 && <ProjectMembersTab project={project} onRefresh={fetchProject} />}
-      {activeTab === 2 && <ProjectSettingsTab project={project} onRefresh={fetchProject} />}
+      {activeTab === 'overview' && <ProjectOverviewTab project={project} onRefresh={fetchProject} />}
+      {activeTab === 'members' && <ProjectMembersTab project={project} onRefresh={fetchProject} />}
+      {activeTab === 'settings' && <ProjectSettingsTab project={project} onRefresh={fetchProject} />}
 
       {/* Edit Dialog */}
       <ProjectFormDialog
@@ -201,5 +232,55 @@ export const ProjectDetailsView: React.FC = () => {
         project={project}
       />
     </Box>
+  );
+};
+
+interface NavTabProps {
+  icon: React.ReactNode;
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}
+
+const NavTab: React.FC<NavTabProps> = ({ icon, label, active, onClick }) => {
+  return (
+    <ButtonBase
+      onClick={onClick}
+      sx={{
+        px: 2,
+        py: 1.5,
+        minHeight: 48,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+        borderRadius: 0,
+        position: 'relative',
+        color: active ? 'primary.main' : 'text.secondary',
+        fontWeight: active ? 600 : 400,
+        fontSize: '0.875rem',
+        transition: 'all 0.2s',
+        '&:hover': {
+          color: 'primary.main',
+          bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
+        },
+        '&::after': active ? {
+          content: '""',
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 2,
+          bgcolor: 'primary.main',
+        } : {},
+        '& .MuiSvgIcon-root': {
+          fontSize: 20,
+        },
+      }}
+    >
+      {icon}
+      <Typography variant="body2" sx={{ fontWeight: 'inherit' }}>
+        {label}
+      </Typography>
+    </ButtonBase>
   );
 };
