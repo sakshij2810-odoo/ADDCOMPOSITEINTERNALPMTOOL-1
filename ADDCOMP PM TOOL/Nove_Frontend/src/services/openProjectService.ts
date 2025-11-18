@@ -1,13 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
-
-const REPLIT_DEV_DOMAINS = import.meta.env.VITE_REPLIT_DEV_DOMAINS?.split(',') || [];
-
-const getAPIUrl = (): string => {
-  if (import.meta.env.MODE === 'development' && REPLIT_DEV_DOMAINS.length > 0) {
-    return `https://${REPLIT_DEV_DOMAINS[0]}`;
-  }
-  return import.meta.env.VITE_API_URL || 'http://localhost:3000';
-};
+import { CONFIG } from 'src/config-global';
 
 export interface Project {
   id?: number;
@@ -76,7 +68,7 @@ class OpenProjectService {
   private baseURL: string;
 
   constructor() {
-    this.baseURL = `${getAPIUrl()}/api/v1/openproject`;
+    this.baseURL = `${CONFIG.serverBaseUrl}/api/v1/openproject`;
     
     this.api = axios.create({
       baseURL: this.baseURL,

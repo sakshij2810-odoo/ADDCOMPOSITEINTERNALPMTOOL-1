@@ -217,63 +217,63 @@ export const appNavbarMenuData: INavbarMenu[] = [
     items: [
       {
         title: 'My Time Tracking',
-        path: main_app_routes.app.tasks.gantt,
+        path: main_app_routes.app.openProjects.timeTracking,
         icon: ICONS.projects,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
       },
       {
         title: 'Projects',
-        path: main_app_routes.app.tasks.board,
+        path: main_app_routes.app.openProjects.projectList,
         allowFullAccess: true,
         icon: ICONS.projects,
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
           {
             title: 'Active Projects',
-            path: main_app_routes.app.tasks.gantt,
+            path: main_app_routes.app.openProjects.projectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'My Projects',
-            path: main_app_routes.app.tasks.board,
+            path: main_app_routes.app.openProjects.projectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'Favourite Projects',
-            path: main_app_routes.app.tasks.create,
+            path: main_app_routes.app.openProjects.projectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'Archived Projects',
-            path: main_app_routes.app.tasks.management,
+            path: main_app_routes.app.openProjects.projectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'Projects Status',
-            path: main_app_routes.app.tasks.management,
+            path: main_app_routes.app.openProjects.projectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
             children: [
               {
                 title: 'On Track',
-                path: main_app_routes.app.tasks.gantt,
+                path: main_app_routes.app.openProjects.gantt,
                 allowFullAccess: true,
                 modules: [MODULE_KEYS.TASKBOARD],
               },
               {
                 title: 'Off Track',
-                path: main_app_routes.app.tasks.board,
+                path: main_app_routes.app.openProjects.board,
                 allowFullAccess: true,
                 modules: [MODULE_KEYS.TASKBOARD],
               },
               {
                 title: 'At Risk',
-                path: main_app_routes.app.tasks.create,
+                path: main_app_routes.app.openProjects.projectList,
                 allowFullAccess: true,
                 modules: [MODULE_KEYS.TASKBOARD],
               },
@@ -284,13 +284,13 @@ export const appNavbarMenuData: INavbarMenu[] = [
       {
         title: 'Work Packages',
         icon: ICONS.projects,
-        path: main_app_routes.app.tasks.create,
+        path: main_app_routes.app.openProjects.workPackages,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
           {
             title: 'All Open',
-            path: main_app_routes.app.tasks.gantt,
+            path: main_app_routes.app.openProjects.workPackages,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
@@ -341,19 +341,19 @@ export const appNavbarMenuData: INavbarMenu[] = [
       {
         title: 'Gantt Charts',
         icon: ICONS.projects,
-        path: main_app_routes.app.tasks.management,
+        path: main_app_routes.app.openProjects.gantt,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
           {
             title: 'All Open',
-            path: main_app_routes.app.tasks.gantt,
+            path: main_app_routes.app.openProjects.gantt,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'Milestones',
-            path: main_app_routes.app.tasks.board,
+            path: main_app_routes.app.openProjects.board,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
@@ -362,27 +362,27 @@ export const appNavbarMenuData: INavbarMenu[] = [
       {
         title: 'Team Planner',
         icon: ICONS.projects,
-        path: main_app_routes.app.tasks.calendar,
+        path: main_app_routes.app.openProjects.teamPlanner,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
       },
       {
         title: 'Boards',
         icon: ICONS.projects,
-        path: main_app_routes.app.tasks.board,
+        path: main_app_routes.app.openProjects.board,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
       },
       {
         title: 'Meetings',
         icon: ICONS.projects,
-        path: main_app_routes.app.tasks.create,
+        path: main_app_routes.app.openProjects.meetings,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
           {
             title: 'My meetings',
-            path: main_app_routes.app.tasks.gantt,
+            path: main_app_routes.app.openProjects.meetings,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
@@ -443,14 +443,14 @@ export const appNavbarMenuData: INavbarMenu[] = [
       {
         title: 'News',
         icon: ICONS.projects,
-        path: main_app_routes.app.tasks.management,
+        path: main_app_routes.app.openProjects.news,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
       },
       {
         title: 'Time & Costs',
         icon: ICONS.projects,
-        path: main_app_routes.app.tasks.calendar,
+        path: main_app_routes.app.openProjects.cost,
         allowFullAccess: true,
         modules: [MODULE_KEYS.TASKBOARD],
       },
