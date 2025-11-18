@@ -69,7 +69,7 @@ export function Router() {
 
     // Google OAuth Callback (accessible without auth)
     ...googleCallbackRoutes,
-    
+
     // Google OAuth Login Callback (accessible without auth)
     ...googleLoginCallbackRoutes,
 
