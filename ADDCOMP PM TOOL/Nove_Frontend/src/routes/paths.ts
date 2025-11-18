@@ -51,6 +51,23 @@ export const main_app_routes = {
       projectActivities: `${ROOTS.MAIN}/projects/projects-activities`,
       management: `${ROOTS.MAIN}/projects/management`,
     },
+
+    // Open Project Management routes
+    openProjects: {
+      root: `${ROOTS.MAIN}/openProjects`,
+      dashboard: `${ROOTS.MAIN}/openProjects/dashboard`,
+      projectList: `${ROOTS.MAIN}/openProjects/projects-list`,
+      create: `${ROOTS.MAIN}/openProjects/create`,
+      detail: `${ROOTS.MAIN}/openProjects/:id`,
+      edit: `${ROOTS.MAIN}/openProjects/:id/edit`,
+      board: `${ROOTS.MAIN}/openProjects/board`,
+      calendar: `${ROOTS.MAIN}/openProjects/calendar`,
+      templates: `${ROOTS.MAIN}/openProjects/templates`,
+      bulkEdit: `${ROOTS.MAIN}/openProjects/bulk-edit`,
+      projectActivities: `${ROOTS.MAIN}/openProjects/projects-activities`,
+      management: `${ROOTS.MAIN}/openProjects/management`,
+    },
+
     // Task Management routes
     tasks: {
       root: `${ROOTS.MAIN}/tasks`,
