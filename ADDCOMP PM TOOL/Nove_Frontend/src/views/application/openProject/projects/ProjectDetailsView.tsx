@@ -5,6 +5,7 @@ import {
   Typography,
   Button,
   Tab,
+  Tabs,
   CircularProgress,
   Alert,
   Chip,
@@ -20,8 +21,6 @@ import {
   Folder as FolderIcon
 } from '@mui/icons-material';
 import { useParams, useNavigate, Link as RouterLink } from 'react-router-dom';
-import { useTabs } from 'src/hooks/use-tabs';
-import { CustomTabs } from 'src/components/custom-tabs';
 import openProjectService, { Project } from 'src/services/openProjectService';
 import { ProjectFormDialog } from './ProjectFormDialog';
 import { ProjectOverviewTab } from './tabs/ProjectOverviewTab';
@@ -31,7 +30,7 @@ import { ProjectSettingsTab } from './tabs/ProjectSettingsTab';
 export const ProjectDetailsView: React.FC = () => {
   const { uuid } = useParams<{ uuid: string }>();
   const navigate = useNavigate();
-  const tabs = useTabs('overview');
+  const [activeTab, setActiveTab] = useState(0);
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -174,26 +173,22 @@ export const ProjectDetailsView: React.FC = () => {
 
       {/* Tabs */}
       <Card sx={{ mb: 3 }}>
-        <CustomTabs
-          value={tabs.value}
-          onChange={tabs.onChange}
+        <Tabs
+          value={activeTab}
+          onChange={(e, newValue) => setActiveTab(newValue)}
           variant="fullWidth"
-          slotProps={{ tab: { px: 0 } }}
+          sx={{ borderBottom: 1, borderColor: 'divider' }}
         >
-          {[
-            { value: 'overview', label: 'Overview' },
-            { value: 'members', label: 'Members' },
-            { value: 'settings', label: 'Settings' },
-          ].map((tab) => (
-            <Tab key={tab.value} value={tab.value} label={tab.label} />
-          ))}
-        </CustomTabs>
+          <Tab label="Overview" />
+          <Tab label="Members" />
+          <Tab label="Settings" />
+        </Tabs>
       </Card>
 
       {/* Tab Content */}
-      {tabs.value === 'overview' && <ProjectOverviewTab project={project} onRefresh={fetchProject} />}
-      {tabs.value === 'members' && <ProjectMembersTab project={project} onRefresh={fetchProject} />}
-      {tabs.value === 'settings' && <ProjectSettingsTab project={project} onRefresh={fetchProject} />}
+      {activeTab === 0 && <ProjectOverviewTab project={project} onRefresh={fetchProject} />}
+      {activeTab === 1 && <ProjectMembersTab project={project} onRefresh={fetchProject} />}
+      {activeTab === 2 && <ProjectSettingsTab project={project} onRefresh={fetchProject} />}
 
       {/* Edit Dialog */}
       <ProjectFormDialog
