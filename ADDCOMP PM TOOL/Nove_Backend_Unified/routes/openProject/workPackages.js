@@ -2,13 +2,439 @@ const express = require('express');
 const router = express.Router();
 const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
+const { createApiResponse, createApiError } = require('../../utils/apiResponse');
 
-router.get('/', authenticateToken, async (req, res) => {
-  res.json({
-    success: true,
-    data: [],
-    message: 'Work Packages endpoint - To be implemented'
-  });
+// Get all work packages for a project with filtering
+router.get('/projects/:project_uuid/work-packages', authenticateToken, async (req, res) => {
+  console.log('📋 [WORK PACKAGES] Get work packages request received');
+  console.log('📋 [WORK PACKAGES] Project UUID:', req.params.project_uuid);
+  console.log('📋 [WORK PACKAGES] Query params:', req.query);
+  
+  const pool = getPool();
+  const { project_uuid } = req.params;
+  const {
+    type_id,
+    status_id,
+    priority_id,
+    assigned_to_uuid,
+    search,
+    limit = 100,
+    offset = 0,
+    sort_by = 'created',
+    sort_order = 'desc'
+  } = req.query;
+  
+  try {
+    // Build WHERE clause
+    const conditions = ['wp.project_id = (SELECT id FROM op_projects WHERE project_uuid = $1)'];
+    const params = [project_uuid];
+    let paramIndex = 2;
+    
+    if (type_id) {
+      conditions.push(`wp.type_id = $${paramIndex}`);
+      params.push(type_id);
+      paramIndex++;
+    }
+    
+    if (status_id) {
+      conditions.push(`wp.status_id = $${paramIndex}`);
+      params.push(status_id);
+      paramIndex++;
+    }
+    
+    if (priority_id) {
+      conditions.push(`wp.priority_id = $${paramIndex}`);
+      params.push(priority_id);
+      paramIndex++;
+    }
+    
+    if (assigned_to_uuid) {
+      conditions.push(`wp.assigned_to_uuid = $${paramIndex}`);
+      params.push(assigned_to_uuid);
+      paramIndex++;
+    }
+    
+    if (search) {
+      conditions.push(`(wp.subject ILIKE $${paramIndex} OR wp.description ILIKE $${paramIndex})`);
+      params.push(`%${search}%`);
+      paramIndex++;
+    }
+    
+    const whereClause = conditions.join(' AND ');
+    
+    // Build ORDER BY clause
+    const sortColumns = {
+      'created': 'wp.create_ts',
+      'updated': 'wp.update_ts',
+      'subject': 'wp.subject',
+      'priority': 'p.position',
+      'status': 's.position',
+      'due_date': 'wp.due_date'
+    };
+    
+    const sortColumn = sortColumns[sort_by] || 'wp.create_ts';
+    const sortDirection = sort_order.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
+    
+    // Get work packages with all relations
+    const result = await pool.query(`
+      SELECT 
+        wp.id,
+        wp.wp_uuid,
+        wp.project_id,
+        wp.subject,
+        wp.description,
+        wp.start_date,
+        wp.due_date,
+        wp.estimated_hours,
+        wp.remaining_hours,
+        wp.done_ratio,
+        wp.closed_on,
+        wp.parent_id,
+        wp.create_ts,
+        wp.update_ts,
+        t.id as type_id,
+        t.name as type_name,
+        t.color as type_color,
+        s.id as status_id,
+        s.name as status_name,
+        s.color as status_color,
+        s.is_closed as status_is_closed,
+        p.id as priority_id,
+        p.name as priority_name,
+        p.color as priority_color,
+        wp.assigned_to_uuid,
+        u_assigned.full_name as assigned_to_name,
+        u_assigned.photo as assigned_to_photo,
+        wp.author_uuid,
+        u_author.full_name as author_name,
+        wp.created_by_name,
+        wp.modified_by_name,
+        parent_wp.subject as parent_subject
+      FROM op_work_packages wp
+      LEFT JOIN op_types t ON wp.type_id = t.id
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
+      LEFT JOIN op_priorities p ON wp.priority_id = p.id
+      LEFT JOIN users u_assigned ON wp.assigned_to_uuid = u_assigned.user_uuid
+      LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
+      LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
+      WHERE ${whereClause}
+      ORDER BY ${sortColumn} ${sortDirection}
+      LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
+    `, [...params, parseInt(limit), parseInt(offset)]);
+    
+    // Get total count
+    const countResult = await pool.query(`
+      SELECT COUNT(*) as total
+      FROM op_work_packages wp
+      WHERE ${whereClause}
+    `, params);
+    
+    console.log(`✅ [WORK PACKAGES] Retrieved ${result.rows.length} work packages`);
+    res.json({
+      success: true,
+      data: result.rows,
+      total: parseInt(countResult.rows[0].total),
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    });
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error fetching work packages:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
+  }
+});
+
+// Get single work package by UUID
+router.get('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
+  console.log('📋 [WORK PACKAGES] Get work package by UUID request received');
+  console.log('📋 [WORK PACKAGES] WP UUID:', req.params.wp_uuid);
+  
+  const pool = getPool();
+  const { wp_uuid } = req.params;
+  
+  try {
+    const result = await pool.query(`
+      SELECT 
+        wp.id,
+        wp.wp_uuid,
+        wp.project_id,
+        wp.subject,
+        wp.description,
+        wp.start_date,
+        wp.due_date,
+        wp.estimated_hours,
+        wp.remaining_hours,
+        wp.done_ratio,
+        wp.closed_on,
+        wp.parent_id,
+        wp.create_ts,
+        wp.update_ts,
+        t.id as type_id,
+        t.name as type_name,
+        t.color as type_color,
+        s.id as status_id,
+        s.name as status_name,
+        s.color as status_color,
+        s.is_closed as status_is_closed,
+        p.id as priority_id,
+        p.name as priority_name,
+        p.color as priority_color,
+        wp.assigned_to_uuid,
+        u_assigned.full_name as assigned_to_name,
+        u_assigned.photo as assigned_to_photo,
+        wp.author_uuid,
+        u_author.full_name as author_name,
+        wp.created_by_name,
+        wp.modified_by_name,
+        parent_wp.subject as parent_subject,
+        proj.project_uuid,
+        proj.name as project_name,
+        proj.identifier as project_identifier
+      FROM op_work_packages wp
+      LEFT JOIN op_types t ON wp.type_id = t.id
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
+      LEFT JOIN op_priorities p ON wp.priority_id = p.id
+      LEFT JOIN users u_assigned ON wp.assigned_to_uuid = u_assigned.user_uuid
+      LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
+      LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
+      LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      WHERE wp.wp_uuid = $1
+    `, [wp_uuid]);
+    
+    if (result.rows.length === 0) {
+      console.log('❌ [WORK PACKAGES] Work package not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
+    }
+    
+    console.log(`✅ [WORK PACKAGES] Work package found: ${result.rows[0].subject}`);
+    res.json({
+      success: true,
+      data: result.rows[0]
+    });
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error fetching work package:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
+  }
+});
+
+// Create new work package
+router.post('/projects/:project_uuid/work-packages', authenticateToken, async (req, res) => {
+  console.log('📋 [WORK PACKAGES] Create work package request received');
+  console.log('📋 [WORK PACKAGES] Project UUID:', req.params.project_uuid);
+  console.log('📋 [WORK PACKAGES] Request body:', req.body);
+  
+  const pool = getPool();
+  const { project_uuid } = req.params;
+  const {
+    subject,
+    description,
+    type_id,
+    status_id,
+    priority_id,
+    assigned_to_uuid,
+    parent_id,
+    start_date,
+    due_date,
+    estimated_hours,
+    remaining_hours,
+    done_ratio = 0
+  } = req.body;
+  
+  if (!subject) {
+    console.log('❌ [WORK PACKAGES] Validation error: subject is required');
+    return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'Subject is required')));
+  }
+  
+  try {
+    // Get project ID
+    const projectResult = await pool.query('SELECT id FROM op_projects WHERE project_uuid = $1', [project_uuid]);
+    if (projectResult.rows.length === 0) {
+      console.log('❌ [WORK PACKAGES] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
+    }
+    const project_id = projectResult.rows[0].id;
+    
+    // Get user info for created_by_name
+    const user_uuid = req.user.user_uuid;
+    const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
+    const created_by_name = userResult.rows[0]?.full_name || 'Unknown';
+    
+    // Insert work package
+    const result = await pool.query(`
+      INSERT INTO op_work_packages (
+        project_id,
+        subject,
+        description,
+        type_id,
+        status_id,
+        priority_id,
+        assigned_to_uuid,
+        parent_id,
+        start_date,
+        due_date,
+        estimated_hours,
+        remaining_hours,
+        done_ratio,
+        author_uuid,
+        created_by_uuid,
+        created_by_name
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+      RETURNING *
+    `, [
+      project_id,
+      subject,
+      description || null,
+      type_id || null,
+      status_id || null,
+      priority_id || null,
+      assigned_to_uuid || null,
+      parent_id || null,
+      start_date || null,
+      due_date || null,
+      estimated_hours || null,
+      remaining_hours || null,
+      done_ratio,
+      user_uuid,
+      user_uuid,
+      created_by_name
+    ]);
+    
+    console.log(`✅ [WORK PACKAGES] Work package created: ${result.rows[0].subject}`);
+    res.status(201).json({
+      success: true,
+      data: result.rows[0],
+      message: 'Work package created successfully'
+    });
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error creating work package:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('CREATE_ERROR', error.message)));
+  }
+});
+
+// Update work package
+router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
+  console.log('📋 [WORK PACKAGES] Update work package request received');
+  console.log('📋 [WORK PACKAGES] WP UUID:', req.params.wp_uuid);
+  console.log('📋 [WORK PACKAGES] Request body:', req.body);
+  
+  const pool = getPool();
+  const { wp_uuid } = req.params;
+  const {
+    subject,
+    description,
+    type_id,
+    status_id,
+    priority_id,
+    assigned_to_uuid,
+    parent_id,
+    start_date,
+    due_date,
+    estimated_hours,
+    remaining_hours,
+    done_ratio
+  } = req.body;
+  
+  try {
+    // Get user info for modified_by_name
+    const user_uuid = req.user.user_uuid;
+    const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
+    const modified_by_name = userResult.rows[0]?.full_name || 'Unknown';
+    
+    // Check if status is closed and set closed_on
+    let closedOn = null;
+    if (status_id) {
+      const statusResult = await pool.query('SELECT is_closed FROM op_statuses WHERE id = $1', [status_id]);
+      if (statusResult.rows.length > 0 && statusResult.rows[0].is_closed) {
+        closedOn = new Date();
+      }
+    }
+    
+    const result = await pool.query(`
+      UPDATE op_work_packages
+      SET
+        subject = COALESCE($1, subject),
+        description = COALESCE($2, description),
+        type_id = COALESCE($3, type_id),
+        status_id = COALESCE($4, status_id),
+        priority_id = COALESCE($5, priority_id),
+        assigned_to_uuid = $6,
+        parent_id = $7,
+        start_date = $8,
+        due_date = $9,
+        estimated_hours = $10,
+        remaining_hours = $11,
+        done_ratio = COALESCE($12, done_ratio),
+        closed_on = $13,
+        modified_by_uuid = $14,
+        modified_by_name = $15,
+        update_ts = NOW()
+      WHERE wp_uuid = $16
+      RETURNING *
+    `, [
+      subject,
+      description,
+      type_id,
+      status_id,
+      priority_id,
+      assigned_to_uuid,
+      parent_id,
+      start_date,
+      due_date,
+      estimated_hours,
+      remaining_hours,
+      done_ratio,
+      closedOn,
+      user_uuid,
+      modified_by_name,
+      wp_uuid
+    ]);
+    
+    if (result.rows.length === 0) {
+      console.log('❌ [WORK PACKAGES] Work package not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
+    }
+    
+    console.log(`✅ [WORK PACKAGES] Work package updated: ${result.rows[0].subject}`);
+    res.json({
+      success: true,
+      data: result.rows[0],
+      message: 'Work package updated successfully'
+    });
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error updating work package:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('UPDATE_ERROR', error.message)));
+  }
+});
+
+// Delete work package
+router.delete('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
+  console.log('📋 [WORK PACKAGES] Delete work package request received');
+  console.log('📋 [WORK PACKAGES] WP UUID:', req.params.wp_uuid);
+  
+  const pool = getPool();
+  const { wp_uuid } = req.params;
+  
+  try {
+    const result = await pool.query(`
+      DELETE FROM op_work_packages
+      WHERE wp_uuid = $1
+      RETURNING *
+    `, [wp_uuid]);
+    
+    if (result.rows.length === 0) {
+      console.log('❌ [WORK PACKAGES] Work package not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
+    }
+    
+    console.log(`✅ [WORK PACKAGES] Work package deleted: ${result.rows[0].subject}`);
+    res.json({
+      success: true,
+      message: 'Work package deleted successfully',
+      data: result.rows[0]
+    });
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error deleting work package:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('DELETE_ERROR', error.message)));
+  }
 });
 
 module.exports = router;
