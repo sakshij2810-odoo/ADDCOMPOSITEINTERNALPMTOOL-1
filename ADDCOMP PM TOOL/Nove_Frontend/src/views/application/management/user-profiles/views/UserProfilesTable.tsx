@@ -37,7 +37,7 @@ interface UserProfilesTableProps {
 
 const UserProfilesTable: React.FC<UserProfilesTableProps> = ({ 
   embedded = false,
-  hideHeader = false
+  hideHeader = embedded
 }) => {
   const [pagination, setPagination] = React.useState({
     pageNumber: 1,

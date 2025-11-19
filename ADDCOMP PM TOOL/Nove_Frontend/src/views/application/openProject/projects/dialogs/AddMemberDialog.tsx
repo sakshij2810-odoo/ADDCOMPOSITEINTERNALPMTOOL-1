@@ -27,14 +27,12 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
   projectUuid
 }) => {
   const [selectedUserUuid, setSelectedUserUuid] = useState<string>('');
-  const [selectedUserName, setSelectedUserName] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setSelectedUserUuid('');
-      setSelectedUserName('');
       setError(null);
     }
   }, [open]);
@@ -81,12 +79,8 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
             onSelect={(selectedUser: IUserProfile) => {
               if (selectedUser && selectedUser.user_uuid) {
                 setSelectedUserUuid(selectedUser.user_uuid);
-                setSelectedUserName(
-                  `${selectedUser.first_name} ${selectedUser.last_name || ''}`
-                );
               } else {
                 setSelectedUserUuid('');
-                setSelectedUserName('');
               }
             }}
             error={!selectedUserUuid && error !== null}
