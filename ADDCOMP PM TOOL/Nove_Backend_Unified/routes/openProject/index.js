@@ -18,7 +18,7 @@ const queriesRouter = require('./queries');
 const activitiesRouter = require('./activities');
 
 router.use('/projects', projectsRouter);
-router.use('/work-packages', workPackagesRouter);
+router.use('/', workPackagesRouter);
 router.use('/types', typesRouter);
 router.use('/statuses', statusesRouter);
 router.use('/priorities', prioritiesRouter);
