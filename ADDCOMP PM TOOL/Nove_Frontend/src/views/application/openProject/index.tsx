@@ -52,10 +52,8 @@ export const openProjectRoutes = [
     path: main_app_routes.app.openProjects.projectList,
     element: <ProjectsListView />,
   },
-  {
-    path: main_app_routes.app.openProjects.detail,
-    element: <ProjectDetailsView />,
-  },
+  
+  // Global navigation routes (all projects)
   {
     path: main_app_routes.app.openProjects.timeTracking,
     element: <TimeTrackingView />,
@@ -87,5 +85,53 @@ export const openProjectRoutes = [
   {
     path: main_app_routes.app.openProjects.cost,
     element: <CostsView />,
+  },
+  
+  // Project-specific navigation routes (single project)
+  {
+    path: main_app_routes.app.openProjects.projectDetail.overview,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.workPackages,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.gantt,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.board,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.teamPlanner,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.meetings,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.news,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.wiki,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.members,
+    element: <ProjectDetailsView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.settings,
+    element: <ProjectDetailsView />,
+  },
+  
+  // Legacy route - redirect to overview
+  {
+    path: main_app_routes.app.openProjects.detail,
+    element: <ProjectDetailsView />,
   },
 ];

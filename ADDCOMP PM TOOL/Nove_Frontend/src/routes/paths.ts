@@ -58,6 +58,8 @@ export const main_app_routes = {
       dashboard: `${ROOTS.MAIN}/openProjects/dashboard`,
       projectList: `${ROOTS.MAIN}/openProjects/projects-list`,
       detail: `${ROOTS.MAIN}/openProjects/:uuid`,
+      
+      // Global navigation (all projects)
       timeTracking: `${ROOTS.MAIN}/openProjects/time-tracking`,
       workPackages: `${ROOTS.MAIN}/openProjects/workpackages`,
       gantt: `${ROOTS.MAIN}/openProjects/gantt`,
@@ -66,6 +68,20 @@ export const main_app_routes = {
       meetings: `${ROOTS.MAIN}/openProjects/meetings`,
       news: `${ROOTS.MAIN}/openProjects/news`,
       cost: `${ROOTS.MAIN}/openProjects/cost`,
+      
+      // Project-specific navigation (single project)
+      projectDetail: {
+        overview: `${ROOTS.MAIN}/openProjects/:uuid/overview`,
+        workPackages: `${ROOTS.MAIN}/openProjects/:uuid/workpackages`,
+        gantt: `${ROOTS.MAIN}/openProjects/:uuid/gantt`,
+        board: `${ROOTS.MAIN}/openProjects/:uuid/board`,
+        teamPlanner: `${ROOTS.MAIN}/openProjects/:uuid/team-planner`,
+        meetings: `${ROOTS.MAIN}/openProjects/:uuid/meetings`,
+        news: `${ROOTS.MAIN}/openProjects/:uuid/news`,
+        wiki: `${ROOTS.MAIN}/openProjects/:uuid/wiki`,
+        members: `${ROOTS.MAIN}/openProjects/:uuid/members`,
+        settings: `${ROOTS.MAIN}/openProjects/:uuid/settings`,
+      },
     },
 
     // Task Management routes
