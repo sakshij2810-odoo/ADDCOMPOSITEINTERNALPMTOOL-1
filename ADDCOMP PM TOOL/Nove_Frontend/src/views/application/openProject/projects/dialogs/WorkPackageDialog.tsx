@@ -1,0 +1,345 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  CircularProgress,
+  Alert,
+  Box,
+  Grid,
+  MenuItem,
+  Slider,
+  Typography,
+} from '@mui/material';
+import openProjectService, { Project, WorkPackage } from 'src/services/openProjectService';
+import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
+import type { IUserProfile } from 'src/redux';
+
+interface WorkPackageDialogProps {
+  open: boolean;
+  onClose: (success?: boolean) => void;
+  project: Project;
+  workPackage?: WorkPackage;
+}
+
+export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
+  open,
+  onClose,
+  project,
+  workPackage,
+}) => {
+  const isEditMode = Boolean(workPackage);
+
+  const [formData, setFormData] = useState({
+    subject: '',
+    description: '',
+    type_id: '',
+    status_id: '',
+    priority_id: '',
+    assigned_to_uuid: '',
+    start_date: '',
+    due_date: '',
+    estimated_hours: '',
+    remaining_hours: '',
+    done_ratio: 0,
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [types, setTypes] = useState<any[]>([]);
+  const [statuses, setStatuses] = useState<any[]>([]);
+  const [priorities, setPriorities] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      fetchMetadata();
+      if (workPackage) {
+        setFormData({
+          subject: workPackage.subject || '',
+          description: workPackage.description || '',
+          type_id: workPackage.type_id?.toString() || '',
+          status_id: workPackage.status_id?.toString() || '',
+          priority_id: workPackage.priority_id?.toString() || '',
+          assigned_to_uuid: workPackage.assigned_to_uuid || '',
+          start_date: workPackage.start_date ? workPackage.start_date.split('T')[0] : '',
+          due_date: workPackage.due_date ? workPackage.due_date.split('T')[0] : '',
+          estimated_hours: workPackage.estimated_hours?.toString() || '',
+          remaining_hours: workPackage.remaining_hours?.toString() || '',
+          done_ratio: workPackage.done_ratio || 0,
+        });
+      } else {
+        setFormData({
+          subject: '',
+          description: '',
+          type_id: '',
+          status_id: '',
+          priority_id: '',
+          assigned_to_uuid: '',
+          start_date: '',
+          due_date: '',
+          estimated_hours: '',
+          remaining_hours: '',
+          done_ratio: 0,
+        });
+      }
+      setError(null);
+    }
+  }, [open, workPackage]);
+
+  const fetchMetadata = async () => {
+    try {
+      const [typesRes, statusesRes, prioritiesRes] = await Promise.all([
+        fetch('/api/v1/openproject/types', {
+          headers: { Authorization: `Bearer ${localStorage.getItem('jwt_access_token')}` },
+        }),
+        fetch('/api/v1/openproject/statuses', {
+          headers: { Authorization: `Bearer ${localStorage.getItem('jwt_access_token')}` },
+        }),
+        fetch('/api/v1/openproject/priorities', {
+          headers: { Authorization: `Bearer ${localStorage.getItem('jwt_access_token')}` },
+        }),
+      ]);
+
+      const typesData = await typesRes.json();
+      const statusesData = await statusesRes.json();
+      const prioritiesData = await prioritiesRes.json();
+
+      if (typesData.success) setTypes(typesData.data);
+      if (statusesData.success) setStatuses(statusesData.data);
+      if (prioritiesData.success) setPriorities(prioritiesData.data);
+      
+      if (!typesData.success || !statusesData.success || !prioritiesData.success) {
+        setError('Failed to load some dropdown options. Please refresh the page.');
+      }
+    } catch (err) {
+      console.error('Error fetching metadata:', err);
+      setError('Failed to load dropdown options. Please check your connection.');
+    }
+  };
+
+  const handleChange = (field: string, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.subject.trim()) {
+      setError('Subject is required');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const payload: any = {
+        subject: formData.subject,
+        description: formData.description || undefined,
+        type_id: formData.type_id ? parseInt(formData.type_id) : undefined,
+        status_id: formData.status_id ? parseInt(formData.status_id) : undefined,
+        priority_id: formData.priority_id ? parseInt(formData.priority_id) : undefined,
+        assigned_to_uuid: formData.assigned_to_uuid || undefined,
+        start_date: formData.start_date || undefined,
+        due_date: formData.due_date || undefined,
+        estimated_hours: formData.estimated_hours ? parseFloat(formData.estimated_hours) : undefined,
+        remaining_hours: formData.remaining_hours ? parseFloat(formData.remaining_hours) : undefined,
+        done_ratio: formData.done_ratio,
+      };
+
+      if (isEditMode && workPackage) {
+        await openProjectService.updateWorkPackage(workPackage.wp_uuid, payload);
+      } else {
+        await openProjectService.createWorkPackage(project.project_uuid, payload);
+      }
+
+      onClose(true);
+    } catch (err: any) {
+      console.error('Error saving work package:', err);
+      setError(err.response?.data?.error?.message || 'Failed to save work package');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onClose={() => onClose()} maxWidth="md" fullWidth>
+      <DialogTitle>
+        {isEditMode ? 'Edit Work Package' : 'Create Work Package'}
+      </DialogTitle>
+      <DialogContent>
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+
+        <Box sx={{ mt: 2 }}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TextField
+                label="Subject *"
+                fullWidth
+                value={formData.subject}
+                onChange={(e) => handleChange('subject', e.target.value)}
+                error={!formData.subject && error !== null}
+                helperText={!formData.subject && error ? 'Subject is required' : ''}
+              />
+            </Grid>
+
+            <Grid item xs={12}>
+              <TextField
+                label="Description"
+                fullWidth
+                multiline
+                rows={4}
+                value={formData.description}
+                onChange={(e) => handleChange('description', e.target.value)}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Type"
+                fullWidth
+                select
+                value={formData.type_id}
+                onChange={(e) => handleChange('type_id', e.target.value)}
+              >
+                <MenuItem value="">
+                  <em>None</em>
+                </MenuItem>
+                {types.map((type) => (
+                  <MenuItem key={type.id} value={type.id}>
+                    {type.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Status"
+                fullWidth
+                select
+                value={formData.status_id}
+                onChange={(e) => handleChange('status_id', e.target.value)}
+              >
+                <MenuItem value="">
+                  <em>None</em>
+                </MenuItem>
+                {statuses.map((status) => (
+                  <MenuItem key={status.id} value={status.id}>
+                    {status.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Priority"
+                fullWidth
+                select
+                value={formData.priority_id}
+                onChange={(e) => handleChange('priority_id', e.target.value)}
+              >
+                <MenuItem value="">
+                  <em>None</em>
+                </MenuItem>
+                {priorities.map((priority) => (
+                  <MenuItem key={priority.id} value={priority.id}>
+                    {priority.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <UsersAutoSearchByRole
+                label="Assignee"
+                value={formData.assigned_to_uuid}
+                onSelect={(selectedUser: IUserProfile | null) => {
+                  handleChange('assigned_to_uuid', selectedUser?.user_uuid || '');
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Start Date"
+                type="date"
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                value={formData.start_date}
+                onChange={(e) => handleChange('start_date', e.target.value)}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Due Date"
+                type="date"
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                value={formData.due_date}
+                onChange={(e) => handleChange('due_date', e.target.value)}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Estimated Hours"
+                type="number"
+                fullWidth
+                value={formData.estimated_hours}
+                onChange={(e) => handleChange('estimated_hours', e.target.value)}
+                inputProps={{ min: 0, step: 0.5 }}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Remaining Hours"
+                type="number"
+                fullWidth
+                value={formData.remaining_hours}
+                onChange={(e) => handleChange('remaining_hours', e.target.value)}
+                inputProps={{ min: 0, step: 0.5 }}
+              />
+            </Grid>
+
+            <Grid item xs={12}>
+              <Typography gutterBottom>
+                Progress: {formData.done_ratio}%
+              </Typography>
+              <Slider
+                value={formData.done_ratio}
+                onChange={(_, value) => handleChange('done_ratio', value)}
+                min={0}
+                max={100}
+                step={10}
+                marks
+                valueLabelDisplay="auto"
+              />
+            </Grid>
+          </Grid>
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => onClose()} disabled={loading}>
+          Cancel
+        </Button>
+        <Button
+          onClick={handleSubmit}
+          variant="contained"
+          disabled={loading || !formData.subject.trim()}
+          startIcon={loading ? <CircularProgress size={20} /> : null}
+        >
+          {isEditMode ? 'Update' : 'Create'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
