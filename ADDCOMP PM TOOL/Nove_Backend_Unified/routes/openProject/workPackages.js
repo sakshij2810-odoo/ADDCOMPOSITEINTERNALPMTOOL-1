@@ -339,54 +339,114 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
     const modified_by_name = userResult.rows[0]?.full_name || 'Unknown';
     
-    // Check if status is closed and set closed_on
-    let closedOn = null;
-    if (status_id) {
+    // Build dynamic UPDATE query - only update fields that are provided
+    const updates = [];
+    const params = [];
+    let paramIndex = 1;
+    
+    if (subject !== undefined) {
+      updates.push(`subject = $${paramIndex}`);
+      params.push(subject);
+      paramIndex++;
+    }
+    
+    if (description !== undefined) {
+      updates.push(`description = $${paramIndex}`);
+      params.push(description);
+      paramIndex++;
+    }
+    
+    if (type_id !== undefined) {
+      updates.push(`type_id = $${paramIndex}`);
+      params.push(type_id);
+      paramIndex++;
+    }
+    
+    if (status_id !== undefined) {
+      updates.push(`status_id = $${paramIndex}`);
+      params.push(status_id);
+      paramIndex++;
+      
+      // Check if status is closed and set closed_on
       const statusResult = await pool.query('SELECT is_closed FROM op_statuses WHERE id = $1', [status_id]);
       if (statusResult.rows.length > 0 && statusResult.rows[0].is_closed) {
-        closedOn = new Date();
+        updates.push(`closed_on = NOW()`);
       }
     }
     
+    if (priority_id !== undefined) {
+      updates.push(`priority_id = $${paramIndex}`);
+      params.push(priority_id);
+      paramIndex++;
+    }
+    
+    if (assigned_to_uuid !== undefined) {
+      updates.push(`assigned_to_uuid = $${paramIndex}`);
+      params.push(assigned_to_uuid);
+      paramIndex++;
+    }
+    
+    if (parent_id !== undefined) {
+      updates.push(`parent_id = $${paramIndex}`);
+      params.push(parent_id);
+      paramIndex++;
+    }
+    
+    if (start_date !== undefined) {
+      updates.push(`start_date = $${paramIndex}`);
+      params.push(start_date);
+      paramIndex++;
+    }
+    
+    if (due_date !== undefined) {
+      updates.push(`due_date = $${paramIndex}`);
+      params.push(due_date);
+      paramIndex++;
+    }
+    
+    if (estimated_hours !== undefined) {
+      updates.push(`estimated_hours = $${paramIndex}`);
+      params.push(estimated_hours);
+      paramIndex++;
+    }
+    
+    if (remaining_hours !== undefined) {
+      updates.push(`remaining_hours = $${paramIndex}`);
+      params.push(remaining_hours);
+      paramIndex++;
+    }
+    
+    if (done_ratio !== undefined) {
+      updates.push(`done_ratio = $${paramIndex}`);
+      params.push(done_ratio);
+      paramIndex++;
+    }
+    
+    // Always update modified_by fields
+    updates.push(`modified_by_uuid = $${paramIndex}`);
+    params.push(user_uuid);
+    paramIndex++;
+    
+    updates.push(`modified_by_name = $${paramIndex}`);
+    params.push(modified_by_name);
+    paramIndex++;
+    
+    updates.push(`update_ts = NOW()`);
+    
+    if (updates.length === 3) { // Only modified_by fields
+      console.log('⚠️  [WORK PACKAGES] No fields to update');
+      return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'No fields to update')));
+    }
+    
+    // Add wp_uuid for WHERE clause
+    params.push(wp_uuid);
+    
     const result = await pool.query(`
       UPDATE op_work_packages
-      SET
-        subject = COALESCE($1, subject),
-        description = COALESCE($2, description),
-        type_id = COALESCE($3, type_id),
-        status_id = COALESCE($4, status_id),
-        priority_id = COALESCE($5, priority_id),
-        assigned_to_uuid = $6,
-        parent_id = $7,
-        start_date = $8,
-        due_date = $9,
-        estimated_hours = $10,
-        remaining_hours = $11,
-        done_ratio = COALESCE($12, done_ratio),
-        closed_on = $13,
-        modified_by_uuid = $14,
-        modified_by_name = $15,
-        update_ts = NOW()
-      WHERE wp_uuid = $16
+      SET ${updates.join(', ')}
+      WHERE wp_uuid = $${paramIndex}
       RETURNING *
-    `, [
-      subject,
-      description,
-      type_id,
-      status_id,
-      priority_id,
-      assigned_to_uuid,
-      parent_id,
-      start_date,
-      due_date,
-      estimated_hours,
-      remaining_hours,
-      done_ratio,
-      closedOn,
-      user_uuid,
-      modified_by_name,
-      wp_uuid
-    ]);
+    `, params);
     
     if (result.rows.length === 0) {
       console.log('❌ [WORK PACKAGES] Work package not found');

@@ -51,6 +51,44 @@ export interface Role {
   created_at?: string;
 }
 
+export interface WorkPackage {
+  id: number;
+  wp_uuid: string;
+  project_id: number;
+  subject: string;
+  description?: string;
+  type_id?: number;
+  type_name?: string;
+  type_color?: string;
+  status_id?: number;
+  status_name?: string;
+  status_color?: string;
+  status_is_closed?: boolean;
+  priority_id?: number;
+  priority_name?: string;
+  priority_color?: string;
+  assigned_to_uuid?: string;
+  assigned_to_name?: string;
+  assigned_to_photo?: string;
+  author_uuid?: string;
+  author_name?: string;
+  parent_id?: number;
+  parent_subject?: string;
+  start_date?: string;
+  due_date?: string;
+  estimated_hours?: number;
+  remaining_hours?: number;
+  done_ratio?: number;
+  closed_on?: string;
+  created_by_name?: string;
+  modified_by_name?: string;
+  create_ts?: string;
+  update_ts?: string;
+  project_uuid?: string;
+  project_name?: string;
+  project_identifier?: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -182,6 +220,77 @@ class OpenProjectService {
 
   async getRoles(): Promise<ApiResponse<Role[]>> {
     const response = await this.api.get('/roles');
+    return response.data;
+  }
+
+  // Work Packages API
+  async getWorkPackages(
+    projectUuid: string,
+    params?: {
+      type_id?: number;
+      status_id?: number;
+      priority_id?: number;
+      assigned_to_uuid?: string;
+      search?: string;
+      limit?: number;
+      offset?: number;
+      sort_by?: string;
+      sort_order?: 'asc' | 'desc';
+    }
+  ): Promise<ApiResponse<WorkPackage[]>> {
+    const response = await this.api.get(`/projects/${projectUuid}/work-packages`, { params });
+    return response.data;
+  }
+
+  async getWorkPackageByUuid(wpUuid: string): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.get(`/work-packages/${wpUuid}`);
+    return response.data;
+  }
+
+  async createWorkPackage(
+    projectUuid: string,
+    data: {
+      subject: string;
+      description?: string;
+      type_id?: number;
+      status_id?: number;
+      priority_id?: number;
+      assigned_to_uuid?: string;
+      parent_id?: number;
+      start_date?: string;
+      due_date?: string;
+      estimated_hours?: number;
+      remaining_hours?: number;
+      done_ratio?: number;
+    }
+  ): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.post(`/projects/${projectUuid}/work-packages`, data);
+    return response.data;
+  }
+
+  async updateWorkPackage(
+    wpUuid: string,
+    data: Partial<{
+      subject: string;
+      description: string;
+      type_id: number;
+      status_id: number;
+      priority_id: number;
+      assigned_to_uuid: string;
+      parent_id: number;
+      start_date: string;
+      due_date: string;
+      estimated_hours: number;
+      remaining_hours: number;
+      done_ratio: number;
+    }>
+  ): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.put(`/work-packages/${wpUuid}`, data);
+    return response.data;
+  }
+
+  async deleteWorkPackage(wpUuid: string): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.delete(`/work-packages/${wpUuid}`);
     return response.data;
   }
 }
