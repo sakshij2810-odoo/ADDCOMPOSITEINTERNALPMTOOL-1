@@ -125,8 +125,14 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   };
 
   const handleSubmit = async () => {
+    console.log('🔥 handleSubmit called');
+    console.log('🔥 formData:', formData);
+    console.log('🔥 project:', project);
+    console.log('🔥 project.project_uuid:', project?.project_uuid);
+    
     if (!formData.subject.trim()) {
       setError('Subject is required');
+      console.error('❌ Validation failed: Subject is required');
       return;
     }
 
@@ -148,16 +154,23 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         done_ratio: formData.done_ratio,
       };
 
+      console.log('📦 Payload:', payload);
+
       if (isEditMode && workPackage) {
+        console.log('✏️ Updating work package:', workPackage.wp_uuid);
         await openProjectService.updateWorkPackage(workPackage.wp_uuid, payload);
       } else {
+        console.log('➕ Creating work package for project:', project.project_uuid);
         await openProjectService.createWorkPackage(project.project_uuid, payload);
       }
 
+      console.log('✅ Work package saved successfully');
       onClose(true);
     } catch (err: any) {
-      console.error('Error saving work package:', err);
-      setError(err.response?.data?.error?.message || 'Failed to save work package');
+      console.error('❌ Error saving work package:', err);
+      console.error('❌ Error response:', err.response);
+      console.error('❌ Error message:', err.message);
+      setError(err.response?.data?.error?.message || err.message || 'Failed to save work package');
     } finally {
       setLoading(false);
     }
