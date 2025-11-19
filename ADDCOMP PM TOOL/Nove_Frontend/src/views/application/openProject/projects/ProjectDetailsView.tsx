@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Box,
   Card,
@@ -38,6 +38,13 @@ import { ProjectFormDialog } from './ProjectFormDialog';
 import { ProjectOverviewTab } from './tabs/ProjectOverviewTab';
 import { ProjectMembersTab } from './tabs/ProjectMembersTab';
 import { ProjectSettingsTab } from './tabs/ProjectSettingsTab';
+import { WorkPackagesTab } from './tabs/WorkPackagesTab';
+import { GanttTab } from './tabs/GanttTab';
+import { BoardTab } from './tabs/BoardTab';
+import { TeamPlannerTab } from './tabs/TeamPlannerTab';
+import { MeetingsTab } from './tabs/MeetingsTab';
+import { NewsTab } from './tabs/NewsTab';
+import { WikiTab } from './tabs/WikiTab';
 
 type TabType = 'overview' | 'workpackages' | 'gantt' | 'board' | 'team-planner' | 'meetings' | 'news' | 'wiki' | 'members' | 'settings';
 
@@ -50,8 +57,8 @@ export const ProjectDetailsView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   
-  // Determine active tab from URL
-  const getActiveTab = (): TabType => {
+  // Determine active tab from URL (memoized for stability across renders)
+  const activeTab = useMemo((): TabType => {
     const pathname = location.pathname;
     if (pathname.endsWith('/workpackages')) return 'workpackages';
     if (pathname.endsWith('/gantt')) return 'gantt';
@@ -63,9 +70,7 @@ export const ProjectDetailsView: React.FC = () => {
     if (pathname.endsWith('/members')) return 'members';
     if (pathname.endsWith('/settings')) return 'settings';
     return 'overview';
-  };
-  
-  const activeTab = getActiveTab();
+  }, [location.pathname]);
 
   useEffect(() => {
     if (uuid) {
@@ -293,60 +298,25 @@ export const ProjectDetailsView: React.FC = () => {
         <ProjectOverviewTab project={project} onRefresh={fetchProject} />
       )}
       {activeTab === 'workpackages' && (
-        <Box>
-          <Typography variant="h6">Work Packages</Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Work packages view coming soon...
-          </Typography>
-        </Box>
+        <WorkPackagesTab project={project} />
       )}
       {activeTab === 'gantt' && (
-        <Box>
-          <Typography variant="h6">Gantt Chart</Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Gantt chart view coming soon...
-          </Typography>
-        </Box>
+        <GanttTab project={project} />
       )}
       {activeTab === 'board' && (
-        <Box>
-          <Typography variant="h6">Board</Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Board view coming soon...
-          </Typography>
-        </Box>
+        <BoardTab project={project} />
       )}
       {activeTab === 'team-planner' && (
-        <Box>
-          <Typography variant="h6">Team Planner</Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Team planner view coming soon...
-          </Typography>
-        </Box>
+        <TeamPlannerTab project={project} />
       )}
       {activeTab === 'meetings' && (
-        <Box>
-          <Typography variant="h6">Meetings</Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Meetings view coming soon...
-          </Typography>
-        </Box>
+        <MeetingsTab project={project} />
       )}
       {activeTab === 'news' && (
-        <Box>
-          <Typography variant="h6">News</Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            News view coming soon...
-          </Typography>
-        </Box>
+        <NewsTab project={project} />
       )}
       {activeTab === 'wiki' && (
-        <Box>
-          <Typography variant="h6">Wiki</Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Wiki view coming soon...
-          </Typography>
-        </Box>
+        <WikiTab project={project} />
       )}
       {activeTab === 'members' && (
         <ProjectMembersTab project={project} onRefresh={fetchProject} />
