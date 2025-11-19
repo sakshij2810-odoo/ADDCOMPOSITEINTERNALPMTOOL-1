@@ -24,6 +24,27 @@ The primary database is PostgreSQL, accessed via `pg Pool` for raw SQL queries. 
 
 The frontend is built with React 18 and TypeScript, using Material-UI (MUI) v5 for the UI, Redux Toolkit for state management, Vite for building, and React Router v6 for routing. The Google Chat module is a pure Google Chat interface clone that uses the Google Chat API for all operations, with no internal message storage. It integrates with Google Admin SDK for user enrichment and links chat participants to NOVE users.
 
+#### DataTableV2 Pattern (CRITICAL)
+
+**ALWAYS use the DataTableV2 component for all table lists** (work packages, tasks, projects, etc.). Never create custom MUI tables. This is a mandatory architectural pattern.
+
+Reference implementation: `TaskList.tsx` (`ADDCOMP PM TOOL/Nove_Frontend/src/views/application/tasks/taskList/TaskList.tsx`)
+
+Key requirements:
+- Use `useTableV2State` hook for state management (pagination, filters, search, column visibility)
+- Define `masterColumns` array with proper `IDataTableV2MasterColumn` interface
+- Build `tableProps: IDataTableV2Props` object
+- Use `customCommandBar` for filters (search, dropdowns, autocompletes, etc.)
+- Include proper breadcrumbs via `CustomBreadcrumbs` component
+- Add status tabs with counts when applicable (using MUI Tabs)
+- Render `<DataTableV2 {...tableProps} />` instead of custom tables
+
+This pattern ensures:
+- Consistent UI/UX across all list views
+- Reusable filtering, sorting, and pagination logic
+- Proper column visibility management
+- Standardized export/refresh/search functionality
+
 ### Security Implementation
 
 Authentication is handled via JWT tokens with Google OAuth 2.0. Authorization uses Role-Based Access Control (RBAC) with granular module permissions. Security features include CORS protection, rate limiting, and request validation.
