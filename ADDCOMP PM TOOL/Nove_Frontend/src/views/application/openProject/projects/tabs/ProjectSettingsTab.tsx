@@ -22,6 +22,12 @@ interface ProjectSettingsTabProps {
 
 export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project, onRefresh }) => {
   const [formData, setFormData] = useState({
+    name: project.name || '',
+    identifier: project.identifier || '',
+    description: project.description || '',
+    start_date: project.start_date ? new Date(project.start_date).toISOString().split('T')[0] : '',
+    due_date: project.due_date ? new Date(project.due_date).toISOString().split('T')[0] : '',
+    progress: project.progress || 0,
     is_public: project.is_public || false,
     status: project.status || 'active'
   });
@@ -30,11 +36,13 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
   const [success, setSuccess] = useState(false);
 
   const handleChange = (field: string) => (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setFormData({
       ...formData,
-      [field]: event.target.type === 'checkbox' ? event.target.checked : event.target.value,
+      [field]: event.target.type === 'checkbox' 
+        ? (event.target as HTMLInputElement).checked 
+        : event.target.value,
     });
     setSuccess(false);
   };
@@ -47,7 +55,25 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
       setError(null);
       setSuccess(false);
 
-      await openProjectService.updateProject(project.project_uuid, formData);
+      // Prepare payload with proper type coercion and validation
+      const payload: any = {
+        name: formData.name,
+        identifier: formData.identifier,
+        description: formData.description,
+        progress: Number(formData.progress) || 0,
+        is_public: formData.is_public,
+        status: formData.status,
+      };
+
+      // Only include dates if they have values (avoid empty strings)
+      if (formData.start_date) {
+        payload.start_date = formData.start_date;
+      }
+      if (formData.due_date) {
+        payload.due_date = formData.due_date;
+      }
+
+      await openProjectService.updateProject(project.project_uuid, payload);
       
       setSuccess(true);
       onRefresh();
@@ -79,6 +105,95 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
         </Typography>
 
         <Grid container spacing={3}>
+          {/* Basic Information */}
+          <Grid item xs={12}>
+            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
+              Basic Information
+            </Typography>
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="Project Name"
+              value={formData.name}
+              onChange={handleChange('name')}
+              required
+              helperText="The display name of the project"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="Identifier"
+              value={formData.identifier}
+              onChange={handleChange('identifier')}
+              helperText="URL-safe unique identifier (lowercase, hyphens)"
+              inputProps={{ style: { fontFamily: 'monospace' } }}
+            />
+          </Grid>
+
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              multiline
+              rows={4}
+              label="Description"
+              value={formData.description}
+              onChange={handleChange('description')}
+              helperText="Detailed project description"
+            />
+          </Grid>
+
+          {/* Dates & Progress */}
+          <Grid item xs={12} sx={{ mt: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
+              Schedule & Progress
+            </Typography>
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <TextField
+              fullWidth
+              type="date"
+              label="Start Date"
+              value={formData.start_date}
+              onChange={handleChange('start_date')}
+              InputLabelProps={{ shrink: true }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <TextField
+              fullWidth
+              type="date"
+              label="Due Date"
+              value={formData.due_date}
+              onChange={handleChange('due_date')}
+              InputLabelProps={{ shrink: true }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={4}>
+            <TextField
+              fullWidth
+              type="number"
+              label="Progress (%)"
+              value={formData.progress}
+              onChange={handleChange('progress')}
+              inputProps={{ min: 0, max: 100 }}
+              helperText={`${formData.progress}% complete`}
+            />
+          </Grid>
+
+          {/* Status & Visibility */}
+          <Grid item xs={12} sx={{ mt: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
+              Status & Visibility
+            </Typography>
+          </Grid>
+
           <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
@@ -93,7 +208,7 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
             </TextField>
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid item xs={12} sm={6}>
             <FormControlLabel
               control={
                 <Switch
@@ -105,7 +220,8 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
             />
           </Grid>
 
-          <Grid item xs={12}>
+          {/* Actions */}
+          <Grid item xs={12} sx={{ mt: 2 }}>
             <Box sx={{ display: 'flex', gap: 2 }}>
               <Button
                 variant="contained"
