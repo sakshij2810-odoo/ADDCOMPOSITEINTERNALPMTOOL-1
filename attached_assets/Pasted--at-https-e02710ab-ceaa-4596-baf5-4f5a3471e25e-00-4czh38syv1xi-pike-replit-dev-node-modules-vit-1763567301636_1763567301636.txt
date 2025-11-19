@@ -1,0 +1,199 @@
+   at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=5cf55e9b:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=5cf55e9b:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:517:19)
+    at LayoutSection (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/core/layout-section.tsx:13:33)
+    at DashboardLayout (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/layout.tsx:37:35)
+    at AuthGuard (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/guard/auth-guard.tsx:17:29)
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=5cf55e9b:4021:5)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/routes/sections/index.tsx:67:20)
+    at Container (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:52:22)
+    at Suspense
+    at CheckoutProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/sections/checkout/context/checkout-provider.tsx:30:36)
+    at LazyMotion (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/framer-motion.js?v=5cf55e9b:7792:23)
+    at MotionLazy (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/animate/motion-lazy.tsx:11:30)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/context/DataTableV2Provider.tsx:24:13
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:18:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JSOG2WI7.js?v=5cf55e9b:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-7YHAMCYV.js?v=5cf55e9b:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-A47B2LWR.js?v=5cf55e9b:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JI66BZRR.js?v=5cf55e9b:36:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=5cf55e9b:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=5cf55e9b:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=5cf55e9b:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=5cf55e9b:1097:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=5cf55e9b:593:5)
+printWarning @ react_jsx-dev-runtime.js?v=5cf55e9b:64
+error @ react_jsx-dev-runtime.js?v=5cf55e9b:48
+validateExplicitKey @ react_jsx-dev-runtime.js?v=5cf55e9b:724
+validateChildKeys @ react_jsx-dev-runtime.js?v=5cf55e9b:737
+jsxWithValidation @ react_jsx-dev-runtime.js?v=5cf55e9b:846
+DataTableV2CommandBar @ DataTableV2CommandBar.tsx:100
+renderWithHooks @ chunk-GJBVD5LX.js?v=5cf55e9b:11548
+mountIndeterminateComponent @ chunk-GJBVD5LX.js?v=5cf55e9b:14926
+beginWork @ chunk-GJBVD5LX.js?v=5cf55e9b:15914
+beginWork$1 @ chunk-GJBVD5LX.js?v=5cf55e9b:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=5cf55e9b:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=5cf55e9b:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=5cf55e9b:19116
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18874
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=5cf55e9b:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:18627Understand this error
+chunk-KQQXPI5E.js?v=5cf55e9b:405 Using kebab-case for css properties in objects is not supported. Did you mean MozAppearance?
+processStyleValue3 @ chunk-KQQXPI5E.js?v=5cf55e9b:405
+createStringFromObject @ chunk-KQQXPI5E.js?v=5cf55e9b:265
+handleInterpolation @ chunk-KQQXPI5E.js?v=5cf55e9b:217
+createStringFromObject @ chunk-KQQXPI5E.js?v=5cf55e9b:278
+handleInterpolation @ chunk-KQQXPI5E.js?v=5cf55e9b:217
+handleInterpolation @ chunk-KQQXPI5E.js?v=5cf55e9b:224
+serializeStyles @ chunk-KQQXPI5E.js?v=5cf55e9b:308
+(anonymous) @ chunk-B7V2CVNR.js?v=5cf55e9b:133
+(anonymous) @ chunk-KQQXPI5E.js?v=5cf55e9b:478
+renderWithHooks @ chunk-GJBVD5LX.js?v=5cf55e9b:11548
+updateForwardRef @ chunk-GJBVD5LX.js?v=5cf55e9b:14325
+beginWork @ chunk-GJBVD5LX.js?v=5cf55e9b:15946
+beginWork$1 @ chunk-GJBVD5LX.js?v=5cf55e9b:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=5cf55e9b:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=5cf55e9b:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=5cf55e9b:19116
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18874
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=5cf55e9b:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:18627Understand this error
+chunk-KQQXPI5E.js?v=5cf55e9b:405 Using kebab-case for css properties in objects is not supported. Did you mean WebkitAppearance?
+processStyleValue3 @ chunk-KQQXPI5E.js?v=5cf55e9b:405
+createStringFromObject @ chunk-KQQXPI5E.js?v=5cf55e9b:265
+handleInterpolation @ chunk-KQQXPI5E.js?v=5cf55e9b:217
+createStringFromObject @ chunk-KQQXPI5E.js?v=5cf55e9b:278
+handleInterpolation @ chunk-KQQXPI5E.js?v=5cf55e9b:217
+handleInterpolation @ chunk-KQQXPI5E.js?v=5cf55e9b:224
+serializeStyles @ chunk-KQQXPI5E.js?v=5cf55e9b:308
+(anonymous) @ chunk-B7V2CVNR.js?v=5cf55e9b:133
+(anonymous) @ chunk-KQQXPI5E.js?v=5cf55e9b:478
+renderWithHooks @ chunk-GJBVD5LX.js?v=5cf55e9b:11548
+updateForwardRef @ chunk-GJBVD5LX.js?v=5cf55e9b:14325
+beginWork @ chunk-GJBVD5LX.js?v=5cf55e9b:15946
+beginWork$1 @ chunk-GJBVD5LX.js?v=5cf55e9b:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=5cf55e9b:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=5cf55e9b:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=5cf55e9b:19116
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18874
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=5cf55e9b:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:18627Understand this error
+WorkPackagesTab.tsx:143 Error fetching metadata: TypeError: openProjectService.getTypes is not a function
+    at fetchMetadata (WorkPackagesTab.tsx:134:28)
+    at WorkPackagesTab.tsx:122:5
+    at commitHookEffectListMount (chunk-GJBVD5LX.js?v=5cf55e9b:16915:34)
+    at commitPassiveMountOnFiber (chunk-GJBVD5LX.js?v=5cf55e9b:18156:19)
+    at commitPassiveMountEffects_complete (chunk-GJBVD5LX.js?v=5cf55e9b:18129:17)
+    at commitPassiveMountEffects_begin (chunk-GJBVD5LX.js?v=5cf55e9b:18119:15)
+    at commitPassiveMountEffects (chunk-GJBVD5LX.js?v=5cf55e9b:18109:11)
+    at flushPassiveEffectsImpl (chunk-GJBVD5LX.js?v=5cf55e9b:19490:11)
+    at flushPassiveEffects (chunk-GJBVD5LX.js?v=5cf55e9b:19447:22)
+    at commitRootImpl (chunk-GJBVD5LX.js?v=5cf55e9b:19416:13)
+fetchMetadata @ WorkPackagesTab.tsx:143
+(anonymous) @ WorkPackagesTab.tsx:122
+commitHookEffectListMount @ chunk-GJBVD5LX.js?v=5cf55e9b:16915
+commitPassiveMountOnFiber @ chunk-GJBVD5LX.js?v=5cf55e9b:18156
+commitPassiveMountEffects_complete @ chunk-GJBVD5LX.js?v=5cf55e9b:18129
+commitPassiveMountEffects_begin @ chunk-GJBVD5LX.js?v=5cf55e9b:18119
+commitPassiveMountEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:18109
+flushPassiveEffectsImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19490
+flushPassiveEffects @ chunk-GJBVD5LX.js?v=5cf55e9b:19447
+commitRootImpl @ chunk-GJBVD5LX.js?v=5cf55e9b:19416
+commitRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=5cf55e9b:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=5cf55e9b:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:18627Understand this error
+openProjectService.ts:125 📡 [OPENPROJECT API] GET /projects/834be5ec-6aa7-484f-b786-8c1f8f08e6bf/work-packages
+openProjectService.ts:126 📡 [OPENPROJECT API] Token present: YES ✅
+openProjectService.ts:137 ✅ [OPENPROJECT API] Response: {success: true, data: Array(0), total: 0, limit: 25, offset: 0}
+ydoc.ts:11 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=5cf55e9b:2661
+WebsocketClient @ y-webrtc.js?v=5cf55e9b:2734
+SignalingConn @ y-webrtc.js?v=5cf55e9b:3500
+(anonymous) @ y-webrtc.js?v=5cf55e9b:3643
+setIfUndefined @ chunk-3Y2XTF2S.js?v=5cf55e9b:13
+(anonymous) @ y-webrtc.js?v=5cf55e9b:3643
+connect @ y-webrtc.js?v=5cf55e9b:3642
+WebrtcProvider @ y-webrtc.js?v=5cf55e9b:3621
+(anonymous) @ ydoc.ts:11Understand this error
+WorkPackageDialog.tsx:128 🔥 handleSubmit called
+WorkPackageDialog.tsx:129 🔥 formData: {subject: 'hi', description: 'jhiho', type_id: 1, status_id: 2, priority_id: 3, …}
+WorkPackageDialog.tsx:130 🔥 project: undefined
+WorkPackageDialog.tsx:131 🔥 project.project_uuid: undefined
+WorkPackageDialog.tsx:157 📦 Payload: {subject: 'hi', description: 'jhiho', type_id: 1, status_id: 2, priority_id: 3, …}assigned_to_uuid: "08fa5aa9-e32e-42e8-ae7f-48c41fd3f0f8"description: "jhiho"done_ratio: 0due_date: "2025-11-27"estimated_hours: 20priority_id: 3remaining_hours: 90start_date: "2025-11-19"status_id: 2subject: "hi"type_id: 1[[Prototype]]: Object
+WorkPackageDialog.tsx:170 ❌ Error saving work package: TypeError: Cannot read properties of undefined (reading 'project_uuid')
+    at handleSubmit (WorkPackageDialog.tsx:163:69)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=5cf55e9b:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=5cf55e9b:3699:24)
+    at invokeGuardedCallback (chunk-GJBVD5LX.js?v=5cf55e9b:3733:39)
+    at invokeGuardedCallbackAndCatchFirstError (chunk-GJBVD5LX.js?v=5cf55e9b:3736:33)
+    at executeDispatch (chunk-GJBVD5LX.js?v=5cf55e9b:7014:11)
+    at processDispatchQueueItemsInOrder (chunk-GJBVD5LX.js?v=5cf55e9b:7034:15)
+    at processDispatchQueue (chunk-GJBVD5LX.js?v=5cf55e9b:7043:13)
+    at dispatchEventsForPlugins (chunk-GJBVD5LX.js?v=5cf55e9b:7051:11)
+    at chunk-GJBVD5LX.js?v=5cf55e9b:7174:20
+handleSubmit @ WorkPackageDialog.tsx:170
+callCallback2 @ chunk-GJBVD5LX.js?v=5cf55e9b:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=5cf55e9b:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=5cf55e9b:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-GJBVD5LX.js?v=5cf55e9b:3736
+executeDispatch @ chunk-GJBVD5LX.js?v=5cf55e9b:7014
+processDispatchQueueItemsInOrder @ chunk-GJBVD5LX.js?v=5cf55e9b:7034
+processDispatchQueue @ chunk-GJBVD5LX.js?v=5cf55e9b:7043
+dispatchEventsForPlugins @ chunk-GJBVD5LX.js?v=5cf55e9b:7051
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:7174
+batchedUpdates$1 @ chunk-GJBVD5LX.js?v=5cf55e9b:18913
+batchedUpdates @ chunk-GJBVD5LX.js?v=5cf55e9b:3579
+dispatchEventForPluginEventSystem @ chunk-GJBVD5LX.js?v=5cf55e9b:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-GJBVD5LX.js?v=5cf55e9b:5478
+dispatchEvent @ chunk-GJBVD5LX.js?v=5cf55e9b:5472
+dispatchDiscreteEvent @ chunk-GJBVD5LX.js?v=5cf55e9b:5449Understand this error
+WorkPackageDialog.tsx:171 ❌ Error response: undefined
+handleSubmit @ WorkPackageDialog.tsx:171
+callCallback2 @ chunk-GJBVD5LX.js?v=5cf55e9b:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=5cf55e9b:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=5cf55e9b:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-GJBVD5LX.js?v=5cf55e9b:3736
+executeDispatch @ chunk-GJBVD5LX.js?v=5cf55e9b:7014
+processDispatchQueueItemsInOrder @ chunk-GJBVD5LX.js?v=5cf55e9b:7034
+processDispatchQueue @ chunk-GJBVD5LX.js?v=5cf55e9b:7043
+dispatchEventsForPlugins @ chunk-GJBVD5LX.js?v=5cf55e9b:7051
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:7174
+batchedUpdates$1 @ chunk-GJBVD5LX.js?v=5cf55e9b:18913
+batchedUpdates @ chunk-GJBVD5LX.js?v=5cf55e9b:3579
+dispatchEventForPluginEventSystem @ chunk-GJBVD5LX.js?v=5cf55e9b:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-GJBVD5LX.js?v=5cf55e9b:5478
+dispatchEvent @ chunk-GJBVD5LX.js?v=5cf55e9b:5472
+dispatchDiscreteEvent @ chunk-GJBVD5LX.js?v=5cf55e9b:5449Understand this error
+WorkPackageDialog.tsx:172 ❌ Error message: Cannot read properties of undefined (reading 'project_uuid')
+handleSubmit @ WorkPackageDialog.tsx:172
+callCallback2 @ chunk-GJBVD5LX.js?v=5cf55e9b:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=5cf55e9b:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=5cf55e9b:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-GJBVD5LX.js?v=5cf55e9b:3736
+executeDispatch @ chunk-GJBVD5LX.js?v=5cf55e9b:7014
+processDispatchQueueItemsInOrder @ chunk-GJBVD5LX.js?v=5cf55e9b:7034
+processDispatchQueue @ chunk-GJBVD5LX.js?v=5cf55e9b:7043
+dispatchEventsForPlugins @ chunk-GJBVD5LX.js?v=5cf55e9b:7051
+(anonymous) @ chunk-GJBVD5LX.js?v=5cf55e9b:7174
+batchedUpdates$1 @ chunk-GJBVD5LX.js?v=5cf55e9b:18913
+batchedUpdates @ chunk-GJBVD5LX.js?v=5cf55e9b:3579
+dispatchEventForPluginEventSystem @ chunk-GJBVD5LX.js?v=5cf55e9b:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-GJBVD5LX.js?v=5cf55e9b:5478
+dispatchEvent @ chunk-GJBVD5LX.js?v=5cf55e9b:5472
+dispatchDiscreteEvent @ chunk-GJBVD5LX.js?v=5cf55e9b:5449Understand this error
+y-webrtc.js?v=5cf55e9b:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 

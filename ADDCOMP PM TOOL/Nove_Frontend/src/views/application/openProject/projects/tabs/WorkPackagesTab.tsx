@@ -206,15 +206,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     }
   };
 
-  const handleDialogClose = () => {
+  const handleDialogClose = (success?: boolean) => {
     setDialogOpen(false);
     setSelectedWorkPackage(null);
-  };
-
-  const handleDialogSave = () => {
-    setDialogOpen(false);
-    setSelectedWorkPackage(null);
-    fetchWorkPackages();
+    if (success) {
+      fetchWorkPackages();
+    }
   };
 
 
@@ -585,9 +582,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         <WorkPackageDialog
           open={dialogOpen}
           workPackage={selectedWorkPackage}
-          projectUuid={project.project_uuid}
+          project={project}
           onClose={handleDialogClose}
-          onSave={handleDialogSave}
         />
       )}
     </>
