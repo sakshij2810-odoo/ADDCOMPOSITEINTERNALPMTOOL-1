@@ -23,6 +23,7 @@ router.get('/:project_uuid/members', authenticateToken, async (req, res) => {
         u.photo,
         u.job_title,
         u.department,
+        u.role_value,
         COALESCE(
           json_agg(
             json_build_object(
@@ -37,7 +38,7 @@ router.get('/:project_uuid/members', authenticateToken, async (req, res) => {
       LEFT JOIN op_member_roles mr ON m.id = mr.member_id
       LEFT JOIN op_roles r ON mr.role_id = r.id
       WHERE m.project_id = (SELECT id FROM op_projects WHERE project_uuid = $1)
-      GROUP BY m.id, m.project_id, m.user_uuid, m.created_at, u.full_name, u.email, u.photo, u.job_title, u.department
+      GROUP BY m.id, m.project_id, m.user_uuid, m.created_at, u.full_name, u.email, u.photo, u.job_title, u.department, u.role_value
       ORDER BY m.created_at DESC
     `, [project_uuid]);
     

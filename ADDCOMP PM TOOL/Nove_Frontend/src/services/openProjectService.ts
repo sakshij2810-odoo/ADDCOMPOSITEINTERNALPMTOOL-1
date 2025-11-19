@@ -33,6 +33,7 @@ export interface ProjectMember {
   photo?: string;
   job_title?: string;
   department?: string;
+  role_value?: string;
   roles?: Array<{
     role_id: number;
     role_name: string;

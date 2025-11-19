@@ -122,7 +122,7 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
               <TableRow>
                 <TableCell>Member</TableCell>
                 <TableCell>Email</TableCell>
-                <TableCell>Role</TableCell>
+                <TableCell>User Role</TableCell>
                 <TableCell>Department</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
@@ -156,22 +156,18 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
                     </TableCell>
                     <TableCell>{member.email}</TableCell>
                     <TableCell>
-                      <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                        {member.roles && member.roles.length > 0 ? (
-                          member.roles.map((role) => (
-                            <Chip
-                              key={role.role_id}
-                              label={role.role_name}
-                              size="small"
-                              variant="outlined"
-                            />
-                          ))
-                        ) : (
-                          <Typography variant="body2" color="text.secondary">
-                            No role
-                          </Typography>
-                        )}
-                      </Box>
+                      {member.role_value?.trim() ? (
+                        <Chip
+                          label={member.role_value}
+                          size="small"
+                          color="primary"
+                          variant="outlined"
+                        />
+                      ) : (
+                        <Typography variant="body2" color="text.secondary">
+                          -
+                        </Typography>
+                      )}
                     </TableCell>
                     <TableCell>{member.department || '-'}</TableCell>
                     <TableCell align="right">
