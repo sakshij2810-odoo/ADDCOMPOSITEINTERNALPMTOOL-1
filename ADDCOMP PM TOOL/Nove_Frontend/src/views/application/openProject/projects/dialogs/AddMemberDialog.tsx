@@ -5,27 +5,13 @@ import {
   DialogContent,
   DialogActions,
   Button,
-  TextField,
-  Autocomplete,
   CircularProgress,
   Alert,
-  Chip,
   Box
 } from '@mui/material';
-import axios from 'axios';
 import openProjectService from 'src/services/openProjectService';
-
-interface User {
-  user_uuid: string;
-  full_name: string;
-  email: string;
-  photo?: string;
-}
-
-interface Role {
-  id: number;
-  name: string;
-}
+import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
+import type { IUserProfile } from 'src/redux';
 
 interface AddMemberDialogProps {
   open: boolean;
@@ -40,59 +26,21 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
   onSuccess,
   projectUuid
 }) => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [roles, setRoles] = useState<Role[]>([]);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [selectedRoles, setSelectedRoles] = useState<Role[]>([]);
+  const [selectedUserUuid, setSelectedUserUuid] = useState<string>('');
+  const [selectedUserName, setSelectedUserName] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loadingUsers, setLoadingUsers] = useState(false);
 
   useEffect(() => {
     if (open) {
-      fetchUsers();
-      fetchRoles();
-      setSelectedUser(null);
-      setSelectedRoles([]);
+      setSelectedUserUuid('');
+      setSelectedUserName('');
       setError(null);
     }
   }, [open]);
 
-  const fetchUsers = async () => {
-    try {
-      setLoadingUsers(true);
-      const token = localStorage.getItem('accessToken');
-      const response = await axios.get('/api/v1/company/get-users', {
-        headers: { Authorization: `Bearer ${token}` },
-        params: {
-          pageNo: 1,
-          itemPerPage: 1000
-        }
-      });
-      
-      if (response.data.data) {
-        setUsers(Array.isArray(response.data.data) ? response.data.data : [response.data.data]);
-      }
-    } catch (err: any) {
-      console.error('Error fetching users:', err);
-    } finally {
-      setLoadingUsers(false);
-    }
-  };
-
-  const fetchRoles = async () => {
-    try {
-      const response = await openProjectService.getRoles();
-      if (response.data) {
-        setRoles(response.data);
-      }
-    } catch (err: any) {
-      console.error('Error fetching roles:', err);
-    }
-  };
-
   const handleSubmit = async () => {
-    if (!selectedUser) {
+    if (!selectedUserUuid) {
       setError('Please select a user');
       return;
     }
@@ -102,8 +50,8 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
       setError(null);
 
       await openProjectService.addProjectMember(projectUuid, {
-        user_uuid: selectedUser.user_uuid,
-        role_ids: selectedRoles.map(r => r.id)
+        user_uuid: selectedUserUuid,
+        role_ids: []
       });
 
       onSuccess();
@@ -127,48 +75,22 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
         )}
 
         <Box sx={{ mt: 2 }}>
-          <Autocomplete
-            options={users}
-            getOptionLabel={(option) => `${option.full_name} (${option.email})`}
-            value={selectedUser}
-            onChange={(_, newValue) => setSelectedUser(newValue)}
-            loading={loadingUsers}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Select User"
-                required
-                InputProps={{
-                  ...params.InputProps,
-                  endAdornment: (
-                    <>
-                      {loadingUsers ? <CircularProgress color="inherit" size={20} /> : null}
-                      {params.InputProps.endAdornment}
-                    </>
-                  ),
-                }}
-              />
-            )}
-          />
-
-          <Autocomplete
-            multiple
-            options={roles}
-            getOptionLabel={(option) => option.name}
-            value={selectedRoles}
-            onChange={(_, newValue) => setSelectedRoles(newValue)}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Roles (optional)"
-                sx={{ mt: 2 }}
-              />
-            )}
-            renderTags={(value, getTagProps) =>
-              value.map((option, index) => (
-                <Chip label={option.name} {...getTagProps({ index })} />
-              ))
-            }
+          <UsersAutoSearchByRole
+            label="Select User *"
+            value={selectedUserUuid}
+            onSelect={(selectedUser: IUserProfile) => {
+              if (selectedUser && selectedUser.user_uuid) {
+                setSelectedUserUuid(selectedUser.user_uuid);
+                setSelectedUserName(
+                  `${selectedUser.first_name} ${selectedUser.last_name || ''}`
+                );
+              } else {
+                setSelectedUserUuid('');
+                setSelectedUserName('');
+              }
+            }}
+            error={!selectedUserUuid && error !== null}
+            helperText={!selectedUserUuid && error ? 'Please select a user' : undefined}
           />
         </Box>
       </DialogContent>
@@ -179,7 +101,7 @@ export const AddMemberDialog: React.FC<AddMemberDialogProps> = ({
         <Button
           onClick={handleSubmit}
           variant="contained"
-          disabled={loading || !selectedUser}
+          disabled={loading || !selectedUserUuid}
           startIcon={loading ? <CircularProgress size={20} /> : null}
         >
           Add Member

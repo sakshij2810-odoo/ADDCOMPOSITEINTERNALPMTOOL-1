@@ -30,7 +30,15 @@ import { useRouter } from 'src/routes/hooks';
 import { CreateNewUserDialog } from './dialogs/CreateNewUserDialog';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
 
-const UserProfilesTable = () => {
+interface UserProfilesTableProps {
+  embedded?: boolean;
+  hideHeader?: boolean;
+}
+
+const UserProfilesTable: React.FC<UserProfilesTableProps> = ({ 
+  embedded = false,
+  hideHeader = false
+}) => {
   const [pagination, setPagination] = React.useState({
     pageNumber: 1,
     rowsPerPage: 10,
@@ -265,24 +273,25 @@ const UserProfilesTable = () => {
     setOpenCreateUserDialog(true);
   };
 
-  return (
-    <DashboardContent metaTitle="Users">
-      <CustomBreadcrumbs
-        heading="Users"
-        links={[{ name: 'Users', href: paths.dashboard.users }, { name: 'List' }]}
-        action={
-          <ButtonWithWriteAccess
-            module={MODULE_KEYS.USERS}
-            // component={RouterLink}
-            onClick={hanndeCreateNewUserClick}
-            variant="contained"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-          >
-            Create New User
-          </ButtonWithWriteAccess>
-        }
-        sx={{ mb: { xs: 3, md: 5 } }}
-      />
+  const tableContent = (
+    <>
+      {!hideHeader && (
+        <CustomBreadcrumbs
+          heading="Users"
+          links={[{ name: 'Users', href: paths.dashboard.users }, { name: 'List' }]}
+          action={
+            <ButtonWithWriteAccess
+              module={MODULE_KEYS.USERS}
+              onClick={hanndeCreateNewUserClick}
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+            >
+              Create New User
+            </ButtonWithWriteAccess>
+          }
+          sx={{ mb: { xs: 3, md: 5 } }}
+        />
+      )}
       <DataTableV2 {...tasksTableProps} selectionMode="multiple" />
       {openCreateUserDialog && (
         <CreateNewUserDialog
@@ -291,6 +300,16 @@ const UserProfilesTable = () => {
           onSaveSuccess={() => {}}
         />
       )}
+    </>
+  );
+
+  if (embedded) {
+    return tableContent;
+  }
+
+  return (
+    <DashboardContent metaTitle="Users">
+      {tableContent}
     </DashboardContent>
   );
 };
