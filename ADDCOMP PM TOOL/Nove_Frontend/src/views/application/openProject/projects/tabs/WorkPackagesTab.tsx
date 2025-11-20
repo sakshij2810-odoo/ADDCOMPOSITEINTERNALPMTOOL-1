@@ -207,9 +207,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     rowsPerPageOptions: pagination.rowsInPerPage,
     isDataLoading: loading,
     tableCommandBarProps: {
-      leftItems: {
-        customPlugins: [],
-      },
       customCommandBar: (
         <Stack direction="column" spacing={1} width="100%">
           <Stack
