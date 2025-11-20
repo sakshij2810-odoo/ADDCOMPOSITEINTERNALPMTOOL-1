@@ -82,7 +82,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const [error, setError] = useState<string | null>(null);
 
   // Metadata state
-  const [types, setTypes] = seState<any[]>([]);
+  const [types, setTypes] = useState<any[]>([]);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [priorities, setPriorities] = useState<any[]>([]);
 
@@ -156,9 +156,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       const response = await openProjectService.getWorkPackages(project.project_uuid, {
         search: debouncedFilters.subject || undefined,
         type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
-        statu
-         s_id: debouncedFilters.status_id ? parseI
-         nt(debouncedFilters.status_id) : undefined,
+        status_id: debouncedFilters.status_id ? parseInt(debouncedFilters.status_id) : undefined,
         priority_id: debouncedFilters.priority_id ? parseInt(debouncedFilters.priority_id) : undefined,
         assigned_to_uuid: debouncedFilters.assigned_to_uuid || undefined,
         limit: pagination.rowsInPerPage,
@@ -173,7 +171,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       }
     } catch (err: any) {
       console.error('Error fetching work packages:', err);
-     setError(err.response?.data?.error?.message || 'Failed to fetch work packages');
+      setError(err.response?.data?.error?.message || 'Failed to fetch work packages');
     } finally {
       setLoading(false);
     }
@@ -210,7 +208,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     }
   };
 
-  const handleDialogClose = (succes?: boolean) => {
+  const handleDialogClose = (success?: boolean) => {
     setDialogOpen(false);
     setSelectedWorkPackage(null);
     if (success) {
