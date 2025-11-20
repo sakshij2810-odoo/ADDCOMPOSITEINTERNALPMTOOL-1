@@ -13,12 +13,23 @@ import {
   Tabs,
   Stack,
   InputAdornment,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Collapse,
+  Divider,
+  TextField,
 } from '@mui/material';
 import {
   Add as AddIcon,
   MoreVert as MoreVertIcon,
   Close as CloseIcon,
   FilterAltOff as FilterAltOffIcon,
+  Search as SearchIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+  FilterList as FilterListIcon,
 } from '@mui/icons-material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
@@ -30,6 +41,7 @@ import { Label } from 'src/components/label';
 import { varAlpha } from 'src/theme/styles';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
+import { useAuthContext as useAuth } from 'src/auth/hooks';
 import {
   DataTableV2RowRenderType,
   IDataTableV2MasterColumn,
@@ -74,6 +86,7 @@ const PRIORITY_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'err
 
 export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
@@ -85,6 +98,11 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const [types, setTypes] = useState<any[]>([]);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [priorities, setPriorities] = useState<any[]>([]);
+
+  // Sidebar filter state
+  const [activeFilter, setActiveFilter] = useState<string>('all-open');
+  const [defaultSectionOpen, setDefaultSectionOpen] = useState(true);
+  const [clientSideStatusFilter, setClientSideStatusFilter] = useState<string[]>(['Closed', 'Rejected']);
 
 
   const {
@@ -119,6 +137,14 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
 
   const { searchState, columnsConfig, pagination, otherCustomStateProperties } = state;
   const debouncedFilters = useDebounceForObject(otherCustomStateProperties, 300);
+
+  // Client-side filtering for work packages (e.g., exclude Closed/Rejected for "All open")
+  const filteredWorkPackages = useMemo(() => {
+    if (clientSideStatusFilter.length === 0) {
+      return workPackages;
+    }
+    return workPackages.filter(wp => !clientSideStatusFilter.includes(wp.status_name || ''));
+  }, [workPackages, clientSideStatusFilter]);
 
   useEffect(() => {
     fetchMetadata();
@@ -216,129 +242,327 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     }
   };
 
+  const handleFilterClick = (filterKey: string) => {
+    setActiveFilter(filterKey);
+    
+    // Apply filter logic based on the selected filter
+    switch (filterKey) {
+      case 'all':
+        // Show all work packages including closed/rejected
+        resetState();
+        setClientSideStatusFilter([]);
+        break;
+      case 'all-open':
+        // Show only open work packages (exclude Closed/Rejected via client-side filter)
+        resetState();
+        setClientSideStatusFilter(['Closed', 'Rejected']);
+        break;
+      case 'latest-activity':
+        // Sort by latest update - need to modify fetch
+        resetState();
+        // TODO: Add sort_by parameter to state
+        break;
+      case 'recently-created':
+        // Sort by creation date - need to modify fetch
+        resetState();
+        // TODO: Add sort_by parameter to state
+        break;
+      case 'overdue':
+        // Filter overdue items - TODO: backend support needed
+        resetState();
+        break;
+      case 'created-by-me':
+        // Filter by current user as creator - TODO: backend support needed
+        resetState();
+        // TODO: Add created_by_uuid filter when backend supports it
+        break;
+      case 'assigned-to-me':
+        // Filter by current user as assignee
+        resetState();
+        if (user?.user_uuid) {
+          const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+          handleOtherProperties('assigned_to_uuid')(user.user_uuid);
+          handleOtherProperties('assigned_to_name')(fullName);
+        }
+        break;
+      case 'summary':
+        // Show summary view - TODO: different view mode
+        resetState();
+        break;
+      case 'shared-with-users':
+        // Filter shared work packages - TODO: backend support needed
+        resetState();
+        break;
+      case 'shared-with-me':
+        // Filter work packages shared with current user - TODO: backend support needed
+        resetState();
+        break;
+      default:
+        resetState();
+        break;
+    }
+  };
+
+
+  const renderFilterSidebar = () => (
+    <Box
+      sx={{
+        width: 280,
+        borderRight: 1,
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
+        height: '100%',
+        overflow: 'auto',
+        flexShrink: 0,
+      }}
+    >
+      {/* Search Box */}
+      <Box sx={{ p: 2, pb: 1 }}>
+        <TextField
+          fullWidth
+          size="small"
+          placeholder="Search by name"
+          value={otherCustomStateProperties['subject'] || ''}
+          onChange={(e) => handleOtherProperties('subject')(e.target.value)}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" />
+              </InputAdornment>
+            ),
+          }}
+          sx={{
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '8px',
+            },
+          }}
+        />
+      </Box>
+
+      {/* Default Section */}
+      <Box>
+        <ListItemButton
+          onClick={() => setDefaultSectionOpen(!defaultSectionOpen)}
+          sx={{
+            px: 2,
+            py: 1,
+            '&:hover': {
+              bgcolor: 'action.hover',
+            },
+          }}
+        >
+          <ListItemText
+            primary="Default"
+            primaryTypographyProps={{
+              fontWeight: 600,
+              fontSize: '0.875rem',
+            }}
+          />
+          {defaultSectionOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        </ListItemButton>
+
+        <Collapse in={defaultSectionOpen} timeout="auto">
+          <List component="div" disablePadding>
+            <ListItemButton
+              selected={activeFilter === 'all-open'}
+              onClick={() => handleFilterClick('all-open')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="All open"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'latest-activity'}
+              onClick={() => handleFilterClick('latest-activity')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Latest activity"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'recently-created'}
+              onClick={() => handleFilterClick('recently-created')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Recently created"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'overdue'}
+              onClick={() => handleFilterClick('overdue')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Overdue"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'summary'}
+              onClick={() => handleFilterClick('summary')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Summary"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'created-by-me'}
+              onClick={() => handleFilterClick('created-by-me')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Created by me"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'assigned-to-me'}
+              onClick={() => handleFilterClick('assigned-to-me')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Assigned to me"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'shared-with-users'}
+              onClick={() => handleFilterClick('shared-with-users')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Shared with users"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+
+            <ListItemButton
+              selected={activeFilter === 'shared-with-me'}
+              onClick={() => handleFilterClick('shared-with-me')}
+              sx={{
+                pl: 2,
+                py: 1,
+                '&.Mui-selected': {
+                  bgcolor: 'action.selected',
+                  borderLeft: '3px solid',
+                  borderLeftColor: 'primary.main',
+                },
+              }}
+            >
+              <ListItemText
+                primary="Shared with me"
+                primaryTypographyProps={{
+                  fontSize: '0.875rem',
+                }}
+              />
+            </ListItemButton>
+          </List>
+        </Collapse>
+      </Box>
+    </Box>
+  );
 
   const workPackagesTableProps: IDataTableV2Props = {
     isPagination: true,
-    totalRecords: totalCount,
+    totalRecords: totalCount, // Use backend count for accurate pagination
     rowsPerPageOptions: pagination.rowsInPerPage,
     isDataLoading: loading,
     tableCommandBarProps: {
-      customCommandBar: (
-        <Stack direction="column" spacing={1} width="100%">
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{
-              width: '100%',
-              flexWrap: 'nowrap',
-              overflowX: 'auto',
-              alignItems: 'flex-start',
-              '&::-webkit-scrollbar': {
-                height: '6px',
-              },
-              '&::-webkit-scrollbar-thumb': {
-                backgroundColor: 'rgba(0,0,0,0.2)',
-                borderRadius: '3px',
-              },
-            }}
-          >
-            <Box sx={{ minWidth: '200px', flex: '0 0 auto' }}>
-              <CustomTextField
-                variant="outlined"
-                fullWidth
-                label="Search work packages"
-                placeholder="Search by subject..."
-                value={otherCustomStateProperties['subject'] || ''}
-                onChange={(e) => {
-                  handleOtherProperties('subject')(e.target.value as string);
-                }}
-                InputProps={{
-                  endAdornment: otherCustomStateProperties['subject'] && (
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        onClick={() => {
-                          handleOtherProperties('subject')('');
-                        }}
-                      >
-                        <CloseIcon fontSize="small" />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Box>
-            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
-              <ControlledCustomSelect
-                fullWidth
-                label="Type"
-                value={otherCustomStateProperties['type_id'] || ''}
-                onChange={(e: any) => handleOtherProperties('type_id')(e.target.value)}
-                options={[
-                  { value: '', label: 'All Types' },
-                  ...types.map((t) => ({ value: t.id.toString(), label: t.name })),
-                ]}
-              />
-            </Box>
-            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
-              <ControlledCustomSelect
-                fullWidth
-                label="Status"
-                value={otherCustomStateProperties['status_id'] || ''}
-                onChange={(e: any) => handleOtherProperties('status_id')(e.target.value)}
-                options={[
-                  { value: '', label: 'All Statuses' },
-                  ...statuses.map((s) => ({ value: s.id.toString(), label: s.name })),
-                ]}
-              />
-            </Box>
-            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
-              <ControlledCustomSelect
-                fullWidth
-                label="Priority"
-                value={otherCustomStateProperties['priority_id'] || ''}
-                onChange={(e: any) => handleOtherProperties('priority_id')(e.target.value)}
-                options={[
-                  { value: '', label: 'All Priorities' },
-                  ...priorities.map((p) => ({ value: p.id.toString(), label: p.name })),
-                ]}
-              />
-            </Box>
-            <Box sx={{ minWidth: '180px', flex: '0 0 auto' }}>
-              <UsersAutoSearchByRole
-                label="Assignee"
-                value={{
-                  name: otherCustomStateProperties.assigned_to_name || '',
-                  uuid: otherCustomStateProperties.assigned_to_uuid || '',
-                }}
-                onSelect={(newValue) => {
-                  handleOtherProperties('assigned_to_name')(
-                    `${newValue.first_name} ${newValue.last_name || ''}`.trim()
-                  );
-                  handleOtherProperties('assigned_to_uuid')(newValue.user_uuid as string);
-                }}
-                placeholder="Select Assignee"
-              />
-            </Box>
-            <Box>
-              <Tooltip title="Clear Filters">
-                <IconButton
-                  onClick={handleResetFilter}
-                  size="small"
-                  color={isOtherPropertiesContainsData ? 'warning' : 'default'}
-                  sx={{
-                    borderRadius: '5px',
-                    border: '1px solid #e0e0e0',
-                    backgroundColor: isOtherPropertiesContainsData ? 'warning.main' : 'transparent',
-                  }}
-                >
-                  <FilterAltOffIcon />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          </Stack>
-        </Stack>
-      ),
       leftItems: {
         customPlugins: [],
       },
@@ -557,7 +781,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         },
       },
     ],
-    rows: workPackages,
+    rows: filteredWorkPackages,
     onPageChange: onPageChange,
     onRowsPerPageChange: onRowsPerPageChange,
     onRowClick: (row: WorkPackage) => {
@@ -586,16 +810,26 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
 
   return (
     <>
-      <Card>
-        <Box sx={{ px: 2.5, py: 1, borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            Work Packages
-            <Label color="default">{totalCount}</Label>
-          </Typography>
-        </Box>
+      <Box sx={{ display: 'flex', height: '100%', minHeight: '600px' }}>
+        {/* Vertical Filter Sidebar */}
+        {renderFilterSidebar()}
 
-        <DataTableV2 {...workPackagesTableProps} />
-      </Card>
+        {/* Main Content Area */}
+        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <Card sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ px: 2.5, py: 1, borderBottom: 1, borderColor: 'divider' }}>
+              <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                Work Packages
+                <Label color="default">{filteredWorkPackages.length}</Label>
+              </Typography>
+            </Box>
+
+            <Box sx={{ flex: 1, overflow: 'auto' }}>
+              <DataTableV2 {...workPackagesTableProps} />
+            </Box>
+          </Card>
+        </Box>
+      </Box>
 
       {dialogOpen && (
         <WorkPackageDialog
