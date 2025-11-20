@@ -359,25 +359,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       preDefinedPlugins: {
         columnVisibility: {
           columnVisibility: columnsConfig.columnVisibility,
-   
-      {
-        key: 'actions',
-        headerName: 'Actions',
-        fieldName: '',
-
-        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: WorkPackage) => {
-          return (
-            <Box sx={{ display: 'flex', gap: 0.5 }}>
-              <IconButton size="small" onClick={() => handleEdit(row)}>
-                <MoreVertIcon fontSize="small" />
-              </IconButton>
-            </Box>
-          );
+          onChange: setColumnVisibility,
         },
-      },       onChange: setColumnVisibility,
-        },
-        refresh: { onClick: fe   },
+        refresh: { onClick: fetchWorkPackages },
+      },
     },
     masterColumns: [
       {
@@ -390,7 +375,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
           return (
             <Typography variant="body2" fontWeight={600}>
               #{row.id}
-            </Typo      },
+            </Typography>
+          );
+        },
       },
       {
         key: 'subject',
@@ -425,7 +412,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                   {row.description}
                 </Typography>
               )}
-                 },
+            </Box>
+          );
+        },
       },
       {
         key: 'type_name',
@@ -435,7 +424,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           const color = TYPE_COLORS[row.type_name || ''] || 'default';
-          return <Chip label={row.type_name || '--'} color={color} siz,
+          return <Chip label={row.type_name || '--'} color={color} size="small" />;
+        },
       },
       {
         key: 'status_name',
@@ -445,7 +435,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           const color = STATUS_COLORS[row.status_name || ''] || 'default';
-          return <Chip label={row.status_name || '--'} color={color} size="sma  },
+          return <Chip label={row.status_name || '--'} color={color} size="small" />;
+        },
+      },
       {
         key: 'priority_name',
         headerName: 'Priority',
@@ -454,7 +446,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           const color = PRIORITY_COLORS[row.priority_name || ''] || 'default';
-          return <Chip label={row.priority_name || '--'} color={color} size="small" />     {
+          return <Chip label={row.priority_name || '--'} color={color} size="small" />;
+        },
+      },
+      {
         key: 'assigned_to_name',
         headerName: 'Assignee',
         fieldName: 'assigned_to_name',
@@ -491,7 +486,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
               >
                 {row.assigned_to_name}
               </Typography>
-            </   },
+            </Box>
+          );
+        },
       },
       {
         key: 'progress',
@@ -512,17 +509,47 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                 {progress}%
               </Typography>
             </Box>
-       },
+          );
+        },
+      },
       {
         key: 'start_date',
         headerName: 'Start Date',
         fieldName: 'start_date',
         width: '120px',
-        renderType: DataTableV2RoOLOR,
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => {
+          return (
+            <Typography variant="body2">
+              {row.start_date ? formatDate(row.start_date) : '--'}
+            </Typography>
+          );
+        },
       },
       {
         key: 'due_date',
-        headerName: 'Duw)}>
+        headerName: 'Due Date',
+        fieldName: 'due_date',
+        width: '120px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => {
+          return (
+            <Typography variant="body2">
+              {row.due_date ? formatDate(row.due_date) : '--'}
+            </Typography>
+          );
+        },
+      },
+      {
+        key: 'actions',
+        headerName: 'Actions',
+        fieldName: '',
+        width: '80px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => {
+          return (
+            <Box sx={{ display: 'flex', gap: 0.5 }}>
+              <IconButton size="small" onClick={() => handleEdit(row)}>
                 <MoreVertIcon fontSize="small" />
               </IconButton>
             </Box>
