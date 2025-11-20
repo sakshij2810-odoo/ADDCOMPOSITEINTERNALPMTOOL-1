@@ -62,6 +62,7 @@ export const main_app_routes = {
       // Global navigation (all projects)
       timeTracking: `${ROOTS.MAIN}/openProjects/time-tracking`,
       workPackages: `${ROOTS.MAIN}/openProjects/workpackages`,
+      workPackageDetail: `${ROOTS.MAIN}/openProjects/workpackages/:wpUuid`,
       gantt: `${ROOTS.MAIN}/openProjects/gantt`,
       teamPlanner: `${ROOTS.MAIN}/openProjects/team-planner`,
       board: `${ROOTS.MAIN}/openProjects/board`,

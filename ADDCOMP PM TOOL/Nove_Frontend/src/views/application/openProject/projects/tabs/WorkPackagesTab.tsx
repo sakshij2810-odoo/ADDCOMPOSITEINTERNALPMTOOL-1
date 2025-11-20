@@ -24,6 +24,8 @@ import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { openProjectService, WorkPackage } from 'src/services/openProjectService';
 import { IProject } from 'src/redux/child-reducers/projects/interfaces';
 import { CustomTextField, ControlledCustomSelect } from 'src/mui-components/formsComponents';
+import { useNavigate } from 'react-router-dom';
+import { main_app_routes } from 'src/routes/paths';
 import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles';
 import { Label } from 'src/components/label';
 import { varAlpha } from 'src/theme/styles';
@@ -72,6 +74,7 @@ const PRIORITY_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'err
 };
 
 export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => {
+  const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
@@ -544,6 +547,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     rows: workPackages,
     onPageChange: onPageChange,
     onRowsPerPageChange: onRowsPerPageChange,
+    onRowClick: (row: WorkPackage) => {
+      navigate(main_app_routes.app.openProjects.workPackageDetail.replace(':wpUuid', row.wp_uuid));
+    },
   };
 
   if (!project?.project_uuid) {

@@ -54,6 +54,7 @@ export interface Role {
 export interface WorkPackage {
   id: number;
   wp_uuid: string;
+  wp_number?: string;
   project_id: number;
   subject: string;
   description?: string;
@@ -87,6 +88,7 @@ export interface WorkPackage {
   project_uuid?: string;
   project_name?: string;
   project_identifier?: string;
+  project?: Project;
 }
 
 export interface ApiResponse<T> {

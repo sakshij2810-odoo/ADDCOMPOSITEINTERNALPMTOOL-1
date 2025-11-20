@@ -23,6 +23,12 @@ const WorkPackagesView = lazy(() =>
   }))
 );
 
+const WorkPackageDetailView = lazy(() =>
+  import('./work-packages/WorkPackageDetailView').then((module) => ({
+    default: module.WorkPackageDetailView,
+  }))
+);
+
 const GanttView = lazy(() =>
   import('./gantt/GanttView').then((module) => ({ default: module.GanttView }))
 );
@@ -61,6 +67,10 @@ export const openProjectRoutes = [
   {
     path: main_app_routes.app.openProjects.workPackages,
     element: <WorkPackagesView />,
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackageDetail,
+    element: <WorkPackageDetailView />,
   },
   {
     path: main_app_routes.app.openProjects.gantt,
