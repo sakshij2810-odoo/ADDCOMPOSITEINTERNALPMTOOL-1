@@ -17,7 +17,7 @@ import {
 import openProjectService, { Project, WorkPackage } from 'src/services/openProjectService';
 import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
 import type { IUserProfile } from 'src/redux';
-import { CustomDatePicker } from 'src/mui-components/formsComponents';
+import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
 
 interface WorkPackageDialogProps {
   open: boolean;
@@ -111,7 +111,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       if (typesData.success) setTypes(typesData.data);
       if (statusesData.success) setStatuses(statusesData.data);
       if (prioritiesData.success) setPriorities(prioritiesData.data);
-      
+
       if (!typesData.success || !statusesData.success || !prioritiesData.success) {
         setError('Failed to load some dropdown options. Please refresh the page.');
       }
@@ -130,7 +130,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     console.log('🔥 formData:', formData);
     console.log('🔥 project:', project);
     console.log('🔥 project.project_uuid:', project?.project_uuid);
-    
+
     if (!formData.subject.trim()) {
       setError('Subject is required');
       console.error('❌ Validation failed: Subject is required');
@@ -150,8 +150,12 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         assigned_to_uuid: formData.assigned_to_uuid || undefined,
         start_date: formData.start_date || undefined,
         due_date: formData.due_date || undefined,
-        estimated_hours: formData.estimated_hours ? parseFloat(formData.estimated_hours) : undefined,
-        remaining_hours: formData.remaining_hours ? parseFloat(formData.remaining_hours) : undefined,
+        estimated_hours: formData.estimated_hours
+          ? parseFloat(formData.estimated_hours)
+          : undefined,
+        remaining_hours: formData.remaining_hours
+          ? parseFloat(formData.remaining_hours)
+          : undefined,
         done_ratio: formData.done_ratio,
       };
 
@@ -162,7 +166,10 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         await openProjectService.updateWorkPackage(workPackage.wp_uuid, payload);
       } else {
         console.log('➕ Creating work package for project:', project.project_uuid);
-        await openProjectService.createWorkPackage(project.project_uuid, payload);
+        await openProjectService.createWorkPackage(
+          project.project_uuid ? project.project_uuid : '',
+          payload
+        );
       }
 
       console.log('✅ Work package saved successfully');
@@ -179,9 +186,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
 
   return (
     <Dialog open={open} onClose={() => onClose()} maxWidth="md" fullWidth>
-      <DialogTitle>
-        {isEditMode ? 'Edit Work Package' : 'Create Work Package'}
-      </DialogTitle>
+      <DialogTitle>{isEditMode ? 'Edit Work Package' : 'Create Work Package'}</DialogTitle>
       <DialogContent>
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
@@ -282,7 +287,11 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
 
             <Grid item xs={12} sm={6}>
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ mb: 0.5, display: 'block' }}
+                >
                   Start Date
                 </Typography>
                 <CustomDatePicker
@@ -295,7 +304,11 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
 
             <Grid item xs={12} sm={6}>
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ mb: 0.5, display: 'block' }}
+                >
                   Due Date
                 </Typography>
                 <CustomDatePicker
@@ -329,9 +342,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
             </Grid>
 
             <Grid item xs={12}>
-              <Typography gutterBottom>
-                Progress: {formData.done_ratio}%
-              </Typography>
+              <Typography gutterBottom>Progress: {formData.done_ratio}%</Typography>
               <Slider
                 value={formData.done_ratio}
                 onChange={(_, value) => handleChange('done_ratio', value)}
