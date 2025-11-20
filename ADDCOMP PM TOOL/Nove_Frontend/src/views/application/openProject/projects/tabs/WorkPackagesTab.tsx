@@ -314,7 +314,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                 onSelect={(newValue) => {
                   handleOtherProperties('assigned_to_name')(
                     `${newValue.first_name} ${newValue.last_name || ''}`.trim()
-   rProperties('assigned_to_uuid')(newValue.user_uuid as string);
+                  );
+                  handleOtherProperties('assigned_to_uuid')(newValue.user_uuid as string);
                 }}
                 placeholder="Select Assignee"
               />
