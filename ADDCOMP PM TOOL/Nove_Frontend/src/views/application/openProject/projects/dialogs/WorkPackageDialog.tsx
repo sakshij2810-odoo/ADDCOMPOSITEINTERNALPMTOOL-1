@@ -17,6 +17,7 @@ import {
 import openProjectService, { Project, WorkPackage } from 'src/services/openProjectService';
 import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
 import type { IUserProfile } from 'src/redux';
+import { CustomDatePicker } from 'src/mui-components/formsComponents';
 
 interface WorkPackageDialogProps {
   open: boolean;
@@ -280,25 +281,29 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
             </Grid>
 
             <Grid item xs={12} sm={6}>
-              <TextField
-                label="Start Date"
-                type="date"
-                fullWidth
-                InputLabelProps={{ shrink: true }}
-                value={formData.start_date}
-                onChange={(e) => handleChange('start_date', e.target.value)}
-              />
+              <Box>
+                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                  Start Date
+                </Typography>
+                <CustomDatePicker
+                  value={formData.start_date}
+                  fullWidth
+                  onChange={(dateString) => handleChange('start_date', dateString)}
+                />
+              </Box>
             </Grid>
 
             <Grid item xs={12} sm={6}>
-              <TextField
-                label="Due Date"
-                type="date"
-                fullWidth
-                InputLabelProps={{ shrink: true }}
-                value={formData.due_date}
-                onChange={(e) => handleChange('due_date', e.target.value)}
-              />
+              <Box>
+                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                  Due Date
+                </Typography>
+                <CustomDatePicker
+                  value={formData.due_date}
+                  fullWidth
+                  onChange={(dateString) => handleChange('due_date', dateString)}
+                />
+              </Box>
             </Grid>
 
             <Grid item xs={12} sm={6}>
