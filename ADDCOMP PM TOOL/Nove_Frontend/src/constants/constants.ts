@@ -2317,6 +2317,7 @@ export const TABLE_CACHING_KEYS = {
   PROJECT_LIST: 'PROJECT_LIST',
   STATUS: 'STATUS',
   TEMPLATE: 'TEMPLATE',
+  WORK_PACKAGES: 'WORK_PACKAGES',
 };
 
 export const STATUS_CONFIG: Record<
@@ -2343,7 +2344,7 @@ export const STATUS_CONFIG: Record<
     color: '#FB8C00', // orange
     bgColor: '#FFEDD5', // light orange (lighter version of #FB8C00)
   },
-  
+
   // NEW TASK STATUS VALUES (from task_status table)
   NOT_ASSIGNED: {
     label: 'Not Assigned',
@@ -2375,7 +2376,7 @@ export const STATUS_CONFIG: Record<
     bgColor: '#E8F5E9', // light green
     textColor: '#1a1a1a',
   },
-  
+
   // OLD TASK STATUS VALUES (deprecated - for backward compatibility)
   PROGRESS: {
     label: 'Progress',
@@ -2412,7 +2413,7 @@ export const STATUS_CONFIG: Record<
     bgColor: '#DCFCE7', // light green (already good)
     textColor: '#1a1a1a',
   },
-  
+
   // PROJECT AND GENERAL STATUSES
   INACTIVE: {
     label: 'Inactive',

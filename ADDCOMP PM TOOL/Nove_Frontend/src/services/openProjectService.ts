@@ -89,6 +89,7 @@ export interface WorkPackage {
   project_name?: string;
   project_identifier?: string;
   project?: Project;
+  progress?: number;
 }
 
 export interface ApiResponse<T> {
@@ -110,7 +111,7 @@ class OpenProjectService {
 
   constructor() {
     this.baseURL = `${CONFIG.serverBaseUrl}/api/v1/openproject`;
-    
+
     this.api = axios.create({
       baseURL: this.baseURL,
       headers: {
@@ -140,7 +141,10 @@ class OpenProjectService {
         return response;
       },
       (error) => {
-        console.error('❌ [OPENPROJECT API] Response error:', error.response?.data || error.message);
+        console.error(
+          '❌ [OPENPROJECT API] Response error:',
+          error.response?.data || error.message
+        );
         return Promise.reject(error);
       }
     );
@@ -215,7 +219,10 @@ class OpenProjectService {
     return response.data;
   }
 
-  async removeProjectMember(projectUuid: string, memberId: number): Promise<ApiResponse<ProjectMember>> {
+  async removeProjectMember(
+    projectUuid: string,
+    memberId: number
+  ): Promise<ApiResponse<ProjectMember>> {
     const response = await this.api.delete(`/projects/${projectUuid}/members/${memberId}`);
     return response.data;
   }

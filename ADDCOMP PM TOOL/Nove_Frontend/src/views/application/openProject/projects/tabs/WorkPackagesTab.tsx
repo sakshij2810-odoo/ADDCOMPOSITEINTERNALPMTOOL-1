@@ -21,8 +21,7 @@ import {
   FilterAltOff as FilterAltOffIcon,
 } from '@mui/icons-material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
-import { openProjectService, WorkPackage } from 'src/services/openProjectService';
-import { IProject } from 'src/redux/child-reducers/projects/interfaces';
+import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
 import { CustomTextField, ControlledCustomSelect } from 'src/mui-components/formsComponents';
 import { useNavigate } from 'react-router-dom';
 import { main_app_routes } from 'src/routes/paths';
@@ -46,7 +45,7 @@ const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
 
 interface WorkPackagesTabProps {
-  project: IProject;
+  project: Project;
 }
 
 const TYPE_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'> = {
@@ -83,7 +82,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const [error, setError] = useState<string | null>(null);
 
   // Metadata state
-  const [types, setTypes] = useState<any[]>([]);
+  const [types, setTypes] = seState<any[]>([]);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [priorities, setPriorities] = useState<any[]>([]);
 
@@ -157,7 +156,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       const response = await openProjectService.getWorkPackages(project.project_uuid, {
         search: debouncedFilters.subject || undefined,
         type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
-        status_id: debouncedFilters.status_id ? parseInt(debouncedFilters.status_id) : undefined,
+        statu
+         s_id: debouncedFilters.status_id ? parseI
+         nt(debouncedFilters.status_id) : undefined,
         priority_id: debouncedFilters.priority_id ? parseInt(debouncedFilters.priority_id) : undefined,
         assigned_to_uuid: debouncedFilters.assigned_to_uuid || undefined,
         limit: pagination.rowsInPerPage,
@@ -172,7 +173,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       }
     } catch (err: any) {
       console.error('Error fetching work packages:', err);
-      setError(err.response?.data?.error?.message || 'Failed to fetch work packages');
+     setError(err.response?.data?.error?.message || 'Failed to fetch work packages');
     } finally {
       setLoading(false);
     }
@@ -209,7 +210,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     }
   };
 
-  const handleDialogClose = (success?: boolean) => {
+  const handleDialogClose = (succes?: boolean) => {
     setDialogOpen(false);
     setSelectedWorkPackage(null);
     if (success) {
@@ -315,8 +316,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                 onSelect={(newValue) => {
                   handleOtherProperties('assigned_to_name')(
                     `${newValue.first_name} ${newValue.last_name || ''}`.trim()
-                  );
-                  handleOtherProperties('assigned_to_uuid')(newValue.user_uuid as string);
+   rProperties('assigned_to_uuid')(newValue.user_uuid as string);
                 }}
                 placeholder="Select Assignee"
               />
@@ -360,10 +360,25 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       preDefinedPlugins: {
         columnVisibility: {
           columnVisibility: columnsConfig.columnVisibility,
-          onChange: setColumnVisibility,
+   
+      {
+        key: 'actions',
+        headerName: 'Actions',
+        fieldName: '',
+
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => {
+          return (
+            <Box sx={{ display: 'flex', gap: 0.5 }}>
+              <IconButton size="small" onClick={() => handleEdit(row)}>
+                <MoreVertIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          );
         },
-        refresh: { onClick: fetchWorkPackages },
-      },
+      },       onChange: setColumnVisibility,
+        },
+        refresh: { onClick: fe   },
     },
     masterColumns: [
       {
@@ -376,9 +391,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
           return (
             <Typography variant="body2" fontWeight={600}>
               #{row.id}
-            </Typography>
-          );
-        },
+            </Typo      },
       },
       {
         key: 'subject',
@@ -413,9 +426,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                   {row.description}
                 </Typography>
               )}
-            </Box>
-          );
-        },
+                 },
       },
       {
         key: 'type_name',
@@ -425,8 +436,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           const color = TYPE_COLORS[row.type_name || ''] || 'default';
-          return <Chip label={row.type_name || '--'} color={color} size="small" />;
-        },
+          return <Chip label={row.type_name || '--'} color={color} siz,
       },
       {
         key: 'status_name',
@@ -436,9 +446,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           const color = STATUS_COLORS[row.status_name || ''] || 'default';
-          return <Chip label={row.status_name || '--'} color={color} size="small" />;
-        },
-      },
+          return <Chip label={row.status_name || '--'} color={color} size="sma  },
       {
         key: 'priority_name',
         headerName: 'Priority',
@@ -447,10 +455,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           const color = PRIORITY_COLORS[row.priority_name || ''] || 'default';
-          return <Chip label={row.priority_name || '--'} color={color} size="small" />;
-        },
-      },
-      {
+          return <Chip label={row.priority_name || '--'} color={color} size="small" />     {
         key: 'assigned_to_name',
         headerName: 'Assignee',
         fieldName: 'assigned_to_name',
@@ -487,9 +492,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
               >
                 {row.assigned_to_name}
               </Typography>
-            </Box>
-          );
-        },
+            </   },
       },
       {
         key: 'progress',
@@ -510,33 +513,17 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                 {progress}%
               </Typography>
             </Box>
-          );
-        },
-      },
+       },
       {
         key: 'start_date',
         headerName: 'Start Date',
         fieldName: 'start_date',
         width: '120px',
-        renderType: DataTableV2RowRenderType.DATE_DARK_COLOR,
+        renderType: DataTableV2RoOLOR,
       },
       {
         key: 'due_date',
-        headerName: 'Due Date',
-        fieldName: 'due_date',
-        width: '120px',
-        renderType: DataTableV2RowRenderType.DATE_DARK_COLOR,
-      },
-      {
-        key: 'actions',
-        headerName: 'Actions',
-        fieldName: '',
-        width: '100px',
-        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: WorkPackage) => {
-          return (
-            <Box sx={{ display: 'flex', gap: 0.5 }}>
-              <IconButton size="small" onClick={() => handleEdit(row)}>
+        headerName: 'Duw)}>
                 <MoreVertIcon fontSize="small" />
               </IconButton>
             </Box>

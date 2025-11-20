@@ -23,7 +23,7 @@ interface WorkPackageDialogProps {
   open: boolean;
   onClose: (success?: boolean) => void;
   project: Project;
-  workPackage?: WorkPackage;
+  workPackage?: WorkPackage | null;
 }
 
 export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
