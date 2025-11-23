@@ -59,7 +59,10 @@ interface WorkPackagesTabProps {
   project: Project;
 }
 
-const TYPE_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'> = {
+const TYPE_COLORS: Record<
+  string,
+  'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'
+> = {
   Task: 'primary',
   Bug: 'error',
   Feature: 'success',
@@ -67,7 +70,10 @@ const TYPE_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'error' 
   Story: 'info',
 };
 
-const STATUS_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'> = {
+const STATUS_COLORS: Record<
+  string,
+  'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'
+> = {
   New: 'info',
   'In Progress': 'warning',
   Resolved: 'success',
@@ -76,7 +82,10 @@ const STATUS_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'error
   Rejected: 'error',
 };
 
-const PRIORITY_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'> = {
+const PRIORITY_COLORS: Record<
+  string,
+  'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'
+> = {
   Low: 'info',
   Normal: 'default',
   High: 'warning',
@@ -202,7 +211,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         search: debouncedFilters.subject || undefined,
         type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
         status_id: debouncedFilters.status_id ? parseInt(debouncedFilters.status_id) : undefined,
-        priority_id: debouncedFilters.priority_id ? parseInt(debouncedFilters.priority_id) : undefined,
+        priority_id: debouncedFilters.priority_id
+          ? parseInt(debouncedFilters.priority_id)
+          : undefined,
         assigned_to_uuid: debouncedFilters.assigned_to_uuid || undefined,
         limit: pagination.rowsInPerPage,
         offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
@@ -224,18 +235,18 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
 
   const fetchWorkPackageDetails = async (wpId: number) => {
     if (!isMountedRef.current) return;
-    
+
     activeRequestIdRef.current = wpId;
     setDetailsLoading(true);
     setDetailsError(null);
     setDetailedWorkPackage(null); // Clear stale data immediately
-    
+
     try {
       const response = await openProjectService.getWorkPackageById(wpId);
-      
+
       // Only apply response if still mounted and request is still active for this ID
       if (!isMountedRef.current || activeRequestIdRef.current !== wpId) return;
-      
+
       if (response.success && response.data) {
         setDetailedWorkPackage(response.data);
         setDetailsError(null);
@@ -246,7 +257,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     } catch (err: any) {
       // Only apply error if still mounted and request is still active for this ID
       if (!isMountedRef.current || activeRequestIdRef.current !== wpId) return;
-      
+
       console.error('Error fetching work package details:', err);
       setDetailsError(err.response?.data?.error?.message || 'Failed to load work package details');
       setDetailedWorkPackage(null);
@@ -263,7 +274,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   };
 
   const handleRowClick = (row: any) => {
-    const workPackage = workPackages.find(wp => wp.id === row.id);
+    const workPackage = workPackages.find((wp) => wp.id === row.id);
     if (workPackage) {
       navigate(
         main_app_routes.openProject.projects.workPackageDetail(
@@ -345,7 +356,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   };
 
   const handleEdit = () => {
-    const workPackage = workPackages.find(wp => wp.id === viewState.selectedId);
+    const workPackage = workPackages.find((wp) => wp.id === viewState.selectedId);
     if (workPackage) {
       setSelectedWorkPackage(workPackage);
       setDialogOpen(true);
@@ -354,7 +365,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   };
 
   const handleDelete = async () => {
-    if (viewState.selectedId && window.confirm('Are you sure you want to delete this work package?')) {
+    if (
+      viewState.selectedId &&
+      window.confirm('Are you sure you want to delete this work package?')
+    ) {
       try {
         await openProjectService.deleteWorkPackage(viewState.selectedId);
         fetchWorkPackages();
@@ -367,7 +381,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   };
 
   const handleDuplicate = async () => {
-    const workPackage = workPackages.find(wp => wp.id === viewState.selectedId);
+    const workPackage = workPackages.find((wp) => wp.id === viewState.selectedId);
     if (workPackage) {
       try {
         const duplicateData = {
@@ -406,13 +420,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     totalRecords: totalCount,
     rowsPerPageOptions: pagination.rowsInPerPage,
     isDataLoading: loading,
+    onPageChange: (pageNumber: number) => onPageChange(pageNumber),
+    onRowsPerPageChange: (pageNumber: number, rowsPerPage: number) => {
+      onRowsPerPageChange(rowsPerPage);
+      onPageChange(1);
+    },
     tableCommandBarProps: {
-      leftItems: {
-        customPlugins: [],
-      },
-      rightItems: {
-        customPlugins: [],
-      },
       customCommandBar: (
         <Stack direction="column" spacing={1} width="100%">
           <Stack
@@ -450,7 +463,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
               sx={{ minWidth: 150 }}
               options={[
                 { label: 'All Types', value: '' },
-                ...types.map(t => ({ label: t.name, value: t.id.toString() }))
+                ...types.map((t) => ({ label: t.name, value: t.id.toString() })),
               ]}
             />
 
@@ -463,7 +476,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
               sx={{ minWidth: 150 }}
               options={[
                 { label: 'All Statuses', value: '' },
-                ...statuses.map(s => ({ label: s.name, value: s.id.toString() }))
+                ...statuses.map((s) => ({ label: s.name, value: s.id.toString() })),
               ]}
             />
 
@@ -476,7 +489,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
               sx={{ minWidth: 150 }}
               options={[
                 { label: 'All Priorities', value: '' },
-                ...priorities.map(p => ({ label: p.name, value: p.id.toString() }))
+                ...priorities.map((p) => ({ label: p.name, value: p.id.toString() })),
               ]}
             />
 
@@ -506,62 +519,52 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
           </Stack>
 
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={handleCreateClick}
-            >
+            <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreateClick}>
               Create Work Package
             </Button>
           </Box>
         </Stack>
       ),
+      preDefinedPlugins: {
+        refresh: { onClick: fetchWorkPackages },
+        columnVisibility: {
+          columnVisibility: columnsConfig.columnVisibility,
+          onChange: setColumnVisibility,
+        },
+      },
+      leftItems: {
+        customPlugins: [],
+      },
+      rightItems: {
+        customPlugins: [],
+      },
     },
-    paginationProps: {
-      rowsPerPage: pagination.rowsInPerPage,
-      page: pagination.pageNumber - 1,
-      onPageChange: (event, newPage) => onPageChange(newPage + 1),
-      onRowsPerPageChange: (event) => onRowsPerPageChange(parseInt(event.target.value)),
-    },
-    columns: columnsConfig,
     rows: workPackages,
     onRowClick: handleRowClick,
     masterColumns: [
       {
-        id: 'id',
-        label: 'ID',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 80,
-        renderType: DataTableV2RowRenderType.TextAndValue,
-        renderCell: (row: any) => ({
-          text: `#${row.id}`,
-          value: row.id,
-        }),
+        key: 'id',
+        headerName: 'ID',
+        fieldName: 'id',
+        width: '80px',
+        renderType: DataTableV2RowRenderType.TEXT,
+        onRowCellRender: (value, row: WorkPackage) => `#${row.id}`,
       },
       {
-        id: 'subject',
-        label: 'Subject',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 250,
-        renderType: DataTableV2RowRenderType.TextAndValue,
-        renderCell: (row: any) => ({
-          text: row.subject || '-',
-          value: row.subject || '-',
-        }),
+        key: 'subject',
+        headerName: 'Subject',
+        fieldName: 'subject',
+        width: '250px',
+        renderType: DataTableV2RowRenderType.TEXT,
+        onRowCellRender: (value, row: WorkPackage) => row.subject || '-',
       },
       {
-        id: 'type_name',
-        label: 'Type',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 120,
-        renderType: DataTableV2RowRenderType.Custom,
-        renderCell: (row: any) => (
+        key: 'type_name',
+        headerName: 'Type',
+        fieldName: 'type_name',
+        width: '120px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => (
           <Chip
             label={row.type_name || '-'}
             color={TYPE_COLORS[row.type_name || ''] || 'default'}
@@ -570,14 +573,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         ),
       },
       {
-        id: 'status_name',
-        label: 'Status',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 130,
-        renderType: DataTableV2RowRenderType.Custom,
-        renderCell: (row: any) => (
+        key: 'status_name',
+        headerName: 'Status',
+        fieldName: 'status_name',
+        width: '130px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => (
           <Chip
             label={row.status_name || '-'}
             color={STATUS_COLORS[row.status_name || ''] || 'default'}
@@ -586,14 +587,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         ),
       },
       {
-        id: 'priority_name',
-        label: 'Priority',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 110,
-        renderType: DataTableV2RowRenderType.Custom,
-        renderCell: (row: any) => (
+        key: 'priority_name',
+        headerName: 'Priority',
+        fieldName: 'priority_name',
+        width: '110px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => (
           <Chip
             label={row.priority_name || '-'}
             color={PRIORITY_COLORS[row.priority_name || ''] || 'default'}
@@ -602,14 +601,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         ),
       },
       {
-        id: 'assigned_to_name',
-        label: 'Assignee',
-        isVisible: true,
-        isSortable: false,
-        isFilterable: false,
-        minWidth: 150,
-        renderType: DataTableV2RowRenderType.Custom,
-        renderCell: (row: any) => {
+        key: 'assigned_to_name',
+        headerName: 'Assignee',
+        fieldName: 'assigned_to_name',
+        width: '150px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => {
           if (!row.assigned_to_name) return <Typography variant="body2">-</Typography>;
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -631,14 +628,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         },
       },
       {
-        id: 'progress',
-        label: 'Progress',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 120,
-        renderType: DataTableV2RowRenderType.Custom,
-        renderCell: (row: any) => {
+        key: 'progress',
+        headerName: 'Progress',
+        fieldName: 'done_ratio',
+        width: '120px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => {
           const progress = row.done_ratio || 0;
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
@@ -653,77 +648,59 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                   }}
                 />
               </Box>
-              <Typography variant="body2" sx={{ minWidth: 35 }}>{progress}%</Typography>
+              <Typography variant="body2" sx={{ minWidth: 35 }}>
+                {progress}%
+              </Typography>
             </Box>
           );
         },
       },
       {
-        id: 'start_date',
-        label: 'Start Date',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 120,
-        renderType: DataTableV2RowRenderType.TextAndValue,
-        renderCell: (row: any) => ({
-          text: row.start_date ? formatDate(row.start_date) : '-',
-          value: row.start_date || '-',
-        }),
+        key: 'start_date',
+        headerName: 'Start Date',
+        fieldName: 'start_date',
+        width: '120px',
+        renderType: DataTableV2RowRenderType.TEXT,
+        onRowCellRender: (value, row: WorkPackage) =>
+          row.start_date ? formatDate(row.start_date) : '-',
       },
       {
-        id: 'due_date',
-        label: 'Due Date',
-        isVisible: true,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 120,
-        renderType: DataTableV2RowRenderType.TextAndValue,
-        renderCell: (row: any) => ({
-          text: row.due_date ? formatDate(row.due_date) : '-',
-          value: row.due_date || '-',
-        }),
+        key: 'due_date',
+        headerName: 'Due Date',
+        fieldName: 'due_date',
+        width: '120px',
+        renderType: DataTableV2RowRenderType.TEXT,
+        onRowCellRender: (value, row: WorkPackage) =>
+          row.due_date ? formatDate(row.due_date) : '-',
       },
       {
-        id: 'estimated_hours',
-        label: 'Est. Hours',
-        isVisible: false,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 100,
-        renderType: DataTableV2RowRenderType.TextAndValue,
-        renderCell: (row: any) => ({
-          text: row.estimated_hours ? `${row.estimated_hours}h` : '-',
-          value: row.estimated_hours || 0,
-        }),
+        key: 'estimated_hours',
+        headerName: 'Est. Hours',
+        fieldName: 'estimated_hours',
+        width: '100px',
+        isHidden: true,
+        renderType: DataTableV2RowRenderType.TEXT,
+        onRowCellRender: (value, row: WorkPackage) =>
+          row.estimated_hours ? `${row.estimated_hours}h` : '-',
       },
       {
-        id: 'spent_hours',
-        label: 'Spent Hours',
-        isVisible: false,
-        isSortable: true,
-        isFilterable: false,
-        minWidth: 100,
-        renderType: DataTableV2RowRenderType.TextAndValue,
-        renderCell: (row: any) => ({
-          text: row.spent_hours ? `${row.spent_hours}h` : '-',
-          value: row.spent_hours || 0,
-        }),
+        key: 'spent_hours',
+        headerName: 'Spent Hours',
+        fieldName: 'spent_hours',
+        width: '100px',
+        isHidden: true,
+        renderType: DataTableV2RowRenderType.TEXT,
+        onRowCellRender: (value, row: WorkPackage) =>
+          row.spent_hours ? `${row.spent_hours}h` : '-',
       },
       {
-        id: 'actions',
-        label: 'Actions',
-        isVisible: true,
-        isSortable: false,
-        isFilterable: false,
-        minWidth: 80,
-        renderType: DataTableV2RowRenderType.Custom,
-        renderCell: (row: any) => (
-          <IconButton
-            size="small"
-            onClick={(e) => handleActionsClick(e, row.id)}
-            sx={{ ml: 1 }}
-          >
+        key: 'actions',
+        headerName: 'Actions',
+        fieldName: '',
+        width: '80px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => (
+          <IconButton size="small" onClick={(e) => handleActionsClick(e, row.id)} sx={{ ml: 1 }}>
             <MoreVertIcon fontSize="small" />
           </IconButton>
         ),
@@ -838,10 +815,21 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       >
         {viewState.selectedId && (
           <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Box
+              sx={{
+                p: 2,
+                borderBottom: 1,
+                borderColor: 'divider',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
               <Stack direction="row" spacing={1} alignItems="center" sx={{ flex: 1 }}>
                 <Typography variant="h6">
-                  {detailedWorkPackage ? detailedWorkPackage.subject : `Work Package #${viewState.selectedId}`}
+                  {detailedWorkPackage
+                    ? detailedWorkPackage.subject
+                    : `Work Package #${viewState.selectedId}`}
                 </Typography>
                 {detailedWorkPackage && (
                   <Chip label={`#${detailedWorkPackage.id}`} size="small" variant="outlined" />
@@ -888,7 +876,14 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
             </Box>
             <Box sx={{ flex: 1, overflow: 'auto' }}>
               {detailsLoading ? (
-                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    minHeight: '200px',
+                  }}
+                >
                   <CircularProgress />
                 </Box>
               ) : detailsError ? (
