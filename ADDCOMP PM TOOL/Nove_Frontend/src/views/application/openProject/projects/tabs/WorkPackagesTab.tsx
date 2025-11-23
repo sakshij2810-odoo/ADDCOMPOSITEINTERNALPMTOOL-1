@@ -467,17 +467,16 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
         width: '140px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
-          if (!project.project_uuid) {
-            console.error('[WorkPackagesTab] Project UUID is missing!');
-            return null;
-          }
-
           return (
             <StandardTableActions
-              onEditClick={() => {
-                setSelectedWorkPackage(row);
-                setDialogOpen(true);
-              }}
+              onEditClick={
+                isGlobalView
+                  ? undefined
+                  : () => {
+                      setSelectedWorkPackage(row);
+                      setDialogOpen(true);
+                    }
+              }
               more={{
                 menuItems: [
                   {
@@ -531,37 +530,46 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
                     icon: 'mdi:link-variant',
                     label: 'Copy link to clipboard',
                     onClick: () => {
+                      const projectUuid = isGlobalView ? row.project_uuid : project?.project_uuid;
+                      if (!projectUuid) {
+                        alert('Cannot copy link: Project UUID is missing');
+                        return;
+                      }
                       const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                        project.project_uuid!,
+                        projectUuid,
                         row.id.toString()
                       )}`;
                       navigator.clipboard.writeText(url);
                     },
                   },
-                  {
-                    icon: 'mdi:content-copy',
-                    label: 'Duplicate',
-                    onClick: async () => {
-                      try {
-                        await openProjectService.createWorkPackage(project.project_uuid!, {
-                          subject: `${row.subject} (Copy)`,
-                          description: row.description,
-                          type_id: row.type_id,
-                          status_id: row.status_id,
-                          priority_id: row.priority_id,
-                          assigned_to_uuid: row.assigned_to_uuid,
-                          start_date: row.start_date,
-                          due_date: row.due_date,
-                          estimated_hours: row.estimated_hours,
-                          done_ratio: 0,
-                        });
-                        fetchWorkPackages();
-                      } catch (err: any) {
-                        console.error('Error duplicating work package:', err);
-                        alert('Failed to duplicate work package');
-                      }
-                    },
-                  },
+                  ...(!isGlobalView
+                    ? [
+                        {
+                          icon: 'mdi:content-copy',
+                          label: 'Duplicate',
+                          onClick: async () => {
+                            try {
+                              await openProjectService.createWorkPackage(project!.project_uuid, {
+                                subject: `${row.subject} (Copy)`,
+                                description: row.description,
+                                type_id: row.type_id,
+                                status_id: row.status_id,
+                                priority_id: row.priority_id,
+                                assigned_to_uuid: row.assigned_to_uuid,
+                                start_date: row.start_date,
+                                due_date: row.due_date,
+                                estimated_hours: row.estimated_hours,
+                                done_ratio: 0,
+                              });
+                              fetchWorkPackages();
+                            } catch (err: any) {
+                              console.error('Error duplicating work package:', err);
+                              alert('Failed to duplicate work package');
+                            }
+                          },
+                        },
+                      ]
+                    : []),
                 ],
               }}
               onDeleteClick={async () => {
@@ -744,7 +752,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
     ] as IDataTableV2MasterColumn[],
   };
 
-  if (!project.project_uuid) {
+  if (!isGlobalView && !project?.project_uuid) {
     return (
       <Box sx={{ p: 3 }}>
         <Typography color="text.secondary">No project selected</Typography>
@@ -776,7 +784,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
         <DataTableV2 {...workPackagesTableProps} />
       </Card>
 
-      {dialogOpen && (
+      {dialogOpen && project && (
         <WorkPackageDialog
           open={dialogOpen}
           workPackage={selectedWorkPackage}
