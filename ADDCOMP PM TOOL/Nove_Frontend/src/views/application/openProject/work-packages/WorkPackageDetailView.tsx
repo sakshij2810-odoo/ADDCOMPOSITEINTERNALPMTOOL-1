@@ -3,8 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box,
   Card,
-  Tab,
-  Tabs,
   Typography,
   CircularProgress,
   Button,
@@ -17,6 +15,7 @@ import {
 import { Iconify } from 'src/components/iconify';
 import openProjectService, { WorkPackage } from 'src/services/openProjectService';
 import { WorkPackageDialog } from '../projects/dialogs/WorkPackageDialog';
+import { WorkPackageDetailsContent } from '../components/WorkPackageDetailsContent';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { main_app_routes } from 'src/routes/paths';
 import EditIcon from '@mui/icons-material/Edit';
@@ -30,7 +29,6 @@ export const WorkPackageDetailView: React.FC = () => {
   const [workPackage, setWorkPackage] = useState<WorkPackage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentTab, setCurrentTab] = useState('overview');
   const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   useEffect(() => {
@@ -168,116 +166,11 @@ export const WorkPackageDetailView: React.FC = () => {
             </Stack>
           </Stack>
         </Box>
-
-        {/* Tabs */}
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3 }}>
-          <Tabs value={currentTab} onChange={(e, newValue) => setCurrentTab(newValue)}>
-            <Tab label="Overview" value="overview" />
-            <Tab label="Activity" value="activity" />
-            <Tab label="Relations" value="relations" />
-            <Tab label="Watchers" value="watchers" />
-            <Tab label="Files" value="files" />
-          </Tabs>
-        </Box>
       </Card>
 
-      {/* Tab Content */}
+      {/* Details Content */}
       <Card>
-        {currentTab === 'overview' && (
-          <Box sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2 }}>Details</Typography>
-            
-            <Stack spacing={2}>
-              {workPackage.description && (
-                <Box>
-                  <Typography variant="subtitle2" color="text.secondary">Description</Typography>
-                  <Typography>{workPackage.description}</Typography>
-                </Box>
-              )}
-              
-              <Stack direction="row" spacing={4} flexWrap="wrap">
-                <Box>
-                  <Typography variant="subtitle2" color="text.secondary">Assignee</Typography>
-                  <Typography>{workPackage.assigned_to_name || 'Unassigned'}</Typography>
-                </Box>
-                
-                {workPackage.start_date && (
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">Start Date</Typography>
-                    <Typography>{new Date(workPackage.start_date).toLocaleDateString()}</Typography>
-                  </Box>
-                )}
-                
-                {workPackage.due_date && (
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">Due Date</Typography>
-                    <Typography>{new Date(workPackage.due_date).toLocaleDateString()}</Typography>
-                  </Box>
-                )}
-              </Stack>
-
-              <Stack direction="row" spacing={4} flexWrap="wrap">
-                {workPackage.estimated_hours !== null && workPackage.estimated_hours !== undefined && (
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">Estimated Hours</Typography>
-                    <Typography>{workPackage.estimated_hours}h</Typography>
-                  </Box>
-                )}
-                
-                {workPackage.remaining_hours !== null && workPackage.remaining_hours !== undefined && (
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">Remaining Hours</Typography>
-                    <Typography>{workPackage.remaining_hours}h</Typography>
-                  </Box>
-                )}
-                
-                <Box>
-                  <Typography variant="subtitle2" color="text.secondary">Progress</Typography>
-                  <Typography>{workPackage.done_ratio || 0}%</Typography>
-                </Box>
-              </Stack>
-
-              {workPackage.project_name && (
-                <Box>
-                  <Typography variant="subtitle2" color="text.secondary">Project</Typography>
-                  <Typography>{workPackage.project_name}</Typography>
-                </Box>
-              )}
-            </Stack>
-          </Box>
-        )}
-
-        {currentTab === 'activity' && (
-          <Box sx={{ p: 3 }}>
-            <Typography variant="body2" color="text.secondary">
-              Activity timeline coming in Phase 3.1
-            </Typography>
-          </Box>
-        )}
-
-        {currentTab === 'relations' && (
-          <Box sx={{ p: 3 }}>
-            <Typography variant="body2" color="text.secondary">
-              Work package relations coming in Phase 3.2
-            </Typography>
-          </Box>
-        )}
-
-        {currentTab === 'watchers' && (
-          <Box sx={{ p: 3 }}>
-            <Typography variant="body2" color="text.secondary">
-              Watchers list coming in Phase 3.3
-            </Typography>
-          </Box>
-        )}
-
-        {currentTab === 'files' && (
-          <Box sx={{ p: 3 }}>
-            <Typography variant="body2" color="text.secondary">
-              File attachments coming in Phase 3.4
-            </Typography>
-          </Box>
-        )}
+        <WorkPackageDetailsContent workPackage={workPackage} />
       </Card>
 
       {/* Edit Dialog */}

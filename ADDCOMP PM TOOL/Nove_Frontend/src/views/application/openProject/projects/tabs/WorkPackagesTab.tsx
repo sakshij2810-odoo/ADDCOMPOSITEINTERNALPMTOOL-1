@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Box,
   Button,
@@ -16,6 +16,7 @@ import {
   ListItemText,
   Drawer,
   Divider,
+  CircularProgress,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -30,6 +31,7 @@ import {
   FileCopy as FileCopyIcon,
 } from '@mui/icons-material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
+import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
 import { CustomTextField, ControlledCustomSelect } from 'src/mui-components/formsComponents';
 import { useNavigate } from 'react-router-dom';
@@ -108,6 +110,13 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     anchorEl: null,
   });
 
+  const [detailedWorkPackage, setDetailedWorkPackage] = useState<WorkPackage | null>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState<string | null>(null);
+
+  const isMountedRef = useRef(true);
+  const activeRequestIdRef = useRef<number | null>(null);
+
   const {
     state,
     setSearchState,
@@ -142,6 +151,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const debouncedFilters = useDebounceForObject(otherCustomStateProperties, 300);
 
   useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
     fetchMetadata();
   }, []);
 
@@ -150,6 +165,17 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       fetchWorkPackages();
     }
   }, [project.project_uuid, debouncedFilters, pagination]);
+
+  useEffect(() => {
+    if (viewState.selectedId && viewState.viewMode === 'split') {
+      fetchWorkPackageDetails(viewState.selectedId);
+    } else {
+      activeRequestIdRef.current = null;
+      setDetailedWorkPackage(null);
+      setDetailsError(null);
+      setDetailsLoading(false);
+    }
+  }, [viewState.selectedId, viewState.viewMode]);
 
   const fetchMetadata = async () => {
     try {
@@ -193,6 +219,42 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       setError(err.response?.data?.error?.message || 'Failed to fetch work packages');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchWorkPackageDetails = async (wpId: number) => {
+    if (!isMountedRef.current) return;
+    
+    activeRequestIdRef.current = wpId;
+    setDetailsLoading(true);
+    setDetailsError(null);
+    setDetailedWorkPackage(null); // Clear stale data immediately
+    
+    try {
+      const response = await openProjectService.getWorkPackageById(wpId);
+      
+      // Only apply response if still mounted and request is still active for this ID
+      if (!isMountedRef.current || activeRequestIdRef.current !== wpId) return;
+      
+      if (response.success && response.data) {
+        setDetailedWorkPackage(response.data);
+        setDetailsError(null);
+      } else {
+        setDetailsError('Work package not found');
+        setDetailedWorkPackage(null);
+      }
+    } catch (err: any) {
+      // Only apply error if still mounted and request is still active for this ID
+      if (!isMountedRef.current || activeRequestIdRef.current !== wpId) return;
+      
+      console.error('Error fetching work package details:', err);
+      setDetailsError(err.response?.data?.error?.message || 'Failed to load work package details');
+      setDetailedWorkPackage(null);
+    } finally {
+      // Only update loading state if still mounted and request is still active for this ID
+      if (isMountedRef.current && activeRequestIdRef.current === wpId) {
+        setDetailsLoading(false);
+      }
     }
   };
 
@@ -777,15 +839,80 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         {viewState.selectedId && (
           <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="h6">Work Package #{viewState.selectedId}</Typography>
-              <IconButton onClick={handleCloseDetailsPanel} size="small">
-                <CloseIcon />
-              </IconButton>
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ flex: 1 }}>
+                <Typography variant="h6">
+                  {detailedWorkPackage ? detailedWorkPackage.subject : `Work Package #${viewState.selectedId}`}
+                </Typography>
+                {detailedWorkPackage && (
+                  <Chip label={`#${detailedWorkPackage.id}`} size="small" variant="outlined" />
+                )}
+              </Stack>
+              <Stack direction="row" spacing={1}>
+                {detailedWorkPackage && (
+                  <>
+                    <IconButton
+                      onClick={() => {
+                        setSelectedWorkPackage(detailedWorkPackage);
+                        setDialogOpen(true);
+                      }}
+                      size="small"
+                      title="Edit"
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                    <IconButton
+                      onClick={async () => {
+                        if (window.confirm('Are you sure you want to delete this work package?')) {
+                          try {
+                            await openProjectService.deleteWorkPackage(viewState.selectedId!);
+                            fetchWorkPackages();
+                            handleCloseDetailsPanel();
+                          } catch (err: any) {
+                            console.error('Error deleting work package:', err);
+                            alert('Failed to delete work package');
+                          }
+                        }
+                      }}
+                      size="small"
+                      title="Delete"
+                      color="error"
+                    >
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </>
+                )}
+                <IconButton onClick={handleCloseDetailsPanel} size="small" title="Close">
+                  <CloseIcon />
+                </IconButton>
+              </Stack>
             </Box>
-            <Box sx={{ flex: 1, overflow: 'auto', p: 3 }}>
-              <Typography variant="body2" color="text.secondary">
-                Details panel content will be implemented here with all OpenProject fields
-              </Typography>
+            <Box sx={{ flex: 1, overflow: 'auto' }}>
+              {detailsLoading ? (
+                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+                  <CircularProgress />
+                </Box>
+              ) : detailsError ? (
+                <Box sx={{ p: 3, textAlign: 'center' }}>
+                  <Typography variant="body2" color="error" sx={{ mb: 2 }}>
+                    {detailsError}
+                  </Typography>
+                  <Button
+                    variant="outlined"
+                    onClick={() => fetchWorkPackageDetails(viewState.selectedId!)}
+                    size="small"
+                  >
+                    Retry
+                  </Button>
+                </Box>
+              ) : detailedWorkPackage ? (
+                <WorkPackageDetailsContent workPackage={detailedWorkPackage} />
+              ) : (
+                <Box sx={{ p: 3, textAlign: 'center' }}>
+                  <Typography variant="body2" color="text.secondary">
+                    No work package data available
+                  </Typography>
+                </Box>
+              )}
             </Box>
           </Box>
         )}
