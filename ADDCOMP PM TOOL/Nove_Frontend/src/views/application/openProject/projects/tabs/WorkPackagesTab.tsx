@@ -304,6 +304,33 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     }
   };
 
+  const handleDuplicate = async () => {
+    const workPackage = workPackages.find(wp => wp.id === viewState.selectedId);
+    if (workPackage) {
+      try {
+        const duplicateData = {
+          project_uuid: project.project_uuid,
+          subject: `${workPackage.subject} (Copy)`,
+          description: workPackage.description,
+          type_id: workPackage.type_id,
+          status_id: workPackage.status_id,
+          priority_id: workPackage.priority_id,
+          assigned_to_uuid: workPackage.assigned_to_uuid,
+          start_date: workPackage.start_date,
+          due_date: workPackage.due_date,
+          estimated_hours: workPackage.estimated_hours,
+          done_ratio: 0,
+        };
+        await openProjectService.createWorkPackage(duplicateData);
+        fetchWorkPackages();
+        handleActionsClose();
+      } catch (err: any) {
+        console.error('Error duplicating work package:', err);
+        alert('Failed to duplicate work package');
+      }
+    }
+  };
+
   const handleCloseDetailsPanel = () => {
     setViewState({
       selectedId: null,
@@ -720,6 +747,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
             <EditIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleDuplicate}>
+          <ListItemIcon>
+            <FileCopyIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Duplicate</ListItemText>
         </MenuItem>
         <MenuItem onClick={handleDelete}>
           <ListItemIcon>
