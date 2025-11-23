@@ -74,6 +74,8 @@ export const main_app_routes = {
       projectDetail: {
         overview: `${ROOTS.MAIN}/openProjects/:uuid/overview`,
         workPackages: `${ROOTS.MAIN}/openProjects/:uuid/workpackages`,
+        workPackageDetail: (projectUuid: string, wpId: string) => 
+          `${ROOTS.MAIN}/openProjects/${projectUuid}/workpackages/${wpId}`,
         gantt: `${ROOTS.MAIN}/openProjects/:uuid/gantt`,
         board: `${ROOTS.MAIN}/openProjects/:uuid/board`,
         teamPlanner: `${ROOTS.MAIN}/openProjects/:uuid/team-planner`,

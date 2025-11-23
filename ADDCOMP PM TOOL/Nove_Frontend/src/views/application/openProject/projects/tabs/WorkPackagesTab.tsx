@@ -51,6 +51,7 @@ import { TABLE_CACHING_KEYS } from 'src/constants/constants';
 import { getBothInitials } from 'src/helpers/formatText';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
+import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -277,7 +278,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     const workPackage = workPackages.find((wp) => wp.id === row.id);
     if (workPackage) {
       navigate(
-        main_app_routes.openProject.projects.workPackageDetail(
+        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
           project.project_uuid,
           workPackage.id.toString()
         )
@@ -305,10 +306,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const handleActionsClick = (event: React.MouseEvent<HTMLElement>, workPackageId: number) => {
     event.stopPropagation();
     event.preventDefault();
-    
+
     // Capture the actual button element for anchoring
     const buttonElement = (event.target as HTMLElement).closest('button') as HTMLElement;
-    
+
     setViewState({
       selectedId: workPackageId,
       viewMode: viewState.viewMode,
@@ -337,7 +338,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const handleOpenFullscreen = () => {
     if (viewState.selectedId) {
       navigate(
-        main_app_routes.openProject.projects.workPackageDetail(
+        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
           project.project_uuid,
           viewState.selectedId.toString()
         )
@@ -352,7 +353,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
 
   const handleCopyLink = () => {
     if (viewState.selectedId) {
-      const url = `${window.location.origin}${main_app_routes.openProject.projects.workPackageDetail(
+      const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
         project.project_uuid,
         viewState.selectedId.toString()
       )}`;
@@ -555,14 +556,25 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         width: '80px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
-          <IconButton 
-            size="small" 
-            onClick={(e) => handleActionsClick(e, row.id)}
-            onMouseDown={(e) => e.stopPropagation()}
-            sx={{ ml: 1 }}
-          >
-            <MoreVertIcon fontSize="small" />
-          </IconButton>
+          <StandardTableActions
+            onEditClick={() => setOpenTaskActivityDialog(row)}
+             otherActions={
+                     icon: MoreVertIcon,
+              
+                    onClick: () => {
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleActionsClick(e, row.id)}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      sx={{ ml: 1 }}
+                    >
+                      <MoreVertIcon fontSize="small" />
+                    </IconButton>;
+                  },
+                     tooltip: 'More actions'
+
+          }
+          />
         ),
       },
       {
