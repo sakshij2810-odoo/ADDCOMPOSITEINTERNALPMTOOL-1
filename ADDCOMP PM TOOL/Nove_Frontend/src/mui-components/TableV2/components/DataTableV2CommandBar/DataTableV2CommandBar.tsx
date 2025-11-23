@@ -13,7 +13,7 @@ import { DataTableV2ColumnsVisibility } from '../../preDefinedPlugins/DataTableV
 import type { IDataTableV2CommandBarProps } from './DataTableV2CommandBar.types';
 
 export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (props) => {
-  const { preDefinedPlugins, leftItems, rightItems, customCommandBar } = props.tableCommandBarProps;
+  const { preDefinedPlugins = {}, leftItems = {}, rightItems = {}, customCommandBar } = props.tableCommandBarProps || {};
   const {
     masterColumns,
     originalMasterColumns,
@@ -26,7 +26,7 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
   const theme = useTheme();
 
   const renderLeftItems = React.useMemo(() => {
-    const { customPlugins } = leftItems;
+    const { customPlugins } = leftItems || {};
     const leftNodes: React.ReactNode[] = [];
 
     if (customPlugins) {
@@ -39,7 +39,7 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
   }, [leftItems, masterColumns, items]);
 
   const renderRightItems = React.useMemo(() => {
-    const { customPlugins } = rightItems;
+    const { customPlugins } = rightItems || {};
     const rightNodes: React.ReactNode[] = [];
 
     if (customPlugins) {
@@ -99,7 +99,7 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
 
       <Stack padding={2} paddingBottom={1.5} direction="row" flexWrap="wrap" spacing={1.5}>
         {renderLeftItems}
-        {preDefinedPlugins.dateFilter && (
+        {preDefinedPlugins?.dateFilter && (
           <Box>
             <DataTableV2Date
               state={preDefinedPlugins.dateFilter.state}
@@ -107,7 +107,7 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
             />
           </Box>
         )}
-        {preDefinedPlugins.search && (
+        {preDefinedPlugins?.search && (
           <Box>
             <DataTableV2SearchFilter
               {...preDefinedPlugins.search}
@@ -115,7 +115,7 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
             />
           </Box>
         )}
-        {preDefinedPlugins.columnVisibility && (
+        {preDefinedPlugins?.columnVisibility && (
           <Box>
             <DataTableV2ColumnsVisibility
               {...preDefinedPlugins.columnVisibility}
@@ -123,7 +123,7 @@ export const DataTableV2CommandBar: React.FC<IDataTableV2CommandBarProps> = (pro
             />
           </Box>
         )}
-        {preDefinedPlugins.refresh && (
+        {preDefinedPlugins?.refresh && (
           <Box>
             <DatatableV2Refresh onClick={preDefinedPlugins.refresh.onClick} />
           </Box>
