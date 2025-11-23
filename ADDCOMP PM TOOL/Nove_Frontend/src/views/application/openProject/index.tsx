@@ -63,7 +63,7 @@ export const openProjectRoutes = [
       </Suspense>
     ),
   },
-  
+
   // Global navigation routes (all projects)
   {
     path: main_app_routes.app.openProjects.timeTracking,
@@ -137,7 +137,7 @@ export const openProjectRoutes = [
       </Suspense>
     ),
   },
-  
+
   // Project-specific navigation routes (single project)
   {
     path: main_app_routes.app.openProjects.projectDetail.overview,
@@ -152,6 +152,14 @@ export const openProjectRoutes = [
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ProjectDetailsView />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/openProjects/:uuid/workpackages/:wpUuid',
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackageDetailView />
       </Suspense>
     ),
   },
@@ -219,7 +227,7 @@ export const openProjectRoutes = [
       </Suspense>
     ),
   },
-  
+
   // Legacy route - redirect to overview
   {
     path: main_app_routes.app.openProjects.detail,

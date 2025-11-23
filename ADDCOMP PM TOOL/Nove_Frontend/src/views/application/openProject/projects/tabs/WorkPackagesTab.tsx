@@ -448,22 +448,47 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                     icon: 'mdi:eye-outline',
                     label: 'Open details view',
                     onClick: () => {
+                      console.log('👁️ [DETAILS VIEW] Opening split view for work package:', {
+                        wpId: row.id,
+                        subject: row.subject,
+                        currentViewState: viewState,
+                      });
+                      
                       setViewState({
                         selectedId: row.id,
                         viewMode: 'split',
                       });
+                      
+                      console.log('✅ [DETAILS VIEW] View state updated');
                     },
                   },
                   {
                     icon: 'mdi:fullscreen',
                     label: 'Open fullscreen view',
                     onClick: () => {
-                      navigate(
-                        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                          project.project_uuid!,
-                          row.id.toString()
-                        )
+                      const projectUuid = project?.project_uuid;
+                      const wpId = row.id.toString();
+                      console.log('🚀 [FULLSCREEN] Attempting navigation:', {
+                        projectUuid,
+                        wpId,
+                        hasProjectUuid: !!projectUuid,
+                      });
+                      
+                      if (!projectUuid) {
+                        console.error('❌ [FULLSCREEN] Missing project UUID!');
+                        alert('Cannot navigate: Project UUID is missing');
+                        return;
+                      }
+                      
+                      const targetRoute = main_app_routes.app.openProjects.projectDetail.workPackageDetail(
+                        projectUuid,
+                        wpId
                       );
+                      
+                      console.log('🎯 [FULLSCREEN] Generated route:', targetRoute);
+                      console.log('🧭 [FULLSCREEN] Navigating to:', targetRoute);
+                      
+                      navigate(targetRoute);
                     },
                   },
                   {

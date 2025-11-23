@@ -23,9 +23,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 export const WorkPackageDetailView: React.FC = () => {
-  const { wpUuid } = useParams<{ wpUuid: string }>();
+  const { wpUuid, projectUuid } = useParams<{ wpUuid: string; projectUuid: string }>();
   const navigate = useNavigate();
-  
+
   const [workPackage, setWorkPackage] = useState<WorkPackage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +59,10 @@ export const WorkPackageDetailView: React.FC = () => {
   };
 
   const handleDelete = async () => {
-    if (!workPackage || !window.confirm(`Are you sure you want to delete "${workPackage.subject}"?`)) {
+    if (
+      !workPackage ||
+      !window.confirm(`Are you sure you want to delete "${workPackage.subject}"?`)
+    ) {
       return;
     }
 
@@ -81,7 +84,9 @@ export const WorkPackageDetailView: React.FC = () => {
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+      <Box
+        sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -91,7 +96,10 @@ export const WorkPackageDetailView: React.FC = () => {
     return (
       <Box sx={{ p: 3 }}>
         <Typography color="error">{error || 'Work package not found'}</Typography>
-        <Button onClick={() => navigate(main_app_routes.app.openProjects.workPackages)} sx={{ mt: 2 }}>
+        <Button
+          onClick={() => navigate(main_app_routes.app.openProjects.workPackages)}
+          sx={{ mt: 2 }}
+        >
           Back to Work Packages
         </Button>
       </Box>
@@ -126,11 +134,15 @@ export const WorkPackageDetailView: React.FC = () => {
                 </IconButton>
                 <Typography variant="h4">{workPackage.subject}</Typography>
               </Stack>
-              
+
               <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
                 <Chip label={`#${workPackage.wp_number}`} size="small" variant="outlined" />
-                {workPackage.type_name && <Chip label={workPackage.type_name} size="small" color="info" />}
-                {workPackage.status_name && <Chip label={workPackage.status_name} size="small" color="default" />}
+                {workPackage.type_name && (
+                  <Chip label={workPackage.type_name} size="small" color="info" />
+                )}
+                {workPackage.status_name && (
+                  <Chip label={workPackage.status_name} size="small" color="default" />
+                )}
                 {workPackage.priority_name && (
                   <Chip
                     label={workPackage.priority_name}
@@ -139,8 +151,8 @@ export const WorkPackageDetailView: React.FC = () => {
                       workPackage.priority_name?.toLowerCase().includes('high')
                         ? 'error'
                         : workPackage.priority_name?.toLowerCase().includes('low')
-                        ? 'success'
-                        : 'default'
+                          ? 'success'
+                          : 'default'
                     }
                   />
                 )}

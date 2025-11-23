@@ -58,7 +58,7 @@ export const main_app_routes = {
       dashboard: `${ROOTS.MAIN}/openProjects/dashboard`,
       projectList: `${ROOTS.MAIN}/openProjects/projects-list`,
       detail: `${ROOTS.MAIN}/openProjects/:uuid`,
-      
+
       // Global navigation (all projects)
       timeTracking: `${ROOTS.MAIN}/openProjects/time-tracking`,
       workPackages: `${ROOTS.MAIN}/openProjects/workpackages`,
@@ -69,13 +69,13 @@ export const main_app_routes = {
       meetings: `${ROOTS.MAIN}/openProjects/meetings`,
       news: `${ROOTS.MAIN}/openProjects/news`,
       cost: `${ROOTS.MAIN}/openProjects/cost`,
-      
+
       // Project-specific navigation (single project)
       projectDetail: {
         overview: `${ROOTS.MAIN}/openProjects/:uuid/overview`,
         workPackages: `${ROOTS.MAIN}/openProjects/:uuid/workpackages`,
-        workPackageDetail: (projectUuid: string, wpId: string) => 
-          `${ROOTS.MAIN}/openProjects/${projectUuid}/workpackages/${wpId}`,
+        workPackageDetail: (projectUuid: string, wpUuid: string) =>
+          `${ROOTS.MAIN}/openProjects/${projectUuid}/workpackages/${wpUuid}`,
         gantt: `${ROOTS.MAIN}/openProjects/:uuid/gantt`,
         board: `${ROOTS.MAIN}/openProjects/:uuid/board`,
         teamPlanner: `${ROOTS.MAIN}/openProjects/:uuid/team-planner`,
