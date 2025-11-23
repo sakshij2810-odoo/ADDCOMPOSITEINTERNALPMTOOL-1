@@ -9,11 +9,6 @@ import {
   Tooltip,
   Typography,
   Stack,
-  IconButton,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
   Drawer,
   Divider,
   CircularProgress,
@@ -22,13 +17,6 @@ import {
   Add as AddIcon,
   Close as CloseIcon,
   FilterAltOff as FilterAltOffIcon,
-  MoreVert as MoreVertIcon,
-  Visibility as VisibilityIcon,
-  Fullscreen as FullscreenIcon,
-  Link as LinkIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  FileCopy as FileCopyIcon,
 } from '@mui/icons-material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
@@ -98,7 +86,6 @@ type ViewMode = 'split' | 'fullscreen' | 'none';
 interface WorkPackageViewState {
   selectedId: number | null;
   viewMode: ViewMode;
-  anchorEl: HTMLElement | null;
 }
 
 export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => {
@@ -117,7 +104,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const [viewState, setViewState] = useState<WorkPackageViewState>({
     selectedId: null,
     viewMode: 'none',
-    anchorEl: null,
   });
 
   const [detailedWorkPackage, setDetailedWorkPackage] = useState<WorkPackage | null>(null);
@@ -303,122 +289,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     resetState();
   };
 
-  const handleActionsClick = (event: React.MouseEvent<HTMLElement>, workPackageId: number) => {
-    event.stopPropagation();
-    event.preventDefault();
-
-    // Capture the actual button element for anchoring
-    const buttonElement = (event.target as HTMLElement).closest('button') as HTMLElement;
-
-    setViewState({
-      selectedId: workPackageId,
-      viewMode: viewState.viewMode,
-      anchorEl: buttonElement || event.currentTarget,
-    });
-  };
-
-  const handleActionsClose = () => {
-    setViewState({
-      ...viewState,
-      anchorEl: null,
-    });
-  };
-
-  const handleOpenDetailsView = () => {
-    if (viewState.selectedId) {
-      // Set split mode to trigger fetch, and close menu at the same time
-      setViewState({
-        selectedId: viewState.selectedId,
-        viewMode: 'split',
-        anchorEl: null,
-      });
-    }
-  };
-
-  const handleOpenFullscreen = () => {
-    if (viewState.selectedId) {
-      navigate(
-        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-          project.project_uuid,
-          viewState.selectedId.toString()
-        )
-      );
-      setViewState({
-        selectedId: null,
-        viewMode: 'none',
-        anchorEl: null,
-      });
-    }
-  };
-
-  const handleCopyLink = () => {
-    if (viewState.selectedId) {
-      const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-        project.project_uuid,
-        viewState.selectedId.toString()
-      )}`;
-      navigator.clipboard.writeText(url);
-      handleActionsClose();
-    }
-  };
-
-  const handleEdit = () => {
-    const workPackage = workPackages.find((wp) => wp.id === viewState.selectedId);
-    if (workPackage) {
-      setSelectedWorkPackage(workPackage);
-      setDialogOpen(true);
-      handleActionsClose();
-    }
-  };
-
-  const handleDelete = async () => {
-    if (
-      viewState.selectedId &&
-      window.confirm('Are you sure you want to delete this work package?')
-    ) {
-      try {
-        await openProjectService.deleteWorkPackage(viewState.selectedId);
-        fetchWorkPackages();
-        handleActionsClose();
-      } catch (err: any) {
-        console.error('Error deleting work package:', err);
-        alert('Failed to delete work package');
-      }
-    }
-  };
-
-  const handleDuplicate = async () => {
-    const workPackage = workPackages.find((wp) => wp.id === viewState.selectedId);
-    if (workPackage) {
-      try {
-        const duplicateData = {
-          project_uuid: project.project_uuid,
-          subject: `${workPackage.subject} (Copy)`,
-          description: workPackage.description,
-          type_id: workPackage.type_id,
-          status_id: workPackage.status_id,
-          priority_id: workPackage.priority_id,
-          assigned_to_uuid: workPackage.assigned_to_uuid,
-          start_date: workPackage.start_date,
-          due_date: workPackage.due_date,
-          estimated_hours: workPackage.estimated_hours,
-          done_ratio: 0,
-        };
-        await openProjectService.createWorkPackage(duplicateData);
-        fetchWorkPackages();
-        handleActionsClose();
-      } catch (err: any) {
-        console.error('Error duplicating work package:', err);
-        alert('Failed to duplicate work package');
-      }
-    }
-  };
-
   const handleCloseDetailsPanel = () => {
     setViewState({
       selectedId: null,
       viewMode: 'none',
-      anchorEl: null,
     });
   };
 
@@ -556,14 +430,86 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         width: '80px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
-          <IconButton 
-            size="small" 
-            onClick={(e) => handleActionsClick(e, row.id)}
-            onMouseDown={(e) => e.stopPropagation()}
-            sx={{ ml: 1 }}
-          >
-            <MoreVertIcon fontSize="small" />
-          </IconButton>
+          <StandardTableActions
+            onEditClick={() => {
+              setSelectedWorkPackage(row);
+              setDialogOpen(true);
+            }}
+            more={{
+              menuItems: [
+                {
+                  icon: 'mdi:eye-outline',
+                  label: 'Open details view',
+                  onClick: () => {
+                    setViewState({
+                      selectedId: row.id,
+                      viewMode: 'split',
+                    });
+                  },
+                },
+                {
+                  icon: 'mdi:fullscreen',
+                  label: 'Open fullscreen view',
+                  onClick: () => {
+                    navigate(
+                      main_app_routes.app.openProjects.projectDetail.workPackageDetail(
+                        project.project_uuid,
+                        row.id.toString()
+                      )
+                    );
+                  },
+                },
+                {
+                  icon: 'mdi:link-variant',
+                  label: 'Copy link to clipboard',
+                  onClick: () => {
+                    const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
+                      project.project_uuid,
+                      row.id.toString()
+                    )}`;
+                    navigator.clipboard.writeText(url);
+                  },
+                },
+                {
+                  icon: 'mdi:content-copy',
+                  label: 'Duplicate',
+                  onClick: async () => {
+                    try {
+                      const duplicateData = {
+                        project_uuid: project.project_uuid,
+                        subject: `${row.subject} (Copy)`,
+                        description: row.description,
+                        type_id: row.type_id,
+                        status_id: row.status_id,
+                        priority_id: row.priority_id,
+                        assigned_to_uuid: row.assigned_to_uuid,
+                        start_date: row.start_date,
+                        due_date: row.due_date,
+                        estimated_hours: row.estimated_hours,
+                        done_ratio: 0,
+                      };
+                      await openProjectService.createWorkPackage(duplicateData);
+                      fetchWorkPackages();
+                    } catch (err: any) {
+                      console.error('Error duplicating work package:', err);
+                      alert('Failed to duplicate work package');
+                    }
+                  },
+                },
+              ],
+            }}
+            onDeleteClick={async () => {
+              if (window.confirm('Are you sure you want to delete this work package?')) {
+                try {
+                  await openProjectService.deleteWorkPackage(row.id);
+                  fetchWorkPackages();
+                } catch (err: any) {
+                  console.error('Error deleting work package:', err);
+                  alert('Failed to delete work package');
+                }
+              }
+            }}
+          />
         ),
       },
       {
@@ -759,58 +705,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
           onClose={handleDialogClose}
         />
       )}
-
-      <Menu
-        anchorEl={viewState.anchorEl}
-        open={Boolean(viewState.anchorEl)}
-        onClose={handleActionsClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'right',
-        }}
-      >
-        <MenuItem onClick={handleOpenDetailsView}>
-          <ListItemIcon>
-            <VisibilityIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Open details view</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={handleOpenFullscreen}>
-          <ListItemIcon>
-            <FullscreenIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Open fullscreen view</ListItemText>
-        </MenuItem>
-        <Divider />
-        <MenuItem onClick={handleCopyLink}>
-          <ListItemIcon>
-            <LinkIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Copy link to clipboard</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={handleEdit}>
-          <ListItemIcon>
-            <EditIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Edit</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={handleDuplicate}>
-          <ListItemIcon>
-            <FileCopyIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Duplicate</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={handleDelete}>
-          <ListItemIcon>
-            <DeleteIcon fontSize="small" color="error" />
-          </ListItemIcon>
-          <ListItemText>Delete</ListItemText>
-        </MenuItem>
-      </Menu>
 
       <Drawer
         anchor="right"

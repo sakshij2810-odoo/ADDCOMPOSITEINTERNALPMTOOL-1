@@ -49,6 +49,47 @@ This pattern ensures:
 - Proper column visibility management
 - Standardized export/refresh/search functionality
 
+#### StandardTableActions Pattern (CRITICAL)
+
+**ALWAYS use the StandardTableActions component for table row actions** instead of custom IconButtons or Menus. This is a mandatory pattern for consistent action handling across all tables.
+
+Reference implementation: `WorkPackagesTab.tsx` and `ProjectsListView.tsx`
+
+Component location: `src/mui-components/StandardTableActions/StandardTableActions.tsx`
+
+Key props:
+- **Common actions**: `onEditClick`, `onDeleteClick`, `onViewDetails`, `onDuplicateClick`, `onDownLoadClick`, etc.
+- **otherActions**: Array of simple icon-based actions:
+  ```typescript
+  otherActions={[
+    {
+      icon: IconComponent,  // React component type (e.g., ArchiveIcon)
+      onClick: () => void,  // No event parameter
+      tooltip: string
+    }
+  ]}
+  ```
+- **more**: For complex dropdown menus using ContextMenu:
+  ```typescript
+  more={{
+    menuItems: [
+      {
+        icon: 'mdi:icon-name',  // Iconify string
+        label: 'Action label',
+        onClick: () => void,
+        disabled?: boolean
+      }
+    ]
+  }}
+  ```
+
+Important notes:
+- ContextMenu (via `more` prop) **automatically handles `evt.stopPropagation()`** - perfect for table row actions
+- Use `more.menuItems` for dropdown menus with multiple options
+- Use `otherActions` for simple single-icon actions
+- Never create custom Menu/IconButton combinations for table actions
+- Maintains consistent styling and behavior across all tables
+
 ### Security Implementation
 
 Authentication is handled via JWT tokens with Google OAuth 2.0. Authorization uses Role-Based Access Control (RBAC) with granular module permissions. Security features include CORS protection, rate limiting, and request validation.
