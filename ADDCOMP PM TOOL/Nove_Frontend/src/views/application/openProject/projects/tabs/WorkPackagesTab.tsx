@@ -509,8 +509,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                     label: 'Duplicate',
                     onClick: async () => {
                       try {
-                        const duplicateData = {
-                          project_uuid: project.project_uuid!,
+                        await openProjectService.createWorkPackage(project.project_uuid!, {
                           subject: `${row.subject} (Copy)`,
                           description: row.description,
                           type_id: row.type_id,
@@ -521,8 +520,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
                           due_date: row.due_date,
                           estimated_hours: row.estimated_hours,
                           done_ratio: 0,
-                        };
-                        await openProjectService.createWorkPackage(duplicateData);
+                        });
                         fetchWorkPackages();
                       } catch (err: any) {
                         console.error('Error duplicating work package:', err);

@@ -1,0 +1,79 @@
+handleMenuItemClickcalled===> {icon: 'mdi:content-copy', label: 'Duplicate', onClick: ƒ}
+openProjectService.ts:128 📡 [OPENPROJECT API] POST /projects/[object Object]/work-packages
+openProjectService.ts:129 📡 [OPENPROJECT API] Token present: YES ✅
+openProjectService.ts:281  POST https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/api/v1/openproject/projects/[object%20Object]/work-packages 500 (Internal Server Error)
+dispatchXhrRequest @ axios.js?v=3b75a3f6:1677
+xhr @ axios.js?v=3b75a3f6:1557
+dispatchRequest @ axios.js?v=3b75a3f6:2012
+Promise.then
+_request @ axios.js?v=3b75a3f6:2199
+request @ axios.js?v=3b75a3f6:2118
+httpMethod @ axios.js?v=3b75a3f6:2246
+wrap @ axios.js?v=3b75a3f6:8
+createWorkPackage @ openProjectService.ts:281
+onClick @ WorkPackagesTab.tsx:525
+(anonymous) @ ContextMenu.tsx:38
+onClick @ ContextMenu.tsx:87
+callCallback2 @ chunk-GJBVD5LX.js?v=3b75a3f6:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=3b75a3f6:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=3b75a3f6:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-GJBVD5LX.js?v=3b75a3f6:3736
+executeDispatch @ chunk-GJBVD5LX.js?v=3b75a3f6:7014
+processDispatchQueueItemsInOrder @ chunk-GJBVD5LX.js?v=3b75a3f6:7034
+processDispatchQueue @ chunk-GJBVD5LX.js?v=3b75a3f6:7043
+dispatchEventsForPlugins @ chunk-GJBVD5LX.js?v=3b75a3f6:7051
+(anonymous) @ chunk-GJBVD5LX.js?v=3b75a3f6:7174
+batchedUpdates$1 @ chunk-GJBVD5LX.js?v=3b75a3f6:18913
+batchedUpdates @ chunk-GJBVD5LX.js?v=3b75a3f6:3579
+dispatchEventForPluginEventSystem @ chunk-GJBVD5LX.js?v=3b75a3f6:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-GJBVD5LX.js?v=3b75a3f6:5478
+dispatchEvent @ chunk-GJBVD5LX.js?v=3b75a3f6:5472
+dispatchDiscreteEvent @ chunk-GJBVD5LX.js?v=3b75a3f6:5449Understand this error
+openProjectService.ts:144 ❌ [OPENPROJECT API] Response error: {success: false, data: null, error: {…}, timestamp: '2025-11-23T08:10:08.286Z'}data: nullerror: {code: 'INTERNAL_SERVER_ERROR', message: "Cannot destructure property 'subject' of 'req.body' as it is undefined."}success: falsetimestamp: "2025-11-23T08:10:08.286Z"[[Prototype]]: Object
+(anonymous) @ openProjectService.ts:144
+Promise.then
+_request @ axios.js?v=3b75a3f6:2199
+request @ axios.js?v=3b75a3f6:2118
+httpMethod @ axios.js?v=3b75a3f6:2246
+wrap @ axios.js?v=3b75a3f6:8
+createWorkPackage @ openProjectService.ts:281
+onClick @ WorkPackagesTab.tsx:525
+(anonymous) @ ContextMenu.tsx:38
+onClick @ ContextMenu.tsx:87
+callCallback2 @ chunk-GJBVD5LX.js?v=3b75a3f6:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=3b75a3f6:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=3b75a3f6:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-GJBVD5LX.js?v=3b75a3f6:3736
+executeDispatch @ chunk-GJBVD5LX.js?v=3b75a3f6:7014
+processDispatchQueueItemsInOrder @ chunk-GJBVD5LX.js?v=3b75a3f6:7034
+processDispatchQueue @ chunk-GJBVD5LX.js?v=3b75a3f6:7043
+dispatchEventsForPlugins @ chunk-GJBVD5LX.js?v=3b75a3f6:7051
+(anonymous) @ chunk-GJBVD5LX.js?v=3b75a3f6:7174
+batchedUpdates$1 @ chunk-GJBVD5LX.js?v=3b75a3f6:18913
+batchedUpdates @ chunk-GJBVD5LX.js?v=3b75a3f6:3579
+dispatchEventForPluginEventSystem @ chunk-GJBVD5LX.js?v=3b75a3f6:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-GJBVD5LX.js?v=3b75a3f6:5478
+dispatchEvent @ chunk-GJBVD5LX.js?v=3b75a3f6:5472
+dispatchDiscreteEvent @ chunk-GJBVD5LX.js?v=3b75a3f6:5449Understand this error
+WorkPackagesTab.tsx:528 Error duplicating work package: AxiosError {message: 'Request failed with status code 500', name: 'AxiosError', code: 'ERR_BAD_RESPONSE', config: {…}, request: XMLHttpRequest, …}
+onClick @ WorkPackagesTab.tsx:528
+await in onClick
+(anonymous) @ ContextMenu.tsx:38
+onClick @ ContextMenu.tsx:87
+callCallback2 @ chunk-GJBVD5LX.js?v=3b75a3f6:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=3b75a3f6:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=3b75a3f6:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-GJBVD5LX.js?v=3b75a3f6:3736
+executeDispatch @ chunk-GJBVD5LX.js?v=3b75a3f6:7014
+processDispatchQueueItemsInOrder @ chunk-GJBVD5LX.js?v=3b75a3f6:7034
+processDispatchQueue @ chunk-GJBVD5LX.js?v=3b75a3f6:7043
+dispatchEventsForPlugins @ chunk-GJBVD5LX.js?v=3b75a3f6:7051
+(anonymous) @ chunk-GJBVD5LX.js?v=3b75a3f6:7174
+batchedUpdates$1 @ chunk-GJBVD5LX.js?v=3b75a3f6:18913
+batchedUpdates @ chunk-GJBVD5LX.js?v=3b75a3f6:3579
+dispatchEventForPluginEventSystem @ chunk-GJBVD5LX.js?v=3b75a3f6:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-GJBVD5LX.js?v=3b75a3f6:5478
+dispatchEvent @ chunk-GJBVD5LX.js?v=3b75a3f6:5472
+dispatchDiscreteEvent @ chunk-GJBVD5LX.js?v=3b75a3f6:5449Understand this error
+y-webrtc.js?v=3b75a3f6:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=3b75a3f6:2661Understand this error
