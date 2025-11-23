@@ -1,0 +1,22 @@
+ [OPENPROJECT API] Response: {success: true, data: Array(4), pagination: {…}, meta: {…}, timestamp: '2025-11-23T10:54:30.073Z'}
+WorkPackagesTab.tsx:366 ✅ [FETCH] Work packages fetched successfully: {count: 4, total: 4, params: {…}}
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '1', currentTab: 'all', availableTabs: Array(10)}
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 1
+y-webrtc.js?v=3b75a3f6:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=3b75a3f6:2661Understand this error
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '3', currentTab: 'all', availableTabs: Array(10)}
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 3
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '2', currentTab: 'all', availableTabs: Array(10)}availableTabs: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]currentTab: "all"newSelectedTab: "2"[[Prototype]]: Object
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 2
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '1', currentTab: 'all', availableTabs: Array(10)}availableTabs: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]currentTab: "all"newSelectedTab: "1"[[Prototype]]: Object
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 1
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '5', currentTab: 'all', availableTabs: Array(10)}
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 5
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '6', currentTab: 'all', availableTabs: Array(10)}
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 6
+y-webrtc.js?v=3b75a3f6:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+setupWS @ y-webrtc.js?v=3b75a3f6:2661Understand this error
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '5', currentTab: 'all', availableTabs: Array(10)}
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 5
+WorkPackagesTab.tsx:604 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '2', currentTab: 'all', availableTabs: Array(10)}availableTabs: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]currentTab: "all"newSelectedTab: "2"[[Prototype]]: Object
+WorkPackagesTab.tsx:610 ✅ [TAB CLICK] setSelectedTab called with: 2

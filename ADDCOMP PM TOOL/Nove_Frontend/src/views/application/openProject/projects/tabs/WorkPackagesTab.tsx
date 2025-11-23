@@ -605,9 +605,21 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
           newSelectedTab,
           currentTab: tabs.selectedTab,
           availableTabs: tabs.tabs,
+          fullTabsObject: tabs,
+          fullState: state,
         });
         setSelectedTab(newSelectedTab);
         console.log('✅ [TAB CLICK] setSelectedTab called with:', newSelectedTab);
+        
+        // Check state immediately after (might not show update due to async)
+        setTimeout(() => {
+          console.log('⏱️ [TAB CLICK] State after 100ms:', {
+            tabsSelectedTab: tabs.selectedTab,
+            stateTabsSelectedTab: state.tabs?.selectedTab,
+            otherCustomStateSelectedTab: state.otherCustomStateProperties?.selectedTab,
+          });
+        }, 100);
+        
         // Reset to page 1 when changing tabs
         onPageChange(1);
       },
