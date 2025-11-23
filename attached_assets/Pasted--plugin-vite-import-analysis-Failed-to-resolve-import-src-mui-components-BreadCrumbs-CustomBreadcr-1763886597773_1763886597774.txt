@@ -1,0 +1,18 @@
+[plugin:vite:import-analysis] Failed to resolve import "src/mui-components/BreadCrumbs/CustomBreadcrumb" from "src/views/application/openProject/work-packages/WorkPackagesView.tsx". Does the file exist?
+/home/runner/workspace/ADDCOMP PM TOOL/Nove_Frontend/src/views/application/openProject/work-packages/WorkPackagesView.tsx:37:34
+27 |  import { formatDate } from 'src/helpers';
+28 |  import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
+29 |  import { CustomBreadcrumbs } from 'src/mui-components/BreadCrumbs/CustomBreadcrumb';
+   |                                     ^
+30 |  const getRandomColors = (name)=>`hsl(${(name?.charCodeAt(0) || 0) * 137.5 % 360}, 70%, 50%)`;
+31 |  const TYPE_COLORS = {
+    at TransformPluginContext._formatError (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49258:41)
+    at TransformPluginContext.error (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49253:16)
+    at normalizeUrl (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64306:23)
+    at async file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64438:39
+    at async Promise.all (index 20)
+    at async TransformPluginContext.transform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64365:7)
+    at async PluginContainer.transform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49099:18)
+    at async loadAndTransform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:51977:27
+Click outside, press Esc key, or fix the code to dismiss.
+You can also disable this overlay by setting server.hmr.overlay to false in vite.config.ts.

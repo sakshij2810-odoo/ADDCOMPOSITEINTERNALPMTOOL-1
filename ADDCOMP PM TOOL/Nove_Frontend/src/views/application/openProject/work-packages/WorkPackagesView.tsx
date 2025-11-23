@@ -34,7 +34,7 @@ import { getBothInitials } from 'src/helpers/formatText';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
-import { CustomBreadcrumbs } from 'src/mui-components/BreadCrumbs/CustomBreadcrumb';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
