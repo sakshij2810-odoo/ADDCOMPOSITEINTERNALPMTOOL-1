@@ -9,11 +9,25 @@ import {
   Tooltip,
   Typography,
   Stack,
+  IconButton,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Drawer,
+  Divider,
 } from '@mui/material';
 import {
   Add as AddIcon,
   Close as CloseIcon,
   FilterAltOff as FilterAltOffIcon,
+  MoreVert as MoreVertIcon,
+  Visibility as VisibilityIcon,
+  Fullscreen as FullscreenIcon,
+  Link as LinkIcon,
+  Edit as EditIcon,
+  Delete as DeleteIcon,
+  FileCopy as FileCopyIcon,
 } from '@mui/icons-material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
@@ -67,6 +81,14 @@ const PRIORITY_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'err
   Immediate: 'error',
 };
 
+type ViewMode = 'split' | 'fullscreen' | 'none';
+
+interface WorkPackageViewState {
+  selectedId: number | null;
+  viewMode: ViewMode;
+  anchorEl: HTMLElement | null;
+}
+
 export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => {
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -79,6 +101,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const [types, setTypes] = useState<any[]>([]);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [priorities, setPriorities] = useState<any[]>([]);
+
+  const [viewState, setViewState] = useState<WorkPackageViewState>({
+    selectedId: null,
+    viewMode: 'none',
+    anchorEl: null,
+  });
 
   const {
     state,
@@ -201,12 +229,101 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     resetState();
   };
 
+  const handleActionsClick = (event: React.MouseEvent<HTMLElement>, workPackageId: number) => {
+    event.stopPropagation();
+    setViewState({
+      selectedId: workPackageId,
+      viewMode: viewState.viewMode,
+      anchorEl: event.currentTarget,
+    });
+  };
+
+  const handleActionsClose = () => {
+    setViewState({
+      ...viewState,
+      anchorEl: null,
+    });
+  };
+
+  const handleOpenDetailsView = () => {
+    if (viewState.selectedId) {
+      setViewState({
+        selectedId: viewState.selectedId,
+        viewMode: 'split',
+        anchorEl: null,
+      });
+    }
+  };
+
+  const handleOpenFullscreen = () => {
+    if (viewState.selectedId) {
+      navigate(
+        main_app_routes.openProject.projects.workPackageDetail(
+          project.project_uuid,
+          viewState.selectedId.toString()
+        )
+      );
+      setViewState({
+        selectedId: null,
+        viewMode: 'none',
+        anchorEl: null,
+      });
+    }
+  };
+
+  const handleCopyLink = () => {
+    if (viewState.selectedId) {
+      const url = `${window.location.origin}${main_app_routes.openProject.projects.workPackageDetail(
+        project.project_uuid,
+        viewState.selectedId.toString()
+      )}`;
+      navigator.clipboard.writeText(url);
+      handleActionsClose();
+    }
+  };
+
+  const handleEdit = () => {
+    const workPackage = workPackages.find(wp => wp.id === viewState.selectedId);
+    if (workPackage) {
+      setSelectedWorkPackage(workPackage);
+      setDialogOpen(true);
+      handleActionsClose();
+    }
+  };
+
+  const handleDelete = async () => {
+    if (viewState.selectedId && window.confirm('Are you sure you want to delete this work package?')) {
+      try {
+        await openProjectService.deleteWorkPackage(viewState.selectedId);
+        fetchWorkPackages();
+        handleActionsClose();
+      } catch (err: any) {
+        console.error('Error deleting work package:', err);
+        alert('Failed to delete work package');
+      }
+    }
+  };
+
+  const handleCloseDetailsPanel = () => {
+    setViewState({
+      selectedId: null,
+      viewMode: 'none',
+      anchorEl: null,
+    });
+  };
+
   const workPackagesTableProps: IDataTableV2Props = {
     isPagination: true,
     totalRecords: totalCount,
     rowsPerPageOptions: pagination.rowsInPerPage,
     isDataLoading: loading,
     tableCommandBarProps: {
+      leftItems: {
+        customPlugins: [],
+      },
+      rightItems: {
+        customPlugins: [],
+      },
       customCommandBar: (
         <Stack direction="column" spacing={1} width="100%">
           <Stack
@@ -504,6 +621,24 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
           value: row.spent_hours || 0,
         }),
       },
+      {
+        id: 'actions',
+        label: 'Actions',
+        isVisible: true,
+        isSortable: false,
+        isFilterable: false,
+        minWidth: 80,
+        renderType: DataTableV2RowRenderType.Custom,
+        renderCell: (row: any) => (
+          <IconButton
+            size="small"
+            onClick={(e) => handleActionsClick(e, row.id)}
+            sx={{ ml: 1 }}
+          >
+            <MoreVertIcon fontSize="small" />
+          </IconButton>
+        ),
+      },
     ] as IDataTableV2MasterColumn[],
   };
 
@@ -547,6 +682,81 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
           onClose={handleDialogClose}
         />
       )}
+
+      <Menu
+        anchorEl={viewState.anchorEl}
+        open={Boolean(viewState.anchorEl)}
+        onClose={handleActionsClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+      >
+        <MenuItem onClick={handleOpenDetailsView}>
+          <ListItemIcon>
+            <VisibilityIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Open details view</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleOpenFullscreen}>
+          <ListItemIcon>
+            <FullscreenIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Open fullscreen view</ListItemText>
+        </MenuItem>
+        <Divider />
+        <MenuItem onClick={handleCopyLink}>
+          <ListItemIcon>
+            <LinkIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Copy link to clipboard</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleEdit}>
+          <ListItemIcon>
+            <EditIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleDelete}>
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <Drawer
+        anchor="right"
+        open={viewState.viewMode === 'split' && viewState.selectedId !== null}
+        onClose={handleCloseDetailsPanel}
+        sx={{
+          '& .MuiDrawer-paper': {
+            width: '60%',
+            maxWidth: '900px',
+            minWidth: '600px',
+          },
+        }}
+      >
+        {viewState.selectedId && (
+          <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Typography variant="h6">Work Package #{viewState.selectedId}</Typography>
+              <IconButton onClick={handleCloseDetailsPanel} size="small">
+                <CloseIcon />
+              </IconButton>
+            </Box>
+            <Box sx={{ flex: 1, overflow: 'auto', p: 3 }}>
+              <Typography variant="body2" color="text.secondary">
+                Details panel content will be implemented here with all OpenProject fields
+              </Typography>
+            </Box>
+          </Box>
+        )}
+      </Drawer>
     </>
   );
 };
