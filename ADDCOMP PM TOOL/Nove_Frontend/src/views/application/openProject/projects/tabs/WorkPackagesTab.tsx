@@ -40,6 +40,7 @@ import { getBothInitials } from 'src/helpers/formatText';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
+import { IconButton } from 'yet-another-react-lightbox';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -427,90 +428,97 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'actions',
         headerName: 'Actions',
         fieldName: '',
-        width: '80px',
+        width: '140px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: WorkPackage) => (
-          <StandardTableActions
-            onEditClick={() => {
-              setSelectedWorkPackage(row);
-              setDialogOpen(true);
-            }}
-            more={{
-              menuItems: [
-                {
-                  icon: 'mdi:eye-outline',
-                  label: 'Open details view',
-                  onClick: () => {
-                    setViewState({
-                      selectedId: row.id,
-                      viewMode: 'split',
-                    });
+        onRowCellRender: (value, row: WorkPackage) => {
+          if (!project.project_uuid) {
+            console.error('[WorkPackagesTab] Project UUID is missing!');
+            return null;
+          }
+
+          return (
+            <StandardTableActions
+              onEditClick={() => {
+                setSelectedWorkPackage(row);
+                setDialogOpen(true);
+              }}
+              more={{
+                menuItems: [
+                  {
+                    icon: 'mdi:eye-outline',
+                    label: 'Open details view',
+                    onClick: () => {
+                      setViewState({
+                        selectedId: row.id,
+                        viewMode: 'split',
+                      });
+                    },
                   },
-                },
-                {
-                  icon: 'mdi:fullscreen',
-                  label: 'Open fullscreen view',
-                  onClick: () => {
-                    navigate(
-                      main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                        project.project_uuid,
+                  {
+                    icon: 'mdi:fullscreen',
+                    label: 'Open fullscreen view',
+                    onClick: () => {
+                      navigate(
+                        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
+                          project.project_uuid!,
+                          row.id.toString()
+                        )
+                      );
+                    },
+                  },
+                  {
+                    icon: 'mdi:link-variant',
+                    label: 'Copy link to clipboard',
+                    onClick: () => {
+                      const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
+                        project.project_uuid!,
                         row.id.toString()
-                      )
-                    );
+                      )}`;
+                      navigator.clipboard.writeText(url);
+                    },
                   },
-                },
-                {
-                  icon: 'mdi:link-variant',
-                  label: 'Copy link to clipboard',
-                  onClick: () => {
-                    const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                      project.project_uuid,
-                      row.id.toString()
-                    )}`;
-                    navigator.clipboard.writeText(url);
+                  {
+                    icon: 'mdi:content-copy',
+                    label: 'Duplicate',
+                    onClick: async () => {
+                      try {
+                        const duplicateData = {
+                          project_uuid: project.project_uuid!,
+                          subject: `${row.subject} (Copy)`,
+                          description: row.description,
+                          type_id: row.type_id,
+                          status_id: row.status_id,
+                          priority_id: row.priority_id,
+                          assigned_to_uuid: row.assigned_to_uuid,
+                          start_date: row.start_date,
+                          due_date: row.due_date,
+                          estimated_hours: row.estimated_hours,
+                          done_ratio: 0,
+                        };
+                        await openProjectService.createWorkPackage(duplicateData);
+                        fetchWorkPackages();
+                      } catch (err: any) {
+                        console.error('Error duplicating work package:', err);
+                        alert('Failed to duplicate work package');
+                      }
+                    },
                   },
-                },
-                {
-                  icon: 'mdi:content-copy',
-                  label: 'Duplicate',
-                  onClick: async () => {
-                    try {
-                      const duplicateData = {
-                        project_uuid: project.project_uuid,
-                        subject: `${row.subject} (Copy)`,
-                        description: row.description,
-                        type_id: row.type_id,
-                        status_id: row.status_id,
-                        priority_id: row.priority_id,
-                        assigned_to_uuid: row.assigned_to_uuid,
-                        start_date: row.start_date,
-                        due_date: row.due_date,
-                        estimated_hours: row.estimated_hours,
-                        done_ratio: 0,
-                      };
-                      await openProjectService.createWorkPackage(duplicateData);
-                      fetchWorkPackages();
-                    } catch (err: any) {
-                      console.error('Error duplicating work package:', err);
-                      alert('Failed to duplicate work package');
-                    }
-                  },
-                },
-              ],
-            }}
-            onDeleteClick={async () => {
-              if (window.confirm('Are you sure you want to delete this work package?')) {
-                try {
-                  await openProjectService.deleteWorkPackage(row.id);
-                  fetchWorkPackages();
-                } catch (err: any) {
-                  console.error('Error deleting work package:', err);
-                  alert('Failed to delete work package');
+                ],
+              }}
+              onDeleteClick={async () => {
+                if (window.confirm('Are you sure you want to delete this work package?')) {
+                  try {
+                    await openProjectService.deleteWorkPackage(row.id);
+                    fetchWorkPackages();
+                  } catch (err: any) {
+                    console.error('Error deleting work package:', err);
+                    alert('Failed to delete work package');
+                  }
                 }
-              }
-            }}
-          />
-        ),
+              }}
+            />
+          );
+        },
       },
       {
         key: 'id',
