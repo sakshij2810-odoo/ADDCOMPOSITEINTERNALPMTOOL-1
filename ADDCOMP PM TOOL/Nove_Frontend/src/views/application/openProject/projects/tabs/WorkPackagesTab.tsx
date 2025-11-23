@@ -556,25 +556,14 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         width: '80px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
-          <StandardTableActions
-            onEditClick={() => setOpenTaskActivityDialog(row)}
-             otherActions={
-                     icon: MoreVertIcon,
-              
-                    onClick: () => {
-                    <IconButton
-                      size="small"
-                      onClick={(e) => handleActionsClick(e, row.id)}
-                      onMouseDown={(e) => e.stopPropagation()}
-                      sx={{ ml: 1 }}
-                    >
-                      <MoreVertIcon fontSize="small" />
-                    </IconButton>;
-                  },
-                     tooltip: 'More actions'
-
-          }
-          />
+          <IconButton 
+            size="small" 
+            onClick={(e) => handleActionsClick(e, row.id)}
+            onMouseDown={(e) => e.stopPropagation()}
+            sx={{ ml: 1 }}
+          >
+            <MoreVertIcon fontSize="small" />
+          </IconButton>
         ),
       },
       {
