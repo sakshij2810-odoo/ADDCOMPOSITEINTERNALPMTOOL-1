@@ -602,7 +602,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         ),
       },
       {
-        id: 'assignee_name',
+        id: 'assigned_to_name',
         label: 'Assignee',
         isVisible: true,
         isSortable: false,
@@ -610,22 +610,22 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         minWidth: 150,
         renderType: DataTableV2RowRenderType.Custom,
         renderCell: (row: any) => {
-          if (!row.assignee_name) return <Typography variant="body2">-</Typography>;
+          if (!row.assigned_to_name) return <Typography variant="body2">-</Typography>;
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Avatar
-                src={getEmployeePhoto(row.assignee_uuid || '')}
-                alt={row.assignee_name}
+                src={row.assigned_to_photo || getEmployeePhoto(row.assigned_to_uuid || '')}
+                alt={row.assigned_to_name}
                 sx={{
                   width: 24,
                   height: 24,
                   fontSize: '0.75rem',
-                  bgcolor: getRandomColors(row.assignee_name || ''),
+                  bgcolor: getRandomColors(row.assigned_to_name || ''),
                 }}
               >
-                {getBothInitials(row.assignee_name || '')}
+                {getBothInitials(row.assigned_to_name || '')}
               </Avatar>
-              <Typography variant="body2">{row.assignee_name}</Typography>
+              <Typography variant="body2">{row.assigned_to_name}</Typography>
             </Box>
           );
         },
