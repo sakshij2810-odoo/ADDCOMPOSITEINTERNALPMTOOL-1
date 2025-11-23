@@ -158,7 +158,7 @@ export const ProjectsListView: React.FC = () => {
 
       if (projectsResponse.success) {
         setProjects(projectsResponse.data);
-        setTotalRecords(projectsResponse.total || projectsResponse.data.length);
+        setTotalRecords(projectsResponse.pagination?.total || projectsResponse.data.length);
       } else {
         setError('Failed to fetch projects');
       }

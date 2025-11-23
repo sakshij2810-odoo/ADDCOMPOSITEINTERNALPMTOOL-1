@@ -98,6 +98,62 @@ Authentication is handled via JWT tokens with Google OAuth 2.0. Authorization us
 
 A general record counts endpoint provides universal status counts. Deep Google integration supports OAuth2, Service Account Authentication, and interactions with Google Chat, Calendar, and Drive APIs.
 
+#### Unified API Response Schema
+
+All paginated endpoints in the OpenProject module use a standardized response format powered by the `formatPaginatedResponse` utility (`utils/apiResponse.js`):
+
+**Success Response Structure:**
+```json
+{
+  "success": true,
+  "data": [...],
+  "pagination": {
+    "total": 100,
+    "limit": 25,
+    "offset": 0,
+    "page": 1,
+    "totalPages": 4
+  },
+  "meta": {
+    "sortBy": "created_desc",
+    "sortOrder": "desc",
+    "filters": {
+      "status": "active",
+      "search": "keyword",
+      ...
+    }
+  },
+  "timestamp": "2025-11-23T09:00:00.000Z"
+}
+```
+
+**Error Response Structure:**
+```json
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "code": "FETCH_ERROR",
+    "message": "Error description"
+  },
+  "timestamp": "2025-11-23T09:00:00.000Z"
+}
+```
+
+**Key Features:**
+- Input validation with safe defaults (limit ≥ 1, offset ≥ 0) to prevent NaN/Infinity
+- Consistent pagination metadata across all endpoints
+- Metadata tracking for filters and sorting
+- ISO 8601 timestamps
+- Backwards-compatible with frontend code
+
+**Endpoints using this pattern:**
+- `GET /api/v1/openproject/work-packages` (global work packages)
+- `GET /api/v1/openproject/projects/:project_uuid/work-packages` (project work packages)
+- `GET /api/v1/openproject/projects` (projects list)
+
+All new paginated endpoints should use `formatPaginatedResponse` to maintain consistency.
+
 ### Design Decisions
 
 Key design decisions include deep integration with the Google ecosystem, a simplified mobile-first daily interface focusing on 1-3 tasks, and an "everything-as-project" model.

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
-const { createApiResponse, createApiError } = require('../../utils/apiResponse');
+const { createApiResponse, createApiError, formatPaginatedResponse } = require('../../utils/apiResponse');
 
 const membersRouter = require('./members');
 
@@ -135,14 +135,25 @@ router.get('/', authenticateToken, async (req, res) => {
     const countQuery = `SELECT COUNT(*) FROM op_projects p ${countWhere}`;
     const countResult = await pool.query(countQuery, countParams);
     
-    console.log(`✅ [OPENPROJECT] Retrieved ${result.rows.length} projects (my_projects: ${my_projects}, status: ${status}, sort: ${sort_by})`);
-    res.json({
-      success: true,
-      data: result.rows,
-      total: parseInt(countResult.rows[0].count),
-      limit: parseInt(limit),
-      offset: parseInt(offset)
-    });
+    const projects = result.rows;
+    const total = parseInt(countResult.rows[0].count);
+    
+    console.log(`✅ [OPENPROJECT] Retrieved ${projects.length} projects (total: ${total}, my_projects: ${my_projects}, status: ${status}, sort: ${sort_by})`);
+    
+    res.json(formatPaginatedResponse({
+      items: projects,
+      total,
+      limit,
+      offset,
+      meta: {
+        sortBy: sort_by,
+        filters: {
+          status,
+          search,
+          my_projects
+        }
+      }
+    }));
   } catch (error) {
     console.error('❌ [OPENPROJECT] Error fetching projects:', error);
     res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
