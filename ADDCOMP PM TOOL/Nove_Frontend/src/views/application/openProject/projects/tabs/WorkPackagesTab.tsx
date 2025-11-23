@@ -47,6 +47,26 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
 
+// Type-safe helper to map status colors to DataTableV2TabsVariant
+const getTabVariantFromStatusColor = (
+  statusName: string
+): 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'grey' | 'default' => {
+  const color = STATUS_COLORS[statusName];
+  if (!color) return 'default';
+  
+  // Map MUI chip colors to DataTableV2TabsVariant
+  const variantMap: Record<string, 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'grey' | 'default'> = {
+    primary: 'primary',
+    warning: 'warning',
+    secondary: 'secondary',
+    success: 'success',
+    error: 'error',
+    default: 'default',
+  };
+  
+  return variantMap[color.toLowerCase()] || 'default';
+};
+
 interface WorkPackagesTabProps {
   project?: Project;
   isGlobalView?: boolean;
@@ -65,9 +85,9 @@ const TYPE_COLORS: Record<
 
 const STATUS_COLORS: Record<
   string,
-  'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success'
+  'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'success'
 > = {
-  New: 'info',
+  New: 'primary',
   'In Progress': 'warning',
   Resolved: 'success',
   Feedback: 'secondary',
@@ -92,7 +112,10 @@ interface WorkPackageViewState {
   viewMode: ViewMode;
 }
 
-export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlobalView = false }) => {
+export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
+  project,
+  isGlobalView = false,
+}) => {
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
@@ -127,6 +150,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
     setOtherCustomStateProperties,
     isOtherPropertiesContainsData,
     resetState,
+    setSelectedTab,
+    setTableTabs,
   } = useTableV2State({
     filtersInitialState: { selectedTab: 'all' },
     pagination: {
@@ -136,7 +161,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
       extraFetchFactor: 1,
     },
     cachingFilters: {
-      uniqueKey: isGlobalView ? TABLE_CACHING_KEYS.GLOBAL_WORK_PACKAGES : TABLE_CACHING_KEYS.WORK_PACKAGES,
+      uniqueKey: isGlobalView
+        ? TABLE_CACHING_KEYS.GLOBAL_WORK_PACKAGES
+        : TABLE_CACHING_KEYS.WORK_PACKAGES,
     },
     otherCustomStateProperties: {
       type_id: '',
@@ -149,7 +176,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
     },
   });
 
-  const { searchState, columnsConfig, pagination, otherCustomStateProperties } = state;
+  const { searchState, columnsConfig, pagination, otherCustomStateProperties, tabs } = state;
   const debouncedFilters = useDebounceForObject(otherCustomStateProperties, 300);
 
   useEffect(() => {
@@ -166,7 +193,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
     if (isGlobalView || project?.project_uuid) {
       fetchWorkPackages();
     }
-  }, [isGlobalView, project?.project_uuid, debouncedFilters, pagination]);
+  }, [isGlobalView, project?.project_uuid, debouncedFilters, pagination, tabs.selectedTab]);
 
   useEffect(() => {
     if (viewState.selectedId && viewState.viewMode === 'split') {
@@ -178,6 +205,22 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
       setDetailsLoading(false);
     }
   }, [viewState.selectedId, viewState.viewMode]);
+
+  // Initialize tabs when statuses are loaded
+  useEffect(() => {
+    if (statuses.length > 0) {
+      const tabsData = [
+        { label: 'All', value: 'all', count: 0, variant: 'default' as const },
+        ...statuses.map((status) => ({
+          label: status.name,
+          value: status.id.toString(),
+          count: 0,
+          variant: getTabVariantFromStatusColor(status.name),
+        })),
+      ];
+      setTableTabs(tabsData);
+    }
+  }, [statuses]);
 
   const fetchMetadata = async () => {
     try {
@@ -208,10 +251,20 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
     setLoading(true);
     setError(null);
     try {
+      // Determine status_id from either the selected tab or the filter dropdown
+      let effectiveStatusId = debouncedFilters.status_id
+        ? parseInt(debouncedFilters.status_id)
+        : undefined;
+
+      // If a specific status tab is selected (not 'all'), use it as the status filter
+      if (tabs.selectedTab && tabs.selectedTab !== 'all' && !debouncedFilters.status_id) {
+        effectiveStatusId = parseInt(tabs.selectedTab);
+      }
+
       const params = {
         search: debouncedFilters.subject || undefined,
         type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
-        status_id: debouncedFilters.status_id ? parseInt(debouncedFilters.status_id) : undefined,
+        status_id: effectiveStatusId,
         priority_id: debouncedFilters.priority_id
           ? parseInt(debouncedFilters.priority_id)
           : undefined,
@@ -457,6 +510,16 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
         customPlugins: [],
       },
     },
+    tableTabProps: {
+      selectedTab: tabs.selectedTab,
+      tabs: tabs.tabs,
+      onTabChange: (newSelectedTab) => {
+        console.log('🔄 [TABS] Tab changed to:', newSelectedTab);
+        setSelectedTab(newSelectedTab);
+        // Reset to page 1 when changing tabs
+        onPageChange(1);
+      },
+    },
     rows: workPackages,
     onRowClick: handleRowClick,
     masterColumns: [
@@ -488,12 +551,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
                         subject: row.subject,
                         currentViewState: viewState,
                       });
-                      
+
                       setViewState({
                         selectedId: row.id,
                         viewMode: 'split',
                       });
-                      
+
                       console.log('✅ [DETAILS VIEW] View state updated');
                     },
                   },
@@ -508,21 +571,22 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
                         wpId,
                         hasProjectUuid: !!projectUuid,
                       });
-                      
+
                       if (!projectUuid) {
                         console.error('❌ [FULLSCREEN] Missing project UUID!');
                         alert('Cannot navigate: Project UUID is missing');
                         return;
                       }
-                      
-                      const targetRoute = main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                        projectUuid,
-                        wpId
-                      );
-                      
+
+                      const targetRoute =
+                        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
+                          projectUuid,
+                          wpId
+                        );
+
                       console.log('🎯 [FULLSCREEN] Generated route:', targetRoute);
                       console.log('🧭 [FULLSCREEN] Navigating to:', targetRoute);
-                      
+
                       navigate(targetRoute);
                     },
                   },
@@ -774,13 +838,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlo
   return (
     <>
       <Card sx={{ height: '100%' }}>
-        <Box sx={{ px: 2.5, py: 1, borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            Work Packages
-            <Label color="default">{totalCount}</Label>
-          </Typography>
-        </Box>
-
         <DataTableV2 {...workPackagesTableProps} />
       </Card>
 
