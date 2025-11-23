@@ -177,6 +177,15 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
 
   const { searchState, columnsConfig, pagination, otherCustomStateProperties, tabs } = state;
   const debouncedFilters = useDebounceForObject(otherCustomStateProperties, 300);
+  
+  // Debug: Log tabs state on every render
+  useEffect(() => {
+    console.log('📋 [TABS STATE] Current tabs state:', {
+      selectedTab: tabs.selectedTab,
+      tabs: tabs.tabs,
+      state: state.tabs,
+    });
+  }, [tabs.selectedTab, tabs.tabs]);
 
   useEffect(() => {
     return () => {
