@@ -304,10 +304,15 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
 
   const handleActionsClick = (event: React.MouseEvent<HTMLElement>, workPackageId: number) => {
     event.stopPropagation();
+    event.preventDefault();
+    
+    // Capture the actual button element for anchoring
+    const buttonElement = (event.target as HTMLElement).closest('button') as HTMLElement;
+    
     setViewState({
       selectedId: workPackageId,
       viewMode: viewState.viewMode,
-      anchorEl: event.currentTarget,
+      anchorEl: buttonElement || event.currentTarget,
     });
   };
 
@@ -320,6 +325,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
 
   const handleOpenDetailsView = () => {
     if (viewState.selectedId) {
+      // Set split mode to trigger fetch, and close menu at the same time
       setViewState({
         selectedId: viewState.selectedId,
         viewMode: 'split',
@@ -543,10 +549,27 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     onRowClick: handleRowClick,
     masterColumns: [
       {
+        key: 'actions',
+        headerName: 'Actions',
+        fieldName: '',
+        width: '80px',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => (
+          <IconButton 
+            size="small" 
+            onClick={(e) => handleActionsClick(e, row.id)}
+            onMouseDown={(e) => e.stopPropagation()}
+            sx={{ ml: 1 }}
+          >
+            <MoreVertIcon fontSize="small" />
+          </IconButton>
+        ),
+      },
+      {
         key: 'id',
         headerName: 'ID',
         fieldName: 'id',
-        width: '80px',
+
         renderType: DataTableV2RowRenderType.TEXT,
         onRowCellRender: (value, row: WorkPackage) => `#${row.id}`,
       },
@@ -554,7 +577,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'subject',
         headerName: 'Subject',
         fieldName: 'subject',
-        width: '250px',
+
         renderType: DataTableV2RowRenderType.TEXT,
         onRowCellRender: (value, row: WorkPackage) => row.subject || '-',
       },
@@ -562,7 +585,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'type_name',
         headerName: 'Type',
         fieldName: 'type_name',
-        width: '120px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
           <Chip
@@ -576,7 +599,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'status_name',
         headerName: 'Status',
         fieldName: 'status_name',
-        width: '130px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
           <Chip
@@ -590,7 +612,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'priority_name',
         headerName: 'Priority',
         fieldName: 'priority_name',
-        width: '110px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
           <Chip
@@ -604,7 +626,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'assigned_to_name',
         headerName: 'Assignee',
         fieldName: 'assigned_to_name',
-        width: '150px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           if (!row.assigned_to_name) return <Typography variant="body2">-</Typography>;
@@ -631,7 +653,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'progress',
         headerName: 'Progress',
         fieldName: 'done_ratio',
-        width: '120px',
+
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           const progress = row.done_ratio || 0;
@@ -659,7 +681,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'start_date',
         headerName: 'Start Date',
         fieldName: 'start_date',
-        width: '120px',
+
         renderType: DataTableV2RowRenderType.TEXT,
         onRowCellRender: (value, row: WorkPackage) =>
           row.start_date ? formatDate(row.start_date) : '-',
@@ -668,7 +690,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'due_date',
         headerName: 'Due Date',
         fieldName: 'due_date',
-        width: '120px',
+
         renderType: DataTableV2RowRenderType.TEXT,
         onRowCellRender: (value, row: WorkPackage) =>
           row.due_date ? formatDate(row.due_date) : '-',
@@ -677,7 +699,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'estimated_hours',
         headerName: 'Est. Hours',
         fieldName: 'estimated_hours',
-        width: '100px',
+
         isHidden: true,
         renderType: DataTableV2RowRenderType.TEXT,
         onRowCellRender: (value, row: WorkPackage) =>
@@ -687,23 +709,11 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         key: 'spent_hours',
         headerName: 'Spent Hours',
         fieldName: 'spent_hours',
-        width: '100px',
+
         isHidden: true,
         renderType: DataTableV2RowRenderType.TEXT,
         onRowCellRender: (value, row: WorkPackage) =>
           row.spent_hours ? `${row.spent_hours}h` : '-',
-      },
-      {
-        key: 'actions',
-        headerName: 'Actions',
-        fieldName: '',
-        width: '80px',
-        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: WorkPackage) => (
-          <IconButton size="small" onClick={(e) => handleActionsClick(e, row.id)} sx={{ ml: 1 }}>
-            <MoreVertIcon fontSize="small" />
-          </IconButton>
-        ),
       },
     ] as IDataTableV2MasterColumn[],
   };
