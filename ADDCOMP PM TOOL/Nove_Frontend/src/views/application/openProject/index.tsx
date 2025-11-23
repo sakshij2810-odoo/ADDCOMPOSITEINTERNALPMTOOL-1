@@ -1,5 +1,6 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { main_app_routes } from 'src/routes/paths';
+import { LoadingScreen } from 'src/components/loading-screen';
 
 export { OpenProjectLayout } from './OpenProjectLayout';
 
@@ -56,92 +57,176 @@ const CostsView = lazy(() =>
 export const openProjectRoutes = [
   {
     path: main_app_routes.app.openProjects.projectList,
-    element: <ProjectsListView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectsListView />
+      </Suspense>
+    ),
   },
   
   // Global navigation routes (all projects)
   {
     path: main_app_routes.app.openProjects.timeTracking,
-    element: <TimeTrackingView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <TimeTrackingView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.workPackages,
-    element: <WorkPackagesView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.workPackageDetail,
-    element: <WorkPackageDetailView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackageDetailView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.gantt,
-    element: <GanttView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <GanttView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.teamPlanner,
-    element: <TeamPlannerView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <TeamPlannerView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.board,
-    element: <BoardsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <BoardsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.meetings,
-    element: <MeetingsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <MeetingsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.news,
-    element: <NewsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <NewsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.cost,
-    element: <CostsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <CostsView />
+      </Suspense>
+    ),
   },
   
   // Project-specific navigation routes (single project)
   {
     path: main_app_routes.app.openProjects.projectDetail.overview,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.workPackages,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.gantt,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.board,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.teamPlanner,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.meetings,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.news,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.wiki,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.members,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   {
     path: main_app_routes.app.openProjects.projectDetail.settings,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
   
   // Legacy route - redirect to overview
   {
     path: main_app_routes.app.openProjects.detail,
-    element: <ProjectDetailsView />,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
   },
 ];
