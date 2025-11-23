@@ -192,6 +192,14 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
   }, []);
 
   useEffect(() => {
+    console.log('🎯 [EFFECT] Dependency changed, triggering fetchWorkPackages:', {
+      isGlobalView,
+      project_uuid: project?.project_uuid,
+      selectedTab: tabs.selectedTab,
+      debouncedFilters,
+      pagination,
+    });
+    
     if (isGlobalView || project?.project_uuid) {
       fetchWorkPackages();
     }
@@ -308,6 +316,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
   };
 
   const fetchWorkPackages = async () => {
+    console.log('🔄 [FETCH] fetchWorkPackages called with:', {
+      selectedTab: tabs.selectedTab,
+      debouncedFilters,
+      isGlobalView,
+    });
+    
     setLoading(true);
     setError(null);
     try {
@@ -319,6 +333,14 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       // If a specific status tab is selected (not 'all'), use it as the status filter
       if (tabs.selectedTab && tabs.selectedTab !== 'all' && !debouncedFilters.status_id) {
         effectiveStatusId = parseInt(tabs.selectedTab);
+        console.log('📌 [FETCH] Using tab-based status filter:', {
+          selectedTab: tabs.selectedTab,
+          effectiveStatusId,
+        });
+      } else if (effectiveStatusId) {
+        console.log('📌 [FETCH] Using dropdown status filter:', effectiveStatusId);
+      } else {
+        console.log('📌 [FETCH] No status filter (showing all)');
       }
 
       const params = {
@@ -341,6 +363,11 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         : await openProjectService.getWorkPackages(project!.project_uuid, params);
 
       if (response.success) {
+        console.log('✅ [FETCH] Work packages fetched successfully:', {
+          count: response.data?.length || 0,
+          total: response.pagination?.total || response.total || 0,
+          params,
+        });
         setWorkPackages(response.data || []);
         setTotalCount(response.pagination?.total || response.total || 0);
       }

@@ -1,0 +1,14 @@
+📊 [TABS INIT] Status counts from API: (2) [{…}, {…}]
+WorkPackagesTab.tsx:234 📊 [TABS INIT] Available statuses: (9) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "New": {found: true, count: 1}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "In Progress": {found: true, count: 3}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "On Hold": {found: false, count: 0}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "In Review": {found: false, count: 0}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "Testing": {found: false, count: 0}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "Resolved": {found: false, count: 0}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "Closed": {found: false, count: 0}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "Rejected": {found: false, count: 0}
+WorkPackagesTab.tsx:241 📊 [TABS INIT] Matching status "Reopened": {found: false, count: 0}
+WorkPackagesTab.tsx:254 ✅ [TABS INIT] Final tabs data: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]0: {label: 'All', value: 'all', count: 4, variant: 'default'}1: {label: 'New', value: '1', count: 1, variant: 'primary'}2: {label: 'In Progress', value: '2', count: 3, variant: 'warning'}3: {label: 'On Hold', value: '3', count: 0, variant: 'default'}4: {label: 'In Review', value: '4', count: 0, variant: 'default'}5: {label: 'Testing', value: '5', count: 0, variant: 'default'}6: {label: 'Resolved', value: '6', count: 0, variant: 'success'}7: {label: 'Closed', value: '7', count: 0, variant: 'default'}8: {label: 'Rejected', value: '8', count: 0, variant: 'error'}9: {label: 'Reopened', value: '9', count: 0, variant: 'default'}length: 10[[Prototype]]: Array(0)
+WorkPackagesTab.tsx:577 🔵 [TAB CLICK] Tab clicked! {newSelectedTab: '2', currentTab: 'all', availableTabs: Array(10)}availableTabs: (10) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]currentTab: "all"newSelectedTab: "2"[[Prototype]]: Object
+WorkPackagesTab.tsx:583 ✅ [TAB CLICK] setSelectedTab called with: 2
