@@ -256,6 +256,11 @@ class OpenProjectService {
     return response.data;
   }
 
+  async getWorkPackageById(wpId: number): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.get(`/work-packages/${wpId}`);
+    return response.data;
+  }
+
   async createWorkPackage(
     projectUuid: string,
     data: {
