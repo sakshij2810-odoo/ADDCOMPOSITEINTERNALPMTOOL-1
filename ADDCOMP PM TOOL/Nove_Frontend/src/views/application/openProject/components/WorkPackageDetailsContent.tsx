@@ -16,6 +16,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import { sanitizeRichText } from 'src/utils/sanitizeHtml';
 
 interface WorkPackageDetailsContentProps {
   workPackage: WorkPackage;
@@ -27,16 +28,29 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
   const renderOverviewTab = () => (
     <Box>
       {/* Description Section */}
-      {/* TODO: Add DOMPurify sanitization and render description_html for rich text formatting */}
       {workPackage.description && (
         <Box sx={{ mb: 3 }}>
           <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1, fontWeight: 600 }}>
             Description
           </Typography>
           <Card variant="outlined" sx={{ p: 2, bgcolor: 'background.neutral' }}>
-            <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
-              {workPackage.description}
-            </Typography>
+            <Box
+              sx={{
+                '& p': { mb: 1 },
+                '& p:last-child': { mb: 0 },
+                '& ul, & ol': { pl: 2, mb: 1 },
+                '& li': { mb: 0.5 },
+                '& h1, & h2, & h3, & h4, & h5, & h6': { mb: 1, fontWeight: 600 },
+                '& pre': { p: 1, bgcolor: 'action.hover', borderRadius: 1, overflow: 'auto' },
+                '& code': { px: 0.5, py: 0.25, bgcolor: 'action.hover', borderRadius: 0.5 },
+                '& a': { color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } },
+                '& img': { maxWidth: '100%', height: 'auto', borderRadius: 1 },
+                '& table': { width: '100%', borderCollapse: 'collapse', mb: 1 },
+                '& th, & td': { border: '1px solid', borderColor: 'divider', p: 1 },
+                '& blockquote': { borderLeft: '4px solid', borderColor: 'primary.main', pl: 2, ml: 0, fontStyle: 'italic' },
+              }}
+              dangerouslySetInnerHTML={{ __html: sanitizeRichText(workPackage.description) }}
+            />
           </Card>
         </Box>
       )}
