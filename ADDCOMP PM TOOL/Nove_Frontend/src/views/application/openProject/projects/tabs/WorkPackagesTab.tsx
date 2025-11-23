@@ -241,7 +241,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             count: countItem ? countItem.count : 0,
             variant: getTabVariantFromStatusColor(status.name),
           };
-        })),
+        }),
       ];
       setTableTabs(tabsData);
     }
