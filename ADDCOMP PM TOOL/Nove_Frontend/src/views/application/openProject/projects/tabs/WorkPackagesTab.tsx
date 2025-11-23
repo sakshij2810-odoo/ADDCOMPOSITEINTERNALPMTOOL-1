@@ -17,7 +17,10 @@ import {
   Add as AddIcon,
   Close as CloseIcon,
   FilterAltOff as FilterAltOffIcon,
+  Edit as EditIcon,
+  Delete as DeleteIcon,
 } from '@mui/icons-material';
+import { IconButton } from '@mui/material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
@@ -40,7 +43,6 @@ import { getBothInitials } from 'src/helpers/formatText';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
-import { IconButton } from 'yet-another-react-lightbox';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;

@@ -143,16 +143,65 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
   }
 });
 
-// Get single work package by UUID
-router.get('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
-  console.log('📋 [WORK PACKAGES] Get work package by UUID request received');
-  console.log('📋 [WORK PACKAGES] WP UUID:', req.params.wp_uuid);
+// Get single work package by ID (numeric) or UUID
+router.get('/work-packages/:identifier', authenticateToken, async (req, res) => {
+  console.log('📋 [WORK PACKAGES] Get work package request received');
+  console.log('📋 [WORK PACKAGES] Identifier:', req.params.identifier);
   
   const pool = getPool();
-  const { wp_uuid } = req.params;
+  const { identifier } = req.params;
+  
+  // Check if identifier is numeric (ID) or UUID
+  const isNumeric = /^\d+$/.test(identifier);
   
   try {
-    const result = await pool.query(`
+    const query = isNumeric ? `
+      SELECT 
+        wp.id,
+        wp.wp_uuid,
+        wp.project_id,
+        wp.subject,
+        wp.description,
+        wp.start_date,
+        wp.due_date,
+        wp.estimated_hours,
+        wp.remaining_hours,
+        wp.done_ratio,
+        wp.closed_on,
+        wp.parent_id,
+        wp.create_ts,
+        wp.update_ts,
+        t.id as type_id,
+        t.name as type_name,
+        t.color as type_color,
+        s.id as status_id,
+        s.name as status_name,
+        s.color as status_color,
+        s.is_closed as status_is_closed,
+        p.id as priority_id,
+        p.name as priority_name,
+        p.color as priority_color,
+        wp.assigned_to_uuid,
+        u_assigned.full_name as assigned_to_name,
+        u_assigned.photo as assigned_to_photo,
+        wp.author_uuid,
+        u_author.full_name as author_name,
+        wp.created_by_name,
+        wp.modified_by_name,
+        parent_wp.subject as parent_subject,
+        proj.project_uuid,
+        proj.name as project_name,
+        proj.identifier as project_identifier
+      FROM op_work_packages wp
+      LEFT JOIN op_types t ON wp.type_id = t.id
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
+      LEFT JOIN op_priorities p ON wp.priority_id = p.id
+      LEFT JOIN users u_assigned ON wp.assigned_to_uuid = u_assigned.user_uuid
+      LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
+      LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
+      LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      WHERE wp.id = $1
+    ` : `
       SELECT 
         wp.id,
         wp.wp_uuid,
@@ -198,7 +247,9 @@ router.get('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
       LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
       LEFT JOIN op_projects proj ON wp.project_id = proj.id
       WHERE wp.wp_uuid = $1
-    `, [wp_uuid]);
+    `;
+    
+    const result = await pool.query(query, [identifier]);
     
     if (result.rows.length === 0) {
       console.log('❌ [WORK PACKAGES] Work package not found');
