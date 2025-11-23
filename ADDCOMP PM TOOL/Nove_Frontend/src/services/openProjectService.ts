@@ -232,7 +232,40 @@ class OpenProjectService {
     return response.data;
   }
 
+  async getTypes(): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/types');
+    return response.data;
+  }
+
+  async getStatuses(): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/statuses');
+    return response.data;
+  }
+
+  async getPriorities(): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/priorities');
+    return response.data;
+  }
+
   // Work Packages API
+  async getAllWorkPackages(
+    params?: {
+      type_id?: number;
+      status_id?: number;
+      priority_id?: number;
+      assigned_to_uuid?: string;
+      project_uuid?: string;
+      search?: string;
+      limit?: number;
+      offset?: number;
+      sort_by?: string;
+      sort_order?: 'asc' | 'desc';
+    }
+  ): Promise<ApiResponse<WorkPackage[]>> {
+    const response = await this.api.get('/work-packages', { params });
+    return response.data;
+  }
+
   async getWorkPackages(
     projectUuid: string,
     params?: {

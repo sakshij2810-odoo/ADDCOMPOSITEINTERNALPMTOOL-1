@@ -4,6 +4,160 @@ const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
 const { createApiResponse, createApiError } = require('../../utils/apiResponse');
 
+// Get all work packages across all projects (global view)
+router.get('/work-packages', authenticateToken, async (req, res) => {
+  console.log('📋 [WORK PACKAGES] Get all work packages request received');
+  console.log('📋 [WORK PACKAGES] Query params:', req.query);
+  
+  const pool = getPool();
+  const {
+    type_id,
+    status_id,
+    priority_id,
+    assigned_to_uuid,
+    project_uuid,
+    search,
+    limit = 100,
+    offset = 0,
+    sort_by = 'id',
+    sort_order = 'desc'
+  } = req.query;
+  
+  try {
+    // Build WHERE clause
+    const conditions = [];
+    const params = [];
+    let paramIndex = 1;
+    
+    if (project_uuid) {
+      conditions.push(`wp.project_id = (SELECT id FROM op_projects WHERE project_uuid = $${paramIndex})`);
+      params.push(project_uuid);
+      paramIndex++;
+    }
+    
+    if (type_id) {
+      conditions.push(`wp.type_id = $${paramIndex}`);
+      params.push(type_id);
+      paramIndex++;
+    }
+    
+    if (status_id) {
+      conditions.push(`wp.status_id = $${paramIndex}`);
+      params.push(status_id);
+      paramIndex++;
+    }
+    
+    if (priority_id) {
+      conditions.push(`wp.priority_id = $${paramIndex}`);
+      params.push(priority_id);
+      paramIndex++;
+    }
+    
+    if (assigned_to_uuid) {
+      conditions.push(`wp.assigned_to_uuid = $${paramIndex}`);
+      params.push(assigned_to_uuid);
+      paramIndex++;
+    }
+    
+    if (search) {
+      conditions.push(`(wp.subject ILIKE $${paramIndex} OR wp.description ILIKE $${paramIndex})`);
+      params.push(`%${search}%`);
+      paramIndex++;
+    }
+    
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    
+    // Build ORDER BY clause
+    const sortColumns = {
+      'id': 'wp.id',
+      'created': 'wp.create_ts',
+      'updated': 'wp.update_ts',
+      'subject': 'wp.subject',
+      'priority': 'p.position',
+      'status': 's.position',
+      'due_date': 'wp.due_date',
+      'project': 'proj.name'
+    };
+    
+    const sortColumn = sortColumns[sort_by] || 'wp.id';
+    const sortDirection = sort_order.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
+    
+    // Get work packages with all relations including project info
+    const result = await pool.query(`
+      SELECT 
+        wp.id,
+        wp.wp_uuid,
+        wp.project_id,
+        wp.subject,
+        wp.description,
+        wp.start_date,
+        wp.due_date,
+        wp.estimated_hours,
+        wp.remaining_hours,
+        wp.done_ratio,
+        wp.closed_on,
+        wp.parent_id,
+        wp.create_ts,
+        wp.update_ts,
+        t.id as type_id,
+        t.name as type_name,
+        t.color as type_color,
+        s.id as status_id,
+        s.name as status_name,
+        s.color as status_color,
+        s.is_closed as status_is_closed,
+        p.id as priority_id,
+        p.name as priority_name,
+        p.color as priority_color,
+        wp.assigned_to_uuid,
+        u_assigned.full_name as assigned_to_name,
+        u_assigned.photo as assigned_to_photo,
+        wp.author_uuid,
+        u_author.full_name as author_name,
+        wp.created_by_name,
+        wp.modified_by_name,
+        parent_wp.subject as parent_subject,
+        proj.project_uuid,
+        proj.name as project_name,
+        proj.identifier as project_identifier
+      FROM op_work_packages wp
+      LEFT JOIN op_types t ON wp.type_id = t.id
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
+      LEFT JOIN op_priorities p ON wp.priority_id = p.id
+      LEFT JOIN users u_assigned ON wp.assigned_to_uuid = u_assigned.user_uuid
+      LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
+      LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
+      LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      ${whereClause}
+      ORDER BY ${sortColumn} ${sortDirection}
+      LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
+    `, [...params, parseInt(limit), parseInt(offset)]);
+    
+    // Get total count
+    const countResult = await pool.query(`
+      SELECT COUNT(*) as total
+      FROM op_work_packages wp
+      ${whereClause}
+    `, params);
+    
+    const workPackages = result.rows;
+    const total = parseInt(countResult.rows[0].total);
+    
+    console.log(`✅ [WORK PACKAGES] Retrieved ${workPackages.length} work packages (total: ${total})`);
+    
+    res.json(createApiResponse({
+      data: workPackages,
+      total,
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    }));
+    
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error:', error);
+    res.status(500).json(createApiError('Failed to fetch work packages', error.message));
+  }
+});
+
 // Get all work packages for a project with filtering
 router.get('/projects/:project_uuid/work-packages', authenticateToken, async (req, res) => {
   console.log('📋 [WORK PACKAGES] Get work packages request received');
