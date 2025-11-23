@@ -38,9 +38,7 @@ export const DataTableV2Tabs: React.FC<IDataTableV2TabsProps> = (props) => {
   };
 
   const handleTabChange = (event: React.SyntheticEvent<Element, Event>, value: any) => {
-    console.log("newSelectedTab value===>", value)
     if (onTabChange) {
-
       onTabChange(value);
     }
   }

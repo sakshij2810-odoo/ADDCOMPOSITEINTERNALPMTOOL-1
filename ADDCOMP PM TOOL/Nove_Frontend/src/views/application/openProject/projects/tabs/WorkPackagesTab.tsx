@@ -514,7 +514,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       selectedTab: tabs.selectedTab,
       tabs: tabs.tabs,
       onTabChange: (newSelectedTab) => {
-        console.log('🔄 [TABS] Tab changed to:', newSelectedTab);
         setSelectedTab(newSelectedTab);
         // Reset to page 1 when changing tabs
         onPageChange(1);
