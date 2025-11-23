@@ -230,11 +230,18 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       // Calculate total count for "All" tab
       const totalCount = statusCounts.reduce((sum, item) => sum + item.count, 0);
       
+      console.log('📊 [TABS INIT] Status counts from API:', statusCounts);
+      console.log('📊 [TABS INIT] Available statuses:', statuses);
+      
       const tabsData = [
         { label: 'All', value: 'all', count: totalCount, variant: 'default' as const },
         ...statuses.map((status) => {
-          // Find the count for this status_id from statusCounts
-          const countItem = statusCounts.find(item => item.status === status.id.toString());
+          // Find the count for this status NAME from statusCounts (backend now returns names)
+          const countItem = statusCounts.find(item => item.status === status.name);
+          console.log(`📊 [TABS INIT] Matching status "${status.name}":`, {
+            found: !!countItem,
+            count: countItem?.count || 0,
+          });
           return {
             label: status.name,
             value: status.id.toString(),
@@ -243,6 +250,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
           };
         }),
       ];
+      
+      console.log('✅ [TABS INIT] Final tabs data:', tabsData);
       setTableTabs(tabsData);
     }
   }, [statuses, statusCounts]);
@@ -565,7 +574,13 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       selectedTab: tabs.selectedTab,
       tabs: tabs.tabs,
       onTabChange: (newSelectedTab) => {
+        console.log('🔵 [TAB CLICK] Tab clicked!', {
+          newSelectedTab,
+          currentTab: tabs.selectedTab,
+          availableTabs: tabs.tabs,
+        });
         setSelectedTab(newSelectedTab);
+        console.log('✅ [TAB CLICK] setSelectedTab called with:', newSelectedTab);
         // Reset to page 1 when changing tabs
         onPageChange(1);
       },

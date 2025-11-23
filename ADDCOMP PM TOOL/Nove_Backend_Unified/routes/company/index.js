@@ -192,18 +192,36 @@ router.get("/get-record-counts", async (req, res) => {
       // my_projects would require user context which isn't available in this endpoint
     }
 
-    const query = `
-      SELECT 
-        ${config.statusColumn} as status,
-        COUNT(*)::integer as count
-      FROM ${config.tableName}
-      WHERE 1=1
-        ${recordStatusFilter}
-        ${dateFilter}
-        ${additionalFilters}
-      GROUP BY ${config.statusColumn}
-      ORDER BY ${config.statusColumn}
-    `;
+    // For work packages, JOIN with op_statuses to get status names instead of IDs
+    let query;
+    if (table_name === 'op_work_packages') {
+      query = `
+        SELECT 
+          s.name as status,
+          COUNT(*)::integer as count
+        FROM ${config.tableName} wp
+        LEFT JOIN op_statuses s ON wp.${config.statusColumn} = s.id
+        WHERE 1=1
+          ${recordStatusFilter}
+          ${dateFilter}
+          ${additionalFilters}
+        GROUP BY s.name, s.position
+        ORDER BY s.position
+      `;
+    } else {
+      query = `
+        SELECT 
+          ${config.statusColumn} as status,
+          COUNT(*)::integer as count
+        FROM ${config.tableName}
+        WHERE 1=1
+          ${recordStatusFilter}
+          ${dateFilter}
+          ${additionalFilters}
+        GROUP BY ${config.statusColumn}
+        ORDER BY ${config.statusColumn}
+      `;
+    }
 
     console.log("📊 [GENERAL] Executing query:", query);
     console.log("📊 [GENERAL] Query params:", params);
