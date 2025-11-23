@@ -27,6 +27,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import openProjectService, { Project } from 'src/services/openProjectService';
+import { generalApiService } from 'src/services/general-api';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
@@ -137,10 +138,14 @@ export const ProjectsListView: React.FC = () => {
       setError(null);
 
       // Fetch status counts and projects in parallel
+      // Pass active filters to getRecordCounts so tab counts match filtered data
       const [countsResponse, projectsResponse] = await Promise.all([
-        openProjectService.getStatusCounts({
-          my_projects: debouncedOtherProps.my_projects ? 'true' : undefined,
+        generalApiService.getRecordCounts({
+          table_name: 'op_projects',
+          duration_type: 'ALL_TIMES',
           search: debouncedOtherProps.search || undefined,
+          // Note: We don't pass status filter because we're grouping BY status for the tabs
+          // We don't pass my_projects because it's handled differently (would need backend support)
         }),
         openProjectService.getProjects({
           search: debouncedOtherProps.search || undefined,

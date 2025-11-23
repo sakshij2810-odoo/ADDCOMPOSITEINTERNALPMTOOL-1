@@ -24,6 +24,7 @@ import { IconButton } from '@mui/material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
+import { generalApiService, RecordCountItem } from 'src/services/general-api';
 import { CustomTextField, ControlledCustomSelect } from 'src/mui-components/formsComponents';
 import { useNavigate } from 'react-router-dom';
 import { main_app_routes } from 'src/routes/paths';
@@ -128,6 +129,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
   const [statuses, setStatuses] = useState<any[]>([]);
   const [priorities, setPriorities] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
+  const [statusCounts, setStatusCounts] = useState<RecordCountItem[]>([]);
 
   const [viewState, setViewState] = useState<WorkPackageViewState>({
     selectedId: null,
@@ -195,6 +197,22 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     }
   }, [isGlobalView, project?.project_uuid, debouncedFilters, pagination, tabs.selectedTab]);
 
+  // Re-fetch counts when ANY filter changes (to keep counts in sync with filtered data)
+  useEffect(() => {
+    if (statuses.length > 0 && (isGlobalView || project?.project_uuid)) {
+      fetchStatusCounts();
+    }
+  }, [
+    isGlobalView,
+    project?.project_uuid,
+    debouncedFilters.project_uuid,
+    debouncedFilters.subject,
+    debouncedFilters.type_id,
+    debouncedFilters.priority_id,
+    debouncedFilters.assigned_to_uuid,
+    statuses.length,
+  ]);
+
   useEffect(() => {
     if (viewState.selectedId && viewState.viewMode === 'split') {
       fetchWorkPackageDetails(viewState.selectedId);
@@ -206,21 +224,54 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     }
   }, [viewState.selectedId, viewState.viewMode]);
 
-  // Initialize tabs when statuses are loaded
+  // Initialize tabs when statuses are loaded and update counts when statusCounts change
   useEffect(() => {
     if (statuses.length > 0) {
+      // Calculate total count for "All" tab
+      const totalCount = statusCounts.reduce((sum, item) => sum + item.count, 0);
+      
       const tabsData = [
-        { label: 'All', value: 'all', count: 0, variant: 'default' as const },
-        ...statuses.map((status) => ({
-          label: status.name,
-          value: status.id.toString(),
-          count: 0,
-          variant: getTabVariantFromStatusColor(status.name),
+        { label: 'All', value: 'all', count: totalCount, variant: 'default' as const },
+        ...statuses.map((status) => {
+          // Find the count for this status_id from statusCounts
+          const countItem = statusCounts.find(item => item.status === status.id.toString());
+          return {
+            label: status.name,
+            value: status.id.toString(),
+            count: countItem ? countItem.count : 0,
+            variant: getTabVariantFromStatusColor(status.name),
+          };
         })),
       ];
       setTableTabs(tabsData);
     }
-  }, [statuses]);
+  }, [statuses, statusCounts]);
+
+  // Fetch status counts (filtered by ALL active filters to match table data)
+  // NOTE: We DON'T pass status_id here because we're fetching counts BY status for the tabs
+  // All other filters (type, priority, assignee, search, project) are passed to scope the counts
+  const fetchStatusCounts = async () => {
+    try {
+      const response = await generalApiService.getRecordCounts({
+        table_name: 'op_work_packages',
+        duration_type: 'ALL_TIMES',
+        // In project view, filter by current project. In global view, use filter if set
+        project_uuid: isGlobalView 
+          ? (debouncedFilters.project_uuid || undefined)
+          : (project?.project_uuid || undefined),
+        // Include ALL active filters EXCEPT status_id (we're grouping by status)
+        search: debouncedFilters.subject || undefined,
+        type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
+        priority_id: debouncedFilters.priority_id ? parseInt(debouncedFilters.priority_id) : undefined,
+        assigned_to_uuid: debouncedFilters.assigned_to_uuid || undefined,
+      });
+      if (response.success) {
+        setStatusCounts(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch status counts:', error);
+    }
+  };
 
   const fetchMetadata = async () => {
     try {

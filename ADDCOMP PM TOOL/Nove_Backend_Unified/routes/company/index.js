@@ -61,7 +61,19 @@ router.get("/get-record-counts", async (req, res) => {
       table_name, 
       duration_type = 'ALL_TIMES', 
       from_date, 
-      to_date 
+      to_date,
+      // OpenProject specific filters
+      project_uuid,
+      project_id,
+      search,
+      // Work package specific filters
+      type_id,
+      status_id,
+      priority_id,
+      assigned_to_uuid,
+      // Project specific filters
+      status,
+      my_projects
     } = req.query;
 
     if (!table_name) {
@@ -85,6 +97,16 @@ router.get("/get-record-counts", async (req, res) => {
       },
       'users': {
         tableName: 'users',
+        statusColumn: 'status',
+        dateColumn: 'create_ts'
+      },
+      'op_work_packages': {
+        tableName: 'op_work_packages',
+        statusColumn: 'status_id',
+        dateColumn: 'create_ts'
+      },
+      'op_projects': {
+        tableName: 'op_projects',
         statusColumn: 'status',
         dateColumn: 'create_ts'
       }
@@ -116,9 +138,59 @@ router.get("/get-record-counts", async (req, res) => {
       dateFilter = `AND ${config.dateColumn} >= DATE_TRUNC('year', CURRENT_DATE)`;
     }
 
-    const recordStatusFilter = table_name === 'task_module_wise' 
-      ? `AND status = 'ACTIVE'` 
-      : `AND status != 'DELETED'`;
+    let recordStatusFilter = '';
+    if (table_name === 'task_module_wise') {
+      recordStatusFilter = `AND status = 'ACTIVE'`;
+    } else if (table_name === 'op_work_packages' || table_name === 'op_projects') {
+      // OpenProject tables don't use status-based soft delete, no filter needed
+      recordStatusFilter = '';
+    } else {
+      recordStatusFilter = `AND status != 'DELETED'`;
+    }
+
+    // Add OpenProject-specific filters
+    let additionalFilters = '';
+    if (table_name === 'op_work_packages') {
+      if (project_uuid) {
+        // Filter by project_uuid (need to join with op_projects)
+        additionalFilters += ` AND EXISTS (
+          SELECT 1 FROM op_projects 
+          WHERE op_projects.id = op_work_packages.project_id 
+          AND op_projects.project_uuid = $${params.length + 1}
+        )`;
+        params.push(project_uuid);
+      } else if (project_id) {
+        additionalFilters += ` AND project_id = $${params.length + 1}`;
+        params.push(parseInt(project_id));
+      }
+      if (search) {
+        additionalFilters += ` AND subject ILIKE $${params.length + 1}`;
+        params.push(`%${search}%`);
+      }
+      if (type_id) {
+        additionalFilters += ` AND type_id = $${params.length + 1}`;
+        params.push(parseInt(type_id));
+      }
+      if (priority_id) {
+        additionalFilters += ` AND priority_id = $${params.length + 1}`;
+        params.push(parseInt(priority_id));
+      }
+      if (assigned_to_uuid) {
+        additionalFilters += ` AND assigned_to_uuid = $${params.length + 1}`;
+        params.push(assigned_to_uuid);
+      }
+      // Note: status_id filter for work packages is intentionally omitted here
+      // because we GROUP BY status_id to get counts per status
+      // If status_id filter is needed, it should be handled differently
+    } else if (table_name === 'op_projects') {
+      if (search) {
+        additionalFilters += ` AND (name ILIKE $${params.length + 1} OR identifier ILIKE $${params.length + 1})`;
+        params.push(`%${search}%`);
+      }
+      // Note: status filter for projects is intentionally omitted here
+      // because we GROUP BY status to get counts per status
+      // my_projects would require user context which isn't available in this endpoint
+    }
 
     const query = `
       SELECT 
@@ -128,6 +200,7 @@ router.get("/get-record-counts", async (req, res) => {
       WHERE 1=1
         ${recordStatusFilter}
         ${dateFilter}
+        ${additionalFilters}
       GROUP BY ${config.statusColumn}
       ORDER BY ${config.statusColumn}
     `;
