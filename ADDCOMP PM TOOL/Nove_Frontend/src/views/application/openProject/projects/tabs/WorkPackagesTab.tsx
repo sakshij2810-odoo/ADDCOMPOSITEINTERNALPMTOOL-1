@@ -400,8 +400,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             }}
           >
             <CustomTextField
-              label=""
-              placeholder="Search work packages"
+              label="Search"
+              placeholder="Search by subject..."
               value={otherCustomStateProperties.subject}
               onChange={(e) => handleOtherProperties('subject')(e.target.value)}
               size="small"
@@ -409,8 +409,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             />
 
             <ControlledCustomSelect
-              label=""
-              placeholder="Type"
+              label="Type"
+              placeholder="Filter by type"
               value={otherCustomStateProperties.type_id}
               onChange={(e) => handleOtherProperties('type_id')(e.target.value)}
               size="small"
@@ -422,8 +422,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             />
 
             <ControlledCustomSelect
-              label=""
-              placeholder="Status"
+              label="Status"
+              placeholder="Filter by status"
               value={otherCustomStateProperties.status_id}
               onChange={(e) => handleOtherProperties('status_id')(e.target.value)}
               size="small"
@@ -435,8 +435,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             />
 
             <ControlledCustomSelect
-              label=""
-              placeholder="Priority"
+              label="Priority"
+              placeholder="Filter by priority"
               value={otherCustomStateProperties.priority_id}
               onChange={(e) => handleOtherProperties('priority_id')(e.target.value)}
               size="small"
@@ -448,8 +448,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             />
 
             <UsersAutoSearchByRole
-              label=""
-              placeholder="Assignee"
+              label="Assignee"
+              placeholder="Filter by assignee"
               value={otherCustomStateProperties.assigned_to_name}
               onChange={(value, uuid) => {
                 handleOtherProperties('assigned_to_name')(value || '');
@@ -460,8 +460,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
 
             {isGlobalView && (
               <ControlledCustomSelect
-                label=""
-                placeholder="Project"
+                label="Project"
+                placeholder="Filter by project"
                 value={otherCustomStateProperties.project_uuid}
                 onChange={(e) => handleOtherProperties('project_uuid')(e.target.value)}
                 size="small"
