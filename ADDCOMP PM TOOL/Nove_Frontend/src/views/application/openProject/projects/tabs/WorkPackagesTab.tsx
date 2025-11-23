@@ -48,7 +48,8 @@ const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
 
 interface WorkPackagesTabProps {
-  project: Project;
+  project?: Project;
+  isGlobalView?: boolean;
 }
 
 const TYPE_COLORS: Record<
@@ -91,7 +92,7 @@ interface WorkPackageViewState {
   viewMode: ViewMode;
 }
 
-export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => {
+export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project, isGlobalView = false }) => {
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
@@ -103,6 +104,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const [types, setTypes] = useState<any[]>([]);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [priorities, setPriorities] = useState<any[]>([]);
+  const [projects, setProjects] = useState<any[]>([]);
 
   const [viewState, setViewState] = useState<WorkPackageViewState>({
     selectedId: null,
@@ -134,7 +136,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       extraFetchFactor: 1,
     },
     cachingFilters: {
-      uniqueKey: TABLE_CACHING_KEYS.WORK_PACKAGES,
+      uniqueKey: isGlobalView ? TABLE_CACHING_KEYS.GLOBAL_WORK_PACKAGES : TABLE_CACHING_KEYS.WORK_PACKAGES,
     },
     otherCustomStateProperties: {
       type_id: '',
@@ -143,6 +145,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
       assigned_to_uuid: '',
       assigned_to_name: '',
       subject: '',
+      ...(isGlobalView && { project_uuid: '' }),
     },
   });
 
@@ -160,10 +163,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   }, []);
 
   useEffect(() => {
-    if (project.project_uuid) {
+    if (isGlobalView || project?.project_uuid) {
       fetchWorkPackages();
     }
-  }, [project.project_uuid, debouncedFilters, pagination]);
+  }, [isGlobalView, project?.project_uuid, debouncedFilters, pagination]);
 
   useEffect(() => {
     if (viewState.selectedId && viewState.viewMode === 'split') {
@@ -178,15 +181,23 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
 
   const fetchMetadata = async () => {
     try {
-      const [typesRes, statusesRes, prioritiesRes] = await Promise.all([
+      const promises = [
         openProjectService.getTypes(),
         openProjectService.getStatuses(),
         openProjectService.getPriorities(),
-      ]);
+      ];
+
+      if (isGlobalView) {
+        promises.push(openProjectService.getProjects({ limit: 1000 }));
+      }
+
+      const results = await Promise.all(promises);
+      const [typesRes, statusesRes, prioritiesRes, projectsRes] = results;
 
       if (typesRes.success) setTypes(typesRes.data);
       if (statusesRes.success) setStatuses(statusesRes.data);
       if (prioritiesRes.success) setPriorities(prioritiesRes.data);
+      if (isGlobalView && projectsRes?.success) setProjects(projectsRes.data || []);
     } catch (err: any) {
       console.error('Error fetching metadata:', err);
       setError('Failed to load metadata');
@@ -197,7 +208,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
     setLoading(true);
     setError(null);
     try {
-      const response = await openProjectService.getWorkPackages(project.project_uuid, {
+      const params = {
         search: debouncedFilters.subject || undefined,
         type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
         status_id: debouncedFilters.status_id ? parseInt(debouncedFilters.status_id) : undefined,
@@ -208,12 +219,17 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         limit: pagination.rowsInPerPage,
         offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
         sort_by: 'id',
-        sort_order: 'desc',
-      });
+        sort_order: 'desc' as const,
+        ...(isGlobalView && { project_uuid: debouncedFilters.project_uuid || undefined }),
+      };
+
+      const response = isGlobalView
+        ? await openProjectService.getAllWorkPackages(params)
+        : await openProjectService.getWorkPackages(project!.project_uuid, params);
 
       if (response.success) {
         setWorkPackages(response.data || []);
-        setTotalCount(response.pagination?.total || 0);
+        setTotalCount(response.pagination?.total || response.total || 0);
       }
     } catch (err: any) {
       console.error('Error fetching work packages:', err);
@@ -266,9 +282,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
   const handleRowClick = (row: any) => {
     const workPackage = workPackages.find((wp) => wp.id === row.id);
     if (workPackage) {
+      const projectUuid = isGlobalView ? workPackage.project_uuid : project!.project_uuid;
       navigate(
         main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-          project.project_uuid,
+          projectUuid,
           workPackage.id.toString()
         )
       );
@@ -388,6 +405,21 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
               sx={{ minWidth: 180 }}
             />
 
+            {isGlobalView && (
+              <ControlledCustomSelect
+                label=""
+                placeholder="Project"
+                value={otherCustomStateProperties.project_uuid}
+                onChange={(e) => handleOtherProperties('project_uuid')(e.target.value)}
+                size="small"
+                sx={{ minWidth: 200 }}
+                options={[
+                  { label: 'All Projects', value: '' },
+                  ...projects.map((p) => ({ label: p.name, value: p.project_uuid })),
+                ]}
+              />
+            )}
+
             {isOtherPropertiesContainsData && (
               <Button
                 variant="outlined"
@@ -402,11 +434,13 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
             )}
           </Stack>
 
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-            <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreateClick}>
-              Create Work Package
-            </Button>
-          </Box>
+          {!isGlobalView && (
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+              <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreateClick}>
+                Create Work Package
+              </Button>
+            </Box>
+          )}
         </Stack>
       ),
       preDefinedPlugins: {
@@ -553,6 +587,18 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({ project }) => 
         renderType: DataTableV2RowRenderType.TEXT,
         onRowCellRender: (value, row: WorkPackage) => `#${row.id}`,
       },
+      ...(isGlobalView
+        ? [
+            {
+              key: 'project_name',
+              headerName: 'Project',
+              fieldName: 'project_name',
+
+              renderType: DataTableV2RowRenderType.TEXT,
+              onRowCellRender: (value: any, row: WorkPackage) => row.project_name || '-',
+            },
+          ]
+        : []),
       {
         key: 'subject',
         headerName: 'Subject',
