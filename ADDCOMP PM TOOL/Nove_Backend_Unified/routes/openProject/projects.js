@@ -138,6 +138,9 @@ router.get('/', authenticateToken, async (req, res) => {
     const projects = result.rows;
     const total = parseInt(countResult.rows[0].count);
     
+    // Extract sortOrder from sort_by (e.g., 'created_desc' -> 'desc')
+    const sortOrder = sort_by.endsWith('_asc') ? 'asc' : sort_by.endsWith('_desc') ? 'desc' : 'desc';
+    
     console.log(`✅ [OPENPROJECT] Retrieved ${projects.length} projects (total: ${total}, my_projects: ${my_projects}, status: ${status}, sort: ${sort_by})`);
     
     res.json(formatPaginatedResponse({
@@ -147,6 +150,7 @@ router.get('/', authenticateToken, async (req, res) => {
       offset,
       meta: {
         sortBy: sort_by,
+        sortOrder: sortOrder,
         filters: {
           status,
           search,
