@@ -24,6 +24,10 @@ The primary database is PostgreSQL, accessed via `pg Pool` for raw SQL queries. 
 
 The frontend is built with React 18 and TypeScript, using Material-UI (MUI) v5 for the UI, Redux Toolkit for state management, Vite for building, and React Router v6 for routing. The Google Chat module is a pure Google Chat interface clone that uses the Google Chat API for all operations, with no internal message storage. It integrates with Google Admin SDK for user enrichment and links chat participants to NOVE users.
 
+**Lazy Loading and Code Splitting**: All OpenProject route components use React.lazy() with explicit Suspense boundaries to prevent router context errors. Each lazy-loaded route element is wrapped with `<Suspense fallback={<LoadingScreen />}>` to ensure proper context availability.
+
+**Rich Text Security**: Work package descriptions and other rich text content use DOMPurify for XSS protection. The `sanitizeRichText()` utility (src/utils/sanitizeHtml.ts) provides safe HTML rendering with configurable allowed tags and attributes. Three sanitization levels are available: `sanitizeHtml` (default), `sanitizeRichText` (permissive for work packages), and `sanitizePlainText` (restrictive for comments).
+
 #### DataTableV2 Pattern (CRITICAL)
 
 **ALWAYS use the DataTableV2 component for all table lists** (work packages, tasks, projects, etc.). Never create custom MUI tables. This is a mandatory architectural pattern.
@@ -84,6 +88,7 @@ The system deploys on Replit Autoscale with an Express server (`production-serve
 - **React Router**: Client-side routing.
 - **Axios**: HTTP client.
 - **Chart.js**: Analytics and reporting visualizations.
+- **DOMPurify**: HTML sanitization for XSS protection in rich text content.
 
 ## Development and Deployment
 
