@@ -96,13 +96,24 @@ export interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
-  total?: number;
-  limit?: number;
-  offset?: number;
+  pagination?: {
+    total: number;
+    limit: number;
+    offset: number;
+    page: number;
+    totalPages: number;
+  };
+  meta?: {
+    sortBy?: string;
+    sortOrder?: string;
+    filters?: Record<string, any>;
+    projectUuid?: string;
+  };
   error?: {
     code: string;
     message: string;
   };
+  timestamp?: string;
 }
 
 class OpenProjectService {

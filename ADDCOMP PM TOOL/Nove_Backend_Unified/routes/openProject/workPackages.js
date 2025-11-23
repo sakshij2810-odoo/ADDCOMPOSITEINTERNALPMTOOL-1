@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
-const { createApiResponse, createApiError } = require('../../utils/apiResponse');
+const { createApiResponse, createApiError, formatPaginatedResponse } = require('../../utils/apiResponse');
 
 // Get all work packages across all projects (global view)
 router.get('/work-packages', authenticateToken, async (req, res) => {
@@ -145,16 +145,28 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
     
     console.log(`✅ [WORK PACKAGES] Retrieved ${workPackages.length} work packages (total: ${total})`);
     
-    res.json(createApiResponse({
-      data: workPackages,
+    res.json(formatPaginatedResponse({
+      items: workPackages,
       total,
-      limit: parseInt(limit),
-      offset: parseInt(offset)
+      limit,
+      offset,
+      meta: {
+        sortBy: sort_by,
+        sortOrder: sort_order,
+        filters: {
+          type_id,
+          status_id,
+          priority_id,
+          assigned_to_uuid,
+          project_uuid,
+          search
+        }
+      }
     }));
     
   } catch (error) {
     console.error('❌ [WORK PACKAGES] Error:', error);
-    res.status(500).json(createApiError('Failed to fetch work packages', error.message));
+    res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
   }
 });
 
@@ -283,14 +295,29 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
       WHERE ${whereClause}
     `, params);
     
-    console.log(`✅ [WORK PACKAGES] Retrieved ${result.rows.length} work packages`);
-    res.json({
-      success: true,
-      data: result.rows,
-      total: parseInt(countResult.rows[0].total),
-      limit: parseInt(limit),
-      offset: parseInt(offset)
-    });
+    const workPackages = result.rows;
+    const total = parseInt(countResult.rows[0].total);
+    
+    console.log(`✅ [WORK PACKAGES] Retrieved ${workPackages.length} work packages (total: ${total})`);
+    
+    res.json(formatPaginatedResponse({
+      items: workPackages,
+      total,
+      limit,
+      offset,
+      meta: {
+        projectUuid: project_uuid,
+        sortBy: sort_by,
+        sortOrder: sort_order,
+        filters: {
+          type_id,
+          status_id,
+          priority_id,
+          assigned_to_uuid,
+          search
+        }
+      }
+    }));
   } catch (error) {
     console.error('❌ [WORK PACKAGES] Error fetching work packages:', error);
     res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
