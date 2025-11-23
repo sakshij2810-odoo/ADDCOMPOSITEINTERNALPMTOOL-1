@@ -54,9 +54,12 @@ const getTabVariantFromStatusColor = (
 ): 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'grey' | 'default' => {
   const color = STATUS_COLORS[statusName];
   if (!color) return 'default';
-  
+
   // Map MUI chip colors to DataTableV2TabsVariant
-  const variantMap: Record<string, 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'grey' | 'default'> = {
+  const variantMap: Record<
+    string,
+    'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'grey' | 'default'
+  > = {
     primary: 'primary',
     warning: 'warning',
     secondary: 'secondary',
@@ -64,7 +67,7 @@ const getTabVariantFromStatusColor = (
     error: 'error',
     default: 'default',
   };
-  
+
   return variantMap[color.toLowerCase()] || 'default';
 };
 
@@ -177,7 +180,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
 
   const { searchState, columnsConfig, pagination, otherCustomStateProperties, tabs } = state;
   const debouncedFilters = useDebounceForObject(otherCustomStateProperties, 300);
-  
+
   // Debug: Log tabs state on every render
   useEffect(() => {
     console.log('📋 [TABS STATE] Current tabs state:', {
@@ -197,21 +200,24 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     fetchMetadata();
   }, []);
 
+  // CRITICAL: Do NOT use debouncedFilters in dependencies - it delays tab state updates!
+  // Instead, fetch when tabs.selectedTab changes, and use otherCustomStateProperties directly in fetchWorkPackages
+  // This matches TaskActivitiesTableView's working pattern
   useEffect(() => {
     console.log('🎯 [EFFECT] Dependency changed, triggering fetchWorkPackages:', {
       isGlobalView,
       project_uuid: project?.project_uuid,
       selectedTab: tabs.selectedTab,
-      debouncedFilters,
       pagination,
     });
-    
+
     if (isGlobalView || project?.project_uuid) {
       fetchWorkPackages();
     }
-  }, [isGlobalView, project?.project_uuid, debouncedFilters, pagination, tabs.selectedTab]);
+  }, [isGlobalView, project?.project_uuid, pagination, tabs.selectedTab]);
 
   // Re-fetch counts when ANY filter changes (to keep counts in sync with filtered data)
+  // Use debouncedFilters here since counts don't need to update instantly
   useEffect(() => {
     if (statuses.length > 0 && (isGlobalView || project?.project_uuid)) {
       fetchStatusCounts();
@@ -225,7 +231,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     debouncedFilters.priority_id,
     debouncedFilters.assigned_to_uuid,
     statuses.length,
-  ]);
+  ]) // Note: This effect is OK with debouncedFilters - counts can update after delay
 
   useEffect(() => {
     if (viewState.selectedId && viewState.viewMode === 'split') {
@@ -243,15 +249,15 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     if (statuses.length > 0) {
       // Calculate total count for "All" tab
       const totalCount = statusCounts.reduce((sum, item) => sum + item.count, 0);
-      
+
       console.log('📊 [TABS INIT] Status counts from API:', statusCounts);
       console.log('📊 [TABS INIT] Available statuses:', statuses);
-      
+
       const tabsData = [
         { label: 'All', value: 'all', count: totalCount, variant: 'default' as const },
         ...statuses.map((status) => {
           // Find the count for this status NAME from statusCounts (backend now returns names)
-          const countItem = statusCounts.find(item => item.status === status.name);
+          const countItem = statusCounts.find((item) => item.status === status.name);
           console.log(`📊 [TABS INIT] Matching status "${status.name}":`, {
             found: !!countItem,
             count: countItem?.count || 0,
@@ -264,7 +270,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
           };
         }),
       ];
-      
+
       console.log('✅ [TABS INIT] Final tabs data:', tabsData);
       setTableTabs(tabsData);
     }
@@ -279,13 +285,15 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         table_name: 'op_work_packages',
         duration_type: 'ALL_TIMES',
         // In project view, filter by current project. In global view, use filter if set
-        project_uuid: isGlobalView 
-          ? (debouncedFilters.project_uuid || undefined)
-          : (project?.project_uuid || undefined),
+        project_uuid: isGlobalView
+          ? debouncedFilters.project_uuid || undefined
+          : project?.project_uuid || undefined,
         // Include ALL active filters EXCEPT status_id (we're grouping by status)
         search: debouncedFilters.subject || undefined,
         type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
-        priority_id: debouncedFilters.priority_id ? parseInt(debouncedFilters.priority_id) : undefined,
+        priority_id: debouncedFilters.priority_id
+          ? parseInt(debouncedFilters.priority_id)
+          : undefined,
         assigned_to_uuid: debouncedFilters.assigned_to_uuid || undefined,
       });
       if (response.success) {
@@ -327,7 +335,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       debouncedFilters,
       isGlobalView,
     });
-    
+
     setLoading(true);
     setError(null);
     try {
@@ -607,27 +615,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       selectedTab: tabs.selectedTab,
       tabs: tabs.tabs,
       onTabChange: (newSelectedTab) => {
-        console.log('🔵 [TAB CLICK] Tab clicked!', {
-          newSelectedTab,
-          currentTab: tabs.selectedTab,
-          availableTabs: tabs.tabs,
-          fullTabsObject: tabs,
-          fullState: state,
-        });
+        console.log('newSelectedTab ===>', newSelectedTab);
         setSelectedTab(newSelectedTab);
-        console.log('✅ [TAB CLICK] setSelectedTab called with:', newSelectedTab);
-        
-        // Check state immediately after (might not show update due to async)
-        setTimeout(() => {
-          console.log('⏱️ [TAB CLICK] State after 100ms:', {
-            tabsSelectedTab: tabs.selectedTab,
-            stateTabsSelectedTab: state.tabs?.selectedTab,
-            otherCustomStateSelectedTab: state.otherCustomStateProperties?.selectedTab,
-          });
-        }, 100);
-        
-        // Reset to page 1 when changing tabs
-        onPageChange(1);
       },
     },
     rows: workPackages,
