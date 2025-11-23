@@ -162,11 +162,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       apiFetchRowCount: 26,
       extraFetchFactor: 1,
     },
-    cachingFilters: {
-      uniqueKey: isGlobalView
-        ? TABLE_CACHING_KEYS.GLOBAL_WORK_PACKAGES
-        : TABLE_CACHING_KEYS.WORK_PACKAGES,
-    },
+    // Removed cachingFilters - it was preventing selectedTab from updating
+    // TaskActivitiesTableView doesn't use caching and tabs work there
     otherCustomStateProperties: {
       type_id: '',
       status_id: '',
