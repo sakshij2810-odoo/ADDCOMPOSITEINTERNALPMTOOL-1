@@ -15,6 +15,9 @@ import {
   Avatar,
   Tooltip,
   Divider,
+  MenuItem,
+  Select,
+  FormControl,
 } from '@mui/material';
 import {
   Timeline as GanttIcon,
@@ -30,7 +33,13 @@ interface GanttTabProps {
   isGlobalView?: boolean;
 }
 
-type ZoomLevel = 'day' | 'week' | 'month';
+type TimePeriod = 'today' | 'week' | 'month' | 'quarter' | 'year';
+
+interface DateRange {
+  start: Date;
+  end: Date;
+  label: string;
+}
 
 export const GanttTab: React.FC<GanttTabProps> = ({
   project,
@@ -42,8 +51,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [zoom, setZoom] = useState<ZoomLevel>('week');
-  const [startDate, setStartDate] = useState<Date>(new Date());
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
+  const [dateRange, setDateRange] = useState<DateRange>({ start: new Date(), end: new Date(), label: 'This Week' });
 
   const { state, onPageChange } = useTableV2State({
     filtersInitialState: {},
@@ -56,6 +65,64 @@ export const GanttTab: React.FC<GanttTabProps> = ({
   });
 
   const { pagination } = state;
+
+  // Calculate date range based on time period
+  const calculateDateRange = (period: TimePeriod): DateRange => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let start = new Date(today);
+    let end = new Date(today);
+    let label = 'Today';
+
+    switch (period) {
+      case 'today': {
+        start = new Date(today);
+        end = new Date(today);
+        end.setDate(end.getDate() + 1);
+        label = `Today (${today.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+        break;
+      }
+      case 'week': {
+        // Monday to Sunday of current week
+        const day = today.getDay();
+        const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+        start = new Date(today.setDate(diff));
+        end = new Date(start);
+        end.setDate(end.getDate() + 7);
+        label = `This Week (${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${new Date(end.getTime() - 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+        break;
+      }
+      case 'month': {
+        start = new Date(today.getFullYear(), today.getMonth(), 1);
+        end = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        label = `${start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+        break;
+      }
+      case 'quarter': {
+        const quarter = Math.floor(today.getMonth() / 3);
+        start = new Date(today.getFullYear(), quarter * 3, 1);
+        end = new Date(today.getFullYear(), (quarter + 1) * 3, 1);
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const startMonth = monthNames[start.getMonth()];
+        const endMonth = monthNames[new Date(end.getTime() - 86400000).getMonth()];
+        label = `Q${quarter + 1} 2025 (${startMonth}-${endMonth})`;
+        break;
+      }
+      case 'year': {
+        start = new Date(today.getFullYear(), 0, 1);
+        end = new Date(today.getFullYear() + 1, 0, 1);
+        label = `${today.getFullYear()}`;
+        break;
+      }
+    }
+
+    return { start: new Date(start), end: new Date(end), label };
+  };
+
+  // Update date range when time period changes
+  useEffect(() => {
+    setDateRange(calculateDateRange(timePeriod));
+  }, [timePeriod]);
 
   // Fetch project members and work packages
   useEffect(() => {
@@ -108,17 +175,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
         setMembers(membersData);
         setWorkPackages(wpData);
-
-        // Set start date to earliest task or today
-        if (wpData && wpData.length > 0) {
-          const validDates = wpData
-            .filter((wp) => wp.start_date)
-            .map((wp) => new Date(wp.start_date!));
-          if (validDates.length > 0) {
-            const earliestDate = new Date(Math.min(...validDates.map((d) => d.getTime())));
-            setStartDate(new Date(earliestDate.getFullYear(), earliestDate.getMonth(), 1));
-          }
-        }
       } catch (err) {
         console.error('❌ [GANTT] Error fetching data:', err);
         setError('Failed to load Gantt chart data');
@@ -132,33 +188,54 @@ export const GanttTab: React.FC<GanttTabProps> = ({
     }
   }, [isGlobalView, project?.project_uuid, pagination]);
 
-  // Generate date headers based on zoom level
+  // Generate date headers based on time period
   const dateHeaders = useMemo(() => {
     const headers: Date[] = [];
-    const current = new Date(startDate);
+    const current = new Date(dateRange.start);
 
-    if (zoom === 'month') {
+    if (timePeriod === 'today') {
+      // Show 24 hourly columns (0-23)
+      for (let i = 0; i < 24; i++) {
+        headers.push(new Date(current));
+        current.setHours(current.getHours() + 1);
+      }
+    } else if (timePeriod === 'week') {
+      // Show 7 days
+      for (let i = 0; i < 7; i++) {
+        headers.push(new Date(current));
+        current.setDate(current.getDate() + 1);
+      }
+    } else if (timePeriod === 'month') {
+      // Show all days in month
+      while (current.getMonth() === dateRange.start.getMonth()) {
+        headers.push(new Date(current));
+        current.setDate(current.getDate() + 1);
+      }
+    } else if (timePeriod === 'quarter') {
+      // Show all days in quarter
+      while (current < dateRange.end) {
+        headers.push(new Date(current));
+        current.setDate(current.getDate() + 1);
+      }
+    } else if (timePeriod === 'year') {
+      // Show all months in year
       for (let i = 0; i < 12; i++) {
         headers.push(new Date(current));
         current.setMonth(current.getMonth() + 1);
       }
-    } else if (zoom === 'week') {
-      for (let i = 0; i < 12; i++) {
-        headers.push(new Date(current));
-        current.setDate(current.getDate() + 7);
-      }
-    } else {
-      for (let i = 0; i < 42; i++) {
-        headers.push(new Date(current));
-        current.setDate(current.getDate() + 1);
-      }
     }
+
     return headers;
-  }, [startDate, zoom]);
+  }, [dateRange, timePeriod]);
 
   // Get tasks assigned to a specific member
   const getTasksForMember = (memberUuid: string): WorkPackage[] => {
-    return workPackages.filter((wp) => wp.assigned_to_uuid === memberUuid && (wp.start_date || wp.due_date));
+    return workPackages.filter((wp) => {
+      if (wp.assigned_to_uuid !== memberUuid) return false;
+      if (!wp.start_date || !wp.due_date) return false;
+      const wpEnd = new Date(wp.due_date);
+      return wpEnd >= dateRange.start && wpEnd <= dateRange.end;
+    });
   };
 
   // Calculate bar position and width
@@ -167,20 +244,35 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
     const wpStart = new Date(wp.start_date);
     const wpEnd = new Date(wp.due_date);
-    const timelineStart = dateHeaders[0];
-    const timelineEnd = dateHeaders[dateHeaders.length - 1];
 
-    if (wpEnd < timelineStart || wpStart > timelineEnd) return null;
+    if (wpEnd < dateRange.start || wpStart > dateRange.end) return null;
 
-    const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
-    const unitDays = zoom === 'day' ? 1 : zoom === 'week' ? 7 : 30;
+    let cellWidth = 0;
+    let unitMs = 0;
 
-    const startOffset = Math.max(0, (wpStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24)) / unitDays;
-    const duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / (1000 * 60 * 60 * 24)) / unitDays;
+    if (timePeriod === 'today') {
+      cellWidth = 20; // 20px per hour
+      unitMs = 60 * 60 * 1000; // 1 hour
+    } else if (timePeriod === 'week') {
+      cellWidth = 90; // 90px per day
+      unitMs = 24 * 60 * 60 * 1000; // 1 day
+    } else if (timePeriod === 'month') {
+      cellWidth = 40; // 40px per day
+      unitMs = 24 * 60 * 60 * 1000; // 1 day
+    } else if (timePeriod === 'quarter') {
+      cellWidth = 8; // 8px per day
+      unitMs = 24 * 60 * 60 * 1000; // 1 day
+    } else if (timePeriod === 'year') {
+      cellWidth = 60; // 60px per month
+      unitMs = 30 * 24 * 60 * 60 * 1000; // 30 days average
+    }
+
+    const startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
+    const duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
 
     return {
       left: `${startOffset * cellWidth}px`,
-      width: `${Math.max(30, duration * cellWidth)}px`,
+      width: `${Math.max(20, duration * cellWidth)}px`,
     };
   };
 
@@ -194,15 +286,18 @@ export const GanttTab: React.FC<GanttTabProps> = ({
   };
 
   const formatHeaderDate = (date: Date): string => {
-    if (zoom === 'month') {
-      return date.toLocaleString('en-US', { month: 'short', year: 'numeric' });
-    } else if (zoom === 'week') {
-      const endDate = new Date(date);
-      endDate.setDate(endDate.getDate() + 6);
-      return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-    } else {
+    if (timePeriod === 'today') {
+      return `${date.getHours()}:00`;
+    } else if (timePeriod === 'week') {
       return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    } else if (timePeriod === 'month') {
+      return date.getDate().toString();
+    } else if (timePeriod === 'quarter') {
+      return `${date.toLocaleDateString('en-US', { month: 'short' })} ${date.getDate()}`;
+    } else if (timePeriod === 'year') {
+      return date.toLocaleString('en-US', { month: 'short' });
     }
+    return '';
   };
 
   const isToday = (date: Date): boolean => {
@@ -250,40 +345,40 @@ export const GanttTab: React.FC<GanttTabProps> = ({
           </Stack>
 
           {/* Controls */}
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap' }}>
-            <Button
-              size="small"
-              variant={zoom === 'day' ? 'contained' : 'outlined'}
-              onClick={() => setZoom('day')}
-            >
-              Day
-            </Button>
-            <Button
-              size="small"
-              variant={zoom === 'week' ? 'contained' : 'outlined'}
-              onClick={() => setZoom('week')}
-            >
-              Week
-            </Button>
-            <Button
-              size="small"
-              variant={zoom === 'month' ? 'contained' : 'outlined'}
-              onClick={() => setZoom('month')}
-            >
-              Month
-            </Button>
+          <Stack direction="row" spacing={2} alignItems="center" sx={{ flexWrap: 'wrap' }}>
+            {/* Time Period Selector */}
+            <FormControl size="small" sx={{ minWidth: 200 }}>
+              <Select
+                value={timePeriod}
+                onChange={(e) => setTimePeriod(e.target.value as TimePeriod)}
+                sx={{
+                  backgroundColor: 'white',
+                  border: '1px solid #ddd',
+                  '&:hover': { backgroundColor: '#f9f9f9' },
+                }}
+              >
+                <MenuItem value="today">Today</MenuItem>
+                <MenuItem value="week">This Week</MenuItem>
+                <MenuItem value="month">This Month</MenuItem>
+                <MenuItem value="quarter">This Quarter</MenuItem>
+                <MenuItem value="year">This Year</MenuItem>
+              </Select>
+            </FormControl>
 
             <Box sx={{ flex: 1 }} />
 
+            {/* Navigation buttons */}
             <Button
               size="small"
               startIcon={<ChevronLeftIcon />}
               onClick={() => {
-                const newDate = new Date(startDate);
-                if (zoom === 'month') newDate.setMonth(newDate.getMonth() - 1);
-                else if (zoom === 'week') newDate.setDate(newDate.getDate() - 7);
-                else newDate.setDate(newDate.getDate() - 1);
-                setStartDate(newDate);
+                const newDate = new Date(dateRange.start);
+                if (timePeriod === 'today') newDate.setDate(newDate.getDate() - 1);
+                else if (timePeriod === 'week') newDate.setDate(newDate.getDate() - 7);
+                else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() - 1);
+                else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() - 3);
+                else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() - 1);
+                setDateRange(calculateDateRange(timePeriod));
               }}
             >
               Prev
@@ -291,7 +386,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
             <Button
               size="small"
-              onClick={() => setStartDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}
+              onClick={() => setDateRange(calculateDateRange(timePeriod))}
             >
               Today
             </Button>
@@ -300,11 +395,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               size="small"
               endIcon={<ChevronRightIcon />}
               onClick={() => {
-                const newDate = new Date(startDate);
-                if (zoom === 'month') newDate.setMonth(newDate.getMonth() + 1);
-                else if (zoom === 'week') newDate.setDate(newDate.getDate() + 7);
-                else newDate.setDate(newDate.getDate() + 1);
-                setStartDate(newDate);
+                const newDate = new Date(dateRange.start);
+                if (timePeriod === 'today') newDate.setDate(newDate.getDate() + 1);
+                else if (timePeriod === 'week') newDate.setDate(newDate.getDate() + 7);
+                else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() + 1);
+                else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() + 3);
+                else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() + 1);
+                setDateRange(calculateDateRange(timePeriod));
               }}
             >
               Next
@@ -481,7 +578,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               </Box>
 
               {/* Right panel - Timeline */}
-              <Box sx={{ flex: 1, position: 'relative', minWidth: '800px' }}>
+              <Box sx={{ flex: 1, position: 'relative', minWidth: timePeriod === 'today' ? '500px' : timePeriod === 'week' ? '700px' : '1000px' }}>
                 {/* Date header */}
                 <Box
                   sx={{
@@ -494,7 +591,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                   }}
                 >
                   {dateHeaders.map((date, idx) => {
-                    const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+                    let cellWidth = 0;
+                    if (timePeriod === 'today') cellWidth = 20;
+                    else if (timePeriod === 'week') cellWidth = 90;
+                    else if (timePeriod === 'month') cellWidth = 40;
+                    else if (timePeriod === 'quarter') cellWidth = 8;
+                    else if (timePeriod === 'year') cellWidth = 60;
+
                     return (
                       <Box
                         key={idx}
@@ -505,7 +608,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                           py: 1,
                           borderRight: '1px solid #ddd',
                           textAlign: 'center',
-                          fontSize: '0.75rem',
+                          fontSize: '0.7rem',
                           fontWeight: 600,
                           bgcolor: isToday(date) ? '#fff3e0' : 'white',
                           borderTop: isToday(date) ? '3px solid #ff9800' : 'none',
@@ -550,7 +653,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                           {memberTasks.length > 0 ? (
                             memberTasks.map((wp) => {
                               const barPos = getBarPosition(wp);
-                              const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+                              let cellWidth = 0;
+                              if (timePeriod === 'today') cellWidth = 20;
+                              else if (timePeriod === 'week') cellWidth = 90;
+                              else if (timePeriod === 'month') cellWidth = 40;
+                              else if (timePeriod === 'quarter') cellWidth = 8;
+                              else if (timePeriod === 'year') cellWidth = 60;
 
                               return (
                                 <Box
@@ -618,7 +726,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                                             boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
                                             transform: 'translateY(-2px)',
                                           },
-                                          // Progress bar effect
                                           backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
                                         }}
                                       >
@@ -683,7 +790,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                           .filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date))
                           .map((wp) => {
                             const barPos = getBarPosition(wp);
-                            const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+                            let cellWidth = 0;
+                            if (timePeriod === 'today') cellWidth = 20;
+                            else if (timePeriod === 'week') cellWidth = 90;
+                            else if (timePeriod === 'month') cellWidth = 40;
+                            else if (timePeriod === 'quarter') cellWidth = 8;
+                            else if (timePeriod === 'year') cellWidth = 60;
 
                             return (
                               <Box
