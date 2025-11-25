@@ -12,20 +12,16 @@ import {
   DialogContent,
   DialogActions,
   TextField,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  LinearProgress,
-  Chip,
   Paper,
+  Tooltip,
 } from '@mui/material';
 import {
   Timeline as GanttIcon,
   Refresh as RefreshIcon,
+  ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
+  ZoomIn as ZoomInIcon,
+  ZoomOut as ZoomOutIcon,
 } from '@mui/icons-material';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
@@ -34,6 +30,8 @@ interface GanttTabProps {
   project?: Project;
   isGlobalView?: boolean;
 }
+
+type ZoomLevel = 'day' | 'week' | 'month';
 
 export const GanttTab: React.FC<GanttTabProps> = ({
   project,
@@ -44,12 +42,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [zoom, setZoom] = useState<ZoomLevel>('week');
+  const [startDate, setStartDate] = useState<Date>(new Date());
 
   const { state, onPageChange } = useTableV2State({
     filtersInitialState: {},
     pagination: {
       pageNumber: 1,
-      rowsInPerPage: 100, // Load more for Gantt view
+      rowsInPerPage: 100,
       apiFetchRowCount: 101,
       extraFetchFactor: 1,
     },
@@ -65,13 +65,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({
       try {
         let response;
         if (isGlobalView) {
-          // Fetch global work packages
           response = await openProjectService.getAllWorkPackages({
             limit: pagination.rowsInPerPage,
             offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
           });
         } else if (project?.project_uuid) {
-          // Fetch project-specific work packages
           response = await openProjectService.getWorkPackages(project.project_uuid, {
             limit: pagination.rowsInPerPage,
             offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
@@ -80,6 +78,16 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
         if (response?.success) {
           setWorkPackages(response.data || []);
+          // Set start date to earliest task or today
+          if (response.data && response.data.length > 0) {
+            const earliestDate = response.data
+              .filter((wp: WorkPackage) => wp.start_date)
+              .reduce((min: Date, wp: WorkPackage) => {
+                const wpDate = new Date(wp.start_date || new Date());
+                return wpDate < min ? wpDate : min;
+              }, new Date());
+            setStartDate(new Date(earliestDate.getFullYear(), earliestDate.getMonth(), 1));
+          }
         }
       } catch (err) {
         console.error('❌ [GANTT] Error fetching work packages:', err);
@@ -94,6 +102,53 @@ export const GanttTab: React.FC<GanttTabProps> = ({
     }
   }, [isGlobalView, project?.project_uuid, pagination]);
 
+  // Generate date headers based on zoom level
+  const dateHeaders = useMemo(() => {
+    const headers: Date[] = [];
+    const current = new Date(startDate);
+
+    if (zoom === 'month') {
+      for (let i = 0; i < 12; i++) {
+        headers.push(new Date(current));
+        current.setMonth(current.getMonth() + 1);
+      }
+    } else if (zoom === 'week') {
+      for (let i = 0; i < 12; i++) {
+        headers.push(new Date(current));
+        current.setDate(current.getDate() + 7);
+      }
+    } else {
+      for (let i = 0; i < 42; i++) {
+        headers.push(new Date(current));
+        current.setDate(current.getDate() + 1);
+      }
+    }
+    return headers;
+  }, [startDate, zoom]);
+
+  // Calculate bar position and width
+  const getBarPosition = (wp: WorkPackage) => {
+    if (!wp.start_date || !wp.due_date) return null;
+
+    const wpStart = new Date(wp.start_date);
+    const wpEnd = new Date(wp.due_date);
+    const timelineStart = dateHeaders[0];
+    const timelineEnd = dateHeaders[dateHeaders.length - 1];
+
+    if (wpEnd < timelineStart || wpStart > timelineEnd) return null;
+
+    const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+    const unitDays = zoom === 'day' ? 1 : zoom === 'week' ? 7 : 30;
+
+    const startOffset = Math.max(0, (wpStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24)) / unitDays;
+    const duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / (1000 * 60 * 60 * 24)) / unitDays;
+
+    return {
+      left: `${startOffset * cellWidth}px`,
+      width: `${Math.max(30, duration * cellWidth)}px`,
+    };
+  };
+
   const getPriorityColor = (priority: string): string => {
     switch (priority) {
       case 'Immediate': return '#FF5252';
@@ -103,21 +158,23 @@ export const GanttTab: React.FC<GanttTabProps> = ({
     }
   };
 
-  const getStatusChipColor = (status: string): 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success' => {
-    if (status?.includes('Closed')) return 'success';
-    if (status?.includes('New')) return 'info';
-    if (status?.includes('In Progress')) return 'primary';
-    return 'default';
+  const formatHeaderDate = (date: Date): string => {
+    if (zoom === 'month') {
+      return date.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+    } else if (zoom === 'week') {
+      const endDate = new Date(date);
+      endDate.setDate(endDate.getDate() + 6);
+      return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    } else {
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
   };
 
-  const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
-  };
-
-  const handleRowClick = (wp: WorkPackage) => {
-    setSelectedWP(wp);
-    setDialogOpen(true);
+  const isToday = (date: Date): boolean => {
+    const today = new Date();
+    return date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear();
   };
 
   if (!isGlobalView && !project) {
@@ -133,14 +190,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({
       )}
 
       <Card sx={{ p: 3 }}>
-        <Stack spacing={3}>
+        <Stack spacing={2}>
           {/* Header */}
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Stack direction="row" alignItems="center" spacing={1}>
               <GanttIcon sx={{ fontSize: 32, color: 'primary.main' }} />
               <Box>
                 <Typography variant="h5" fontWeight={600}>
-                  Timeline View
+                  Gantt Chart
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {isGlobalView
@@ -149,6 +206,69 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                 </Typography>
               </Box>
             </Stack>
+          </Stack>
+
+          {/* Controls */}
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap' }}>
+            <Button
+              size="small"
+              variant={zoom === 'day' ? 'contained' : 'outlined'}
+              onClick={() => setZoom('day')}
+            >
+              Day
+            </Button>
+            <Button
+              size="small"
+              variant={zoom === 'week' ? 'contained' : 'outlined'}
+              onClick={() => setZoom('week')}
+            >
+              Week
+            </Button>
+            <Button
+              size="small"
+              variant={zoom === 'month' ? 'contained' : 'outlined'}
+              onClick={() => setZoom('month')}
+            >
+              Month
+            </Button>
+
+            <Box sx={{ flex: 1 }} />
+
+            <Button
+              size="small"
+              startIcon={<ChevronLeftIcon />}
+              onClick={() => {
+                const newDate = new Date(startDate);
+                if (zoom === 'month') newDate.setMonth(newDate.getMonth() - 1);
+                else if (zoom === 'week') newDate.setDate(newDate.getDate() - 7);
+                else newDate.setDate(newDate.getDate() - 1);
+                setStartDate(newDate);
+              }}
+            >
+              Prev
+            </Button>
+
+            <Button
+              size="small"
+              onClick={() => setStartDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}
+            >
+              Today
+            </Button>
+
+            <Button
+              size="small"
+              endIcon={<ChevronRightIcon />}
+              onClick={() => {
+                const newDate = new Date(startDate);
+                if (zoom === 'month') newDate.setMonth(newDate.getMonth() + 1);
+                else if (zoom === 'week') newDate.setDate(newDate.getDate() + 7);
+                else newDate.setDate(newDate.getDate() + 1);
+                setStartDate(newDate);
+              }}
+            >
+              Next
+            </Button>
+
             <Button
               size="small"
               startIcon={<RefreshIcon />}
@@ -158,102 +278,221 @@ export const GanttTab: React.FC<GanttTabProps> = ({
             </Button>
           </Stack>
 
-          {/* Timeline Table */}
+          {/* Gantt Chart */}
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
               <CircularProgress />
             </Box>
-          ) : workPackages.length > 0 ? (
-            <TableContainer component={Paper} sx={{ maxHeight: 'calc(100vh - 300px)' }}>
-              <Table stickyHeader size="small">
-                <TableHead>
-                  <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                    <TableCell sx={{ fontWeight: 600 }}>Subject</TableCell>
-                    {isGlobalView && <TableCell sx={{ fontWeight: 600 }}>Project</TableCell>}
-                    <TableCell sx={{ fontWeight: 600 }}>Start Date</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>End Date</TableCell>
-                    <TableCell sx={{ fontWeight: 600, width: 120 }}>Progress</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Priority</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {workPackages.map((wp) => (
-                    <TableRow
-                      key={wp.wp_uuid}
-                      onClick={() => handleRowClick(wp)}
-                      sx={{
-                        cursor: 'pointer',
-                        '&:hover': { bgcolor: '#f9f9f9' },
-                        borderLeft: `4px solid ${getPriorityColor(wp.priority_name || 'Normal')}`,
-                      }}
-                    >
-                      <TableCell>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                          <ChevronRightIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                          <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                              {wp.subject}
-                            </Typography>
-                            {wp.description && (
-                              <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 200 }}>
-                                {wp.description.substring(0, 50)}...
-                              </Typography>
-                            )}
-                          </Box>
-                        </Stack>
-                      </TableCell>
-                      {isGlobalView && (
-                        <TableCell>
-                          <Typography variant="caption">{wp.project_name || '—'}</Typography>
-                        </TableCell>
-                      )}
-                      <TableCell>
-                        <Typography variant="caption">{formatDate(wp.start_date)}</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="caption">{formatDate(wp.due_date)}</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <LinearProgress
-                            variant="determinate"
-                            value={wp.done_ratio || 0}
-                            sx={{ flex: 1, height: 6, borderRadius: 3 }}
-                          />
-                          <Typography variant="caption" sx={{ minWidth: 30 }}>
-                            {wp.done_ratio || 0}%
+          ) : workPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 2,
+                overflowX: 'auto',
+                bgcolor: '#f5f5f5',
+                borderRadius: 1,
+                p: 2,
+                minHeight: 400,
+              }}
+            >
+              {/* Left panel - Task names */}
+              <Box
+                sx={{
+                  minWidth: 300,
+                  flexShrink: 0,
+                  pr: 2,
+                  borderRight: '2px solid #e0e0e0',
+                  overflowY: 'auto',
+                }}
+              >
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, color: '#666' }}>
+                  Tasks
+                </Typography>
+                <Stack spacing={0.5}>
+                  {workPackages
+                    .filter((wp) => wp.start_date || wp.due_date)
+                    .map((wp) => (
+                      <Box
+                        key={wp.wp_uuid}
+                        onClick={() => {
+                          setSelectedWP(wp);
+                          setDialogOpen(true);
+                        }}
+                        sx={{
+                          p: 1.5,
+                          bgcolor: 'white',
+                          borderRadius: 0.5,
+                          cursor: 'pointer',
+                          borderLeft: `4px solid ${getPriorityColor(wp.priority_name || 'Normal')}`,
+                          '&:hover': { bgcolor: '#f0f0f0', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' },
+                          transition: 'all 0.2s',
+                          minHeight: 40,
+                          display: 'flex',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Box sx={{ overflow: 'hidden' }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight: 500,
+                              whiteSpace: 'nowrap',
+                              overflow: 'text-overflow',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {wp.subject}
                           </Typography>
+                          {isGlobalView && (
+                            <Typography variant="caption" color="text.secondary">
+                              {wp.project_name}
+                            </Typography>
+                          )}
                         </Box>
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={wp.priority_name || 'Normal'}
-                          size="small"
+                      </Box>
+                    ))}
+                </Stack>
+              </Box>
+
+              {/* Right panel - Timeline */}
+              <Box sx={{ flex: 1, position: 'relative', minWidth: '800px' }}>
+                {/* Date header */}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    mb: 2,
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 10,
+                    backgroundColor: '#f5f5f5',
+                  }}
+                >
+                  {dateHeaders.map((date, idx) => {
+                    const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+                    return (
+                      <Box
+                        key={idx}
+                        sx={{
+                          width: `${cellWidth}px`,
+                          minWidth: `${cellWidth}px`,
+                          px: 0.5,
+                          py: 1,
+                          borderRight: '1px solid #ddd',
+                          textAlign: 'center',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          bgcolor: isToday(date) ? '#fff3e0' : 'white',
+                          borderTop: isToday(date) ? '3px solid #ff9800' : 'none',
+                        }}
+                      >
+                        {formatHeaderDate(date)}
+                      </Box>
+                    );
+                  })}
+                </Box>
+
+                {/* Grid with tasks */}
+                <Stack spacing={0.5}>
+                  {workPackages
+                    .filter((wp) => wp.start_date || wp.due_date)
+                    .map((wp) => {
+                      const barPos = getBarPosition(wp);
+                      const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+
+                      return (
+                        <Box
+                          key={wp.wp_uuid}
                           sx={{
-                            bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
-                            color: 'white',
-                            fontWeight: 500,
+                            display: 'flex',
+                            alignItems: 'center',
+                            height: 40,
+                            position: 'relative',
+                            borderBottom: '1px solid #eee',
                           }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={wp.status_name || 'Unknown'}
-                          size="small"
-                          color={getStatusChipColor(wp.status_name || 'Unknown')}
-                          variant="outlined"
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                        >
+                          {/* Grid background */}
+                          <Box
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              display: 'flex',
+                              zIndex: 0,
+                            }}
+                          >
+                            {dateHeaders.map((date, idx) => (
+                              <Box
+                                key={idx}
+                                sx={{
+                                  width: `${cellWidth}px`,
+                                  minWidth: `${cellWidth}px`,
+                                  borderRight: '1px solid #f0f0f0',
+                                  bgcolor: isToday(date) ? 'rgba(255, 152, 0, 0.05)' : 'transparent',
+                                }}
+                              />
+                            ))}
+                          </Box>
+
+                          {/* Task bar */}
+                          {barPos && (
+                            <Tooltip title={`${wp.subject} - ${wp.done_ratio || 0}%`}>
+                              <Box
+                                onClick={() => {
+                                  setSelectedWP(wp);
+                                  setDialogOpen(true);
+                                }}
+                                sx={{
+                                  position: 'absolute',
+                                  left: barPos.left,
+                                  width: barPos.width,
+                                  height: 32,
+                                  bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
+                                  borderRadius: '4px',
+                                  cursor: 'pointer',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  px: 1,
+                                  color: 'white',
+                                  fontSize: '0.75rem',
+                                  fontWeight: 600,
+                                  zIndex: 5,
+                                  overflow: 'hidden',
+                                  transition: 'all 0.2s',
+                                  '&:hover': {
+                                    boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
+                                    transform: 'translateY(-2px)',
+                                  },
+                                  // Progress bar effect
+                                  backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
+                                }}
+                              >
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    flex: 1,
+                                  }}
+                                >
+                                  {wp.subject}
+                                </Typography>
+                              </Box>
+                            </Tooltip>
+                          )}
+                        </Box>
+                      );
+                    })}
+                </Stack>
+              </Box>
+            </Box>
           ) : (
-            <Box sx={{ textAlign: 'center', py: 4 }}>
+            <Box sx={{ textAlign: 'center', py: 8 }}>
               <Typography variant="body2" color="text.secondary">
-                No work packages found. Create some to see them here.
+                No work packages with dates found. Add start or due dates to tasks to see them on the Gantt chart.
               </Typography>
             </Box>
           )}
@@ -262,7 +501,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
       {/* Work Package Details Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>{selectedWP?.subject}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>{selectedWP?.subject}</DialogTitle>
         <DialogContent>
           {selectedWP && (
             <Stack spacing={2} sx={{ mt: 2 }}>
@@ -284,14 +523,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               )}
               <TextField
                 label="Start Date"
-                value={formatDate(selectedWP.start_date)}
+                value={selectedWP.start_date ? new Date(selectedWP.start_date).toLocaleDateString() : '—'}
                 fullWidth
                 disabled
                 size="small"
               />
               <TextField
                 label="End Date"
-                value={formatDate(selectedWP.due_date)}
+                value={selectedWP.due_date ? new Date(selectedWP.due_date).toLocaleDateString() : '—'}
                 fullWidth
                 disabled
                 size="small"
