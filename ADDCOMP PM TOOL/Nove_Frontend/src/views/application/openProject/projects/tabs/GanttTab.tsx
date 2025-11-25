@@ -547,25 +547,25 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                 overflow: 'hidden',
               }}
             >
-              {/* Left panel - Member cards (sticky) */}
+              {/* Left panel - Member cards (NO scrolling, aligned with right side) */}
               <Box
                 sx={{
                   width: 280,
                   flexShrink: 0,
-                  position: 'sticky',
-                  left: 0,
-                  top: 0,
-                  pr: 2,
+                  pr: 0,
                   borderRight: '2px solid #e0e0e0',
-                  overflowY: 'auto',
+                  overflowY: 'hidden',
+                  overflowX: 'hidden',
                   zIndex: 5,
                   bgcolor: 'white',
+                  display: 'flex',
+                  flexDirection: 'column',
                 }}
               >
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2, color: '#666' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5, px: 2, color: '#666' }}>
                   Team Members
                 </Typography>
-                <Stack spacing={1}>
+                <Stack spacing={0} sx={{ flex: 1 }}>
                   {members.map((member) => {
                     const memberTasks = getTasksForMember(member.user_uuid);
                     const taskCount = memberTasks.length;
@@ -574,17 +574,20 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                       <Box
                         key={member.user_uuid}
                         sx={{
-                          p: 2,
+                          px: 2,
+                          py: 1.5,
                           bgcolor: 'white',
-                          borderRadius: 1,
-                          border: '1px solid #e0e0e0',
-                          '&:hover': { bgcolor: '#fafafa', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' },
+                          borderRadius: 0,
+                          border: 'none',
+                          borderBottom: '1px solid #eee',
+                          '&:hover': { bgcolor: '#fafafa' },
                           transition: 'all 0.2s',
                           height: memberHeights[member.user_uuid] ? `${memberHeights[member.user_uuid]}px` : 'auto',
                           minHeight: 120,
+                          boxSizing: 'border-box',
                           display: 'flex',
                           flexDirection: 'column',
-                          justifyContent: 'center',
+                          justifyContent: 'flex-start',
                         }}
                       >
                         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -650,19 +653,20 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   {workPackages.filter(
                     (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
                   ).length > 0 && (
-                    <>
-                      <Divider sx={{ my: 1 }} />
-                      <Box
+                    <Box
                         sx={{
-                          p: 2,
+                          px: 2,
+                          py: 1.5,
                           bgcolor: '#f9f9f9',
-                          borderRadius: 1,
-                          border: '1px solid #e0e0e0',
+                          borderRadius: 0,
+                          border: 'none',
+                          borderBottom: '1px solid #eee',
                           height: memberHeights['unassigned'] ? `${memberHeights['unassigned']}px` : 'auto',
                           minHeight: 120,
+                          boxSizing: 'border-box',
                           display: 'flex',
                           flexDirection: 'column',
-                          justifyContent: 'center',
+                          justifyContent: 'flex-start',
                         }}
                       >
                         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -712,7 +716,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           </Box>
                         </Stack>
                       </Box>
-                    </>
                   )}
                 </Stack>
               </Box>
