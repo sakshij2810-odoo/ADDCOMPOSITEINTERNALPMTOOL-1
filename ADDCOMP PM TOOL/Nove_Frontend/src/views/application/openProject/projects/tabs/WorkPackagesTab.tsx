@@ -587,7 +587,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
               </Button>
             )}
           </Stack>
-
           {!isGlobalView && (
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
               <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreateClick}>
@@ -595,6 +594,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
               </Button>
             </Box>
           )}
+     
         </Stack>
       ),
       preDefinedPlugins: {
@@ -603,6 +603,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
           columnVisibility: columnsConfig.columnVisibility,
           onChange: setColumnVisibility,
         },
+        
       },
       leftItems: {
         customPlugins: [],
