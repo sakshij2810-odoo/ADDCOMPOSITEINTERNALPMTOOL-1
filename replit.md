@@ -7,9 +7,18 @@ This project is an internal project management (PM) tool for Addcomposites, desi
 **✅ Phase 3: Gantt Charts & Timeline - Foundation Layer 1 Complete**
 - Visual timeline rendering with gantt-task-react v0.3.9
 - Dual routing pattern: per-project (tab) + global (sidebar)
-- 10 features implemented (22% of Phase 3)
+- 11 features implemented (25% of Phase 3)
+- Profile images integrated using `getEmployeePhoto()` utility (matches TaskList implementation)
+- Quarter view column width optimized: 8px → 35px (4.4x wider for better readability)
+- Member cards dynamically matched to section heights using ResizeObserver
 - Bug fixed: Changed useMemo → useEffect for proper state management
-- Overall project: 16.4% complete (57/348 features)
+- Overall project: 16.6% complete (58/348 features)
+
+**Recent Improvements (Nov 25, 2025 - Session 2):**
+- Integrated employee profile images in Gantt member cards using standardized `getEmployeePhoto()` utility
+- Significantly improved spacing in Quarter view (now 3150px total width for exceptional readability)
+- Avatar fallback system: loads from employee assets folder → default avatar → member initials
+- Responsive column widths maintained: Week (140px), Year (100px), Today (50px), Month (50px), Quarter (35px)
 
 # User Preferences
 
