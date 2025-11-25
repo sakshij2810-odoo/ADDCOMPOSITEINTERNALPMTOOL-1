@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
   Box,
   Card,
@@ -59,6 +59,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     end: new Date(),
     label: 'This Week',
   });
+  const [memberHeights, setMemberHeights] = useState<{ [key: string]: number }>({});
+  const memberHeightRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   const { state, onPageChange } = useTableV2State({
     filtersInitialState: {},
@@ -206,6 +208,27 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       fetchGanttData();
     }
   }, [isGlobalView, project?.project_uuid, pagination]);
+
+  // Measure member section heights and update state
+  useEffect(() => {
+    const measureHeights = () => {
+      const heights: { [key: string]: number } = {};
+      members.forEach((member) => {
+        const ref = memberHeightRefs.current[member.user_uuid];
+        if (ref) {
+          heights[member.user_uuid] = ref.offsetHeight;
+        }
+      });
+      setMemberHeights(heights);
+    };
+
+    // Use requestAnimationFrame to ensure layout is complete
+    const timer = setTimeout(() => {
+      measureHeights();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [members, workPackages, timePeriod]);
 
   // Generate date headers based on time period
   const dateHeaders = useMemo(() => {
@@ -502,6 +525,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                     const memberTasks = getTasksForMember(member.user_uuid);
                     const taskCount = memberTasks.length;
 
+                    const memberHeight = memberHeights[member.user_uuid];
+
                     return (
                       <Box
                         key={member.user_uuid}
@@ -512,6 +537,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           border: '1px solid #e0e0e0',
                           '&:hover': { bgcolor: '#fafafa', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' },
                           transition: 'all 0.2s',
+                          height: memberHeight ? `${memberHeight}px` : 'auto',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'center',
                         }}
                       >
                         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -585,6 +614,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           bgcolor: '#f9f9f9',
                           borderRadius: 1,
                           border: '1px solid #e0e0e0',
+                          height: memberHeights['unassigned'] ? `${memberHeights['unassigned']}px` : 'auto',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'center',
                         }}
                       >
                         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -727,6 +760,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                     return (
                       <Box
                         key={member.user_uuid}
+                        ref={(ref) => {
+                          if (ref) {
+                            memberHeightRefs.current[member.user_uuid] = ref;
+                          }
+                        }}
                         sx={{
                           pb: 2,
                           borderBottom: '1px solid #eee',
@@ -864,6 +902,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                     (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
                   ).length > 0 && (
                     <Box
+                      ref={(ref) => {
+                        if (ref) {
+                          memberHeightRefs.current['unassigned'] = ref;
+                        }
+                      }}
                       sx={{
                         pb: 2,
                         borderBottom: '1px solid #eee',
