@@ -98,7 +98,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
   }, [isGlobalView, project?.project_uuid, pagination]);
 
   // Convert work packages to Gantt tasks
-  useMemo(() => {
+  useEffect(() => {
     const tasks: GanttTaskData[] = workPackages
       .filter(wp => wp.start_date || wp.due_date)
       .map((wp) => {
