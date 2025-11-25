@@ -3,12 +3,75 @@
 > **Implementation Strategy**: Clean Room Reimplementation  
 > **License**: Proprietary (NOVE Platform)  
 > **Reference**: OpenProject Open Source (for feature study only, no code copying)  
-> **Status**: Phase 1 Core Complete - Ready for Phase 2  
-> **Last Updated**: November 17, 2025  
+> **Status**: Phase 2 Partial (Global Work Packages + Status Tabs Foundation) - In Progress  
+> **Last Updated**: November 25, 2025  
 
 ---
 
 ## 🎯 Recent Milestones
+
+### ✅ Phase 2 Global Work Packages Foundation Completed (November 25, 2025)
+
+**Backend Implementations:**
+- ✅ Global Work Packages API (`/api/v1/openproject/work-packages`)
+  - GET all work packages across all projects with filters and pagination
+  - Filter by type_id, priority_id, assigned_to_uuid, search (subject)
+  - Support for project_uuid filter in global view
+  - Pagination with offset/limit
+  - Sorting support (id, created_ts, updated_ts)
+- ✅ Extended `/get-record-counts` endpoint with OpenProject support
+  - Supports table_name: 'op_work_packages'
+  - Comprehensive filtering: project_uuid, type_id, priority_id, assigned_to_uuid, search
+  - LEFT JOIN with op_statuses to return human-readable status names instead of IDs
+  - GROUP BY status with position ordering for logical tab arrangement
+  - All other NOVE tables still supported
+- ✅ Unified API Response Structure via `formatPaginatedResponse` helper
+  - Consistent pagination metadata across all endpoints
+  - Success/error response standardization
+  - Meta information tracking (filters, sorting)
+  - ISO 8601 timestamps
+  - Backwards compatible with frontend
+
+**Frontend Implementations:**
+- ✅ Global Work Packages view (`/openProjects/workpackages`)
+  - Accessible alongside per-project work packages view
+  - DataTableV2 pattern implementation (consistent with TaskActivitiesTableView)
+  - Status-based tabs with real-time record counts
+  - Tab counts reflect ALL active filters (type, priority, assignee, search)
+  - Instant tab selection (critical fix: removed cachingFilters and debounced dependencies)
+- ✅ Project column in global view for context
+- ✅ Work package filtering system
+  - Type dropdown filter
+  - Priority dropdown filter
+  - Assigned To autocomplete filter
+  - Subject search with debouncing
+  - Project filter for global view (dropdown with all available projects)
+- ✅ Status-based tabs with dynamic counts
+  - "All" tab showing total across all statuses
+  - Individual status tabs (New, In Progress, Resolved, Feedback, Closed, Rejected)
+  - Counts update instantly when filters change
+  - Tab click immediately filters the table
+- ✅ WorkPackagesTab component refactored for reusability
+  - Optional `project?` prop for per-project view
+  - Optional `isGlobalView?` prop for global view
+  - Shared logic for both views
+
+**Technical Achievements:**
+- ✅ Root cause tab state bug identified and fixed (removed cachingFilters caching)
+- ✅ Pattern matching with TaskActivitiesTableView for consistent state management
+- ✅ Clean useEffect dependencies (removed debounced filters from main fetch effect)
+- ✅ Status counts now use human-readable names from database
+- ✅ Comprehensive console logging for debugging (added and later removed for production cleanliness)
+- ✅ Production-ready TypeScript types throughout
+- ✅ DataTableV2 pattern compliance (mandatory architectural pattern)
+
+**Extra Features Beyond MVP Scope:**
+- ✅ Global Work Packages view (MVP only mentioned per-project)
+- ✅ Project column in global view (for visibility/context)
+- ✅ Unified API response structure with `formatPaginatedResponse` (applies to all paginated endpoints)
+- ✅ Real-time record counts API endpoint (general-purpose, not just work packages)
+- ✅ Comprehensive filtering in record counts (combines multiple filter types)
+- ✅ Status name resolution (intelligent JOIN instead of raw IDs)
 
 ### ✅ Phase 1 Core Features Completed (November 17, 2025)
 
@@ -72,7 +135,7 @@
 |--------|---------------|-----------|-------------|-------------|-----------|
 | **Foundation** | 15 | 15 | 0 | 0 | 100% |
 | **Projects** | 48 | 17 | 0 | 0 | 100% MVP (31 deferred) |
-| **Work Packages** | 45 | 0 | 0 | 45 | 0% |
+| **Work Packages** | 60* | 15** | 0 | 45 | 25% Foundation Layer 1 |
 | **Gantt Charts** | 18 | 0 | 0 | 18 | 0% |
 | **Boards** | 15 | 0 | 0 | 15 | 0% |
 | **Team Planner** | 12 | 0 | 0 | 12 | 0% |
@@ -87,7 +150,10 @@
 | **Activity Feed** | 7 | 0 | 0 | 7 | 0% |
 | **Administration** | 35 | 0 | 0 | 35 | 0% |
 | **API & Integration** | 20 | 0 | 0 | 20 | 0% |
-| **TOTAL** | **288** | **28** | **0** | **260** | **10%** |
+| **TOTAL** | **303*** | **47** | **0** | **256** | **15.5%** |
+
+*Work Packages total includes new Foundation Layer 1 features (2.0.1-2.0.15)  
+**Includes 15 new Foundation Layer 1 completed features + 17 Projects Module features + 15 Foundation Phase features = 47 total
 
 ---
 
@@ -223,6 +289,7 @@
 **Priority**: CRITICAL  
 **Estimated Time**: 5 weeks  
 **Dependencies**: Projects Module  
+**Status**: Partial - Foundation Layer 1 Complete
 
 ### Basic Work Package CRUD
 
@@ -235,6 +302,24 @@
 - [ ] **2.7** Duplicate work package
 - [ ] **2.8** Copy work package to another project
 - [ ] **2.9** Move work package to another project
+
+### Foundation Layer 1: Global & Per-Project Work Package Lists (✅ COMPLETED Nov 25)
+
+- [x] **2.0.1** Global Work Packages list view (across all projects)
+- [x] **2.0.2** Per-project Work Packages view (in project details)
+- [x] **2.0.3** Work package table with type, status, priority, assignee columns
+- [x] **2.0.4** Status-based tabs with dynamic record counts
+- [x] **2.0.5** Tab counts update based on active filters
+- [x] **2.0.6** Instant tab switching (fixed state management)
+- [x] **2.0.7** Project column in global view
+- [x] **2.0.8** Type filter dropdown
+- [x] **2.0.9** Priority filter dropdown
+- [x] **2.0.10** Assigned To autocomplete filter
+- [x] **2.0.11** Subject search with debouncing (300ms)
+- [x] **2.0.12** Project filter in global view
+- [x] **2.0.13** Pagination support (25 rows per page)
+- [x] **2.0.14** Unified API response format
+- [x] **2.0.15** Real-time record counts API with filtering
 
 ### Work Package Attributes
 
@@ -1205,6 +1290,10 @@
 |------|------------|---------|
 | Nov 17, 2025 | Agent | Initial document creation with complete feature breakdown |
 | Nov 17, 2025 | Agent | ✅ Foundation Phase: Created 45 database tables, set up backend routes (14/15 modules), integrated frontend routing, loaded seed data with default types/statuses/priorities |
+| Nov 25, 2025 | Agent | ✅ Phase 2 Foundation Layer 1: Global Work Packages list with status tabs (15 features completed) |
+| Nov 25, 2025 | Agent | **Features Implemented**: Global work packages view (`/openProjects/workpackages`), status-based tabs with real-time record counts, comprehensive filtering (type/priority/assignee/search/project), project column in global view, DataTableV2 pattern compliance, unified API response structure via `formatPaginatedResponse`, extended record counts API with OpenProject support |
+| Nov 25, 2025 | Agent | **Technical Achievements**: Fixed critical tab state bug (removed cachingFilters caching + debounced dependencies), pattern matched with TaskActivitiesTableView for state management, status counts now return human-readable names, added 15 new Foundation Layer 1 features to Phase 2 Work Packages checklist |
+| Nov 25, 2025 | Agent | **Extra Features Added**: Global Work Packages view (beyond MVP), Project column in global view, Unified API response structure (applies to all paginated endpoints), Real-time record counts API (general-purpose), Comprehensive filtering in counts, Status name resolution via intelligent JOIN |
 |  |  |  |
 
 ---
