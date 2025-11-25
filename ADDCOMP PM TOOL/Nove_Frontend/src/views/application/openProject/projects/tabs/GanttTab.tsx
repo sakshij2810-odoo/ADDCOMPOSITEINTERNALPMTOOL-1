@@ -25,7 +25,12 @@ import {
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
 } from '@mui/icons-material';
-import { openProjectService, WorkPackage, Project, ProjectMember } from 'src/services/openProjectService';
+import {
+  openProjectService,
+  WorkPackage,
+  Project,
+  ProjectMember,
+} from 'src/services/openProjectService';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 
 interface GanttTabProps {
@@ -41,10 +46,7 @@ interface DateRange {
   label: string;
 }
 
-export const GanttTab: React.FC<GanttTabProps> = ({
-  project,
-  isGlobalView = false,
-}) => {
+export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = false }) => {
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -52,7 +54,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
-  const [dateRange, setDateRange] = useState<DateRange>({ start: new Date(), end: new Date(), label: 'This Week' });
+  const [dateRange, setDateRange] = useState<DateRange>({
+    start: new Date(),
+    end: new Date(),
+    label: 'This Week',
+  });
 
   const { state, onPageChange } = useTableV2State({
     filtersInitialState: {},
@@ -102,7 +108,20 @@ export const GanttTab: React.FC<GanttTabProps> = ({
         const quarter = Math.floor(today.getMonth() / 3);
         start = new Date(today.getFullYear(), quarter * 3, 1);
         end = new Date(today.getFullYear(), (quarter + 1) * 3, 1);
-        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const monthNames = [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
         const startMonth = monthNames[start.getMonth()];
         const endMonth = monthNames[new Date(end.getTime() - 86400000).getMonth()];
         label = `Q${quarter + 1} 2025 (${startMonth}-${endMonth})`;
@@ -278,10 +297,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
   const getPriorityColor = (priority: string): string => {
     switch (priority) {
-      case 'Immediate': return '#FF5252';
-      case 'High': return '#FF9800';
-      case 'Low': return '#4CAF50';
-      default: return '#2196F3';
+      case 'Immediate':
+        return '#FF5252';
+      case 'High':
+        return '#FF9800';
+      case 'Low':
+        return '#4CAF50';
+      default:
+        return '#2196F3';
     }
   };
 
@@ -300,17 +323,43 @@ export const GanttTab: React.FC<GanttTabProps> = ({
     return '';
   };
 
+  const getPeriodHeaderLabel = (): string => {
+    const start = dateRange.start;
+    if (timePeriod === 'today') {
+      return start.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    } else if (timePeriod === 'week') {
+      // Get week number (W##)
+      const date = new Date(start);
+      const firstDay = new Date(date.getFullYear(), 0, 1);
+      const pastDaysOfYear = (date.getTime() - firstDay.getTime()) / 86400000;
+      const weekNum = Math.ceil((pastDaysOfYear + firstDay.getDay() + 1) / 7);
+      return `W${weekNum} ${start.getFullYear()}`;
+    } else if (timePeriod === 'month') {
+      return start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    } else if (timePeriod === 'quarter') {
+      return `${start.getFullYear()}`;
+    } else if (timePeriod === 'year') {
+      return `${start.getFullYear()}`;
+    }
+    return '';
+  };
+
   const isToday = (date: Date): boolean => {
     const today = new Date();
-    return date.getDate() === today.getDate() &&
+    return (
+      date.getDate() === today.getDate() &&
       date.getMonth() === today.getMonth() &&
-      date.getFullYear() === today.getFullYear();
+      date.getFullYear() === today.getFullYear()
+    );
   };
 
   const getInitials = (name: string): string => {
     if (!name) return '?';
     const parts = name.split(' ');
-    return parts.map((p) => p[0].toUpperCase()).join('').slice(0, 2);
+    return parts
+      .map((p) => p[0].toUpperCase())
+      .join('')
+      .slice(0, 2);
   };
 
   if (!isGlobalView && !project) {
@@ -327,23 +376,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
       <Card sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {/* Header */}
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <GanttIcon sx={{ fontSize: 32, color: 'primary.main' }} />
-              <Box>
-                <Typography variant="h5" fontWeight={600}>
-                  Gantt Chart
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {isGlobalView
-                    ? `${workPackages.length} work packages across all projects`
-                    : `${workPackages.length} work packages in ${project?.name}`}
-                </Typography>
-              </Box>
-            </Stack>
-          </Stack>
-
           {/* Controls */}
           <Stack direction="row" spacing={2} alignItems="center" sx={{ flexWrap: 'wrap' }}>
             {/* Time Period Selector */}
@@ -384,10 +416,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               Prev
             </Button>
 
-            <Button
-              size="small"
-              onClick={() => setDateRange(calculateDateRange(timePeriod))}
-            >
+            <Button size="small" onClick={() => setDateRange(calculateDateRange(timePeriod))}>
               Today
             </Button>
 
@@ -407,11 +436,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               Next
             </Button>
 
-            <Button
-              size="small"
-              startIcon={<RefreshIcon />}
-              onClick={() => onPageChange(1)}
-            >
+            <Button size="small" startIcon={<RefreshIcon />} onClick={() => onPageChange(1)}>
               Refresh
             </Button>
           </Stack>
@@ -421,13 +446,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
               <CircularProgress />
             </Box>
-          ) : members.length > 0 && workPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
+          ) : members.length > 0 &&
+            workPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
             <Box
               sx={{
                 display: 'flex',
                 gap: 2,
                 overflowX: 'auto',
-                bgcolor: '#f5f5f5',
+                bgcolor: 'white',
                 borderRadius: 1,
                 p: 2,
                 minHeight: 400,
@@ -523,7 +549,9 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                   })}
 
                   {/* Unassigned tasks */}
-                  {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length > 0 && (
+                  {workPackages.filter(
+                    (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                  ).length > 0 && (
                     <>
                       <Divider sx={{ my: 1 }} />
                       <Box
@@ -566,8 +594,17 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                                 display: 'block',
                               }}
                             >
-                              {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length} task
-                              {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length !== 1 ? 's' : ''}
+                              {
+                                workPackages.filter(
+                                  (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                                ).length
+                              }{' '}
+                              task
+                              {workPackages.filter(
+                                (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                              ).length !== 1
+                                ? 's'
+                                : ''}
                             </Typography>
                           </Box>
                         </Stack>
@@ -578,16 +615,50 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               </Box>
 
               {/* Right panel - Timeline */}
-              <Box sx={{ flex: 1, position: 'relative', minWidth: timePeriod === 'today' ? '500px' : timePeriod === 'week' ? '700px' : '1000px' }}>
+              <Box
+                sx={{
+                  flex: 1,
+                  position: 'relative',
+                  minWidth:
+                    timePeriod === 'today' ? '500px' : timePeriod === 'week' ? '700px' : '1000px',
+                }}
+              >
+                {/* Period header label */}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    mb: 0,
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 11,
+                    backgroundColor: 'white',
+                    borderBottom: '1px solid #ddd',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      px: 1,
+                      py: 1.5,
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      color: '#333',
+                      textAlign: 'center',
+                      borderBottom: '2px solid #ff9800',
+                    }}
+                  >
+                    {getPeriodHeaderLabel()}
+                  </Box>
+                </Box>
+
                 {/* Date header */}
                 <Box
                   sx={{
                     display: 'flex',
                     mb: 2,
                     position: 'sticky',
-                    top: 0,
+                    top: 42,
                     zIndex: 10,
-                    backgroundColor: '#f5f5f5',
+                    backgroundColor: 'white',
                   }}
                 >
                   {dateHeaders.map((date, idx) => {
@@ -690,7 +761,9 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                                           width: `${cellWidth}px`,
                                           minWidth: `${cellWidth}px`,
                                           borderRight: '1px solid #f0f0f0',
-                                          bgcolor: isToday(date) ? 'rgba(255, 152, 0, 0.05)' : 'transparent',
+                                          bgcolor: isToday(date)
+                                            ? 'rgba(255, 152, 0, 0.05)'
+                                            : 'transparent',
                                         }}
                                       />
                                     ))}
@@ -764,7 +837,9 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                   })}
 
                   {/* Unassigned tasks */}
-                  {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length > 0 && (
+                  {workPackages.filter(
+                    (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                  ).length > 0 && (
                     <Box
                       sx={{
                         pb: 2,
@@ -827,7 +902,9 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                                         width: `${cellWidth}px`,
                                         minWidth: `${cellWidth}px`,
                                         borderRight: '1px solid #f0f0f0',
-                                        bgcolor: isToday(date) ? 'rgba(255, 152, 0, 0.05)' : 'transparent',
+                                        bgcolor: isToday(date)
+                                          ? 'rgba(255, 152, 0, 0.05)'
+                                          : 'transparent',
                                       }}
                                     />
                                   ))}
@@ -932,14 +1009,18 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               />
               <TextField
                 label="Start Date"
-                value={selectedWP.start_date ? new Date(selectedWP.start_date).toLocaleDateString() : '—'}
+                value={
+                  selectedWP.start_date ? new Date(selectedWP.start_date).toLocaleDateString() : '—'
+                }
                 fullWidth
                 disabled
                 size="small"
               />
               <TextField
                 label="End Date"
-                value={selectedWP.due_date ? new Date(selectedWP.due_date).toLocaleDateString() : '—'}
+                value={
+                  selectedWP.due_date ? new Date(selectedWP.due_date).toLocaleDateString() : '—'
+                }
                 fullWidth
                 disabled
                 size="small"
