@@ -209,26 +209,71 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     }
   }, [isGlobalView, project?.project_uuid, pagination]);
 
-  // Measure member section heights and update state
+  // Measure member section heights using ResizeObserver
   useEffect(() => {
-    const measureHeights = () => {
+    const updateHeights = () => {
       const heights: { [key: string]: number } = {};
+      let measured = 0;
+      
+      // Measure assigned members
       members.forEach((member) => {
         const ref = memberHeightRefs.current[member.user_uuid];
         if (ref) {
-          heights[member.user_uuid] = ref.offsetHeight;
+          const height = ref.offsetHeight;
+          if (height > 0) {
+            heights[member.user_uuid] = height;
+            measured++;
+          }
         }
       });
-      setMemberHeights(heights);
+      
+      // Measure unassigned section if it exists
+      const unassignedRef = memberHeightRefs.current['unassigned'];
+      if (unassignedRef) {
+        const height = unassignedRef.offsetHeight;
+        if (height > 0) {
+          heights['unassigned'] = height;
+          measured++;
+        }
+      }
+      
+      if (measured > 0) {
+        console.log('📏 [GANTT] Measured member heights:', heights);
+        setMemberHeights(heights);
+      }
     };
 
-    // Use requestAnimationFrame to ensure layout is complete
-    const timer = setTimeout(() => {
-      measureHeights();
-    }, 0);
+    // Create ResizeObserver to watch for size changes
+    const resizeObserver = new ResizeObserver(() => {
+      updateHeights();
+    });
 
-    return () => clearTimeout(timer);
-  }, [members, workPackages, timePeriod]);
+    // Observe all member refs
+    members.forEach((member) => {
+      const ref = memberHeightRefs.current[member.user_uuid];
+      if (ref) {
+        resizeObserver.observe(ref);
+      }
+    });
+
+    // Observe unassigned ref if it exists
+    const unassignedRef = memberHeightRefs.current['unassigned'];
+    if (unassignedRef) {
+      resizeObserver.observe(unassignedRef);
+    }
+
+    // Initial measurement with longer delay to ensure layout is complete
+    const timer1 = setTimeout(updateHeights, 50);
+    const timer2 = setTimeout(updateHeights, 300);
+    const timer3 = setTimeout(updateHeights, 600);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+      resizeObserver.disconnect();
+    };
+  }, [members]);
 
   // Generate date headers based on time period
   const dateHeaders = useMemo(() => {
@@ -525,8 +570,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                     const memberTasks = getTasksForMember(member.user_uuid);
                     const taskCount = memberTasks.length;
 
-                    const memberHeight = memberHeights[member.user_uuid];
-
                     return (
                       <Box
                         key={member.user_uuid}
@@ -537,7 +580,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           border: '1px solid #e0e0e0',
                           '&:hover': { bgcolor: '#fafafa', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' },
                           transition: 'all 0.2s',
-                          height: memberHeight ? `${memberHeight}px` : 'auto',
+                          minHeight: 120,
                           display: 'flex',
                           flexDirection: 'column',
                           justifyContent: 'center',
@@ -614,7 +657,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           bgcolor: '#f9f9f9',
                           borderRadius: 1,
                           border: '1px solid #e0e0e0',
-                          height: memberHeights['unassigned'] ? `${memberHeights['unassigned']}px` : 'auto',
+                          minHeight: 120,
                           display: 'flex',
                           flexDirection: 'column',
                           justifyContent: 'center',
@@ -753,7 +796,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                 </Box>
 
                 {/* Grid with members and tasks */}
-                <Stack spacing={2}>
+                <Stack spacing={1}>
                   {members.map((member) => {
                     const memberTasks = getTasksForMember(member.user_uuid);
 
@@ -766,7 +809,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           }
                         }}
                         sx={{
-                          pb: 2,
+                          pb: 1,
+                          minHeight: 120,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
                           borderBottom: '1px solid #eee',
                         }}
                       >
@@ -908,7 +955,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                         }
                       }}
                       sx={{
-                        pb: 2,
+                        pb: 1,
+                        minHeight: 120,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
                         borderBottom: '1px solid #eee',
                       }}
                     >
