@@ -12,16 +12,21 @@ import {
   DialogContent,
   DialogActions,
   TextField,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  LinearProgress,
+  Chip,
+  Paper,
 } from '@mui/material';
 import {
   Timeline as GanttIcon,
-  Add as AddIcon,
-  ZoomIn as ZoomInIcon,
-  ZoomOut as ZoomOutIcon,
   Refresh as RefreshIcon,
+  ChevronRight as ChevronRightIcon,
 } from '@mui/icons-material';
-import { Gantt, Task as GanttTask } from 'gantt-task-react';
-import 'gantt-task-react/dist/index.css';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 
@@ -30,22 +35,14 @@ interface GanttTabProps {
   isGlobalView?: boolean;
 }
 
-interface GanttTaskData extends GanttTask {
-  workPackageId?: number;
-  projectName?: string;
-  description?: string;
-}
-
 export const GanttTab: React.FC<GanttTabProps> = ({
   project,
   isGlobalView = false,
 }) => {
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
-  const [ganttTasks, setGanttTasks] = useState<GanttTaskData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'day' | 'week' | 'month'>('week');
-  const [selectedTask, setSelectedTask] = useState<GanttTaskData | null>(null);
+  const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { state, onPageChange } = useTableV2State({
@@ -97,49 +94,29 @@ export const GanttTab: React.FC<GanttTabProps> = ({
     }
   }, [isGlobalView, project?.project_uuid, pagination]);
 
-  // Convert work packages to Gantt tasks
-  useEffect(() => {
-    const tasks: GanttTaskData[] = workPackages
-      .filter(wp => wp.start_date || wp.due_date)
-      .map((wp) => {
-        const startDate = wp.start_date ? new Date(wp.start_date) : new Date();
-        const endDate = wp.due_date ? new Date(wp.due_date) : new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
-
-        return {
-          id: `wp-${wp.id}`,
-          name: wp.subject,
-          start: startDate,
-          end: endDate,
-          progress: wp.done_ratio || 0,
-          type: 'task' as const,
-          workPackageId: wp.id,
-          projectName: wp.project_name,
-          description: wp.description,
-          dependencies: [],
-          isDisabled: false,
-          styles: {
-            backgroundColor: getTaskColor(wp.priority_name || 'Normal', wp.status_name || ''),
-            progressColor: '#4CAF50',
-          },
-        };
-      });
-
-    setGanttTasks(tasks);
-  }, [workPackages]);
-
-  const getTaskColor = (priority: string, status: string): string => {
-    // Color by priority
-    const priorityColors: Record<string, string> = {
-      Immediate: '#FF5252', // red
-      High: '#FF9800', // orange
-      Normal: '#2196F3', // blue
-      Low: '#4CAF50', // green
-    };
-    return priorityColors[priority] || '#2196F3';
+  const getPriorityColor = (priority: string): string => {
+    switch (priority) {
+      case 'Immediate': return '#FF5252';
+      case 'High': return '#FF9800';
+      case 'Low': return '#4CAF50';
+      default: return '#2196F3';
+    }
   };
 
-  const handleTaskSelect = (task: GanttTask) => {
-    setSelectedTask(task as GanttTaskData);
+  const getStatusChipColor = (status: string): 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'info' | 'success' => {
+    if (status?.includes('Closed')) return 'success';
+    if (status?.includes('New')) return 'info';
+    if (status?.includes('In Progress')) return 'primary';
+    return 'default';
+  };
+
+  const formatDate = (dateStr: string | null) => {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
+  };
+
+  const handleRowClick = (wp: WorkPackage) => {
+    setSelectedWP(wp);
     setDialogOpen(true);
   };
 
@@ -163,7 +140,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
               <GanttIcon sx={{ fontSize: 32, color: 'primary.main' }} />
               <Box>
                 <Typography variant="h5" fontWeight={600}>
-                  Gantt Chart
+                  Timeline View
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {isGlobalView
@@ -172,32 +149,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                 </Typography>
               </Box>
             </Stack>
-          </Stack>
-
-          {/* Controls */}
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Button
-              size="small"
-              variant={viewMode === 'day' ? 'contained' : 'outlined'}
-              onClick={() => setViewMode('day')}
-            >
-              Day
-            </Button>
-            <Button
-              size="small"
-              variant={viewMode === 'week' ? 'contained' : 'outlined'}
-              onClick={() => setViewMode('week')}
-            >
-              Week
-            </Button>
-            <Button
-              size="small"
-              variant={viewMode === 'month' ? 'contained' : 'outlined'}
-              onClick={() => setViewMode('month')}
-            >
-              Month
-            </Button>
-            <Box sx={{ flex: 1 }} />
             <Button
               size="small"
               startIcon={<RefreshIcon />}
@@ -207,95 +158,169 @@ export const GanttTab: React.FC<GanttTabProps> = ({
             </Button>
           </Stack>
 
-          {/* Gantt Chart */}
+          {/* Timeline Table */}
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
               <CircularProgress />
             </Box>
-          ) : ganttTasks.length > 0 ? (
-            <Box
-              sx={{
-                overflowX: 'auto',
-                overflowY: 'auto',
-                maxHeight: 'calc(100vh - 300px)',
-                '& .gantt': {
-                  fontFamily: 'inherit',
-                },
-              }}
-            >
-              <Gantt
-                tasks={ganttTasks}
-                onSelect={handleTaskSelect}
-                viewMode={viewMode}
-                listCellWidth="160px"
-                ganttHeight={Math.max(400, ganttTasks.length * 40)}
-                columnWidth={viewMode === 'day' ? 60 : viewMode === 'week' ? 250 : 300}
-                barCornerRadius={0}
-                barProgressColor="#4CAF50"
-                barBackgroundColor="#E8EAF6"
-                barSelectedColor="#2196F3"
-              />
-            </Box>
+          ) : workPackages.length > 0 ? (
+            <TableContainer component={Paper} sx={{ maxHeight: 'calc(100vh - 300px)' }}>
+              <Table stickyHeader size="small">
+                <TableHead>
+                  <TableRow sx={{ bgcolor: '#f5f5f5' }}>
+                    <TableCell sx={{ fontWeight: 600 }}>Subject</TableCell>
+                    {isGlobalView && <TableCell sx={{ fontWeight: 600 }}>Project</TableCell>}
+                    <TableCell sx={{ fontWeight: 600 }}>Start Date</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>End Date</TableCell>
+                    <TableCell sx={{ fontWeight: 600, width: 120 }}>Progress</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Priority</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {workPackages.map((wp) => (
+                    <TableRow
+                      key={wp.wp_uuid}
+                      onClick={() => handleRowClick(wp)}
+                      sx={{
+                        cursor: 'pointer',
+                        '&:hover': { bgcolor: '#f9f9f9' },
+                        borderLeft: `4px solid ${getPriorityColor(wp.priority_name || 'Normal')}`,
+                      }}
+                    >
+                      <TableCell>
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <ChevronRightIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                          <Box>
+                            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                              {wp.subject}
+                            </Typography>
+                            {wp.description && (
+                              <Typography variant="caption" color="text.secondary" noWrap sx={{ maxWidth: 200 }}>
+                                {wp.description.substring(0, 50)}...
+                              </Typography>
+                            )}
+                          </Box>
+                        </Stack>
+                      </TableCell>
+                      {isGlobalView && (
+                        <TableCell>
+                          <Typography variant="caption">{wp.project_name || '—'}</Typography>
+                        </TableCell>
+                      )}
+                      <TableCell>
+                        <Typography variant="caption">{formatDate(wp.start_date)}</Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="caption">{formatDate(wp.due_date)}</Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <LinearProgress
+                            variant="determinate"
+                            value={wp.done_ratio || 0}
+                            sx={{ flex: 1, height: 6, borderRadius: 3 }}
+                          />
+                          <Typography variant="caption" sx={{ minWidth: 30 }}>
+                            {wp.done_ratio || 0}%
+                          </Typography>
+                        </Box>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wp.priority_name || 'Normal'}
+                          size="small"
+                          sx={{
+                            bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
+                            color: 'white',
+                            fontWeight: 500,
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wp.status_name || 'Unknown'}
+                          size="small"
+                          color={getStatusChipColor(wp.status_name || 'Unknown')}
+                          variant="outlined"
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           ) : (
             <Box sx={{ textAlign: 'center', py: 4 }}>
               <Typography variant="body2" color="text.secondary">
-                No work packages with dates found. Add start or due dates to work packages to see them on the Gantt chart.
+                No work packages found. Create some to see them here.
               </Typography>
             </Box>
           )}
-
-          {/* Info */}
-          <Typography variant="caption" color="text.secondary" sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-            💡 Tip: Click on a task bar to view details. Drag bars to reschedule (Phase 3.2).
-          </Typography>
         </Stack>
       </Card>
 
-      {/* Task Details Dialog */}
+      {/* Work Package Details Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Task Details</DialogTitle>
+        <DialogTitle>{selectedWP?.subject}</DialogTitle>
         <DialogContent>
-          {selectedTask && (
+          {selectedWP && (
             <Stack spacing={2} sx={{ mt: 2 }}>
               <TextField
                 label="Subject"
-                value={selectedTask.name}
+                value={selectedWP.subject}
                 fullWidth
                 disabled
                 size="small"
               />
-              <TextField
-                label="Project"
-                value={selectedTask.projectName || 'N/A'}
-                fullWidth
-                disabled
-                size="small"
-              />
+              {isGlobalView && (
+                <TextField
+                  label="Project"
+                  value={selectedWP.project_name || '—'}
+                  fullWidth
+                  disabled
+                  size="small"
+                />
+              )}
               <TextField
                 label="Start Date"
-                value={selectedTask.start?.toLocaleDateString() || 'N/A'}
+                value={formatDate(selectedWP.start_date)}
                 fullWidth
                 disabled
                 size="small"
               />
               <TextField
                 label="End Date"
-                value={selectedTask.end?.toLocaleDateString() || 'N/A'}
+                value={formatDate(selectedWP.due_date)}
                 fullWidth
                 disabled
                 size="small"
               />
               <TextField
                 label="Progress"
-                value={`${selectedTask.progress}%`}
+                value={`${selectedWP.done_ratio || 0}%`}
                 fullWidth
                 disabled
                 size="small"
               />
-              {selectedTask.description && (
+              <TextField
+                label="Priority"
+                value={selectedWP.priority_name || 'Normal'}
+                fullWidth
+                disabled
+                size="small"
+              />
+              <TextField
+                label="Status"
+                value={selectedWP.status_name || 'Unknown'}
+                fullWidth
+                disabled
+                size="small"
+              />
+              {selectedWP.description && (
                 <TextField
                   label="Description"
-                  value={selectedTask.description}
+                  value={selectedWP.description}
                   fullWidth
                   disabled
                   multiline
