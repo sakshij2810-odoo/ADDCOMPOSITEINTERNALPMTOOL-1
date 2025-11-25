@@ -12,18 +12,17 @@ import {
   DialogContent,
   DialogActions,
   TextField,
-  Paper,
+  Avatar,
   Tooltip,
+  Divider,
 } from '@mui/material';
 import {
   Timeline as GanttIcon,
   Refresh as RefreshIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
-  ZoomIn as ZoomInIcon,
-  ZoomOut as ZoomOutIcon,
 } from '@mui/icons-material';
-import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
+import { openProjectService, WorkPackage, Project, ProjectMember } from 'src/services/openProjectService';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 
 interface GanttTabProps {
@@ -37,6 +36,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
   project,
   isGlobalView = false,
 }) => {
+  const [members, setMembers] = useState<ProjectMember[]>([]);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,41 +57,71 @@ export const GanttTab: React.FC<GanttTabProps> = ({
 
   const { pagination } = state;
 
-  // Fetch work packages
+  // Fetch project members and work packages
   useEffect(() => {
     const fetchGanttData = async () => {
       setLoading(true);
       setError(null);
       try {
-        let response;
-        if (isGlobalView) {
-          response = await openProjectService.getAllWorkPackages({
+        let membersData: ProjectMember[] = [];
+        let wpData: WorkPackage[] = [];
+
+        if (!isGlobalView && project?.project_uuid) {
+          // Fetch project members for per-project view
+          const membersResponse = await openProjectService.getProjectMembers(project.project_uuid);
+          if (membersResponse?.success) {
+            membersData = membersResponse.data || [];
+          }
+
+          // Fetch work packages for this project
+          const wpResponse = await openProjectService.getWorkPackages(project.project_uuid, {
             limit: pagination.rowsInPerPage,
             offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
           });
-        } else if (project?.project_uuid) {
-          response = await openProjectService.getWorkPackages(project.project_uuid, {
+          if (wpResponse?.success) {
+            wpData = wpResponse.data || [];
+          }
+        } else if (isGlobalView) {
+          // For global view, fetch all work packages
+          const wpResponse = await openProjectService.getAllWorkPackages({
             limit: pagination.rowsInPerPage,
             offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
           });
+          if (wpResponse?.success) {
+            wpData = wpResponse.data || [];
+            // Extract unique members from work packages
+            const uniqueMembers = new Map<string, ProjectMember>();
+            wpData.forEach((wp) => {
+              if (wp.assigned_to_uuid) {
+                uniqueMembers.set(wp.assigned_to_uuid, {
+                  id: 0,
+                  project_id: wp.project_id || 0,
+                  user_uuid: wp.assigned_to_uuid,
+                  full_name: wp.assigned_to_name,
+                  photo: wp.assigned_to_photo,
+                });
+              }
+            });
+            membersData = Array.from(uniqueMembers.values());
+          }
         }
 
-        if (response?.success) {
-          setWorkPackages(response.data || []);
-          // Set start date to earliest task or today
-          if (response.data && response.data.length > 0) {
-            const earliestDate = response.data
-              .filter((wp: WorkPackage) => wp.start_date)
-              .reduce((min: Date, wp: WorkPackage) => {
-                const wpDate = new Date(wp.start_date || new Date());
-                return wpDate < min ? wpDate : min;
-              }, new Date());
+        setMembers(membersData);
+        setWorkPackages(wpData);
+
+        // Set start date to earliest task or today
+        if (wpData && wpData.length > 0) {
+          const validDates = wpData
+            .filter((wp) => wp.start_date)
+            .map((wp) => new Date(wp.start_date!));
+          if (validDates.length > 0) {
+            const earliestDate = new Date(Math.min(...validDates.map((d) => d.getTime())));
             setStartDate(new Date(earliestDate.getFullYear(), earliestDate.getMonth(), 1));
           }
         }
       } catch (err) {
-        console.error('❌ [GANTT] Error fetching work packages:', err);
-        setError('Failed to load work packages for Gantt chart');
+        console.error('❌ [GANTT] Error fetching data:', err);
+        setError('Failed to load Gantt chart data');
       } finally {
         setLoading(false);
       }
@@ -125,6 +155,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({
     }
     return headers;
   }, [startDate, zoom]);
+
+  // Get tasks assigned to a specific member
+  const getTasksForMember = (memberUuid: string): WorkPackage[] => {
+    return workPackages.filter((wp) => wp.assigned_to_uuid === memberUuid && (wp.start_date || wp.due_date));
+  };
 
   // Calculate bar position and width
   const getBarPosition = (wp: WorkPackage) => {
@@ -175,6 +210,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({
     return date.getDate() === today.getDate() &&
       date.getMonth() === today.getMonth() &&
       date.getFullYear() === today.getFullYear();
+  };
+
+  const getInitials = (name: string): string => {
+    if (!name) return '?';
+    const parts = name.split(' ');
+    return parts.map((p) => p[0].toUpperCase()).join('').slice(0, 2);
   };
 
   if (!isGlobalView && !project) {
@@ -283,7 +324,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
               <CircularProgress />
             </Box>
-          ) : workPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
+          ) : members.length > 0 && workPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
             <Box
               sx={{
                 display: 'flex',
@@ -295,62 +336,147 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                 minHeight: 400,
               }}
             >
-              {/* Left panel - Task names */}
+              {/* Left panel - Member cards */}
               <Box
                 sx={{
-                  minWidth: 300,
+                  minWidth: 280,
                   flexShrink: 0,
                   pr: 2,
                   borderRight: '2px solid #e0e0e0',
                   overflowY: 'auto',
                 }}
               >
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, color: '#666' }}>
-                  Tasks
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2, color: '#666' }}>
+                  Team Members
                 </Typography>
-                <Stack spacing={0.5}>
-                  {workPackages
-                    .filter((wp) => wp.start_date || wp.due_date)
-                    .map((wp) => (
+                <Stack spacing={1}>
+                  {members.map((member) => {
+                    const memberTasks = getTasksForMember(member.user_uuid);
+                    const taskCount = memberTasks.length;
+
+                    return (
                       <Box
-                        key={wp.wp_uuid}
-                        onClick={() => {
-                          setSelectedWP(wp);
-                          setDialogOpen(true);
-                        }}
+                        key={member.user_uuid}
                         sx={{
-                          p: 1.5,
+                          p: 2,
                           bgcolor: 'white',
-                          borderRadius: 0.5,
-                          cursor: 'pointer',
-                          borderLeft: `4px solid ${getPriorityColor(wp.priority_name || 'Normal')}`,
-                          '&:hover': { bgcolor: '#f0f0f0', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' },
+                          borderRadius: 1,
+                          border: '1px solid #e0e0e0',
+                          '&:hover': { bgcolor: '#fafafa', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' },
                           transition: 'all 0.2s',
-                          minHeight: 40,
-                          display: 'flex',
-                          alignItems: 'center',
                         }}
                       >
-                        <Box sx={{ overflow: 'hidden' }}>
-                          <Typography
-                            variant="body2"
+                        <Stack direction="row" spacing={1.5} alignItems="center">
+                          {/* Avatar */}
+                          <Tooltip title={member.full_name || 'Unknown'}>
+                            <Avatar
+                              src={member.photo}
+                              alt={member.full_name}
+                              sx={{
+                                width: 48,
+                                height: 48,
+                                flexShrink: 0,
+                                bgcolor: 'primary.main',
+                                fontSize: '0.9rem',
+                                fontWeight: 600,
+                              }}
+                            >
+                              {!member.photo && getInitials(member.full_name || '')}
+                            </Avatar>
+                          </Tooltip>
+
+                          {/* Member info */}
+                          <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              {member.full_name || 'Unassigned'}
+                            </Typography>
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: 'text.secondary',
+                                display: 'block',
+                              }}
+                            >
+                              {taskCount} task{taskCount !== 1 ? 's' : ''}
+                            </Typography>
+                            {member.job_title && (
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  color: 'text.secondary',
+                                  display: 'block',
+                                  fontSize: '0.7rem',
+                                }}
+                              >
+                                {member.job_title}
+                              </Typography>
+                            )}
+                          </Box>
+                        </Stack>
+                      </Box>
+                    );
+                  })}
+
+                  {/* Unassigned tasks */}
+                  {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length > 0 && (
+                    <>
+                      <Divider sx={{ my: 1 }} />
+                      <Box
+                        sx={{
+                          p: 2,
+                          bgcolor: '#f9f9f9',
+                          borderRadius: 1,
+                          border: '1px solid #e0e0e0',
+                        }}
+                      >
+                        <Stack direction="row" spacing={1.5} alignItems="center">
+                          <Avatar
                             sx={{
-                              fontWeight: 500,
-                              whiteSpace: 'nowrap',
-                              overflow: 'text-overflow',
-                              textOverflow: 'ellipsis',
+                              width: 48,
+                              height: 48,
+                              flexShrink: 0,
+                              bgcolor: '#ccc',
+                              fontSize: '0.9rem',
+                              fontWeight: 600,
                             }}
                           >
-                            {wp.subject}
-                          </Typography>
-                          {isGlobalView && (
-                            <Typography variant="caption" color="text.secondary">
-                              {wp.project_name}
+                            ?
+                          </Avatar>
+                          <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              Unassigned
                             </Typography>
-                          )}
-                        </Box>
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: 'text.secondary',
+                                display: 'block',
+                              }}
+                            >
+                              {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length} task
+                              {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length !== 1 ? 's' : ''}
+                            </Typography>
+                          </Box>
+                        </Stack>
                       </Box>
-                    ))}
+                    </>
+                  )}
                 </Stack>
               </Box>
 
@@ -391,108 +517,272 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                   })}
                 </Box>
 
-                {/* Grid with tasks */}
-                <Stack spacing={0.5}>
-                  {workPackages
-                    .filter((wp) => wp.start_date || wp.due_date)
-                    .map((wp) => {
-                      const barPos = getBarPosition(wp);
-                      const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+                {/* Grid with members and tasks */}
+                <Stack spacing={2}>
+                  {members.map((member) => {
+                    const memberTasks = getTasksForMember(member.user_uuid);
 
-                      return (
+                    return (
+                      <Box
+                        key={member.user_uuid}
+                        sx={{
+                          pb: 2,
+                          borderBottom: '1px solid #eee',
+                        }}
+                      >
+                        {/* Member row header */}
                         <Box
-                          key={wp.wp_uuid}
                           sx={{
                             display: 'flex',
                             alignItems: 'center',
                             height: 40,
-                            position: 'relative',
-                            borderBottom: '1px solid #eee',
+                            mb: 1,
+                            fontWeight: 500,
+                            fontSize: '0.9rem',
+                            color: '#666',
                           }}
                         >
-                          {/* Grid background */}
-                          <Box
-                            sx={{
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              display: 'flex',
-                              zIndex: 0,
-                            }}
-                          >
-                            {dateHeaders.map((date, idx) => (
-                              <Box
-                                key={idx}
-                                sx={{
-                                  width: `${cellWidth}px`,
-                                  minWidth: `${cellWidth}px`,
-                                  borderRight: '1px solid #f0f0f0',
-                                  bgcolor: isToday(date) ? 'rgba(255, 152, 0, 0.05)' : 'transparent',
-                                }}
-                              />
-                            ))}
-                          </Box>
+                          {member.full_name || 'Unassigned'}
+                        </Box>
 
-                          {/* Task bar */}
-                          {barPos && (
-                            <Tooltip title={`${wp.subject} - ${wp.done_ratio || 0}%`}>
-                              <Box
-                                onClick={() => {
-                                  setSelectedWP(wp);
-                                  setDialogOpen(true);
-                                }}
-                                sx={{
-                                  position: 'absolute',
-                                  left: barPos.left,
-                                  width: barPos.width,
-                                  height: 32,
-                                  bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
-                                  borderRadius: '4px',
-                                  cursor: 'pointer',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'space-between',
-                                  px: 1,
-                                  color: 'white',
-                                  fontSize: '0.75rem',
-                                  fontWeight: 600,
-                                  zIndex: 5,
-                                  overflow: 'hidden',
-                                  transition: 'all 0.2s',
-                                  '&:hover': {
-                                    boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-                                    transform: 'translateY(-2px)',
-                                  },
-                                  // Progress bar effect
-                                  backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
-                                }}
-                              >
-                                <Typography
-                                  variant="caption"
+                        {/* Tasks for this member */}
+                        <Stack spacing={0.5}>
+                          {memberTasks.length > 0 ? (
+                            memberTasks.map((wp) => {
+                              const barPos = getBarPosition(wp);
+                              const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+
+                              return (
+                                <Box
+                                  key={wp.wp_uuid}
                                   sx={{
-                                    whiteSpace: 'nowrap',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    flex: 1,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    height: 36,
+                                    position: 'relative',
+                                    borderBottom: '1px solid #f0f0f0',
                                   }}
                                 >
-                                  {wp.subject}
-                                </Typography>
-                              </Box>
-                            </Tooltip>
+                                  {/* Grid background */}
+                                  <Box
+                                    sx={{
+                                      position: 'absolute',
+                                      top: 0,
+                                      left: 0,
+                                      right: 0,
+                                      bottom: 0,
+                                      display: 'flex',
+                                      zIndex: 0,
+                                    }}
+                                  >
+                                    {dateHeaders.map((date, idx) => (
+                                      <Box
+                                        key={idx}
+                                        sx={{
+                                          width: `${cellWidth}px`,
+                                          minWidth: `${cellWidth}px`,
+                                          borderRight: '1px solid #f0f0f0',
+                                          bgcolor: isToday(date) ? 'rgba(255, 152, 0, 0.05)' : 'transparent',
+                                        }}
+                                      />
+                                    ))}
+                                  </Box>
+
+                                  {/* Task bar */}
+                                  {barPos && (
+                                    <Tooltip title={`${wp.subject} - ${wp.done_ratio || 0}%`}>
+                                      <Box
+                                        onClick={() => {
+                                          setSelectedWP(wp);
+                                          setDialogOpen(true);
+                                        }}
+                                        sx={{
+                                          position: 'absolute',
+                                          left: barPos.left,
+                                          width: barPos.width,
+                                          height: 28,
+                                          bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
+                                          borderRadius: '4px',
+                                          cursor: 'pointer',
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          justifyContent: 'space-between',
+                                          px: 1,
+                                          color: 'white',
+                                          fontSize: '0.7rem',
+                                          fontWeight: 600,
+                                          zIndex: 5,
+                                          overflow: 'hidden',
+                                          transition: 'all 0.2s',
+                                          '&:hover': {
+                                            boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
+                                            transform: 'translateY(-2px)',
+                                          },
+                                          // Progress bar effect
+                                          backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
+                                        }}
+                                      >
+                                        <Typography
+                                          variant="caption"
+                                          sx={{
+                                            whiteSpace: 'nowrap',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            flex: 1,
+                                          }}
+                                        >
+                                          {wp.subject}
+                                        </Typography>
+                                      </Box>
+                                    </Tooltip>
+                                  )}
+                                </Box>
+                              );
+                            })
+                          ) : (
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: 'text.secondary',
+                                fontStyle: 'italic',
+                                py: 1,
+                              }}
+                            >
+                              No tasks assigned
+                            </Typography>
                           )}
-                        </Box>
-                      );
-                    })}
+                        </Stack>
+                      </Box>
+                    );
+                  })}
+
+                  {/* Unassigned tasks */}
+                  {workPackages.filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)).length > 0 && (
+                    <Box
+                      sx={{
+                        pb: 2,
+                        borderBottom: '1px solid #eee',
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          height: 40,
+                          mb: 1,
+                          fontWeight: 500,
+                          fontSize: '0.9rem',
+                          color: '#999',
+                        }}
+                      >
+                        Unassigned
+                      </Box>
+
+                      <Stack spacing={0.5}>
+                        {workPackages
+                          .filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date))
+                          .map((wp) => {
+                            const barPos = getBarPosition(wp);
+                            const cellWidth = zoom === 'day' ? 30 : zoom === 'week' ? 80 : 100;
+
+                            return (
+                              <Box
+                                key={wp.wp_uuid}
+                                sx={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  height: 36,
+                                  position: 'relative',
+                                  borderBottom: '1px solid #f0f0f0',
+                                }}
+                              >
+                                {/* Grid background */}
+                                <Box
+                                  sx={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    display: 'flex',
+                                    zIndex: 0,
+                                  }}
+                                >
+                                  {dateHeaders.map((date, idx) => (
+                                    <Box
+                                      key={idx}
+                                      sx={{
+                                        width: `${cellWidth}px`,
+                                        minWidth: `${cellWidth}px`,
+                                        borderRight: '1px solid #f0f0f0',
+                                        bgcolor: isToday(date) ? 'rgba(255, 152, 0, 0.05)' : 'transparent',
+                                      }}
+                                    />
+                                  ))}
+                                </Box>
+
+                                {/* Task bar */}
+                                {barPos && (
+                                  <Tooltip title={`${wp.subject} - ${wp.done_ratio || 0}%`}>
+                                    <Box
+                                      onClick={() => {
+                                        setSelectedWP(wp);
+                                        setDialogOpen(true);
+                                      }}
+                                      sx={{
+                                        position: 'absolute',
+                                        left: barPos.left,
+                                        width: barPos.width,
+                                        height: 28,
+                                        bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
+                                        borderRadius: '4px',
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        px: 1,
+                                        color: 'white',
+                                        fontSize: '0.7rem',
+                                        fontWeight: 600,
+                                        zIndex: 5,
+                                        overflow: 'hidden',
+                                        transition: 'all 0.2s',
+                                        '&:hover': {
+                                          boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
+                                          transform: 'translateY(-2px)',
+                                        },
+                                        backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
+                                      }}
+                                    >
+                                      <Typography
+                                        variant="caption"
+                                        sx={{
+                                          whiteSpace: 'nowrap',
+                                          overflow: 'hidden',
+                                          textOverflow: 'ellipsis',
+                                          flex: 1,
+                                        }}
+                                      >
+                                        {wp.subject}
+                                      </Typography>
+                                    </Box>
+                                  </Tooltip>
+                                )}
+                              </Box>
+                            );
+                          })}
+                      </Stack>
+                    </Box>
+                  )}
                 </Stack>
               </Box>
             </Box>
           ) : (
             <Box sx={{ textAlign: 'center', py: 8 }}>
               <Typography variant="body2" color="text.secondary">
-                No work packages with dates found. Add start or due dates to tasks to see them on the Gantt chart.
+                {members.length === 0
+                  ? 'No team members found in this project.'
+                  : 'No work packages with dates found. Add start or due dates to tasks to see them on the Gantt chart.'}
               </Typography>
             </Box>
           )}
@@ -521,6 +811,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({
                   size="small"
                 />
               )}
+              <TextField
+                label="Assigned To"
+                value={selectedWP.assigned_to_name || 'Unassigned'}
+                fullWidth
+                disabled
+                size="small"
+              />
               <TextField
                 label="Start Date"
                 value={selectedWP.start_date ? new Date(selectedWP.start_date).toLocaleDateString() : '—'}
