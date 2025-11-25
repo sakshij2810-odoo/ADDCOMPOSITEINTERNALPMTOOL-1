@@ -344,6 +344,27 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     return '';
   };
 
+  // Calculate responsive column width based on time period
+  const getColumnWidth = (): number => {
+    // Week and Year have fewer columns, so use wider columns to fill screen
+    if (timePeriod === 'week') return 140; // 7 columns * 140px = 980px
+    if (timePeriod === 'year') return 100; // 12 columns * 100px = 1200px
+    // Today and Quarter have many columns, keep compact
+    if (timePeriod === 'today') return 20; // 24 columns, scrollable
+    if (timePeriod === 'quarter') return 8; // ~90 columns, scrollable
+    // Month default
+    return 50; // 28-31 columns
+  };
+
+  // Calculate minimum width for timeline container
+  const getTimelineMinWidth = (): string => {
+    if (timePeriod === 'week') return '100%'; // Take full available width
+    if (timePeriod === 'year') return '100%'; // Take full available width
+    if (timePeriod === 'today') return '500px'; // Scrollable
+    if (timePeriod === 'quarter') return 'auto'; // Auto based on columns
+    return 'auto';
+  };
+
   const isToday = (date: Date): boolean => {
     const today = new Date();
     return (
@@ -451,22 +472,26 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
             <Box
               sx={{
                 display: 'flex',
-                gap: 2,
-                overflowX: 'auto',
+                gap: 0,
                 bgcolor: 'white',
                 borderRadius: 1,
-                p: 2,
                 minHeight: 400,
+                overflow: 'hidden',
               }}
             >
-              {/* Left panel - Member cards */}
+              {/* Left panel - Member cards (sticky) */}
               <Box
                 sx={{
-                  minWidth: 280,
+                  width: 280,
                   flexShrink: 0,
+                  position: 'sticky',
+                  left: 0,
+                  top: 0,
                   pr: 2,
                   borderRight: '2px solid #e0e0e0',
                   overflowY: 'auto',
+                  zIndex: 5,
+                  bgcolor: 'white',
                 }}
               >
                 <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2, color: '#666' }}>
@@ -614,15 +639,23 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                 </Stack>
               </Box>
 
-              {/* Right panel - Timeline */}
+              {/* Right panel - Timeline (scrollable) */}
               <Box
                 sx={{
                   flex: 1,
                   position: 'relative',
-                  minWidth:
-                    timePeriod === 'today' ? '500px' : timePeriod === 'week' ? '700px' : '1000px',
+                  overflowX: 'auto',
+                  overflowY: 'hidden',
                 }}
               >
+                {/* Inner timeline container with responsive width */}
+                <Box
+                  sx={{
+                    minWidth: getTimelineMinWidth(),
+                    width: '100%',
+                    position: 'relative',
+                  }}
+                >
                 {/* Period header label */}
                 <Box
                   sx={{
@@ -662,12 +695,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   }}
                 >
                   {dateHeaders.map((date, idx) => {
-                    let cellWidth = 0;
-                    if (timePeriod === 'today') cellWidth = 20;
-                    else if (timePeriod === 'week') cellWidth = 90;
-                    else if (timePeriod === 'month') cellWidth = 40;
-                    else if (timePeriod === 'quarter') cellWidth = 8;
-                    else if (timePeriod === 'year') cellWidth = 60;
+                    const cellWidth = getColumnWidth();
 
                     return (
                       <Box
@@ -724,12 +752,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           {memberTasks.length > 0 ? (
                             memberTasks.map((wp) => {
                               const barPos = getBarPosition(wp);
-                              let cellWidth = 0;
-                              if (timePeriod === 'today') cellWidth = 20;
-                              else if (timePeriod === 'week') cellWidth = 90;
-                              else if (timePeriod === 'month') cellWidth = 40;
-                              else if (timePeriod === 'quarter') cellWidth = 8;
-                              else if (timePeriod === 'year') cellWidth = 60;
+                              const cellWidth = getColumnWidth();
 
                               return (
                                 <Box
@@ -865,12 +888,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           .filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date))
                           .map((wp) => {
                             const barPos = getBarPosition(wp);
-                            let cellWidth = 0;
-                            if (timePeriod === 'today') cellWidth = 20;
-                            else if (timePeriod === 'week') cellWidth = 90;
-                            else if (timePeriod === 'month') cellWidth = 40;
-                            else if (timePeriod === 'quarter') cellWidth = 8;
-                            else if (timePeriod === 'year') cellWidth = 60;
+                            const cellWidth = getColumnWidth();
 
                             return (
                               <Box
@@ -964,6 +982,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                     </Box>
                   )}
                 </Stack>
+                </Box>
               </Box>
             </Box>
           ) : (
