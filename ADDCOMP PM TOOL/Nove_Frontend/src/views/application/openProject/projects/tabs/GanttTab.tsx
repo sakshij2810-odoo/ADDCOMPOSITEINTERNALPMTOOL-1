@@ -32,6 +32,7 @@ import {
   ProjectMember,
 } from 'src/services/openProjectService';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
+import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 
 interface GanttTabProps {
   project?: Project;
@@ -419,7 +420,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     if (timePeriod === 'year') return 100; // 12 columns * 100px = 1200px
     // Today and Quarter - make spacious like Month/Year
     if (timePeriod === 'today') return 50; // 24 columns * 50px = 1200px, scrollable but spacious
-    if (timePeriod === 'quarter') return 15; // ~90 columns * 15px = 1350px, scrollable but spacious
+    if (timePeriod === 'quarter') return 35; // ~90 columns * 35px = 3150px, very spacious for readability
     // Month default
     return 50; // 28-31 columns
   };
@@ -601,7 +602,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           {/* Avatar */}
                           <Tooltip title={member.full_name || 'Unknown'}>
                             <Avatar
-                              src={member.photo}
+                              src={getEmployeePhoto(member.photo || member.full_name)}
                               alt={member.full_name}
                               sx={{
                                 width: 48,
@@ -612,7 +613,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                 fontWeight: 600,
                               }}
                             >
-                              {!member.photo && getInitials(member.full_name || '')}
+                              {getInitials(member.full_name || '')}
                             </Avatar>
                           </Tooltip>
 
