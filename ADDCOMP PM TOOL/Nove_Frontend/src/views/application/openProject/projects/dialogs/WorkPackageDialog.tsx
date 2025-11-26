@@ -21,6 +21,7 @@ import openProjectService, { Project, WorkPackage } from 'src/services/openProje
 import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
 import type { IUserProfile } from 'src/redux';
 import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
+import { MuiFormFields } from 'src/mui-components';
 
 interface WorkPackageDialogProps {
   open: boolean;
@@ -340,6 +341,12 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                 >
                   Due Date
                 </Typography>
+
+                <MuiFormFields.MuiDatePicker
+                    name='due_date' label="Due Date"
+                    value={formData.due_date || ""} onChange={(newValue) => setFieldValue("due_date", newValue)}
+                />
+                
                 <CustomDatePicker
                   value={formData.due_date}
                   fullWidth
