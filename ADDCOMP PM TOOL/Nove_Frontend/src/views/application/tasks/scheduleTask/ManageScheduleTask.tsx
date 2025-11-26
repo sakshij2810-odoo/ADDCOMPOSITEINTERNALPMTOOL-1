@@ -15,7 +15,7 @@ import {
 import {
   CustomDatePicker,
   CustomTimePicker,
-} from 'src/mui-components/formsComponents/CustomDatePicker';
+} ;
 import {
   STANDARD_APP_TIME_FORMAT,
   STANDARD_APP_TWENTY_FOUR_HOUR_FORMAT,
@@ -231,7 +231,7 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
         {values.task_type === 'date' && (
           <Grid item xs={12} md={12}>
             <CustomFormLabel>Select Date</CustomFormLabel>
-            <CustomDatePicker
+            <MuiFormFields.MuiDatePicker
               value={moment(values.task_date).format('YYYY-MM-DD') || ''}
               fullWidth
               onChange={(date) => {
@@ -243,7 +243,7 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
         {values.task_type === 'yearly' && (
           <Grid item xs={12} md={12}>
             <CustomFormLabel>Select Date</CustomFormLabel>
-            <CustomDatePicker
+            <MuiFormFields.MuiDatePicker
               value={moment(values.task_date).format('YYYY-MM-DD') || ''}
               fullWidth
               onChange={(date) => {
@@ -381,7 +381,7 @@ export const ManageScheduleTask: React.FC<IManageScheduleTask> = (props) => {
         )}
         <Grid item xs={12} md={12}>
           <CustomFormLabel>Time</CustomFormLabel>
-          {/* <CustomTimePicker
+          {/* <MuiFormFields.MuiDatePicker
             fullWidth
             value={values.task_time}
             onChange={(newValue) => {

@@ -25,7 +25,7 @@ import {
 } from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
 
 import { CustomSelect } from 'src/mui-components/formsComponents';
-import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
+;
 import moment from 'moment';
 import { useDateFilter } from 'src/mui-components/TableV1/hooks/useDateFilter';
 import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
@@ -301,7 +301,7 @@ export const Board: React.FC = () => {
                 onChange={handleDateSelectChange}
               />
               {type === 'custom' ? (
-                <CustomDatePicker
+                <MuiFormFields.MuiDatePicker
                   sx={{ minWidth: '150px' }}
                   value={date.fromDate}
                   onChange={(newValue) => {

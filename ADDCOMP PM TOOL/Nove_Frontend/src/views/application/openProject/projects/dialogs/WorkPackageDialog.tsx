@@ -128,7 +128,6 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   };
 
   const handleChange = useCallback((field: string, value: any) => {
-    console.log(`📝 [WorkPackageDialog] Field changed: ${field}`, { value });
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
 
@@ -209,7 +208,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                   label="Description"
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}
-                  multiline
+                  multiline={true}
                   rows={4}
                 />
               </Grid>
@@ -267,9 +266,9 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                 <MuiFormFields.MuiDatePicker
                   name="start_date"
                   label="Start Date"
-                  value={formData.start_date}
+                  value={formData.start_date || null}
                   onChange={(newValue) => handleChange('start_date', newValue)}
-                  formattedOutput
+                  formattedOutput={true}
                 />
               </Grid>
 
@@ -277,9 +276,9 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                 <MuiFormFields.MuiDatePicker
                   name="due_date"
                   label="Due Date"
-                  value={formData.due_date}
+                  value={formData.due_date || null}
                   onChange={(newValue) => handleChange('due_date', newValue)}
-                  formattedOutput
+                  formattedOutput={true}
                 />
               </Grid>
 

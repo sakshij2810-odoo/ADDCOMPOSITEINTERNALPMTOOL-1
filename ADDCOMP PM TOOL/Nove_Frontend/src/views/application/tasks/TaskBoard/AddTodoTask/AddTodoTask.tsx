@@ -11,7 +11,7 @@ import {
   CustomFormLabel,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
-import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
+;
 import { error_message } from 'src/constants/constants';
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useLoggedInUserInfo } from 'src/hooks';
@@ -219,7 +219,7 @@ export const AddTodoTask: React.FC<IAddTodoTaskProps> = (props) => {
         </Grid>
         <Grid item xs={12} md={12}>
           <CustomFormLabel>Due Date</CustomFormLabel>
-          <CustomDatePicker
+          <MuiFormFields.MuiDatePicker
             value={moment(values.due_date).format('YYYY-MM-DD') || ''}
             fullWidth
             onChange={(date) => {

@@ -18,7 +18,7 @@ import {
 import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from 'src/mui-components/TableV1/plugins';
 import { PageContainer } from 'src/components/container/PageContainer';
 import { CustomSelect } from 'src/mui-components/formsComponents';
-import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
+;
 
 import { useDispatchWrapper } from 'src/hooks';
 
@@ -121,7 +121,7 @@ export const TaskCategoryList: React.FC = () => {
             key: 'fromDate',
             onRender: () =>
               type === 'custom' ? (
-                <CustomDatePicker
+                <MuiFormFields.MuiDatePicker
                   sx={{ minWidth: '150px' }}
                   value={date.fromDate}
                   onChange={(newValue) => {
@@ -137,7 +137,7 @@ export const TaskCategoryList: React.FC = () => {
             key: 'toDate',
             onRender: () =>
               type === 'custom' ? (
-                <CustomDatePicker
+                <MuiFormFields.MuiDatePicker
                   sx={{ minWidth: '150px' }}
                   value={date.toDate}
                   onChange={(newValue) => {

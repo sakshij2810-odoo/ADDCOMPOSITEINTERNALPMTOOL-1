@@ -15,7 +15,7 @@ import {
 import {
   CustomDatePicker,
   CustomTimePicker,
-} from 'src/mui-components/formsComponents/CustomDatePicker';
+} ;
 import { error_message, statusOptions } from 'src/constants/constants';
 import { useDispatchWrapper, useLoggedInUserInfo } from 'src/hooks';
 import { fetchTaskCategoryAsync } from 'src/redux/child-reducers/taskCategory/taskCategoryActions';
@@ -314,7 +314,7 @@ export const ManageTaskListItem: React.FC<ManageTaskListItemProps> = (props) => 
 
         <Grid item xs={12} md={12}>
           <CustomFormLabel>Due Date</CustomFormLabel>
-          <CustomDatePicker
+          <MuiFormFields.MuiDatePicker
             value={moment(values.due_date).format('YYYY-MM-DD') || ''}
             fullWidth
             onChange={(date) => {

@@ -12,7 +12,7 @@ import {
 import { CustomSelect } from 'src/mui-components/formsComponents';
 import { Avatar, Box, Button, MenuItem, Typography } from '@mui/material';
 import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';
-import { CustomDatePicker } from 'src/mui-components/formsComponents/CustomDatePicker';
+;
 import moment from 'moment';
 import { CSVExportPlugin, RefreshPlugin, SearchPlugin } from 'src/mui-components/TableV1/plugins';
 import {
@@ -134,7 +134,7 @@ export const ScheduleTaskList: React.FC = () => {
             key: 'fromDate',
             onRender: () =>
               type === 'custom' ? (
-                <CustomDatePicker
+                <MuiFormFields.MuiDatePicker
                   sx={{ minWidth: '150px' }}
                   value={date.fromDate}
                   onChange={(newValue) => {
@@ -150,7 +150,7 @@ export const ScheduleTaskList: React.FC = () => {
             key: 'toDate',
             onRender: () =>
               type === 'custom' ? (
-                <CustomDatePicker
+                <MuiFormFields.MuiDatePicker
                   sx={{ minWidth: '150px' }}
                   value={date.toDate}
                   onChange={(newValue) => {

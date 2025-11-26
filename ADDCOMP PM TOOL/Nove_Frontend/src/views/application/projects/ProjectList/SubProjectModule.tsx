@@ -508,7 +508,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
 
                       {/* Due Date */}
                       <TableCell sx={{ py: 1, px: 1.5 }}>
-                        <CustomDatePickerPopover
+                        <MuiFormFields.MuiDatePickerPopover
                           value={row.due_date}
                           onChange={(val) => handleRowUpdate(index, 'due_date', val)}
                           showClearIcon={false}
@@ -597,7 +597,7 @@ const SubtasksModule: React.FC<SubtasksModuleProps> = ({
                             }}
                           />
 
-                          <CustomDatePickerPopover
+                          <MuiFormFields.MuiDatePickerPopover
                             value={values.due_date}
                             onChange={(val) => setFieldValue('due_date', val)}
                           />
