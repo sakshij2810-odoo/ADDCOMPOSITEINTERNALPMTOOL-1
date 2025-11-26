@@ -18,7 +18,7 @@ import type {
   IDataTableV2DatePlugin,
 } from "./DataTableV2Date.types";
 import { getDataTablev2InitialDate } from "../../helpers/dataTableV2DatesFilter";
-import { CustomDatePicker } from "../../../formsComponents/CustomDatePicker";
+import { MuiFormFields } from "src/mui-components";
 import { ControlledCustomSelect } from "../../../formsComponents";
 import type { DateTypes } from "../../../TableV1/hooks/useDateFilter";
 
@@ -69,7 +69,7 @@ export const DataTableV2Date: React.FC<IDataTableV2DatePlugin> = (props) => {
       />
       {state.rangeType === "custom" && (
         <>
-          <CustomDatePicker
+          <MuiFormFields.MuiDatePicker
             sx={{ minWidth: "150px" }}
             value={state.dates.fromDate}
             onChange={(newValue) => {
@@ -82,7 +82,7 @@ export const DataTableV2Date: React.FC<IDataTableV2DatePlugin> = (props) => {
               });
             }}
           />
-          <CustomDatePicker
+          <MuiFormFields.MuiDatePicker
             sx={{ minWidth: "150px" }}
             value={state.dates.toDate}
             onChange={(newValue) => {

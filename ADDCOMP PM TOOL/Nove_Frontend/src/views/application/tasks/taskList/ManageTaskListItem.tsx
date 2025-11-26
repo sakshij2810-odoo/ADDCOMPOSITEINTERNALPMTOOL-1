@@ -13,8 +13,6 @@ import {
   CustomTextField,
 } from 'src/mui-components/formsComponents';
 import {
-  CustomDatePicker,
-  CustomTimePicker,
 } ;
 import { error_message } from 'src/constants/constants';
 import { useDispatchWrapper, useLoggedInUserInfo, useTaskStatuses } from 'src/hooks';

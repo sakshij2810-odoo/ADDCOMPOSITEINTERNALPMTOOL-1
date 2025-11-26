@@ -50,7 +50,7 @@ import { TaskStatusRenderer } from 'src/mui-components/ActiveInActiveStatus/Acti
 import { TaskStatusPopover } from 'src/mui-components/ActiveInActiveStatus/TaskStatusPopover';
 import { IStoreState } from 'src/redux';
 import { PriorityPopover } from 'src/components/PriorityPopover/PriorityPopover';
-import { CustomDatePickerPopover } from 'src/components/formsComponents/CustomDatePickerPopover';
+import { MuiFormFields } from 'src/mui-components';
 import { TASK_STATUS_OPTIONS } from 'src/constants/constants';
 
 // API Payload (match your backend)
