@@ -25,7 +25,7 @@ import {
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
 } from '@mui/icons-material';
-{
+import {
   openProjectService,
   WorkPackage,
   Project,
