@@ -25,7 +25,7 @@ import {
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
 } from '@mui/icons-material';
-import {
+{
   openProjectService,
   WorkPackage,
   Project,
@@ -33,6 +33,8 @@ import {
 } from 'src/services/openProjectService';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
+import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
+import { Edit as EditIcon } from '@mui/icons-material';
 
 interface GanttTabProps {
   project?: Project;
@@ -54,6 +56,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [error, setError] = useState<string | null>(null);
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
   const [dateRange, setDateRange] = useState<DateRange>({
     start: new Date(),
@@ -1106,7 +1109,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         </Stack>
       </Card>
 
-      {/* Work Package Details Dialog */}
+      {/* Work Package Details Dialog - View Only */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 600 }}>{selectedWP?.subject}</DialogTitle>
         <DialogContent>
@@ -1190,8 +1193,37 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>Close</Button>
+          {!isGlobalView && project && selectedWP && (
+            <Button
+              variant="contained"
+              startIcon={<EditIcon />}
+              onClick={() => {
+                setDialogOpen(false);
+                setEditDialogOpen(true);
+              }}
+            >
+              Edit
+            </Button>
+          )}
         </DialogActions>
       </Dialog>
+
+      {/* Work Package Edit Dialog */}
+      {!isGlobalView && project && (
+        <WorkPackageDialog
+          open={editDialogOpen}
+          workPackage={selectedWP}
+          project={project}
+          onClose={(success) => {
+            setEditDialogOpen(false);
+            if (success) {
+              setSelectedWP(null);
+              // Refresh Gantt data
+              fetchGanttData();
+            }
+          }}
+        />
+      )}
     </Box>
   );
 };
