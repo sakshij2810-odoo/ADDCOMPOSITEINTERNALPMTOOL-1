@@ -1441,6 +1441,13 @@
     "@fullcalendar/scrollgrid" "~6.1.19"
     "@fullcalendar/timeline" "~6.1.19"
 
+"@fullcalendar/resource@^6.1.19":
+  version "6.1.19"
+  resolved "https://registry.npmjs.org/@fullcalendar/resource/-/resource-6.1.19.tgz"
+  integrity sha512-br1ylX/aIOfd8m7Tzl2LpJBSI+N9Q6aS1qw7K9qnQjYXWQyHBlfLG6ZcPmmkjfaqTUJc8ARRbtNWj1ts5qOZgQ==
+  dependencies:
+    "@fullcalendar/premium-common" "~6.1.19"
+
 "@fullcalendar/scrollgrid@~6.1.19":
   version "6.1.19"
   resolved "https://registry.npmjs.org/@fullcalendar/scrollgrid/-/scrollgrid-6.1.19.tgz"

@@ -155,7 +155,7 @@ router.get("/get-record-counts", async (req, res) => {
         // Filter by project_uuid (need to join with op_projects)
         additionalFilters += ` AND EXISTS (
           SELECT 1 FROM op_projects 
-          WHERE op_projects.id = op_work_packages.project_id 
+          WHERE op_projects.id = wp.project_id 
           AND op_projects.project_uuid = $${params.length + 1}
         )`;
         params.push(project_uuid);
