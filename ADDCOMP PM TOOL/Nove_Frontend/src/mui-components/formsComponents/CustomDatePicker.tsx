@@ -187,17 +187,36 @@ const CustomShrinkDatePickerComponent: React.FC<CustomShrinkDatePickerProps> = (
 
 export const CustomShrinkDatePicker = React.memo(CustomShrinkDatePickerComponent);
 
-export const CustomTimePicker: React.FC<{
+interface CustomTimePickerProps {
   value: string | null;
   sx?: any;
   fullWidth?: boolean;
   onChange: (value: string) => void;
   disabled?: boolean;
   format?: 'hh:mm A' | string;
-}> = (props) => {
+}
+
+const CustomTimePickerComponent: React.FC<CustomTimePickerProps> = (props) => {
   const { value, sx, fullWidth, disabled, format } = props;
+
+  const handleTimeChange = useCallback((newValue: any) => {
+    try {
+      console.log('⏰ [CustomTimePicker] Time change triggered:', { newValue });
+      if (newValue) {
+        const formattedTime = newValue.format();
+        console.log('✅ [CustomTimePicker] Time formatted:', { formattedTime });
+        props.onChange(formattedTime);
+      } else {
+        console.log('⏰ [CustomTimePicker] Null time value');
+      }
+    } catch (error) {
+      console.error('❌ [CustomTimePicker] Error:', error);
+    }
+  }, [props.onChange]);
+
   const timeString = value;
   const momentObject = moment(timeString);
+
   return (
     <TimePicker
       value={momentObject as any}
@@ -208,11 +227,7 @@ export const CustomTimePicker: React.FC<{
         seconds: renderTimeViewClock,
       }}
       format={format}
-      onChange={(newValue) => {
-        if (newValue) {
-          props.onChange(newValue.format());
-        }
-      }}
+      onChange={handleTimeChange}
       sx={{
         width: fullWidth ? '100%' : 'unset',
         '& .MuiOutlinedInput-input': {
@@ -224,3 +239,5 @@ export const CustomTimePicker: React.FC<{
     />
   );
 };
+
+export const CustomTimePicker = React.memo(CustomTimePickerComponent);

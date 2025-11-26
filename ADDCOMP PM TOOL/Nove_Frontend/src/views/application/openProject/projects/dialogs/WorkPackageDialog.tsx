@@ -213,9 +213,10 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   };
 
   return (
-    <Dialog open={open} onClose={() => onClose()} maxWidth="md" fullWidth>
-      <DialogTitle>{isEditMode ? 'Edit Work Package' : 'Create Work Package'}</DialogTitle>
-      <DialogContent>
+    <>
+      <Dialog open={open} onClose={() => onClose()} maxWidth="md" fullWidth>
+        <DialogTitle>{isEditMode ? 'Edit Work Package' : 'Create Work Package'}</DialogTitle>
+        <DialogContent>
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {error}
@@ -397,6 +398,38 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
           {isEditMode ? 'Update' : 'Create'}
         </Button>
       </DialogActions>
-    </Dialog>
+      </Dialog>
+
+      {/* Toast Notifications */}
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={3000}
+        onClose={() => setToast({ ...toast, open: false })}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      >
+        <SnackbarContent
+          sx={{
+            backgroundColor: toast.type === 'success' ? '#4caf50' : '#f44336',
+            color: '#fff',
+            borderRadius: 1,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            px: 2,
+            py: 1,
+          }}
+          message={
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              {toast.type === 'success' ? (
+                <CheckCircleIcon sx={{ fontSize: 20 }} />
+              ) : (
+                <ErrorIcon sx={{ fontSize: 20 }} />
+              )}
+              <span>{toast.message}</span>
+            </Box>
+          }
+        />
+      </Snackbar>
+    </>
   );
 };
