@@ -65,7 +65,7 @@ const CustomDatePickerComponent: React.FC<CustomDatePickerProps> = (props) => {
       });
       props.onChange(null, null, null);
     }
-  }, [props]);
+  }, [props.onChange]);
 
   return (
     <>
@@ -152,7 +152,7 @@ const CustomShrinkDatePickerComponent: React.FC<CustomShrinkDatePickerProps> = (
       console.error('❌ [CustomShrinkDatePicker] Error:', error);
       props.onChange(null, null, null);
     }
-  }, [props]);
+  }, [props.onChange]);
 
   return (
     <>

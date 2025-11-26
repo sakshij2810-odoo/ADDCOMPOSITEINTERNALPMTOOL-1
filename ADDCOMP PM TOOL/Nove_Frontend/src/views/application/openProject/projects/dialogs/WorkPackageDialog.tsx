@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -13,7 +13,10 @@ import {
   MenuItem,
   Slider,
   Typography,
+  Snackbar,
+  SnackbarContent,
 } from '@mui/material';
+import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-material';
 import openProjectService, { Project, WorkPackage } from 'src/services/openProjectService';
 import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
 import type { IUserProfile } from 'src/redux';
@@ -53,6 +56,11 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   const [types, setTypes] = useState<any[]>([]);
   const [statuses, setStatuses] = useState<any[]>([]);
   const [priorities, setPriorities] = useState<any[]>([]);
+  const [toast, setToast] = useState<{ open: boolean; message: string; type: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    type: 'success',
+  });
 
   useEffect(() => {
     if (open) {
@@ -121,9 +129,29 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     }
   };
 
-  const handleChange = (field: string, value: any) => {
+  const handleChange = useCallback((field: string, value: any) => {
+    console.log(`📝 [WorkPackageDialog] Field changed: ${field}`, { value });
+    
+    if (field === 'start_date' || field === 'due_date') {
+      if (value) {
+        setToast({
+          open: true,
+          message: `✅ ${field === 'start_date' ? 'Start' : 'Due'} date set to ${value}`,
+          type: 'success',
+        });
+        console.log(`✅ [WorkPackageDialog] ${field} set to: ${value}`);
+      } else if (value === null) {
+        setToast({
+          open: true,
+          message: `❌ Failed to parse ${field === 'start_date' ? 'start' : 'due'} date`,
+          type: 'error',
+        });
+        console.warn(`⚠️ [WorkPackageDialog] ${field} is null`);
+      }
+    }
+    
     setFormData((prev) => ({ ...prev, [field]: value }));
-  };
+  }, []);
 
   const handleSubmit = async () => {
     console.log('🔥 handleSubmit called');
