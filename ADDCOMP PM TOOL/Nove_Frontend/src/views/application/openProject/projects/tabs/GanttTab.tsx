@@ -1193,13 +1193,19 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>Close</Button>
-          {!isGlobalView && project && selectedWP && (
+          {selectedWP && (
             <Button
               variant="contained"
               startIcon={<EditIcon />}
               onClick={() => {
-                setDialogOpen(false);
-                setEditDialogOpen(true);
+                if (isGlobalView && selectedWP?.project_uuid) {
+                  // For global view, navigate to work package detail page
+                  window.location.href = `/openproject/projects/${selectedWP.project_uuid}/work-packages/${selectedWP.wp_uuid}`;
+                } else if (project) {
+                  // For per-project view, open edit dialog
+                  setDialogOpen(false);
+                  setEditDialogOpen(true);
+                }
               }}
             >
               Edit
