@@ -58,6 +58,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
+  const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
