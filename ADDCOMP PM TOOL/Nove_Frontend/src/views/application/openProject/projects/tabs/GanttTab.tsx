@@ -1115,12 +1115,25 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         </Stack>
       </Card>
 
+      {/* Work Package Edit Dialog */}
+      {dialogOpen && project && (
+        <WorkPackageDialog
+          open={dialogOpen}
+          workPackage={selectedWorkPackage}
+          project={project}
+          onClose={() => {
+            setDialogOpen(false);
+            fetchGanttData();
+          }}
+        />
+      )}
+
       {/* Work Package Details Drawer */}
       <WorkPackageDrawer
         open={detailsDrawerOpen}
         onClose={() => setDetailsDrawerOpen(false)}
         workPackage={selectedWP}
-        projectId={isGlobalView ? selectedWP?.project_uuid || '' : projectId}
+        projectId={isGlobalView ? selectedWP?.project_uuid || '' : project?.project_uuid || ''}
         onDelete={() => {
           fetchGanttData();
         }}
