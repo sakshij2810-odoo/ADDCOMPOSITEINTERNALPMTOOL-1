@@ -1116,12 +1116,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       </Card>
 
       {/* Work Package Edit Dialog */}
+      {console.log('🔍 Dialog render check:', { dialogOpen, project: !!project, selectedWorkPackage: !!selectedWorkPackage })}
       {dialogOpen && project && (
         <WorkPackageDialog
           open={dialogOpen}
           workPackage={selectedWorkPackage}
           project={project}
           onClose={() => {
+            console.log('Dialog closed');
             setDialogOpen(false);
             fetchGanttData();
           }}
@@ -1141,9 +1143,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           fetchGanttData();
         }}
         onEdit={() => {
+          console.log('✏️ Edit button clicked!', { selectedWP });
           if (selectedWP) {
+            console.log('✅ Setting selectedWorkPackage:', selectedWP);
             setSelectedWorkPackage(selectedWP);
+            console.log('✅ Setting dialogOpen to true');
             setDialogOpen(true);
+          } else {
+            console.log('❌ selectedWP is null/undefined');
           }
         }}
       />
