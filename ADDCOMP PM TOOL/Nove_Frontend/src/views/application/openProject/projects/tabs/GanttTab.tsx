@@ -351,48 +351,60 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
     // Check if work package is within date range
     if (wpEnd < dateRange.start || wpStart > dateRange.end) {
-      console.log(`⏭️ WP ${wp.id} (${wp.subject}) outside range:`, {
-        wpStart: wpStart.toLocaleDateString(),
-        wpEnd: wpEnd.toLocaleDateString(),
-        rangeStart: dateRange.start.toLocaleDateString(),
-        rangeEnd: dateRange.end.toLocaleDateString(),
-      });
       return null;
     }
 
     let cellWidth = 0;
-    let unitMs = 0;
+    let startOffset = 0;
+    let duration = 0;
 
     if (timePeriod === 'today') {
       cellWidth = 20; // 20px per hour
-      unitMs = 60 * 60 * 1000; // 1 hour
+      const unitMs = 60 * 60 * 1000;
+      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
     } else if (timePeriod === 'week') {
       cellWidth = 90; // 90px per day
-      unitMs = 24 * 60 * 60 * 1000; // 1 day
+      const unitMs = 24 * 60 * 60 * 1000;
+      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
     } else if (timePeriod === 'month') {
       cellWidth = 40; // 40px per day
-      unitMs = 24 * 60 * 60 * 1000; // 1 day
+      const unitMs = 24 * 60 * 60 * 1000;
+      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
     } else if (timePeriod === 'quarter') {
       cellWidth = 8; // 8px per day
-      unitMs = 24 * 60 * 60 * 1000; // 1 day
+      const unitMs = 24 * 60 * 60 * 1000;
+      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
     } else if (timePeriod === 'year') {
+      // Year view: use actual calendar month positions instead of 30-day average
       cellWidth = 60; // 60px per month
-      unitMs = 30 * 24 * 60 * 60 * 1000; // 30 days average
-    }
-
-    const startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
-    const duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
-
-    // Debug log for verification
-    if (wp.subject.includes('wqep')) {
-      console.log(`📊 WP Position Calc (${wp.subject}):`, {
-        subject: wp.subject,
-        startDate: wpStart.toLocaleDateString(),
-        endDate: wpEnd.toLocaleDateString(),
-        leftPx: `${startOffset * cellWidth}px`,
-        widthPx: `${Math.max(20, duration * cellWidth)}px`,
-        timePeriod,
-      });
+      
+      // Calculate actual month offset
+      const startMonthIndex = wpStart.getMonth();
+      const startYear = wpStart.getFullYear();
+      const rangeStartYear = dateRange.start.getFullYear();
+      
+      // Count complete months from range start
+      const monthsFromStart = (startYear - rangeStartYear) * 12 + startMonthIndex;
+      
+      // Add fractional days within the start month
+      const daysInMonth = new Date(wpStart.getFullYear(), wpStart.getMonth() + 1, 0).getDate();
+      const dayFraction = (wpStart.getDate() - 1) / daysInMonth;
+      
+      startOffset = Math.max(0, monthsFromStart + dayFraction);
+      
+      // Duration: calculate end month offset similarly
+      const endMonthIndex = wpEnd.getMonth();
+      const endYear = wpEnd.getFullYear();
+      const monthsToEnd = (endYear - rangeStartYear) * 12 + endMonthIndex;
+      const daysInEndMonth = new Date(wpEnd.getFullYear(), wpEnd.getMonth() + 1, 0).getDate();
+      const endDayFraction = wpEnd.getDate() / daysInEndMonth;
+      const endOffset = monthsToEnd + endDayFraction;
+      
+      duration = Math.max(0.2, endOffset - startOffset);
     }
 
     return {
