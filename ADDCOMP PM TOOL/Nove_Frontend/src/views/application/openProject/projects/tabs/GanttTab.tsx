@@ -904,7 +904,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                         <Box
                                           onClick={() => {
                                             setSelectedWP(wp);
-                                            setDialogOpen(true);
+                                            setDetailsDrawerOpen(true);
                                           }}
                                           sx={{
                                             position: 'absolute',
@@ -1049,7 +1049,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                       <Box
                                         onClick={() => {
                                           setSelectedWP(wp);
-                                          setDialogOpen(true);
+                                          setDetailsDrawerOpen(true);
                                         }}
                                         sx={{
                                           position: 'absolute',
@@ -1111,105 +1111,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           )}
         </Stack>
       </Card>
-
-      {/* Work Package Details Dialog - View Only */}
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 600 }}>{selectedWP?.subject}</DialogTitle>
-        <DialogContent>
-          {selectedWP && (
-            <Stack spacing={2} sx={{ mt: 2 }}>
-              <TextField
-                label="Subject"
-                value={selectedWP.subject}
-                fullWidth
-                disabled
-                size="small"
-              />
-              {isGlobalView && (
-                <TextField
-                  label="Project"
-                  value={selectedWP.project_name || '—'}
-                  fullWidth
-                  disabled
-                  size="small"
-                />
-              )}
-              <TextField
-                label="Assigned To"
-                value={selectedWP.assigned_to_name || 'Unassigned'}
-                fullWidth
-                disabled
-                size="small"
-              />
-              <TextField
-                label="Start Date"
-                value={
-                  selectedWP.start_date ? new Date(selectedWP.start_date).toLocaleDateString() : '—'
-                }
-                fullWidth
-                disabled
-                size="small"
-              />
-              <TextField
-                label="End Date"
-                value={
-                  selectedWP.due_date ? new Date(selectedWP.due_date).toLocaleDateString() : '—'
-                }
-                fullWidth
-                disabled
-                size="small"
-              />
-              <TextField
-                label="Progress"
-                value={`${selectedWP.done_ratio || 0}%`}
-                fullWidth
-                disabled
-                size="small"
-              />
-              <TextField
-                label="Priority"
-                value={selectedWP.priority_name || 'Normal'}
-                fullWidth
-                disabled
-                size="small"
-              />
-              <TextField
-                label="Status"
-                value={selectedWP.status_name || 'Unknown'}
-                fullWidth
-                disabled
-                size="small"
-              />
-              {selectedWP.description && (
-                <TextField
-                  label="Description"
-                  value={selectedWP.description}
-                  fullWidth
-                  disabled
-                  multiline
-                  rows={3}
-                  size="small"
-                />
-              )}
-            </Stack>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Close</Button>
-          {selectedWP && (
-            <Button
-              variant="contained"
-              startIcon={<EditIcon />}
-              onClick={() => {
-                setDialogOpen(false);
-                setDetailsDrawerOpen(true);
-              }}
-            >
-              Edit
-            </Button>
-          )}
-        </DialogActions>
-      </Dialog>
 
       {/* Work Package Details Drawer */}
       <Drawer
