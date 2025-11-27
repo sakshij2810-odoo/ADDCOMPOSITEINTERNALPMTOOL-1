@@ -48,7 +48,7 @@ import { SCHEDULE_STATUS, TASK_STATUS_OPTIONS } from 'src/constants/constants';
 import { ProjectAutoSearchV2 } from 'src/components/AutoCompleteSearches/ProjectAutoSearchV2';
 import { ParentTaskSearchPopover } from 'src/components/Popovers/ParentTaskSearchPopover';
 import { TaskCategoryAutoSearchPopover } from 'src/components/Popovers/TaskCategoryAutoSearchPopover';
-import { EditableDatePicker } from 'src/components/EditableDatePicker/EditableDatePicker';
+import MuiFormFields from 'src/mui-components/formsComponents/MuiFormFields';
 import { PriorityPopover } from 'src/components/PriorityPopover/PriorityPopover';
 import { ExpectedTimePopover } from 'src/components/ExpectedTimePopover/ExpectedTimePopover';
 import SubtasksModule from './SubTaskModule';
@@ -727,7 +727,8 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                       >
                         <OptionItem Icon={CalendarToday} text="Due Date" />
                         <Box width="100%">
-                          <EditableDatePicker
+                          <MuiFormFields.MuiDatePicker
+                            label="Due Date"
                             value={values.due_date}
                             onChange={(newValue) => {
                               setValues({ ...values, due_date: newValue });
@@ -820,7 +821,8 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                       >
                         <OptionItem Icon={MoreTime} text="Schedule Date" />
                         <Box width="100%">
-                          <EditableDatePicker
+                          <MuiFormFields.MuiDatePicker
+                            label="Schedule Date"
                             value={values.schedule_date}
                             onChange={(newValue) => {
                               setFieldValue('schedule_date', newValue);
@@ -1401,7 +1403,8 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                     >
                       <OptionItem Icon={CalendarToday} text="Due Date" />
                       <Box width={{ xs: '100%', sm: '62%' }}>
-                        <EditableDatePicker
+                        <MuiFormFields.MuiDatePicker
+                          label="Due Date"
                           value={values.due_date}
                           onChange={(newValue) => {
                             setValues({ ...values, due_date: newValue });
@@ -1473,7 +1476,8 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                     >
                       <OptionItem Icon={MoreTime} text="Schedule Date" />
                       <Box width={{ xs: '100%', sm: '60%' }}>
-                        <EditableDatePicker
+                        <MuiFormFields.MuiDatePicker
+                          label="Schedule Date"
                           value={values.schedule_date}
                           onChange={(newValue) => {
                             setFieldValue('schedule_date', newValue);

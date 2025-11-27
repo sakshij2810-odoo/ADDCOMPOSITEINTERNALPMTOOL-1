@@ -35,6 +35,8 @@ import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2Stat
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { Edit as EditIcon } from '@mui/icons-material';
+import { Drawer } from '@mui/material';
+import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 
 interface GanttTabProps {
   project?: Project;
@@ -57,6 +59,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
   const [dateRange, setDateRange] = useState<DateRange>({
     start: new Date(),
@@ -1198,14 +1201,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
               variant="contained"
               startIcon={<EditIcon />}
               onClick={() => {
-                if (isGlobalView && selectedWP?.project_uuid) {
-                  // For global view, navigate to work package detail page
-                  window.location.href = `/openproject/projects/${selectedWP.project_uuid}/work-packages/${selectedWP.wp_uuid}`;
-                } else if (project) {
-                  // For per-project view, open edit dialog
-                  setDialogOpen(false);
-                  setEditDialogOpen(true);
-                }
+                setDialogOpen(false);
+                setDetailsDrawerOpen(true);
               }}
             >
               Edit
@@ -1214,22 +1211,30 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         </DialogActions>
       </Dialog>
 
-      {/* Work Package Edit Dialog */}
-      {!isGlobalView && project && (
-        <WorkPackageDialog
-          open={editDialogOpen}
-          workPackage={selectedWP}
-          project={project}
-          onClose={(success) => {
-            setEditDialogOpen(false);
-            if (success) {
-              setSelectedWP(null);
+      {/* Work Package Details Drawer */}
+      <Drawer
+        anchor="right"
+        open={detailsDrawerOpen}
+        onClose={() => setDetailsDrawerOpen(false)}
+        sx={{
+          '& .MuiDrawer-paper': {
+            width: { xs: '100%', sm: 500 },
+            maxWidth: '90vw',
+          },
+        }}
+      >
+        {selectedWP && (
+          <WorkPackageDetailsContent
+            workPackage={selectedWP}
+            projectId={selectedWP.project_uuid}
+            onClose={() => {
+              setDetailsDrawerOpen(false);
               // Refresh Gantt data
               fetchGanttData();
-            }
-          }}
-        />
-      )}
+            }}
+          />
+        )}
+      </Drawer>
     </Box>
   );
 };
