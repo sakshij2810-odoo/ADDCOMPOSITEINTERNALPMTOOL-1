@@ -61,6 +61,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
+
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
   const [dateRange, setDateRange] = useState<DateRange>({
     start: new Date(),
@@ -1124,6 +1125,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         }}
         onRefresh={() => {
           fetchGanttData();
+        }}
+        onEdit={() => {
+          if (selectedWP) {
+            setSelectedWorkPackage(selectedWP);
+            setDialogOpen(true);
+          }
         }}
       />
     </Box>
