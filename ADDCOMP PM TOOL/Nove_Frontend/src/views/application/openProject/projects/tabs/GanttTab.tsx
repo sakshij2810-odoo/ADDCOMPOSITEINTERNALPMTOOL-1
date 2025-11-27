@@ -339,10 +339,26 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const getBarPosition = (wp: WorkPackage) => {
     if (!wp.start_date || !wp.due_date) return null;
 
+    // Parse dates properly - handle ISO strings
     const wpStart = new Date(wp.start_date);
     const wpEnd = new Date(wp.due_date);
+    
+    // Ensure dates are valid
+    if (isNaN(wpStart.getTime()) || isNaN(wpEnd.getTime())) {
+      console.warn(`❌ Invalid dates for WP ${wp.id}:`, { start: wp.start_date, end: wp.due_date });
+      return null;
+    }
 
-    if (wpEnd < dateRange.start || wpStart > dateRange.end) return null;
+    // Check if work package is within date range
+    if (wpEnd < dateRange.start || wpStart > dateRange.end) {
+      console.log(`⏭️ WP ${wp.id} (${wp.subject}) outside range:`, {
+        wpStart: wpStart.toLocaleDateString(),
+        wpEnd: wpEnd.toLocaleDateString(),
+        rangeStart: dateRange.start.toLocaleDateString(),
+        rangeEnd: dateRange.end.toLocaleDateString(),
+      });
+      return null;
+    }
 
     let cellWidth = 0;
     let unitMs = 0;
@@ -366,6 +382,18 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
     const startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
     const duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
+
+    // Debug log for verification
+    if (wp.subject.includes('wqep')) {
+      console.log(`📊 WP Position Calc (${wp.subject}):`, {
+        subject: wp.subject,
+        startDate: wpStart.toLocaleDateString(),
+        endDate: wpEnd.toLocaleDateString(),
+        leftPx: `${startOffset * cellWidth}px`,
+        widthPx: `${Math.max(20, duration * cellWidth)}px`,
+        timePeriod,
+      });
+    }
 
     return {
       left: `${startOffset * cellWidth}px`,
