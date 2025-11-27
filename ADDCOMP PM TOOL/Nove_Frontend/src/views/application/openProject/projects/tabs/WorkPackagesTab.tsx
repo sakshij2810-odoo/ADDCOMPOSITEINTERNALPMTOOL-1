@@ -23,6 +23,7 @@ import {
 import { IconButton } from '@mui/material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
+import { WorkPackageDrawer } from '../drawer/WorkPackageDrawer';
 import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
 import { generalApiService, RecordCountItem } from 'src/services/general-api';
 import { CustomTextField, ControlledCustomSelect } from 'src/mui-components/formsComponents';
@@ -950,117 +951,26 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         />
       )}
 
-      <Drawer
-        anchor="right"
+      <WorkPackageDrawer
         open={viewState.viewMode === 'split' && viewState.selectedId !== null}
         onClose={handleCloseDetailsPanel}
-        sx={{
-          '& .MuiDrawer-paper': {
-            width: '60%',
-            maxWidth: '900px',
-            minWidth: '600px',
-          },
+        workPackage={detailedWorkPackage}
+        projectId={project?.project_uuid || ''}
+        onEdit={() => {
+          if (detailedWorkPackage) {
+            setSelectedWorkPackage(detailedWorkPackage);
+            setDialogOpen(true);
+          }
         }}
-      >
-        {viewState.selectedId && (
-          <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Box
-              sx={{
-                p: 2,
-                borderBottom: 1,
-                borderColor: 'divider',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ flex: 1 }}>
-                <Typography variant="h6">
-                  {detailedWorkPackage
-                    ? detailedWorkPackage.subject
-                    : `Work Package #${viewState.selectedId}`}
-                </Typography>
-                {detailedWorkPackage && (
-                  <Chip label={`#${detailedWorkPackage.id}`} size="small" variant="outlined" />
-                )}
-              </Stack>
-              <Stack direction="row" spacing={1}>
-                {detailedWorkPackage && (
-                  <>
-                    <IconButton
-                      onClick={() => {
-                        setSelectedWorkPackage(detailedWorkPackage);
-                        setDialogOpen(true);
-                      }}
-                      size="small"
-                      title="Edit"
-                    >
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton
-                      onClick={async () => {
-                        if (window.confirm('Are you sure you want to delete this work package?')) {
-                          try {
-                            await openProjectService.deleteWorkPackage(viewState.selectedId!);
-                            fetchWorkPackages();
-                            handleCloseDetailsPanel();
-                          } catch (err: any) {
-                            console.error('Error deleting work package:', err);
-                            alert('Failed to delete work package');
-                          }
-                        }
-                      }}
-                      size="small"
-                      title="Delete"
-                      color="error"
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  </>
-                )}
-                <IconButton onClick={handleCloseDetailsPanel} size="small" title="Close">
-                  <CloseIcon />
-                </IconButton>
-              </Stack>
-            </Box>
-            <Box sx={{ flex: 1, overflow: 'auto' }}>
-              {detailsLoading ? (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    minHeight: '200px',
-                  }}
-                >
-                  <CircularProgress />
-                </Box>
-              ) : detailsError ? (
-                <Box sx={{ p: 3, textAlign: 'center' }}>
-                  <Typography variant="body2" color="error" sx={{ mb: 2 }}>
-                    {detailsError}
-                  </Typography>
-                  <Button
-                    variant="outlined"
-                    onClick={() => fetchWorkPackageDetails(viewState.selectedId!)}
-                    size="small"
-                  >
-                    Retry
-                  </Button>
-                </Box>
-              ) : detailedWorkPackage ? (
-                <WorkPackageDetailsContent workPackage={detailedWorkPackage} />
-              ) : (
-                <Box sx={{ p: 3, textAlign: 'center' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    No work package data available
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-          </Box>
-        )}
-      </Drawer>
+        onDelete={() => {
+          fetchWorkPackages();
+        }}
+        onRefresh={() => {
+          if (viewState.selectedId) {
+            fetchWorkPackageDetails(viewState.selectedId);
+          }
+        }}
+      />
     </>
   );
 };

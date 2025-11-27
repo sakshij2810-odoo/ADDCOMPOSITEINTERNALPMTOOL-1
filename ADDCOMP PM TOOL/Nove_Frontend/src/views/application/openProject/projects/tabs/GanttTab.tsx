@@ -37,6 +37,7 @@ import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { Edit as EditIcon } from '@mui/icons-material';
 import { Drawer } from '@mui/material';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
+import { WorkPackageDrawer } from '../drawer/WorkPackageDrawer';
 
 interface GanttTabProps {
   project?: Project;
@@ -1113,80 +1114,18 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       </Card>
 
       {/* Work Package Details Drawer */}
-      <Drawer
-        anchor="right"
+      <WorkPackageDrawer
         open={detailsDrawerOpen}
         onClose={() => setDetailsDrawerOpen(false)}
-        sx={{
-          '& .MuiDrawer-paper': {
-            width: '60%',
-            maxWidth: '900px',
-            minWidth: '600px',
-          },
+        workPackage={selectedWP}
+        projectId={isGlobalView ? selectedWP?.project_uuid || '' : projectId}
+        onDelete={() => {
+          fetchGanttData();
         }}
-      >
-        {selectedWP && (
-          <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Box
-              sx={{
-                p: 2,
-                borderBottom: 1,
-                borderColor: 'divider',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ flex: 1 }}>
-                <Typography variant="h6">{selectedWP.subject}</Typography>
-                <Chip label={`#${selectedWP.id}`} size="small" variant="outlined" />
-              </Stack>
-              <Stack direction="row" spacing={1}>
-                <IconButton
-                  onClick={() => {
-                    // Edit functionality
-                    setSelectedWP(selectedWP);
-                  }}
-                  size="small"
-                  title="Edit"
-                >
-                  <EditIcon fontSize="small" />
-                </IconButton>
-                <IconButton
-                  onClick={async () => {
-                    if (window.confirm('Are you sure you want to delete this work package?')) {
-                      try {
-                        await openProjectService.deleteWorkPackage(selectedWP.wp_uuid);
-                        setDetailsDrawerOpen(false);
-                        fetchGanttData();
-                      } catch (error) {
-                        console.error('Error deleting work package:', error);
-                      }
-                    }
-                  }}
-                  size="small"
-                  title="Delete"
-                >
-                  <DeleteIcon fontSize="small" />
-                </IconButton>
-                <IconButton onClick={() => setDetailsDrawerOpen(false)} size="small" title="Close">
-                  <CloseIcon fontSize="small" />
-                </IconButton>
-              </Stack>
-            </Box>
-            <Box sx={{ flex: 1, overflowY: 'auto' }}>
-              <WorkPackageDetailsContent
-                workPackage={selectedWP}
-                projectId={selectedWP.project_uuid}
-                onClose={() => {
-                  setDetailsDrawerOpen(false);
-                  fetchGanttData();
-                }}
-              />
-            </Box>
-          </Box>
-        )}
-      </Drawer>
+        onRefresh={() => {
+          fetchGanttData();
+        }}
+      />
     </Box>
   );
 };
