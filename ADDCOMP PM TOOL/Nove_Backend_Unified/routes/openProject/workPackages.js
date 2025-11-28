@@ -4,6 +4,36 @@ const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
 const { createApiResponse, createApiError, formatPaginatedResponse } = require('../../utils/apiResponse');
 
+/**
+ * Normalize date to ISO format (YYYY-MM-DD)
+ * Handles both ISO and MM/DD/YYYY formats
+ */
+const normalizeDateToISO = (dateStr) => {
+  if (!dateStr) return null;
+  
+  // Already ISO format
+  if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+    return dateStr.split('T')[0]; // Remove time if present
+  }
+  
+  // MM/DD/YYYY format
+  if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(dateStr)) {
+    const parts = dateStr.split('/');
+    const month = String(parseInt(parts[0], 10)).padStart(2, '0');
+    const day = String(parseInt(parts[1], 10)).padStart(2, '0');
+    const year = parts[2];
+    return `${year}-${month}-${day}`;
+  }
+  
+  // Try parsing as Date and format as ISO
+  const date = new Date(dateStr);
+  if (!isNaN(date.getTime())) {
+    return date.toISOString().split('T')[0];
+  }
+  
+  return null;
+};
+
 // Get all work packages across all projects (global view)
 router.get('/work-packages', authenticateToken, async (req, res) => {
   console.log('📋 [WORK PACKAGES] Get all work packages request received');
@@ -490,6 +520,17 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
     const created_by_name = userResult.rows[0]?.full_name || 'Unknown';
     
+    // Normalize dates to ISO format before insertion
+    const normalizedStartDate = normalizeDateToISO(start_date);
+    const normalizedDueDate = normalizeDateToISO(due_date);
+    
+    console.log(`📅 [WORK PACKAGES] Date normalization:`, { 
+      start_date, 
+      normalizedStartDate, 
+      due_date, 
+      normalizedDueDate 
+    });
+    
     // Insert work package
     const result = await pool.query(`
       INSERT INTO op_work_packages (
@@ -520,8 +561,8 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       priority_id || null,
       assigned_to_uuid || null,
       parent_id || null,
-      start_date || null,
-      due_date || null,
+      normalizedStartDate,
+      normalizedDueDate,
       estimated_hours || null,
       remaining_hours || null,
       done_ratio,
@@ -626,13 +667,13 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     
     if (start_date !== undefined) {
       updates.push(`start_date = $${paramIndex}`);
-      params.push(start_date);
+      params.push(normalizeDateToISO(start_date));
       paramIndex++;
     }
     
     if (due_date !== undefined) {
       updates.push(`due_date = $${paramIndex}`);
-      params.push(due_date);
+      params.push(normalizeDateToISO(due_date));
       paramIndex++;
     }
     

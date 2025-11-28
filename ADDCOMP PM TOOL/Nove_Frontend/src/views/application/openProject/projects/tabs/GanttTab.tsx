@@ -428,12 +428,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       cellWidth = 60; // 60px per month
       
       // Calculate actual month offset
-      const startMonthIndex = wpStart.getMonth();
+      const startMonthIndex = wpStart.getMonth(); // 0-11
       const startYear = wpStart.getFullYear();
       const rangeStartYear = dateRange.start.getFullYear();
+      const rangeStartMonth = dateRange.start.getMonth(); // Should be 0 for Jan
       
-      // Count complete months from range start
-      const monthsFromStart = (startYear - rangeStartYear) * 12 + startMonthIndex;
+      // IMPORTANT: Count months from the range start month (not year start!)
+      const monthsFromStart = (startYear - rangeStartYear) * 12 + (startMonthIndex - rangeStartMonth);
       
       // Add fractional days within the start month
       const daysInMonth = new Date(wpStart.getFullYear(), wpStart.getMonth() + 1, 0).getDate();
@@ -444,12 +445,33 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       // Duration: calculate end month offset similarly
       const endMonthIndex = wpEnd.getMonth();
       const endYear = wpEnd.getFullYear();
-      const monthsToEnd = (endYear - rangeStartYear) * 12 + endMonthIndex;
+      const monthsToEnd = (endYear - rangeStartYear) * 12 + (endMonthIndex - rangeStartMonth);
       const daysInEndMonth = new Date(wpEnd.getFullYear(), wpEnd.getMonth() + 1, 0).getDate();
       const endDayFraction = wpEnd.getDate() / daysInEndMonth;
       const endOffset = monthsToEnd + endDayFraction;
       
       duration = Math.max(0.2, endOffset - startOffset);
+      
+      console.log(`📊 [GANTT YEAR VIEW] WP ${wp.id}:`, {
+        wpStart: wpStart.toISOString().split('T')[0],
+        wpEnd: wpEnd.toISOString().split('T')[0],
+        rangeStart: dateRange.start.toISOString().split('T')[0],
+        rangeEnd: dateRange.end.toISOString().split('T')[0],
+        startYear,
+        startMonthIndex,
+        rangeStartYear,
+        rangeStartMonth,
+        monthsFromStart,
+        dayFraction,
+        startOffset: startOffset.toFixed(2),
+        endMonthIndex,
+        monthsToEnd,
+        endDayFraction,
+        endOffset: endOffset.toFixed(2),
+        duration: duration.toFixed(2),
+        leftPx: `${startOffset * cellWidth}px`,
+        widthPx: `${Math.max(20, duration * cellWidth)}px`
+      });
     }
 
     return {
