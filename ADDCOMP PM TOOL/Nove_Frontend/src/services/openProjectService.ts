@@ -156,6 +156,18 @@ class OpenProjectService {
           '❌ [OPENPROJECT API] Response error:',
           error.response?.data || error.message
         );
+        
+        // Handle expired token (403 Forbidden with token error)
+        if (error.response?.status === 403 && 
+            (error.response?.data?.error?.code === 'FORBIDDEN' || 
+             error.response?.data?.error?.message?.includes('token'))) {
+          console.warn('🔐 [OPENPROJECT API] Token expired or invalid, clearing session');
+          localStorage.removeItem('jwt_access_token');
+          localStorage.removeItem('user_info');
+          // Redirect to login
+          window.location.href = '/auth/jwt/sign-in?returnTo=/openProject/gantt';
+        }
+        
         return Promise.reject(error);
       }
     );
