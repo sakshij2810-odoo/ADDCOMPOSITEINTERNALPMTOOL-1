@@ -119,8 +119,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const { pagination } = state;
 
   // Calculate date range based on time period
-  const calculateDateRange = (period: TimePeriod): DateRange => {
-    const today = new Date();
+  const calculateDateRange = (period: TimePeriod, baseDate?: Date): DateRange => {
+    const today = baseDate ? new Date(baseDate) : new Date();
     today.setHours(0, 0, 0, 0);
     let start = new Date(today);
     let end = new Date(today);
@@ -616,13 +616,16 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                 else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() - 1);
                 else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() - 3);
                 else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() - 1);
-                setDateRange(calculateDateRange(timePeriod));
+                setDateRange(calculateDateRange(timePeriod, newDate));
               }}
             >
               Prev
             </Button>
 
-            <Button size="small" onClick={() => setDateRange(calculateDateRange(timePeriod))}>
+            <Button size="small" onClick={() => {
+              const today = new Date();
+              setDateRange(calculateDateRange(timePeriod, today));
+            }}>
               Today
             </Button>
 
@@ -636,13 +639,15 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                 else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() + 1);
                 else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() + 3);
                 else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() + 1);
-                setDateRange(calculateDateRange(timePeriod));
+                setDateRange(calculateDateRange(timePeriod, newDate));
               }}
             >
               Next
             </Button>
 
-            <Button size="small" startIcon={<RefreshIcon />} onClick={() => onPageChange(1)}>
+            <Button size="small" startIcon={<RefreshIcon />} onClick={() => {
+              onPageChange(1);
+            }}>
               Refresh
             </Button>
           </Stack>
