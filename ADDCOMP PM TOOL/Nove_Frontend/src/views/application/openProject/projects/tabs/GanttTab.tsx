@@ -52,6 +52,40 @@ interface DateRange {
   label: string;
 }
 
+/**
+ * Parse date string consistently without timezone issues
+ * Handles both ISO (2025-11-25) and MM/DD/YYYY formats
+ */
+const parseLocalDate = (dateStr: string | Date): Date => {
+  if (dateStr instanceof Date) return new Date(dateStr);
+  
+  let date: Date;
+  
+  if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+    // ISO format: 2025-11-25
+    const [year, month, day] = dateStr.split('T')[0].split('-').map(Number);
+    date = new Date(year, month - 1, day, 0, 0, 0, 0);
+  } else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(dateStr)) {
+    // MM/DD/YYYY format
+    const parts = dateStr.split('/');
+    const month = parseInt(parts[0], 10);
+    const day = parseInt(parts[1], 10);
+    const year = parseInt(parts[2], 10);
+    date = new Date(year, month - 1, day, 0, 0, 0, 0);
+  } else {
+    // Fallback to native parsing
+    date = new Date(dateStr);
+  }
+  
+  // Ensure valid date
+  if (isNaN(date.getTime())) {
+    console.warn(`❌ Failed to parse date: ${dateStr}`);
+    return new Date();
+  }
+  
+  return date;
+};
+
 export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = false }) => {
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
@@ -330,8 +364,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     return workPackages.filter((wp) => {
       if (wp.assigned_to_uuid !== memberUuid) return false;
       if (!wp.start_date || !wp.due_date) return false;
-      const wpEnd = new Date(wp.due_date);
-      return wpEnd >= dateRange.start && wpEnd <= dateRange.end;
+      const wpStart = parseLocalDate(wp.start_date);
+      const wpEnd = parseLocalDate(wp.due_date);
+      // Show task if it overlaps with date range
+      return wpStart <= dateRange.end && wpEnd >= dateRange.start;
     });
   };
 
@@ -339,9 +375,18 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const getBarPosition = (wp: WorkPackage) => {
     if (!wp.start_date || !wp.due_date) return null;
 
-    // Parse dates properly - handle ISO strings
-    const wpStart = new Date(wp.start_date);
-    const wpEnd = new Date(wp.due_date);
+    // Parse dates using consistent local date parsing (fixes timezone issues)
+    const wpStart = parseLocalDate(wp.start_date);
+    const wpEnd = parseLocalDate(wp.due_date);
+    
+    console.log(`📅 [GANTT] WP ${wp.id} dates:`, { 
+      input_start: wp.start_date, 
+      parsed_start: wpStart.toISOString().split('T')[0],
+      input_end: wp.due_date, 
+      parsed_end: wpEnd.toISOString().split('T')[0],
+      range_start: dateRange.start.toISOString().split('T')[0],
+      range_end: dateRange.end.toISOString().split('T')[0]
+    });
     
     // Ensure dates are valid
     if (isNaN(wpStart.getTime()) || isNaN(wpEnd.getTime())) {
@@ -349,7 +394,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       return null;
     }
 
-    // Check if work package is within date range
+    // Check if work package overlaps with date range (not just within)
     if (wpEnd < dateRange.start || wpStart > dateRange.end) {
       return null;
     }
