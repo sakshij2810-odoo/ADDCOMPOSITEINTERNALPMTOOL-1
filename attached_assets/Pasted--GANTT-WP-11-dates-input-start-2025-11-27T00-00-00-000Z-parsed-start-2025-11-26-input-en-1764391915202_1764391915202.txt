@@ -1,0 +1,63 @@
+ [GANTT] WP 11 dates: {input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-26', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-29', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 11: {wpStart: '2025-11-26', wpEnd: '2029-11-29', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 10 dates: {input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-26', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-29', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 10: {wpStart: '2025-11-26', wpEnd: '2029-11-29', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 7 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-12-31T00:00:00.000Z', parsed_end: '2025-12-30', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 7: {wpStart: '2025-11-24', wpEnd: '2025-12-30', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 3 dates: {input_start: '2025-10-01T00:00:00.000Z', parsed_start: '2025-09-30', input_end: '2026-02-24T00:00:00.000Z', parsed_end: '2026-02-23', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 3: {wpStart: '2025-09-30', wpEnd: '2026-02-23', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 1 dates: {input_start: '2025-09-08T00:00:00.000Z', parsed_start: '2025-09-07', input_end: '2026-01-28T00:00:00.000Z', parsed_end: '2026-01-27', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 1: {wpStart: '2025-09-07', wpEnd: '2026-01-27', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 9 dates: {input_start: '2025-02-03T00:00:00.000Z', parsed_start: '2025-02-02', input_end: '2025-12-24T00:00:00.000Z', parsed_end: '2025-12-23', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 9: {wpStart: '2025-02-02', wpEnd: '2025-12-23', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 8 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 8: {wpStart: '2025-11-24', wpEnd: '2025-11-24', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 6 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 6: {wpStart: '2025-11-24', wpEnd: '2025-11-24', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 5 dates: {input_start: '2025-09-15T00:00:00.000Z', parsed_start: '2025-09-14', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2025-11-23', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 5: {wpStart: '2025-09-14', wpEnd: '2025-11-24', rangeStart: '2025-11-23', rangeEnd: '2025-11-30', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 11 dates: {input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-26', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-29', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 11: {wpStart: '2025-11-26', wpEnd: '2029-11-29', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 10 dates: {input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-26', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-29', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 10: {wpStart: '2025-11-26', wpEnd: '2029-11-29', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 7 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-12-31T00:00:00.000Z', parsed_end: '2025-12-30', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 7: {wpStart: '2025-11-24', wpEnd: '2025-12-30', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 3 dates: {input_start: '2025-10-01T00:00:00.000Z', parsed_start: '2025-09-30', input_end: '2026-02-24T00:00:00.000Z', parsed_end: '2026-02-23', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 3: {wpStart: '2025-09-30', wpEnd: '2026-02-23', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 2 dates: {input_start: '2024-08-04T00:00:00.000Z', parsed_start: '2024-08-03', input_end: '2025-11-23T00:00:00.000Z', parsed_end: '2025-11-22', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 2: {wpStart: '2024-08-03', wpEnd: '2025-11-22', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2024, …}
+GanttTab.tsx:382 📅 [GANTT] WP 1 dates: {input_start: '2025-09-08T00:00:00.000Z', parsed_start: '2025-09-07', input_end: '2026-01-28T00:00:00.000Z', parsed_end: '2026-01-27', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 1: {wpStart: '2025-09-07', wpEnd: '2026-01-27', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 9 dates: {input_start: '2025-02-03T00:00:00.000Z', parsed_start: '2025-02-02', input_end: '2025-12-24T00:00:00.000Z', parsed_end: '2025-12-23', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 9: {wpStart: '2025-02-02', wpEnd: '2025-12-23', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 8 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 8: {wpStart: '2025-11-24', wpEnd: '2025-11-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 6 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 6: {wpStart: '2025-11-24', wpEnd: '2025-11-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 5 dates: {input_start: '2025-09-15T00:00:00.000Z', parsed_start: '2025-09-14', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 5: {wpStart: '2025-09-14', wpEnd: '2025-11-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 4 dates: {input_start: '2025-11-23T00:00:00.000Z', parsed_start: '2025-11-22', input_end: '2025-11-23T00:00:00.000Z', parsed_end: '2025-11-22', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 4: {wpStart: '2025-11-22', wpEnd: '2025-11-22', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:285 📏 [GANTT] Measured member heights: {08fa5aa9-e32e-42e8-ae7f-48c41fd3f0f8: 293, 470f7471-a2bf-0e95-d98b-85fb84c4144fd6ed9c6a: 133, bda874ae-e565-6e52-dcc4-84395b89e7fe54f36363: 120, 8b5929be-deb0-927b-c1ed-ab89894d1cf0d4c99069: 120, 42513a61-205c-45e3-9fa4-a642b75bd516: 120}
+GanttTab.tsx:382 📅 [GANTT] WP 11 dates: {input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-26', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-29', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 11: {wpStart: '2025-11-26', wpEnd: '2029-11-29', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 10 dates: {input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-26', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-29', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 10: {wpStart: '2025-11-26', wpEnd: '2029-11-29', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 7 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-12-31T00:00:00.000Z', parsed_end: '2025-12-30', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 7: {wpStart: '2025-11-24', wpEnd: '2025-12-30', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 3 dates: {input_start: '2025-10-01T00:00:00.000Z', parsed_start: '2025-09-30', input_end: '2026-02-24T00:00:00.000Z', parsed_end: '2026-02-23', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 3: {wpStart: '2025-09-30', wpEnd: '2026-02-23', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 2 dates: {input_start: '2024-08-04T00:00:00.000Z', parsed_start: '2024-08-03', input_end: '2025-11-23T00:00:00.000Z', parsed_end: '2025-11-22', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 2: {wpStart: '2024-08-03', wpEnd: '2025-11-22', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2024, …}
+GanttTab.tsx:382 📅 [GANTT] WP 1 dates: {input_start: '2025-09-08T00:00:00.000Z', parsed_start: '2025-09-07', input_end: '2026-01-28T00:00:00.000Z', parsed_end: '2026-01-27', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 1: {wpStart: '2025-09-07', wpEnd: '2026-01-27', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 9 dates: {input_start: '2025-02-03T00:00:00.000Z', parsed_start: '2025-02-02', input_end: '2025-12-24T00:00:00.000Z', parsed_end: '2025-12-23', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 9: {wpStart: '2025-02-02', wpEnd: '2025-12-23', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 8 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 8: {wpStart: '2025-11-24', wpEnd: '2025-11-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 6 dates: {input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-24', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 6: {wpStart: '2025-11-24', wpEnd: '2025-11-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 5 dates: {input_start: '2025-09-15T00:00:00.000Z', parsed_start: '2025-09-14', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-24', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 5: {wpStart: '2025-09-14', wpEnd: '2025-11-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:382 📅 [GANTT] WP 4 dates: {input_start: '2025-11-23T00:00:00.000Z', parsed_start: '2025-11-22', input_end: '2025-11-23T00:00:00.000Z', parsed_end: '2025-11-22', range_start: '2024-12-31', …}
+GanttTab.tsx:455 📊 [GANTT YEAR VIEW] WP 4: {wpStart: '2025-11-22', wpEnd: '2025-11-22', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}

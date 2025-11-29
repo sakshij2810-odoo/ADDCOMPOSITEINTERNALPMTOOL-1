@@ -53,8 +53,8 @@ interface DateRange {
 }
 
 /**
- * Parse date string consistently without timezone issues
- * Handles both ISO (2025-11-25) and MM/DD/YYYY formats
+ * Parse date string ONLY using the calendar date, ignoring timezone
+ * CRITICAL: Dates are stored as YYYY-MM-DD in database - display them exactly as-is
  */
 const parseLocalDate = (dateStr: string | Date): Date => {
   if (dateStr instanceof Date) return new Date(dateStr);
@@ -62,16 +62,23 @@ const parseLocalDate = (dateStr: string | Date): Date => {
   let date: Date;
   
   if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
-    // ISO format: 2025-11-25
-    const [year, month, day] = dateStr.split('T')[0].split('-').map(Number);
-    date = new Date(year, month - 1, day, 0, 0, 0, 0);
+    // ISO format: 2025-11-27T00:00:00.000Z or 2025-11-27
+    // Extract ONLY the date part (YYYY-MM-DD), ignore time and Z
+    const dateOnly = dateStr.split('T')[0]; // "2025-11-27"
+    const [year, month, day] = dateOnly.split('-').map(Number); // [2025, 11, 27]
+    
+    // Create as LOCAL date representing the same calendar date
+    // This ensures 2025-11-27 always displays as 2025-11-27 in Gantt
+    date = new Date(year, month - 1, day, 12, 0, 0, 0); // noon local time avoids DST issues
+    
+    console.log(`📅 [GANTT] Parsed: ${dateStr} → Local date: ${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
   } else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(dateStr)) {
     // MM/DD/YYYY format
     const parts = dateStr.split('/');
     const month = parseInt(parts[0], 10);
     const day = parseInt(parts[1], 10);
     const year = parseInt(parts[2], 10);
-    date = new Date(year, month - 1, day, 0, 0, 0, 0);
+    date = new Date(year, month - 1, day, 12, 0, 0, 0); // noon local time
   } else {
     // Fallback to native parsing
     date = new Date(dateStr);
@@ -379,13 +386,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     const wpStart = parseLocalDate(wp.start_date);
     const wpEnd = parseLocalDate(wp.due_date);
     
-    console.log(`📅 [GANTT] WP ${wp.id} dates:`, { 
+    console.log(`📅 [GANTT] WP ${wp.id}:`, { 
       input_start: wp.start_date, 
-      parsed_start: wpStart.toISOString().split('T')[0],
+      parsed_start: `${wpStart.getFullYear()}-${String(wpStart.getMonth() + 1).padStart(2, '0')}-${String(wpStart.getDate()).padStart(2, '0')}`,
       input_end: wp.due_date, 
-      parsed_end: wpEnd.toISOString().split('T')[0],
-      range_start: dateRange.start.toISOString().split('T')[0],
-      range_end: dateRange.end.toISOString().split('T')[0]
+      parsed_end: `${wpEnd.getFullYear()}-${String(wpEnd.getMonth() + 1).padStart(2, '0')}-${String(wpEnd.getDate()).padStart(2, '0')}`,
+      range_start: `${dateRange.start.getFullYear()}-${String(dateRange.start.getMonth() + 1).padStart(2, '0')}-${String(dateRange.start.getDate()).padStart(2, '0')}`,
+      range_end: `${dateRange.end.getFullYear()}-${String(dateRange.end.getMonth() + 1).padStart(2, '0')}-${String(dateRange.end.getDate()).padStart(2, '0')}`
     });
     
     // Ensure dates are valid
