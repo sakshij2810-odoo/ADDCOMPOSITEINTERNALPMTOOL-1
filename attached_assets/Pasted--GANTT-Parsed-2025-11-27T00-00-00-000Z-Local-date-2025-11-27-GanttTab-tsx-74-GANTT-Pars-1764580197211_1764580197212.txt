@@ -1,0 +1,188 @@
+📅 [GANTT] Parsed: 2025-11-27T00:00:00.000Z → Local date: 2025-11-27
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2029-11-30T00:00:00.000Z → Local date: 2029-11-30
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-27T00:00:00.000Z → Local date: 2025-11-27
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2029-11-30T00:00:00.000Z → Local date: 2029-11-30
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-12-31T00:00:00.000Z → Local date: 2025-12-31
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-10-01T00:00:00.000Z → Local date: 2025-10-01
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2026-02-24T00:00:00.000Z → Local date: 2026-02-24
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2024-08-04T00:00:00.000Z → Local date: 2024-08-04
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-09-08T00:00:00.000Z → Local date: 2025-09-08
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2026-01-28T00:00:00.000Z → Local date: 2026-01-28
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-02-03T00:00:00.000Z → Local date: 2025-02-03
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-12-24T00:00:00.000Z → Local date: 2025-12-24
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-09-15T00:00:00.000Z → Local date: 2025-09-15
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-27T00:00:00.000Z → Local date: 2025-11-27
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2029-11-30T00:00:00.000Z → Local date: 2029-11-30
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-27T00:00:00.000Z → Local date: 2025-11-27
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2029-11-30T00:00:00.000Z → Local date: 2029-11-30
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-12-31T00:00:00.000Z → Local date: 2025-12-31
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-10-01T00:00:00.000Z → Local date: 2025-10-01
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2026-02-24T00:00:00.000Z → Local date: 2026-02-24
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2024-08-04T00:00:00.000Z → Local date: 2024-08-04
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-09-08T00:00:00.000Z → Local date: 2025-09-08
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2026-01-28T00:00:00.000Z → Local date: 2026-01-28
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-27T00:00:00.000Z → Local date: 2025-11-27
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2029-11-30T00:00:00.000Z → Local date: 2029-11-30
+GanttTab.tsx:389 📅 [GANTT] WP 11: 
+{input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-27', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-30', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 11: 
+{wpStart: '2025-11-27', wpEnd: '2029-11-30', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-27T00:00:00.000Z → Local date: 2025-11-27
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2029-11-30T00:00:00.000Z → Local date: 2029-11-30
+GanttTab.tsx:389 📅 [GANTT] WP 10: 
+{input_start: '2025-11-27T00:00:00.000Z', parsed_start: '2025-11-27', input_end: '2029-11-30T00:00:00.000Z', parsed_end: '2029-11-30', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 10: 
+{wpStart: '2025-11-27', wpEnd: '2029-11-30', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-12-31T00:00:00.000Z → Local date: 2025-12-31
+GanttTab.tsx:389 📅 [GANTT] WP 7: 
+{input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-25', input_end: '2025-12-31T00:00:00.000Z', parsed_end: '2025-12-31', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 7: 
+{wpStart: '2025-11-25', wpEnd: '2025-12-31', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-10-01T00:00:00.000Z → Local date: 2025-10-01
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2026-02-24T00:00:00.000Z → Local date: 2026-02-24
+GanttTab.tsx:389 📅 [GANTT] WP 3: 
+{input_start: '2025-10-01T00:00:00.000Z', parsed_start: '2025-10-01', input_end: '2026-02-24T00:00:00.000Z', parsed_end: '2026-02-24', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 3: 
+{wpStart: '2025-10-01', wpEnd: '2026-02-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2024-08-04T00:00:00.000Z → Local date: 2024-08-04
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:389 📅 [GANTT] WP 2: 
+{input_start: '2024-08-04T00:00:00.000Z', parsed_start: '2024-08-04', input_end: '2025-11-23T00:00:00.000Z', parsed_end: '2025-11-23', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 2: 
+{wpStart: '2024-08-04', wpEnd: '2025-11-23', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2024, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-09-08T00:00:00.000Z → Local date: 2025-09-08
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2026-01-28T00:00:00.000Z → Local date: 2026-01-28
+GanttTab.tsx:389 📅 [GANTT] WP 1: 
+{input_start: '2025-09-08T00:00:00.000Z', parsed_start: '2025-09-08', input_end: '2026-01-28T00:00:00.000Z', parsed_end: '2026-01-28', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 1: 
+{wpStart: '2025-09-08', wpEnd: '2026-01-28', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-02-03T00:00:00.000Z → Local date: 2025-02-03
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-12-24T00:00:00.000Z → Local date: 2025-12-24
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-02-03T00:00:00.000Z → Local date: 2025-02-03
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-12-24T00:00:00.000Z → Local date: 2025-12-24
+GanttTab.tsx:389 📅 [GANTT] WP 9: 
+{input_start: '2025-02-03T00:00:00.000Z', parsed_start: '2025-02-03', input_end: '2025-12-24T00:00:00.000Z', parsed_end: '2025-12-24', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 9: 
+{wpStart: '2025-02-03', wpEnd: '2025-12-24', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:389 📅 [GANTT] WP 8: 
+{input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-25', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-25', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 8: 
+{wpStart: '2025-11-25', wpEnd: '2025-11-25', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:389 📅 [GANTT] WP 6: 
+{input_start: '2025-11-25T00:00:00.000Z', parsed_start: '2025-11-25', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-25', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 6: 
+{wpStart: '2025-11-25', wpEnd: '2025-11-25', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-09-15T00:00:00.000Z → Local date: 2025-09-15
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-09-15T00:00:00.000Z → Local date: 2025-09-15
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-25T00:00:00.000Z → Local date: 2025-11-25
+GanttTab.tsx:389 📅 [GANTT] WP 5: 
+{input_start: '2025-09-15T00:00:00.000Z', parsed_start: '2025-09-15', input_end: '2025-11-25T00:00:00.000Z', parsed_end: '2025-11-25', range_start: '2025-01-01', …}
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 5: 
+{wpStart: '2025-09-15', wpEnd: '2025-11-25', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:74 📅 [GANTT] Parsed: 2025-11-23T00:00:00.000Z → Local date: 2025-11-23
+GanttTab.tsx:389 📅 [GANTT] WP 4: 
+{input_start: '2025-11-23T00:00:00.000Z', parsed_start: '2025-11-23', input_end: '2025-11-23T00:00:00.000Z', parsed_end: '2025-11-23', range_start: '2025-01-01', …}
+input_end
+: 
+"2025-11-23T00:00:00.000Z"
+input_start
+: 
+"2025-11-23T00:00:00.000Z"
+parsed_end
+: 
+"2025-11-23"
+parsed_start
+: 
+"2025-11-23"
+range_end
+: 
+"2026-01-01"
+range_start
+: 
+"2025-01-01"
+[[Prototype]]
+: 
+Object
+GanttTab.tsx:462 📊 [GANTT YEAR VIEW] WP 4: 
+{wpStart: '2025-11-23', wpEnd: '2025-11-23', rangeStart: '2024-12-31', rangeEnd: '2025-12-31', startYear: 2025, …}
+dayFraction
+: 
+0.7333333333333333
+duration
+: 
+"0.20"
+endDayFraction
+: 
+0.7666666666666667
+endMonthIndex
+: 
+10
+endOffset
+: 
+"10.77"
+leftPx
+: 
+"644px"
+monthsFromStart
+: 
+10
+monthsToEnd
+: 
+10
+rangeEnd
+: 
+"2025-12-31"
+rangeStart
+: 
+"2024-12-31"
+rangeStartMonth
+: 
+0
+rangeStartYear
+: 
+2025
+startMonthIndex
+: 
+10
+startOffset
+: 
+"10.73"
+startYear
+: 
+2025
+widthPx
+: 
+"20px"
+wpEnd
+: 
+"2025-11-23"
+wpStart
+: 
+"2025-11-23"
+[[Prototype]]
+: 
+Object
