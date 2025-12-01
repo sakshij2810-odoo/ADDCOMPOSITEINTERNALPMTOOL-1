@@ -431,6 +431,26 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       const unitMs = 24 * 60 * 60 * 1000;
       startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
       duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
+      
+      // DEBUG LOGGING FOR QUARTER VIEW
+      console.log(`📊 [GANTT QUARTER] WP ${wp.id} (${wp.subject}):`, {
+        wpStart_str: wp.start_date,
+        wpStart_parsed: `${wpStart.getFullYear()}-${String(wpStart.getMonth() + 1).padStart(2, '0')}-${String(wpStart.getDate()).padStart(2, '0')} ${wpStart.getHours()}:00`,
+        wpEnd_str: wp.due_date,
+        wpEnd_parsed: `${wpEnd.getFullYear()}-${String(wpEnd.getMonth() + 1).padStart(2, '0')}-${String(wpEnd.getDate()).padStart(2, '0')} ${wpEnd.getHours()}:00`,
+        rangeStart: `${dateRange.start.getFullYear()}-${String(dateRange.start.getMonth() + 1).padStart(2, '0')}-${String(dateRange.start.getDate()).padStart(2, '0')} ${dateRange.start.getHours()}:00`,
+        rangeEnd: `${dateRange.end.getFullYear()}-${String(dateRange.end.getMonth() + 1).padStart(2, '0')}-${String(dateRange.end.getDate()).padStart(2, '0')} ${dateRange.end.getHours()}:00`,
+        timeMs: {
+          wpStart: wpStart.getTime(),
+          wpEnd: wpEnd.getTime(),
+          rangeStart: dateRange.start.getTime(),
+          timeDiff: wpStart.getTime() - dateRange.start.getTime()
+        },
+        startOffset: startOffset.toFixed(2),
+        duration: duration.toFixed(2),
+        leftPx: `${startOffset * cellWidth}px`,
+        widthPx: `${Math.max(20, duration * cellWidth)}px`
+      });
     } else if (timePeriod === 'year') {
       // Year view: use actual calendar month positions instead of 30-day average
       cellWidth = 60; // 60px per month
