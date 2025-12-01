@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import {
   Box,
   Card,
@@ -197,76 +197,80 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     setDateRange(calculateDateRange(timePeriod));
   }, [timePeriod]);
 
-  // Fetch project members and work packages
-  useEffect(() => {
-    const fetchGanttData = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        let membersData: ProjectMember[] = [];
-        let wpData: WorkPackage[] = [];
+  // Use ref to track selected work package for updates without causing refetch loops
+  const selectedWPRef = useRef<WorkPackage | null>(null);
+  selectedWPRef.current = selectedWP;
 
-        if (!isGlobalView && project?.project_uuid) {
-          // Fetch project members for per-project view
-          const membersResponse = await openProjectService.getProjectMembers(project.project_uuid);
-          if (membersResponse?.success) {
-            membersData = membersResponse.data || [];
-          }
+  // Fetch project members and work packages - extracted as useCallback for reuse
+  const fetchGanttData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      let membersData: ProjectMember[] = [];
+      let wpData: WorkPackage[] = [];
 
-          // Fetch work packages for this project
-          const wpResponse = await openProjectService.getWorkPackages(project.project_uuid, {
-            limit: pagination.rowsInPerPage,
-            offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
-          });
-          if (wpResponse?.success) {
-            wpData = wpResponse.data || [];
-          }
-        } else if (isGlobalView) {
-          // For global view, fetch all work packages
-          const wpResponse = await openProjectService.getAllWorkPackages({
-            limit: pagination.rowsInPerPage,
-            offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
-          });
-          if (wpResponse?.success) {
-            wpData = wpResponse.data || [];
-            // Extract unique members from work packages
-            const uniqueMembers = new Map<string, ProjectMember>();
-            wpData.forEach((wp) => {
-              if (wp.assigned_to_uuid) {
-                uniqueMembers.set(wp.assigned_to_uuid, {
-                  id: 0,
-                  project_id: wp.project_id || 0,
-                  user_uuid: wp.assigned_to_uuid,
-                  full_name: wp.assigned_to_name,
-                  photo: wp.assigned_to_photo,
-                });
-              }
-            });
-            membersData = Array.from(uniqueMembers.values());
-          }
+      if (!isGlobalView && project?.project_uuid) {
+        // Fetch project members for per-project view
+        const membersResponse = await openProjectService.getProjectMembers(project.project_uuid);
+        if (membersResponse?.success) {
+          membersData = membersResponse.data || [];
         }
 
-        setMembers(membersData);
-        
-        // DEBUG: Log all work package dates from API
-        console.log('🔍 [GANTT] All work packages from API:');
-        wpData.forEach((wp) => {
-          console.log(`  - ${wp.subject} (ID: ${wp.id}):`, {
-            start_date: wp.start_date,
-            due_date: wp.due_date,
-            assigned_to: wp.assigned_to_name
-          });
+        // Fetch work packages for this project
+        const wpResponse = await openProjectService.getWorkPackages(project.project_uuid, {
+          limit: pagination.rowsInPerPage,
+          offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
         });
-        
-        setWorkPackages(wpData);
-      } catch (err) {
-        console.error('❌ [GANTT] Error fetching data:', err);
-        setError('Failed to load Gantt chart data');
-      } finally {
-        setLoading(false);
+        if (wpResponse?.success) {
+          wpData = wpResponse.data || [];
+        }
+      } else if (isGlobalView) {
+        // For global view, fetch all work packages
+        const wpResponse = await openProjectService.getAllWorkPackages({
+          limit: pagination.rowsInPerPage,
+          offset: pagination.pageNumber * pagination.rowsInPerPage - pagination.rowsInPerPage,
+        });
+        if (wpResponse?.success) {
+          wpData = wpResponse.data || [];
+          // Extract unique members from work packages
+          const uniqueMembers = new Map<string, ProjectMember>();
+          wpData.forEach((wp) => {
+            if (wp.assigned_to_uuid) {
+              uniqueMembers.set(wp.assigned_to_uuid, {
+                id: 0,
+                project_id: wp.project_id || 0,
+                user_uuid: wp.assigned_to_uuid,
+                full_name: wp.assigned_to_name,
+                photo: wp.assigned_to_photo,
+              });
+            }
+          });
+          membersData = Array.from(uniqueMembers.values());
+        }
       }
-    };
 
+      setMembers(membersData);
+      setWorkPackages(wpData);
+      
+      // Update selectedWP with fresh data if drawer is open
+      const currentSelectedWP = selectedWPRef.current;
+      if (currentSelectedWP) {
+        const updatedWP = wpData.find(wp => wp.wp_uuid === currentSelectedWP.wp_uuid);
+        if (updatedWP) {
+          setSelectedWP(updatedWP);
+          setSelectedWorkPackage(updatedWP);
+        }
+      }
+    } catch (err) {
+      console.error('❌ [GANTT] Error fetching data:', err);
+      setError('Failed to load Gantt chart data');
+    } finally {
+      setLoading(false);
+    }
+  }, [isGlobalView, project?.project_uuid, pagination]);
+
+  // Initial fetch and refetch when dependencies change
+  useEffect(() => {
     if (isGlobalView || project?.project_uuid) {
       fetchGanttData();
     }
@@ -1223,8 +1227,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           open={dialogOpen}
           workPackage={selectedWorkPackage}
           project={project || { project_uuid: selectedWorkPackage.project_uuid } as any}
-          onClose={() => {
+          onClose={(success) => {
             setDialogOpen(false);
+            // Always refresh after dialog closes to get latest data
+            // This updates both the Gantt bars and the drawer content
             fetchGanttData();
           }}
         />

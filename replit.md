@@ -20,6 +20,9 @@ This project is an internal project management (PM) tool for Addcomposites, desi
 - Column widths are: Week (140px), Year (100px), Today (50px), Month (50px), Quarter (35px)
 - Backend now explicitly formats dates as YYYY-MM-DD strings to prevent timezone-related issues
 - Added `formatDateForResponse()` and `formatWorkPackageDates()` utilities in backend workPackages.js
+- **FIXED: Immediate reflection of work package updates** - After editing a work package from Gantt view, both the Gantt bars and drawer content update automatically without needing page refresh
+- Extracted `fetchGanttData()` as `useCallback` for reusable data refresh
+- Used `useRef` to track selected work package and update it with fresh data after API fetch
 
 **Recent Improvements (Nov 25, 2025 - Session 2):**
 - Integrated employee profile images in Gantt member cards using standardized `getEmployeePhoto()` utility
