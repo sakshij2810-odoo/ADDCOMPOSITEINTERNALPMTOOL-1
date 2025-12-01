@@ -391,21 +391,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   };
 
   // Calculate bar position and width
+  // CRITICAL: Must use getColumnWidth() to match the actual rendered column widths
   const getBarPosition = (wp: WorkPackage) => {
     if (!wp.start_date || !wp.due_date) return null;
 
     // Parse dates using consistent local date parsing (fixes timezone issues)
     const wpStart = parseLocalDate(wp.start_date);
     const wpEnd = parseLocalDate(wp.due_date);
-    
-    console.log(`📅 [GANTT] WP ${wp.id}:`, { 
-      input_start: wp.start_date, 
-      parsed_start: `${wpStart.getFullYear()}-${String(wpStart.getMonth() + 1).padStart(2, '0')}-${String(wpStart.getDate()).padStart(2, '0')}`,
-      input_end: wp.due_date, 
-      parsed_end: `${wpEnd.getFullYear()}-${String(wpEnd.getMonth() + 1).padStart(2, '0')}-${String(wpEnd.getDate()).padStart(2, '0')}`,
-      range_start: `${dateRange.start.getFullYear()}-${String(dateRange.start.getMonth() + 1).padStart(2, '0')}-${String(dateRange.start.getDate()).padStart(2, '0')}`,
-      range_end: `${dateRange.end.getFullYear()}-${String(dateRange.end.getMonth() + 1).padStart(2, '0')}-${String(dateRange.end.getDate()).padStart(2, '0')}`
-    });
     
     // Ensure dates are valid
     if (isNaN(wpStart.getTime()) || isNaN(wpEnd.getTime())) {
@@ -418,61 +410,41 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       return null;
     }
 
-    let cellWidth = 0;
+    // Use the SAME column width as the rendered grid columns
+    // This is critical for correct positioning - must match getColumnWidth()
+    const columnWidth = getColumnWidth();
     let startOffset = 0;
     let duration = 0;
 
     if (timePeriod === 'today') {
-      cellWidth = 20; // 20px per hour
+      // Today view: columns are hours (getColumnWidth() returns 50px per hour)
       const unitMs = 60 * 60 * 1000;
       startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
       duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
     } else if (timePeriod === 'week') {
-      cellWidth = 90; // 90px per day
+      // Week view: columns are days (getColumnWidth() returns 140px per day)
       const unitMs = 24 * 60 * 60 * 1000;
       startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
       duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
     } else if (timePeriod === 'month') {
-      cellWidth = 40; // 40px per day
+      // Month view: columns are days (getColumnWidth() returns 50px per day)
       const unitMs = 24 * 60 * 60 * 1000;
       startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
       duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
     } else if (timePeriod === 'quarter') {
-      cellWidth = 8; // 8px per day
+      // Quarter view: columns are days (getColumnWidth() returns 35px per day)
       const unitMs = 24 * 60 * 60 * 1000;
       startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
       duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
-      
-      // DEBUG LOGGING FOR QUARTER VIEW
-      console.log(`📊 [GANTT QUARTER] WP ${wp.id} (${wp.subject}):`, {
-        wpStart_str: wp.start_date,
-        wpStart_parsed: `${wpStart.getFullYear()}-${String(wpStart.getMonth() + 1).padStart(2, '0')}-${String(wpStart.getDate()).padStart(2, '0')} ${wpStart.getHours()}:00`,
-        wpEnd_str: wp.due_date,
-        wpEnd_parsed: `${wpEnd.getFullYear()}-${String(wpEnd.getMonth() + 1).padStart(2, '0')}-${String(wpEnd.getDate()).padStart(2, '0')} ${wpEnd.getHours()}:00`,
-        rangeStart: `${dateRange.start.getFullYear()}-${String(dateRange.start.getMonth() + 1).padStart(2, '0')}-${String(dateRange.start.getDate()).padStart(2, '0')} ${dateRange.start.getHours()}:00`,
-        rangeEnd: `${dateRange.end.getFullYear()}-${String(dateRange.end.getMonth() + 1).padStart(2, '0')}-${String(dateRange.end.getDate()).padStart(2, '0')} ${dateRange.end.getHours()}:00`,
-        timeMs: {
-          wpStart: wpStart.getTime(),
-          wpEnd: wpEnd.getTime(),
-          rangeStart: dateRange.start.getTime(),
-          timeDiff: wpStart.getTime() - dateRange.start.getTime()
-        },
-        startOffset: startOffset.toFixed(2),
-        duration: duration.toFixed(2),
-        leftPx: `${startOffset * cellWidth}px`,
-        widthPx: `${Math.max(20, duration * cellWidth)}px`
-      });
     } else if (timePeriod === 'year') {
-      // Year view: use actual calendar month positions instead of 30-day average
-      cellWidth = 60; // 60px per month
-      
-      // Calculate actual month offset
-      const startMonthIndex = wpStart.getMonth(); // 0-11
+      // Year view: columns are months (getColumnWidth() returns 100px per month)
+      // Use actual calendar month positions instead of 30-day average
+      const startMonthIndex = wpStart.getMonth();
       const startYear = wpStart.getFullYear();
       const rangeStartYear = dateRange.start.getFullYear();
-      const rangeStartMonth = dateRange.start.getMonth(); // Should be 0 for Jan
+      const rangeStartMonth = dateRange.start.getMonth();
       
-      // IMPORTANT: Count months from the range start month (not year start!)
+      // Count months from the range start month
       const monthsFromStart = (startYear - rangeStartYear) * 12 + (startMonthIndex - rangeStartMonth);
       
       // Add fractional days within the start month
@@ -490,32 +462,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       const endOffset = monthsToEnd + endDayFraction;
       
       duration = Math.max(0.2, endOffset - startOffset);
-      
-      console.log(`📊 [GANTT YEAR VIEW] WP ${wp.id}:`, {
-        wpStart: wpStart.toISOString().split('T')[0],
-        wpEnd: wpEnd.toISOString().split('T')[0],
-        rangeStart: dateRange.start.toISOString().split('T')[0],
-        rangeEnd: dateRange.end.toISOString().split('T')[0],
-        startYear,
-        startMonthIndex,
-        rangeStartYear,
-        rangeStartMonth,
-        monthsFromStart,
-        dayFraction,
-        startOffset: startOffset.toFixed(2),
-        endMonthIndex,
-        monthsToEnd,
-        endDayFraction,
-        endOffset: endOffset.toFixed(2),
-        duration: duration.toFixed(2),
-        leftPx: `${startOffset * cellWidth}px`,
-        widthPx: `${Math.max(20, duration * cellWidth)}px`
-      });
     }
 
     return {
-      left: `${startOffset * cellWidth}px`,
-      width: `${Math.max(20, duration * cellWidth)}px`,
+      left: `${startOffset * columnWidth}px`,
+      width: `${Math.max(20, duration * columnWidth)}px`,
     };
   };
 

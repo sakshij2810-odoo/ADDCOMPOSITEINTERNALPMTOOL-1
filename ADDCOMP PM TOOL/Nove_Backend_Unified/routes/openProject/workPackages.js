@@ -34,6 +34,47 @@ const normalizeDateToISO = (dateStr) => {
   return null;
 };
 
+/**
+ * Format a Date object or date string to YYYY-MM-DD format
+ * CRITICAL: This prevents timezone issues by extracting just the date components
+ * The pg driver converts PostgreSQL DATE to JavaScript Date at midnight LOCAL time
+ * This function ensures we always return the LOCAL date as intended
+ */
+const formatDateForResponse = (date) => {
+  if (!date) return null;
+  
+  if (date instanceof Date) {
+    // Use LOCAL date components, not UTC
+    // This is critical because pg converts DATE to Date at midnight local time
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+  
+  // If it's already a string, normalize it
+  if (typeof date === 'string') {
+    return normalizeDateToISO(date);
+  }
+  
+  return null;
+};
+
+/**
+ * Format work package dates before sending in API response
+ * This ensures all dates are returned as clean YYYY-MM-DD strings
+ */
+const formatWorkPackageDates = (wp) => {
+  return {
+    ...wp,
+    start_date: formatDateForResponse(wp.start_date),
+    due_date: formatDateForResponse(wp.due_date),
+    closed_on: formatDateForResponse(wp.closed_on),
+    create_ts: wp.create_ts, // Keep timestamps as-is
+    update_ts: wp.update_ts
+  };
+};
+
 // Get all work packages across all projects (global view)
 router.get('/work-packages', authenticateToken, async (req, res) => {
   console.log('📋 [WORK PACKAGES] Get all work packages request received');
@@ -170,10 +211,24 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
       ${whereClause}
     `, params);
     
-    const workPackages = result.rows;
+    const workPackagesRaw = result.rows;
     const total = parseInt(countResult.rows[0].total);
     
+    // Format dates to prevent timezone issues - CRITICAL for Gantt display
+    const workPackages = workPackagesRaw.map(formatWorkPackageDates);
+    
     console.log(`✅ [WORK PACKAGES] Retrieved ${workPackages.length} work packages (total: ${total})`);
+    
+    // DEBUG: Log date formats for work1 specifically
+    const work1 = workPackages.find(wp => wp.subject === 'work1' || wp.id === 7);
+    if (work1) {
+      console.log(`📅 [DEBUG DATES] work1 after formatting:`, {
+        id: work1.id,
+        subject: work1.subject,
+        start_date: work1.start_date,
+        due_date: work1.due_date
+      });
+    }
     
     res.json(formatPaginatedResponse({
       items: workPackages,
@@ -325,8 +380,11 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
       WHERE ${whereClause}
     `, params);
     
-    const workPackages = result.rows;
+    const workPackagesRaw = result.rows;
     const total = parseInt(countResult.rows[0].total);
+    
+    // Format dates to prevent timezone issues - CRITICAL for Gantt display
+    const workPackages = workPackagesRaw.map(formatWorkPackageDates);
     
     console.log(`✅ [WORK PACKAGES] Retrieved ${workPackages.length} work packages (total: ${total})`);
     
@@ -467,10 +525,13 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
       return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
     }
     
-    console.log(`✅ [WORK PACKAGES] Work package found: ${result.rows[0].subject}`);
+    // Format dates to prevent timezone issues
+    const workPackage = formatWorkPackageDates(result.rows[0]);
+    
+    console.log(`✅ [WORK PACKAGES] Work package found: ${workPackage.subject}`);
     res.json({
       success: true,
-      data: result.rows[0]
+      data: workPackage
     });
   } catch (error) {
     console.error('❌ [WORK PACKAGES] Error fetching work package:', error);

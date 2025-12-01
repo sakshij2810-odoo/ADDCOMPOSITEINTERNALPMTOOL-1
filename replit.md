@@ -2,7 +2,7 @@
 
 This project is an internal project management (PM) tool for Addcomposites, designed to replace their existing Odoo-based system. Its primary purpose is human resource optimization through AI-powered daily task generation, simplified mobile-first interfaces, and deep integration with the Google ecosystem (Drive, Calendar, Meet, Chat). The tool aims to ensure every employee has 1-3 clear daily tasks while providing comprehensive project management capabilities for managers. The business vision is to streamline operations, improve employee productivity, and enhance communication within the organization. A new initiative involves the clean room reimplementation of OpenProject features to provide comprehensive enterprise-grade project management capabilities, built from scratch to maintain NOVE's proprietary license while using OpenProject as a reference.
 
-## Current Status (Nov 25, 2025)
+## Current Status (Dec 1, 2025)
 
 **✅ Phase 3: Gantt Charts & Timeline - Foundation Layer 1 Complete**
 - Visual timeline rendering with gantt-task-react v0.3.9
@@ -13,6 +13,13 @@ This project is an internal project management (PM) tool for Addcomposites, desi
 - Member cards dynamically matched to section heights using ResizeObserver
 - Bug fixed: Changed useMemo → useEffect for proper state management
 - Overall project: 16.6% complete (58/348 features)
+
+**Critical Bug Fix (Dec 1, 2025):**
+- **FIXED: Gantt bars now display at correct calendar positions** - Root cause was mismatched pixel widths between bar position calculation and column rendering
+- Bar position calculation in `getBarPosition()` now uses `getColumnWidth()` instead of hardcoded values
+- Column widths are: Week (140px), Year (100px), Today (50px), Month (50px), Quarter (35px)
+- Backend now explicitly formats dates as YYYY-MM-DD strings to prevent timezone-related issues
+- Added `formatDateForResponse()` and `formatWorkPackageDates()` utilities in backend workPackages.js
 
 **Recent Improvements (Nov 25, 2025 - Session 2):**
 - Integrated employee profile images in Gantt member cards using standardized `getEmployeePhoto()` utility
