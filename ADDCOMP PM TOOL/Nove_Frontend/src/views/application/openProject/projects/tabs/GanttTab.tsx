@@ -128,7 +128,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   // Calculate date range based on time period
   const calculateDateRange = (period: TimePeriod, baseDate?: Date): DateRange => {
     const today = baseDate ? new Date(baseDate) : new Date();
-    today.setHours(0, 0, 0, 0);
+    today.setHours(12, 0, 0, 0); // CRITICAL: Use NOON to match parseLocalDate behavior
     let start = new Date(today);
     let end = new Date(today);
     let label = 'Today';
@@ -146,21 +146,22 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         const day = today.getDay();
         const diff = today.getDate() - day + (day === 0 ? -6 : 1);
         start = new Date(today.setDate(diff));
+        start.setHours(12, 0, 0, 0); // Ensure noon time
         end = new Date(start);
         end.setDate(end.getDate() + 7);
         label = `This Week (${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${new Date(end.getTime() - 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
         break;
       }
       case 'month': {
-        start = new Date(today.getFullYear(), today.getMonth(), 1);
-        end = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        start = new Date(today.getFullYear(), today.getMonth(), 1, 12, 0, 0, 0);
+        end = new Date(today.getFullYear(), today.getMonth() + 1, 1, 12, 0, 0, 0);
         label = `${start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
         break;
       }
       case 'quarter': {
         const quarter = Math.floor(today.getMonth() / 3);
-        start = new Date(today.getFullYear(), quarter * 3, 1);
-        end = new Date(today.getFullYear(), (quarter + 1) * 3, 1);
+        start = new Date(today.getFullYear(), quarter * 3, 1, 12, 0, 0, 0);
+        end = new Date(today.getFullYear(), (quarter + 1) * 3, 1, 12, 0, 0, 0);
         const monthNames = [
           'Jan',
           'Feb',
@@ -181,8 +182,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         break;
       }
       case 'year': {
-        start = new Date(today.getFullYear(), 0, 1);
-        end = new Date(today.getFullYear() + 1, 0, 1);
+        start = new Date(today.getFullYear(), 0, 1, 12, 0, 0, 0);
+        end = new Date(today.getFullYear() + 1, 0, 1, 12, 0, 0, 0);
         label = `${today.getFullYear()}`;
         break;
       }
