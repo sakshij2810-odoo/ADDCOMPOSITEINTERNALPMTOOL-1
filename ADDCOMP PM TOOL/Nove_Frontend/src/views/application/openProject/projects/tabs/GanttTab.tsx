@@ -247,6 +247,17 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         }
 
         setMembers(membersData);
+        
+        // DEBUG: Log all work package dates from API
+        console.log('🔍 [GANTT] All work packages from API:');
+        wpData.forEach((wp) => {
+          console.log(`  - ${wp.subject} (ID: ${wp.id}):`, {
+            start_date: wp.start_date,
+            due_date: wp.due_date,
+            assigned_to: wp.assigned_to_name
+          });
+        });
+        
         setWorkPackages(wpData);
       } catch (err) {
         console.error('❌ [GANTT] Error fetching data:', err);
