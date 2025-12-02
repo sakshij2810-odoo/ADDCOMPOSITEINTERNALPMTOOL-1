@@ -17,7 +17,7 @@ import { BoardColumnHeader } from '../components/BoardColumnHeader/BoardColumnHe
 import { WorkPackage } from 'src/services/openProjectService';
 import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
-import { OPEN_PROJECT_PATHS } from 'src/views/application/openProject/paths';
+import { main_app_routes } from 'src/routes/paths';
 
 export interface BoardProps {
   projectUuid?: string;
@@ -61,7 +61,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
 
   const handleCardClick = useCallback((workPackage: WorkPackage) => {
     if (workPackage.wp_uuid && workPackage.project_uuid) {
-      navigate(OPEN_PROJECT_PATHS.WORK_PACKAGE_DETAIL(workPackage.project_uuid, workPackage.wp_uuid));
+      navigate(main_app_routes.app.openProjects.projectDetail.workPackageDetail(workPackage.project_uuid, workPackage.wp_uuid));
     }
   }, [navigate]);
 
@@ -176,7 +176,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
                     title={column.name}
                     color={column.color}
                     count={column.workPackages.length}
-                    onAddClick={() => handleAddClick(column)}
+                    onAddClick={projectUuid ? () => handleAddClick(column) : undefined}
                   />
                   <Droppable droppableId={column.id}>
                     {(provided: any, snapshot: any) => (

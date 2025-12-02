@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Container, Stack } from '@mui/material';
+import { Box, Typography, Container, Stack, Alert } from '@mui/material';
 import { ViewKanban as BoardsIcon } from '@mui/icons-material';
 import { Board } from './Board/Board';
 
@@ -18,6 +18,10 @@ export const BoardsView: React.FC = () => {
             </Typography>
           </Box>
         </Box>
+
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Viewing work packages from all projects. To add new work packages, navigate to a specific project's board view.
+        </Alert>
 
         <Board isGlobalView={true} />
       </Stack>

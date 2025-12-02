@@ -81,29 +81,16 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
   }, [projectUuid, isGlobalView]);
 
   const organizeIntoColumns = useCallback((workPackages: WorkPackage[], statuses: any[]): BoardColumn[] => {
-    const openStatuses = statuses.filter(s => !s.is_closed);
-    const closedStatuses = statuses.filter(s => s.is_closed);
+    const sortedStatuses = [...statuses].sort((a, b) => (a.position || 0) - (b.position || 0));
 
-    const columns: BoardColumn[] = openStatuses.map(status => ({
+    const columns: BoardColumn[] = sortedStatuses.map(status => ({
       id: status.id.toString(),
       name: status.name,
-      color: status.color,
+      color: status.color || (status.is_closed ? '#4caf50' : '#2196f3'),
       statusId: status.id,
-      isClosed: false,
+      isClosed: status.is_closed || false,
       workPackages: workPackages.filter(wp => wp.status_id === status.id),
     }));
-
-    if (closedStatuses.length > 0) {
-      const closedStatusIds = closedStatuses.map(s => s.id);
-      columns.push({
-        id: 'closed',
-        name: 'Completed',
-        color: '#4caf50',
-        statusId: closedStatuses[0]?.id || 0,
-        isClosed: true,
-        workPackages: workPackages.filter(wp => closedStatusIds.includes(wp.status_id!)),
-      });
-    }
 
     return columns;
   }, []);
@@ -163,13 +150,22 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
 
     if (!sourceColumn || !destColumn) return;
 
-    const [movedWp] = sourceColumn.workPackages.splice(source.index, 1);
+    const sourceWps = [...sourceColumn.workPackages];
+    const [movedWp] = sourceWps.splice(source.index, 1);
+    sourceColumn.workPackages = sourceWps;
     
     if (sourceColumnId === destColumnId) {
       sourceColumn.workPackages.splice(destination.index, 0, movedWp);
     } else {
-      const updatedWp = { ...movedWp, status_id: destColumn.statusId };
-      destColumn.workPackages.splice(destination.index, 0, updatedWp);
+      const updatedWp = {
+        ...movedWp,
+        status_id: destColumn.statusId,
+        status_name: destColumn.name,
+        status_is_closed: destColumn.isClosed,
+      };
+      const destWps = [...destColumn.workPackages];
+      destWps.splice(destination.index, 0, updatedWp);
+      destColumn.workPackages = destWps;
     }
 
     setBoardState(prev => ({ ...prev, columns: newColumns }));
