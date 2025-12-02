@@ -128,13 +128,21 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
 
   const debouncedOtherProps = useDebounceForObject(otherCustomStateProperties, 500);
 
+  // Re-fetch when viewType changes (navigating between All/Active/My/Favourite/Archived)
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      fetchProjects().then(() => {
-        hasCompletedInitialFetch.current = true;
-      });
-      return;
+    console.log(`📁 [ProjectsListView] viewType changed to: ${viewType}, config:`, config);
+    // Reset to page 1 and fetch with new filters
+    if (pagination.pageNumber !== 1) {
+      onPageChange(1);
+    }
+    fetchProjects().then(() => {
+      hasCompletedInitialFetch.current = true;
+    });
+  }, [viewType]);
+
+  useEffect(() => {
+    if (!hasCompletedInitialFetch.current) {
+      return; // Skip until initial fetch is complete
     }
 
     if (pagination.pageNumber !== 1) {
@@ -175,8 +183,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
       // For my_projects: use viewType's setting OR the toggle button state
       const effectiveMyProjects = viewMyProjects || debouncedOtherProps.my_projects;
 
-      // Fetch projects (only fetch status counts for 'all' view where tabs are shown)
-      const projectsPromise = openProjectService.getProjects({
+      const requestParams = {
         search: debouncedOtherProps.search || undefined,
         status: effectiveStatus,
         my_projects: effectiveMyProjects ? 'true' : undefined,
@@ -184,7 +191,12 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         sort_by: debouncedOtherProps.sort_by,
         limit: pagination.rowsInPerPage,
         offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
-      });
+      };
+      
+      console.log(`📁 [ProjectsListView] Fetching projects with params:`, requestParams);
+
+      // Fetch projects (only fetch status counts for 'all' view where tabs are shown)
+      const projectsPromise = openProjectService.getProjects(requestParams);
       
       // Only fetch status counts for 'all' view (where tabs are displayed)
       const countsPromise = viewType === 'all' 
