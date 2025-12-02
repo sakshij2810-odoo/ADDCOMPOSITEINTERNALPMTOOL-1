@@ -1,7 +1,7 @@
 import { Box, Grid, Stack, Typography, Menu, MenuItem as MuiMenuItem } from '@mui/material';
 import React, { useState, useCallback } from 'react';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import { PageContainer } from 'src/components/container/PageContainer';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
@@ -13,11 +13,11 @@ import { useWorkPackageBoard, BoardColumn } from '../hooks/useWorkPackageBoard';
 import { WorkPackageCard } from '../components/WorkPackageCard/WorkPackageCard';
 import { WorkPackageQuickDialog } from '../dialogs/WorkPackageQuickDialog';
 import { BoardColumnHeader } from '../components/BoardColumnHeader/BoardColumnHeader';
+import { WorkPackageDrawer } from '../../projects/drawer/WorkPackageDrawer';
 
 import { WorkPackage } from 'src/services/openProjectService';
 import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
-import { main_app_routes } from 'src/routes/paths';
 
 export interface BoardProps {
   projectUuid?: string;
@@ -26,7 +26,6 @@ export interface BoardProps {
 
 export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGlobalView = false }) => {
   const params = useParams<{ projectUuid: string }>();
-  const navigate = useNavigate();
   const dispatch = useDispatchWrapper();
   
   const projectUuid = propProjectUuid || params.projectUuid;
@@ -42,6 +41,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     handleDragEnd,
     loadBoard,
     createWorkPackage,
+    updateWorkPackage,
     deleteWorkPackage,
   } = useWorkPackageBoard({ projectUuid, isGlobalView });
 
@@ -49,6 +49,8 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
   const [defaultStatusId, setDefaultStatusId] = useState<number | undefined>(undefined);
   const [editWorkPackage, setEditWorkPackage] = useState<WorkPackage | null>(null);
   const [deleteConfirmWp, setDeleteConfirmWp] = useState<WorkPackage | null>(null);
+  const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
+  const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [contextMenu, setContextMenu] = useState<{
     anchorEl: HTMLElement | null;
     workPackage: WorkPackage | null;
@@ -60,10 +62,9 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
   }, []);
 
   const handleCardClick = useCallback((workPackage: WorkPackage) => {
-    if (workPackage.wp_uuid && workPackage.project_uuid) {
-      navigate(main_app_routes.app.openProjects.projectDetail.workPackageDetail(workPackage.project_uuid, workPackage.wp_uuid));
-    }
-  }, [navigate]);
+    setSelectedWP(workPackage);
+    setDetailsDrawerOpen(true);
+  }, []);
 
   const handleMenuClick = useCallback((event: React.MouseEvent<HTMLElement>, workPackage: WorkPackage) => {
     event.stopPropagation();
@@ -91,29 +92,39 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
 
   const handleViewDetails = useCallback(() => {
     if (contextMenu.workPackage) {
-      handleCardClick(contextMenu.workPackage);
+      setSelectedWP(contextMenu.workPackage);
+      setDetailsDrawerOpen(true);
     }
     handleMenuClose();
-  }, [contextMenu.workPackage, handleCardClick, handleMenuClose]);
+  }, [contextMenu.workPackage, handleMenuClose]);
 
   const handleCreateSave = useCallback(async (data: any) => {
     try {
-      await createWorkPackage(data);
-      dispatch(showMessage({
-        type: 'success',
-        message: 'Work package created successfully',
-        displayAs: 'snackbar',
-      }));
+      if (editWorkPackage?.wp_uuid) {
+        await updateWorkPackage(editWorkPackage.wp_uuid, data);
+        dispatch(showMessage({
+          type: 'success',
+          message: 'Work package updated successfully',
+          displayAs: 'snackbar',
+        }));
+      } else {
+        await createWorkPackage(data);
+        dispatch(showMessage({
+          type: 'success',
+          message: 'Work package created successfully',
+          displayAs: 'snackbar',
+        }));
+      }
       setCreateDialogOpen(false);
       setEditWorkPackage(null);
     } catch (err: any) {
       dispatch(showMessage({
         type: 'error',
-        message: err.message || 'Failed to create work package',
+        message: err.message || (editWorkPackage ? 'Failed to update work package' : 'Failed to create work package'),
         displayAs: 'snackbar',
       }));
     }
-  }, [createWorkPackage, dispatch]);
+  }, [editWorkPackage, createWorkPackage, updateWorkPackage, dispatch]);
 
   const handleConfirmDelete = useCallback(async () => {
     if (!deleteConfirmWp?.wp_uuid) return;
@@ -270,6 +281,26 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
             Are you sure you want to delete "{deleteConfirmWp?.subject}"? This action cannot be undone.
           </Typography>
         </Dialog>
+
+        <WorkPackageDrawer
+          open={detailsDrawerOpen}
+          onClose={() => setDetailsDrawerOpen(false)}
+          workPackage={selectedWP}
+          projectId={isGlobalView ? selectedWP?.project_uuid || '' : projectUuid || ''}
+          onDelete={() => {
+            loadBoard();
+          }}
+          onRefresh={() => {
+            loadBoard();
+          }}
+          onEdit={() => {
+            if (selectedWP) {
+              setEditWorkPackage(selectedWP);
+              setDetailsDrawerOpen(false);
+              setCreateDialogOpen(true);
+            }
+          }}
+        />
       </PageContainer>
     </PageLoader>
   );

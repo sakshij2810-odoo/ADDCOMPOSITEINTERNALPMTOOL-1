@@ -211,6 +211,29 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
     }
   }, [projectUuid, loadBoard]);
 
+  const updateWorkPackage = useCallback(async (wpUuid: string, data: {
+    subject?: string;
+    description?: string;
+    type_id?: number;
+    status_id?: number;
+    priority_id?: number;
+    assigned_to_uuid?: string;
+    start_date?: string;
+    due_date?: string;
+  }) => {
+    try {
+      const response = await openProjectService.updateWorkPackage(wpUuid, data);
+      if (response.success) {
+        await loadBoard();
+        return response.data;
+      }
+      throw new Error(response.message || 'Failed to update work package');
+    } catch (error: any) {
+      console.error('Failed to update work package:', error);
+      throw error;
+    }
+  }, [loadBoard]);
+
   const deleteWorkPackage = useCallback(async (wpUuid: string) => {
     try {
       const response = await openProjectService.deleteWorkPackage(wpUuid);
@@ -232,6 +255,7 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
     handleDragEnd,
     loadBoard,
     createWorkPackage,
+    updateWorkPackage,
     deleteWorkPackage,
   };
 };
