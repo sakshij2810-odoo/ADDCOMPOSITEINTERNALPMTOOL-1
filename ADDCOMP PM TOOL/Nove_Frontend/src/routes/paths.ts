@@ -45,33 +45,46 @@ export const main_app_routes = {
     // Open Project Management routes
     openProjects: {
       root: `${ROOTS.MAIN}/openProjects`,
-      dashboard: `${ROOTS.MAIN}/openProjects/dashboard`,
-      projectList: `${ROOTS.MAIN}/openProjects/projects-list`,
-      ActiveProjectList: `${ROOTS.MAIN}/openProjects/projects-list/active`,
-      MyProjectList: `${ROOTS.MAIN}/openProjects/projects-list/my`,
-      FavouriteProjectList: `${ROOTS.MAIN}/openProjects/projects-list/favourite`,
-      ArchivedProjectList: `${ROOTS.MAIN}/openProjects/projects-list/archived`,
+
+      // Projects submodules
+
+      projects: {
+        root: `${ROOTS.MAIN}/projects`,
+        AllProjects: `${ROOTS.MAIN}/projects/all`,
+        ActiveProjectList: `${ROOTS.MAIN}/projects/active`,
+        MyProjectList: `${ROOTS.MAIN}/projects/my`,
+        FavouriteProjectList: `${ROOTS.MAIN}/projects/favourite`,
+        ArchivedProjectList: `${ROOTS.MAIN}/projects/archived`,
+      },
+
+      workpackages: {
+        root: `${ROOTS.MAIN}/workpackages`,
+        AllWorkPackages: `${ROOTS.MAIN}/workpackages/all`,
+        RecentlyCreatedWorkPackages: `${ROOTS.MAIN}/workpackages/recently-created`,
+        OverdueWorkPackages: `${ROOTS.MAIN}/workpackages/overdue`,
+        CreatedbyMeWorkPackages: `${ROOTS.MAIN}/workpackages/created-by-me`,
+        AssignedtoMeWorkPackages: `${ROOTS.MAIN}/workpackages/assigned-to-me`,
+        SharedwithUsersWorkPackages: `${ROOTS.MAIN}/workpackages/shared-with-users`,
+        SharedwithMeWorkPackages: `${ROOTS.MAIN}/workpackages/shared-with-me`,
+        LatestActivityWorkPackages: `${ROOTS.MAIN}/workpackages/latest-activity`,
+      },
+
+      gantt: {
+        root: `${ROOTS.MAIN}/gantt`,
+        AllOpen: `${ROOTS.MAIN}/gantt/all-open`,
+        Milestones: `${ROOTS.MAIN}/gantt/milestones`,
+      },
+
       detail: `${ROOTS.MAIN}/openProjects/:uuid`,
 
       // Global navigation (all projects)
-      timeTracking: `${ROOTS.MAIN}/openProjects/time-tracking`,
-      workPackages: `${ROOTS.MAIN}/openProjects/workpackages`,
-      workPackageDetail: `${ROOTS.MAIN}/openProjects/workpackages/:wpUuid`,
-      // Work Packages filtered views
-      workPackagesAllOpen: `${ROOTS.MAIN}/openProjects/workpackages/all-open`,
-      workPackagesLatestActivity: `${ROOTS.MAIN}/openProjects/workpackages/latest-activity`,
-      workPackagesRecentlyCreated: `${ROOTS.MAIN}/openProjects/workpackages/recently-created`,
-      workPackagesOverdue: `${ROOTS.MAIN}/openProjects/workpackages/overdue`,
-      workPackagesCreatedByMe: `${ROOTS.MAIN}/openProjects/workpackages/created-by-me`,
-      workPackagesAssignedToMe: `${ROOTS.MAIN}/openProjects/workpackages/assigned-to-me`,
-      workPackagesSharedWithUsers: `${ROOTS.MAIN}/openProjects/workpackages/shared-with-users`,
-      workPackagesSharedWithMe: `${ROOTS.MAIN}/openProjects/workpackages/shared-with-me`,
-      gantt: `${ROOTS.MAIN}/openProjects/gantt`,
-      teamPlanner: `${ROOTS.MAIN}/openProjects/team-planner`,
-      board: `${ROOTS.MAIN}/openProjects/board`,
-      meetings: `${ROOTS.MAIN}/openProjects/meetings`,
-      news: `${ROOTS.MAIN}/openProjects/news`,
-      cost: `${ROOTS.MAIN}/openProjects/cost`,
+      timeTracking: `${ROOTS.MAIN}/time-tracking`,
+
+      teamPlanner: `${ROOTS.MAIN}/team-planner`,
+      board: `${ROOTS.MAIN}/board`,
+      meetings: `${ROOTS.MAIN}/meetings`,
+      news: `${ROOTS.MAIN}/news`,
+      cost: `${ROOTS.MAIN}/cost`,
 
       // Project-specific navigation (single project)
       projectDetail: {
@@ -87,6 +100,11 @@ export const main_app_routes = {
         wiki: `${ROOTS.MAIN}/openProjects/:uuid/wiki`,
         members: `${ROOTS.MAIN}/openProjects/:uuid/members`,
         settings: `${ROOTS.MAIN}/openProjects/:uuid/settings`,
+      },
+
+      // Workpackage-specific navigation (single project)
+      workpackageDetail: {
+        workPackageDetail: `${ROOTS.MAIN}/workpackages/:wpUuid`,
       },
     },
 

@@ -16,7 +16,7 @@ import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { editTaskboardAsync } from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
-import { TaskCategoryDetailsDialog } from '../../../TaskCategoryDetails/TaskCategoryDetails';
+import { TaskCategoryDetailsDialog } from 'src/views/application/tasks/TaskCategoryDetails/TaskCategoryDetails';
 import { AddTodoTask } from '../../AddTodoTask/AddTodoTask';
 import { CommentFieldRightPanel } from 'src/views/application/Comments';
 

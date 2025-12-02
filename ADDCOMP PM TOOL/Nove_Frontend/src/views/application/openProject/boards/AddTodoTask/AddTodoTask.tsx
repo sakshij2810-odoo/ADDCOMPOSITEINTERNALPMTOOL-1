@@ -11,7 +11,6 @@ import {
   CustomFormLabel,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
-;
 import { error_message } from 'src/constants/constants';
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useLoggedInUserInfo } from 'src/hooks';

@@ -1,0 +1,19 @@
+[plugin:vite:import-analysis] Failed to resolve import "../../../TaskCategoryDetails/TaskCategoryDetails" from "src/views/application/openProject/boards/components/BoardCard/BoardCard.tsx". Does the file exist?
+/home/runner/workspace/ADDCOMP PM TOOL/Nove_Frontend/src/views/application/openProject/boards/components/BoardCard/BoardCard.tsx:19:42
+16 |  import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
+17 |  import { editTaskboardAsync } from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
+18 |  import { TaskCategoryDetailsDialog } from '../../../TaskCategoryDetails/TaskCategoryDetails';
+   |                                             ^
+19 |  import { AddTodoTask } from '../../AddTodoTask/AddTodoTask';
+20 |  import { CommentFieldRightPanel } from 'src/views/application/Comments';
+    at TransformPluginContext._formatError (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49258:41)
+    at TransformPluginContext.error (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49253:16)
+    at normalizeUrl (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64306:23)
+    at async file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64438:39
+    at async Promise.all (index 9)
+    at async TransformPluginContext.transform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64365:7)
+    at async PluginContainer.transform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49099:18)
+    at async loadAndTransform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:51977:27)
+    at async viteTransformMiddleware (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:62105:24
+Click outside, press Esc key, or fix the code to dismiss.
+You can also disable this overlay by setting server.hmr.overlay to false in vite.config.ts.

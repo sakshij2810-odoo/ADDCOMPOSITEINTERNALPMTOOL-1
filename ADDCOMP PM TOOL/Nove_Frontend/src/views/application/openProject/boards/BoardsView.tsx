@@ -1,13 +1,7 @@
 import React from 'react';
-import {
-  Box,
-  Card,
-  Typography,
-  Container,
-  Stack,
-  Alert
-} from '@mui/material';
+import { Box, Card, Typography, Container, Stack, Alert } from '@mui/material';
 import { ViewKanban as BoardsIcon } from '@mui/icons-material';
+import { Board } from './Board/Board';
 
 export const BoardsView: React.FC = () => {
   return (
@@ -49,6 +43,8 @@ export const BoardsView: React.FC = () => {
           </Typography>
         </Card>
       </Stack>
+
+      <Board />
     </Container>
   );
 };

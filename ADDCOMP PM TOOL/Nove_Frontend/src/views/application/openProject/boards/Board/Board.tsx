@@ -17,7 +17,6 @@ import { ITaskBaord, ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/t
 
 import { TimeTakenDialog } from './TimeTakenDialog';
 import { CustomSelect } from 'src/mui-components/formsComponents';
-;
 import moment from 'moment';
 import { useDateFilter } from 'src/mui-components/TableV1/hooks/useDateFilter';
 import { DateFilterDropdown } from 'src/mui-components/TableV1/components/DateFilterDropdown/DateFilterDropdown';

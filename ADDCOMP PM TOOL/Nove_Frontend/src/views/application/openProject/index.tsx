@@ -34,6 +34,10 @@ const GanttView = lazy(() =>
   import('./gantt/GanttView').then((module) => ({ default: module.GanttView }))
 );
 
+const MilestonesView = lazy(() =>
+  import('./gantt/Milestones').then((module) => ({ default: module.Milestones }))
+);
+
 const TeamPlannerView = lazy(() =>
   import('./team-planner/TeamPlannerView').then((module) => ({ default: module.TeamPlannerView }))
 );
@@ -57,7 +61,7 @@ const CostsView = lazy(() =>
 export const openProjectRoutes = [
   // All Projects (default view)
   {
-    path: main_app_routes.app.openProjects.projectList,
+    path: main_app_routes.app.openProjects.projects.AllProjects,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ProjectsListView viewType="all" />
@@ -66,7 +70,7 @@ export const openProjectRoutes = [
   },
   // Active Projects
   {
-    path: main_app_routes.app.openProjects.ActiveProjectList,
+    path: main_app_routes.app.openProjects.projects.ActiveProjectList,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ProjectsListView viewType="active" />
@@ -75,7 +79,7 @@ export const openProjectRoutes = [
   },
   // My Projects
   {
-    path: main_app_routes.app.openProjects.MyProjectList,
+    path: main_app_routes.app.openProjects.projects.MyProjectList,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ProjectsListView viewType="my" />
@@ -84,7 +88,7 @@ export const openProjectRoutes = [
   },
   // Favourite Projects
   {
-    path: main_app_routes.app.openProjects.FavouriteProjectList,
+    path: main_app_routes.app.openProjects.projects.FavouriteProjectList,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ProjectsListView viewType="favourite" />
@@ -93,7 +97,7 @@ export const openProjectRoutes = [
   },
   // Archived Projects
   {
-    path: main_app_routes.app.openProjects.ArchivedProjectList,
+    path: main_app_routes.app.openProjects.projects.ArchivedProjectList,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ProjectsListView viewType="archived" />
@@ -111,7 +115,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackages,
+    path: main_app_routes.app.openProjects.workpackages.AllWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="all" />
@@ -119,7 +123,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesAllOpen,
+    path: main_app_routes.app.openProjects.workpackages.AllWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="all_open" />
@@ -127,7 +131,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesLatestActivity,
+    path: main_app_routes.app.openProjects.workpackages.LatestActivityWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="latest_activity" />
@@ -135,7 +139,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesRecentlyCreated,
+    path: main_app_routes.app.openProjects.workpackages.RecentlyCreatedWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="recently_created" />
@@ -143,7 +147,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesOverdue,
+    path: main_app_routes.app.openProjects.workpackages.OverdueWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="overdue" />
@@ -151,7 +155,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesCreatedByMe,
+    path: main_app_routes.app.openProjects.workpackages.CreatedbyMeWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="created_by_me" />
@@ -159,7 +163,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesAssignedToMe,
+    path: main_app_routes.app.openProjects.workpackages.AssignedtoMeWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="assigned_to_me" />
@@ -167,7 +171,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesSharedWithUsers,
+    path: main_app_routes.app.openProjects.workpackages.SharedwithUsersWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="shared_with_users" />
@@ -175,7 +179,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackagesSharedWithMe,
+    path: main_app_routes.app.openProjects.workpackages.SharedwithMeWorkPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackagesView viewType="shared_with_me" />
@@ -183,7 +187,7 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.workPackageDetail,
+    path: main_app_routes.app.openProjects.workpackageDetail.workPackageDetail,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <WorkPackageDetailView />
@@ -191,13 +195,23 @@ export const openProjectRoutes = [
     ),
   },
   {
-    path: main_app_routes.app.openProjects.gantt,
+    path: main_app_routes.app.openProjects.gantt.AllOpen,
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <GanttView />
       </Suspense>
     ),
   },
+
+  {
+    path: main_app_routes.app.openProjects.gantt.Milestones,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <MilestonesView />
+      </Suspense>
+    ),
+  },
+
   {
     path: main_app_routes.app.openProjects.teamPlanner,
     element: (
