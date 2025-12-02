@@ -24,6 +24,8 @@ import {
   Archive as ArchiveIcon,
   Visibility as VisibilityIcon,
   Search as SearchIcon,
+  Star as StarIcon,
+  StarBorder as StarBorderIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import openProjectService, { Project } from 'src/services/openProjectService';
@@ -68,7 +70,22 @@ interface StatusCount {
   count: number;
 }
 
-export const ProjectsListView: React.FC = () => {
+type ViewType = 'all' | 'active' | 'my' | 'favourite' | 'archived';
+
+interface ProjectsListViewProps {
+  viewType?: ViewType;
+}
+
+const VIEW_CONFIG: Record<ViewType, { title: string; breadcrumb: string; statusFilter?: string; myProjects?: boolean; favourites?: boolean }> = {
+  all: { title: 'Projects', breadcrumb: 'Projects' },
+  active: { title: 'Active Projects', breadcrumb: 'Active Projects', statusFilter: 'active' },
+  my: { title: 'My Projects', breadcrumb: 'My Projects', myProjects: true },
+  favourite: { title: 'Favourite Projects', breadcrumb: 'Favourite Projects', favourites: true },
+  archived: { title: 'Archived Projects', breadcrumb: 'Archived Projects', statusFilter: 'archived' },
+};
+
+export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = 'all' }) => {
+  const config = VIEW_CONFIG[viewType];
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -77,6 +94,7 @@ export const ProjectsListView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [togglingFavourite, setTogglingFavourite] = useState<string | null>(null);
   const isInitialMount = useRef(true);
   const hasCompletedInitialFetch = useRef(false);
 
@@ -137,27 +155,52 @@ export const ProjectsListView: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      // Fetch status counts and projects in parallel
-      // Pass active filters to getRecordCounts so tab counts match filtered data
-      const [countsResponse, projectsResponse] = await Promise.all([
-        generalApiService.getRecordCounts({
-          table_name: 'op_projects',
-          duration_type: 'ALL_TIMES',
-          search: debouncedOtherProps.search || undefined,
-          // Note: We don't pass status filter because we're grouping BY status for the tabs
-          // We don't pass my_projects because it's handled differently (would need backend support)
-        }),
-        openProjectService.getProjects({
-          search: debouncedOtherProps.search || undefined,
-          status: debouncedOtherProps.status !== 'all' ? debouncedOtherProps.status : undefined,
-          my_projects: debouncedOtherProps.my_projects ? 'true' : undefined,
-          sort_by: debouncedOtherProps.sort_by,
-          limit: pagination.rowsInPerPage,
-          offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
-        }),
+      // Determine filters based on viewType
+      const viewStatusFilter = config.statusFilter;
+      const viewMyProjects = config.myProjects;
+      const viewFavourites = config.favourites;
+      
+      // For status: use viewType's fixed status OR the tab-selected status
+      // If viewType enforces a status (active/archived), use that
+      // Otherwise, use the tab selection from state
+      let effectiveStatus: string | undefined;
+      if (viewStatusFilter) {
+        // viewType enforces a specific status
+        effectiveStatus = viewStatusFilter;
+      } else if (debouncedOtherProps.status !== 'all') {
+        // User selected a status from tabs
+        effectiveStatus = debouncedOtherProps.status;
+      }
+      
+      // For my_projects: use viewType's setting OR the toggle button state
+      const effectiveMyProjects = viewMyProjects || debouncedOtherProps.my_projects;
+
+      // Fetch projects (only fetch status counts for 'all' view where tabs are shown)
+      const projectsPromise = openProjectService.getProjects({
+        search: debouncedOtherProps.search || undefined,
+        status: effectiveStatus,
+        my_projects: effectiveMyProjects ? 'true' : undefined,
+        favourite: viewFavourites ? 'true' : undefined,
+        sort_by: debouncedOtherProps.sort_by,
+        limit: pagination.rowsInPerPage,
+        offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
+      });
+      
+      // Only fetch status counts for 'all' view (where tabs are displayed)
+      const countsPromise = viewType === 'all' 
+        ? generalApiService.getRecordCounts({
+            table_name: 'op_projects',
+            duration_type: 'ALL_TIMES',
+            search: debouncedOtherProps.search || undefined,
+          })
+        : Promise.resolve({ success: true, data: [] });
+      
+      const [projectsResponse, countsResponse] = await Promise.all([
+        projectsPromise,
+        countsPromise,
       ]);
 
-      if (countsResponse.success) {
+      if (viewType === 'all' && countsResponse.success) {
         setStatusCounts(countsResponse.data);
       }
 
@@ -200,6 +243,41 @@ export const ProjectsListView: React.FC = () => {
     } catch (err: any) {
       console.error('Error archiving project:', err);
       setError(err.response?.data?.error?.message || 'Failed to archive project');
+    }
+  };
+
+  const handleToggleFavourite = async (project: Project) => {
+    if (togglingFavourite) return; // Prevent double-click
+    
+    const projectUuid = project.project_uuid!;
+    setTogglingFavourite(projectUuid);
+    
+    // Optimistic update
+    setProjects(prev => prev.map(p => 
+      p.project_uuid === projectUuid 
+        ? { ...p, is_favourite: !p.is_favourite } 
+        : p
+    ));
+    
+    try {
+      if (project.is_favourite) {
+        await openProjectService.removeProjectFromFavourites(projectUuid);
+      } else {
+        await openProjectService.addProjectToFavourites(projectUuid);
+      }
+      // Refresh data to ensure consistency
+      fetchProjects();
+    } catch (err: any) {
+      console.error('Error toggling favourite:', err);
+      // Revert optimistic update on error
+      setProjects(prev => prev.map(p => 
+        p.project_uuid === projectUuid 
+          ? { ...p, is_favourite: project.is_favourite } 
+          : p
+      ));
+      setError(err.response?.data?.error?.message || 'Failed to update favourite');
+    } finally {
+      setTogglingFavourite(null);
     }
   };
 
@@ -255,7 +333,7 @@ export const ProjectsListView: React.FC = () => {
       },
       afterRefreshItems: {
         customPlugins: [
-          {
+          ...(showMyProjectsToggle ? [{
             key: 'my-projects-toggle',
             onRender: () => (
               <Stack direction="row" spacing={0.5}>
@@ -275,7 +353,7 @@ export const ProjectsListView: React.FC = () => {
                 </Button>
               </Stack>
             ),
-          },
+          }] : []),
           {
             key: 'search',
             onRender: () => (
@@ -338,19 +416,37 @@ export const ProjectsListView: React.FC = () => {
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
           return (
-            <StandardTableActions
-              status={'ACTIVE' as any}
-              onViewDetails={() => handleViewProject(row)}
-              onEditClick={() => handleEditProject(row)}
-              onDeleteClick={() => handleDeleteProject(row)}
-              otherActions={[
-                {
-                  icon: ArchiveIcon,
-                  onClick: () => handleArchiveProject(row),
-                  tooltip: 'Archive Project',
-                },
-              ]}
-            />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <Tooltip title={row.is_favourite ? 'Remove from favourites' : 'Add to favourites'}>
+                <IconButton
+                  size="small"
+                  disabled={togglingFavourite === row.project_uuid}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleFavourite(row);
+                  }}
+                  sx={{ 
+                    color: row.is_favourite ? 'warning.main' : 'text.secondary',
+                    opacity: togglingFavourite === row.project_uuid ? 0.5 : 1,
+                  }}
+                >
+                  {row.is_favourite ? <StarIcon /> : <StarBorderIcon />}
+                </IconButton>
+              </Tooltip>
+              <StandardTableActions
+                status={'ACTIVE' as any}
+                onViewDetails={() => handleViewProject(row)}
+                onEditClick={() => handleEditProject(row)}
+                onDeleteClick={() => handleDeleteProject(row)}
+                otherActions={[
+                  {
+                    icon: ArchiveIcon,
+                    onClick: () => handleArchiveProject(row),
+                    tooltip: 'Archive Project',
+                  },
+                ]}
+              />
+            </Box>
           );
         },
       },
@@ -493,14 +589,20 @@ export const ProjectsListView: React.FC = () => {
     return countItem ? countItem.count : 0;
   };
 
+  // Determine if status tabs should be shown (only for 'all' view - not for filtered views)
+  const showStatusTabs = viewType === 'all';
+  
+  // Determine if my projects toggle should be shown (only for 'all' view)
+  const showMyProjectsToggle = viewType === 'all';
+
   return (
-    <DashboardContent metaTitle="Projects">
+    <DashboardContent metaTitle={config.title}>
       <CustomBreadcrumbs
-        heading="Projects"
+        heading={config.title}
         links={[
           { name: 'Dashboard', href: paths.dashboard.root },
           { name: 'OpenProject', href: '/openproject' },
-          { name: 'Projects' },
+          { name: config.breadcrumb },
         ]}
         action={
           <Button
@@ -521,58 +623,60 @@ export const ProjectsListView: React.FC = () => {
       )}
 
       <Card>
-        <Tabs
-          value={
-            otherCustomStateProperties.status === 'all' ? 'all' : otherCustomStateProperties.status
-          }
-          onChange={(event, newValue) => {
-            setOtherCustomStateProperties('status', newValue);
-          }}
-          sx={{
-            px: 2.5,
-            boxShadow: (theme) =>
-              `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
-          }}
-        >
-          <Tab
-            key="all"
-            iconPosition="end"
-            value="all"
-            label="All"
-            icon={
-              <Label
-                variant={otherCustomStateProperties.status === 'all' ? 'filled' : 'soft'}
-                color="default"
-              >
-                {getTotalCount()}
-              </Label>
+        {showStatusTabs && (
+          <Tabs
+            value={
+              otherCustomStateProperties.status === 'all' ? 'all' : otherCustomStateProperties.status
             }
-          />
-          {STATUS_OPTIONS.filter((opt) => opt.value !== 'all').map((status) => {
-            const count = getStatusCount(status.value);
+            onChange={(event, newValue) => {
+              setOtherCustomStateProperties('status', newValue);
+            }}
+            sx={{
+              px: 2.5,
+              boxShadow: (theme) =>
+                `inset 0 -2px 0 0 ${varAlpha(theme.vars.palette.grey['500Channel'], 0.08)}`,
+            }}
+          >
+            <Tab
+              key="all"
+              iconPosition="end"
+              value="all"
+              label="All"
+              icon={
+                <Label
+                  variant={otherCustomStateProperties.status === 'all' ? 'filled' : 'soft'}
+                  color="default"
+                >
+                  {getTotalCount()}
+                </Label>
+              }
+            />
+            {STATUS_OPTIONS.filter((opt) => opt.value !== 'all').map((status) => {
+              const count = getStatusCount(status.value);
 
-            return (
-              <Tab
-                key={status.value}
-                iconPosition="end"
-                value={status.value}
-                label={status.label}
-                icon={
-                  <Label
-                    variant={otherCustomStateProperties.status === status.value ? 'filled' : 'soft'}
-                    color={
-                      (status.value === 'active' && 'success') ||
-                      (status.value === 'on_hold' && 'warning') ||
-                      'default'
-                    }
-                  >
-                    {count}
-                  </Label>
-                }
-              />
-            );
-          })}
-        </Tabs>
+              return (
+                <Tab
+                  key={status.value}
+                  iconPosition="end"
+                  value={status.value}
+                  label={status.label}
+                  icon={
+                    <Label
+                      variant={otherCustomStateProperties.status === status.value ? 'filled' : 'soft'}
+                      color={
+                        (status.value === 'active' && 'success') ||
+                        (status.value === 'on_hold' && 'warning') ||
+                        'default'
+                      }
+                    >
+                      {count}
+                    </Label>
+                  }
+                />
+              );
+            })}
+          </Tabs>
+        )}
 
         <DataTableV2 {...projectsTableProps} />
       </Card>

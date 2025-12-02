@@ -662,6 +662,23 @@ CREATE INDEX IF NOT EXISTS idx_op_comments_wp_id ON op_comments(work_package_id)
 CREATE INDEX IF NOT EXISTS idx_op_comments_user_uuid ON op_comments(user_uuid);
 
 -- =====================================================
+-- USER FAVOURITES
+-- =====================================================
+
+-- Project Favourites (User's favourite projects)
+CREATE TABLE IF NOT EXISTS op_project_favourites (
+    id SERIAL PRIMARY KEY,
+    user_uuid VARCHAR(255) NOT NULL REFERENCES users(user_uuid) ON DELETE CASCADE,
+    project_id INTEGER NOT NULL REFERENCES op_projects(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(user_uuid, project_id)
+);
+
+-- Index for fast lookup by user
+CREATE INDEX IF NOT EXISTS idx_op_project_favourites_user ON op_project_favourites(user_uuid);
+CREATE INDEX IF NOT EXISTS idx_op_project_favourites_project ON op_project_favourites(project_id);
+
+-- =====================================================
 -- TRIGGERS FOR AUTO-UPDATE TIMESTAMPS
 -- =====================================================
 

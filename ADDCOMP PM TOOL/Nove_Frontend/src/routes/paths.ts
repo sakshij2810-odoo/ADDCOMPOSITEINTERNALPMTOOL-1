@@ -36,20 +36,10 @@ export const main_app_routes = {
       notifications: `${ROOTS.MAIN}/dashboard/notifications`,
     },
 
-    // Project Management routes
+    // Dashboard Management routes
     projects: {
-      root: `${ROOTS.MAIN}/projects`,
+      root: `${ROOTS.MAIN}/dashboard`,
       dashboard: `${ROOTS.MAIN}/projects/dashboard`,
-      projectList: `${ROOTS.MAIN}/projects/projects-list`,
-      create: `${ROOTS.MAIN}/projects/create`,
-      detail: `${ROOTS.MAIN}/projects/:id`,
-      edit: `${ROOTS.MAIN}/projects/:id/edit`,
-      board: `${ROOTS.MAIN}/projects/board`,
-      calendar: `${ROOTS.MAIN}/projects/calendar`,
-      templates: `${ROOTS.MAIN}/projects/templates`,
-      bulkEdit: `${ROOTS.MAIN}/projects/bulk-edit`,
-      projectActivities: `${ROOTS.MAIN}/projects/projects-activities`,
-      management: `${ROOTS.MAIN}/projects/management`,
     },
 
     // Open Project Management routes
@@ -57,6 +47,10 @@ export const main_app_routes = {
       root: `${ROOTS.MAIN}/openProjects`,
       dashboard: `${ROOTS.MAIN}/openProjects/dashboard`,
       projectList: `${ROOTS.MAIN}/openProjects/projects-list`,
+      ActiveProjectList: `${ROOTS.MAIN}/openProjects/projects-list/active`,
+      MyProjectList: `${ROOTS.MAIN}/openProjects/projects-list/my`,
+      FavouriteProjectList: `${ROOTS.MAIN}/openProjects/projects-list/favourite`,
+      ArchivedProjectList: `${ROOTS.MAIN}/openProjects/projects-list/archived`,
       detail: `${ROOTS.MAIN}/openProjects/:uuid`,
 
       // Global navigation (all projects)

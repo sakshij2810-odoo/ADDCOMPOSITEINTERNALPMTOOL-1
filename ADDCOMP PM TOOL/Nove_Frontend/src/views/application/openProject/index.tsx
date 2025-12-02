@@ -55,11 +55,48 @@ const CostsView = lazy(() =>
 );
 
 export const openProjectRoutes = [
+  // All Projects (default view)
   {
     path: main_app_routes.app.openProjects.projectList,
     element: (
       <Suspense fallback={<LoadingScreen />}>
-        <ProjectsListView />
+        <ProjectsListView viewType="all" />
+      </Suspense>
+    ),
+  },
+  // Active Projects
+  {
+    path: main_app_routes.app.openProjects.ActiveProjectList,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectsListView viewType="active" />
+      </Suspense>
+    ),
+  },
+  // My Projects
+  {
+    path: main_app_routes.app.openProjects.MyProjectList,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectsListView viewType="my" />
+      </Suspense>
+    ),
+  },
+  // Favourite Projects
+  {
+    path: main_app_routes.app.openProjects.FavouriteProjectList,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectsListView viewType="favourite" />
+      </Suspense>
+    ),
+  },
+  // Archived Projects
+  {
+    path: main_app_routes.app.openProjects.ArchivedProjectList,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectsListView viewType="archived" />
       </Suspense>
     ),
   },

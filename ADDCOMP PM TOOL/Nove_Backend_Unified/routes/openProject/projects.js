@@ -56,7 +56,7 @@ router.get('/', authenticateToken, async (req, res) => {
   console.log('📁 [OPENPROJECT] Get projects list request received');
   console.log('📁 [OPENPROJECT] Query params:', req.query);
   const pool = getPool();
-  const { status, search, limit = 50, offset = 0, my_projects, sort_by = 'created_desc' } = req.query;
+  const { status, search, limit = 50, offset = 0, my_projects, favourite, sort_by = 'created_desc' } = req.query;
   const user_uuid = req.user.user_uuid;
   
   try {
@@ -78,7 +78,8 @@ router.get('/', authenticateToken, async (req, res) => {
         u_created.full_name as created_by_name,
         u_modified.full_name as modified_by_name,
         (SELECT COUNT(*) FROM op_members m WHERE m.project_id = p.id) as members_count,
-        (SELECT COUNT(*) FROM op_work_packages wp WHERE wp.project_id = p.id) as work_packages_count
+        (SELECT COUNT(*) FROM op_work_packages wp WHERE wp.project_id = p.id) as work_packages_count,
+        EXISTS (SELECT 1 FROM op_project_favourites f WHERE f.project_id = p.id AND f.user_uuid = $1) as is_favourite
       FROM op_projects p
       LEFT JOIN op_projects parent ON p.parent_id = parent.id
       LEFT JOIN users u_created ON p.created_by_uuid = u_created.user_uuid
@@ -86,7 +87,7 @@ router.get('/', authenticateToken, async (req, res) => {
       WHERE 1=1
     `;
     
-    const params = [];
+    const params = [user_uuid]; // Always pass user_uuid first for is_favourite check
     let countWhere = 'WHERE 1=1';
     const countParams = [];
     
@@ -99,6 +100,13 @@ router.get('/', authenticateToken, async (req, res) => {
       countWhere += ` AND (p.created_by_uuid = $${countParams.length} OR EXISTS (
         SELECT 1 FROM op_members m WHERE m.project_id = p.id AND m.user_uuid = $${countParams.length}
       ))`;
+    }
+    
+    if (favourite === 'true') {
+      params.push(user_uuid);
+      query += ` AND EXISTS (SELECT 1 FROM op_project_favourites f WHERE f.project_id = p.id AND f.user_uuid = $${params.length})`;
+      countParams.push(user_uuid);
+      countWhere += ` AND EXISTS (SELECT 1 FROM op_project_favourites f WHERE f.project_id = p.id AND f.user_uuid = $${countParams.length})`;
     }
     
     if (status && status !== 'all') {
@@ -354,6 +362,93 @@ router.delete('/:uuid', authenticateToken, async (req, res) => {
   } catch (error) {
     console.error('❌ [OPENPROJECT] Error deleting project:', error);
     res.status(500).json(createApiResponse(false, null, createApiError('DELETE_ERROR', error.message)));
+  }
+});
+
+// =====================================================
+// FAVOURITES ROUTES
+// =====================================================
+
+// Add project to favourites
+router.post('/:uuid/favourite', authenticateToken, async (req, res) => {
+  console.log('⭐ [OPENPROJECT] Add project to favourites request received');
+  console.log('⭐ [OPENPROJECT] Project UUID:', req.params.uuid);
+  
+  const pool = getPool();
+  const { uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
+  
+  try {
+    // First get the project id from uuid
+    const projectResult = await pool.query(
+      'SELECT id FROM op_projects WHERE project_uuid = $1',
+      [uuid]
+    );
+    
+    if (projectResult.rows.length === 0) {
+      console.log('❌ [OPENPROJECT] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
+    }
+    
+    const project_id = projectResult.rows[0].id;
+    
+    // Insert into favourites (ON CONFLICT DO NOTHING to handle duplicates)
+    await pool.query(`
+      INSERT INTO op_project_favourites (user_uuid, project_id)
+      VALUES ($1, $2)
+      ON CONFLICT (user_uuid, project_id) DO NOTHING
+    `, [user_uuid, project_id]);
+    
+    console.log(`✅ [OPENPROJECT] Project added to favourites for user: ${user_uuid}`);
+    res.json({
+      success: true,
+      message: 'Project added to favourites',
+      data: { project_uuid: uuid, is_favourite: true }
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error adding project to favourites:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FAVOURITE_ERROR', error.message)));
+  }
+});
+
+// Remove project from favourites
+router.delete('/:uuid/favourite', authenticateToken, async (req, res) => {
+  console.log('⭐ [OPENPROJECT] Remove project from favourites request received');
+  console.log('⭐ [OPENPROJECT] Project UUID:', req.params.uuid);
+  
+  const pool = getPool();
+  const { uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
+  
+  try {
+    // First get the project id from uuid
+    const projectResult = await pool.query(
+      'SELECT id FROM op_projects WHERE project_uuid = $1',
+      [uuid]
+    );
+    
+    if (projectResult.rows.length === 0) {
+      console.log('❌ [OPENPROJECT] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
+    }
+    
+    const project_id = projectResult.rows[0].id;
+    
+    // Delete from favourites
+    await pool.query(`
+      DELETE FROM op_project_favourites
+      WHERE user_uuid = $1 AND project_id = $2
+    `, [user_uuid, project_id]);
+    
+    console.log(`✅ [OPENPROJECT] Project removed from favourites for user: ${user_uuid}`);
+    res.json({
+      success: true,
+      message: 'Project removed from favourites',
+      data: { project_uuid: uuid, is_favourite: false }
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error removing project from favourites:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FAVOURITE_ERROR', error.message)));
   }
 });
 

@@ -122,7 +122,7 @@ export const appNavbarMenuData: INavbarMenu[] = [
     ],
   },
   {
-    subheader: 'Project Management',
+    subheader: 'Dashboards Management',
     items: [
       {
         title: 'Projects',
@@ -134,25 +134,6 @@ export const appNavbarMenuData: INavbarMenu[] = [
           {
             title: 'Project Dashboard',
             path: main_app_routes.app.projects.dashboard,
-            allowFullAccess: true,
-            modules: [MODULE_KEYS.TASKBOARD],
-          },
-          {
-            title: 'Project List',
-            path: main_app_routes.app.projects.projectList,
-            allowFullAccess: true,
-            modules: [MODULE_KEYS.TASKBOARD],
-          },
-          {
-            title: 'Project Board',
-            path: main_app_routes.app.projects.board,
-            allowFullAccess: true,
-            modules: [MODULE_KEYS.TASKBOARD],
-          },
-
-          {
-            title: 'Project Calender',
-            path: main_app_routes.app.projects.calendar,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
@@ -230,26 +211,32 @@ export const appNavbarMenuData: INavbarMenu[] = [
         modules: [MODULE_KEYS.TASKBOARD],
         children: [
           {
-            title: 'Active Projects',
+            title: 'All Projects',
             path: main_app_routes.app.openProjects.projectList,
+            allowFullAccess: true,
+            modules: [MODULE_KEYS.TASKBOARD],
+          },
+          {
+            title: 'Active Projects',
+            path: main_app_routes.app.openProjects.ActiveProjectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'My Projects',
-            path: main_app_routes.app.openProjects.projectList,
+            path: main_app_routes.app.openProjects.MyProjectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'Favourite Projects',
-            path: main_app_routes.app.openProjects.projectList,
+            path: main_app_routes.app.openProjects.FavouriteProjectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },
           {
             title: 'Archived Projects',
-            path: main_app_routes.app.openProjects.projectList,
+            path: main_app_routes.app.openProjects.ArchivedProjectList,
             allowFullAccess: true,
             modules: [MODULE_KEYS.TASKBOARD],
           },

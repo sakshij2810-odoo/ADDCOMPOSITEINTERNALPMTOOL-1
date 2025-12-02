@@ -22,6 +22,7 @@ export interface Project {
   update_ts?: string;
   members_count?: number;
   work_packages_count?: number;
+  is_favourite?: boolean;
 }
 
 export interface ProjectMember {
@@ -179,6 +180,7 @@ class OpenProjectService {
     limit?: number;
     offset?: number;
     my_projects?: string;
+    favourite?: string;
     sort_by?: string;
   }): Promise<ApiResponse<Project[]>> {
     const response = await this.api.get('/projects', { params });
@@ -210,6 +212,16 @@ class OpenProjectService {
 
   async archiveProject(uuid: string): Promise<ApiResponse<Project>> {
     const response = await this.api.patch(`/projects/${uuid}/archive`);
+    return response.data;
+  }
+
+  async addProjectToFavourites(uuid: string): Promise<ApiResponse<{ project_uuid: string; is_favourite: boolean }>> {
+    const response = await this.api.post(`/projects/${uuid}/favourite`);
+    return response.data;
+  }
+
+  async removeProjectFromFavourites(uuid: string): Promise<ApiResponse<{ project_uuid: string; is_favourite: boolean }>> {
+    const response = await this.api.delete(`/projects/${uuid}/favourite`);
     return response.data;
   }
 
