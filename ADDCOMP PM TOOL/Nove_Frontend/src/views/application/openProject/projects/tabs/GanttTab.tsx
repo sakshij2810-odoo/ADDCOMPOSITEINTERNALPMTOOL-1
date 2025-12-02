@@ -1467,6 +1467,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                       height: 36,
                                       position: 'relative',
                                       borderBottom: '1px solid #f0f0f0',
+                                      overflow: 'hidden',
                                     }}
                                   >
                                     {/* Grid background */}
@@ -1698,6 +1699,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                     height: 36,
                                     position: 'relative',
                                     borderBottom: '1px solid #f0f0f0',
+                                    overflow: 'hidden',
                                   }}
                                 >
                                   {/* Grid background */}
