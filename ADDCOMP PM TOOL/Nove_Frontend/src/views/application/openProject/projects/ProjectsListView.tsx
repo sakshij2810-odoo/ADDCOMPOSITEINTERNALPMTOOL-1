@@ -305,6 +305,12 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
     fetchProjects();
   };
 
+  // Determine if status tabs should be shown (only for 'all' view - not for filtered views)
+  const showStatusTabs = viewType === 'all';
+  
+  // Determine if my projects toggle should be shown (only for 'all' view)
+  const showMyProjectsToggle = viewType === 'all';
+
   const getStatusColor = (status: string): 'success' | 'warning' | 'default' => {
     switch (status) {
       case 'active':
@@ -588,12 +594,6 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
     const countItem = statusCounts.find((item) => item.status === status);
     return countItem ? countItem.count : 0;
   };
-
-  // Determine if status tabs should be shown (only for 'all' view - not for filtered views)
-  const showStatusTabs = viewType === 'all';
-  
-  // Determine if my projects toggle should be shown (only for 'all' view)
-  const showMyProjectsToggle = viewType === 'all';
 
   return (
     <DashboardContent metaTitle={config.title}>
