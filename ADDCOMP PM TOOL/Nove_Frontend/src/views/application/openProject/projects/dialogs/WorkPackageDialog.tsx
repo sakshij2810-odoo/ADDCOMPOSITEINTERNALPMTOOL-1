@@ -19,13 +19,16 @@ import openProjectService, { Project, WorkPackage } from 'src/services/openProje
 import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
 import type { IUserProfile } from 'src/redux';
 import { MuiFormFields } from 'src/mui-components';
+import debounce from 'lodash/debounce';
 
 interface WorkPackageDialogProps {
   open: boolean;
   onClose: (success?: boolean) => void;
-  project: Project;
+  project?: Project;
   workPackage?: WorkPackage | null;
   defaultStatusId?: number;
+  isGlobalView?: boolean;
+  availableProjects?: Project[];
 }
 
 export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
@@ -34,6 +37,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   project,
   workPackage,
   defaultStatusId,
+  isGlobalView = false,
+  availableProjects = [],
 }) => {
   const isEditMode = Boolean(workPackage);
 
@@ -51,6 +56,11 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     done_ratio: 0,
   });
 
+  const [selectedProject, setSelectedProject] = useState<Project | null>(project || null);
+  const [projectSearchInput, setProjectSearchInput] = useState('');
+  const [projectOptions, setProjectOptions] = useState<Project[]>(availableProjects);
+  const [projectLoading, setProjectLoading] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [types, setTypes] = useState<any[]>([]);
@@ -61,6 +71,31 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     message: '',
     type: 'success',
   });
+
+  const fetchProjects = useCallback(async (search?: string) => {
+    setProjectLoading(true);
+    try {
+      const response = await openProjectService.getProjects({
+        search,
+        limit: 20,
+        status: 'ACTIVE',
+      });
+      if (response.success) {
+        setProjectOptions(response.data || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch projects:', error);
+    } finally {
+      setProjectLoading(false);
+    }
+  }, []);
+
+  const debouncedFetchProjects = useCallback(
+    debounce((search: string) => {
+      fetchProjects(search);
+    }, 300),
+    [fetchProjects]
+  );
 
   useEffect(() => {
     if (open) {
@@ -79,6 +114,16 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
           remaining_hours: workPackage.remaining_hours?.toString() || '',
           done_ratio: workPackage.done_ratio || 0,
         });
+        if (workPackage.project_uuid && isGlobalView) {
+          const wpProject = availableProjects.find(p => p.project_uuid === workPackage.project_uuid);
+          if (wpProject) {
+            setSelectedProject(wpProject);
+          } else {
+            setSelectedProject(project || null);
+          }
+        } else {
+          setSelectedProject(project || null);
+        }
       } else {
         setFormData({
           subject: '',
@@ -93,10 +138,16 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
           remaining_hours: '',
           done_ratio: 0,
         });
+        setSelectedProject(project || null);
       }
+      const mergedOptions = [...availableProjects];
+      if (project && !mergedOptions.find(p => p.project_uuid === project.project_uuid)) {
+        mergedOptions.unshift(project);
+      }
+      setProjectOptions(mergedOptions.length > 0 ? mergedOptions : []);
       setError(null);
     }
-  }, [open, workPackage, defaultStatusId]);
+  }, [open, workPackage, defaultStatusId, project, isGlobalView, availableProjects]);
 
   const fetchMetadata = async () => {
     try {
@@ -133,9 +184,24 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
 
+  const handleProjectInputChange = (_event: React.SyntheticEvent, value: string) => {
+    setProjectSearchInput(value);
+    debouncedFetchProjects(value);
+  };
+
+  const handleProjectChange = (_event: React.SyntheticEvent, value: Project | null) => {
+    setSelectedProject(value);
+  };
+
   const handleSubmit = async () => {
     if (!formData.subject.trim()) {
       setError('Subject is required');
+      return;
+    }
+
+    const targetProject = selectedProject || project;
+    if (!targetProject?.project_uuid) {
+      setError('Please select a project');
       return;
     }
 
@@ -160,12 +226,12 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       if (isEditMode && workPackage) {
         await openProjectService.updateWorkPackage(workPackage.wp_uuid, payload);
       } else {
-        await openProjectService.createWorkPackage(project.project_uuid || '', payload);
+        await openProjectService.createWorkPackage(targetProject.project_uuid, payload);
       }
 
       setToast({
         open: true,
-        message: `✅ Work package ${isEditMode ? 'updated' : 'created'} successfully`,
+        message: `Work package ${isEditMode ? 'updated' : 'created'} successfully`,
         type: 'success',
       });
       onClose(true);
@@ -173,13 +239,15 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       setError(err.response?.data?.error?.message || err.message || 'Failed to save work package');
       setToast({
         open: true,
-        message: `❌ Error: ${err.message}`,
+        message: `Error: ${err.message}`,
         type: 'error',
       });
     } finally {
       setLoading(false);
     }
   };
+
+  const showProjectField = isGlobalView;
 
   return (
     <>
@@ -194,6 +262,45 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
 
           <Box sx={{ mt: 2 }}>
             <Grid container spacing={2}>
+              {showProjectField && (
+                <Grid item xs={12}>
+                  <MuiFormFields.MuiAutocomplete
+                    name="project"
+                    label="Project *"
+                    value={selectedProject}
+                    onChange={handleProjectChange}
+                    inputValue={projectSearchInput}
+                    onInputChange={handleProjectInputChange}
+                    options={projectOptions}
+                    getOptionLabel={(option: Project) => option.name || ''}
+                    isOptionEqualToValue={(option: Project, value: Project) => 
+                      option.project_uuid === value.project_uuid
+                    }
+                    loading={projectLoading}
+                    renderOption={(props, option: Project) => (
+                      <li {...props} key={option.project_uuid}>
+                        <Box>
+                          <Typography variant="body2">{option.name}</Typography>
+                          {option.identifier && (
+                            <Typography variant="caption" color="text.secondary">
+                              {option.identifier}
+                            </Typography>
+                          )}
+                        </Box>
+                      </li>
+                    )}
+                  />
+                </Grid>
+              )}
+
+              {!isGlobalView && project && (
+                <Grid item xs={12}>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    Project: <strong>{project.name}</strong>
+                  </Typography>
+                </Grid>
+              )}
+
               <Grid item xs={12}>
                 <MuiFormFields.MuiTextField
                   name="subject"
@@ -326,7 +433,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
           <Button
             onClick={handleSubmit}
             variant="contained"
-            disabled={loading || !formData.subject.trim()}
+            disabled={loading || !formData.subject.trim() || (showProjectField && !selectedProject)}
             startIcon={loading ? <CircularProgress size={20} /> : null}
           >
             {isEditMode ? 'Update' : 'Create'}

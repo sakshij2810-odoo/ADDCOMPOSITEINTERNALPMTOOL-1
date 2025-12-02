@@ -23,10 +23,11 @@ export interface BoardState {
 interface UseWorkPackageBoardOptions {
   projectUuid?: string;
   isGlobalView?: boolean;
+  filterProjectUuid?: string;
 }
 
 export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) => {
-  const { projectUuid, isGlobalView = false } = options;
+  const { projectUuid, isGlobalView = false, filterProjectUuid } = options;
   
   const [boardState, setBoardState] = useState<BoardState>({
     columns: [],
@@ -67,20 +68,22 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
         sort_order: 'desc' as const,
       };
 
-      if (projectUuid) {
-        params.project_uuid = projectUuid;
+      const targetProjectUuid = filterProjectUuid || projectUuid;
+
+      if (targetProjectUuid) {
+        params.project_uuid = targetProjectUuid;
       }
 
-      const response = isGlobalView || !projectUuid
+      const response = (isGlobalView && !filterProjectUuid) || !targetProjectUuid
         ? await openProjectService.getAllWorkPackages(params)
-        : await openProjectService.getWorkPackages(projectUuid, params);
+        : await openProjectService.getWorkPackages(targetProjectUuid, params);
 
       return response.success ? response.data : [];
     } catch (error) {
       console.error('Failed to fetch work packages:', error);
       return [];
     }
-  }, [projectUuid, isGlobalView]);
+  }, [projectUuid, isGlobalView, filterProjectUuid]);
 
   const organizeIntoColumns = useCallback((workPackages: WorkPackage[], statuses: any[]): BoardColumn[] => {
     const sortedStatuses = [...statuses].sort((a, b) => (a.position || 0) - (b.position || 0));
@@ -98,15 +101,16 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
   }, []);
 
   const fetchProject = useCallback(async (): Promise<Project | null> => {
-    if (!projectUuid) return null;
+    const targetUuid = projectUuid || filterProjectUuid;
+    if (!targetUuid) return null;
     try {
-      const response = await openProjectService.getProjectByUuid(projectUuid);
+      const response = await openProjectService.getProjectByUuid(targetUuid);
       return response.success ? response.data : null;
     } catch (error) {
       console.error('Failed to fetch project:', error);
       return null;
     }
-  }, [projectUuid]);
+  }, [projectUuid, filterProjectUuid]);
 
   const loadBoard = useCallback(async () => {
     if (isDragging) return;
@@ -142,7 +146,7 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
 
   useEffect(() => {
     loadBoard();
-  }, [projectUuid, isGlobalView]);
+  }, [projectUuid, isGlobalView, filterProjectUuid]);
 
   const handleDragStart = useCallback(() => {
     setIsDragging(true);

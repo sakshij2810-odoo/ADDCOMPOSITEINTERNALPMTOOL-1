@@ -15,16 +15,25 @@ import { BoardColumnHeader } from '../components/BoardColumnHeader/BoardColumnHe
 import { WorkPackageDrawer } from '../../projects/drawer/WorkPackageDrawer';
 import { WorkPackageDialog } from '../../projects/dialogs/WorkPackageDialog';
 
-import { WorkPackage } from 'src/services/openProjectService';
+import { WorkPackage, Project } from 'src/services/openProjectService';
 import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 
 export interface BoardProps {
   projectUuid?: string;
   isGlobalView?: boolean;
+  selectedProjectUuid?: string;
+  selectedProject?: Project | null;
+  allProjects?: Project[];
 }
 
-export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGlobalView = false }) => {
+export const Board: React.FC<BoardProps> = ({ 
+  projectUuid: propProjectUuid, 
+  isGlobalView = false,
+  selectedProjectUuid,
+  selectedProject: propSelectedProject,
+  allProjects = [],
+}) => {
   const params = useParams<{ projectUuid: string }>();
   const dispatch = useDispatchWrapper();
   
@@ -39,7 +48,11 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     handleDragEnd,
     loadBoard,
     deleteWorkPackage,
-  } = useWorkPackageBoard({ projectUuid, isGlobalView });
+  } = useWorkPackageBoard({ 
+    projectUuid, 
+    isGlobalView,
+    filterProjectUuid: selectedProjectUuid,
+  });
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editWorkPackage, setEditWorkPackage] = useState<WorkPackage | null>(null);
@@ -125,6 +138,8 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     }
   }, [loadBoard]);
 
+  const canAddWorkPackage = projectUuid || (isGlobalView && allProjects.length > 0);
+
   if (error) {
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
@@ -142,14 +157,14 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
         
         <MuiStandardCard sx={{ minHeight: '80vh', overflowX: 'auto' }}>
           <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-            <Grid container spacing={2} sx={{ flexWrap: 'nowrap', minWidth: columns.length * 300 }}>
+            <Grid container sx={{ flexWrap: 'nowrap', minWidth: columns.length * 310, gap: 2 }}>
               {columns.map((column) => (
                 <Grid
                   key={column.id}
                   item
                   sx={{
-                    width: 300,
-                    minWidth: 300,
+                    width: 290,
+                    minWidth: 290,
                     bgcolor: '#f5f5f5',
                     borderRadius: 1,
                     p: 1.5,
@@ -159,7 +174,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
                     title={column.name}
                     color={column.color}
                     count={column.workPackages.length}
-                    onAddClick={projectUuid ? () => handleAddClick(column) : undefined}
+                    onAddClick={canAddWorkPackage ? () => handleAddClick(column) : undefined}
                   />
                   <Droppable droppableId={column.id}>
                     {(provided: any, snapshot: any) => (
@@ -216,13 +231,15 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
           </MuiMenuItem>
         </Menu>
 
-        {createDialogOpen && project && (
+        {createDialogOpen && (
           <WorkPackageDialog
             open={createDialogOpen}
-            project={project}
+            project={project || propSelectedProject || undefined}
             workPackage={editWorkPackage}
             defaultStatusId={defaultStatusId}
             onClose={handleDialogClose}
+            isGlobalView={isGlobalView && !projectUuid}
+            availableProjects={allProjects}
           />
         )}
 

@@ -29,17 +29,22 @@ export const BoardColumnHeader: React.FC<BoardColumnHeaderProps> = ({
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography variant="subtitle1" fontWeight={600}>
+        <Typography variant="subtitle1" fontWeight={600} color="text.primary">
           {title}
         </Typography>
         <Chip
           label={count}
           size="small"
           sx={{
-            height: 20,
-            minWidth: 20,
-            fontSize: '0.75rem',
+            height: 22,
+            minWidth: 24,
+            fontSize: '0.8rem',
+            fontWeight: 600,
             bgcolor: 'grey.200',
+            color: 'text.primary',
+            '& .MuiChip-label': {
+              px: 1,
+            },
           }}
         />
       </Box>
