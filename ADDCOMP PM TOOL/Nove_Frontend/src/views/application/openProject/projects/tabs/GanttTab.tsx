@@ -1073,12 +1073,15 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   }, [dragState.isDragging, handleDragMove, handleDragEnd]);
 
   // Calculate minimum width for timeline container
-  const getTimelineMinWidth = (): string => {
-    if (timePeriod === 'week') return '100%'; // Take full available width
-    if (timePeriod === 'year') return '100%'; // Take full available width
-    if (timePeriod === 'today') return '500px'; // Scrollable
-    if (timePeriod === 'quarter') return 'auto'; // Auto based on columns
-    return 'auto';
+  // CRITICAL: Must return calculated width based on actual columns to ensure grid lines are visible
+  // Previously used 'auto' or '100%' which caused grid lines to disappear for columns that extended
+  // beyond the viewport width
+  const getTimelineMinWidth = (): number => {
+    const columnWidth = getColumnWidth();
+    const columnCount = dateHeaders.length;
+    const totalWidth = columnCount * columnWidth;
+    console.log(`📏 [GANTT WIDTH] ${timePeriod}: ${columnCount} columns × ${columnWidth}px = ${totalWidth}px`);
+    return totalWidth;
   };
 
   const isToday = (date: Date): boolean => {
@@ -1393,11 +1396,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   overflowY: 'hidden',
                 }}
               >
-                {/* Inner timeline container with responsive width */}
+                {/* Inner timeline container with calculated width based on actual columns */}
                 <Box
                   sx={{
-                    minWidth: getTimelineMinWidth(),
-                    width: '100%',
+                    width: `${getTimelineMinWidth()}px`,
+                    minWidth: `${getTimelineMinWidth()}px`,
                     position: 'relative',
                   }}
                 >
