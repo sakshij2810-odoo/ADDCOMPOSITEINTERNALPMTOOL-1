@@ -43,6 +43,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editWorkPackage, setEditWorkPackage] = useState<WorkPackage | null>(null);
+  const [defaultStatusId, setDefaultStatusId] = useState<number | undefined>(undefined);
   const [deleteConfirmWp, setDeleteConfirmWp] = useState<WorkPackage | null>(null);
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
@@ -51,8 +52,9 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     workPackage: WorkPackage | null;
   }>({ anchorEl: null, workPackage: null });
 
-  const handleAddClick = useCallback(() => {
+  const handleAddClick = useCallback((column: BoardColumn) => {
     setEditWorkPackage(null);
+    setDefaultStatusId(column.statusId);
     setCreateDialogOpen(true);
   }, []);
 
@@ -117,6 +119,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
   const handleDialogClose = useCallback((success?: boolean) => {
     setCreateDialogOpen(false);
     setEditWorkPackage(null);
+    setDefaultStatusId(undefined);
     if (success) {
       loadBoard();
     }
@@ -156,7 +159,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
                     title={column.name}
                     color={column.color}
                     count={column.workPackages.length}
-                    onAddClick={project ? handleAddClick : undefined}
+                    onAddClick={projectUuid ? () => handleAddClick(column) : undefined}
                   />
                   <Droppable droppableId={column.id}>
                     {(provided: any, snapshot: any) => (
@@ -213,13 +216,27 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
           </MuiMenuItem>
         </Menu>
 
-        {createDialogOpen && project && (
-          <WorkPackageDialog
-            open={createDialogOpen}
-            project={project}
-            workPackage={editWorkPackage}
-            onClose={handleDialogClose}
-          />
+        {createDialogOpen && (
+          project ? (
+            <WorkPackageDialog
+              open={createDialogOpen}
+              project={project}
+              workPackage={editWorkPackage}
+              defaultStatusId={defaultStatusId}
+              onClose={handleDialogClose}
+            />
+          ) : (
+            <Dialog
+              title="Loading..."
+              size="sm"
+              open={createDialogOpen}
+              onClose={() => handleDialogClose()}
+            >
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+                <Typography>Loading project data...</Typography>
+              </Box>
+            </Dialog>
+          )
         )}
 
         <Dialog

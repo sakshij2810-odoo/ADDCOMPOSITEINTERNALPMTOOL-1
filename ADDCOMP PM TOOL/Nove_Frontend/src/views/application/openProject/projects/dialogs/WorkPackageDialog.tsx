@@ -25,6 +25,7 @@ interface WorkPackageDialogProps {
   onClose: (success?: boolean) => void;
   project: Project;
   workPackage?: WorkPackage | null;
+  defaultStatusId?: number;
 }
 
 export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
@@ -32,6 +33,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   onClose,
   project,
   workPackage,
+  defaultStatusId,
 }) => {
   const isEditMode = Boolean(workPackage);
 
@@ -82,7 +84,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
           subject: '',
           description: '',
           type_id: '',
-          status_id: '',
+          status_id: defaultStatusId ? defaultStatusId.toString() : '',
           priority_id: '',
           assigned_to_uuid: '',
           start_date: '',
@@ -94,7 +96,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       }
       setError(null);
     }
-  }, [open, workPackage]);
+  }, [open, workPackage, defaultStatusId]);
 
   const fetchMetadata = async () => {
     try {
