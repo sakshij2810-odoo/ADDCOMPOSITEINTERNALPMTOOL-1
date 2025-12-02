@@ -13,6 +13,9 @@ import {
   Alert,
   CircularProgress
 } from '@mui/material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { MuiDatePicker } from 'src/mui-components/FormHooks/MuiDatePicker';
 import openProjectService, { Project } from 'src/services/openProjectService';
 
 interface ProjectFormDialogProps {
@@ -196,25 +199,41 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
           </Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              type="date"
-              label="Start Date"
-              value={formData.start_date}
-              onChange={handleChange('start_date')}
-              InputLabelProps={{ shrink: true }}
-            />
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <MuiDatePicker
+                name="start_date"
+                label="Start Date"
+                value={formData.start_date || null}
+                onChange={(value) => setFormData({ ...formData, start_date: value ? value.split('T')[0] : '' })}
+                format="YYYY-MM-DD"
+                formattedOutput
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    size: 'medium',
+                  }
+                }}
+              />
+            </LocalizationProvider>
           </Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              type="date"
-              label="Due Date"
-              value={formData.due_date}
-              onChange={handleChange('due_date')}
-              InputLabelProps={{ shrink: true }}
-            />
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <MuiDatePicker
+                name="due_date"
+                label="Due Date"
+                value={formData.due_date || null}
+                onChange={(value) => setFormData({ ...formData, due_date: value ? value.split('T')[0] : '' })}
+                format="YYYY-MM-DD"
+                formattedOutput
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    size: 'medium',
+                  }
+                }}
+              />
+            </LocalizationProvider>
           </Grid>
         </Grid>
       </DialogContent>
