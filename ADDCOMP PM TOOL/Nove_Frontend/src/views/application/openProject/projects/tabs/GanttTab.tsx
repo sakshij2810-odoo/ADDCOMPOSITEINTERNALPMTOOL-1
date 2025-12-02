@@ -152,11 +152,24 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const timelineRef = useRef<HTMLDivElement | null>(null);
 
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
-  const [dateRange, setDateRange] = useState<DateRange>({
-    start: new Date(),
-    end: new Date(),
-    label: 'This Week',
-  });
+  
+  // Initialize with properly calculated date range using the helper function
+  // This avoids issues with the initial render before useEffect runs
+  const getInitialDateRange = (): DateRange => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const day = today.getDay();
+    const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+    const start = new Date(today.getFullYear(), today.getMonth(), diff, 0, 0, 0, 0);
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59, 999);
+    return {
+      start,
+      end,
+      label: `This Week (${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`,
+    };
+  };
+  
+  const [dateRange, setDateRange] = useState<DateRange>(getInitialDateRange);
   const [memberHeights, setMemberHeights] = useState<{ [key: string]: number }>({});
   const memberHeightRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
@@ -401,6 +414,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const dateHeaders = useMemo(() => {
     const headers: Date[] = [];
     const current = new Date(dateRange.start);
+    
+    // DEBUG: Log date range for header generation
+    console.log(`📆 [GANTT HEADERS] Generating for ${timePeriod}:`, {
+      'dateRange.start': dateRange.start.toISOString(),
+      'dateRange.end': dateRange.end.toISOString(),
+      'current (initial)': current.toISOString(),
+    });
 
     if (timePeriod === 'today') {
       // Show 24 hourly columns (0-23)
@@ -433,6 +453,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         current.setMonth(current.getMonth() + 1);
       }
     }
+    
+    // DEBUG: Log header count and first/last
+    console.log(`📆 [GANTT HEADERS] Generated ${headers.length} headers:`, {
+      first: headers[0]?.toISOString(),
+      last: headers[headers.length - 1]?.toISOString(),
+    });
 
     return headers;
   }, [dateRange, timePeriod]);
@@ -484,6 +510,21 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     const wpEndAdjusted = new Date(wpEnd);
     wpEndAdjusted.setHours(23, 59, 59, 999);
     const clampedEnd = wpEndAdjusted > dateRange.end ? dateRange.end : wpEndAdjusted;
+    
+    // DEBUG: Log calculation details for first few work packages
+    if (wp.id <= 3 || wp.subject === 'work1') {
+      console.log(`📊 [GANTT DEBUG] WP "${wp.subject}" (${wp.id}):`, {
+        timePeriod,
+        'dateRange.start': dateRange.start.toISOString(),
+        'dateRange.end': dateRange.end.toISOString(),
+        'wpStart (raw)': wp.start_date,
+        'wpEnd (raw)': wp.due_date,
+        'wpStartAdjusted': wpStartAdjusted.toISOString(),
+        'wpEndAdjusted': wpEndAdjusted.toISOString(),
+        'clampedStart': clampedStart.toISOString(),
+        'clampedEnd': clampedEnd.toISOString(),
+      });
+    }
 
     // Use the SAME column width as the rendered grid columns
     // This is critical for correct positioning - must match getColumnWidth()
