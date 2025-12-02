@@ -2,19 +2,29 @@
 
 This project is an internal project management (PM) tool for Addcomposites, designed to replace their existing Odoo-based system. Its primary purpose is human resource optimization through AI-powered daily task generation, simplified mobile-first interfaces, and deep integration with the Google ecosystem (Drive, Calendar, Meet, Chat). The tool aims to ensure every employee has 1-3 clear daily tasks while providing comprehensive project management capabilities for managers. The business vision is to streamline operations, improve employee productivity, and enhance communication within the organization. A new initiative involves the clean room reimplementation of OpenProject features to provide comprehensive enterprise-grade project management capabilities, built from scratch to maintain NOVE's proprietary license while using OpenProject as a reference.
 
-## Current Status (Dec 1, 2025)
+## Current Status (Dec 2, 2025)
 
-**✅ Phase 3: Gantt Charts & Timeline - Foundation Layer 1 Complete**
+**✅ Phase 3: Gantt Charts & Timeline - Interactive Features Complete**
 - Visual timeline rendering with gantt-task-react v0.3.9
 - Dual routing pattern: per-project (tab) + global (sidebar)
-- 11 features implemented (25% of Phase 3)
 - Profile images integrated using `getEmployeePhoto()` utility (matches TaskList implementation)
 - Quarter view column width optimized: 8px → 35px (4.4x wider for better readability)
 - Member cards dynamically matched to section heights using ResizeObserver
-- Bug fixed: Changed useMemo → useEffect for proper state management
-- Overall project: 16.6% complete (58/348 features)
 
-**Critical Bug Fix (Dec 1, 2025):**
+**Odoo-Style Gantt Interactions (Dec 2, 2025):**
+- **Blank space click assignment**: Click empty space in member row to assign unassigned work packages via WorkPackageAssignDialog
+- **Full bar drag-and-drop**: Drag entire bar to move both start and due dates by same delta
+- **Resize handles**: Left/right edge handles (visible on hover) for individual date adjustments
+- **Real-time tooltip**: Shows prospective date range during drag/resize operations
+- **Delta-based date calculation**: Tracks original dates at drag start, calculates column delta, applies to original dates
+- **Time period-aware granularity**:
+  - Today view: hourly deltas with `setHours()`
+  - Year view: monthly deltas with `setMonth()`
+  - Week/Month/Quarter: daily deltas with `setDate()`
+- **Minimum duration enforcement**: 1 hour (today), 1 month (year), 1 day (others)
+- **API persistence**: Updates saved to backend on drag end with optimistic UI updates
+
+**Critical Bug Fixes (Dec 1-2, 2025):**
 - **FIXED: Gantt bars now display at correct calendar positions** - Root cause was mismatched pixel widths between bar position calculation and column rendering
 - Bar position calculation in `getBarPosition()` now uses `getColumnWidth()` instead of hardcoded values
 - Column widths are: Week (140px), Year (100px), Today (50px), Month (50px), Quarter (35px)
