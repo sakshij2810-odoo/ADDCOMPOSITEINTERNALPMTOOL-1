@@ -464,7 +464,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     // Clamp start and end dates to the visible date range
     // This prevents bars from extending beyond the timeline boundaries
     const clampedStart = wpStart < dateRange.start ? dateRange.start : wpStart;
-    const clampedEnd = wpEnd > dateRange.end ? dateRange.end : wpEnd;
+    
+    // For clamping the end date, we need to use the last day of the visible range
+    // dateRange.end is exclusive (e.g., Jan 1 next year for year view)
+    // So we calculate the actual last visible day (e.g., Dec 31 for year view)
+    const lastVisibleDay = new Date(dateRange.end.getTime() - 24 * 60 * 60 * 1000);
+    lastVisibleDay.setHours(23, 59, 59, 999);
+    const clampedEnd = wpEnd > lastVisibleDay ? lastVisibleDay : wpEnd;
 
     // Use the SAME column width as the rendered grid columns
     // This is critical for correct positioning - must match getColumnWidth()
