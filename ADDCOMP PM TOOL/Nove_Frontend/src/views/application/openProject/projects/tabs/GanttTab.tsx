@@ -153,23 +153,9 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
   
-  // Initialize with properly calculated date range using the helper function
-  // This avoids issues with the initial render before useEffect runs
-  const getInitialDateRange = (): DateRange => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const day = today.getDay();
-    const diff = today.getDate() - day + (day === 0 ? -6 : 1);
-    const start = new Date(today.getFullYear(), today.getMonth(), diff, 0, 0, 0, 0);
-    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59, 999);
-    return {
-      start,
-      end,
-      label: `This Week (${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`,
-    };
-  };
-  
-  const [dateRange, setDateRange] = useState<DateRange>(getInitialDateRange);
+  // Track the base date for navigation (Prev/Next buttons)
+  // This allows us to calculate dateRange synchronously via useMemo
+  const [baseDate, setBaseDate] = useState<Date>(() => new Date());
   const [memberHeights, setMemberHeights] = useState<{ [key: string]: number }>({});
   const memberHeightRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
@@ -260,10 +246,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     return { start: new Date(start), end: new Date(end), label };
   };
 
-  // Update date range when time period changes
-  useEffect(() => {
-    setDateRange(calculateDateRange(timePeriod));
-  }, [timePeriod]);
+  // CRITICAL: Calculate dateRange synchronously via useMemo to prevent race conditions
+  // Previously used useState + useEffect which caused the component to render with
+  // stale dateRange values when timePeriod changed (e.g., showing October instead of January for year view)
+  const dateRange = useMemo(() => {
+    return calculateDateRange(timePeriod, baseDate);
+  }, [timePeriod, baseDate]);
 
   // Use ref to track selected work package for updates without causing refetch loops
   const selectedWPRef = useRef<WorkPackage | null>(null);
@@ -1131,7 +1119,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
             <FormControl size="small" sx={{ minWidth: 200 }}>
               <Select
                 value={timePeriod}
-                onChange={(e) => setTimePeriod(e.target.value as TimePeriod)}
+                onChange={(e) => {
+                  setTimePeriod(e.target.value as TimePeriod);
+                  setBaseDate(new Date()); // Reset to today when switching time periods
+                }}
                 sx={{
                   backgroundColor: 'white',
                   border: '1px solid #ddd',
@@ -1148,26 +1139,25 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
             <Box sx={{ flex: 1 }} />
 
-            {/* Navigation buttons */}
+            {/* Navigation buttons - update baseDate which triggers dateRange recalculation via useMemo */}
             <Button
               size="small"
               startIcon={<ChevronLeftIcon />}
               onClick={() => {
-                const newDate = new Date(dateRange.start);
+                const newDate = new Date(baseDate);
                 if (timePeriod === 'today') newDate.setDate(newDate.getDate() - 1);
                 else if (timePeriod === 'week') newDate.setDate(newDate.getDate() - 7);
                 else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() - 1);
                 else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() - 3);
                 else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() - 1);
-                setDateRange(calculateDateRange(timePeriod, newDate));
+                setBaseDate(newDate);
               }}
             >
               Prev
             </Button>
 
             <Button size="small" onClick={() => {
-              const today = new Date();
-              setDateRange(calculateDateRange(timePeriod, today));
+              setBaseDate(new Date());
             }}>
               Today
             </Button>
@@ -1176,13 +1166,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
               size="small"
               endIcon={<ChevronRightIcon />}
               onClick={() => {
-                const newDate = new Date(dateRange.start);
+                const newDate = new Date(baseDate);
                 if (timePeriod === 'today') newDate.setDate(newDate.getDate() + 1);
                 else if (timePeriod === 'week') newDate.setDate(newDate.getDate() + 7);
                 else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() + 1);
                 else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() + 3);
                 else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() + 1);
-                setDateRange(calculateDateRange(timePeriod, newDate));
+                setBaseDate(newDate);
               }}
             >
               Next
