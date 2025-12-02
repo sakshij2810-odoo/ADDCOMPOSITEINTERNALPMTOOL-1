@@ -216,27 +216,14 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
           </MuiMenuItem>
         </Menu>
 
-        {createDialogOpen && (
-          project ? (
-            <WorkPackageDialog
-              open={createDialogOpen}
-              project={project}
-              workPackage={editWorkPackage}
-              defaultStatusId={defaultStatusId}
-              onClose={handleDialogClose}
-            />
-          ) : (
-            <Dialog
-              title="Loading..."
-              size="sm"
-              open={createDialogOpen}
-              onClose={() => handleDialogClose()}
-            >
-              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                <Typography>Loading project data...</Typography>
-              </Box>
-            </Dialog>
-          )
+        {createDialogOpen && project && (
+          <WorkPackageDialog
+            open={createDialogOpen}
+            project={project}
+            workPackage={editWorkPackage}
+            defaultStatusId={defaultStatusId}
+            onClose={handleDialogClose}
+          />
         )}
 
         <Dialog

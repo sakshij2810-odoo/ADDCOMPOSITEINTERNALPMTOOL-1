@@ -100,7 +100,7 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
   const fetchProject = useCallback(async (): Promise<Project | null> => {
     if (!projectUuid) return null;
     try {
-      const response = await openProjectService.getProject(projectUuid);
+      const response = await openProjectService.getProjectByUuid(projectUuid);
       return response.success ? response.data : null;
     } catch (error) {
       console.error('Failed to fetch project:', error);
