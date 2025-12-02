@@ -461,6 +461,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       return null;
     }
 
+    // Clamp start and end dates to the visible date range
+    // This prevents bars from extending beyond the timeline boundaries
+    const clampedStart = wpStart < dateRange.start ? dateRange.start : wpStart;
+    const clampedEnd = wpEnd > dateRange.end ? dateRange.end : wpEnd;
+
     // Use the SAME column width as the rendered grid columns
     // This is critical for correct positioning - must match getColumnWidth()
     const columnWidth = getColumnWidth();
@@ -470,28 +475,28 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     if (timePeriod === 'today') {
       // Today view: columns are hours (getColumnWidth() returns 50px per hour)
       const unitMs = 60 * 60 * 1000;
-      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
-      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
+      startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
     } else if (timePeriod === 'week') {
       // Week view: columns are days (getColumnWidth() returns 140px per day)
       const unitMs = 24 * 60 * 60 * 1000;
-      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
-      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
+      startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
     } else if (timePeriod === 'month') {
       // Month view: columns are days (getColumnWidth() returns 50px per day)
       const unitMs = 24 * 60 * 60 * 1000;
-      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
-      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
+      startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
     } else if (timePeriod === 'quarter') {
       // Quarter view: columns are days (getColumnWidth() returns 35px per day)
       const unitMs = 24 * 60 * 60 * 1000;
-      startOffset = Math.max(0, (wpStart.getTime() - dateRange.start.getTime()) / unitMs);
-      duration = Math.max(0.1, (wpEnd.getTime() - wpStart.getTime()) / unitMs);
+      startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
     } else if (timePeriod === 'year') {
       // Year view: columns are months (getColumnWidth() returns 100px per month)
       // Use actual calendar month positions instead of 30-day average
-      const startMonthIndex = wpStart.getMonth();
-      const startYear = wpStart.getFullYear();
+      const startMonthIndex = clampedStart.getMonth();
+      const startYear = clampedStart.getFullYear();
       const rangeStartYear = dateRange.start.getFullYear();
       const rangeStartMonth = dateRange.start.getMonth();
       
@@ -499,17 +504,17 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       const monthsFromStart = (startYear - rangeStartYear) * 12 + (startMonthIndex - rangeStartMonth);
       
       // Add fractional days within the start month
-      const daysInMonth = new Date(wpStart.getFullYear(), wpStart.getMonth() + 1, 0).getDate();
-      const dayFraction = (wpStart.getDate() - 1) / daysInMonth;
+      const daysInMonth = new Date(clampedStart.getFullYear(), clampedStart.getMonth() + 1, 0).getDate();
+      const dayFraction = (clampedStart.getDate() - 1) / daysInMonth;
       
       startOffset = Math.max(0, monthsFromStart + dayFraction);
       
-      // Duration: calculate end month offset similarly
-      const endMonthIndex = wpEnd.getMonth();
-      const endYear = wpEnd.getFullYear();
+      // Duration: calculate end month offset similarly (using clamped end)
+      const endMonthIndex = clampedEnd.getMonth();
+      const endYear = clampedEnd.getFullYear();
       const monthsToEnd = (endYear - rangeStartYear) * 12 + (endMonthIndex - rangeStartMonth);
-      const daysInEndMonth = new Date(wpEnd.getFullYear(), wpEnd.getMonth() + 1, 0).getDate();
-      const endDayFraction = wpEnd.getDate() / daysInEndMonth;
+      const daysInEndMonth = new Date(clampedEnd.getFullYear(), clampedEnd.getMonth() + 1, 0).getDate();
+      const endDayFraction = clampedEnd.getDate() / daysInEndMonth;
       const endOffset = monthsToEnd + endDayFraction;
       
       duration = Math.max(0.2, endOffset - startOffset);
