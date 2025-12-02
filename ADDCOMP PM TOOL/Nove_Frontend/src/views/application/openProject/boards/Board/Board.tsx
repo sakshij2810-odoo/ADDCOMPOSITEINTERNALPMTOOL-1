@@ -11,9 +11,9 @@ import { RefreshPlugin } from 'src/mui-components/TableV1/plugins';
 
 import { useWorkPackageBoard, BoardColumn } from '../hooks/useWorkPackageBoard';
 import { WorkPackageCard } from '../components/WorkPackageCard/WorkPackageCard';
-import { WorkPackageQuickDialog } from '../dialogs/WorkPackageQuickDialog';
 import { BoardColumnHeader } from '../components/BoardColumnHeader/BoardColumnHeader';
 import { WorkPackageDrawer } from '../../projects/drawer/WorkPackageDrawer';
+import { WorkPackageDialog } from '../../projects/dialogs/WorkPackageDialog';
 
 import { WorkPackage } from 'src/services/openProjectService';
 import { useDispatchWrapper } from 'src/hooks';
@@ -34,19 +34,14 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     columns,
     loading,
     error,
-    statuses,
-    types,
-    priorities,
+    project,
     handleDragStart,
     handleDragEnd,
     loadBoard,
-    createWorkPackage,
-    updateWorkPackage,
     deleteWorkPackage,
   } = useWorkPackageBoard({ projectUuid, isGlobalView });
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [defaultStatusId, setDefaultStatusId] = useState<number | undefined>(undefined);
   const [editWorkPackage, setEditWorkPackage] = useState<WorkPackage | null>(null);
   const [deleteConfirmWp, setDeleteConfirmWp] = useState<WorkPackage | null>(null);
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
@@ -56,8 +51,8 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     workPackage: WorkPackage | null;
   }>({ anchorEl: null, workPackage: null });
 
-  const handleAddClick = useCallback((column: BoardColumn) => {
-    setDefaultStatusId(column.statusId);
+  const handleAddClick = useCallback(() => {
+    setEditWorkPackage(null);
     setCreateDialogOpen(true);
   }, []);
 
@@ -98,34 +93,6 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     handleMenuClose();
   }, [contextMenu.workPackage, handleMenuClose]);
 
-  const handleCreateSave = useCallback(async (data: any) => {
-    try {
-      if (editWorkPackage?.wp_uuid) {
-        await updateWorkPackage(editWorkPackage.wp_uuid, data);
-        dispatch(showMessage({
-          type: 'success',
-          message: 'Work package updated successfully',
-          displayAs: 'snackbar',
-        }));
-      } else {
-        await createWorkPackage(data);
-        dispatch(showMessage({
-          type: 'success',
-          message: 'Work package created successfully',
-          displayAs: 'snackbar',
-        }));
-      }
-      setCreateDialogOpen(false);
-      setEditWorkPackage(null);
-    } catch (err: any) {
-      dispatch(showMessage({
-        type: 'error',
-        message: err.message || (editWorkPackage ? 'Failed to update work package' : 'Failed to create work package'),
-        displayAs: 'snackbar',
-      }));
-    }
-  }, [editWorkPackage, createWorkPackage, updateWorkPackage, dispatch]);
-
   const handleConfirmDelete = useCallback(async () => {
     if (!deleteConfirmWp?.wp_uuid) return;
     
@@ -147,11 +114,13 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
     }
   }, [deleteConfirmWp, deleteWorkPackage, dispatch]);
 
-  const handleDialogClose = useCallback(() => {
+  const handleDialogClose = useCallback((success?: boolean) => {
     setCreateDialogOpen(false);
     setEditWorkPackage(null);
-    setDefaultStatusId(undefined);
-  }, []);
+    if (success) {
+      loadBoard();
+    }
+  }, [loadBoard]);
 
   if (error) {
     return (
@@ -187,7 +156,7 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
                     title={column.name}
                     color={column.color}
                     count={column.workPackages.length}
-                    onAddClick={projectUuid ? () => handleAddClick(column) : undefined}
+                    onAddClick={project ? handleAddClick : undefined}
                   />
                   <Droppable droppableId={column.id}>
                     {(provided: any, snapshot: any) => (
@@ -244,17 +213,14 @@ export const Board: React.FC<BoardProps> = ({ projectUuid: propProjectUuid, isGl
           </MuiMenuItem>
         </Menu>
 
-        <WorkPackageQuickDialog
-          open={createDialogOpen}
-          projectUuid={projectUuid}
-          defaultStatusId={defaultStatusId}
-          statuses={statuses}
-          types={types}
-          priorities={priorities}
-          workPackage={editWorkPackage}
-          onSave={handleCreateSave}
-          onClose={handleDialogClose}
-        />
+        {createDialogOpen && project && (
+          <WorkPackageDialog
+            open={createDialogOpen}
+            project={project}
+            workPackage={editWorkPackage}
+            onClose={handleDialogClose}
+          />
+        )}
 
         <Dialog
           title="Delete Work Package"

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { openProjectService, WorkPackage } from 'src/services/openProjectService';
+import { openProjectService, WorkPackage, Project } from 'src/services/openProjectService';
 
 export interface BoardColumn {
   id: string;
@@ -17,6 +17,7 @@ export interface BoardState {
   statuses: any[];
   types: any[];
   priorities: any[];
+  project: Project | null;
 }
 
 interface UseWorkPackageBoardOptions {
@@ -34,6 +35,7 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
     statuses: [],
     types: [],
     priorities: [],
+    project: null,
   });
 
   const [isDragging, setIsDragging] = useState(false);
@@ -95,15 +97,27 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
     return columns;
   }, []);
 
+  const fetchProject = useCallback(async (): Promise<Project | null> => {
+    if (!projectUuid) return null;
+    try {
+      const response = await openProjectService.getProject(projectUuid);
+      return response.success ? response.data : null;
+    } catch (error) {
+      console.error('Failed to fetch project:', error);
+      return null;
+    }
+  }, [projectUuid]);
+
   const loadBoard = useCallback(async () => {
     if (isDragging) return;
 
     setBoardState(prev => ({ ...prev, loading: true, error: null }));
 
     try {
-      const [metadata, workPackages] = await Promise.all([
+      const [metadata, workPackages, project] = await Promise.all([
         fetchMetadata(),
         fetchWorkPackages(),
+        fetchProject(),
       ]);
 
       const columns = organizeIntoColumns(workPackages, metadata.statuses);
@@ -115,6 +129,7 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
         statuses: metadata.statuses,
         types: metadata.types,
         priorities: metadata.priorities,
+        project,
       });
     } catch (error: any) {
       setBoardState(prev => ({
@@ -123,7 +138,7 @@ export const useWorkPackageBoard = (options: UseWorkPackageBoardOptions = {}) =>
         error: error.message || 'Failed to load board',
       }));
     }
-  }, [isDragging, fetchMetadata, fetchWorkPackages, organizeIntoColumns]);
+  }, [isDragging, fetchMetadata, fetchWorkPackages, fetchProject, organizeIntoColumns]);
 
   useEffect(() => {
     loadBoard();
