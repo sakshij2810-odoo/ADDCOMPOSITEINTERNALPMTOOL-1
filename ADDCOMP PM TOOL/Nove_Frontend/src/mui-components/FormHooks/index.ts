@@ -1,4 +1,4 @@
-import { MuiCountryAutoComplete, MuiGoogleLocationAutoComplete, MuiLaunguageAutocomplete, MuiStateAutoComplete } from './MuiAutocomplete';
+import { MuiAutocomplete, MuiCountryAutoComplete, MuiGoogleLocationAutoComplete, MuiLaunguageAutocomplete, MuiStateAutoComplete } from './MuiAutocomplete';
 import { MuiCheckBox, MuiMultiCheckBox, MuiMultiCheckSingleSelect } from './MuiCheckBox';
 import { MuiDatePicker, MuiMobileDateTimePicker, MuiTimePicker } from './MuiDatePicker';
 import { MuiMultiFileUploadButton, MuiSingleFileUploadButton, MuiSingleFileUploadButtonAsync } from './MuiFileUpload';
@@ -44,6 +44,7 @@ export const MuiFormFields = {
     MuiUploadAvatar,
 
 
+    MuiAutocomplete,
     MuiCountryAutoComplete,
     MuiStateAutoComplete,
     MuiLaunguageAutocomplete,
