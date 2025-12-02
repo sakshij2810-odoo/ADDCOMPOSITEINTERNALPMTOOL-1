@@ -18,7 +18,19 @@ import {
   MenuItem,
   Select,
   FormControl,
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Chip,
+  IconButton,
+  InputAdornment,
 } from '@mui/material';
+import { Search as SearchIcon, Close as CloseIcon } from '@mui/icons-material';
 import {
   Timeline as GanttIcon,
   Refresh as RefreshIcon,
@@ -103,6 +115,37 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
+
+  // Assignment Dialog State
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [assignTargetMember, setAssignTargetMember] = useState<ProjectMember | null>(null);
+  const [unassignedTasks, setUnassignedTasks] = useState<WorkPackage[]>([]);
+  const [selectedTasksForAssign, setSelectedTasksForAssign] = useState<string[]>([]);
+  const [assignLoading, setAssignLoading] = useState(false);
+
+  // Drag State
+  const [dragState, setDragState] = useState<{
+    isDragging: boolean;
+    wp: WorkPackage | null;
+    mode: 'move' | 'resize-start' | 'resize-end' | null;
+    startX: number;
+    initialLeft: number;
+    initialWidth: number;
+    currentLeft: number;
+    currentWidth: number;
+  }>({
+    isDragging: false,
+    wp: null,
+    mode: null,
+    startX: 0,
+    initialLeft: 0,
+    initialWidth: 0,
+    currentLeft: 0,
+    currentWidth: 0,
+  });
+
+  // Ref for the timeline container to calculate positions
+  const timelineRef = useRef<HTMLDivElement | null>(null);
 
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('week');
   const [dateRange, setDateRange] = useState<DateRange>({
@@ -535,6 +578,258 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     return 50; // 28-31 columns
   };
 
+  // INVERSE FUNCTION: Convert pixel offset to date
+  // This is the inverse of getBarPosition - converts pixels back to calendar dates
+  const pixelToDate = (pixelOffset: number): Date => {
+    const columnWidth = getColumnWidth();
+    const units = pixelOffset / columnWidth;
+    const newDate = new Date(dateRange.start);
+    newDate.setHours(12, 0, 0, 0);
+
+    if (timePeriod === 'today') {
+      newDate.setTime(dateRange.start.getTime() + units * 60 * 60 * 1000);
+    } else if (timePeriod === 'week' || timePeriod === 'month' || timePeriod === 'quarter') {
+      newDate.setTime(dateRange.start.getTime() + units * 24 * 60 * 60 * 1000);
+    } else if (timePeriod === 'year') {
+      const wholeMonths = Math.floor(units);
+      const dayFraction = units - wholeMonths;
+      newDate.setMonth(dateRange.start.getMonth() + wholeMonths);
+      const daysInMonth = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+      newDate.setDate(1 + Math.round(dayFraction * daysInMonth));
+    }
+
+    return newDate;
+  };
+
+  // Format date as YYYY-MM-DD for API
+  const formatDateForAPI = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  // Handle click on blank space in a member row - opens assignment dialog
+  const handleBlankSpaceClick = async (member: ProjectMember | null, event: React.MouseEvent) => {
+    // Don't trigger if clicking on a bar
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-gantt-bar]')) return;
+
+    console.log('📋 [GANTT] Blank space clicked for member:', member?.user_uuid || 'unassigned');
+    
+    // Fetch unassigned/open tasks
+    try {
+      setAssignLoading(true);
+      let tasksToAssign: WorkPackage[] = [];
+      
+      if (!isGlobalView && project?.project_uuid) {
+        // Fetch work packages without assigned user or from project
+        const response = await openProjectService.getWorkPackages(project.project_uuid, { limit: 200, offset: 0 });
+        if (response?.success) {
+          // Filter for tasks that are open (not closed) and either unassigned or can be reassigned
+          tasksToAssign = (response.data || []).filter((wp: WorkPackage) => 
+            wp.status_name?.toLowerCase() !== 'closed' && 
+            wp.status_name?.toLowerCase() !== 'rejected'
+          );
+        }
+      } else {
+        // Global view - fetch all work packages
+        const response = await openProjectService.getAllWorkPackages({ limit: 200, offset: 0 });
+        if (response?.success) {
+          tasksToAssign = (response.data || []).filter((wp: WorkPackage) => 
+            wp.status_name?.toLowerCase() !== 'closed' && 
+            wp.status_name?.toLowerCase() !== 'rejected'
+          );
+        }
+      }
+
+      setUnassignedTasks(tasksToAssign);
+      setAssignTargetMember(member);
+      setSelectedTasksForAssign([]);
+      setAssignDialogOpen(true);
+    } catch (err) {
+      console.error('Error fetching tasks for assignment:', err);
+    } finally {
+      setAssignLoading(false);
+    }
+  };
+
+  // Handle assigning selected tasks to the target member
+  const handleAssignTasks = async () => {
+    if (!assignTargetMember || selectedTasksForAssign.length === 0) return;
+
+    setAssignLoading(true);
+    try {
+      // Update each selected task
+      await Promise.all(
+        selectedTasksForAssign.map((wpUuid) =>
+          openProjectService.updateWorkPackage(wpUuid, {
+            assigned_to_uuid: assignTargetMember.user_uuid,
+          })
+        )
+      );
+
+      // Refresh Gantt data
+      await fetchGanttData();
+      setAssignDialogOpen(false);
+      setSelectedTasksForAssign([]);
+    } catch (err) {
+      console.error('Error assigning tasks:', err);
+      setError('Failed to assign tasks. Please try again.');
+    } finally {
+      setAssignLoading(false);
+    }
+  };
+
+  // Toggle task selection for assignment
+  const toggleTaskSelection = (wpUuid: string) => {
+    setSelectedTasksForAssign((prev) =>
+      prev.includes(wpUuid) ? prev.filter((id) => id !== wpUuid) : [...prev, wpUuid]
+    );
+  };
+
+  // Drag handlers for bar movement and resizing
+  const handleDragStart = (
+    e: React.MouseEvent,
+    wp: WorkPackage,
+    mode: 'move' | 'resize-start' | 'resize-end'
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const barPosition = getBarPosition(wp);
+    if (!barPosition) return;
+
+    const left = parseFloat(barPosition.left);
+    const width = parseFloat(barPosition.width);
+
+    setDragState({
+      isDragging: true,
+      wp,
+      mode,
+      startX: e.clientX,
+      initialLeft: left,
+      initialWidth: width,
+      currentLeft: left,
+      currentWidth: width,
+    });
+
+    console.log(`🎯 [GANTT] Drag started: ${mode} for WP ${wp.id}`);
+  };
+
+  const handleDragMove = useCallback(
+    (e: MouseEvent) => {
+      if (!dragState.isDragging || !dragState.wp) return;
+
+      const deltaX = e.clientX - dragState.startX;
+      const columnWidth = getColumnWidth();
+      
+      // Snap to column width for better UX
+      const snappedDelta = Math.round(deltaX / columnWidth) * columnWidth;
+
+      if (dragState.mode === 'move') {
+        // Moving entire bar - both dates shift equally
+        setDragState((prev) => ({
+          ...prev,
+          currentLeft: prev.initialLeft + snappedDelta,
+        }));
+      } else if (dragState.mode === 'resize-start') {
+        // Resizing from start - left moves, right stays fixed
+        const newLeft = dragState.initialLeft + snappedDelta;
+        const newWidth = dragState.initialWidth - snappedDelta;
+        if (newWidth >= columnWidth) {
+          setDragState((prev) => ({
+            ...prev,
+            currentLeft: newLeft,
+            currentWidth: newWidth,
+          }));
+        }
+      } else if (dragState.mode === 'resize-end') {
+        // Resizing from end - left stays fixed, width changes
+        const newWidth = dragState.initialWidth + snappedDelta;
+        if (newWidth >= columnWidth) {
+          setDragState((prev) => ({
+            ...prev,
+            currentWidth: newWidth,
+          }));
+        }
+      }
+    },
+    [dragState.isDragging, dragState.mode, dragState.startX, dragState.initialLeft, dragState.initialWidth, getColumnWidth]
+  );
+
+  const handleDragEnd = useCallback(async () => {
+    if (!dragState.isDragging || !dragState.wp) {
+      setDragState((prev) => ({ ...prev, isDragging: false, wp: null, mode: null }));
+      return;
+    }
+
+    const wp = dragState.wp;
+    console.log(`✅ [GANTT] Drag ended: ${dragState.mode} for WP ${wp.id}`);
+
+    // Calculate new dates based on final position
+    const newStartDate = pixelToDate(dragState.currentLeft);
+    const newEndDate = pixelToDate(dragState.currentLeft + dragState.currentWidth);
+
+    // Reset drag state first
+    setDragState({
+      isDragging: false,
+      wp: null,
+      mode: null,
+      startX: 0,
+      initialLeft: 0,
+      initialWidth: 0,
+      currentLeft: 0,
+      currentWidth: 0,
+    });
+
+    // Only update if dates actually changed
+    const originalStart = wp.start_date ? parseLocalDate(wp.start_date) : null;
+    const originalEnd = wp.due_date ? parseLocalDate(wp.due_date) : null;
+    
+    const startChanged = !originalStart || formatDateForAPI(newStartDate) !== formatDateForAPI(originalStart);
+    const endChanged = !originalEnd || formatDateForAPI(newEndDate) !== formatDateForAPI(originalEnd);
+
+    if (startChanged || endChanged) {
+      try {
+        const updatePayload: { start_date?: string; due_date?: string } = {};
+        
+        if (dragState.mode === 'move') {
+          updatePayload.start_date = formatDateForAPI(newStartDate);
+          updatePayload.due_date = formatDateForAPI(newEndDate);
+        } else if (dragState.mode === 'resize-start') {
+          updatePayload.start_date = formatDateForAPI(newStartDate);
+        } else if (dragState.mode === 'resize-end') {
+          updatePayload.due_date = formatDateForAPI(newEndDate);
+        }
+
+        console.log(`📅 [GANTT] Updating WP ${wp.id}:`, updatePayload);
+        await openProjectService.updateWorkPackage(wp.wp_uuid, updatePayload);
+        await fetchGanttData();
+      } catch (err) {
+        console.error('Error updating work package dates:', err);
+        setError('Failed to update task dates. Please try again.');
+      }
+    }
+  }, [dragState, pixelToDate, formatDateForAPI, fetchGanttData]);
+
+  // Add/remove global mouse event listeners for drag
+  useEffect(() => {
+    if (dragState.isDragging) {
+      window.addEventListener('mousemove', handleDragMove);
+      window.addEventListener('mouseup', handleDragEnd);
+      document.body.style.cursor = dragState.mode === 'move' ? 'grabbing' : 'ew-resize';
+      document.body.style.userSelect = 'none';
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleDragMove);
+      window.removeEventListener('mouseup', handleDragEnd);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+  }, [dragState.isDragging, handleDragMove, handleDragEnd]);
+
   // Calculate minimum width for timeline container
   const getTimelineMinWidth = (): string => {
     if (timePeriod === 'week') return '100%'; // Take full available width
@@ -926,7 +1221,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   </Box>
 
                   {/* Grid with members and tasks */}
-                  <Stack spacing={1}>
+                  <Stack spacing={1} ref={timelineRef}>
                     {members.map((member) => {
                       const memberTasks = getTasksForMember(member.user_uuid);
 
@@ -938,6 +1233,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                               memberHeightRefs.current[member.user_uuid] = ref;
                             }
                           }}
+                          onClick={(e) => handleBlankSpaceClick(member, e)}
                           sx={{
                             pb: 1,
                             minHeight: 120,
@@ -945,6 +1241,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                             flexDirection: 'column',
                             justifyContent: 'space-between',
                             borderBottom: '1px solid #eee',
+                            cursor: 'pointer',
+                            '&:hover': {
+                              bgcolor: 'rgba(0,0,0,0.02)',
+                            },
                           }}
                         >
                           {/* Member row header */}
@@ -1007,39 +1307,88 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                       ))}
                                     </Box>
 
-                                    {/* Task bar */}
+                                    {/* Task bar with drag and resize handles */}
                                     {barPos && (
-                                      <Tooltip title={`${wp.subject} - ${wp.done_ratio || 0}%`}>
+                                      <Tooltip 
+                                        title={
+                                          dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
+                                            ? `${formatDateForAPI(pixelToDate(dragState.currentLeft))} - ${formatDateForAPI(pixelToDate(dragState.currentLeft + dragState.currentWidth))}`
+                                            : `${wp.subject} - ${wp.done_ratio || 0}%`
+                                        }
+                                        open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
+                                      >
                                         <Box
-                                          onClick={() => {
-                                            setSelectedWP(wp);
-                                            setDetailsDrawerOpen(true);
+                                          data-gantt-bar="true"
+                                          onClick={(e) => {
+                                            if (!dragState.isDragging) {
+                                              setSelectedWP(wp);
+                                              setDetailsDrawerOpen(true);
+                                            }
                                           }}
                                           sx={{
                                             position: 'absolute',
-                                            left: barPos.left,
-                                            width: barPos.width,
+                                            left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                              ? `${dragState.currentLeft}px` 
+                                              : barPos.left,
+                                            width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                              ? `${dragState.currentWidth}px` 
+                                              : barPos.width,
                                             height: 28,
                                             bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
                                             borderRadius: '4px',
-                                            cursor: 'pointer',
+                                            cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
-                                            px: 1,
                                             color: 'white',
                                             fontSize: '0.7rem',
                                             fontWeight: 600,
-                                            zIndex: 5,
-                                            overflow: 'hidden',
-                                            transition: 'all 0.2s',
+                                            zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 5,
+                                            overflow: 'visible',
+                                            transition: dragState.isDragging ? 'none' : 'all 0.2s',
                                             '&:hover': {
                                               boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-                                              transform: 'translateY(-2px)',
+                                              '& .resize-handle': {
+                                                opacity: 1,
+                                              },
                                             },
                                             backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
                                           }}
+                                          onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                         >
+                                          {/* Left resize handle */}
+                                          <Box
+                                            className="resize-handle"
+                                            onMouseDown={(e) => {
+                                              e.stopPropagation();
+                                              handleDragStart(e, wp, 'resize-start');
+                                            }}
+                                            sx={{
+                                              position: 'absolute',
+                                              left: -4,
+                                              top: 0,
+                                              bottom: 0,
+                                              width: 8,
+                                              cursor: 'ew-resize',
+                                              opacity: 0,
+                                              transition: 'opacity 0.2s',
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              justifyContent: 'center',
+                                              '&:hover': {
+                                                opacity: 1,
+                                              },
+                                              '&::before': {
+                                                content: '""',
+                                                width: 3,
+                                                height: 16,
+                                                bgcolor: 'rgba(255,255,255,0.8)',
+                                                borderRadius: 2,
+                                              },
+                                            }}
+                                          />
+
+                                          {/* Bar content */}
                                           <Typography
                                             variant="caption"
                                             sx={{
@@ -1047,10 +1396,44 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                               overflow: 'hidden',
                                               textOverflow: 'ellipsis',
                                               flex: 1,
+                                              px: 1,
+                                              pointerEvents: 'none',
                                             }}
                                           >
                                             {wp.subject}
                                           </Typography>
+
+                                          {/* Right resize handle */}
+                                          <Box
+                                            className="resize-handle"
+                                            onMouseDown={(e) => {
+                                              e.stopPropagation();
+                                              handleDragStart(e, wp, 'resize-end');
+                                            }}
+                                            sx={{
+                                              position: 'absolute',
+                                              right: -4,
+                                              top: 0,
+                                              bottom: 0,
+                                              width: 8,
+                                              cursor: 'ew-resize',
+                                              opacity: 0,
+                                              transition: 'opacity 0.2s',
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              justifyContent: 'center',
+                                              '&:hover': {
+                                                opacity: 1,
+                                              },
+                                              '&::before': {
+                                                content: '""',
+                                                width: 3,
+                                                height: 16,
+                                                bgcolor: 'rgba(255,255,255,0.8)',
+                                                borderRadius: 2,
+                                              },
+                                            }}
+                                          />
                                         </Box>
                                       </Tooltip>
                                     )}
@@ -1152,39 +1535,88 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                     ))}
                                   </Box>
 
-                                  {/* Task bar */}
+                                  {/* Task bar with drag and resize handles */}
                                   {barPos && (
-                                    <Tooltip title={`${wp.subject} - ${wp.done_ratio || 0}%`}>
+                                    <Tooltip 
+                                      title={
+                                        dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
+                                          ? `${formatDateForAPI(pixelToDate(dragState.currentLeft))} - ${formatDateForAPI(pixelToDate(dragState.currentLeft + dragState.currentWidth))}`
+                                          : `${wp.subject} - ${wp.done_ratio || 0}%`
+                                      }
+                                      open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
+                                    >
                                       <Box
-                                        onClick={() => {
-                                          setSelectedWP(wp);
-                                          setDetailsDrawerOpen(true);
+                                        data-gantt-bar="true"
+                                        onClick={(e) => {
+                                          if (!dragState.isDragging) {
+                                            setSelectedWP(wp);
+                                            setDetailsDrawerOpen(true);
+                                          }
                                         }}
                                         sx={{
                                           position: 'absolute',
-                                          left: barPos.left,
-                                          width: barPos.width,
+                                          left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                            ? `${dragState.currentLeft}px` 
+                                            : barPos.left,
+                                          width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                            ? `${dragState.currentWidth}px` 
+                                            : barPos.width,
                                           height: 28,
                                           bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
                                           borderRadius: '4px',
-                                          cursor: 'pointer',
+                                          cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                           display: 'flex',
                                           alignItems: 'center',
                                           justifyContent: 'space-between',
-                                          px: 1,
                                           color: 'white',
                                           fontSize: '0.7rem',
                                           fontWeight: 600,
-                                          zIndex: 5,
-                                          overflow: 'hidden',
-                                          transition: 'all 0.2s',
+                                          zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 5,
+                                          overflow: 'visible',
+                                          transition: dragState.isDragging ? 'none' : 'all 0.2s',
                                           '&:hover': {
                                             boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-                                            transform: 'translateY(-2px)',
+                                            '& .resize-handle': {
+                                              opacity: 1,
+                                            },
                                           },
                                           backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
                                         }}
+                                        onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                       >
+                                        {/* Left resize handle */}
+                                        <Box
+                                          className="resize-handle"
+                                          onMouseDown={(e) => {
+                                            e.stopPropagation();
+                                            handleDragStart(e, wp, 'resize-start');
+                                          }}
+                                          sx={{
+                                            position: 'absolute',
+                                            left: -4,
+                                            top: 0,
+                                            bottom: 0,
+                                            width: 8,
+                                            cursor: 'ew-resize',
+                                            opacity: 0,
+                                            transition: 'opacity 0.2s',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            '&:hover': {
+                                              opacity: 1,
+                                            },
+                                            '&::before': {
+                                              content: '""',
+                                              width: 3,
+                                              height: 16,
+                                              bgcolor: 'rgba(255,255,255,0.8)',
+                                              borderRadius: 2,
+                                            },
+                                          }}
+                                        />
+
+                                        {/* Bar content */}
                                         <Typography
                                           variant="caption"
                                           sx={{
@@ -1192,10 +1624,44 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
                                             flex: 1,
+                                            px: 1,
+                                            pointerEvents: 'none',
                                           }}
                                         >
                                           {wp.subject}
                                         </Typography>
+
+                                        {/* Right resize handle */}
+                                        <Box
+                                          className="resize-handle"
+                                          onMouseDown={(e) => {
+                                            e.stopPropagation();
+                                            handleDragStart(e, wp, 'resize-end');
+                                          }}
+                                          sx={{
+                                            position: 'absolute',
+                                            right: -4,
+                                            top: 0,
+                                            bottom: 0,
+                                            width: 8,
+                                            cursor: 'ew-resize',
+                                            opacity: 0,
+                                            transition: 'opacity 0.2s',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            '&:hover': {
+                                              opacity: 1,
+                                            },
+                                            '&::before': {
+                                              content: '""',
+                                              width: 3,
+                                              height: 16,
+                                              bgcolor: 'rgba(255,255,255,0.8)',
+                                              borderRadius: 2,
+                                            },
+                                          }}
+                                        />
                                       </Box>
                                     </Tooltip>
                                   )}
@@ -1255,6 +1721,182 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           }
         }}
       />
+
+      {/* Task Assignment Dialog - Opens when clicking blank space in member row */}
+      <Dialog
+        open={assignDialogOpen}
+        onClose={() => setAssignDialogOpen(false)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: { height: '80vh', maxHeight: 700 } }}
+      >
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
+          <Typography variant="h6">
+            Plan - Assign Tasks to {assignTargetMember?.full_name || 'Member'}
+          </Typography>
+          <IconButton onClick={() => setAssignDialogOpen(false)} size="small">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        
+        <DialogContent dividers sx={{ p: 0 }}>
+          {/* Selected count and search */}
+          <Box sx={{ px: 2, py: 1.5, bgcolor: '#f5f5f5', borderBottom: '1px solid #ddd' }}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              {selectedTasksForAssign.length > 0 && (
+                <Chip
+                  label={`${selectedTasksForAssign.length} selected`}
+                  color="primary"
+                  size="small"
+                  onDelete={() => setSelectedTasksForAssign([])}
+                />
+              )}
+              <Chip label="Open Tasks" size="small" variant="outlined" />
+              <Box sx={{ flex: 1 }} />
+              <Typography variant="caption" color="text.secondary">
+                {unassignedTasks.length} tasks available
+              </Typography>
+            </Stack>
+          </Box>
+
+          {/* Tasks table */}
+          <TableContainer sx={{ maxHeight: 'calc(100% - 50px)' }}>
+            <Table stickyHeader size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell padding="checkbox" sx={{ bgcolor: 'background.paper' }}>
+                    <Checkbox
+                      indeterminate={
+                        selectedTasksForAssign.length > 0 &&
+                        selectedTasksForAssign.length < unassignedTasks.length
+                      }
+                      checked={
+                        unassignedTasks.length > 0 &&
+                        selectedTasksForAssign.length === unassignedTasks.length
+                      }
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedTasksForAssign(unassignedTasks.map((wp) => wp.wp_uuid));
+                        } else {
+                          setSelectedTasksForAssign([]);
+                        }
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell sx={{ bgcolor: 'background.paper', fontWeight: 600 }}>Title</TableCell>
+                  <TableCell sx={{ bgcolor: 'background.paper', fontWeight: 600 }}>Project</TableCell>
+                  <TableCell sx={{ bgcolor: 'background.paper', fontWeight: 600 }}>Assignee</TableCell>
+                  <TableCell sx={{ bgcolor: 'background.paper', fontWeight: 600 }}>Status</TableCell>
+                  <TableCell sx={{ bgcolor: 'background.paper', fontWeight: 600 }}>Priority</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {assignLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                      <CircularProgress size={24} />
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                        Loading tasks...
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                ) : unassignedTasks.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        No open tasks available for assignment
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  unassignedTasks.map((wp) => (
+                    <TableRow
+                      key={wp.wp_uuid}
+                      hover
+                      selected={selectedTasksForAssign.includes(wp.wp_uuid)}
+                      onClick={() => toggleTaskSelection(wp.wp_uuid)}
+                      sx={{ cursor: 'pointer' }}
+                    >
+                      <TableCell padding="checkbox">
+                        <Checkbox checked={selectedTasksForAssign.includes(wp.wp_uuid)} />
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                          {wp.subject}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="caption" color="text.secondary">
+                          {wp.project_name || '-'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Stack direction="row" spacing={0.5} alignItems="center">
+                          {wp.assigned_to_name ? (
+                            <>
+                              <Avatar sx={{ width: 20, height: 20, fontSize: '0.6rem' }}>
+                                {getInitials(wp.assigned_to_name)}
+                              </Avatar>
+                              <Typography variant="caption">{wp.assigned_to_name}</Typography>
+                            </>
+                          ) : (
+                            <Typography variant="caption" color="text.secondary">
+                              Unassigned
+                            </Typography>
+                          )}
+                        </Stack>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wp.status_name || 'New'}
+                          size="small"
+                          sx={{
+                            fontSize: '0.65rem',
+                            height: 20,
+                            bgcolor:
+                              wp.status_name?.toLowerCase() === 'in progress'
+                                ? '#e3f2fd'
+                                : wp.status_name?.toLowerCase() === 'new'
+                                  ? '#fff3e0'
+                                  : '#f5f5f5',
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wp.priority_name || 'Normal'}
+                          size="small"
+                          sx={{
+                            fontSize: '0.65rem',
+                            height: 20,
+                            bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
+                            color: 'white',
+                          }}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </DialogContent>
+
+        <DialogActions sx={{ px: 2, py: 1.5 }}>
+          <Button
+            variant="contained"
+            color="primary"
+            disabled={selectedTasksForAssign.length === 0 || assignLoading}
+            onClick={handleAssignTasks}
+            startIcon={assignLoading ? <CircularProgress size={16} /> : null}
+          >
+            {assignLoading ? 'Assigning...' : `Select (${selectedTasksForAssign.length})`}
+          </Button>
+          <Button variant="outlined" color="inherit" onClick={() => setAssignDialogOpen(false)}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
