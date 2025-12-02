@@ -173,18 +173,21 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const { pagination } = state;
 
   // Calculate date range based on time period
+  // CRITICAL: Use MIDNIGHT (00:00:00) for start to include full first day/hour
+  // Use END OF DAY (23:59:59.999) for end to include full last day/hour
   const calculateDateRange = (period: TimePeriod, baseDate?: Date): DateRange => {
     const today = baseDate ? new Date(baseDate) : new Date();
-    today.setHours(12, 0, 0, 0); // CRITICAL: Use NOON to match parseLocalDate behavior
+    // Reset to midnight for consistent calculations
+    today.setHours(0, 0, 0, 0);
     let start = new Date(today);
     let end = new Date(today);
     let label = 'Today';
 
     switch (period) {
       case 'today': {
-        start = new Date(today);
-        end = new Date(today);
-        end.setDate(end.getDate() + 1);
+        // Start at midnight (00:00:00), end at 23:59:59.999
+        start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
+        end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
         label = `Today (${today.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
         break;
       }
@@ -192,23 +195,27 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         // Monday to Sunday of current week
         const day = today.getDay();
         const diff = today.getDate() - day + (day === 0 ? -6 : 1);
-        start = new Date(today.setDate(diff));
-        start.setHours(12, 0, 0, 0); // Ensure noon time
-        end = new Date(start);
-        end.setDate(end.getDate() + 7);
-        label = `This Week (${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${new Date(end.getTime() - 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+        start = new Date(today.getFullYear(), today.getMonth(), diff, 0, 0, 0, 0);
+        // End is Sunday at 23:59:59.999
+        end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6, 23, 59, 59, 999);
+        label = `This Week (${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}-${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
         break;
       }
       case 'month': {
-        start = new Date(today.getFullYear(), today.getMonth(), 1, 12, 0, 0, 0);
-        end = new Date(today.getFullYear(), today.getMonth() + 1, 1, 12, 0, 0, 0);
+        start = new Date(today.getFullYear(), today.getMonth(), 1, 0, 0, 0, 0);
+        // End is last day of month at 23:59:59.999
+        const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        end = new Date(today.getFullYear(), today.getMonth(), lastDayOfMonth, 23, 59, 59, 999);
         label = `${start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
         break;
       }
       case 'quarter': {
         const quarter = Math.floor(today.getMonth() / 3);
-        start = new Date(today.getFullYear(), quarter * 3, 1, 12, 0, 0, 0);
-        end = new Date(today.getFullYear(), (quarter + 1) * 3, 1, 12, 0, 0, 0);
+        start = new Date(today.getFullYear(), quarter * 3, 1, 0, 0, 0, 0);
+        // End is last day of quarter at 23:59:59.999
+        const lastMonthOfQuarter = (quarter + 1) * 3 - 1;
+        const lastDayOfQuarter = new Date(today.getFullYear(), lastMonthOfQuarter + 1, 0).getDate();
+        end = new Date(today.getFullYear(), lastMonthOfQuarter, lastDayOfQuarter, 23, 59, 59, 999);
         const monthNames = [
           'Jan',
           'Feb',
@@ -224,13 +231,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           'Dec',
         ];
         const startMonth = monthNames[start.getMonth()];
-        const endMonth = monthNames[new Date(end.getTime() - 86400000).getMonth()];
-        label = `Q${quarter + 1} 2025 (${startMonth}-${endMonth})`;
+        const endMonth = monthNames[end.getMonth()];
+        label = `Q${quarter + 1} ${today.getFullYear()} (${startMonth}-${endMonth})`;
         break;
       }
       case 'year': {
-        start = new Date(today.getFullYear(), 0, 1, 12, 0, 0, 0);
-        end = new Date(today.getFullYear() + 1, 0, 1, 12, 0, 0, 0);
+        start = new Date(today.getFullYear(), 0, 1, 0, 0, 0, 0);
+        // End is December 31 at 23:59:59.999
+        end = new Date(today.getFullYear(), 11, 31, 23, 59, 59, 999);
         label = `${today.getFullYear()}`;
         break;
       }
@@ -413,8 +421,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         current.setDate(current.getDate() + 1);
       }
     } else if (timePeriod === 'quarter') {
-      // Show all days in quarter
-      while (current < dateRange.end) {
+      // Show all days in quarter (now dateRange.end is inclusive)
+      while (current <= dateRange.end) {
         headers.push(new Date(current));
         current.setDate(current.getDate() + 1);
       }
@@ -463,14 +471,19 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
     // Clamp start and end dates to the visible date range
     // This prevents bars from extending beyond the timeline boundaries
-    const clampedStart = wpStart < dateRange.start ? dateRange.start : wpStart;
+    // NOTE: dateRange.end is now INCLUSIVE (the actual last visible day at 23:59:59.999)
     
-    // For clamping the end date, we need to use the last day of the visible range
-    // dateRange.end is exclusive (e.g., Jan 1 next year for year view)
-    // So we calculate the actual last visible day (e.g., Dec 31 for year view)
-    const lastVisibleDay = new Date(dateRange.end.getTime() - 24 * 60 * 60 * 1000);
-    lastVisibleDay.setHours(23, 59, 59, 999);
-    const clampedEnd = wpEnd > lastVisibleDay ? lastVisibleDay : wpEnd;
+    // CRITICAL: wpStart from parseLocalDate is at noon, but start_date means the task
+    // begins at the START of that day. Adjust to midnight for correct positioning.
+    const wpStartAdjusted = new Date(wpStart);
+    wpStartAdjusted.setHours(0, 0, 0, 0);
+    const clampedStart = wpStartAdjusted < dateRange.start ? dateRange.start : wpStartAdjusted;
+    
+    // CRITICAL: wpEnd from parseLocalDate is at noon, but due_date means the task
+    // runs THROUGH that entire day. Adjust wpEnd to end of day for correct bar width.
+    const wpEndAdjusted = new Date(wpEnd);
+    wpEndAdjusted.setHours(23, 59, 59, 999);
+    const clampedEnd = wpEndAdjusted > dateRange.end ? dateRange.end : wpEndAdjusted;
 
     // Use the SAME column width as the rendered grid columns
     // This is critical for correct positioning - must match getColumnWidth()
