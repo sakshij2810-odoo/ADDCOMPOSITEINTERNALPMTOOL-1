@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Grid, MenuItem } from '@mui/material';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Grid } from '@mui/material';
 import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { MuiFormFields } from 'src/mui-components';
 import { WorkPackage } from 'src/services/openProjectService';
@@ -47,6 +47,25 @@ export const WorkPackageQuickDialog: React.FC<WorkPackageQuickDialogProps> = ({
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const safeTypes = types || [];
+  const safeStatuses = statuses || [];
+  const safePriorities = priorities || [];
+
+  const typeOptions = useMemo(() => 
+    safeTypes.map(t => ({ label: t.name, value: t.id.toString() })),
+    [safeTypes]
+  );
+
+  const statusOptions = useMemo(() => 
+    safeStatuses.map(s => ({ label: s.name, value: s.id.toString() })),
+    [safeStatuses]
+  );
+
+  const priorityOptions = useMemo(() => 
+    safePriorities.map(p => ({ label: p.name, value: p.id.toString() })),
+    [safePriorities]
+  );
+
   useEffect(() => {
     if (open) {
       if (workPackage) {
@@ -59,8 +78,8 @@ export const WorkPackageQuickDialog: React.FC<WorkPackageQuickDialogProps> = ({
           due_date: workPackage.due_date || '',
         });
       } else {
-        const defaultType = types.find(t => t.name === 'Task') || types[0];
-        const defaultPriority = priorities.find(p => p.name === 'Normal') || priorities[0];
+        const defaultType = safeTypes.find(t => t.name === 'Task') || safeTypes[0];
+        const defaultPriority = safePriorities.find(p => p.name === 'Normal') || safePriorities[0];
         
         setFormData({
           subject: '',
@@ -73,7 +92,7 @@ export const WorkPackageQuickDialog: React.FC<WorkPackageQuickDialogProps> = ({
       }
       setErrors({});
     }
-  }, [open, workPackage, defaultStatusId, types, priorities]);
+  }, [open, workPackage, defaultStatusId, safeTypes, safePriorities]);
 
   const handleChange = (field: string) => (value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -149,45 +168,30 @@ export const WorkPackageQuickDialog: React.FC<WorkPackageQuickDialogProps> = ({
         </Grid>
         <Grid item xs={6}>
           <MuiFormFields.MuiSelect
+            name="type_id"
             label="Type"
             value={formData.type_id}
             onChange={(e) => handleChange('type_id')(e.target.value)}
-            fullWidth
-          >
-            {types.map((type) => (
-              <MenuItem key={type.id} value={type.id.toString()}>
-                {type.name}
-              </MenuItem>
-            ))}
-          </MuiFormFields.MuiSelect>
+            options={typeOptions}
+          />
         </Grid>
         <Grid item xs={6}>
           <MuiFormFields.MuiSelect
+            name="status_id"
             label="Status"
             value={formData.status_id}
             onChange={(e) => handleChange('status_id')(e.target.value)}
-            fullWidth
-          >
-            {statuses.map((status) => (
-              <MenuItem key={status.id} value={status.id.toString()}>
-                {status.name}
-              </MenuItem>
-            ))}
-          </MuiFormFields.MuiSelect>
+            options={statusOptions}
+          />
         </Grid>
         <Grid item xs={6}>
           <MuiFormFields.MuiSelect
+            name="priority_id"
             label="Priority"
             value={formData.priority_id}
             onChange={(e) => handleChange('priority_id')(e.target.value)}
-            fullWidth
-          >
-            {priorities.map((priority) => (
-              <MenuItem key={priority.id} value={priority.id.toString()}>
-                {priority.name}
-              </MenuItem>
-            ))}
-          </MuiFormFields.MuiSelect>
+            options={priorityOptions}
+          />
         </Grid>
         <Grid item xs={6}>
           <MuiFormFields.MuiDatePicker
