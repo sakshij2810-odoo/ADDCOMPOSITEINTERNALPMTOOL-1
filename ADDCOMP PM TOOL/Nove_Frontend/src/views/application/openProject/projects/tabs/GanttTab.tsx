@@ -133,6 +133,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     initialWidth: number;
     currentLeft: number;
     currentWidth: number;
+    originalStartDate: Date | null;
+    originalDueDate: Date | null;
   }>({
     isDragging: false,
     wp: null,
@@ -142,6 +144,8 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     initialWidth: 0,
     currentLeft: 0,
     currentWidth: 0,
+    originalStartDate: null,
+    originalDueDate: null,
   });
 
   // Ref for the timeline container to calculate positions
@@ -609,6 +613,82 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     return `${year}-${month}-${day}`;
   };
 
+  // Get display dates during drag (for tooltip)
+  const getDragDisplayDates = (): { start: string; end: string } | null => {
+    if (!dragState.isDragging || !dragState.wp || !dragState.originalStartDate || !dragState.originalDueDate) {
+      return null;
+    }
+
+    const columnWidth = getColumnWidth();
+    const deltaPixels = dragState.currentLeft - dragState.initialLeft;
+    const widthDelta = dragState.currentWidth - dragState.initialWidth;
+    
+    // Calculate number of columns moved
+    const deltaColumns = Math.round(deltaPixels / columnWidth);
+    const endDeltaColumns = Math.round(widthDelta / columnWidth);
+
+    let newStartDate = new Date(dragState.originalStartDate);
+    let newDueDate = new Date(dragState.originalDueDate);
+
+    if (dragState.mode === 'move') {
+      if (timePeriod === 'today') {
+        newStartDate.setHours(newStartDate.getHours() + deltaColumns);
+        newDueDate.setHours(newDueDate.getHours() + deltaColumns);
+      } else if (timePeriod === 'year') {
+        newStartDate.setMonth(newStartDate.getMonth() + deltaColumns);
+        newDueDate.setMonth(newDueDate.getMonth() + deltaColumns);
+      } else {
+        newStartDate.setDate(newStartDate.getDate() + deltaColumns);
+        newDueDate.setDate(newDueDate.getDate() + deltaColumns);
+      }
+    } else if (dragState.mode === 'resize-start') {
+      if (timePeriod === 'today') {
+        newStartDate.setHours(newStartDate.getHours() + deltaColumns);
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setHours(newStartDate.getHours() - 1);
+        }
+      } else if (timePeriod === 'year') {
+        newStartDate.setMonth(newStartDate.getMonth() + deltaColumns);
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setMonth(newStartDate.getMonth() - 1);
+        }
+      } else {
+        newStartDate.setDate(newStartDate.getDate() + deltaColumns);
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setDate(newStartDate.getDate() - 1);
+        }
+      }
+    } else if (dragState.mode === 'resize-end') {
+      if (timePeriod === 'today') {
+        newDueDate.setHours(newDueDate.getHours() + endDeltaColumns);
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setHours(newDueDate.getHours() + 1);
+        }
+      } else if (timePeriod === 'year') {
+        newDueDate.setMonth(newDueDate.getMonth() + endDeltaColumns);
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setMonth(newDueDate.getMonth() + 1);
+        }
+      } else {
+        newDueDate.setDate(newDueDate.getDate() + endDeltaColumns);
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setDate(newDueDate.getDate() + 1);
+        }
+      }
+    }
+
+    return {
+      start: formatDateForAPI(newStartDate),
+      end: formatDateForAPI(newDueDate),
+    };
+  };
+
   // Handle click on blank space in a member row - opens assignment dialog
   const handleBlankSpaceClick = async (member: ProjectMember | null, event: React.MouseEvent) => {
     // Don't trigger if clicking on a bar
@@ -703,6 +783,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     const left = parseFloat(barPosition.left);
     const width = parseFloat(barPosition.width);
 
+    // Parse and store original dates for delta calculation
+    const originalStartDate = wp.start_date ? parseLocalDate(wp.start_date) : null;
+    const originalDueDate = wp.due_date ? parseLocalDate(wp.due_date) : null;
+
     setDragState({
       isDragging: true,
       wp,
@@ -712,9 +796,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       initialWidth: width,
       currentLeft: left,
       currentWidth: width,
+      originalStartDate,
+      originalDueDate,
     });
 
-    console.log(`🎯 [GANTT] Drag started: ${mode} for WP ${wp.id}`);
+    console.log(`🎯 [GANTT] Drag started: ${mode} for WP ${wp.id}, Start: ${wp.start_date}, Due: ${wp.due_date}`);
   };
 
   const handleDragMove = useCallback(
@@ -760,18 +846,113 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
   const handleDragEnd = useCallback(async () => {
     if (!dragState.isDragging || !dragState.wp) {
-      setDragState((prev) => ({ ...prev, isDragging: false, wp: null, mode: null }));
+      setDragState((prev) => ({ ...prev, isDragging: false, wp: null, mode: null, originalStartDate: null, originalDueDate: null }));
       return;
     }
 
     const wp = dragState.wp;
-    console.log(`✅ [GANTT] Drag ended: ${dragState.mode} for WP ${wp.id}`);
+    const mode = dragState.mode;
+    const { originalStartDate, originalDueDate } = dragState;
+    
+    console.log(`✅ [GANTT] Drag ended: ${mode} for WP ${wp.id}`);
 
-    // Calculate new dates based on final position
-    const newStartDate = pixelToDate(dragState.currentLeft);
-    const newEndDate = pixelToDate(dragState.currentLeft + dragState.currentWidth);
+    // Calculate delta in pixels
+    const columnWidth = getColumnWidth();
+    const deltaPixels = dragState.currentLeft - dragState.initialLeft;
+    const widthDelta = dragState.currentWidth - dragState.initialWidth;
+    
+    // Calculate number of columns moved
+    const deltaColumns = Math.round(deltaPixels / columnWidth);
+    const endDeltaColumns = Math.round(widthDelta / columnWidth);
 
-    // Reset drag state first
+    // Calculate new dates based on original dates + delta
+    // Different time periods have different column granularities
+    let newStartDate: Date | null = null;
+    let newDueDate: Date | null = null;
+
+    if (!originalStartDate || !originalDueDate) {
+      console.log('⚠️ [GANTT] Missing original dates, cannot calculate new dates');
+      return;
+    }
+
+    if (mode === 'move') {
+      newStartDate = new Date(originalStartDate);
+      newDueDate = new Date(originalDueDate);
+      
+      if (timePeriod === 'today') {
+        // Today view: each column = 1 hour
+        newStartDate.setHours(newStartDate.getHours() + deltaColumns);
+        newDueDate.setHours(newDueDate.getHours() + deltaColumns);
+      } else if (timePeriod === 'year') {
+        // Year view: each column = 1 month
+        newStartDate.setMonth(newStartDate.getMonth() + deltaColumns);
+        newDueDate.setMonth(newDueDate.getMonth() + deltaColumns);
+      } else {
+        // Week/month/quarter: each column = 1 day
+        newStartDate.setDate(newStartDate.getDate() + deltaColumns);
+        newDueDate.setDate(newDueDate.getDate() + deltaColumns);
+      }
+    } else if (mode === 'resize-start') {
+      newStartDate = new Date(originalStartDate);
+      newDueDate = new Date(originalDueDate);
+      
+      if (timePeriod === 'today') {
+        newStartDate.setHours(newStartDate.getHours() + deltaColumns);
+        // Enforce minimum 1-hour duration
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setHours(newStartDate.getHours() - 1);
+          console.log('⚠️ [GANTT] Enforced minimum 1-hour duration for resize-start');
+        }
+      } else if (timePeriod === 'year') {
+        newStartDate.setMonth(newStartDate.getMonth() + deltaColumns);
+        // Enforce minimum 1-month duration
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setMonth(newStartDate.getMonth() - 1);
+          console.log('⚠️ [GANTT] Enforced minimum 1-month duration for resize-start');
+        }
+      } else {
+        newStartDate.setDate(newStartDate.getDate() + deltaColumns);
+        // Enforce minimum 1-day duration
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setDate(newStartDate.getDate() - 1);
+          console.log('⚠️ [GANTT] Enforced minimum 1-day duration for resize-start');
+        }
+      }
+    } else if (mode === 'resize-end') {
+      newStartDate = new Date(originalStartDate);
+      newDueDate = new Date(originalDueDate);
+      
+      if (timePeriod === 'today') {
+        newDueDate.setHours(newDueDate.getHours() + endDeltaColumns);
+        // Enforce minimum 1-hour duration
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setHours(newDueDate.getHours() + 1);
+          console.log('⚠️ [GANTT] Enforced minimum 1-hour duration for resize-end');
+        }
+      } else if (timePeriod === 'year') {
+        newDueDate.setMonth(newDueDate.getMonth() + endDeltaColumns);
+        // Enforce minimum 1-month duration
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setMonth(newDueDate.getMonth() + 1);
+          console.log('⚠️ [GANTT] Enforced minimum 1-month duration for resize-end');
+        }
+      } else {
+        newDueDate.setDate(newDueDate.getDate() + endDeltaColumns);
+        // Enforce minimum 1-day duration
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setDate(newDueDate.getDate() + 1);
+          console.log('⚠️ [GANTT] Enforced minimum 1-day duration for resize-end');
+        }
+      }
+    }
+
+    // Reset drag state
     setDragState({
       isDragging: false,
       wp: null,
@@ -781,26 +962,30 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       initialWidth: 0,
       currentLeft: 0,
       currentWidth: 0,
+      originalStartDate: null,
+      originalDueDate: null,
     });
 
-    // Only update if dates actually changed
-    const originalStart = wp.start_date ? parseLocalDate(wp.start_date) : null;
-    const originalEnd = wp.due_date ? parseLocalDate(wp.due_date) : null;
-    
-    const startChanged = !originalStart || formatDateForAPI(newStartDate) !== formatDateForAPI(originalStart);
-    const endChanged = !originalEnd || formatDateForAPI(newEndDate) !== formatDateForAPI(originalEnd);
+    // Only update if we have valid dates and something changed
+    if (!newStartDate || !newDueDate) {
+      console.log('⚠️ [GANTT] No valid dates calculated, skipping update');
+      return;
+    }
+
+    const startChanged = !originalStartDate || formatDateForAPI(newStartDate) !== formatDateForAPI(originalStartDate);
+    const endChanged = !originalDueDate || formatDateForAPI(newDueDate) !== formatDateForAPI(originalDueDate);
 
     if (startChanged || endChanged) {
       try {
         const updatePayload: { start_date?: string; due_date?: string } = {};
         
-        if (dragState.mode === 'move') {
+        if (mode === 'move') {
           updatePayload.start_date = formatDateForAPI(newStartDate);
-          updatePayload.due_date = formatDateForAPI(newEndDate);
-        } else if (dragState.mode === 'resize-start') {
+          updatePayload.due_date = formatDateForAPI(newDueDate);
+        } else if (mode === 'resize-start') {
           updatePayload.start_date = formatDateForAPI(newStartDate);
-        } else if (dragState.mode === 'resize-end') {
-          updatePayload.due_date = formatDateForAPI(newEndDate);
+        } else if (mode === 'resize-end') {
+          updatePayload.due_date = formatDateForAPI(newDueDate);
         }
 
         console.log(`📅 [GANTT] Updating WP ${wp.id}:`, updatePayload);
@@ -809,9 +994,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       } catch (err) {
         console.error('Error updating work package dates:', err);
         setError('Failed to update task dates. Please try again.');
+        // Refresh to show original state on error
+        await fetchGanttData();
       }
+    } else {
+      console.log('📅 [GANTT] No date changes detected, skipping update');
     }
-  }, [dragState, pixelToDate, formatDateForAPI, fetchGanttData]);
+  }, [dragState, getColumnWidth, timePeriod, formatDateForAPI, fetchGanttData]);
 
   // Add/remove global mouse event listeners for drag
   useEffect(() => {
@@ -1312,7 +1501,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                       <Tooltip 
                                         title={
                                           dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
-                                            ? `${formatDateForAPI(pixelToDate(dragState.currentLeft))} - ${formatDateForAPI(pixelToDate(dragState.currentLeft + dragState.currentWidth))}`
+                                            ? (() => {
+                                                const dates = getDragDisplayDates();
+                                                return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
+                                              })()
                                             : `${wp.subject} - ${wp.done_ratio || 0}%`
                                         }
                                         open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
@@ -1540,7 +1732,10 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                     <Tooltip 
                                       title={
                                         dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
-                                          ? `${formatDateForAPI(pixelToDate(dragState.currentLeft))} - ${formatDateForAPI(pixelToDate(dragState.currentLeft + dragState.currentWidth))}`
+                                          ? (() => {
+                                              const dates = getDragDisplayDates();
+                                              return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
+                                            })()
                                           : `${wp.subject} - ${wp.done_ratio || 0}%`
                                       }
                                       open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
