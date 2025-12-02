@@ -295,6 +295,12 @@ class OpenProjectService {
       offset?: number;
       sort_by?: string;
       sort_order?: 'asc' | 'desc';
+      // View-based filters
+      view_type?: 'all_open' | 'overdue' | 'recently_created' | 'created_by_me' | 'assigned_to_me';
+      created_by_me?: string;
+      assigned_to_me?: string;
+      overdue?: string;
+      open_only?: string;
     }
   ): Promise<ApiResponse<WorkPackage[]>> {
     const response = await this.api.get('/work-packages', { params });

@@ -81,6 +81,7 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
   console.log('📋 [WORK PACKAGES] Query params:', req.query);
   
   const pool = getPool();
+  const user_uuid = req.user.user_uuid;
   const {
     type_id,
     status_id,
@@ -91,7 +92,13 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
     limit = 100,
     offset = 0,
     sort_by = 'id',
-    sort_order = 'desc'
+    sort_order = 'desc',
+    // New view-based filters
+    view_type,         // 'all_open', 'overdue', 'recently_created', 'created_by_me', 'assigned_to_me'
+    created_by_me,     // 'true' to filter by current user as creator
+    assigned_to_me,    // 'true' to filter by current user as assignee
+    overdue,           // 'true' to filter overdue items
+    open_only          // 'true' to filter only non-closed items
   } = req.query;
   
   try {
@@ -133,6 +140,32 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
     if (search) {
       conditions.push(`(wp.subject ILIKE $${paramIndex} OR wp.description ILIKE $${paramIndex})`);
       params.push(`%${search}%`);
+      paramIndex++;
+    }
+    
+    // View-type based filters
+    if (view_type === 'all_open' || open_only === 'true') {
+      // Filter only non-closed items
+      conditions.push(`(s.is_closed = false OR s.is_closed IS NULL)`);
+    }
+    
+    if (view_type === 'overdue' || overdue === 'true') {
+      // Overdue: due_date < today AND not closed
+      conditions.push(`wp.due_date < CURRENT_DATE`);
+      conditions.push(`(s.is_closed = false OR s.is_closed IS NULL)`);
+    }
+    
+    if (view_type === 'created_by_me' || created_by_me === 'true') {
+      // Created by current user
+      conditions.push(`wp.author_uuid = $${paramIndex}`);
+      params.push(user_uuid);
+      paramIndex++;
+    }
+    
+    if (view_type === 'assigned_to_me' || assigned_to_me === 'true') {
+      // Assigned to current user
+      conditions.push(`wp.assigned_to_uuid = $${paramIndex}`);
+      params.push(user_uuid);
       paramIndex++;
     }
     

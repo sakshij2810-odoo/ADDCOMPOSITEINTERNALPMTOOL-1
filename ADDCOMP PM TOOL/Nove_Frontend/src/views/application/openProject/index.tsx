@@ -114,7 +114,71 @@ export const openProjectRoutes = [
     path: main_app_routes.app.openProjects.workPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>
-        <WorkPackagesView />
+        <WorkPackagesView viewType="all" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesAllOpen,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="all_open" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesLatestActivity,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="latest_activity" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesRecentlyCreated,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="recently_created" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesOverdue,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="overdue" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesCreatedByMe,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="created_by_me" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesAssignedToMe,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="assigned_to_me" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesSharedWithUsers,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="shared_with_users" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackagesSharedWithMe,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackagesView viewType="shared_with_me" />
       </Suspense>
     ),
   },

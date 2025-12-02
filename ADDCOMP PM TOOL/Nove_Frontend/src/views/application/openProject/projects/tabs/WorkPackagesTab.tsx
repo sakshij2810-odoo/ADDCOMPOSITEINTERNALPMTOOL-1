@@ -75,6 +75,10 @@ const getTabVariantFromStatusColor = (
 interface WorkPackagesTabProps {
   project?: Project;
   isGlobalView?: boolean;
+  viewType?: string;
+  viewTypeFilter?: string;
+  defaultSortBy?: string;
+  defaultSortOrder?: 'asc' | 'desc';
 }
 
 const TYPE_COLORS: Record<
@@ -120,6 +124,10 @@ interface WorkPackageViewState {
 export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
   project,
   isGlobalView = false,
+  viewType = 'all',
+  viewTypeFilter,
+  defaultSortBy,
+  defaultSortOrder,
 }) => {
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -215,7 +223,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     if (isGlobalView || project?.project_uuid) {
       fetchWorkPackages();
     }
-  }, [isGlobalView, project?.project_uuid, pagination, tabs.selectedTab]);
+  }, [isGlobalView, project?.project_uuid, pagination, tabs.selectedTab, viewType, viewTypeFilter]);
 
   // Re-fetch counts when ANY filter changes (to keep counts in sync with filtered data)
   // Use debouncedFilters here since counts don't need to update instantly
@@ -368,9 +376,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         assigned_to_uuid: debouncedFilters.assigned_to_uuid || undefined,
         limit: pagination.rowsInPerPage,
         offset: (pagination.pageNumber - 1) * pagination.rowsInPerPage,
-        sort_by: 'id',
-        sort_order: 'desc' as const,
+        sort_by: defaultSortBy || 'id',
+        sort_order: defaultSortOrder || ('desc' as const),
         ...(isGlobalView && { project_uuid: debouncedFilters.project_uuid || undefined }),
+        ...(viewTypeFilter && { view_type: viewTypeFilter }),
       };
 
       const response = isGlobalView
