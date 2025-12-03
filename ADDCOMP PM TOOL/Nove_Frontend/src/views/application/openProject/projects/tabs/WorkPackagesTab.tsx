@@ -45,7 +45,11 @@ import { getBothInitials } from 'src/helpers/formatText';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
-import { WorkpackageStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
+import { 
+  WorkpackageStatusPopover,
+  WorkpackagePriorityPopover,
+  WorkpackageAssigneePopover,
+} from 'src/mui-components/ActiveInActiveStatus';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -826,10 +830,13 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
-          <Chip
-            label={row.priority_name || '-'}
-            color={PRIORITY_COLORS[row.priority_name || ''] || 'default'}
-            size="small"
+          <WorkpackagePriorityPopover
+            priorityId={row.priority_id}
+            priorityName={row.priority_name || 'Normal'}
+            priorityColor={row.priority_color}
+            wpIdentifier={row.wp_uuid || row.id}
+            size="medium"
+            onSuccess={fetchWorkPackages}
           />
         ),
       },
@@ -839,26 +846,16 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         fieldName: 'assigned_to_name',
 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: WorkPackage) => {
-          if (!row.assigned_to_name) return <Typography variant="body2">-</Typography>;
-          return (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Avatar
-                src={row.assigned_to_photo || getEmployeePhoto(row.assigned_to_uuid || '')}
-                alt={row.assigned_to_name}
-                sx={{
-                  width: 24,
-                  height: 24,
-                  fontSize: '0.75rem',
-                  bgcolor: getRandomColors(row.assigned_to_name || ''),
-                }}
-              >
-                {getBothInitials(row.assigned_to_name || '')}
-              </Avatar>
-              <Typography variant="body2">{row.assigned_to_name}</Typography>
-            </Box>
-          );
-        },
+        onRowCellRender: (value, row: WorkPackage) => (
+          <WorkpackageAssigneePopover
+            assignedToUuid={row.assigned_to_uuid}
+            assignedToName={row.assigned_to_name || ''}
+            assignedToPhoto={row.assigned_to_photo || getEmployeePhoto(row.assigned_to_uuid || '')}
+            wpIdentifier={row.wp_uuid || row.id}
+            size="medium"
+            onSuccess={fetchWorkPackages}
+          />
+        ),
       },
       {
         key: 'progress',
