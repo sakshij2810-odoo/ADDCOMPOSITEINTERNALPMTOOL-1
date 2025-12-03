@@ -1,6 +1,6 @@
-import { useAuth } from "../contexts/AuthProvider/AuthProvider";
+import { useAuthContext } from "../auth/hooks";
 
 export const useCurrentUserId = () => {
-  const userId = useAuth().userInfo.user.user_uuid;
-  return userId;
+  const { user } = useAuthContext();
+  return user?.user_uuid || '';
 };

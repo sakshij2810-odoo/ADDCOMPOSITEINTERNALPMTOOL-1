@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { IStoreState } from "../redux/initialStoreState";
+import { IStoreState } from "../redux/store.types";
 
 // export const useCustomerFullInfo = () => {
 //   const customerFullDetails = useSelector(
