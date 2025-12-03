@@ -37,29 +37,9 @@ export const main_app_routes = {
     },
 
     // Dashboard Management routes
-    dashboardManagement: {
-      root: `${ROOTS.MAIN}/dashboardManagement`,
-      project: `${ROOTS.MAIN}/projects/dashboard`,
-      workpackage: `${ROOTS.MAIN}/workpackages/dashboard`,
-    },
-
-    // User Management routes
-    meetings: {
-      root: `${ROOTS.MAIN}/meetings`,
-      MyMeetings: `${ROOTS.MAIN}/meetings/my`,
-      RecurringMeetings: `${ROOTS.MAIN}/meetings/recurring`,
-      AllMeetings: `${ROOTS.MAIN}/meetings/all`,
-
-      MeetingSeries: {
-        root: `${ROOTS.MAIN}/meetings/series`,
-        Weekly: `${ROOTS.MAIN}/meetings/series/weekly`,
-      },
-      Involvement: {
-        root: `${ROOTS.MAIN}/meetings/involvement`,
-        Invitations: `${ROOTS.MAIN}/meetings/involvement/invitations`,
-        Attended: `${ROOTS.MAIN}/meetings/involvement/attended`,
-        CreatedbyMe: `${ROOTS.MAIN}/meetings/involvement/created-by-me`,
-      },
+    projects: {
+      root: `${ROOTS.MAIN}/dashboard`,
+      dashboard: `${ROOTS.MAIN}/projects/dashboard`,
     },
 
     // Open Project Management routes
@@ -99,6 +79,7 @@ export const main_app_routes = {
 
       // Global navigation (all projects)
       timeTracking: `${ROOTS.MAIN}/time-tracking`,
+
       teamPlanner: `${ROOTS.MAIN}/team-planner`,
       board: `${ROOTS.MAIN}/board`,
       meetings: `${ROOTS.MAIN}/meetings`,
@@ -127,6 +108,31 @@ export const main_app_routes = {
       },
     },
 
+    // Task Management routes
+    tasks: {
+      root: `${ROOTS.MAIN}/tasks`,
+      dashboard: `${ROOTS.MAIN}/tasks/dashboard`,
+      taskList: `${ROOTS.MAIN}/tasks/task-list`,
+      create: `${ROOTS.MAIN}/tasks/create`,
+      detail: `${ROOTS.MAIN}/tasks/:id`,
+      edit: `${ROOTS.MAIN}/tasks/:id/edit`,
+      board: `${ROOTS.MAIN}/tasks/board`,
+      calendar: `${ROOTS.MAIN}/tasks/calendar`,
+      templates: `${ROOTS.MAIN}/tasks/templates`,
+      bulkEdit: `${ROOTS.MAIN}/tasks/bulk-edit`,
+      taskActivities: `${ROOTS.MAIN}/tasks/task-activities`,
+      management: `${ROOTS.MAIN}/tasks/management`,
+      gantt: `${ROOTS.MAIN}/tasks/gantt`,
+    },
+    // Resource Management routes
+    resources: {
+      root: `${ROOTS.MAIN}/resources`,
+      availability: `${ROOTS.MAIN}/resources/availability`,
+      allocations: `${ROOTS.MAIN}/resources/allocations`,
+      conflicts: `${ROOTS.MAIN}/resources/conflicts`,
+      planning: `${ROOTS.MAIN}/resources/planning`,
+      reports: `${ROOTS.MAIN}/resources/reports`,
+    },
     // User Management routes
     users: {
       root: `${ROOTS.MAIN}/users`,
@@ -137,7 +143,19 @@ export const main_app_routes = {
       availability: `${ROOTS.MAIN}/users/:id/availability`,
       invite: `${ROOTS.MAIN}/users/invite`,
     },
-
+    // Analytics & Reporting routes
+    analytics: {
+      root: `${ROOTS.MAIN}/analytics`,
+      projects: `${ROOTS.MAIN}/analytics/projects`,
+      resources: `${ROOTS.MAIN}/analytics/resources`,
+      performance: `${ROOTS.MAIN}/analytics/performance`,
+      profitability: `${ROOTS.MAIN}/analytics/profitability`,
+      timelineDeviations: `${ROOTS.MAIN}/analytics/timeline-deviations`,
+    },
+    reports: {
+      root: `${ROOTS.MAIN}/reports`,
+      export: `${ROOTS.MAIN}/reports/export`,
+    },
     // Settings & Configuration routes
     settings: {
       root: `${ROOTS.MAIN}/settings`,
@@ -195,9 +213,13 @@ export const main_app_routes = {
         meet: `${ROOTS.MAIN}/mobile/google/meet`,
       },
     },
-
+    // Existing routes (keeping for backward compatibility)
+    leads: {
+      root: `${ROOTS.MAIN}/leads`,
+      // docucments: `${ROOTS.MAIN}/leads/documents`
+    },
     chats: `${ROOTS.MAIN}/chats`,
-
+    documents_and_services: `${ROOTS.MAIN}/documnets-and-services`,
     programs: {
       root: `${ROOTS.MAIN}/programs`,
       crsDraws: `${ROOTS.MAIN}/programs/crs-drwas`,
@@ -206,7 +228,8 @@ export const main_app_routes = {
     },
     company: `${ROOTS.MAIN}/company`,
     fileManager: `${ROOTS.MAIN}/file-manager`,
-
+    customers: `${ROOTS.MAIN}/customers`,
+    services: `${ROOTS.MAIN}/services`,
     security: {
       root: `${ROOTS.MAIN}/security`,
       securityGroups: `${ROOTS.MAIN}/security/security-groups`,
@@ -214,7 +237,13 @@ export const main_app_routes = {
       approvals: `${ROOTS.MAIN}/security/approvals`,
       roleGroups: `${ROOTS.MAIN}/security/role-groups`,
     },
-
+    questionnaire: {
+      root: `${ROOTS.MAIN}/questionnaire`,
+      groupedChecklist: `${ROOTS.MAIN}/questionnaire/documents`,
+      // questions: `${ROOTS.MAIN}/questionnaire/questions`,
+      // answers: `${ROOTS.MAIN}/questionnaire/answers`,
+      // questionOptions: `${ROOTS.MAIN}/questionnaire/question-options`,
+    },
     management: {
       branch: `${ROOTS.MAIN}/management/branch-management`,
     },
