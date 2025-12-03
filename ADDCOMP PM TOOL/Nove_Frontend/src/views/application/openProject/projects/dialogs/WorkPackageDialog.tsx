@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -31,6 +31,8 @@ interface WorkPackageDialogProps {
   availableProjects?: Project[];
 }
 
+const EMPTY_PROJECTS: Project[] = [];
+
 export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   open,
   onClose,
@@ -38,9 +40,16 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   workPackage,
   defaultStatusId,
   isGlobalView = false,
-  availableProjects = [],
+  availableProjects,
 }) => {
   const isEditMode = Boolean(workPackage);
+  const metadataFetchedRef = useRef(false);
+  const dialogOpenedRef = useRef(false);
+
+  const stableAvailableProjects = useMemo(
+    () => availableProjects ?? EMPTY_PROJECTS,
+    [availableProjects]
+  );
 
   const [formData, setFormData] = useState({
     subject: '',
@@ -56,9 +65,9 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     done_ratio: 0,
   });
 
-  const [selectedProject, setSelectedProject] = useState<Project | null>(project || null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [projectSearchInput, setProjectSearchInput] = useState('');
-  const [projectOptions, setProjectOptions] = useState<Project[]>(availableProjects);
+  const [projectOptions, setProjectOptions] = useState<Project[]>([]);
   const [projectLoading, setProjectLoading] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -90,66 +99,21 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     }
   }, []);
 
-  const debouncedFetchProjects = useCallback(
-    debounce((search: string) => {
-      fetchProjects(search);
-    }, 300),
+  const debouncedFetchProjects = useMemo(
+    () => debounce((search: string) => fetchProjects(search), 300),
     [fetchProjects]
   );
 
   useEffect(() => {
-    if (open) {
-      fetchMetadata();
-      if (workPackage) {
-        setFormData({
-          subject: workPackage.subject || '',
-          description: workPackage.description || '',
-          type_id: workPackage.type_id?.toString() || '',
-          status_id: workPackage.status_id?.toString() || '',
-          priority_id: workPackage.priority_id?.toString() || '',
-          assigned_to_uuid: workPackage.assigned_to_uuid || '',
-          start_date: workPackage.start_date ? workPackage.start_date.split('T')[0] : '',
-          due_date: workPackage.due_date ? workPackage.due_date.split('T')[0] : '',
-          estimated_hours: workPackage.estimated_hours?.toString() || '',
-          remaining_hours: workPackage.remaining_hours?.toString() || '',
-          done_ratio: workPackage.done_ratio || 0,
-        });
-        if (workPackage.project_uuid && isGlobalView) {
-          const wpProject = availableProjects.find(p => p.project_uuid === workPackage.project_uuid);
-          if (wpProject) {
-            setSelectedProject(wpProject);
-          } else {
-            setSelectedProject(project || null);
-          }
-        } else {
-          setSelectedProject(project || null);
-        }
-      } else {
-        setFormData({
-          subject: '',
-          description: '',
-          type_id: '',
-          status_id: defaultStatusId ? defaultStatusId.toString() : '',
-          priority_id: '',
-          assigned_to_uuid: '',
-          start_date: '',
-          due_date: '',
-          estimated_hours: '',
-          remaining_hours: '',
-          done_ratio: 0,
-        });
-        setSelectedProject(project || null);
-      }
-      const mergedOptions = [...availableProjects];
-      if (project && !mergedOptions.find(p => p.project_uuid === project.project_uuid)) {
-        mergedOptions.unshift(project);
-      }
-      setProjectOptions(mergedOptions.length > 0 ? mergedOptions : []);
-      setError(null);
-    }
-  }, [open, workPackage, defaultStatusId, project, isGlobalView, availableProjects]);
+    return () => {
+      debouncedFetchProjects.cancel();
+    };
+  }, [debouncedFetchProjects]);
 
-  const fetchMetadata = async () => {
+  const fetchMetadata = useCallback(async () => {
+    if (metadataFetchedRef.current) return;
+    metadataFetchedRef.current = true;
+
     try {
       const [typesRes, statusesRes, prioritiesRes] = await Promise.all([
         fetch('/api/v1/openproject/types', {
@@ -178,20 +142,77 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       console.error('Error fetching metadata:', err);
       setError('Failed to load dropdown options. Please check your connection.');
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      metadataFetchedRef.current = false;
+      dialogOpenedRef.current = false;
+      return;
+    }
+
+    if (dialogOpenedRef.current) return;
+    dialogOpenedRef.current = true;
+
+    fetchMetadata();
+
+    if (workPackage) {
+      setFormData({
+        subject: workPackage.subject || '',
+        description: workPackage.description || '',
+        type_id: workPackage.type_id?.toString() || '',
+        status_id: workPackage.status_id?.toString() || '',
+        priority_id: workPackage.priority_id?.toString() || '',
+        assigned_to_uuid: workPackage.assigned_to_uuid || '',
+        start_date: workPackage.start_date ? workPackage.start_date.split('T')[0] : '',
+        due_date: workPackage.due_date ? workPackage.due_date.split('T')[0] : '',
+        estimated_hours: workPackage.estimated_hours?.toString() || '',
+        remaining_hours: workPackage.remaining_hours?.toString() || '',
+        done_ratio: workPackage.done_ratio || 0,
+      });
+      if (workPackage.project_uuid && isGlobalView) {
+        const wpProject = stableAvailableProjects.find(p => p.project_uuid === workPackage.project_uuid);
+        setSelectedProject(wpProject || project || null);
+      } else {
+        setSelectedProject(project || null);
+      }
+    } else {
+      setFormData({
+        subject: '',
+        description: '',
+        type_id: '',
+        status_id: defaultStatusId ? defaultStatusId.toString() : '',
+        priority_id: '',
+        assigned_to_uuid: '',
+        start_date: '',
+        due_date: '',
+        estimated_hours: '',
+        remaining_hours: '',
+        done_ratio: 0,
+      });
+      setSelectedProject(project || null);
+    }
+
+    const mergedOptions = [...stableAvailableProjects];
+    if (project && !mergedOptions.find(p => p.project_uuid === project.project_uuid)) {
+      mergedOptions.unshift(project);
+    }
+    setProjectOptions(mergedOptions.length > 0 ? mergedOptions : []);
+    setError(null);
+  }, [open, workPackage?.wp_uuid, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata]);
 
   const handleChange = useCallback((field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
 
-  const handleProjectInputChange = (_event: React.SyntheticEvent, value: string) => {
+  const handleProjectInputChange = useCallback((_event: React.SyntheticEvent, value: string) => {
     setProjectSearchInput(value);
     debouncedFetchProjects(value);
-  };
+  }, [debouncedFetchProjects]);
 
-  const handleProjectChange = (_event: React.SyntheticEvent, value: Project | null) => {
+  const handleProjectChange = useCallback((_event: React.SyntheticEvent, value: Project | null) => {
     setSelectedProject(value);
-  };
+  }, []);
 
   const handleSubmit = async () => {
     if (!formData.subject.trim()) {
