@@ -371,6 +371,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         console.log('📌 [FETCH] No status filter (showing all)');
       }
 
+      type ViewTypeFilter = 'all_open' | 'overdue' | 'recently_created' | 'created_by_me' | 'assigned_to_me';
       const params = {
         search: debouncedFilters.subject || undefined,
         type_id: debouncedFilters.type_id ? parseInt(debouncedFilters.type_id) : undefined,
@@ -384,12 +385,13 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         sort_by: defaultSortBy || 'id',
         sort_order: defaultSortOrder || ('desc' as const),
         ...(isGlobalView && { project_uuid: debouncedFilters.project_uuid || undefined }),
-        ...(viewTypeFilter && { view_type: viewTypeFilter }),
+        ...(viewTypeFilter && { view_type: viewTypeFilter as ViewTypeFilter }),
       };
 
+      const projectUuid = project?.project_uuid || '';
       const response = isGlobalView
         ? await openProjectService.getAllWorkPackages(params)
-        : await openProjectService.getWorkPackages(project!.project_uuid, params);
+        : await openProjectService.getWorkPackages(projectUuid, params);
 
       if (response.success) {
         console.log('✅ [FETCH] Work packages fetched successfully:', {
@@ -451,7 +453,8 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
   const handleRowClick = (row: any) => {
     const workPackage = workPackages.find((wp) => wp.id === row.id);
     if (workPackage) {
-      const projectUuid = isGlobalView ? workPackage.project_uuid : project!.project_uuid;
+      const projectUuid = isGlobalView ? workPackage.project_uuid : project?.project_uuid;
+      if (!projectUuid) return;
       navigate(
         main_app_routes.app.openProjects.projectDetail.workPackageDetail(
           projectUuid,
@@ -727,8 +730,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
                           icon: 'mdi:content-copy',
                           label: 'Duplicate',
                           onClick: async () => {
+                            const projectUuid = project?.project_uuid;
+                            if (!projectUuid) return;
                             try {
-                              await openProjectService.createWorkPackage(project!.project_uuid, {
+                              await openProjectService.createWorkPackage(projectUuid, {
                                 subject: `${row.subject} (Copy)`,
                                 description: row.description,
                                 type_id: row.type_id,
@@ -754,7 +759,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
               onDeleteClick={async () => {
                 if (window.confirm('Are you sure you want to delete this work package?')) {
                   try {
-                    await openProjectService.deleteWorkPackage(row.id);
+                    await openProjectService.deleteWorkPackage(row.id.toString());
                     fetchWorkPackages();
                   } catch (err: any) {
                     console.error('Error deleting work package:', err);

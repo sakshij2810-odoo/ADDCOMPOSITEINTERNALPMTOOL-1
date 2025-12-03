@@ -3,7 +3,7 @@ import React from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import { defaultUserProfile, IUserProfile } from 'src/redux';
 import axios_base_api from 'src/utils/axios-base-api';
-import { TextField } from '@mui/material';
+import { TextField, SxProps, Theme } from '@mui/material';
 
 const INITIAL_STATE: IUserProfile = defaultUserProfile;
 
@@ -14,13 +14,16 @@ export interface IUsersAutoSearchByRole {
   value: any;
   selectionBy?: 'user_uuid';
   onSelect?: (data: IUserProfile) => void;
+  onChange?: (value: string | null, uuid: string | null) => void;
   disabled?: boolean;
   error?: boolean;
   helperText?: string | undefined;
+  placeholder?: string;
+  sx?: SxProps<Theme>;
 }
 
 export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) => {
-  const { roleId, value, label, selectionBy = 'user_uuid', disabled, error, helperText } = props;
+  const { roleId, value, label, selectionBy = 'user_uuid', disabled, error, helperText, placeholder, sx, onChange } = props;
   const [usersList, setUsersList] = React.useState<IUserProfile[]>([]);
 
   const fetchUsers = async () => {
@@ -68,16 +71,25 @@ export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) =
             fontSize: '0.8rem',
             color: 'rgb(38, 38, 38)',
           },
+          ...sx,
         }}
         value={getValue()}
         defaultValue={value}
         getOptionLabel={getOptionLabel}
         onChange={(e, newValue) => {
           if (newValue) {
+            if (onChange) {
+              const fullName = `${newValue.first_name} ${newValue.last_name || ''}`.trim();
+              onChange(fullName, newValue.user_uuid);
+              return;
+            }
             if (props.onSelect) {
               props.onSelect(newValue);
               return;
             }
+          }
+          if (onChange) {
+            onChange(null, null);
           }
           if (props.onSelect) {
             props.onSelect(INITIAL_STATE);
@@ -87,6 +99,7 @@ export const UsersAutoSearchByRole: React.FC<IUsersAutoSearchByRole> = (props) =
           <TextField
             {...params}
             label={label}
+            placeholder={placeholder}
             fullWidth
             value={value}
             disabled={disabled}
