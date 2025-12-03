@@ -1,4 +1,5 @@
 import type { IDatePickerControl } from 'src/types/common';
+import type { PickerValue } from '@mui/x-date-pickers/internals';
 
 import { useState, useCallback } from 'react';
 
@@ -28,16 +29,16 @@ export function useDateRangePicker(
     setOpen(false);
   }, []);
 
-  const onChangeStartDate = useCallback((newValue: IDatePickerControl) => {
-    setStartDate(newValue);
+  const onChangeStartDate = useCallback((newValue: PickerValue) => {
+    setStartDate(newValue as IDatePickerControl);
   }, []);
 
   const onChangeEndDate = useCallback(
-    (newValue: IDatePickerControl) => {
+    (newValue: PickerValue) => {
       if (error) {
         setEndDate(null);
       }
-      setEndDate(newValue);
+      setEndDate(newValue as IDatePickerControl);
     },
     [error]
   );
