@@ -1,276 +1,198 @@
 #!/usr/bin/env node
 
-// production-server.js ======================>
 const express = require("express");
-const { createProxyMiddleware } = require("http-proxy-middleware");
+const http = require("http");
+const { Server } = require("socket.io");
 const path = require("path");
-const { spawn } = require("child_process");
 
-console.log("🚀 Starting NOVE Full-Stack Platform for Production...");
+console.log("🚀 Starting NOVE Full-Stack Platform for Production (Embedded Architecture)...");
 
 process.env.NODE_ENV = "production";
+process.env.PORT = "5000";
 
-const processes = [];
-let shutdownInitiated = false;
-
-// Start Frontend Server FIRST (port 5000 must open immediately for Replit)
-const app = express();
 const PORT = 5000;
+const app = express();
+const server = http.createServer(app);
 
-// CRITICAL: Middleware order matters!
+const backendPath = path.join(__dirname, "ADDCOMP PM TOOL/Nove_Backend_Unified");
+const frontendDistPath = path.join(__dirname, "ADDCOMP PM TOOL/Nove_Frontend/dist");
 
-// 0. Request logging and cache control
+const config = require(path.join(backendPath, "config/environment"));
+const pool = require(path.join(backendPath, "config/pgPool"));
+const corsMiddleware = require(path.join(backendPath, "middleware/cors"));
+const requestLogger = require(path.join(backendPath, "middleware/requestLogger"));
+const errorHandler = require(path.join(backendPath, "middleware/errorHandler"));
+const { createApiResponse } = require(path.join(backendPath, "utils/apiResponse"));
+const { initializeOpenProjectDatabase } = require(path.join(backendPath, "utils/openProject/initDatabase"));
+
+const productionDomain = "addcompositeinternalpmtool-1-sakshijadhav26.replit.app";
+const devDomain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
+
+const allowedOrigins = [
+  "http://localhost:5000",
+  `https://${productionDomain}`,
+  `http://${productionDomain}`,
+];
+
+if (devDomain) {
+  allowedOrigins.push(`https://${devDomain}`);
+}
+
+console.log(`🌍 [PRODUCTION] Environment: ${config.nodeEnv}`);
+console.log(`📡 [PRODUCTION] Port: ${PORT}`);
+console.log(`🔗 [PRODUCTION] Allowed Origins:`, allowedOrigins);
+
+const io = new Server(server, {
+  cors: {
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "auth-token"],
+  },
+  transports: ["polling", "websocket"],
+  allowEIO3: true,
+  pingTimeout: 20000,
+  pingInterval: 25000,
+  maxHttpBufferSize: 1e6,
+  path: "/socket.io",
+});
+
+app.use(corsMiddleware);
+
 app.use((req, res, next) => {
-  console.log(`📨 ${req.method} ${req.originalUrl} - Path: ${req.path}`);
-
-  // Prevent caching for API routes
+  const timestamp = new Date().toISOString();
+  console.log(`📨 [${timestamp}] ${req.method} ${req.originalUrl}`);
+  
   if (req.originalUrl.startsWith("/api/")) {
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     res.setHeader("Pragma", "no-cache");
     res.setHeader("Expires", "0");
-    res.setHeader("Content-Type", "application/json");
   }
-
+  
   next();
 });
 
-// 1. API Proxy FIRST - intercepts /api/v1/* before anything else
-app.use(
-  "/api/v1",
-  createProxyMiddleware({
-    target: "http://localhost:3000",
-    changeOrigin: true,
-    secure: false,
-    logLevel: "debug",
-    timeout: 10000,
-    proxyTimeout: 10000,
-    pathRewrite: function (path, req) {
-      const newPath = '/api/v1' + path;
-      console.log(`🔄 [PROXY] Path rewrite: ${path} -> ${newPath}`);
-      return newPath;
-    },
-    onProxyReq: (proxyReq, req, res) => {
-      console.log(
-        `🔄 [PROXY] Proxying: ${req.method} ${req.originalUrl} to unified backend port 3000`,
-      );
-      console.log(`🔄 [PROXY] Target: http://localhost:3000${req.originalUrl}`);
-    },
-    onError: (err, req, res) => {
-      console.error("❌ [PROXY] Proxy error occurred:");
-      console.error(`❌ [PROXY] Error Type: ${err.name}`);
-      console.error(`❌ [PROXY] Error Message: ${err.message}`);
-      console.error(`❌ [PROXY] Error Code: ${err.code}`);
-      console.error(`❌ [PROXY] Request: ${req.method} ${req.originalUrl}`);
-      console.error(`❌ [PROXY] Target: http://localhost:3000${req.originalUrl}`);
-      
-      if (err.code === 'ECONNREFUSED') {
-        console.error("🚨 [PROXY] CRITICAL: Unified Backend (port 3000) is not running!");
-        console.error("🚨 [PROXY] This means the unified backend failed to start.");
-      } else if (err.code === 'ETIMEDOUT') {
-        console.error("🚨 [PROXY] CRITICAL: Unified Backend (port 3000) timed out!");
-        console.error("🚨 [PROXY] Backend may be overloaded or crashed.");
-      }
-      
-      if (!res.headersSent) {
-        res.status(503).json({
-          success: false,
-          error: {
-            code: err.code || "PROXY_ERROR",
-            message:
-              "Cannot connect to backend services. They may be starting up.",
-            details: err.message,
-            timestamp: new Date().toISOString(),
-            endpoint: req.originalUrl,
-            target: "http://localhost:3000",
-          },
-        });
-      }
-    },
-    onProxyRes: (proxyRes, req, res) => {
-      console.log(
-        `✅ [PROXY] Response: ${proxyRes.statusCode} for ${req.method} ${req.originalUrl}`,
-      );
-      console.log(`✅ [PROXY] Response Headers:`, proxyRes.headers);
-    },
-  }),
-);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// 2. Socket.IO Proxy
-app.use(
-  "/socket.io",
-  createProxyMiddleware({
-    target: "http://localhost:3000",
-    changeOrigin: true,
-    secure: false,
-    ws: true,
-    logLevel: "error",
-  }),
-);
+console.log("✅ [PRODUCTION] Database: Using pg Pool for all queries");
 
-// 3. Catch-all for API routes that weren't handled by proxy (backend not ready)
-app.use((req, res, next) => {
-  if (req.originalUrl.startsWith("/api/")) {
-    console.log(
-      `❌ API route without backend service: ${req.method} ${req.originalUrl}`,
-    );
-    return res.status(503).json({
-      success: false,
-      error: {
-        code: "BACKEND_SERVICE_UNAVAILABLE",
-        message:
-          "Backend services are starting up. Please wait a moment and refresh.",
-        service: "API Gateway",
-        timestamp: new Date().toISOString(),
-      },
-    });
-  }
-  next();
+app.get("/health", (req, res) => {
+  res.json(
+    createApiResponse(true, {
+      service: "nove-platform-production",
+      status: "healthy",
+      port: PORT,
+      environment: "production",
+      architecture: "embedded",
+      timestamp: new Date().toISOString(),
+    })
+  );
 });
 
-// 4. Serve static files from the built frontend
-const frontendDistPath = path.join(
-  __dirname,
-  "ADDCOMP PM TOOL/Nove_Frontend/dist",
-);
-app.use(express.static(frontendDistPath));
+app.use("/api/v1/authentication", require(path.join(backendPath, "routes/auth")));
+app.use("/api/v1/user", require(path.join(backendPath, "routes/users")));
+app.use("/api/v1/project", require(path.join(backendPath, "routes/projects")));
+app.use("/api/v1/task", require(path.join(backendPath, "routes/tasks")));
+app.use("/api/v1/tasks", require(path.join(backendPath, "routes/tasks")));
+app.use("/api/v1/general", require(path.join(backendPath, "routes/company")));
+app.use("/api/v1/companyInformation", require(path.join(backendPath, "routes/company")));
+app.use("/api/v1/branch", require(path.join(backendPath, "routes/company")));
+app.use("/api/v1/settings", require(path.join(backendPath, "routes/company")));
+app.use("/api/v1/departments", require(path.join(backendPath, "routes/company")));
+app.use("/api/v1/roles", require(path.join(backendPath, "routes/company")));
+app.use("/api/v1/security", require(path.join(backendPath, "routes/security")));
+app.use("/api/v1/approval", require(path.join(backendPath, "routes/approval")));
+app.use("/api/v1/lead", require(path.join(backendPath, "routes/leads")));
+app.use("/api/v1/analytics", require(path.join(backendPath, "routes/analytics")));
+app.use("/api/v1/conversation", require(path.join(backendPath, "routes/conversations")));
+app.use("/api/v1/google", require(path.join(backendPath, "routes/google")));
+app.use("/api/v1/google-chat", require(path.join(backendPath, "routes/googleChat")));
+app.use("/api/v1/user-google-chat", require(path.join(backendPath, "routes/userGoogleChat")));
+app.use("/api/v1/openproject", require(path.join(backendPath, "routes/openProject")));
 
-// 5. SPA fallback - serves index.html for all non-API routes
+app.use(express.static(frontendDistPath, {
+  maxAge: "1d",
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    }
+  }
+}));
+
 app.use((req, res) => {
-  // Double-check: Only serve HTML for non-API routes
-  if (!req.originalUrl.startsWith("/api/")) {
-    console.log(`🌐 Serving SPA for: ${req.originalUrl}`);
-    res.sendFile(path.join(frontendDistPath, "index.html"));
-  } else {
-    // This should not happen with proper middleware order
-    console.log(`❌ API route reached SPA fallback: ${req.originalUrl}`);
-    res.status(404).json({
+  if (req.originalUrl.startsWith("/api/") || req.originalUrl.startsWith("/socket.io")) {
+    console.log(`❌ [API] Not found: ${req.method} ${req.originalUrl}`);
+    return res.status(404).json({
       success: false,
       error: {
         code: "NOT_FOUND",
         message: "API endpoint not found",
+        endpoint: req.originalUrl,
       },
     });
   }
+  
+  console.log(`🌐 [SPA] Serving index.html for: ${req.originalUrl}`);
+  res.sendFile(path.join(frontendDistPath, "index.html"));
 });
 
-// Start the frontend server immediately
-const server = app.listen(PORT, "0.0.0.0", () => {
-  console.log(`✅ Frontend server running on port ${PORT}`);
-  console.log(
-    `🌍 External URL: https://${process.env.REPLIT_DEV_DOMAIN || "localhost:5000"}`,
-  );
-  console.log(`🔧 Backend services will be accessible via /api/v1 proxy`);
+app.use(errorHandler);
 
-  // Now start backend services in the background
-  startBackendServicesAsync();
+io.on("connection", (socket) => {
+  console.log(`🔌 [SOCKET] Client connected: ${socket.id}`);
+
+  socket.on("disconnect", () => {
+    console.log(`🔌 [SOCKET] Client disconnected: ${socket.id}`);
+  });
+
+  socket.on("join-project-room", (projectId) => {
+    socket.join(`project-${projectId}`);
+    console.log(`🔌 [SOCKET] Client ${socket.id} joined project room: ${projectId}`);
+  });
+
+  socket.on("leave-project-room", (projectId) => {
+    socket.leave(`project-${projectId}`);
+    console.log(`🔌 [SOCKET] Client ${socket.id} left project room: ${projectId}`);
+  });
 });
 
-// Unified Backend Configuration
-const unifiedBackend = {
-  name: "Unified Backend",
-  port: "3000",
-  cwd: path.join(__dirname, "ADDCOMP PM TOOL/Nove_Backend_Unified"),
-  command: "node",
-  args: ["server.js"],
-  env: { 
-    PORT: "3000",
-    NODE_ENV: "production"
-  },
-};
+app.set("io", io);
 
-function startBackendServicesAsync() {
-  console.log("🏗️  Starting unified backend...");
-  startUnifiedBackend();
-}
-
-function startUnifiedBackend() {
-  if (shutdownInitiated) return;
-
-  const service = unifiedBackend;
-  console.log(`🔄 [UNIFIED BACKEND] Starting on port ${service.port}...`);
-  console.log(`🔄 [UNIFIED BACKEND] Working directory: ${service.cwd}`);
-  console.log(`🔄 [UNIFIED BACKEND] Command: ${service.command} ${service.args.join(' ')}`);
-
-  const serviceEnv = {
-    ...process.env,
-    ...service.env,
-  };
-
-  const proc = spawn(service.command, service.args, {
-    cwd: service.cwd,
-    env: serviceEnv,
-    stdio: ["ignore", "pipe", "pipe"],
+const shutdown = async (signal) => {
+  console.log(`\n🛑 [PRODUCTION] Received ${signal}, shutting down gracefully...`);
+  
+  io.close(() => {
+    console.log("🛑 [PRODUCTION] Socket.IO closed");
   });
-
-  if (proc.stdout) {
-    proc.stdout.on("data", (data) => {
-      const output = data.toString().trim();
-      console.log(`[UNIFIED BACKEND] ${output}`);
-    });
-  }
-
-  if (proc.stderr) {
-    proc.stderr.on("data", (data) => {
-      const output = data.toString().trim();
-      console.error(`[UNIFIED BACKEND] ERROR: ${output}`);
-    });
-  }
-
-  proc.on("error", (err) => {
-    console.error(`❌ [UNIFIED BACKEND] Failed to start:`, err.message);
-    console.error(`❌ [UNIFIED BACKEND] Error Code:`, err.code);
-    console.error(`❌ [UNIFIED BACKEND] Error Type:`, err.name);
-    console.error(`🚨 [UNIFIED BACKEND] CRITICAL: Backend could not be spawned!`);
-  });
-
-  proc.on("exit", (code, signal) => {
-    console.log(
-      `🛑 [UNIFIED BACKEND] Exited - Code: ${code}, Signal: ${signal}`,
-    );
-    
-    if (code !== 0 && !shutdownInitiated) {
-      console.error(`❌ [UNIFIED BACKEND] Crashed with exit code ${code}!`);
-      console.error(`🚨 [UNIFIED BACKEND] CRITICAL: Backend is NOT running!`);
-      console.error(`🔄 [UNIFIED BACKEND] Attempting to restart in 10s...`);
-      setTimeout(() => startUnifiedBackend(), 10000);
-    } else if (code === 0) {
-      console.log(`✅ [UNIFIED BACKEND] Stopped cleanly.`);
-    }
-  });
-
-  processes.push({ name: service.name, process: proc });
-  console.log(`✅ [UNIFIED BACKEND] Process spawned successfully`);
-}
-
-const shutdown = () => {
-  shutdownInitiated = true;
-  console.log("\n🛑 Shutting down all services...");
-
-  // Close the frontend server
-  server.close();
-
-  // Kill all backend processes
-  processes.forEach(({ name, process }) => {
-    console.log(`🛑 Stopping ${name}...`);
+  
+  server.close(async () => {
+    console.log("🛑 [PRODUCTION] HTTP server closed");
     try {
-      process.kill("SIGTERM");
+      await pool.end();
+      console.log("🛑 [PRODUCTION] Database pool closed");
     } catch (err) {
-      // Already stopped
+      console.error("❌ [PRODUCTION] Error closing database pool:", err.message);
     }
+    process.exit(0);
   });
 
   setTimeout(() => {
-    processes.forEach(({ name, process }) => {
-      try {
-        process.kill("SIGKILL");
-      } catch (err) {
-        // Already dead
-      }
-    });
-    console.log("✅ All services stopped");
-    process.exit(0);
-  }, 5000);
+    console.error("❌ [PRODUCTION] Forced shutdown after timeout");
+    process.exit(1);
+  }, 10000);
 };
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+
+server.listen(PORT, "0.0.0.0", async () => {
+  console.log(`\n✅ [PRODUCTION] NOVE Platform is running!`);
+  console.log(`📡 [PRODUCTION] Server: http://0.0.0.0:${PORT}`);
+  console.log(`🌍 [PRODUCTION] External URL: https://${productionDomain}`);
+  console.log(`🔌 [PRODUCTION] Socket.IO enabled on same port`);
+  console.log(`📁 [PRODUCTION] Serving frontend from: ${frontendDistPath}`);
+  console.log(`📊 [PRODUCTION] Health check: /health\n`);
+  
+  await initializeOpenProjectDatabase();
+});
