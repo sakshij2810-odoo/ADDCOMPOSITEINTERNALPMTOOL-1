@@ -665,6 +665,21 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       created_by_name
     ]);
     
+    // Auto-add assignee to project members if not already a member
+    if (assigned_to_uuid) {
+      const existingMember = await pool.query(
+        'SELECT id FROM op_members WHERE project_id = $1 AND user_uuid = $2',
+        [project_id, assigned_to_uuid]
+      );
+      if (existingMember.rows.length === 0) {
+        await pool.query(
+          'INSERT INTO op_members (project_id, user_uuid) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+          [project_id, assigned_to_uuid]
+        );
+        console.log(`✅ [WORK PACKAGES] Auto-added assignee ${assigned_to_uuid} to project members`);
+      }
+    }
+    
     console.log(`✅ [WORK PACKAGES] Work package created: ${result.rows[0].subject}`);
     res.status(201).json({
       success: true,
@@ -751,6 +766,25 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
       updates.push(`assigned_to_uuid = $${paramIndex}`);
       params.push(assigned_to_uuid);
       paramIndex++;
+      
+      // Auto-add assignee to project members if not already a member
+      if (assigned_to_uuid) {
+        const wpResult = await pool.query('SELECT project_id FROM op_work_packages WHERE wp_uuid = $1', [wp_uuid]);
+        if (wpResult.rows.length > 0) {
+          const project_id = wpResult.rows[0].project_id;
+          const existingMember = await pool.query(
+            'SELECT id FROM op_members WHERE project_id = $1 AND user_uuid = $2',
+            [project_id, assigned_to_uuid]
+          );
+          if (existingMember.rows.length === 0) {
+            await pool.query(
+              'INSERT INTO op_members (project_id, user_uuid) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+              [project_id, assigned_to_uuid]
+            );
+            console.log(`✅ [WORK PACKAGES] Auto-added assignee ${assigned_to_uuid} to project members`);
+          }
+        }
+      }
     }
     
     if (parent_id !== undefined) {

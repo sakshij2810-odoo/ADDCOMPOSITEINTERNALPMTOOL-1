@@ -13,36 +13,28 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { Check as CheckIcon, Person as PersonIcon } from '@mui/icons-material';
-import { openProjectService } from 'src/services/openProjectService';
-import axios_base_api from 'src/utils/axios-base-api';
-
-interface UserOption {
-  user_uuid: string;
-  first_name: string;
-  last_name: string | null;
-  photo: string | null;
-  email?: string;
-  job_title?: string | null;
-}
+import { openProjectService, ProjectMember } from 'src/services/openProjectService';
 
 interface WorkpackageAssigneePopoverProps {
   assignedToUuid: string | undefined;
   assignedToName: string;
   assignedToPhoto?: string | null;
   wpIdentifier: string | number;
+  projectUuid: string;
   size?: 'small' | 'medium' | 'large';
   onChange?: (userUuid: string, userName: string) => void;
   onSuccess?: () => void;
   disabled?: boolean;
 }
 
-let cachedUsers: UserOption[] | null = null;
+const membersCache: Record<string, ProjectMember[]> = {};
 
 export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProps> = ({
   assignedToUuid,
   assignedToName,
   assignedToPhoto,
   wpIdentifier,
+  projectUuid,
   size = 'medium',
   onChange,
   onSuccess,
@@ -50,7 +42,7 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [search, setSearch] = useState('');
-  const [users, setUsers] = useState<UserOption[]>(cachedUsers || []);
+  const [members, setMembers] = useState<ProjectMember[]>(membersCache[projectUuid] || []);
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
   const fetchedRef = useRef(false);
@@ -73,9 +65,10 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
     },
   }), [])[size];
 
-  const fetchUsers = async () => {
-    if (cachedUsers) {
-      setUsers(cachedUsers);
+  const fetchMembers = async () => {
+    if (!projectUuid) return;
+    if (membersCache[projectUuid]) {
+      setMembers(membersCache[projectUuid]);
       return;
     }
     if (fetchedRef.current) return;
@@ -83,13 +76,13 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
     
     setLoading(true);
     try {
-      const res = await axios_base_api.get('/api/v1/user/get-user?status=ACTIVE');
-      if (res.data?.data) {
-        cachedUsers = res.data.data;
-        setUsers(res.data.data);
+      const response = await openProjectService.getProjectMembers(projectUuid);
+      if (response.success && response.data) {
+        membersCache[projectUuid] = response.data;
+        setMembers(response.data);
       }
     } catch (error) {
-      console.error('Failed to fetch users:', error);
+      console.error('Failed to fetch project members:', error);
       fetchedRef.current = false;
     } finally {
       setLoading(false);
@@ -100,16 +93,12 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
     if (disabled) return;
     event.stopPropagation();
     setAnchorEl(event.currentTarget);
-    fetchUsers();
+    fetchMembers();
   };
 
   const handleClose = () => {
     setAnchorEl(null);
     setSearch('');
-  };
-
-  const getFullName = (user: UserOption) => {
-    return `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Unknown';
   };
 
   const getInitials = (name: string) => {
@@ -120,8 +109,8 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
     return name.slice(0, 2).toUpperCase();
   };
 
-  const handleSelect = async (selectedUser: UserOption | null) => {
-    const newUuid = selectedUser?.user_uuid || null;
+  const handleSelect = async (selectedMember: ProjectMember | null) => {
+    const newUuid = selectedMember?.user_uuid || null;
     const currentUuid = assignedToUuid || null;
     if (newUuid === currentUuid || updating) return;
 
@@ -132,7 +121,8 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
       });
 
       if (response.success) {
-        const newName = selectedUser ? getFullName(selectedUser) : '';
+        const newName = selectedMember?.full_name || '';
+        delete membersCache[projectUuid];
         onChange?.(newUuid || '', newName);
         onSuccess?.();
         handleClose();
@@ -144,10 +134,10 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
     }
   };
 
-  const filteredUsers = users.filter((user) => {
-    const fullName = getFullName(user).toLowerCase();
+  const filteredMembers = members.filter((member) => {
+    const fullName = (member.full_name || '').toLowerCase();
     const searchLower = search.toLowerCase();
-    return fullName.includes(searchLower) || (user.email || '').toLowerCase().includes(searchLower);
+    return fullName.includes(searchLower) || (member.email || '').toLowerCase().includes(searchLower);
   });
 
   const open = Boolean(anchorEl);
@@ -260,11 +250,11 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
 
             <Divider sx={{ my: 0.5 }} />
 
-            {filteredUsers.map((user) => (
+            {filteredMembers.map((member) => (
               <ListItemButton
-                key={user.user_uuid}
-                selected={user.user_uuid === assignedToUuid}
-                onClick={() => handleSelect(user)}
+                key={member.user_uuid}
+                selected={member.user_uuid === assignedToUuid}
+                onClick={() => handleSelect(member)}
                 disabled={updating}
                 sx={{
                   '&.Mui-selected': { backgroundColor: '#e3f2fd' },
@@ -272,30 +262,30 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
               >
                 <ListItemAvatar sx={{ minWidth: 40 }}>
                   <Avatar
-                    src={user.photo || undefined}
+                    src={member.photo || undefined}
                     sx={{
                       width: 32,
                       height: 32,
-                      bgcolor: stringToColor(getFullName(user)),
+                      bgcolor: stringToColor(member.full_name || 'U'),
                     }}
                   >
-                    {getInitials(getFullName(user))}
+                    {getInitials(member.full_name || 'U')}
                   </Avatar>
                 </ListItemAvatar>
                 <ListItemText
-                  primary={getFullName(user)}
-                  secondary={user.job_title || user.email}
+                  primary={member.full_name || 'Unknown'}
+                  secondary={member.job_title || member.email}
                   primaryTypographyProps={{ fontSize: 14, fontWeight: 500 }}
                   secondaryTypographyProps={{ fontSize: 12 }}
                 />
-                {user.user_uuid === assignedToUuid && <CheckIcon fontSize="small" color="primary" />}
+                {member.user_uuid === assignedToUuid && <CheckIcon fontSize="small" color="primary" />}
               </ListItemButton>
             ))}
 
-            {filteredUsers.length === 0 && !loading && (
+            {filteredMembers.length === 0 && !loading && (
               <Box sx={{ py: 2, textAlign: 'center' }}>
                 <Typography variant="body2" color="text.secondary">
-                  No users found
+                  No team members found
                 </Typography>
               </Box>
             )}

@@ -13,11 +13,10 @@ import {
   Typography,
   Snackbar,
   SnackbarContent,
+  Avatar,
 } from '@mui/material';
 import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-material';
-import openProjectService, { Project, WorkPackage } from 'src/services/openProjectService';
-import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
-import type { IUserProfile } from 'src/redux';
+import openProjectService, { Project, WorkPackage, ProjectMember } from 'src/services/openProjectService';
 import { MuiFormFields } from 'src/mui-components';
 import debounce from 'lodash/debounce';
 
@@ -70,6 +69,10 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   const [projectOptions, setProjectOptions] = useState<Project[]>([]);
   const [projectLoading, setProjectLoading] = useState(false);
 
+  const [projectMembers, setProjectMembers] = useState<ProjectMember[]>([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [selectedAssignee, setSelectedAssignee] = useState<ProjectMember | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [types, setTypes] = useState<any[]>([]);
@@ -80,6 +83,42 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     message: '',
     type: 'success',
   });
+
+  const stringToColor = (string: string) => {
+    let hash = 0;
+    for (let i = 0; i < string.length; i++) {
+      hash = string.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const colors = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#f57c00', '#0288d1', '#c2185b'];
+    return colors[Math.abs(hash) % colors.length];
+  };
+
+  const getInitials = (name: string) => {
+    const parts = name.split(' ').filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
+
+  const fetchProjectMembers = useCallback(async (projectUuid: string) => {
+    if (!projectUuid) {
+      setProjectMembers([]);
+      return;
+    }
+    setMembersLoading(true);
+    try {
+      const response = await openProjectService.getProjectMembers(projectUuid);
+      if (response.success) {
+        setProjectMembers(response.data || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch project members:', error);
+      setProjectMembers([]);
+    } finally {
+      setMembersLoading(false);
+    }
+  }, []);
 
   const fetchProjects = useCallback(async (search?: string) => {
     setProjectLoading(true);
@@ -199,7 +238,22 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     }
     setProjectOptions(mergedOptions.length > 0 ? mergedOptions : []);
     setError(null);
+    setSelectedAssignee(null);
   }, [open, workPackage?.wp_uuid, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata]);
+
+  useEffect(() => {
+    const targetProjectUuid = selectedProject?.project_uuid || project?.project_uuid;
+    if (open && targetProjectUuid) {
+      fetchProjectMembers(targetProjectUuid);
+    }
+  }, [open, selectedProject?.project_uuid, project?.project_uuid, fetchProjectMembers]);
+
+  useEffect(() => {
+    if (projectMembers.length > 0 && formData.assigned_to_uuid) {
+      const assignee = projectMembers.find(m => m.user_uuid === formData.assigned_to_uuid);
+      setSelectedAssignee(assignee || null);
+    }
+  }, [projectMembers, formData.assigned_to_uuid]);
 
   const handleChange = useCallback((field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -212,6 +266,13 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
 
   const handleProjectChange = useCallback((_event: React.SyntheticEvent, value: Project | null) => {
     setSelectedProject(value);
+    setSelectedAssignee(null);
+    setFormData((prev) => ({ ...prev, assigned_to_uuid: '' }));
+  }, []);
+
+  const handleAssigneeChange = useCallback((_event: React.SyntheticEvent, value: ProjectMember | null) => {
+    setSelectedAssignee(value);
+    setFormData((prev) => ({ ...prev, assigned_to_uuid: value?.user_uuid || '' }));
   }, []);
 
   const handleSubmit = async () => {
@@ -383,12 +444,40 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <UsersAutoSearchByRole
+                <MuiFormFields.MuiAutocomplete
+                  name="assignee"
                   label="Assignee"
-                  value={formData.assigned_to_uuid}
-                  onSelect={(selectedUser: IUserProfile | null) => {
-                    handleChange('assigned_to_uuid', selectedUser?.user_uuid || '');
-                  }}
+                  value={selectedAssignee}
+                  onChange={handleAssigneeChange}
+                  options={projectMembers}
+                  getOptionLabel={(option: ProjectMember) => option.full_name || 'Unknown'}
+                  isOptionEqualToValue={(option: ProjectMember, value: ProjectMember) => 
+                    option.user_uuid === value.user_uuid
+                  }
+                  loading={membersLoading}
+                  renderOption={(props, option: ProjectMember) => (
+                    <li {...props} key={option.user_uuid}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Avatar
+                          src={option.photo || undefined}
+                          sx={{
+                            width: 32,
+                            height: 32,
+                            bgcolor: option.photo ? 'transparent' : stringToColor(option.full_name || 'U'),
+                            fontSize: 14,
+                          }}
+                        >
+                          {!option.photo && getInitials(option.full_name || 'U')}
+                        </Avatar>
+                        <Box>
+                          <Typography variant="body2">{option.full_name || 'Unknown'}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {option.job_title || option.email || ''}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </li>
+                  )}
                 />
               </Grid>
 
