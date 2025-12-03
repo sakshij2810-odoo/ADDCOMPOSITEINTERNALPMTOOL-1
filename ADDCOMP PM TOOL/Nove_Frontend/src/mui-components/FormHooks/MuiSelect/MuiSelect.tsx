@@ -18,7 +18,6 @@ import FormControl from '@mui/material/FormControl';
 import FormHelperText from '@mui/material/FormHelperText';
 import { Divider, OutlinedInput, styled } from '@mui/material';
 import { ISelectOption } from 'src/types/common';
-import { ba } from '@fullcalendar/core/internal-common';
 
 // ----------------------------------------------------------------------
 

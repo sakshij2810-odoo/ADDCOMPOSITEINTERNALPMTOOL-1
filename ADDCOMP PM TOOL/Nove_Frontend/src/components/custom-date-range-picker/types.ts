@@ -1,12 +1,13 @@
 import type { IDatePickerControl } from 'src/types/common';
+import type { PickerValue } from '@mui/x-date-pickers/internals';
 
 // ----------------------------------------------------------------------
 
 export type UseDateRangePickerReturn = {
   startDate: IDatePickerControl;
   endDate: IDatePickerControl;
-  onChangeStartDate: (newValue: IDatePickerControl) => void;
-  onChangeEndDate: (newValue: IDatePickerControl) => void;
+  onChangeStartDate: (newValue: PickerValue) => void;
+  onChangeEndDate: (newValue: PickerValue) => void;
   //
   open: boolean;
   onOpen?: () => void;

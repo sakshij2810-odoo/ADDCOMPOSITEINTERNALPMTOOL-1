@@ -161,12 +161,11 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
           gap: sizeStyles.gap,
           cursor: disabled ? 'default' : 'pointer',
           opacity: disabled ? 0.6 : 1,
-          '&:hover': disabled ? {} : { opacity: 0.8 },
           py: 0.5,
           px: 1,
           borderRadius: 1,
-          transition: 'background-color 0.2s',
-          '&:hover': disabled ? {} : { backgroundColor: 'rgba(0,0,0,0.04)' },
+          transition: 'background-color 0.2s, opacity 0.2s',
+          '&:hover': disabled ? {} : { backgroundColor: 'rgba(0,0,0,0.04)', opacity: 0.8 },
         }}
       >
         <Avatar

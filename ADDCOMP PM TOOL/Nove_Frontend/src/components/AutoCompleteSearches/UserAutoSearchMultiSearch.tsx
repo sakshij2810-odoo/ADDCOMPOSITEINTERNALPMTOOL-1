@@ -48,11 +48,6 @@ export interface IUserAutoSearchMultiSelect {
 
 const CustomPopper = (props: PopperProps) => (
   <Popper
-    placeholder={undefined}
-    onResize={undefined}
-    onResizeCapture={undefined}
-    onPointerEnterCapture={undefined}
-    onPointerLeaveCapture={undefined}
     {...props}
     style={{ width: 'auto', minWidth: 200, ...props.style }}
     placement="bottom-start"
@@ -332,11 +327,6 @@ export const UserAutoSearchMultiSelect: React.FC<IUserAutoSearchMultiSelect> = (
 
           <Portal>
             <Popper
-              placeholder={undefined}
-              onResize={undefined}
-              onResizeCapture={undefined}
-              onPointerEnterCapture={undefined}
-              onPointerLeaveCapture={undefined}
               open={dropdownOpen}
               anchorEl={buttonRef.current}
               placement="bottom-start"

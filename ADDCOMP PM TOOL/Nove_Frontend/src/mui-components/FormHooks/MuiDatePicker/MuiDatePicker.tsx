@@ -43,7 +43,7 @@ const CustomDatePicker = styled(DatePicker)(({ theme }) => (theme.palette.mode =
 //     "dayjs_iso_format": "2025-01-14T18:30:00.000Z",
 //     "dayjs_custom_format": "01/15/2025"
 // }
-type IMuiDatePickerProps = Omit<DatePickerProps<Dayjs>, "value"> & {
+type IMuiDatePickerProps = {
     name: string;
     size?: TextFieldProps["size"]
     error?: string
@@ -51,14 +51,24 @@ type IMuiDatePickerProps = Omit<DatePickerProps<Dayjs>, "value"> & {
     format?: string
     value?: Dayjs | null | string
     formattedOutput?: boolean
+    label?: string
+    disabled?: boolean
+    minDate?: Dayjs
+    maxDate?: Dayjs
+    sx?: any
+    slotProps?: any
 };
 
 export const MuiDatePicker: React.FC<IMuiDatePickerProps> = (props) => {
-    const { name, size, slotProps, error, format, formattedOutput } = props;
+    const { name, size, slotProps, error, format, formattedOutput, label, disabled, minDate, maxDate } = props;
 
     return (
         <DatePicker
-            {...props}
+            name={name}
+            label={label}
+            disabled={disabled}
+            minDate={minDate}
+            maxDate={maxDate}
             value={dayjs(props.value)}
             onChange={(newValue) => props.onChange && (formattedOutput ? props.onChange(dayjs(newValue).format(format || STANDARD_APP_DATE_FORMAT)) : props.onChange(dayjs(newValue).toISOString()))}
             format={format || STANDARD_APP_DATE_FORMAT}
@@ -78,7 +88,7 @@ export const MuiDatePicker: React.FC<IMuiDatePickerProps> = (props) => {
 
 // ----------------------------------------------------------------------
 
-type IMuiMobileDateTimePickerProps = MobileDateTimePickerProps<Dayjs> & {
+type IMuiMobileDateTimePickerProps = {
     name: string;
     size?: TextFieldProps["size"]
     error?: string
@@ -86,14 +96,18 @@ type IMuiMobileDateTimePickerProps = MobileDateTimePickerProps<Dayjs> & {
     format?: string
     value?: Dayjs | null | string
     formattedOutput?: boolean
+    label?: string
+    disabled?: boolean
+    slotProps?: any
 };
 
 export const MuiMobileDateTimePicker: React.FC<IMuiMobileDateTimePickerProps> = (props) => {
-    const { name, value, size, format, error, formattedOutput, slotProps } = props
+    const { name, value, size, format, error, formattedOutput, slotProps, label, disabled } = props
     return (
         <MobileDateTimePicker
-            {...props}
             name={name}
+            label={label}
+            disabled={disabled}
             value={dayjs(value)}
             onChange={(newValue) => props.onChange && (formattedOutput ? props.onChange(dayjs(newValue).format(format || STANDARD_APP_DATE_FORMAT)) : props.onChange(dayjs(newValue).toISOString()))}
             format={format || STANDARD_APP_DATE_TIME_FORMAT}
@@ -112,7 +126,7 @@ export const MuiMobileDateTimePicker: React.FC<IMuiMobileDateTimePickerProps> = 
 }
 
 
-type IMuiTimePickerProps = TimePickerProps<Dayjs> & {
+type IMuiTimePickerProps = {
     name: string;
     size?: TextFieldProps["size"]
     error?: string
@@ -120,15 +134,19 @@ type IMuiTimePickerProps = TimePickerProps<Dayjs> & {
     format?: string
     value?: Dayjs | null | string
     formattedOutput?: boolean
+    label?: string
+    disabled?: boolean
+    slotProps?: any
 };
 
 
 export const MuiTimePicker: React.FC<IMuiTimePickerProps> = (props) => {
-    const { name, value, size, format, error, formattedOutput, slotProps } = props
+    const { name, value, size, format, error, formattedOutput, slotProps, label, disabled } = props
     return (
         <TimePicker
-            {...props}
             name={name}
+            label={label}
+            disabled={disabled}
             format={format || STANDARD_APP_TIME_FORMAT}
             value={dayjs(value)}
             onChange={(newValue) => props.onChange && (formattedOutput ? props.onChange(dayjs(newValue).format(format || STANDARD_APP_TIME_FORMAT)) : props.onChange(dayjs(newValue).toISOString()))}

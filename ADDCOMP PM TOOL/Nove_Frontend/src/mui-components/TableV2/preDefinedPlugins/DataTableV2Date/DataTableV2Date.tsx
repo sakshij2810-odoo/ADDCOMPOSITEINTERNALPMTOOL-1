@@ -70,22 +70,22 @@ export const DataTableV2Date: React.FC<IDataTableV2DatePlugin> = (props) => {
       {state.rangeType === "custom" && (
         <>
           <MuiFormFields.MuiDatePicker
-            sx={{ minWidth: "150px" }}
+            name="fromDate"
             value={state.dates.fromDate}
-            onChange={(newValue) => {
+            onChange={(newValue: string) => {
               onChange({
                 ...state,
                 dates: {
                   ...state.dates,
-                  toDate: newValue,
+                  fromDate: newValue,
                 },
               });
             }}
           />
           <MuiFormFields.MuiDatePicker
-            sx={{ minWidth: "150px" }}
+            name="toDate"
             value={state.dates.toDate}
-            onChange={(newValue) => {
+            onChange={(newValue: string) => {
               onChange({
                 ...state,
                 dates: {
