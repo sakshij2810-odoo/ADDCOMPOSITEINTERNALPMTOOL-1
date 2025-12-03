@@ -63,6 +63,17 @@ export interface ISearchQueryParamsV2 {
     | 'latest_workflow_basic';
 }
 
+interface ILeadsListState {
+  data: any[];
+  loading: number;
+}
+
+interface ILeadsState {
+  leads: {
+    private_leads_list: ILeadsListState;
+  };
+}
+
 export interface IStoreState {
   general: IGeneralState;
 
@@ -97,6 +108,7 @@ export interface IStoreState {
   projects: {
     projectsList: IProjectState;
   };
+  leads: ILeadsState;
 }
 
 export interface IPostWrapperWithCallback<P, R> {

@@ -4,16 +4,19 @@ import type { TextFieldProps } from '@mui/material/TextField';
 import dayjs from 'dayjs';
 import { Controller, useFormContext } from 'react-hook-form';
 
-import { DatePicker, DatePickerProps } from '@mui/x-date-pickers/DatePicker';
-import { MobileDateTimePicker, MobileDateTimePickerProps } from '@mui/x-date-pickers/MobileDateTimePicker';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker';
 
 import { formatStr } from 'src/utils/format-time';
 
 // ----------------------------------------------------------------------
 
-type RHFDatePickerProps = Omit<DatePickerProps<Dayjs>, 'value' | 'onChange'> & {
+type RHFDatePickerProps = {
   name: string;
-  size?: TextFieldProps["size"]
+  size?: TextFieldProps["size"];
+  label?: string;
+  slotProps?: any;
+  [key: string]: any;
 };
 
 export function RHFDatePicker({ name, size, slotProps, ...other }: RHFDatePickerProps) {
@@ -48,8 +51,10 @@ export function RHFDatePicker({ name, size, slotProps, ...other }: RHFDatePicker
 
 // ----------------------------------------------------------------------
 
-type RHFMobileDateTimePickerProps = Omit<MobileDateTimePickerProps<Dayjs>, 'value' | 'onChange'> & {
+type RHFMobileDateTimePickerProps = {
   name: string;
+  slotProps?: any;
+  [key: string]: any;
 };
 
 export function RHFMobileDateTimePicker({

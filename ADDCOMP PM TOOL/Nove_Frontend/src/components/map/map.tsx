@@ -1,4 +1,4 @@
-import type { MapRef, MapProps } from 'react-map-gl';
+import type { MapRef } from 'react-map-gl';
 
 import MapGL from 'react-map-gl';
 import { forwardRef } from 'react';
@@ -7,6 +7,10 @@ import { CONFIG } from 'src/config-global';
 
 // ----------------------------------------------------------------------
 
-export const Map = forwardRef<MapRef, MapProps>(({ ...other }, ref) => (
+type MapComponentProps = {
+  [key: string]: any;
+};
+
+export const Map = forwardRef<MapRef, MapComponentProps>(({ ...other }, ref) => (
   <MapGL ref={ref} mapboxAccessToken={CONFIG.mapboxApiKey} {...other} />
 ));

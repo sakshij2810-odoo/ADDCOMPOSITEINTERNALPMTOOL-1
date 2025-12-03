@@ -15,7 +15,7 @@ const metadata = { title: `User edit | Dashboard - ${CONFIG.appName}` };
 export default function Page() {
   const { id = '' } = useParams();
 
-  const currentUser = null; // TODO: Fetch user data from API
+  const currentUser = undefined; // TODO: Fetch user data from API
 
   return (
     <>

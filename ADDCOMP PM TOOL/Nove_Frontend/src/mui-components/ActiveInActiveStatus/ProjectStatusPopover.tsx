@@ -14,8 +14,10 @@ import {
 import { FiberManualRecord as DotIcon, Check as CheckIcon } from '@mui/icons-material';
 import { openProjectService } from 'src/services/openProjectService';
 
+type ProjectStatusValue = 'active' | 'archived' | 'on_hold';
+
 interface ProjectStatusOption {
-  value: string;
+  value: ProjectStatusValue;
   label: string;
   color: string;
   bgColor: string;
