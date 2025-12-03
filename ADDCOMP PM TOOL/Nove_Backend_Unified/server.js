@@ -98,7 +98,12 @@ const shutdown = async (signal) => {
   
   server.close(async () => {
     console.log("🛑 [NOVE] HTTP server closed");
-    await closeDatabaseConnection();
+    try {
+      await pool.end();
+      console.log("🛑 [NOVE] Database pool closed");
+    } catch (err) {
+      console.error("❌ [NOVE] Error closing database pool:", err.message);
+    }
     process.exit(0);
   });
 
