@@ -5,17 +5,17 @@
   "main": "index.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "dev:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm run dev",
+    "dev:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend_Unified' && npm run dev",
     "dev:frontend": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run dev",
     "build": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build",
     "build:skip-ts": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run build:skip-ts",
-    "start": "cd 'ADDCOMP PM TOOL/Nove_Backend' && node deploy.js",
+    "start": "node production-server.js",
     "start:frontend": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm run start",
-    "start:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend' && node deploy.js",
+    "start:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend_Unified' && node server.js",
     "start:fullstack": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
     "postinstall": "npm run install:frontend && npm run install:backend",
     "install:frontend": "cd 'ADDCOMP PM TOOL/Nove_Frontend' && npm install --legacy-peer-deps",
-    "install:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend' && npm install",
+    "install:backend": "cd 'ADDCOMP PM TOOL/Nove_Backend_Unified' && npm install --legacy-peer-deps",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [

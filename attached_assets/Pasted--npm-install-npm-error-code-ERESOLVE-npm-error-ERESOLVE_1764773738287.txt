@@ -1,0 +1,48 @@
+--> npm install
+
+npm error code ERESOLVE
+
+npm error ERESOLVE could not resolve
+npm error
+npm error While resolving: react-big-calendar@1.19.4
+npm error Found: react@18.3.1
+npm error node_modules/react
+npm error   peer react@"^17.0.0 || ^18.0.0 || ^19.0.0" from @mui/private-theming@6.4.9
+npm error   node_modules/@mui/private-theming
+npm error     @mui/private-theming@"^6.4.9" from @mui/styles@6.5.0
+npm error     node_modules/@mui/styles
+npm error       @mui/styles@"^6.5.0" from the root project
+npm error   peer react@"^17.0.0 || ^18.0.0 || ^19.0.0" from @mui/styles@6.5.0
+npm error   node_modules/@mui/styles
+npm error     @mui/styles@"^6.5.0" from the root project
+npm error   9 more (@mui/utils, @restart/hooks, gantt-task-react, ...)
+npm error
+npm error Could not resolve dependency:
+npm error peer react-dom@"^16.14.0 || ^17 || ^18 || ^19" from react-big-calendar@1.19.4
+npm error node_modules/react-big-calendar
+npm error   react-big-calendar@"^1.19.4" from the root project
+npm error
+npm error Conflicting peer dependency: react@19.2.0
+npm error node_modules/react
+npm error   peer react@"^19.2.0" from react-dom@19.2.0
+npm error   node_modules/react-dom
+npm error     peer react-dom@"^16.14.0 || ^17 || ^18 || ^19" from react-big-calendar@1.19.4
+npm error     node_modules/react-big-calendar
+npm error       react-big-calendar@"^1.19.4" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry
+npm error this command with --force or --legacy-peer-deps
+npm error to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /home/runner/.npm/_logs/2025-12-03T14_54_34_199Z-eresolve-report.txt
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.6.4
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.4
+npm notice To update run: npm install -g npm@11.6.4
+npm notice
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2025-12-03T14_54_34_199Z-debug-0.log
+
+exit status 1
