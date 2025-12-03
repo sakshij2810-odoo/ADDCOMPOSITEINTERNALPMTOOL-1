@@ -36,6 +36,15 @@ All list views (work packages, tasks, projects) **must use the `DataTableV2` com
 
 All table row actions **must use the `StandardTableActions` component** for consistent action handling. It provides common actions (`onEditClick`, `onDeleteClick`, etc.) and supports simple icon-based actions (`otherActions`) or complex dropdown menus via `more` prop (using ContextMenu), automatically handling event propagation.
 
+#### Assignee Selection Pattern (CRITICAL)
+
+Assignee dropdowns in work packages **must show only project members**, not all users:
+- Use `openProjectService.getProjectMembers(projectUuid)` to fetch available assignees
+- Display profile photos with colored initials fallback using `stringToColor()`
+- The backend auto-adds non-members to `op_members` table when assigned (ON CONFLICT DO NOTHING)
+- Popovers (WorkpackageAssigneePopover) require `projectUuid` prop for correct filtering
+- Cache is invalidated after successful assignment to reflect newly added members
+
 ### Security Implementation
 
 Authentication uses JWT tokens with Google OAuth 2.0. Authorization is handled via Role-Based Access Control (RBAC). Security features include CORS protection, rate limiting, and request validation.
