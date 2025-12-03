@@ -18,7 +18,7 @@ import { CurrentProjectsDashboard } from '../CurrentProjects.dashboard';
 import { useEffect, useState } from 'react';
 import {
   fetchDashboardStats,
-  fetchTaskDistribution,
+  fetchWorkPackageDistribution,
   fetchProjectDistribution,
   fetchUserDistribution,
   fetchUserRolesCount,
@@ -27,7 +27,7 @@ import {
   fetchDepartmentsList,
   fetchActiveUsersList,
   DashboardStats,
-  TaskStats,
+  WorkPackageStats,
   ProjectStats,
   UserDistribution,
   Department,
@@ -45,7 +45,7 @@ export function OverviewAppView() {
   const theme = useTheme();
   
   const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
-  const [taskStats, setTaskStats] = useState<TaskStats | null>(null);
+  const [workPackageStats, setWorkPackageStats] = useState<WorkPackageStats | null>(null);
   const [projectStats, setProjectStats] = useState<ProjectStats | null>(null);
   const [userDist, setUserDist] = useState<UserDistribution | null>(null);
   const [rolesCount, setRolesCount] = useState<number>(0);
@@ -59,9 +59,9 @@ export function OverviewAppView() {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        const [stats, tasks, projects, users, roles, departments, branches, departmentList, activeUsers] = await Promise.all([
+        const [stats, workPackages, projects, users, roles, departments, branches, departmentList, activeUsers] = await Promise.all([
           fetchDashboardStats(),
-          fetchTaskDistribution(),
+          fetchWorkPackageDistribution(),
           fetchProjectDistribution(),
           fetchUserDistribution(),
           fetchUserRolesCount(),
@@ -72,7 +72,7 @@ export function OverviewAppView() {
         ]);
         
         setDashboardStats(stats);
-        setTaskStats(tasks);
+        setWorkPackageStats(workPackages);
         setProjectStats(projects);
         setUserDist(users);
         setRolesCount(roles);
@@ -102,12 +102,11 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Tasks Widget */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
-            title="Total Tasks"
-            percent={dashboardStats?.tasks.growth || 0}
-            total={dashboardStats?.tasks.total || 0}
+            title="Total Work Packages"
+            percent={dashboardStats?.workPackages.growth || 0}
+            total={dashboardStats?.workPackages.total || 0}
             chart={{
               categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
               series: getDefaultChartSeries(),
@@ -115,7 +114,6 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Projects Widget */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
             title="Total Projects"
@@ -129,7 +127,6 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Users Widget */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
             title="Total Active Users"
@@ -143,7 +140,6 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Organization Metrics */}
         <Grid xs={12} md={4}>
           <AppWidgetSummary
             title="Total User Roles"
@@ -182,14 +178,13 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Task Distribution by Status */}
         <Grid xs={12} md={6} lg={4}>
           <AppCurrentDownload
-            title="Task Distribution"
-            subheader="Tasks by status"
+            title="Work Package Distribution"
+            subheader="Work packages by status"
             chart={{
-              series: (taskStats?.tasksByStatus && taskStats.tasksByStatus.length > 0)
-                ? taskStats.tasksByStatus.map((item) => ({
+              series: (workPackageStats?.workPackagesByStatus && workPackageStats.workPackagesByStatus.length > 0)
+                ? workPackageStats.workPackagesByStatus.map((item) => ({
                     label: item.status,
                     value: item.count,
                   }))
@@ -200,7 +195,6 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Project Monthly Chart */}
         <Grid xs={12} md={6} lg={8}>
           <AppAreaInstalled
             title="Projects Over Time"
@@ -231,12 +225,10 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Current Projects */}
         <Grid xs={12} lg={12}>
           <CurrentProjectsDashboard />
         </Grid>
 
-        {/* Departments List */}
         <Grid xs={12} md={6} lg={4}>
           <AppDepartmentsList
             title="Departments"
@@ -245,7 +237,6 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Active Users List */}
         <Grid xs={12} md={6} lg={4}>
           <AppUsersList
             title="Active Users"
@@ -254,15 +245,14 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Summary Widgets */}
         <Grid xs={12} md={6} lg={4}>
           <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
             <AppWidget
-              title="Active Projects"
-              total={dashboardStats?.projects.active || 0}
-              icon="solar:folder-with-files-bold"
-              chart={{ series: dashboardStats?.projects.total > 0 
-                ? Math.round((dashboardStats.projects.active / dashboardStats.projects.total) * 100)
+              title="Open Work Packages"
+              total={dashboardStats?.workPackages.open || 0}
+              icon="solar:file-text-bold"
+              chart={{ series: dashboardStats?.workPackages.total > 0 
+                ? Math.round((dashboardStats.workPackages.open / dashboardStats.workPackages.total) * 100)
                 : 0 
               }}
             />

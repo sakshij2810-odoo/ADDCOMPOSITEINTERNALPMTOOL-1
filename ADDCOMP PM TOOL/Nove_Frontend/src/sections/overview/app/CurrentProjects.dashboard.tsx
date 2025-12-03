@@ -6,43 +6,33 @@ import TableRow from '@mui/material/TableRow';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import CardHeader from '@mui/material/CardHeader';
+import Chip from '@mui/material/Chip';
+import LinearProgress from '@mui/material/LinearProgress';
+import Typography from '@mui/material/Typography';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { TableHeadCustom } from 'src/components/table';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'src/routes/hooks';
-import { main_app_routes } from 'src/routes/paths';
-import axios_base_api from 'src/utils/axios-base-api';
-
-interface IProject {
-  project_uuid: string;
-  project_name: string;
-  project_code: string;
-  status: string;
-  project_manager_name: string;
-  start_date: string;
-  end_date: string;
-  client_name?: string;
-}
+import { useNavigate } from 'react-router-dom';
+import { openProjectService, Project } from 'src/services/openProjectService';
+import { fDate } from 'src/utils/format-time';
 
 export function CurrentProjectsDashboard() {
-  const router = useRouter();
-  const [currentProjects, setCurrentProjects] = useState<IProject[]>([]);
+  const navigate = useNavigate();
+  const [currentProjects, setCurrentProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchCurrentProjects = async () => {
       setLoading(true);
       try {
-        const response = await axios_base_api.get('/api/v1/project/get-projects', {
-          params: {
-            pageNo: 1,
-            itemPerPage: 3,
-            status: 'ACTIVE',
-          },
+        const response = await openProjectService.getProjects({
+          limit: 5,
+          status: 'active',
+          sort_by: 'create_ts:desc',
         });
-        if (response.data.success) {
-          setCurrentProjects(response.data.data || []);
+        if (response.success) {
+          setCurrentProjects(response.data || []);
         }
       } catch (error) {
         console.error('Error fetching current projects:', error);
@@ -55,13 +45,39 @@ export function CurrentProjectsDashboard() {
   }, []);
 
   const handleViewMoreClick = () => {
-    router.push(`${main_app_routes.app.projects.projectList}`);
+    navigate('/projects');
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'active':
+        return 'success';
+      case 'archived':
+        return 'default';
+      case 'on_hold':
+        return 'warning';
+      default:
+        return 'default';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'active':
+        return 'Active';
+      case 'archived':
+        return 'Archived';
+      case 'on_hold':
+        return 'On Hold';
+      default:
+        return status || 'Unknown';
+    }
   };
 
   return (
     <Card>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-        <CardHeader title={'Current 3 Projects'} sx={{ mb: 3 }} />
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, px: 2 }}>
+        <CardHeader title={'Active Projects'} sx={{ mb: 3, px: 0 }} />
         <Button
           size="small"
           color="inherit"
@@ -75,23 +91,77 @@ export function CurrentProjectsDashboard() {
         <Table sx={{ minWidth: 680 }}>
           <TableHeadCustom
             headLabel={[
-              { id: 'project_name', label: 'Project Name' },
-              { id: 'project_code', label: 'Code' },
+              { id: 'name', label: 'Project Name' },
+              { id: 'identifier', label: 'Identifier' },
               { id: 'status', label: 'Status' },
-              { id: 'project_manager', label: 'Project Manager' },
-              { id: 'client_name', label: 'Client' },
-              { id: 'start_date', label: 'Start Date' },
-              { id: 'end_date', label: 'End Date' },
+              { id: 'progress', label: 'Progress' },
+              { id: 'work_packages', label: 'Work Packages' },
+              { id: 'create_ts', label: 'Created' },
             ]}
           />
 
           <TableBody>
-            {currentProjects.length > 0 ? (
-              currentProjects.map((row) => <RowItem key={row.project_uuid} row={row} />)
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center">
+                  <LinearProgress sx={{ width: '50%', mx: 'auto' }} />
+                </TableCell>
+              </TableRow>
+            ) : currentProjects.length > 0 ? (
+              currentProjects.map((row) => (
+                <TableRow 
+                  key={row.project_uuid}
+                  hover
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => navigate(`/projects/${row.project_uuid}/overview`)}
+                >
+                  <TableCell>
+                    <Typography variant="subtitle2" noWrap sx={{ maxWidth: 200 }}>
+                      {row.name || '-'}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2" color="text.secondary">
+                      {row.identifier || '-'}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Chip
+                      label={getStatusLabel(row.status || '')}
+                      color={getStatusColor(row.status || '')}
+                      size="small"
+                    />
+                  </TableCell>
+                  <TableCell sx={{ minWidth: 120 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <LinearProgress
+                        variant="determinate"
+                        value={row.progress || 0}
+                        sx={{ width: 60, height: 6, borderRadius: 1 }}
+                      />
+                      <Typography variant="caption">
+                        {row.progress || 0}%
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2">
+                      {row.work_packages_count || 0}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="caption" color="text.secondary">
+                      {row.create_ts ? fDate(row.create_ts) : '-'}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ))
             ) : (
               <TableRow>
-                <TableCell colSpan={7} align="center">
-                  No active projects found
+                <TableCell colSpan={6} align="center">
+                  <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
+                    No active projects found
+                  </Typography>
                 </TableCell>
               </TableRow>
             )}
@@ -99,29 +169,5 @@ export function CurrentProjectsDashboard() {
         </Table>
       </Scrollbar>
     </Card>
-  );
-}
-
-type RowItemProps = {
-  row: IProject;
-};
-
-function RowItem({ row }: RowItemProps) {
-  const formatDate = (dateString: string) => {
-    if (!dateString) return '-';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  };
-
-  return (
-    <TableRow>
-      <TableCell>{row.project_name || '-'}</TableCell>
-      <TableCell>{row.project_code || '-'}</TableCell>
-      <TableCell>{row.status || '-'}</TableCell>
-      <TableCell>{row.project_manager_name || '-'}</TableCell>
-      <TableCell>{row.client_name || '-'}</TableCell>
-      <TableCell>{formatDate(row.start_date)}</TableCell>
-      <TableCell>{formatDate(row.end_date)}</TableCell>
-    </TableRow>
   );
 }

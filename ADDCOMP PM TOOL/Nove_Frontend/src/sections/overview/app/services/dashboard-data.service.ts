@@ -2,11 +2,11 @@ import axios_base_api, { server_base_endpoints } from "src/utils/axios-base-api"
 import moment from "moment";
 
 export interface DashboardStats {
-  tasks: {
+  workPackages: {
     total: number;
-    completed: number;
-    inProgress: number;
-    pending: number;
+    open: number;
+    closed: number;
+    overdue: number;
     growth: number;
   };
   projects: {
@@ -32,17 +32,17 @@ export interface DashboardStats {
       status: string;
       user_count: number;
       project_count: number;
-      task_count: number;
+      workpackage_count: number;
     }>;
   };
 }
 
-export interface TaskStats {
-  tasksByStatus: Array<{
+export interface WorkPackageStats {
+  workPackagesByStatus: Array<{
     status: string;
     count: number;
   }>;
-  recentTasks: Array<any>;
+  recentWorkPackages: Array<any>;
 }
 
 export interface ProjectStats {
@@ -66,24 +66,24 @@ export interface UserDistribution {
 
 export const fetchDashboardStats = async (): Promise<DashboardStats> => {
   try {
-    const [tasksRes, projectsRes, usersRes, branchesRes] = await Promise.allSettled([
-      axios_base_api.get('/api/v1/task/get-tasks?pageNo=1&itemPerPage=1000'),
-      axios_base_api.get('/api/v1/project/get-projects?pageNo=1&itemPerPage=1000'),
+    const [workPackagesRes, projectsRes, usersRes, branchesRes] = await Promise.allSettled([
+      axios_base_api.get('/api/v1/openproject/work-packages?limit=1000'),
+      axios_base_api.get('/api/v1/openproject/projects?limit=1000'),
       axios_base_api.get('/api/v1/user/get-user'),
       axios_base_api.get('/api/v1/branch/get-branches?pageNo=1&itemPerPage=100'),
     ]);
 
-    const tasksData = tasksRes.status === 'fulfilled' ? tasksRes.value.data.data : [];
+    const workPackagesData = workPackagesRes.status === 'fulfilled' ? workPackagesRes.value.data.data : [];
     const projectsData = projectsRes.status === 'fulfilled' ? projectsRes.value.data.data : [];
     const usersData = usersRes.status === 'fulfilled' ? usersRes.value.data.data : [];
     const branchesData = branchesRes.status === 'fulfilled' ? branchesRes.value.data.data : [];
 
-    const taskStats = calculateTaskStats(tasksData);
+    const workPackageStats = calculateWorkPackageStats(workPackagesData);
     const projectStats = calculateProjectStats(projectsData);
     const userStats = calculateUserStats(usersData);
 
     return {
-      tasks: taskStats,
+      workPackages: workPackageStats,
       projects: projectStats,
       users: userStats,
       branches: {
@@ -91,8 +91,6 @@ export const fetchDashboardStats = async (): Promise<DashboardStats> => {
         list: branchesData.map((branch: any) => {
           const branchUuid = branch.branch_uuid;
           const userCount = usersData.filter((u: any) => u.branch_uuid === branchUuid).length;
-          const projectCount = projectsData.filter((p: any) => p.branch_uuid === branchUuid || p.branch_name === branch.branch_name).length;
-          const taskCount = tasksData.filter((t: any) => t.branch_uuid === branchUuid || t.branch_name === branch.branch_name).length;
           
           return {
             branch_uuid: branch.branch_uuid,
@@ -101,8 +99,8 @@ export const fetchDashboardStats = async (): Promise<DashboardStats> => {
             country: branch.country,
             status: branch.status,
             user_count: userCount,
-            project_count: projectCount,
-            task_count: taskCount,
+            project_count: 0,
+            workpackage_count: 0,
           };
         }),
       },
@@ -113,33 +111,36 @@ export const fetchDashboardStats = async (): Promise<DashboardStats> => {
   }
 };
 
-const calculateTaskStats = (tasks: any[]) => {
-  const total = tasks.length;
-  const completed = tasks.filter((t) => t.status === 'COMPLETED' || t.status === 'DONE').length;
-  const inProgress = tasks.filter((t) => t.status === 'IN_PROGRESS' || t.status === 'DOING').length;
-  const pending = tasks.filter((t) => t.status === 'PENDING' || t.status === 'TODO' || t.status === 'TO_DO').length;
-
-  const lastWeekTasks = tasks.filter((t) => {
-    if (!t.create_ts) return false;
-    return moment(t.create_ts).isAfter(moment().subtract(7, 'days'));
+const calculateWorkPackageStats = (workPackages: any[]) => {
+  const total = workPackages.length;
+  const closed = workPackages.filter((wp) => wp.status_is_closed === true).length;
+  const open = total - closed;
+  const overdue = workPackages.filter((wp) => {
+    if (!wp.due_date || wp.status_is_closed) return false;
+    return new Date(wp.due_date) < new Date();
   }).length;
 
-  const growth = total > 0 ? ((lastWeekTasks / total) * 100) : 0;
+  const lastWeekWP = workPackages.filter((wp) => {
+    if (!wp.create_ts) return false;
+    return moment(wp.create_ts).isAfter(moment().subtract(7, 'days'));
+  }).length;
+
+  const growth = total > 0 ? ((lastWeekWP / total) * 100) : 0;
 
   return {
     total,
-    completed,
-    inProgress,
-    pending,
+    open,
+    closed,
+    overdue,
     growth: Math.round(growth),
   };
 };
 
 const calculateProjectStats = (projects: any[]) => {
   const total = projects.length;
-  const active = projects.filter((p) => p.status === 'ACTIVE' || p.status === 'IN_PROGRESS').length;
-  const completed = projects.filter((p) => p.status === 'COMPLETED' || p.status === 'DONE').length;
-  const onHold = projects.filter((p) => p.status === 'ON_HOLD' || p.status === 'PAUSED').length;
+  const active = projects.filter((p) => p.status === 'active' || p.status === 'ACTIVE' || p.status === 'IN_PROGRESS').length;
+  const completed = projects.filter((p) => p.status === 'archived' || p.status === 'COMPLETED' || p.status === 'DONE').length;
+  const onHold = projects.filter((p) => p.status === 'on_hold' || p.status === 'ON_HOLD' || p.status === 'PAUSED').length;
 
   const lastWeekProjects = projects.filter((p) => {
     if (!p.create_ts) return false;
@@ -177,42 +178,42 @@ const calculateUserStats = (users: any[]) => {
   };
 };
 
-export const fetchTaskDistribution = async (): Promise<TaskStats> => {
+export const fetchWorkPackageDistribution = async (): Promise<WorkPackageStats> => {
   try {
-    const response = await axios_base_api.get('/api/v1/task/get-tasks?pageNo=1&itemPerPage=1000');
-    const tasks = response.data.data || [];
+    const response = await axios_base_api.get('/api/v1/openproject/work-packages?limit=1000');
+    const workPackages = response.data.data || [];
 
     const statusGroups: Record<string, number> = {};
-    tasks.forEach((task: any) => {
-      const status = task.status || 'UNKNOWN';
+    workPackages.forEach((wp: any) => {
+      const status = wp.status_name || 'Unknown';
       statusGroups[status] = (statusGroups[status] || 0) + 1;
     });
 
-    const tasksByStatus = Object.entries(statusGroups).map(([status, count]) => ({
+    const workPackagesByStatus = Object.entries(statusGroups).map(([status, count]) => ({
       status,
       count,
     }));
 
-    const recentTasks = tasks
+    const recentWorkPackages = workPackages
       .sort((a: any, b: any) => new Date(b.create_ts).getTime() - new Date(a.create_ts).getTime())
       .slice(0, 5);
 
     return {
-      tasksByStatus,
-      recentTasks,
+      workPackagesByStatus,
+      recentWorkPackages,
     };
   } catch (error) {
-    console.error('❌ [DASHBOARD] Error fetching task distribution:', error);
+    console.error('❌ [DASHBOARD] Error fetching work package distribution:', error);
     return {
-      tasksByStatus: [],
-      recentTasks: [],
+      workPackagesByStatus: [],
+      recentWorkPackages: [],
     };
   }
 };
 
 export const fetchProjectDistribution = async (): Promise<ProjectStats> => {
   try {
-    const response = await axios_base_api.get('/api/v1/project/get-projects?pageNo=1&itemPerPage=1000');
+    const response = await axios_base_api.get('/api/v1/openproject/projects?limit=1000');
     const projects = response.data.data || [];
 
     const monthlyGroups: Record<string, number> = {};
@@ -287,7 +288,6 @@ export const fetchUserDistribution = async (): Promise<UserDistribution> => {
   }
 };
 
-// Fetch total user roles count
 export const fetchUserRolesCount = async (): Promise<number> => {
   try {
     const response = await axios_base_api.get('/api/v1/roles/get-count');
@@ -298,7 +298,6 @@ export const fetchUserRolesCount = async (): Promise<number> => {
   }
 };
 
-// Fetch total departments count
 export const fetchDepartmentsCount = async (): Promise<number> => {
   try {
     const response = await axios_base_api.get('/api/v1/departments/get-count');
@@ -309,7 +308,6 @@ export const fetchDepartmentsCount = async (): Promise<number> => {
   }
 };
 
-// Fetch total branches count
 export const fetchBranchesCount = async (): Promise<number> => {
   try {
     const response = await axios_base_api.get('/api/v1/branch/get-branches?pageNo=1&itemPerPage=1000');
@@ -321,7 +319,6 @@ export const fetchBranchesCount = async (): Promise<number> => {
   }
 };
 
-// Fetch departments list with user counts
 export interface Department {
   department_id: number;
   department_name: string;
@@ -339,7 +336,6 @@ export const fetchDepartmentsList = async (): Promise<Department[]> => {
   }
 };
 
-// Fetch active users list for dashboard
 export interface DashboardUser {
   user_uuid: string;
   full_name: string;
@@ -357,7 +353,6 @@ export const fetchActiveUsersList = async (): Promise<DashboardUser[]> => {
     const response = await axios_base_api.get('/api/v1/user/get-user?status=ACTIVE');
     const users = response.data.data || [];
     
-    // Return only the fields we need for the dashboard
     return users.map((user: any) => ({
       user_uuid: user.user_uuid,
       full_name: user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim(),
@@ -376,11 +371,11 @@ export const fetchActiveUsersList = async (): Promise<DashboardUser[]> => {
 };
 
 const getDefaultStats = (): DashboardStats => ({
-  tasks: {
+  workPackages: {
     total: 0,
-    completed: 0,
-    inProgress: 0,
-    pending: 0,
+    open: 0,
+    closed: 0,
+    overdue: 0,
     growth: 0,
   },
   projects: {
