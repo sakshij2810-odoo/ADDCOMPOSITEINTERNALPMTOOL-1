@@ -16,12 +16,22 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { openProjectService, WorkPackage, ApiResponse } from 'src/services/openProjectService';
+import moment from 'moment';
+import { openProjectService, WorkPackage } from 'src/services/openProjectService';
 import { AppWidgetSummary } from 'src/sections/overview/app/app-widget-summary';
 import { AppCurrentDownload } from 'src/sections/overview/app/app-current-download';
+import { AppAreaInstalled } from 'src/sections/overview/app/app-area-installed';
+import { AppWidget } from 'src/sections/overview/app/app-widget';
+import AppUsersList from 'src/sections/overview/app/app-users-list';
+import { svgColorClasses } from 'src/components/svg-color';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { paths } from 'src/routes/paths';
 import { fDate } from 'src/utils/format-time';
+import {
+  fetchActiveUsersList,
+  fetchBranchesCount,
+  DashboardUser,
+} from 'src/sections/overview/app/services/dashboard-data.service';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -59,6 +69,9 @@ export function WorkpackageDashboard() {
   const [openWorkPackages, setOpenWorkPackages] = useState(0);
   const [overdueWorkPackages, setOverdueWorkPackages] = useState(0);
   const [closedWorkPackages, setClosedWorkPackages] = useState(0);
+  const [wpByMonth, setWpByMonth] = useState<Array<{ month: string; count: number }>>([]);
+  const [activeUsers, setActiveUsers] = useState<DashboardUser[]>([]);
+  const [branchesCount, setBranchesCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -66,18 +79,21 @@ export function WorkpackageDashboard() {
       try {
         setLoading(true);
 
-        const [allWpResponse, openWpResponse, overdueWpResponse] = await Promise.all([
-          openProjectService.getAllWorkPackages({ limit: 10, sort_by: 'create_ts', sort_order: 'desc' }),
-          openProjectService.getAllWorkPackages({ open_only: 'true', limit: 1000 }),
-          openProjectService.getAllWorkPackages({ overdue: 'true', limit: 1000 }),
+        const [allWpResponse, users, branches] = await Promise.all([
+          openProjectService.getAllWorkPackages({ limit: 100, sort_by: 'create_ts', sort_order: 'desc' }),
+          fetchActiveUsersList(),
+          fetchBranchesCount(),
         ]);
 
         if (allWpResponse.success) {
-          setWorkPackages(allWpResponse.data);
+          setWorkPackages(allWpResponse.data.slice(0, 10));
           setTotalWorkPackages(allWpResponse.pagination?.total || allWpResponse.data.length);
 
           const statusMap = new Map<string, StatusStats>();
           const priorityMap = new Map<string, PriorityStats>();
+          let openCount = 0;
+          let overdueCount = 0;
+          let closedCount = 0;
 
           allWpResponse.data.forEach((wp) => {
             const statusKey = wp.status_name || 'Unknown';
@@ -99,22 +115,39 @@ export function WorkpackageDashboard() {
               });
             }
             priorityMap.get(priorityKey)!.count++;
+
+            if (wp.status_is_closed) {
+              closedCount++;
+            } else {
+              openCount++;
+              if (wp.due_date && new Date(wp.due_date) < new Date()) {
+                overdueCount++;
+              }
+            }
           });
 
           setStatusStats(Array.from(statusMap.values()));
           setPriorityStats(Array.from(priorityMap.values()));
+          setOpenWorkPackages(openCount);
+          setOverdueWorkPackages(overdueCount);
+          setClosedWorkPackages(closedCount);
 
-          const closed = allWpResponse.data.filter((wp) => wp.status_is_closed).length;
-          setClosedWorkPackages(closed);
+          const monthlyGroups: Record<string, number> = {};
+          allWpResponse.data.forEach((wp) => {
+            if (wp.create_ts) {
+              const month = moment(wp.create_ts).format('MMM YYYY');
+              monthlyGroups[month] = (monthlyGroups[month] || 0) + 1;
+            }
+          });
+          const monthlyData = Object.entries(monthlyGroups)
+            .map(([month, count]) => ({ month, count }))
+            .sort((a, b) => moment(a.month, 'MMM YYYY').valueOf() - moment(b.month, 'MMM YYYY').valueOf())
+            .slice(-12);
+          setWpByMonth(monthlyData);
         }
 
-        if (openWpResponse.success) {
-          setOpenWorkPackages(openWpResponse.pagination?.total || openWpResponse.data.length);
-        }
-
-        if (overdueWpResponse.success) {
-          setOverdueWorkPackages(overdueWpResponse.pagination?.total || overdueWpResponse.data.length);
-        }
+        setActiveUsers(users.slice(0, 8));
+        setBranchesCount(branches);
       } catch (error) {
         console.error('[WorkpackageDashboard] Error fetching data:', error);
       } finally {
@@ -221,7 +254,7 @@ export function WorkpackageDashboard() {
           />
         </Grid>
 
-        <Grid xs={12} md={6}>
+        <Grid xs={12} md={4}>
           <AppCurrentDownload
             title="Work Packages by Status"
             subheader={`${totalWorkPackages} total work packages`}
@@ -231,7 +264,32 @@ export function WorkpackageDashboard() {
           />
         </Grid>
 
-        <Grid xs={12} md={6}>
+        <Grid xs={12} md={8}>
+          <AppAreaInstalled
+            title="Work Packages Over Time"
+            subheader={`${totalWorkPackages} total work packages`}
+            chart={{
+              categories: wpByMonth.length > 0
+                ? wpByMonth.map((item) => item.month)
+                : ['Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025', 'May 2025', 'Jun 2025'],
+              series: [
+                {
+                  name: moment().format('YYYY'),
+                  data: [
+                    {
+                      name: 'Work Packages',
+                      data: wpByMonth.length > 0
+                        ? wpByMonth.map((item) => item.count)
+                        : [0, 0, 0, 0, 0, 0],
+                    },
+                  ],
+                },
+              ],
+            }}
+          />
+        </Grid>
+
+        <Grid xs={12} md={4}>
           <AppCurrentDownload
             title="Work Packages by Priority"
             subheader="Distribution by priority level"
@@ -241,7 +299,7 @@ export function WorkpackageDashboard() {
           />
         </Grid>
 
-        <Grid xs={12}>
+        <Grid xs={12} md={8}>
           <Card>
             <CardHeader
               title="Recent Work Packages"
@@ -254,7 +312,6 @@ export function WorkpackageDashboard() {
                     <TableCell>ID</TableCell>
                     <TableCell>Subject</TableCell>
                     <TableCell>Project</TableCell>
-                    <TableCell>Type</TableCell>
                     <TableCell>Status</TableCell>
                     <TableCell>Priority</TableCell>
                     <TableCell>Assignee</TableCell>
@@ -275,25 +332,14 @@ export function WorkpackageDashboard() {
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="subtitle2" noWrap sx={{ maxWidth: 200 }}>
+                        <Typography variant="subtitle2" noWrap sx={{ maxWidth: 180 }}>
                           {wp.subject}
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="body2" noWrap sx={{ maxWidth: 120 }}>
+                        <Typography variant="body2" noWrap sx={{ maxWidth: 100 }}>
                           {wp.project_name || '-'}
                         </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={wp.type_name || 'Task'}
-                          size="small"
-                          sx={{
-                            backgroundColor: wp.type_color || '#808080',
-                            color: '#fff',
-                            fontSize: '0.7rem',
-                          }}
-                        />
                       </TableCell>
                       <TableCell>
                         <Chip
@@ -331,13 +377,13 @@ export function WorkpackageDashboard() {
                             >
                               {getInitials(wp.assigned_to_name)}
                             </Avatar>
-                            <Typography variant="body2" noWrap sx={{ maxWidth: 100 }}>
+                            <Typography variant="body2" noWrap sx={{ maxWidth: 80 }}>
                               {wp.assigned_to_name}
                             </Typography>
                           </Box>
                         ) : (
                           <Typography variant="body2" color="text.secondary">
-                            Unassigned
+                            -
                           </Typography>
                         )}
                       </TableCell>
@@ -357,7 +403,7 @@ export function WorkpackageDashboard() {
                   ))}
                   {workPackages.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={8} align="center">
+                      <TableCell colSpan={7} align="center">
                         <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
                           No work packages found
                         </Typography>
@@ -368,6 +414,40 @@ export function WorkpackageDashboard() {
               </Table>
             </TableContainer>
           </Card>
+        </Grid>
+
+        <Grid xs={12} md={4}>
+          <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
+            <AppWidget
+              title="Open Work Packages"
+              total={openWorkPackages}
+              icon="solar:file-text-bold"
+              chart={{
+                series: totalWorkPackages > 0
+                  ? Math.round((openWorkPackages / totalWorkPackages) * 100)
+                  : 0,
+              }}
+            />
+
+            <AppWidget
+              title="Total Branches"
+              total={branchesCount}
+              icon="solar:buildings-2-bold"
+              chart={{
+                series: 100,
+                colors: [theme.vars.palette.info.light, theme.vars.palette.info.main],
+              }}
+              sx={{ bgcolor: 'info.dark', [`& .${svgColorClasses.root}`]: { color: 'info.light' } }}
+            />
+          </Box>
+        </Grid>
+
+        <Grid xs={12} md={4}>
+          <AppUsersList
+            title="Active Users"
+            subheader={`${activeUsers.length} active users`}
+            list={activeUsers}
+          />
         </Grid>
       </Grid>
     </DashboardContent>

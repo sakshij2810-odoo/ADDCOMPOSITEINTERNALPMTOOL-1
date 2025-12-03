@@ -16,12 +16,24 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { openProjectService, Project, ApiResponse } from 'src/services/openProjectService';
+import moment from 'moment';
+import { openProjectService, Project } from 'src/services/openProjectService';
 import { AppWidgetSummary } from 'src/sections/overview/app/app-widget-summary';
 import { AppCurrentDownload } from 'src/sections/overview/app/app-current-download';
+import { AppAreaInstalled } from 'src/sections/overview/app/app-area-installed';
+import { AppWidget } from 'src/sections/overview/app/app-widget';
+import AppUsersList from 'src/sections/overview/app/app-users-list';
+import { svgColorClasses } from 'src/components/svg-color';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { paths } from 'src/routes/paths';
 import { fDate } from 'src/utils/format-time';
+import {
+  fetchDashboardStats,
+  fetchActiveUsersList,
+  fetchBranchesCount,
+  DashboardStats,
+  DashboardUser,
+} from 'src/sections/overview/app/services/dashboard-data.service';
 
 interface StatusCount {
   status: string;
@@ -38,6 +50,10 @@ export function ProjectDashboard() {
   const [activeProjects, setActiveProjects] = useState(0);
   const [archivedProjects, setArchivedProjects] = useState(0);
   const [onHoldProjects, setOnHoldProjects] = useState(0);
+  const [projectsByMonth, setProjectsByMonth] = useState<Array<{ month: string; count: number }>>([]);
+  const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
+  const [activeUsers, setActiveUsers] = useState<DashboardUser[]>([]);
+  const [branchesCount, setBranchesCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -45,14 +61,30 @@ export function ProjectDashboard() {
       try {
         setLoading(true);
 
-        const [projectsResponse, statusResponse] = await Promise.all([
+        const [projectsResponse, statusResponse, stats, users, branches] = await Promise.all([
           openProjectService.getProjects({ limit: 10, sort_by: 'create_ts:desc' }),
           openProjectService.getStatusCounts(),
+          fetchDashboardStats(),
+          fetchActiveUsersList(),
+          fetchBranchesCount(),
         ]);
 
         if (projectsResponse.success) {
           setProjects(projectsResponse.data);
           setTotalProjects(projectsResponse.pagination?.total || projectsResponse.data.length);
+
+          const monthlyGroups: Record<string, number> = {};
+          projectsResponse.data.forEach((project) => {
+            if (project.create_ts) {
+              const month = moment(project.create_ts).format('MMM YYYY');
+              monthlyGroups[month] = (monthlyGroups[month] || 0) + 1;
+            }
+          });
+          const monthlyData = Object.entries(monthlyGroups)
+            .map(([month, count]) => ({ month, count }))
+            .sort((a, b) => moment(a.month, 'MMM YYYY').valueOf() - moment(b.month, 'MMM YYYY').valueOf())
+            .slice(-12);
+          setProjectsByMonth(monthlyData);
         }
 
         if (statusResponse.success) {
@@ -64,6 +96,10 @@ export function ProjectDashboard() {
           setArchivedProjects(archived);
           setOnHoldProjects(onHold);
         }
+
+        setDashboardStats(stats);
+        setActiveUsers(users.slice(0, 8));
+        setBranchesCount(branches);
       } catch (error) {
         console.error('[ProjectDashboard] Error fetching data:', error);
       } finally {
@@ -192,6 +228,31 @@ export function ProjectDashboard() {
         </Grid>
 
         <Grid xs={12} md={8}>
+          <AppAreaInstalled
+            title="Projects Over Time"
+            subheader={`${totalProjects} total projects`}
+            chart={{
+              categories: projectsByMonth.length > 0
+                ? projectsByMonth.map((item) => item.month)
+                : ['Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025', 'May 2025', 'Jun 2025'],
+              series: [
+                {
+                  name: moment().format('YYYY'),
+                  data: [
+                    {
+                      name: 'Projects',
+                      data: projectsByMonth.length > 0
+                        ? projectsByMonth.map((item) => item.count)
+                        : [0, 0, 0, 0, 0, 0],
+                    },
+                  ],
+                },
+              ],
+            }}
+          />
+        </Grid>
+
+        <Grid xs={12} md={8}>
           <Card>
             <CardHeader
               title="Recent Projects"
@@ -268,6 +329,40 @@ export function ProjectDashboard() {
               </Table>
             </TableContainer>
           </Card>
+        </Grid>
+
+        <Grid xs={12} md={4}>
+          <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
+            <AppWidget
+              title="Active Projects"
+              total={activeProjects}
+              icon="solar:folder-with-files-bold"
+              chart={{
+                series: totalProjects > 0
+                  ? Math.round((activeProjects / totalProjects) * 100)
+                  : 0,
+              }}
+            />
+
+            <AppWidget
+              title="Total Branches"
+              total={branchesCount}
+              icon="solar:buildings-2-bold"
+              chart={{
+                series: 100,
+                colors: [theme.vars.palette.info.light, theme.vars.palette.info.main],
+              }}
+              sx={{ bgcolor: 'info.dark', [`& .${svgColorClasses.root}`]: { color: 'info.light' } }}
+            />
+          </Box>
+        </Grid>
+
+        <Grid xs={12} md={4}>
+          <AppUsersList
+            title="Active Users"
+            subheader={`${activeUsers.length} active users`}
+            list={activeUsers}
+          />
         </Grid>
       </Grid>
     </DashboardContent>

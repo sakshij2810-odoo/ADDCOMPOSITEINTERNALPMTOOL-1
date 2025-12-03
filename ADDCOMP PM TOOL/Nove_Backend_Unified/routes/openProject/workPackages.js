@@ -237,10 +237,11 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
     `, [...params, parseInt(limit), parseInt(offset)]);
     
-    // Get total count
+    // Get total count - include JOINs needed for filtering (e.g., status for open_only/overdue)
     const countResult = await pool.query(`
       SELECT COUNT(*) as total
       FROM op_work_packages wp
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
       ${whereClause}
     `, params);
     
