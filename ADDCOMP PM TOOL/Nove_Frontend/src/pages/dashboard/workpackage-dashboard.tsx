@@ -22,7 +22,19 @@ import { AppCurrentDownload } from 'src/sections/overview/app/app-current-downlo
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { paths } from 'src/routes/paths';
 import { fDate } from 'src/utils/format-time';
-import { stringToColor } from 'src/utils/stringToColor';
+
+const stringToColor = (string: string) => {
+  let hash = 0;
+  for (let i = 0; i < string.length; i++) {
+    hash = string.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let color = '#';
+  for (let i = 0; i < 3; i++) {
+    const value = (hash >> (i * 8)) & 0xff;
+    color += `00${value.toString(16)}`.slice(-2);
+  }
+  return color;
+};
 
 interface StatusStats {
   status_name: string;
