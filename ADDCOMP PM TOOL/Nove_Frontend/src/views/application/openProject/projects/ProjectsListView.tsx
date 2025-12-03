@@ -46,6 +46,7 @@ import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2Stat
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
 import { formatDate } from 'src/helpers';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
+import { ProjectStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Status' },
@@ -514,7 +515,14 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
 
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
-          return <Chip label={row.status} size="small" color={getStatusColor(row.status)} />;
+          return (
+            <ProjectStatusPopover
+              status={row.status || 'active'}
+              projectUuid={row.project_uuid!}
+              size="medium"
+              onSuccess={fetchProjects}
+            />
+          );
         },
       },
       {

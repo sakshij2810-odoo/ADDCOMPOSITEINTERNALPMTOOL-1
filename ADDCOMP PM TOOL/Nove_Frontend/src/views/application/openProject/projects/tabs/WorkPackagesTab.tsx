@@ -45,6 +45,7 @@ import { getBothInitials } from 'src/helpers/formatText';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
+import { WorkpackageStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 
 const getRandomColors = (name: string) =>
   `hsl(${((name?.charCodeAt(0) || 0) * 137.5) % 360}, 70%, 50%)`;
@@ -809,10 +810,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         fieldName: 'status_name',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => (
-          <Chip
-            label={row.status_name || '-'}
-            color={STATUS_COLORS[row.status_name || ''] || 'default'}
-            size="small"
+          <WorkpackageStatusPopover
+            statusId={row.status_id}
+            statusName={row.status_name || 'Unknown'}
+            wpIdentifier={row.wp_uuid || row.id}
+            size="medium"
+            onSuccess={fetchWorkPackages}
           />
         ),
       },
