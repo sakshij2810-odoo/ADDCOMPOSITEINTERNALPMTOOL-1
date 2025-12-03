@@ -1,459 +1,365 @@
-import { Helmet } from 'react-helmet-async';
-import { useState, useEffect } from 'react';
-import {
-  Container,
-  Grid,
-  Card,
-  CardHeader,
-  CardContent,
-  Typography,
-  Box,
-  Button,
-  Chip,
-  IconButton,
-  Tab,
-  Tabs,
-  Paper,
-  Divider,
-  Avatar,
-  LinearProgress,
-  Alert,
-} from '@mui/material';
-import {
-  Add,
-  PlayArrow,
-  Pause,
-  CheckCircle,
-  Schedule,
-  Person,
-  Folder,
-  MoreVert,
-  CalendarToday,
-} from '@mui/icons-material';
-import { CONFIG } from 'src/config-global';
-import { useAppConfiguration } from 'src/providers';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CardHeader from '@mui/material/CardHeader';
+import Typography from '@mui/material/Typography';
+import { useTheme } from '@mui/material/styles';
+import Grid from '@mui/material/Unstable_Grid2';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Chip from '@mui/material/Chip';
+import Avatar from '@mui/material/Avatar';
+import CircularProgress from '@mui/material/CircularProgress';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { openProjectService, WorkPackage, ApiResponse } from 'src/services/openProjectService';
+import { AppWidgetSummary } from 'src/sections/overview/app/app-widget-summary';
+import { AppCurrentDownload } from 'src/sections/overview/app/app-current-download';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { paths } from 'src/routes/paths';
+import { fDate } from 'src/utils/format-time';
+import { stringToColor } from 'src/utils/stringToColor';
 
-interface Task {
-  task_module_wise_uuid: string;
-  title: string;
-  description: string;
-  status: string;
-  task_priority: string;
-  assigned_to_name: string;
-  due_date: string;
-  module_name: string;
+interface StatusStats {
+  status_name: string;
+  status_color: string;
+  count: number;
 }
 
-interface TabPanelProps {
-  children?: React.ReactNode;
-  index: number;
-  value: number;
+interface PriorityStats {
+  priority_name: string;
+  priority_color: string;
+  count: number;
 }
 
-function TabPanel(props: TabPanelProps) {
-  const { children, value, index, ...other } = props;
-  return (
-    <div role="tabpanel" hidden={value !== index} {...other}>
-      {value === index && <Box sx={{ py: 3 }}>{children}</Box>}
-    </div>
-  );
-}
+export function WorkpackageDashboard() {
+  const theme = useTheme();
+  const navigate = useNavigate();
 
-export default function WorkpackageDashboard() {
-  const { companyName } = useAppConfiguration();
-  const [tabValue, setTabValue] = useState(0);
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
+  const [statusStats, setStatusStats] = useState<StatusStats[]>([]);
+  const [priorityStats, setPriorityStats] = useState<PriorityStats[]>([]);
+  const [totalWorkPackages, setTotalWorkPackages] = useState(0);
+  const [openWorkPackages, setOpenWorkPackages] = useState(0);
+  const [overdueWorkPackages, setOverdueWorkPackages] = useState(0);
+  const [closedWorkPackages, setClosedWorkPackages] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const statusColumns = ['TODO', 'PROGRESS', 'HOLD', 'COMPLETED', 'ARCHIVE'];
-
   useEffect(() => {
-    fetchTasks();
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+
+        const [allWpResponse, openWpResponse, overdueWpResponse] = await Promise.all([
+          openProjectService.getAllWorkPackages({ limit: 10, sort_by: 'create_ts', sort_order: 'desc' }),
+          openProjectService.getAllWorkPackages({ open_only: 'true', limit: 1000 }),
+          openProjectService.getAllWorkPackages({ overdue: 'true', limit: 1000 }),
+        ]);
+
+        if (allWpResponse.success) {
+          setWorkPackages(allWpResponse.data);
+          setTotalWorkPackages(allWpResponse.pagination?.total || allWpResponse.data.length);
+
+          const statusMap = new Map<string, StatusStats>();
+          const priorityMap = new Map<string, PriorityStats>();
+
+          allWpResponse.data.forEach((wp) => {
+            const statusKey = wp.status_name || 'Unknown';
+            if (!statusMap.has(statusKey)) {
+              statusMap.set(statusKey, {
+                status_name: statusKey,
+                status_color: wp.status_color || '#808080',
+                count: 0,
+              });
+            }
+            statusMap.get(statusKey)!.count++;
+
+            const priorityKey = wp.priority_name || 'Unknown';
+            if (!priorityMap.has(priorityKey)) {
+              priorityMap.set(priorityKey, {
+                priority_name: priorityKey,
+                priority_color: wp.priority_color || '#808080',
+                count: 0,
+              });
+            }
+            priorityMap.get(priorityKey)!.count++;
+          });
+
+          setStatusStats(Array.from(statusMap.values()));
+          setPriorityStats(Array.from(priorityMap.values()));
+
+          const closed = allWpResponse.data.filter((wp) => wp.status_is_closed).length;
+          setClosedWorkPackages(closed);
+        }
+
+        if (openWpResponse.success) {
+          setOpenWorkPackages(openWpResponse.pagination?.total || openWpResponse.data.length);
+        }
+
+        if (overdueWpResponse.success) {
+          setOverdueWorkPackages(overdueWpResponse.pagination?.total || overdueWpResponse.data.length);
+        }
+      } catch (error) {
+        console.error('[WorkpackageDashboard] Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, []);
 
-  const fetchTasks = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch('/api/v1/task/get-task-list?pageNo=1&itemPerPage=100');
-      if (response.ok) {
-        const data = await response.json();
-        setTasks(data.data || []);
-      }
-    } catch (error) {
-      console.error('Error fetching tasks:', error);
-    } finally {
-      setLoading(false);
-    }
+  const statusChartData = statusStats.length > 0
+    ? statusStats.map((item) => ({
+        label: item.status_name,
+        value: item.count,
+      }))
+    : [{ label: 'No Data', value: 1 }];
+
+  const priorityChartData = priorityStats.length > 0
+    ? priorityStats.map((item) => ({
+        label: item.priority_name,
+        value: item.count,
+      }))
+    : [{ label: 'No Data', value: 1 }];
+
+  const getInitials = (name: string) => {
+    if (!name) return '?';
+    const parts = name.split(' ');
+    return parts.length > 1
+      ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+      : name.substring(0, 2).toUpperCase();
   };
 
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
-    setTabValue(newValue);
-  };
-
-  const getStatusColor = (status: string) => {
-    const statusColors: Record<string, string> = {
-      TODO: '#2196f3',
-      PROGRESS: '#ff9800',
-      HOLD: '#9c27b0',
-      COMPLETED: '#4caf50',
-      ARCHIVE: '#757575',
-    };
-    return statusColors[status] || '#757575';
-  };
-
-  const getPriorityColor = (priority: string) => {
-    const priorityColors: Record<string, string> = {
-      HIGH: '#f44336',
-      MEDIUM: '#ff9800',
-      LOW: '#4caf50',
-    };
-    return priorityColors[priority] || '#757575';
-  };
-
-  const getTasksByStatus = (status: string) => {
-    return tasks.filter((task) => task.status === status);
-  };
-
-  const getDailyTasks = () => {
-    return tasks.filter((task) => task.status === 'PROGRESS').slice(0, 3);
-  };
+  if (loading) {
+    return (
+      <DashboardContent maxWidth="xl">
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
+          <CircularProgress />
+        </Box>
+      </DashboardContent>
+    );
+  }
 
   return (
-    <>
-      <Helmet>
-        <title>Task Dashboard - {companyName || CONFIG.appName}</title>
-      </Helmet>
+    <DashboardContent maxWidth="xl">
+      <CustomBreadcrumbs
+        heading="Work Packages Dashboard"
+        links={[
+          { name: 'Dashboard', href: paths.dashboard.root },
+          { name: 'Work Packages' },
+        ]}
+        sx={{ mb: 3 }}
+      />
 
-      <Container maxWidth="xl">
-        <Box sx={{ mb: 4 }}>
-          <Box
-            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}
-          >
-            <Typography variant="h4">Task Dashboard</Typography>
-            <Button variant="contained" startIcon={<Add />}>
-              Create New Task
-            </Button>
-          </Box>
+      <Grid container spacing={3}>
+        <Grid xs={12} sm={6} md={3}>
+          <AppWidgetSummary
+            title="Total Work Packages"
+            percent={0}
+            total={totalWorkPackages}
+            chart={{
+              colors: [theme.vars.palette.primary.main],
+              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+              series: [20, 30, 40, 50, 60, 70, 80, totalWorkPackages],
+            }}
+          />
+        </Grid>
 
-          <Grid container spacing={3} sx={{ mb: 3 }}>
-            <Grid item xs={12} sm={6} md={3}>
-              <Card>
-                <CardContent>
-                  <Typography color="textSecondary" gutterBottom>
-                    Total Tasks
-                  </Typography>
-                  <Typography variant="h4">{tasks.length}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ bgcolor: '#e3f2fd' }}>
-                <CardContent>
-                  <Typography color="textSecondary" gutterBottom>
-                    To Do
-                  </Typography>
-                  <Typography variant="h4">{getTasksByStatus('TODO').length}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ bgcolor: '#fff3e0' }}>
-                <CardContent>
-                  <Typography color="textSecondary" gutterBottom>
-                    In Progress
-                  </Typography>
-                  <Typography variant="h4">{getTasksByStatus('PROGRESS').length}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ bgcolor: '#e8f5e9' }}>
-                <CardContent>
-                  <Typography color="textSecondary" gutterBottom>
-                    Completed
-                  </Typography>
-                  <Typography variant="h4">{getTasksByStatus('COMPLETED').length}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
+        <Grid xs={12} sm={6} md={3}>
+          <AppWidgetSummary
+            title="Open Work Packages"
+            percent={totalWorkPackages > 0 ? Math.round((openWorkPackages / totalWorkPackages) * 100) : 0}
+            total={openWorkPackages}
+            chart={{
+              colors: [theme.vars.palette.info.main],
+              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+              series: [10, 15, 20, 25, 30, 35, 40, openWorkPackages],
+            }}
+          />
+        </Grid>
 
-          <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
-            <Tabs value={tabValue} onChange={handleTabChange}>
-              <Tab label="Kanban Board" />
-              <Tab label="Daily Tasks (1-3)" />
-              <Tab label="Calendar View" />
-              <Tab label="Task List" />
-            </Tabs>
-          </Box>
+        <Grid xs={12} sm={6} md={3}>
+          <AppWidgetSummary
+            title="Overdue Work Packages"
+            percent={totalWorkPackages > 0 ? Math.round((overdueWorkPackages / totalWorkPackages) * 100) : 0}
+            total={overdueWorkPackages}
+            chart={{
+              colors: [theme.vars.palette.error.main],
+              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+              series: [2, 3, 4, 5, 4, 3, 2, overdueWorkPackages],
+            }}
+          />
+        </Grid>
 
-          <TabPanel value={tabValue} index={0}>
-            {loading ? (
-              <LinearProgress />
-            ) : (
-              <Box sx={{ overflowX: 'auto' }}>
-                <Box sx={{ display: 'flex', gap: 2, minWidth: 'fit-content' }}>
-                  {statusColumns.map((status) => (
-                    <Paper
-                      key={status}
-                      sx={{
-                        minWidth: 300,
-                        maxWidth: 350,
-                        bgcolor: 'background.neutral',
-                        p: 2,
-                      }}
+        <Grid xs={12} sm={6} md={3}>
+          <AppWidgetSummary
+            title="Closed Work Packages"
+            percent={totalWorkPackages > 0 ? Math.round((closedWorkPackages / totalWorkPackages) * 100) : 0}
+            total={closedWorkPackages}
+            chart={{
+              colors: [theme.vars.palette.success.main],
+              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+              series: [5, 10, 15, 20, 25, 30, 35, closedWorkPackages],
+            }}
+          />
+        </Grid>
+
+        <Grid xs={12} md={6}>
+          <AppCurrentDownload
+            title="Work Packages by Status"
+            subheader={`${totalWorkPackages} total work packages`}
+            chart={{
+              series: statusChartData,
+            }}
+          />
+        </Grid>
+
+        <Grid xs={12} md={6}>
+          <AppCurrentDownload
+            title="Work Packages by Priority"
+            subheader="Distribution by priority level"
+            chart={{
+              series: priorityChartData,
+            }}
+          />
+        </Grid>
+
+        <Grid xs={12}>
+          <Card>
+            <CardHeader
+              title="Recent Work Packages"
+              subheader={`Last ${workPackages.length} work packages`}
+            />
+            <TableContainer sx={{ px: 2, pb: 2 }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>ID</TableCell>
+                    <TableCell>Subject</TableCell>
+                    <TableCell>Project</TableCell>
+                    <TableCell>Type</TableCell>
+                    <TableCell>Status</TableCell>
+                    <TableCell>Priority</TableCell>
+                    <TableCell>Assignee</TableCell>
+                    <TableCell>Due Date</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {workPackages.map((wp) => (
+                    <TableRow
+                      key={wp.wp_uuid}
+                      hover
+                      sx={{ cursor: 'pointer' }}
+                      onClick={() => navigate(`/workpackages/${wp.wp_uuid}`)}
                     >
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          mb: 2,
-                        }}
-                      >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Box
-                            sx={{
-                              width: 12,
-                              height: 12,
-                              borderRadius: '50%',
-                              bgcolor: getStatusColor(status),
-                            }}
-                          />
-                          <Typography variant="subtitle1" fontWeight="bold">
-                            {status}
-                          </Typography>
-                          <Chip label={getTasksByStatus(status).length} size="small" />
-                        </Box>
-                      </Box>
-
-                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        {getTasksByStatus(status).length === 0 ? (
-                          <Typography
-                            variant="body2"
-                            color="textSecondary"
-                            textAlign="center"
-                            sx={{ py: 4 }}
-                          >
-                            No tasks
-                          </Typography>
-                        ) : (
-                          getTasksByStatus(status).map((task) => (
-                            <Card key={task.task_module_wise_uuid} elevation={2}>
-                              <CardContent>
-                                <Box
-                                  sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}
-                                >
-                                  <Chip
-                                    label={task.task_priority || 'MEDIUM'}
-                                    size="small"
-                                    sx={{
-                                      bgcolor: getPriorityColor(task.task_priority),
-                                      color: 'white',
-                                    }}
-                                  />
-                                  <IconButton size="small">
-                                    <MoreVert fontSize="small" />
-                                  </IconButton>
-                                </Box>
-
-                                <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1 }}>
-                                  {task.title}
-                                </Typography>
-
-                                {task.description && (
-                                  <Typography
-                                    variant="caption"
-                                    color="textSecondary"
-                                    sx={{ mb: 2, display: 'block' }}
-                                  >
-                                    {task.description.length > 100
-                                      ? `${task.description.substring(0, 100)}...`
-                                      : task.description}
-                                  </Typography>
-                                )}
-
-                                <Divider sx={{ my: 1 }} />
-
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    mt: 1,
-                                  }}
-                                >
-                                  <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                                    {task.assigned_to_name && (
-                                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                        <Avatar sx={{ width: 24, height: 24, fontSize: '0.75rem' }}>
-                                          {task.assigned_to_name.charAt(0)}
-                                        </Avatar>
-                                      </Box>
-                                    )}
-                                    {task.module_name && (
-                                      <Chip
-                                        icon={<Folder />}
-                                        label={task.module_name}
-                                        size="small"
-                                        variant="outlined"
-                                      />
-                                    )}
-                                  </Box>
-                                  {task.due_date && (
-                                    <Typography variant="caption" color="textSecondary">
-                                      {new Date(task.due_date).toLocaleDateString()}
-                                    </Typography>
-                                  )}
-                                </Box>
-                              </CardContent>
-                            </Card>
-                          ))
-                        )}
-                      </Box>
-                    </Paper>
-                  ))}
-                </Box>
-              </Box>
-            )}
-          </TabPanel>
-
-          <TabPanel value={tabValue} index={1}>
-            <Card>
-              <CardHeader
-                title="Daily Tasks (Core PRD Feature)"
-                subheader="Maximum 1-3 tasks per day for focused work"
-              />
-              <CardContent>
-                {loading ? (
-                  <LinearProgress />
-                ) : getDailyTasks().length === 0 ? (
-                  <Alert severity="info">
-                    No tasks in progress. Your daily tasks (1-3 max) will appear here for focused
-                    execution.
-                  </Alert>
-                ) : (
-                  <Grid container spacing={3}>
-                    {getDailyTasks().map((task, index) => (
-                      <Grid item xs={12} md={4} key={task.task_module_wise_uuid}>
-                        <Card elevation={3}>
-                          <CardContent>
-                            <Typography variant="overline" color="primary">
-                              Task {index + 1} of {getDailyTasks().length}
+                      <TableCell>
+                        <Typography variant="caption" color="text.secondary">
+                          #{wp.id}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="subtitle2" noWrap sx={{ maxWidth: 200 }}>
+                          {wp.subject}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2" noWrap sx={{ maxWidth: 120 }}>
+                          {wp.project_name || '-'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wp.type_name || 'Task'}
+                          size="small"
+                          sx={{
+                            backgroundColor: wp.type_color || '#808080',
+                            color: '#fff',
+                            fontSize: '0.7rem',
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wp.status_name || 'Unknown'}
+                          size="small"
+                          sx={{
+                            backgroundColor: wp.status_color || '#808080',
+                            color: '#fff',
+                            fontSize: '0.7rem',
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={wp.priority_name || 'Normal'}
+                          size="small"
+                          sx={{
+                            backgroundColor: wp.priority_color || '#808080',
+                            color: '#fff',
+                            fontSize: '0.7rem',
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {wp.assigned_to_name ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Avatar
+                              src={wp.assigned_to_photo || undefined}
+                              sx={{
+                                width: 24,
+                                height: 24,
+                                fontSize: '0.7rem',
+                                bgcolor: stringToColor(wp.assigned_to_name),
+                              }}
+                            >
+                              {getInitials(wp.assigned_to_name)}
+                            </Avatar>
+                            <Typography variant="body2" noWrap sx={{ maxWidth: 100 }}>
+                              {wp.assigned_to_name}
                             </Typography>
-                            <Typography variant="h6" sx={{ my: 1 }}>
-                              {task.title}
-                            </Typography>
-                            <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                              {task.description}
-                            </Typography>
-
-                            <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-                              <Chip label={task.task_priority} size="small" color="primary" />
-                              {task.module_name && (
-                                <Chip icon={<Folder />} label={task.module_name} size="small" />
-                              )}
-                            </Box>
-
-                            <Box sx={{ display: 'flex', gap: 1 }}>
-                              <Button variant="outlined" startIcon={<PlayArrow />} fullWidth>
-                                Start Timer
-                              </Button>
-                              <Button
-                                variant="contained"
-                                startIcon={<CheckCircle />}
-                                fullWidth
-                                color="success"
-                              >
-                                Complete
-                              </Button>
-                            </Box>
-
-                            <Button variant="text" fullWidth sx={{ mt: 1 }} size="small">
-                              Request Reallocation
-                            </Button>
-                          </CardContent>
-                        </Card>
-                      </Grid>
-                    ))}
-                  </Grid>
-                )}
-              </CardContent>
-            </Card>
-          </TabPanel>
-
-          <TabPanel value={tabValue} index={2}>
-            <Card>
-              <CardHeader title="Calendar View" />
-              <CardContent>
-                <Alert severity="info">
-                  Calendar view will integrate with Google Calendar to show:
-                  <ul>
-                    <li>Task deadlines and schedules</li>
-                    <li>Team member availability</li>
-                    <li>Meeting times and blocks</li>
-                    <li>Resource allocation conflicts</li>
-                  </ul>
-                </Alert>
-              </CardContent>
-            </Card>
-          </TabPanel>
-
-          <TabPanel value={tabValue} index={3}>
-            <Card>
-              <CardHeader title="All Tasks" />
-              <CardContent>
-                {loading ? (
-                  <LinearProgress />
-                ) : tasks.length === 0 ? (
-                  <Alert severity="info">No tasks found</Alert>
-                ) : (
-                  <Box>
-                    {tasks.map((task) => (
-                      <Box
-                        key={task.task_module_wise_uuid}
-                        sx={{
-                          p: 2,
-                          mb: 1,
-                          bgcolor: 'background.neutral',
-                          borderRadius: 1,
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <Box sx={{ flex: 1 }}>
-                          <Typography variant="subtitle1" fontWeight="bold">
-                            {task.title}
-                          </Typography>
-                          <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
-                            <Chip
-                              label={task.status}
-                              size="small"
-                              sx={{ bgcolor: getStatusColor(task.status), color: 'white' }}
-                            />
-                            <Chip label={task.task_priority} size="small" />
-                            {task.assigned_to_name && (
-                              <Chip icon={<Person />} label={task.assigned_to_name} size="small" />
-                            )}
                           </Box>
-                        </Box>
-                        <Box>
-                          {task.due_date && (
-                            <Typography variant="caption" color="textSecondary">
-                              Due: {new Date(task.due_date).toLocaleDateString()}
-                            </Typography>
-                          )}
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
-          </TabPanel>
-        </Box>
-      </Container>
-    </>
+                        ) : (
+                          <Typography variant="body2" color="text.secondary">
+                            Unassigned
+                          </Typography>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Typography
+                          variant="caption"
+                          color={
+                            wp.due_date && new Date(wp.due_date) < new Date()
+                              ? 'error.main'
+                              : 'text.secondary'
+                          }
+                        >
+                          {wp.due_date ? fDate(wp.due_date) : '-'}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {workPackages.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={8} align="center">
+                        <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
+                          No work packages found
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Card>
+        </Grid>
+      </Grid>
+    </DashboardContent>
   );
 }
+
+export default WorkpackageDashboard;
