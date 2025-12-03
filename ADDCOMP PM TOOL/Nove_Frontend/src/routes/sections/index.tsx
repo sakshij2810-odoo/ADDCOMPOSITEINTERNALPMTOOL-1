@@ -15,9 +15,9 @@ import { settingsRoutes } from 'src/views/application/settings';
 import { dataManagementRoutes } from 'src/views/application/data-management';
 import { publicNavRoutes } from './public-routes';
 import { chatsRoutes } from 'src/views/application/chats';
-import { tasksRoutes } from 'src/views/application/tasks';
+
 import { main_app_routes } from '../paths';
-import { projectsRoutes } from 'src/views/application/projects';
+
 import { openProjectRoutes } from 'src/views/application/openProject';
 import { googleCallbackRoutes } from 'src/views/application/google-callback/GoogleCallback.router';
 import { googleLoginCallbackRoutes } from 'src/views/application/google-login-callback';
@@ -59,8 +59,6 @@ export function Router() {
         .concat(settingsRoutes)
         .concat(dataManagementRoutes)
         .concat(chatsRoutes)
-        .concat(tasksRoutes)
-        .concat(projectsRoutes)
         .concat(openProjectRoutes),
     },
 
