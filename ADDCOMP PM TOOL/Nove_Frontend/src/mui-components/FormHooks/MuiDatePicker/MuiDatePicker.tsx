@@ -62,6 +62,8 @@ type IMuiDatePickerProps = {
 export const MuiDatePicker: React.FC<IMuiDatePickerProps> = (props) => {
     const { name, size, slotProps, error, format, formattedOutput, label, disabled, minDate, maxDate } = props;
 
+    const dateValue = props.value && dayjs(props.value).isValid() ? dayjs(props.value) : null;
+
     return (
         <DatePicker
             name={name}
@@ -69,8 +71,19 @@ export const MuiDatePicker: React.FC<IMuiDatePickerProps> = (props) => {
             disabled={disabled}
             minDate={minDate}
             maxDate={maxDate}
-            value={dayjs(props.value)}
-            onChange={(newValue) => props.onChange && (formattedOutput ? props.onChange(dayjs(newValue).format(format || STANDARD_APP_DATE_FORMAT)) : props.onChange(dayjs(newValue).toISOString()))}
+            value={dateValue}
+            onChange={(newValue) => {
+                if (!props.onChange) return;
+                if (!newValue || !dayjs(newValue).isValid()) {
+                    props.onChange('');
+                    return;
+                }
+                if (formattedOutput) {
+                    props.onChange(dayjs(newValue).format(format || STANDARD_APP_DATE_FORMAT));
+                } else {
+                    props.onChange(dayjs(newValue).toISOString());
+                }
+            }}
             format={format || STANDARD_APP_DATE_FORMAT}
             slotProps={{
                 ...slotProps,
@@ -103,13 +116,27 @@ type IMuiMobileDateTimePickerProps = {
 
 export const MuiMobileDateTimePicker: React.FC<IMuiMobileDateTimePickerProps> = (props) => {
     const { name, value, size, format, error, formattedOutput, slotProps, label, disabled } = props
+
+    const dateTimeValue = value && dayjs(value).isValid() ? dayjs(value) : null;
+
     return (
         <MobileDateTimePicker
             name={name}
             label={label}
             disabled={disabled}
-            value={dayjs(value)}
-            onChange={(newValue) => props.onChange && (formattedOutput ? props.onChange(dayjs(newValue).format(format || STANDARD_APP_DATE_FORMAT)) : props.onChange(dayjs(newValue).toISOString()))}
+            value={dateTimeValue}
+            onChange={(newValue) => {
+                if (!props.onChange) return;
+                if (!newValue || !dayjs(newValue).isValid()) {
+                    props.onChange('');
+                    return;
+                }
+                if (formattedOutput) {
+                    props.onChange(dayjs(newValue).format(format || STANDARD_APP_DATE_FORMAT));
+                } else {
+                    props.onChange(dayjs(newValue).toISOString());
+                }
+            }}
             format={format || STANDARD_APP_DATE_TIME_FORMAT}
             slotProps={{
                 textField: {
@@ -142,14 +169,28 @@ type IMuiTimePickerProps = {
 
 export const MuiTimePicker: React.FC<IMuiTimePickerProps> = (props) => {
     const { name, value, size, format, error, formattedOutput, slotProps, label, disabled } = props
+
+    const timeValue = value && dayjs(value).isValid() ? dayjs(value) : null;
+
     return (
         <TimePicker
             name={name}
             label={label}
             disabled={disabled}
             format={format || STANDARD_APP_TIME_FORMAT}
-            value={dayjs(value)}
-            onChange={(newValue) => props.onChange && (formattedOutput ? props.onChange(dayjs(newValue).format(format || STANDARD_APP_TIME_FORMAT)) : props.onChange(dayjs(newValue).toISOString()))}
+            value={timeValue}
+            onChange={(newValue) => {
+                if (!props.onChange) return;
+                if (!newValue || !dayjs(newValue).isValid()) {
+                    props.onChange('');
+                    return;
+                }
+                if (formattedOutput) {
+                    props.onChange(dayjs(newValue).format(format || STANDARD_APP_TIME_FORMAT));
+                } else {
+                    props.onChange(dayjs(newValue).toISOString());
+                }
+            }}
             slotProps={{
                 textField: {
                     fullWidth: true,
