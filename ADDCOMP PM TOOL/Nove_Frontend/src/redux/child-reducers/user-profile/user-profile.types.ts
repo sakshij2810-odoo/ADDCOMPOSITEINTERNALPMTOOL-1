@@ -56,7 +56,7 @@ export interface IUserProfile {
     country: string | null,
     languages_known: string | null,
     documents: string | null,
-    status: "ACTIVE"
+    status: "ACTIVE" | "INACTIVE" | "BLOCKED" | "UNAUTHORIZE"
 
     module_security?: ISecurityGroup[]
     role_uuid: string
@@ -69,6 +69,16 @@ export interface IUserProfile {
     insert_ts?: string;
     photoURL?: string;
     displayName?: string;
+    
+    id?: string;
+    role?: string;
+    address?: string;
+    phoneNumber?: string;
+    state?: string;
+    zipCode?: string;
+    about?: string;
+    isPublic?: boolean;
+    department_uuid?: string;
 }
 
 

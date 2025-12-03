@@ -11,6 +11,7 @@ import {
   CustomFormLabel,
   CustomTextField,
 } from 'src/mui-components/formsComponents';
+import { MuiDatePicker } from 'src/mui-components/FormHooks/MuiDatePicker/MuiDatePicker';
 import { error_message } from 'src/constants/constants';
 import { uploadFile } from 'src/helpers/uploadFile';
 import { useLoggedInUserInfo } from 'src/hooks';
@@ -218,10 +219,10 @@ export const AddTodoTask: React.FC<IAddTodoTaskProps> = (props) => {
         </Grid>
         <Grid item xs={12} md={12}>
           <CustomFormLabel>Due Date</CustomFormLabel>
-          <MuiFormFields.MuiDatePicker
+          <MuiDatePicker
+            name="due_date"
             value={moment(values.due_date).format('YYYY-MM-DD') || ''}
-            fullWidth
-            onChange={(date) => {
+            onChange={(date: string) => {
               setFieldValue('due_date', date);
             }}
           />
@@ -229,7 +230,7 @@ export const AddTodoTask: React.FC<IAddTodoTaskProps> = (props) => {
         <Grid item xs={12}>
           <CustomFormLabel>Upload</CustomFormLabel>
           <FileUpload
-            value={values.upload_file}
+            value={typeof values.upload_file === 'string' ? values.upload_file : null}
             onChange={(img) => {
               setFile(img);
             }}

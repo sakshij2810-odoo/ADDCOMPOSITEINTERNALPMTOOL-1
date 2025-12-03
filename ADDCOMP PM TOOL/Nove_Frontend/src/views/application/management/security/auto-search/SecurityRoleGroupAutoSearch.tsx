@@ -55,7 +55,7 @@ export const SecurityRoleGroupAutoSearch: React.FC<AutoSearchProps> = (
             const data: ISecurityRoleGroup[] = res.data.data;
 
             setOptions(
-                removeDuplicateItems(data, "role_group") as ISecurityRoleGroup[],
+                removeDuplicateItems(data as any[], "role_group") as unknown as ISecurityRoleGroup[],
             );
         } catch (error) {
             console.error("Error fetching data:", error);

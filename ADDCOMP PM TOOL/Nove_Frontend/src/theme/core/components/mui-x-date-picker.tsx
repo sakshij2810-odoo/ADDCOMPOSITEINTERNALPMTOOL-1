@@ -180,12 +180,9 @@ const MuiPickersLayout: Components<Theme>['MuiPickersLayout'] = {
   },
 };
 
-const MuiPickersPopper: Components<Theme>['MuiPickersPopper'] = {
-  /** **************************************
-   * DEFAULT PROPS
-   *************************************** */
+const MuiPickersPopper = {
   styleOverrides: {
-    paper: ({ theme }) => ({
+    paper: ({ theme }: { theme: Theme }) => ({
       boxShadow: theme.customShadows.dropdown,
       borderRadius: theme.shape.borderRadius * 1.5,
     }),

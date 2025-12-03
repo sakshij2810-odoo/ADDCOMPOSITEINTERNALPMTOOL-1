@@ -16,7 +16,6 @@ import {
 import { ISelectOption } from '../../constants/types';
 import { ClearIcon } from '@mui/x-date-pickers';
 import { CustomFormLabel } from './CustomFormLabel';
-import { ErrorMessage } from 'formik';
 
 const ITEM_HEIGHT = 50;
 const ITEM_PADDING_TOP = 8;
@@ -55,7 +54,7 @@ export const CustomSelect = styled((props: SelectProps) => (
   },
 }));
 
-interface ICustomSelectProps extends SelectProps {
+interface ICustomSelectProps {
   options: { label: number | string | null; value: string | number }[];
   helperText?: string;
   readOnlyMode?: boolean;
@@ -63,6 +62,16 @@ interface ICustomSelectProps extends SelectProps {
   clearable?: boolean;
   onClear?: () => void;
   placeholder?: string;
+  value?: unknown;
+  multiple?: boolean;
+  onChange?: (event: any) => void;
+  disabled?: boolean;
+  label?: React.ReactNode;
+  name?: string;
+  size?: 'small' | 'medium';
+  fullWidth?: boolean;
+  variant?: 'standard' | 'outlined' | 'filled';
+  sx?: any;
 }
 
 const CustomClearIcon = styled(ClearIcon)(() => ({
@@ -122,7 +131,7 @@ export const ControlledCustomSelect: React.FC<ICustomSelectProps> = (props) => {
         ))}
       </CustomSelect>
 
-      {props.helperText && <ErrorMessage value={props.helperText} />}
+      {props.helperText && <Typography variant="caption" color="error">{props.helperText}</Typography>}
     </>
   );
 };

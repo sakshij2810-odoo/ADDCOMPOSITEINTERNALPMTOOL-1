@@ -28,6 +28,7 @@ export const initialTaksListItem: ITaskListItem = {
   schedule_date: null,
   schedule_status: '',
   status: 'TODO',
+  task_status: 'TODO',
 };
 
 export const initialTaskListState: ITaskListState = {

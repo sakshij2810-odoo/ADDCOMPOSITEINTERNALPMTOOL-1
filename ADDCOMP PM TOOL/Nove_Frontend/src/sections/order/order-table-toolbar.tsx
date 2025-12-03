@@ -1,6 +1,6 @@
 import type { IOrderTableFilters } from 'src/types/order';
-import type { IDatePickerControl } from 'src/types/common';
 import type { UseSetStateReturn } from 'src/hooks/use-set-state';
+import type { IDatePickerControl } from 'src/types/common';
 
 import { useCallback } from 'react';
 

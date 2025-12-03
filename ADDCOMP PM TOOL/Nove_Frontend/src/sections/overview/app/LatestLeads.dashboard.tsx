@@ -41,7 +41,7 @@ export function LatestLeadsDashboard() {
   }, [])
 
   const handleViewMoreClick = () => {
-    router.push(`${main_app_routes.app.leads.root}`)
+    router.push(`${main_app_routes.public.leads}`)
   }
 
   return (

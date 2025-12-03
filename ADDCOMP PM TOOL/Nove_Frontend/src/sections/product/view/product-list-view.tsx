@@ -272,7 +272,7 @@ export function ProductListView() {
             }}
             slotProps={{
               panel: { anchorEl: filterButtonEl },
-              toolbar: { setFilterButtonEl },
+              toolbar: { setFilterButtonEl } as any,
               columnsManagement: { getTogglableColumns },
             }}
             sx={{ [`& .${gridClasses.cell}`]: { alignItems: 'center', display: 'inline-flex' } }}

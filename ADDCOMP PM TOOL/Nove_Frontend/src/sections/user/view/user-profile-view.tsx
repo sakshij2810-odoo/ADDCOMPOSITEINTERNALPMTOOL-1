@@ -10,8 +10,6 @@ import { paths } from 'src/routes/paths';
 import { useTabs } from 'src/hooks/use-tabs';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-// TODO: Replace with real API calls to fetch user data
-// import { _userAbout, _userFeeds, _userFriends, _userGallery, _userFollowers } from 'src/_mock';
 
 import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -23,6 +21,24 @@ import { ProfileCover } from '../profile-cover';
 import { ProfileFriends } from '../profile-friends';
 import { ProfileGallery } from '../profile-gallery';
 import { ProfileFollowers } from '../profile-followers';
+
+import type { IUserProfile, IUserProfileFriend, IUserProfileGallery } from 'src/types/user';
+
+const defaultUserInfo: IUserProfile = {
+  id: '',
+  role: '',
+  quote: '',
+  email: '',
+  school: '',
+  country: '',
+  company: '',
+  totalFollowers: 0,
+  totalFollowing: 0,
+  socialLinks: { facebook: '', instagram: '', linkedin: '', twitter: '' },
+};
+
+const _userFriends: IUserProfileFriend[] = [];
+const _userGallery: IUserProfileGallery[] = [];
 
 // ----------------------------------------------------------------------
 
@@ -69,8 +85,8 @@ export function UserProfileView() {
       <Card sx={{ mb: 3, height: 290 }}>
         <ProfileCover
           role="admin"
-          name={user?.displayName}
-          avatarUrl={user?.photoURL}
+          name={user?.displayName || ''}
+          avatarUrl={user?.photoURL || ''}
           coverUrl=""
         />
 
@@ -94,7 +110,7 @@ export function UserProfileView() {
         </Box>
       </Card>
 
-      {tabs.value === 'profile' && <ProfileHome info={{}} posts={[]} />}
+      {tabs.value === 'profile' && <ProfileHome info={defaultUserInfo} posts={[]} />}
 
       {tabs.value === 'followers' && <ProfileFollowers followers={[]} />}
 

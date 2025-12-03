@@ -68,7 +68,7 @@ export const WorkPackageDetailView: React.FC = () => {
 
     try {
       await openProjectService.deleteWorkPackage(workPackage.wp_uuid);
-      navigate(main_app_routes.app.openProjects.workPackages);
+      navigate(main_app_routes.app.openProjects.workpackages.root);
     } catch (err: any) {
       console.error('Error deleting work package:', err);
       alert('Failed to delete work package');
@@ -97,7 +97,7 @@ export const WorkPackageDetailView: React.FC = () => {
       <Box sx={{ p: 3 }}>
         <Typography color="error">{error || 'Work package not found'}</Typography>
         <Button
-          onClick={() => navigate(main_app_routes.app.openProjects.workPackages)}
+          onClick={() => navigate(main_app_routes.app.openProjects.workpackages.root)}
           sx={{ mt: 2 }}
         >
           Back to Work Packages
@@ -112,8 +112,8 @@ export const WorkPackageDetailView: React.FC = () => {
       <CustomBreadcrumbs
         heading=""
         links={[
-          { name: 'OpenProject', href: main_app_routes.app.openProjects.projectList },
-          { name: 'Work Packages', href: main_app_routes.app.openProjects.workPackages },
+          { name: 'OpenProject', href: main_app_routes.app.openProjects.projects.root },
+          { name: 'Work Packages', href: main_app_routes.app.openProjects.workpackages.root },
           { name: workPackage.subject },
         ]}
         sx={{ mb: 3 }}
@@ -126,7 +126,7 @@ export const WorkPackageDetailView: React.FC = () => {
             <Box sx={{ flex: 1 }}>
               <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
                 <IconButton
-                  onClick={() => navigate(main_app_routes.app.openProjects.workPackages)}
+                  onClick={() => navigate(main_app_routes.app.openProjects.workpackages.root)}
                   size="small"
                   sx={{ mr: -1 }}
                 >

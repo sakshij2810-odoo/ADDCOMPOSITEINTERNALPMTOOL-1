@@ -349,6 +349,10 @@ function toIsoIfNotAlready(input: string): string {
 export const createNewMessageConversation = (conversationData: IUserChatMessage) => new Promise<IUserChatMessage>((resolve, reject) => {
     // All messages are sent via Google Chat API
     const spaceName = conversationData.conversation_uuid;
+    if (!spaceName) {
+        reject(new Error('conversation_uuid is required'));
+        return;
+    }
     const endpoint = server_base_endpoints.google_chat.send_message.replace('{spaceName}', encodeURIComponent(spaceName));
     
     console.log('📨 [GOOGLE CHAT] Sending message to space:', spaceName);

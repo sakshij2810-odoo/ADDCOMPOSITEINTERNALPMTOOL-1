@@ -7,19 +7,19 @@ import { initialScheduleTaskState } from "./defaultState";
 
 export const scheduleTaskReducer = (
   state: IStoreState["scheduleTask"] = initialScheduleTaskState,
-  action: any,
+  action: { type: string; payload?: any },
 ) => {
   switch (action.type) {
     case FETCH_SCHEDULE_TASK_LIST_PROGRESS: {
       const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.InProgress;
+        draftState.loading = LoadState.pending;
       });
       return newState;
     }
     case FETCH_SCHEDULE_TASK_LIST_SUCCESS: {
       const { data, totalRecords } = action.payload;
       const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.Loaded;
+        draftState.loading = LoadState.succeeded;
         draftState.list = data;
         draftState.totalRecords = totalRecords;
       });
@@ -27,21 +27,21 @@ export const scheduleTaskReducer = (
     }
     case FETCH_SCHEDULE_TASK_LIST_FAILED: {
       const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.InProgress;
+        draftState.loading = LoadState.failed;
       });
       return newState;
     }
 
     case FETCH_SCHEDULE_TASK_PROGRESS: {
       const newState = produce(state, (draftState) => {
-        draftState.scheduleTaskLoading = LoadState.InProgress;
+        draftState.scheduleTaskLoading = LoadState.pending;
       });
       return newState;
     }
     case FETCH_SCHEDULE_TASK_SUCCESS: {
       const { data } = action.payload;
       const newState = produce(state, (draftState) => {
-        draftState.scheduleTaskLoading = LoadState.Loaded;
+        draftState.scheduleTaskLoading = LoadState.succeeded;
         draftState.scheduleTask = data;
       });
       return newState;
@@ -49,14 +49,14 @@ export const scheduleTaskReducer = (
     case FETCH_SCHEDULE_TASK_FAILED: {
       const { errorMessage } = action.payload;
       const newState = produce(state, (draftState) => {
-        draftState.scheduleTaskLoading = LoadState.Failed;
+        draftState.scheduleTaskLoading = LoadState.failed;
         draftState.error = errorMessage;
       });
       return newState;
     }
     case CLEAR_SCHEDULE_TASK: {
       const newState = produce(state, (draftState) => {
-        draftState.scheduleTaskLoading = LoadState.NotLoaded;
+        draftState.scheduleTaskLoading = LoadState.idle;
         draftState.scheduleTask = initialScheduleTaskState["scheduleTask"];
       });
       return newState;

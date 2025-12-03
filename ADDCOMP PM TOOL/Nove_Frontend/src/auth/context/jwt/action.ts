@@ -138,11 +138,10 @@ export const signUp = async ({
 /** **************************************
  * Forgot password
  *************************************** */
-export const forgotPassword = async ({ email }: ForgotPasswordParams): Promise<void> => {
+export const forgotPassword = async ({ email }: ForgotPasswordParams): Promise<{ resetToken?: string } | void> => {
   try {
     const res = await axios_base_api.post(server_base_endpoints.auth.forget_password, { email });
 
-    // Return the response data (including reset token for development)
     return res.data.data;
   } catch (error) {
     console.error('Error during forgot password:', error);

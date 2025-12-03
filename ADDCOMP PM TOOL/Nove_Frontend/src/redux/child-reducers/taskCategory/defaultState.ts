@@ -11,8 +11,8 @@ export const initialTaskCategory: ITaskCategory = {
 export const initialTaskCategoryState: ITaskCategoryState = {
   list: [],
   totalRecords: 0,
-  loading: LoadState.NotLoaded,
+  loading: LoadState.idle,
   TaskCategory: initialTaskCategory,
-  TaskCategoryLoading: LoadState.NotLoaded,
+  TaskCategoryLoading: LoadState.idle,
   error: null,
 };

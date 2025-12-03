@@ -93,7 +93,7 @@ export function sanitizeHtml(html: string | null | undefined, options?: Sanitize
   }
   
   // Sanitize and return
-  const clean = DOMPurify.sanitize(html, config);
+  const clean = DOMPurify.sanitize(html, config as DOMPurify.Config);
   
   return clean;
 }

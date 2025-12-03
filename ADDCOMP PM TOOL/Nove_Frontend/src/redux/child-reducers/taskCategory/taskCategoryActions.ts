@@ -1,10 +1,9 @@
 import { action } from "typesafe-actions";
 import { ThunkAction } from "redux-thunk";
-import { IStoreState } from "src/redux/store.state";
+import { IStoreState, ISearchQueryParams } from "src/redux/store.types";
 import { AnyAction } from "redux";
 import axios_base_api from "src/utils/axios-base-api";
 import { showMessage } from "src/redux/child-reducers/messages/messages.actions";
-import { IQueryParams } from "src/redux/child-reducers/common/common.types";
 import { getSearchQueryParams as getSearchQuery } from "src/redux/store.utils";
 import { uploadFile } from 'src/mui-components/FileUpload/utils/uploadFile';
 import { ITaskCategory, ITaskCategoryState } from "./taskCategory.types";
@@ -27,7 +26,7 @@ export const fetchTaskCategoryListFailed = () =>
 
 export const fetchTaskCategoryListAsync =
   (
-    queryParams: IQueryParams,
+    queryParams: ISearchQueryParams,
     billing_company_uuid: string,
   ): ThunkAction<void, IStoreState, {}, AnyAction> =>
   async (dispatch, getState) => {

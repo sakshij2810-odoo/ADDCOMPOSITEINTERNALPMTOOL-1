@@ -249,10 +249,10 @@ export function OverviewAppView() {
           <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
             <AppWidget
               title="Open Work Packages"
-              total={dashboardStats?.workPackages.open || 0}
+              total={dashboardStats?.workPackages?.open || 0}
               icon="solar:file-text-bold"
-              chart={{ series: dashboardStats?.workPackages.total > 0 
-                ? Math.round((dashboardStats.workPackages.open / dashboardStats.workPackages.total) * 100)
+              chart={{ series: (dashboardStats?.workPackages?.total ?? 0) > 0 
+                ? Math.round(((dashboardStats?.workPackages?.open ?? 0) / (dashboardStats?.workPackages?.total ?? 1)) * 100)
                 : 0 
               }}
             />

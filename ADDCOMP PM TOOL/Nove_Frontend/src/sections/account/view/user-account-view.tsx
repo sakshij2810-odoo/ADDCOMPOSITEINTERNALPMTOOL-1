@@ -6,8 +6,6 @@ import { paths } from 'src/routes/paths';
 import { useTabs } from 'src/hooks/use-tabs';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-// TODO: Replace with real API calls to fetch user data
-// import { _userAbout, _userPlans, _userPayment, _userInvoices, _userAddressBook } from 'src/_mock';
 
 import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -17,6 +15,15 @@ import { AccountBilling } from '../account-billing';
 import { AccountSocialLinks } from '../account-social-links';
 import { AccountNotifications } from '../account-notifications';
 import { AccountChangePassword } from '../account-change-password';
+
+import type { ISocialLink, IPaymentCard, IAddressItem } from 'src/types/common';
+import type { IUserAccountBillingHistory } from 'src/types/user';
+
+const _userPlans: { subscription: string; price: number; primary: boolean }[] = [];
+const _userPayment: IPaymentCard[] = [];
+const _userInvoices: IUserAccountBillingHistory[] = [];
+const _userAddressBook: IAddressItem[] = [];
+const defaultSocialLinks: ISocialLink = { facebook: '', instagram: '', linkedin: '', twitter: '' };
 
 // ----------------------------------------------------------------------
 
@@ -68,7 +75,7 @@ export function AccountView() {
 
       {tabs.value === 'notifications' && <AccountNotifications />}
 
-      {tabs.value === 'social' && <AccountSocialLinks socialLinks={{}} />}
+      {tabs.value === 'social' && <AccountSocialLinks socialLinks={defaultSocialLinks} />}
 
       {tabs.value === 'security' && <AccountChangePassword />}
     </DashboardContent>

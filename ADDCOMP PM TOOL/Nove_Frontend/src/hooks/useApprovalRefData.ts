@@ -1,7 +1,7 @@
 import React from "react";
 import { useDispatchWrapper } from "./useDispatch";
-import { api } from "../api/api";
-import { showMessage } from "../redux/messages/messagesActions";
+import axios_base_api from "src/utils/axios-base-api";
+import { showMessage } from "src/redux/child-reducers/messages/messages.actions";
 
 interface IModules {
   module_uuid: string;
@@ -30,13 +30,13 @@ export const useApprovalRefData = () => {
 
   const fetchModules = async () => {
     try {
-      const response = await api.get("/security/get-modules");
+      const response = await axios_base_api.get("/api/v1/security/get-modules");
       setModulesList(response.data.data);
     } catch (error: any) {
       dispatch(
         showMessage({
           displayAs: "snackbar",
-          message: error.response.data.message,
+          message: error?.response?.data?.message || "Failed to fetch modules",
           type: "error",
         }),
       );
@@ -45,15 +45,15 @@ export const useApprovalRefData = () => {
 
   const fetchRoles = async () => {
     try {
-      const response = await api.get(
-        "/security/get-roles?pageNo=1&itemPerPage=1000",
+      const response = await axios_base_api.get(
+        "/api/v1/security/get-roles?pageNo=1&itemPerPage=1000",
       );
       setRolesList(response.data.data);
     } catch (error: any) {
       dispatch(
         showMessage({
           displayAs: "snackbar",
-          message: error.response.data.message,
+          message: error?.response?.data?.message || "Failed to fetch roles",
           type: "error",
         }),
       );

@@ -84,7 +84,7 @@ export default function TaskCreateForm({ onTaskCreated }: TaskCreateFormProps) {
       sub_module_name: 'Notes',
       task_type: 'Notes',
       status: 'ACTIVE',
-      priority: 'Medium',
+      task_priority: 'Medium',
     },
   });
 

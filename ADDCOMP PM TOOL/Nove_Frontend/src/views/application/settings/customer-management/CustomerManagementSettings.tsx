@@ -74,7 +74,7 @@ const CustomerManagementSettings = () => {
     <DashboardContent metaTitle="Customer Management" loading={ILoadState.pending === loading}>
       <CustomBreadcrumbs
         heading={`Customer Management`}
-        links={[{ name: 'Customer Management', href: main_app_routes.app.leads.root }]}
+        links={[{ name: 'Customer Management', href: main_app_routes.app.settings.customerManagement }]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 

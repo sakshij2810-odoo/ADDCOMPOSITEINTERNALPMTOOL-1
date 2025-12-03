@@ -9,6 +9,9 @@ import {
   Tooltip,
   Divider,
   Avatar,
+  Dialog,
+  DialogTitle,
+  DialogContent,
 } from '@mui/material';
 import React from 'react';
 import moment from 'moment';
@@ -16,9 +19,17 @@ import { useDispatchWrapper } from 'src/hooks';
 import { showMessage } from 'src/redux/child-reducers/messages/messages.actions';
 import { ITaskBoardItem } from 'src/redux/child-reducers/taskBoard/taskBoard.types';
 import { editTaskboardAsync } from 'src/redux/child-reducers/taskBoard/taskBoard.actions';
-import { TaskCategoryDetailsDialog } from 'src/views/application/tasks/TaskCategoryDetails/TaskCategoryDetails';
 import { AddTodoTask } from '../../AddTodoTask/AddTodoTask';
 import { CommentFieldRightPanel } from 'src/views/application/Comments';
+
+const TaskCategoryDetailsDialog: React.FC<{ open: boolean; onClose: () => void; taskCategoryUuid: string | null }> = ({ open, onClose, taskCategoryUuid }) => (
+  <Dialog open={open} onClose={onClose}>
+    <DialogTitle>Task Category Details</DialogTitle>
+    <DialogContent>
+      <Typography>Task Category: {taskCategoryUuid}</Typography>
+    </DialogContent>
+  </Dialog>
+);
 
 export interface IBoardCard {
   varaint: 'TODO' | 'PROGRESS' | 'HOLD' | 'COMPLETED';

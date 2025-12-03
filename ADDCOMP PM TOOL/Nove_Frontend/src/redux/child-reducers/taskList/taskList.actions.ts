@@ -72,6 +72,7 @@ const mapBackendTaskToFrontend = (backendTask: any): ITaskListItem => {
     billing_company_branch_uuid: backendTask.billing_company_branch_uuid || null,
     billing_company_branch_name: backendTask.billing_company_branch_name || null,
     status: backendTask.status || 'TODO',
+    task_status: backendTask.task_status || backendTask.status || 'TODO',
     is_expanded: backendTask.is_expanded || 0,
     parent_uuid: backendTask.parent_uuid,
     subtasks: backendTask.subtasks,

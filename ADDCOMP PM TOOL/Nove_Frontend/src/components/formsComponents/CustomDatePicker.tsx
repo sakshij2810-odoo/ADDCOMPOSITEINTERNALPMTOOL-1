@@ -1,8 +1,9 @@
 import React from 'react';
-import moment, { Moment } from 'moment';
+import dayjs from 'dayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { TimePicker, renderTimeViewClock } from '@mui/x-date-pickers';
-import { ErrorMessage } from 'formik';
+import { Typography } from '@mui/material';
+import { toDayjs, formatDate } from 'src/utils/dateAdapter';
 
 export const CustomDatePicker: React.FC<{
   value: string | null;
@@ -15,8 +16,7 @@ export const CustomDatePicker: React.FC<{
   errorMessage?: string;
   minDate?: any;
   maxDate?: any;
-
-  onChange: (value: any, timeWithSeconds: any, momentObject: Moment | null) => void;
+  onChange: (value: string | null, timeWithSeconds: string | null, dayjsObject: any) => void;
 }> = (props) => {
   const {
     value,
@@ -30,6 +30,11 @@ export const CustomDatePicker: React.FC<{
     minDate,
     maxDate,
   } = props;
+
+  const dateValue = toDayjs(value);
+  const minDateValue = toDayjs(minDate);
+  const maxDateValue = toDayjs(maxDate);
+
   return (
     <>
       <DatePicker
@@ -45,32 +50,29 @@ export const CustomDatePicker: React.FC<{
           },
           '& .MuiInputLabel-shrink': {
             fontSize: '0.85rem',
-            fontWeight: 600, // Increase the font size here
+            fontWeight: 600,
             marginTop: '0.1rem',
           },
-
           '& .MuiOutlinedInput-input': {
             padding: '9px 13px',
             fontSize: '0.8rem',
             color: 'rgb(38, 38, 38)',
           },
-
           ...sx,
         }}
-        minDate={minDate}
-        maxDate={maxDate}
-        value={value ? moment(value) : null}
+        minDate={minDateValue ?? undefined}
+        maxDate={maxDateValue ?? undefined}
+        value={dateValue ?? undefined}
         onChange={(newValue) => {
-          if (newValue) {
-            const newDate = moment(newValue).format('YYYY-MM-DD');
-            // const newDate1 = moment(newValue).format("YYYY-MM-DD, HH:mm:ss a");
+          if (newValue && dayjs(newValue).isValid()) {
+            const newDate = dayjs(newValue).format('YYYY-MM-DD');
             props.onChange(newDate, newDate, newValue);
           } else {
             props.onChange(null, null, null);
           }
         }}
       />
-      {errorMessage && <ErrorMessage value={errorMessage} />}
+      {errorMessage && <Typography variant="caption" color="error">{errorMessage}</Typography>}
     </>
   );
 };
@@ -79,7 +81,7 @@ export const CustomTimePicker: React.FC<{
   value: any;
   sx?: any;
   fullWidth?: boolean;
-  onChange: (value: Moment) => void;
+  onChange: (value: any) => void;
   onClear?: () => void;
   disabled?: boolean;
   iconDisable?: boolean;
@@ -87,11 +89,11 @@ export const CustomTimePicker: React.FC<{
 }> = (props) => {
   const { value, sx, fullWidth, disabled, iconDisable, format, onClear } = props;
   const timeString = value;
-  const momentObject = timeString ? moment(timeString, 'HH:mm:ss') : null;
+  const timeValue = timeString ? dayjs(timeString, 'HH:mm:ss') : null;
 
   return (
     <TimePicker
-      value={momentObject}
+      value={timeValue && timeValue.isValid() ? timeValue : null}
       disabled={disabled}
       viewRenderers={{
         hours: renderTimeViewClock,
@@ -100,7 +102,7 @@ export const CustomTimePicker: React.FC<{
       }}
       format={format}
       onChange={(newValue) => {
-        if (newValue) {
+        if (newValue && dayjs(newValue).isValid()) {
           props.onChange(newValue);
         } else {
           if (onClear) {
@@ -111,7 +113,7 @@ export const CustomTimePicker: React.FC<{
       slots={{
         ...(iconDisable && {
           openPickerIcon: () => null,
-          openPickerButton: () => null, // <-- fully disables the clickable icon button
+          openPickerButton: () => null,
         }),
       }}
       slotProps={{

@@ -80,6 +80,7 @@ export interface WorkPackage {
   due_date?: string;
   estimated_hours?: number;
   remaining_hours?: number;
+  spent_hours?: number;
   done_ratio?: number;
   closed_on?: string;
   created_by_name?: string;
@@ -97,6 +98,7 @@ export interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
+  total?: number;
   pagination?: {
     total: number;
     limit: number;

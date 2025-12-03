@@ -26,6 +26,15 @@ export type IUserProfile = {
   totalFollowers: number;
   totalFollowing: number;
   socialLinks: ISocialLink;
+  address?: string;
+  state?: string;
+  zipCode?: string;
+  about?: string;
+  isPublic?: boolean;
+  phoneNumber?: string;
+  city?: string;
+  displayName?: string;
+  photoURL?: string;
 };
 
 export type IUserProfileFollower = {
