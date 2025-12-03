@@ -24,13 +24,13 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
-  const visibleStatuses = allStatuses.filter((status) => primaryStatuses.includes(status.value));
+  const visibleStatuses = allStatuses.filter((status) => primaryStatuses.includes(String(status.value)));
 
   const hiddenStatuses = allStatuses.filter(
     (status) =>
-      !primaryStatuses.includes(status.value) &&
-      status.value !== '-1' &&
-      status.value !== 'ALL_EXCEPT_COMPLETED'
+      !primaryStatuses.includes(String(status.value)) &&
+      String(status.value) !== '-1' &&
+      String(status.value) !== 'ALL_EXCEPT_COMPLETED'
   );
 
   const hiddenCount = hiddenStatuses.length;
@@ -87,7 +87,7 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
   };
 
   const selectedHiddenCount = hiddenStatuses.filter((status) =>
-    selectedStatuses.includes(status.value)
+    selectedStatuses.includes(String(status.value))
   ).length;
 
   const hasSelection = selectedStatuses.length > 0;
@@ -133,15 +133,16 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
         />
       )}
       {visibleStatuses.map((status) => {
-        const colors = getChipColor(status.value);
+        const statusVal = String(status.value);
+        const colors = getChipColor(statusVal);
         return (
           <Chip
-            key={status.value}
+            key={statusVal}
             label={status.label}
-            onClick={() => handleChipClick(status.value)}
+            onClick={() => handleChipClick(statusVal)}
             sx={{
               ...colors,
-              fontWeight: selectedStatuses.includes(status.value) ? 600 : 500,
+              fontWeight: selectedStatuses.includes(statusVal) ? 600 : 500,
               fontSize: '0.75rem',
               height: '24px',
               borderRadius: '6px',
@@ -208,32 +209,35 @@ export const StatusFilterChips: React.FC<StatusFilterChipsProps> = ({
               },
             }}
           >
-            {hiddenStatuses.map((status) => (
-              <MenuItem
-                key={status.value}
-                onClick={() => handleHiddenStatusClick(status.value)}
-                sx={{
-                  py: 0.5,
-                  px: 1.5,
-                  '&:hover': {
-                    bgcolor: '#F3F4F6',
-                  },
-                }}
-              >
-                <Checkbox
-                  checked={selectedStatuses.includes(status.value)}
-                  size="small"
-                  sx={{ py: 0, px: 0, mr: 1 }}
-                />
-                <ListItemText
-                  primary={status.label}
-                  primaryTypographyProps={{
-                    fontSize: '0.875rem',
-                    fontWeight: selectedStatuses.includes(status.value) ? 600 : 400,
+            {hiddenStatuses.map((status) => {
+              const statusVal = String(status.value);
+              return (
+                <MenuItem
+                  key={statusVal}
+                  onClick={() => handleHiddenStatusClick(statusVal)}
+                  sx={{
+                    py: 0.5,
+                    px: 1.5,
+                    '&:hover': {
+                      bgcolor: '#F3F4F6',
+                    },
                   }}
-                />
-              </MenuItem>
-            ))}
+                >
+                  <Checkbox
+                    checked={selectedStatuses.includes(statusVal)}
+                    size="small"
+                    sx={{ py: 0, px: 0, mr: 1 }}
+                  />
+                  <ListItemText
+                    primary={status.label}
+                    primaryTypographyProps={{
+                      fontSize: '0.875rem',
+                      fontWeight: selectedStatuses.includes(statusVal) ? 600 : 400,
+                    }}
+                  />
+                </MenuItem>
+              );
+            })}
           </Menu>
         </>
       )}

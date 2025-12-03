@@ -13,51 +13,51 @@ export const taskCategoryReducer = (
 ) => {
   switch (action.type) {
     case FETCH_TASK_CATEGORY_LIST_PROGRESS: {
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.InProgress;
+      const newState = produce(state, (draftState: typeof state) => {
+        draftState.loading = LoadState.pending;
       });
       return newState;
     }
     case FETCH_TASK_CATEGORY_LIST_SUCCESS: {
       const { data, totalRecords } = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.Loaded;
+      const newState = produce(state, (draftState: typeof state) => {
+        draftState.loading = LoadState.succeeded;
         draftState.list = data;
         draftState.totalRecords = totalRecords;
       });
       return newState;
     }
     case FETCH_TASK_CATEGORY_LIST_FAILED: {
-      const newState = produce(state, (draftState) => {
-        draftState.loading = LoadState.InProgress;
+      const newState = produce(state, (draftState: typeof state) => {
+        draftState.loading = LoadState.failed;
       });
       return newState;
     }
     case FETCH_TASK_CATEGORY_PROGRESS: {
-      const newState = produce(state, (draftState) => {
-        draftState.TaskCategoryLoading = LoadState.InProgress;
+      const newState = produce(state, (draftState: typeof state) => {
+        draftState.TaskCategoryLoading = LoadState.pending;
       });
       return newState;
     }
     case FETCH_TASK_CATEGORY_SUCCESS: {
       const { data } = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.TaskCategoryLoading = LoadState.Loaded;
+      const newState = produce(state, (draftState: typeof state) => {
+        draftState.TaskCategoryLoading = LoadState.succeeded;
         draftState.TaskCategory = data;
       });
       return newState;
     }
     case FETCH_TASK_CATEGORY_FAILED: {
       const { errorMessage } = action.payload;
-      const newState = produce(state, (draftState) => {
-        draftState.TaskCategoryLoading = LoadState.Failed;
+      const newState = produce(state, (draftState: typeof state) => {
+        draftState.TaskCategoryLoading = LoadState.failed;
         draftState.error = errorMessage;
       });
       return newState;
     }
     case CLEAR_TASK_CATEGORY: {
-      const newState = produce(state, (draftState) => {
-        draftState.TaskCategoryLoading = LoadState.NotLoaded;
+      const newState = produce(state, (draftState: typeof state) => {
+        draftState.TaskCategoryLoading = LoadState.idle;
         draftState.list = initialTaskCategoryState["list"];
       });
       return newState;
