@@ -31,8 +31,8 @@ export const initialScheduleTask: IScheduleTask = {
 export const initialScheduleTaskState: IScheduleTaskState = {
   list: [],
   totalRecords: 0,
-  loading: LoadState.NotLoaded,
+  loading: LoadState.idle,
   scheduleTask: initialScheduleTask,
-  scheduleTaskLoading: LoadState.NotLoaded,
+  scheduleTaskLoading: LoadState.idle,
   error: null,
 };

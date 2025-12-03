@@ -1,13 +1,13 @@
 import { produce } from "immer";
-import { IStoreState } from "src/redux/store.types";
 import { ILoadState as LoadState } from "src/redux/store.enums";
 import { initialTaskCategoryState } from "./defaultState";
 import { FETCH_TASK_CATEGORY_LIST_PROGRESS, FETCH_TASK_CATEGORY_LIST_SUCCESS, FETCH_TASK_CATEGORY_LIST_FAILED, CLEAR_TASK_CATEGORY_LIST_STATE, CLEAR_TASK_CATEGORY, FETCH_TASK_CATEGORY_PROGRESS, FETCH_TASK_CATEGORY_SUCCESS, FETCH_TASK_CATEGORY_FAILED } from "./taskCategoryActions";
+import { ITaskCategoryState } from "./taskCategory.types";
 
 export const taskCategoryReducer = (
-  state: IStoreState["taskCategory"] = initialTaskCategoryState,
+  state: ITaskCategoryState = initialTaskCategoryState,
   action: { type: string; payload?: any },
-) => {
+): ITaskCategoryState => {
   switch (action.type) {
     case FETCH_TASK_CATEGORY_LIST_PROGRESS: {
       const newState = produce(state, (draftState: typeof state) => {

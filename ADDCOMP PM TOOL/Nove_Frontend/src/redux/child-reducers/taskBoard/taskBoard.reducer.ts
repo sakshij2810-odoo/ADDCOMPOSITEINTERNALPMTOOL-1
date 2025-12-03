@@ -85,11 +85,14 @@ const taskBoardSlice = createSlice({
     // ========== editTaskboardAsync ==========
     builder.addCase(editTaskboardAsync.fulfilled, (state, action) => {
       const { data, key } = action.payload;
-      const tasks = [...state.data[key]];
-      const index = tasks.findIndex((x) => x.id === data.id);
-      if (index > -1) {
-        tasks[index] = data;
-        state.data = { ...state.data, [key]: tasks };
+      const existingTasks = state.data[key as keyof typeof state.data];
+      if (existingTasks && Array.isArray(existingTasks)) {
+        const tasks = [...existingTasks];
+        const index = tasks.findIndex((x) => x.id === data.id);
+        if (index > -1) {
+          tasks[index] = data;
+          state.data = { ...state.data, [key]: tasks };
+        }
       }
     });
   },

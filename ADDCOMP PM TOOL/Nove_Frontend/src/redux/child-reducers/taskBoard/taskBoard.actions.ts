@@ -85,13 +85,15 @@ export const fetchTaskbaordAsync = createAsyncThunk(
       };
 
       // Apply client-side filtering if needed
-      let filteredData = { ...taskBoardData };
+      const filteredData: ITaskBaord = { ...taskBoardData };
+      type StatusKey = 'TODO' | 'PROGRESS' | 'HOLD' | 'COMPLETED' | 'ARCHIVE' | 'NOT_ASSIGNED' | 'ASSIGNED' | 'WORKING_ON_IT' | 'STUCK' | 'DONE' | 'CANCELLED';
+      const statusKeys: StatusKey[] = ['TODO', 'PROGRESS', 'HOLD', 'COMPLETED', 'ARCHIVE', 'NOT_ASSIGNED', 'ASSIGNED', 'WORKING_ON_IT', 'STUCK', 'DONE', 'CANCELLED'];
 
       // Filter by status if specified
       if (status && status !== '-1') {
-        Object.keys(filteredData).forEach((key) => {
-          if (key !== status && Array.isArray(filteredData[key as keyof ITaskBaord])) {
-            filteredData[key as keyof ITaskBaord] = [] as any;
+        statusKeys.forEach((key) => {
+          if (key !== status && filteredData[key]) {
+            filteredData[key] = [];
           }
         });
       }
@@ -99,37 +101,33 @@ export const fetchTaskbaordAsync = createAsyncThunk(
       // Filter by project UUID (preferred) or project name if specified
       if (project_uuid && project_uuid.length > 0) {
         console.log('📋 [TASKBOARD] Filtering by project_uuid:', project_uuid);
-        Object.keys(filteredData).forEach((key) => {
-          if (Array.isArray(filteredData[key as keyof ITaskBaord])) {
-            filteredData[key as keyof ITaskBaord] = (
-              filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]
-            ).filter((task) => task.type_uuid === project_uuid) as any;
+        statusKeys.forEach((key) => {
+          if (filteredData[key]) {
+            filteredData[key] = (filteredData[key] as ITaskBoardItem[]).filter(
+              (task) => task.type_uuid === project_uuid
+            );
           }
         });
       } else if (projectName && projectName.length > 0) {
         console.log('📋 [TASKBOARD] Filtering by project_name:', projectName);
-        Object.keys(filteredData).forEach((key) => {
-          if (Array.isArray(filteredData[key as keyof ITaskBaord])) {
-            filteredData[key as keyof ITaskBaord] = (
-              filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]
-            ).filter((task) =>
+        statusKeys.forEach((key) => {
+          if (filteredData[key]) {
+            filteredData[key] = (filteredData[key] as ITaskBoardItem[]).filter((task) =>
               task.type_name?.toLowerCase().includes(projectName.toLowerCase())
-            ) as any;
+            );
           }
         });
       }
 
       // Filter by assignee if specified
       if (value && value.length > 0 && columns && columns.includes('assigned_to_name')) {
-        Object.keys(filteredData).forEach((key) => {
-          if (Array.isArray(filteredData[key as keyof ITaskBaord])) {
-            filteredData[key as keyof ITaskBaord] = (
-              filteredData[key as keyof ITaskBaord] as ITaskBoardItem[]
-            ).filter((task) =>
+        statusKeys.forEach((key) => {
+          if (filteredData[key]) {
+            filteredData[key] = (filteredData[key] as ITaskBoardItem[]).filter((task) =>
               task.assignee?.some((a) =>
                 a.assignee_name?.toLowerCase().includes(value.toLowerCase())
               )
-            ) as any;
+            );
           }
         });
       }
