@@ -597,7 +597,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
             <Box>
               <Typography variant="body2">{row.created_by_name}</Typography>
               <Typography variant="caption" color="text.secondary">
-                {formatDate(row.create_ts)}
+                {formatDate(row.create_ts || '')}
               </Typography>
             </Box>
           );

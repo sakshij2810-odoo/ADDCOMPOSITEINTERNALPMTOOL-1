@@ -18,11 +18,13 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import { sanitizeRichText } from 'src/utils/sanitizeHtml';
 
-interface WorkPackageDetailsContentProps {
+export interface WorkPackageDetailsContentProps {
   workPackage: WorkPackage;
+  projectId?: string;
+  onClose?: () => void;
 }
 
-export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps> = ({ workPackage }) => {
+export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps> = ({ workPackage, projectId, onClose }) => {
   const [currentTab, setCurrentTab] = useState('overview');
 
   const renderOverviewTab = () => (

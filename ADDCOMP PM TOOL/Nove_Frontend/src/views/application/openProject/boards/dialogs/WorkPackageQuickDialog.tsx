@@ -138,7 +138,7 @@ export const WorkPackageQuickDialog: React.FC<WorkPackageQuickDialogProps> = ({
       title={workPackage ? 'Edit Work Package' : 'Create Work Package'}
       onClose={onClose}
       size="sm"
-      contentWrappedWithForm={{ onSubmit: handleSubmit }}
+      contentWrappedWithForm={{ onSubmit: handleSubmit as unknown as () => void }}
       actions={[
         { type: 'button', label: 'Cancel', variant: 'text', onClick: onClose, disabled: loading },
         { type: 'submit', label: loading ? 'Saving...' : 'Save', variant: 'contained', disabled: loading },
@@ -147,17 +147,18 @@ export const WorkPackageQuickDialog: React.FC<WorkPackageQuickDialogProps> = ({
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <MuiFormFields.MuiTextField
+            name="subject"
             label="Subject"
             value={formData.subject}
             onChange={(e) => handleChange('subject')(e.target.value)}
             fullWidth
             required
-            error={!!errors.subject}
-            helperText={errors.subject}
+            error={errors.subject}
           />
         </Grid>
         <Grid item xs={12}>
           <MuiFormFields.MuiTextField
+            name="description"
             label="Description"
             value={formData.description}
             onChange={(e) => handleChange('description')(e.target.value)}
@@ -195,10 +196,10 @@ export const WorkPackageQuickDialog: React.FC<WorkPackageQuickDialogProps> = ({
         </Grid>
         <Grid item xs={6}>
           <MuiFormFields.MuiDatePicker
+            name="due_date"
             label="Due Date"
             value={formData.due_date}
-            onChange={(date) => handleChange('due_date')(date)}
-            fullWidth
+            onChange={(date: string) => handleChange('due_date')(date)}
           />
         </Grid>
       </Grid>

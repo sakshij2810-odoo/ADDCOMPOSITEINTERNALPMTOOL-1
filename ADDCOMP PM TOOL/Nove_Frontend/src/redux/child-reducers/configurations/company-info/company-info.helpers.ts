@@ -28,7 +28,7 @@ export const uploadCompanyDocuments = async (
       } else if (key === 'fav_icon') {
         company_payload.preview_fav_icon = file_path;
       } else {
-        (company_payload as Record<string, unknown>)[key] = file_path;
+        (company_payload as unknown as Record<string, unknown>)[key] = file_path;
       }
     }
   }

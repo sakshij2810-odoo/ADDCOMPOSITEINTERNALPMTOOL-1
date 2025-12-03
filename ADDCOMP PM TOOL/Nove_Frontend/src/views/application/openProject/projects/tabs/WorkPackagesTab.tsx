@@ -495,7 +495,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     isDataLoading: loading,
     onPageChange: (pageNumber: number) => onPageChange(pageNumber),
     onRowsPerPageChange: (pageNumber: number, rowsPerPage: number) => {
-      onRowsPerPageChange(rowsPerPage);
+      onRowsPerPageChange(pageNumber, rowsPerPage);
       onPageChange(1);
     },
     tableCommandBarProps: {

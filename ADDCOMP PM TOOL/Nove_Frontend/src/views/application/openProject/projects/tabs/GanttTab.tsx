@@ -1475,7 +1475,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                       return (
                         <Box
                           key={member.user_uuid}
-                          ref={(ref) => {
+                          ref={(ref: HTMLDivElement | null) => {
                             if (ref) {
                               memberHeightRefs.current[member.user_uuid] = ref;
                             }
@@ -1713,7 +1713,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                       (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
                     ).length > 0 && (
                       <Box
-                        ref={(ref) => {
+                        ref={(ref: HTMLDivElement | null) => {
                           if (ref) {
                             memberHeightRefs.current['unassigned'] = ref;
                           }

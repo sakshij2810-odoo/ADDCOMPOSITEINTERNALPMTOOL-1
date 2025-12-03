@@ -56,7 +56,7 @@ const getStatusConfig = (status: string) => {
 };
 
 export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({ project }) => {
-  const statusConfig = getStatusConfig(project.status);
+  const statusConfig = getStatusConfig(project.status || '');
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
 

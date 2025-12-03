@@ -234,7 +234,7 @@ export const BoardCard: React.FC<IBoardCard> = (props) => {
         <Box onClick={(e) => e.stopPropagation()}>
           <TaskCategoryDetailsDialog
             open={true}
-            categoryUUID={openTaskCategoryDetailsDialog}
+            taskCategoryUuid={openTaskCategoryDetailsDialog}
             onClose={() => setOpenTaskCategoryDetailsDialog(null)}
           />
         </Box>

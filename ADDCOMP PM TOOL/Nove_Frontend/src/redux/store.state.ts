@@ -52,7 +52,7 @@ export const defaultStoreState: IStoreState = {
     branch: defaultBranchState,
   },
   projects: {
-    projectsList: initialProjectState, // Changed from projectList to projectsList
+    projectsList: initialProjectState,
   },
   tasks: {
     taskList: initialTaskListState,
@@ -60,5 +60,13 @@ export const defaultStoreState: IStoreState = {
     taskBoard: initialTaskBoardState,
     scheduleTask: initialScheduleTaskState,
     calenderList: initialTaskCalenderState,
+  },
+  leads: {
+    leads: {
+      private_leads_list: {
+        data: [],
+        loading: 0,
+      },
+    },
   },
 };

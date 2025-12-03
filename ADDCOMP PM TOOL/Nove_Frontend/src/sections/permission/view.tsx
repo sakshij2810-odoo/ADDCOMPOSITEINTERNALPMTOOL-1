@@ -55,7 +55,7 @@ export function PermissionDeniedView() {
         </ToggleButton>
       </ToggleButtonGroup>
 
-      <RoleBasedGuard hasContent currentRole={user?.role} acceptRoles={[role]} sx={{ py: 10 }}>
+      <RoleBasedGuard hasContent currentRole={user?.role || ''} acceptRoles={[role]} sx={{ py: 10 }}>
         <Box gap={3} display="grid" gridTemplateColumns="repeat(2, 1fr)">
           {[...Array(8)].map((_, index) => (
             <Card key={index}>

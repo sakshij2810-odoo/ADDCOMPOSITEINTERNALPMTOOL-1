@@ -147,10 +147,10 @@ export const AddTodoTask: React.FC<IAddTodoTaskProps> = (props) => {
             onSelect={(newValue) => {
               setValues({
                 ...values,
-                type_uuid: newValue.project_uuid,
-                type_name: newValue.project_name,
-                project_manager: newValue.project_manager_name,
-                project_manager_uuid: newValue.project_manager_uuid,
+                type_uuid: newValue.project_uuid || '',
+                type_name: newValue.project_name || '',
+                project_manager: newValue.project_manager_name || '',
+                project_manager_uuid: newValue.project_manager_uuid || '',
               });
             }}
             error={errors.type_uuid}

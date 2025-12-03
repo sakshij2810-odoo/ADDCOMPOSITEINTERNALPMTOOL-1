@@ -50,9 +50,9 @@ export function AuthProvider({ children }: Props) {
         // If user_uuid is missing, try to extract it from the JWT token
         if (!userUuid) {
           console.warn('⚠️ [FRONTEND] user_uuid missing in localStorage, attempting to extract from token');
-          userUuid = getUserUuidFromToken();
+          const tokenUserUuid = getUserUuidFromToken();
           
-          if (!userUuid) {
+          if (!tokenUserUuid) {
             // If we still can't get user_uuid, the session is corrupted - clear it
             console.error('❌ [FRONTEND] Cannot extract user_uuid from token, clearing corrupted session');
             clearUserSession();
@@ -60,10 +60,11 @@ export function AuthProvider({ children }: Props) {
             return;
           }
           
+          userUuid = tokenUserUuid;
           console.log('✅ [FRONTEND] Successfully extracted user_uuid from token:', userUuid);
         }
         
-        const currentUserInfo = await getAuthUserInfo(userUuid);
+        const currentUserInfo = await getAuthUserInfo(userUuid as string);
         
         // Update localStorage with the complete user info including user_uuid
         saveAuthUserIntoStorage(currentUserInfo);

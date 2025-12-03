@@ -203,7 +203,7 @@ export const Board: React.FC<BoardProps> = ({
                                 <WorkPackageCard
                                   workPackage={wp}
                                   onClick={() => handleCardClick(wp)}
-                                  onMenuClick={(e) => handleMenuClick(e, wp)}
+                                  onMenuClick={(e) => handleMenuClick(e as React.MouseEvent<HTMLElement>, wp)}
                                 />
                               </Box>
                             )}
@@ -259,7 +259,6 @@ export const Board: React.FC<BoardProps> = ({
               type: 'button',
               label: 'Delete',
               variant: 'contained',
-              color: 'error',
               onClick: handleConfirmDelete,
             },
           ]}
