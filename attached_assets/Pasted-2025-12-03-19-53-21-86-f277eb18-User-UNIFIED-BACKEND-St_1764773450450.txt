@@ -1,0 +1,149 @@
+2025-12-03 19:53:21.86
+f277eb18
+User
+🔄 [UNIFIED BACKEND] Starting on port 3000...
+
+2025-12-03 19:53:21.86
+f277eb18
+User
+🔄 [UNIFIED BACKEND] Command: node server.js
+2025-12-03 19:53:21.87
+f277eb18
+User
+✅ [UNIFIED BACKEND] Process spawned successfully
+2025-12-03 19:53:22.28
+f277eb18
+User
+[UNIFIED BACKEND] [dotenv@17.2.3] injecting env (0) from ../.env -- tip: 🔄 add secrets lifecycle management: https://dotenvx.com/ops
+2025-12-03 19:53:22.36
+f277eb18
+User
+🌍 [NOVE] Environment: production
+2025-12-03 19:53:22.36
+f277eb18
+User
+[UNIFIED BACKEND] 🚀 [NOVE] Starting NOVE Platform Unified Backend...
+2025-12-03 19:53:22.36
+f277eb18
+User
+[UNIFIED BACKEND] 📡 [NOVE] Port: 3000
+2025-12-03 19:53:22.37
+f277eb18
+User
+[UNIFIED BACKEND] ✅ [NOVE] Database: Using pg Pool for all queries
+2025-12-03 19:53:22.39
+f277eb18
+User
+📨 GET / - Path: /
+2025-12-03 19:56:08.53
+f277eb18
+User
+[UNIFIED BACKEND] ✅ [NOVE] NOVE Platform Unified Backend is running!
+2025-12-03 19:56:08.53
+f277eb18
+User
+[UNIFIED BACKEND] 📊 [NOVE] Health check: http://localhost:3000/health
+2025-12-03 19:56:08.53
+f277eb18
+User
+🔌 [NOVE] Socket.IO enabled for real-time communication
+2025-12-03 19:56:08.53
+f277eb18
+User
+🌍 [NOVE] External URL: https://f277eb18-2fe2-4477-a9d9-8eab3d79fe3c-00-2w8g2zmbuc9d4.pike.replit.dev
+2025-12-03 19:56:08.53
+f277eb18
+User
+📡 [NOVE] Server: http://0.0.0.0:3000
+2025-12-03 20:08:23.47
+f277eb18
+System
+system: received signal terminated
+2025-12-03 20:08:23.47
+f277eb18
+User
+🛑 Shutting down all services...
+2025-12-03 20:08:23.47
+f277eb18
+User
+🛑 Stopping Unified Backend...
+2025-12-03 20:08:23.47
+f277eb18
+User
+[UNIFIED BACKEND] 🛑 [NOVE] Received SIGTERM, shutting down gracefully...
+2025-12-03 20:08:23.47
+f277eb18
+User
+[UNIFIED BACKEND] 🛑 [NOVE] HTTP server closed
+2025-12-03 20:08:23.48
+f277eb18
+User
+[UNIFIED BACKEND] ERROR: /home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/server.js:99
+2025-12-03 20:08:23.48
+f277eb18
+User
+Node.js v20.19.3
+2025-12-03 20:08:23.48
+f277eb18
+User
+at emitCloseNT (node:net:2344:8)
+2025-12-03 20:08:23.48
+f277eb18
+User
+at Server.emit (node:events:536:35)
+2025-12-03 20:08:23.48
+f277eb18
+User
+at Server. (/home/runner/workspace/ADDCOMP PM TOOL/Nove_Backend_Unified/server.js:99:5)
+2025-12-03 20:08:23.48
+f277eb18
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:81:21)
+2025-12-03 20:08:23.48
+f277eb18
+User
+^
+2025-12-03 20:08:23.48
+f277eb18
+User
+await closeDatabaseConnection();
+2025-12-03 20:08:23.48
+f277eb18
+User
+ReferenceError: closeDatabaseConnection is not defined
+2025-12-03 20:08:23.48
+f277eb18
+User
+at Object.onceWrapper (node:events:638:28)
+2025-12-03 20:08:23.49
+f277eb18
+User
+🛑 [UNIFIED BACKEND] Exited - Code: 1, Signal: null
+2025-12-03 20:08:28.47
+f277eb18
+User
+✅ All services stopped
+2025-12-03 20:08:28.48
+f277eb18
+System
+main done, exiting
+2025-12-03 20:08:28.48
+f277eb18
+System
+command finished successfully with exit code 0
+2025-12-03 20:11:18.56
+f277eb18
+System
+starting up user application
+2025-12-03 20:11:18.56
+f277eb18
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-12-03 20:11:18.56
+f277eb18
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-12-03 20:11:19.27
+f277eb18
+User
+🚀 Starting NOVE Full-Stack Platform for Production...
