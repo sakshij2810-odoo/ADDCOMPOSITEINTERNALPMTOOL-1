@@ -59,24 +59,6 @@ const CostsView = lazy(() =>
 );
 
 export const openProjectRoutes = [
-  // Dashboard Management routes
-  {
-    path: main_app_routes.app.dashboardManagement.project,
-    element: (
-      <Suspense fallback={<LoadingScreen />}>
-        <ProjectsListView viewType="all" />
-      </Suspense>
-    ),
-  },
-  {
-    path: main_app_routes.app.dashboardManagement.workpackage,
-    element: (
-      <Suspense fallback={<LoadingScreen />}>
-        <WorkPackagesView viewType="all" />
-      </Suspense>
-    ),
-  },
-
   // All Projects (default view)
   {
     path: main_app_routes.app.openProjects.projects.AllProjects,

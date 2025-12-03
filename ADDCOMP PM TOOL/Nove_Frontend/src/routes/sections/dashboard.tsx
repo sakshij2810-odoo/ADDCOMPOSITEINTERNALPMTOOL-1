@@ -9,6 +9,7 @@ import { userProfilesRoutes } from 'src/views/application/management/user-profil
 import { managementRoutes } from 'src/pages/dashboard/management';
 import { appSecurityRoutes } from 'src/views/application/management/security/Security.router';
 import { settingsRoutes } from 'src/views/application/settings';
+import { main_app_routes } from '../paths';
 
 // ----------------------------------------------------------------------
 
@@ -73,7 +74,7 @@ const TaskManagementPage = lazy(() => import('src/pages/task/task-management'));
 const ProjectsPage = lazy(() => import('src/pages/dashboard/projects'));
 // New Dashboards (PRD Implementation)
 const ProjectDashboardPage = lazy(() => import('src/pages/dashboard/project-dashboard'));
-const TaskDashboardPage = lazy(() => import('src/pages/dashboard/task-dashboard'));
+const WorkpackageDashboardPage = lazy(() => import('src/pages/dashboard/workpackage-dashboard'));
 const DailyTasksPage = lazy(() => import('src/pages/dashboard/daily-tasks'));
 const ResourceManagementPage = lazy(() => import('src/pages/dashboard/resource-management'));
 const AnalyticsDashboardPage = lazy(() => import('src/pages/dashboard/analytics-dashboard'));
@@ -188,9 +189,7 @@ export const dashboardRoutes = [
       { path: 'tasks/management', element: <TaskManagementPage /> },
       // Projects
       { path: 'projects', element: <ProjectsPage /> },
-      // New Dashboards (PRD Implementation)
-      { path: 'project-dashboard', element: <ProjectDashboardPage /> },
-      { path: 'task-dashboard', element: <TaskDashboardPage /> },
+      // Note: projects/dashboard and workpackages/dashboard routes are handled in routes/sections/index.tsx
       { path: 'daily-tasks', element: <DailyTasksPage /> },
       { path: 'resource-management', element: <ResourceManagementPage /> },
       { path: 'analytics-dashboard', element: <AnalyticsDashboardPage /> },

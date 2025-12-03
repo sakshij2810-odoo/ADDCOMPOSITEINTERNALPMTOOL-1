@@ -59,7 +59,7 @@ function TabPanel(props: TabPanelProps) {
   );
 }
 
-export default function TaskDashboard() {
+export default function WorkpackageDashboard() {
   const { companyName } = useAppConfiguration();
   const [tabValue, setTabValue] = useState(0);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -126,7 +126,9 @@ export default function TaskDashboard() {
 
       <Container maxWidth="xl">
         <Box sx={{ mb: 4 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+          <Box
+            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}
+          >
             <Typography variant="h4">Task Dashboard</Typography>
             <Button variant="contained" startIcon={<Add />}>
               Create New Task
@@ -201,7 +203,14 @@ export default function TaskDashboard() {
                         p: 2,
                       }}
                     >
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          mb: 2,
+                        }}
+                      >
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           <Box
                             sx={{
@@ -220,14 +229,21 @@ export default function TaskDashboard() {
 
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         {getTasksByStatus(status).length === 0 ? (
-                          <Typography variant="body2" color="textSecondary" textAlign="center" sx={{ py: 4 }}>
+                          <Typography
+                            variant="body2"
+                            color="textSecondary"
+                            textAlign="center"
+                            sx={{ py: 4 }}
+                          >
                             No tasks
                           </Typography>
                         ) : (
                           getTasksByStatus(status).map((task) => (
                             <Card key={task.task_module_wise_uuid} elevation={2}>
                               <CardContent>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                                <Box
+                                  sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}
+                                >
                                   <Chip
                                     label={task.task_priority || 'MEDIUM'}
                                     size="small"
@@ -246,7 +262,11 @@ export default function TaskDashboard() {
                                 </Typography>
 
                                 {task.description && (
-                                  <Typography variant="caption" color="textSecondary" sx={{ mb: 2, display: 'block' }}>
+                                  <Typography
+                                    variant="caption"
+                                    color="textSecondary"
+                                    sx={{ mb: 2, display: 'block' }}
+                                  >
                                     {task.description.length > 100
                                       ? `${task.description.substring(0, 100)}...`
                                       : task.description}
@@ -255,7 +275,14 @@ export default function TaskDashboard() {
 
                                 <Divider sx={{ my: 1 }} />
 
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    mt: 1,
+                                  }}
+                                >
                                   <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                                     {task.assigned_to_name && (
                                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -265,7 +292,12 @@ export default function TaskDashboard() {
                                       </Box>
                                     )}
                                     {task.module_name && (
-                                      <Chip icon={<Folder />} label={task.module_name} size="small" variant="outlined" />
+                                      <Chip
+                                        icon={<Folder />}
+                                        label={task.module_name}
+                                        size="small"
+                                        variant="outlined"
+                                      />
                                     )}
                                   </Box>
                                   {task.due_date && (
@@ -297,7 +329,8 @@ export default function TaskDashboard() {
                   <LinearProgress />
                 ) : getDailyTasks().length === 0 ? (
                   <Alert severity="info">
-                    No tasks in progress. Your daily tasks (1-3 max) will appear here for focused execution.
+                    No tasks in progress. Your daily tasks (1-3 max) will appear here for focused
+                    execution.
                   </Alert>
                 ) : (
                   <Grid container spacing={3}>
@@ -317,14 +350,21 @@ export default function TaskDashboard() {
 
                             <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
                               <Chip label={task.task_priority} size="small" color="primary" />
-                              {task.module_name && <Chip icon={<Folder />} label={task.module_name} size="small" />}
+                              {task.module_name && (
+                                <Chip icon={<Folder />} label={task.module_name} size="small" />
+                              )}
                             </Box>
 
                             <Box sx={{ display: 'flex', gap: 1 }}>
                               <Button variant="outlined" startIcon={<PlayArrow />} fullWidth>
                                 Start Timer
                               </Button>
-                              <Button variant="contained" startIcon={<CheckCircle />} fullWidth color="success">
+                              <Button
+                                variant="contained"
+                                startIcon={<CheckCircle />}
+                                fullWidth
+                                color="success"
+                              >
                                 Complete
                               </Button>
                             </Box>
@@ -393,7 +433,9 @@ export default function TaskDashboard() {
                               sx={{ bgcolor: getStatusColor(task.status), color: 'white' }}
                             />
                             <Chip label={task.task_priority} size="small" />
-                            {task.assigned_to_name && <Chip icon={<Person />} label={task.assigned_to_name} size="small" />}
+                            {task.assigned_to_name && (
+                              <Chip icon={<Person />} label={task.assigned_to_name} size="small" />
+                            )}
                           </Box>
                         </Box>
                         <Box>
