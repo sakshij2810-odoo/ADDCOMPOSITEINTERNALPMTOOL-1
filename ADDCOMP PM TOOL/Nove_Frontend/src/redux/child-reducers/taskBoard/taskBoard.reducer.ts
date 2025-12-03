@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { ILoadState } from 'src/redux/store.enums';
 import { initialTaskBoardState } from './taskBoard.state';
 import { fetchTaskbaordAsync, upsertTaskBoardAsync, editTaskboardAsync } from './taskBoard.actions';
-import { ITaskBaord } from './taskBoard.types';
+import { ITaskBaord, ITaskBoardItem } from './taskBoard.types';
 
 const taskBoardSlice = createSlice({
   name: 'taskBoard',
@@ -39,12 +39,12 @@ const taskBoardSlice = createSlice({
       const { data, mode, status } = action.payload;
       const statusKey = status || data.status;
 
-      let taskBoardData = { ...state.data };
+      let taskBoardData: ITaskBaord = { ...state.data };
 
       if (mode === 'new') {
-        const checkKeyExist = taskBoardData[statusKey as keyof typeof taskBoardData];
+        const checkKeyExist = taskBoardData[statusKey as keyof ITaskBaord];
         if (checkKeyExist && Array.isArray(checkKeyExist)) {
-          taskBoardData[statusKey as keyof typeof taskBoardData] = [data, ...checkKeyExist] as any;
+          (taskBoardData as unknown as Record<string, ITaskBoardItem[]>)[statusKey] = [data, ...checkKeyExist];
         } else {
           taskBoardData = {
             ...taskBoardData,

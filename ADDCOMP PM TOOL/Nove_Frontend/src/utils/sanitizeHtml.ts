@@ -1,63 +1,27 @@
 import DOMPurify from 'dompurify';
 
 export interface SanitizeOptions {
-  /**
-   * Allow specific HTML tags (default: common safe tags)
-   */
   allowedTags?: string[];
-  
-  /**
-   * Allow specific HTML attributes (default: common safe attributes)
-   */
   allowedAttributes?: string[];
-  
-  /**
-   * Allow external links to open in new window
-   */
   allowTargetBlank?: boolean;
 }
 
-/**
- * Default configuration for HTML sanitization
- * Allows common formatting tags while preventing XSS attacks
- */
-const DEFAULT_CONFIG: DOMPurify.Config = {
-  ALLOWED_TAGS: [
-    // Text formatting
-    'p', 'br', 'span', 'div',
-    'strong', 'b', 'em', 'i', 'u', 's', 'strike',
-    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-    
-    // Lists
-    'ul', 'ol', 'li',
-    
-    // Links and media (restricted)
-    'a', 'img',
-    
-    // Tables
-    'table', 'thead', 'tbody', 'tr', 'th', 'td',
-    
-    // Code and quotes
-    'pre', 'code', 'blockquote',
-  ],
-  
-  ALLOWED_ATTR: [
-    'href', 'title', 'alt', 'src',
-    'class', 'id',
-    'width', 'height',
-    'style', // Inline styles (DOMPurify will sanitize CSS)
-  ],
-  
-  // Allow target="_blank" for external links
-  ALLOW_UNKNOWN_PROTOCOLS: false,
-  
-  // Return a DOM node instead of HTML string for better performance
-  RETURN_DOM: false,
-  RETURN_DOM_FRAGMENT: false,
-  
-  // Keep whitespace
-  KEEP_CONTENT: true,
-};
+const DEFAULT_ALLOWED_TAGS = [
+  'p', 'br', 'span', 'div',
+  'strong', 'b', 'em', 'i', 'u', 's', 'strike',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'ul', 'ol', 'li',
+  'a', 'img',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td',
+  'pre', 'code', 'blockquote',
+];
+
+const DEFAULT_ALLOWED_ATTR = [
+  'href', 'title', 'alt', 'src',
+  'class', 'id',
+  'width', 'height',
+  'style',
+];
 
 /**
  * Sanitizes HTML content to prevent XSS attacks while preserving safe formatting
@@ -76,26 +40,19 @@ const DEFAULT_CONFIG: DOMPurify.Config = {
 export function sanitizeHtml(html: string | null | undefined, options?: SanitizeOptions): string {
   if (!html) return '';
   
-  const config: DOMPurify.Config = { ...DEFAULT_CONFIG };
-  
-  // Apply custom options
-  if (options?.allowedTags) {
-    config.ALLOWED_TAGS = options.allowedTags;
-  }
-  
-  if (options?.allowedAttributes) {
-    config.ALLOWED_ATTR = options.allowedAttributes;
-  }
+  const allowedTags = options?.allowedTags || DEFAULT_ALLOWED_TAGS;
+  let allowedAttr = options?.allowedAttributes || DEFAULT_ALLOWED_ATTR;
   
   if (options?.allowTargetBlank) {
-    // Add target and rel to allowed attributes for safe external links
-    config.ALLOWED_ATTR = [...(config.ALLOWED_ATTR || []), 'target', 'rel'];
+    allowedAttr = [...allowedAttr, 'target', 'rel'];
   }
   
-  // Sanitize and return
-  const clean = DOMPurify.sanitize(html, config as DOMPurify.Config);
+  const result = DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: allowedTags,
+    ALLOWED_ATTR: allowedAttr,
+  });
   
-  return clean;
+  return typeof result === 'string' ? result : String(result);
 }
 
 /**

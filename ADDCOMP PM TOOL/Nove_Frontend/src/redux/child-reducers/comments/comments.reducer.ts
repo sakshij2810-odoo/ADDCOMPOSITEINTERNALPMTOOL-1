@@ -10,6 +10,7 @@ import {
 } from '../comments';
 import { IStoreState } from 'src/redux/store.types';
 import { ILoadState } from 'src/redux/store.enums';
+import { IComment } from './comments.types';
 
 export const commentsReducer = (
     state: IStoreState['comments'] = defaultCommentState,
@@ -25,19 +26,19 @@ export const commentsReducer = (
             return newState;
         }
         case FETCH_COMMENT_LIST_SUCCESS: {
-            const { data, count } = action.payload;
+            const payload = action.payload as { data: IComment[]; count: number };
             const newState = produce(state, (draftState) => {
                 draftState.allComments.loading = ILoadState.succeeded;
-                draftState.allComments.data = data;
-                draftState.allComments.totalRecords = count;
+                draftState.allComments.data = payload.data;
+                draftState.allComments.totalRecords = payload.count;
             });
             return newState;
         }
         case FETCH_COMMENT_LIST_FAILED: {
-            const { errorMessage } = action.payload;
+            const payload = action.payload as { errorMessage: string };
             const newState = produce(state, (draftState) => {
                 draftState.allComments.loading = ILoadState.failed;
-                draftState.allComments.error = errorMessage;
+                draftState.allComments.error = payload.errorMessage;
             });
             return newState;
         }

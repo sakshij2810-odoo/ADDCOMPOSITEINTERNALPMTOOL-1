@@ -3,6 +3,22 @@ import { ILoadState } from 'src/redux/store.enums';
 import { ICommonState } from './common.types';
 
 export const defaultCommonState: ICommonState = {
+  policies: {
+    list: [],
+    loadState: ILoadState.idle,
+  },
+  generalHistory: {
+    list: [],
+    loading: ILoadState.idle,
+  },
+  activityComment: {
+    list: [],
+    loading: ILoadState.idle,
+  },
+  recordCounts: {
+    list: [],
+    loading: ILoadState.idle,
+  },
   columns: {
     loading: ILoadState.idle,
     data: [],

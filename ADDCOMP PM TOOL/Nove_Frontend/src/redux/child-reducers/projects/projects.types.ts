@@ -10,22 +10,22 @@ export interface IProjectState {
 }
 
 export interface IProject {
-  project_uuid: string;
+  project_uuid: string | null;
   project_name: string;
   legal_entity: string | null;
-  project_manager_name: string;
-  project_manager_uuid: string;
-  finance_manager_name: string;
-  finance_manager_uuid: string;
+  project_manager_name: string | null;
+  project_manager_uuid: string | null;
+  finance_manager_name: string | null;
+  finance_manager_uuid: string | null;
   status: 'ACTIVE' | 'INACTIVE';
   start_date: string | null;
   end_date: string | null;
   remarks: string | null;
   billing_company_uuid: string | null;
   billing_company_name: string | null;
-  project_id: string;
+  project_id: string | null;
   title?: string | null;
-  created_by_name: string;
+  created_by_name: string | null;
 
   // Financial tracking fields
   estimated_days?: number | null;
