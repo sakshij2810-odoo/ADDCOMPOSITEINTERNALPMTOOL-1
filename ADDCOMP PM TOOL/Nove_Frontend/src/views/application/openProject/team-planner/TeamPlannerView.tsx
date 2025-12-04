@@ -668,7 +668,7 @@ export const TeamPlannerView: React.FC = () => {
                     <Typography variant="subtitle2">Assignee</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', bgcolor: 'grey.200', borderBottom: '1px solid', borderColor: 'divider' }}>
-                    {workloadData?.days.map((day) => {
+                    {(workloadData?.days || []).map((day) => {
                       const isToday = day.date === today;
                       return (
                         <Box
@@ -703,11 +703,11 @@ export const TeamPlannerView: React.FC = () => {
                   </Box>
                 </Box>
 
-                {workloadData?.assignees.map((assignee) => (
+                {(workloadData?.assignees || []).map((assignee) => (
                   <AssigneeRow
                     key={assignee.user_uuid || 'unassigned'}
                     assignee={assignee}
-                    days={workloadData.days}
+                    days={workloadData?.days || []}
                     onRemove={assignee.user_uuid ? () => handleRemoveMember(assignee.user_uuid!) : undefined}
                     onDragStart={handleDragStart}
                     onDrop={handleDrop}
