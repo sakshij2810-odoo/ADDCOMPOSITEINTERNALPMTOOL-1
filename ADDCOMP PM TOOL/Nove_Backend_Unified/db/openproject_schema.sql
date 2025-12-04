@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS op_work_packages (
     start_date DATE,
     due_date DATE,
     estimated_hours DECIMAL(10,2), -- estimated time in hours
+    spent_hours DECIMAL(10,2) DEFAULT 0, -- spent/logged time in hours
     remaining_hours DECIMAL(10,2), -- remaining work
     done_ratio INTEGER DEFAULT 0, -- 0-100 percentage
     closed_on TIMESTAMP,
