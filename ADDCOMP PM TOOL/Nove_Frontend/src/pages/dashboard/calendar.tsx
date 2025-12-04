@@ -1,1 +1,3 @@
-export { TaskCalender as default } from 'src/views/application/tasks/TaskCalender/TaskCalender';
+import { CalendarView } from 'src/sections/calendar/view/calendar-view';
+
+export default CalendarView;

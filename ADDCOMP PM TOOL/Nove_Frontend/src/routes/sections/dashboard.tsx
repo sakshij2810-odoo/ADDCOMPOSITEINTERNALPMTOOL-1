@@ -68,14 +68,11 @@ const PermissionDeniedPage = lazy(() => import('src/pages/dashboard/permission')
 // Blank page
 const ParamsPage = lazy(() => import('src/pages/dashboard/params'));
 const BlankPage = lazy(() => import('src/pages/dashboard/blank'));
-// Task Management
-const TaskManagementPage = lazy(() => import('src/pages/task/task-management'));
 // Projects
 const ProjectsPage = lazy(() => import('src/pages/dashboard/projects'));
 // New Dashboards (PRD Implementation)
 const ProjectDashboardPage = lazy(() => import('src/pages/dashboard/project-dashboard'));
 const WorkpackageDashboardPage = lazy(() => import('src/pages/dashboard/workpackage-dashboard'));
-const DailyTasksPage = lazy(() => import('src/pages/dashboard/daily-tasks'));
 const ResourceManagementPage = lazy(() => import('src/pages/dashboard/resource-management'));
 const AnalyticsDashboardPage = lazy(() => import('src/pages/dashboard/analytics-dashboard'));
 
@@ -185,12 +182,9 @@ export const dashboardRoutes = [
       { path: 'permission', element: <PermissionDeniedPage /> },
       { path: 'params', element: <ParamsPage /> },
       { path: 'blank', element: <BlankPage /> },
-      // Task Management
-      { path: 'tasks/management', element: <TaskManagementPage /> },
       // Projects
       { path: 'projects', element: <ProjectsPage /> },
       // Note: projects/dashboard and workpackages/dashboard routes are handled in routes/sections/index.tsx
-      { path: 'daily-tasks', element: <DailyTasksPage /> },
       { path: 'resource-management', element: <ResourceManagementPage /> },
       { path: 'analytics-dashboard', element: <AnalyticsDashboardPage /> },
     ],

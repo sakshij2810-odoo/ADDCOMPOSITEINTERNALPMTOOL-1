@@ -140,43 +140,6 @@ model ProjectFact {
   @@map("project_fact")
 }
 
-// From task-service
-model TaskModuleWise {
-  task_module_wise_id         Int       @id @default(autoincrement())
-  task_module_wise_uuid       String    @unique @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
-  task_module_wise_code       String?   @db.VarChar(255)
-  module_name                 String    @db.VarChar(255)
-  sub_module_name             String    @db.VarChar(255)
-  module_reference_column     String?   @db.VarChar(255)
-  module_reference_code_or_id String?   @db.VarChar(255)
-  title                       String    @db.VarChar(255)
-  description                 String?
-  task_completed_date         DateTime? @db.Timestamp(6)
-  task_priority               String?   @db.VarChar(50)
-  assigned_to_uuid            String?   @db.VarChar(255)
-  assigned_to_name            String?   @db.VarChar(255)
-  created_by_uuid             String?   @db.VarChar(255)
-  created_by_name             String?   @db.VarChar(255)
-  modified_by_uuid            String?   @db.VarChar(255)
-  modified_by_name            String?   @db.VarChar(255)
-  parent_uuid                 String?   @db.VarChar(255)
-  task_type                   String    @db.VarChar(50)
-  task_status                 String?   @default("NOT_ASSIGNED") @db.VarChar(50)
-  status                      String    @default("ACTIVE") @db.VarChar(50)
-  file_upload                 Json?
-  date_created                String?   @db.VarChar(50)
-  due_date                    String?   @db.VarChar(50)
-  due_time                    String?   @db.VarChar(50)
-  date_completed              String?   @db.VarChar(50)
-  time_completed              String?   @db.VarChar(50)
-  schedule_date               String?   @db.VarChar(50)
-  schedule_status             String?   @default("UNFLAGGED") @db.VarChar(50)
-  create_ts                   DateTime  @default(now()) @db.Timestamp(6)
-  insert_ts                   DateTime  @default(now()) @db.Timestamp(6)
-
-  @@map("task_module_wise")
-}
-
 // From security-service
 model ModuleSecurity {
   role_module_id              Int      @id @default(autoincrement())

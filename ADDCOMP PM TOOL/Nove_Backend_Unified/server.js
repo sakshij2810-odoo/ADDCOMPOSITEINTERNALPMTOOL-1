@@ -53,8 +53,6 @@ app.get("/health", (req, res) => {
 app.use("/api/v1/authentication", require("./routes/auth"));
 app.use("/api/v1/user", require("./routes/users"));
 app.use("/api/v1/project", require("./routes/projects"));
-app.use("/api/v1/task", require("./routes/tasks"));
-app.use("/api/v1/tasks", require("./routes/tasks"));
 app.use("/api/v1/general", require("./routes/company"));
 app.use("/api/v1/companyInformation", require("./routes/company"));
 app.use("/api/v1/branch", require("./routes/company"));

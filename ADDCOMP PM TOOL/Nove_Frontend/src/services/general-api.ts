@@ -12,7 +12,7 @@ export interface RecordCountsResponse {
 }
 
 export type DurationType = 'ALL_TIMES' | 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR' | 'CUSTOM';
-export type TableName = 'task_module_wise' | 'project_fact' | 'users' | 'op_work_packages' | 'op_projects';
+export type TableName = 'project_fact' | 'users' | 'op_work_packages' | 'op_projects';
 
 export interface GetRecordCountsParams {
   table_name: TableName;

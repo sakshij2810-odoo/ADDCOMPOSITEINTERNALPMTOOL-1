@@ -7,7 +7,6 @@ import {
   fetchColumnsByTableNameAsync,
   fetchEndpointsAsync,
   fetchModulesAsync,
-  fetchTaskStatusesAsync,
   fetchProjectStatusesAsync,
 } from './common.actions';
 import { ILoadState } from 'src/redux/store.enums';
@@ -85,20 +84,6 @@ const commonSlice = createSlice({
         state.modules.tableNames.loading = ILoadState.failed;
         state.modules.tableNames.error = action.payload as string;
       }
-    });
-
-    // Task Statuses reducers
-    builder.addCase(fetchTaskStatusesAsync.pending, (state) => {
-      state.taskStatuses.loading = ILoadState.pending;
-    });
-    builder.addCase(fetchTaskStatusesAsync.fulfilled, (state, action) => {
-      state.taskStatuses.loading = ILoadState.succeeded;
-      state.taskStatuses.data = action.payload as any;
-      state.taskStatuses.error = null;
-    });
-    builder.addCase(fetchTaskStatusesAsync.rejected, (state, action) => {
-      state.taskStatuses.loading = ILoadState.failed;
-      state.taskStatuses.error = action.payload as string;
     });
 
     // Project Statuses reducers

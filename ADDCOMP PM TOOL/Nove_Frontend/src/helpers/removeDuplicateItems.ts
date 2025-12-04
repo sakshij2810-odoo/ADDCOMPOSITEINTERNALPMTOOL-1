@@ -1,6 +1,6 @@
-import { ICountryState, ICustomer, IProject, ITaskCategory, IUserProfile } from 'src/redux';
+import { ICountryState, ICustomer, IProject, IUserProfile } from 'src/redux';
 
-type IRemoveDuplicateItems = ICustomer | IUserProfile | IProject | ITaskCategory | ICountryState;
+type IRemoveDuplicateItems = ICustomer | IUserProfile | IProject | ICountryState;
 
 export const removeDuplicateItems = (options: IRemoveDuplicateItems[], key: string) => {
   // return options.filter((item, index) => options.indexOf(item) === index);

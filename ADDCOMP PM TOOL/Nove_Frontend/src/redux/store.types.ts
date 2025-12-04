@@ -11,13 +11,8 @@ import type {
   IMessagesState,
   IProjectState,
   IQuestionnaireState,
-  IScheduleTaskState,
   ISecurityState,
   IServiceState,
-  ITaskBoardState,
-  ITaskCalenderState,
-  ITaskCategoryState,
-  ITaskListState,
   ITemplateState,
 } from './child-reducers';
 import { ICommentState } from './child-reducers/comments';
@@ -97,13 +92,6 @@ export interface IStoreState {
   };
   dataManagement: {
     branch: IBranchState;
-  };
-  tasks: {
-    taskList: ITaskListState;
-    taskCategory: ITaskCategoryState;
-    taskBoard: ITaskBoardState;
-    scheduleTask: IScheduleTaskState;
-    calenderList: ITaskCalenderState;
   };
   projects: {
     projectsList: IProjectState;

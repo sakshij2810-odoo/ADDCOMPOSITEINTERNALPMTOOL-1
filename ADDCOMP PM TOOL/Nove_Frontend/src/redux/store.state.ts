@@ -10,11 +10,6 @@ import {
   defaultServiceState,
   initialMessagesState,
   initialTemplateState,
-  initialTaskListState,
-  initialTaskCategoryState,
-  initialTaskBoardState,
-  initialTaskCalenderState,
-  initialScheduleTaskState,
   initialProjectState,
 } from './child-reducers';
 
@@ -53,13 +48,6 @@ export const defaultStoreState: IStoreState = {
   },
   projects: {
     projectsList: initialProjectState,
-  },
-  tasks: {
-    taskList: initialTaskListState,
-    taskCategory: initialTaskCategoryState,
-    taskBoard: initialTaskBoardState,
-    scheduleTask: initialScheduleTaskState,
-    calenderList: initialTaskCalenderState,
   },
   leads: {
     leads: {

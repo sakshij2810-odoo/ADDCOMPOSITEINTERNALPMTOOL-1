@@ -109,44 +109,6 @@ export const fetchModulesAsync = createAsyncThunk<string[], IFetchModulesArgs>(
   }
 );
 
-export const fetchTaskStatusesAsync = createAsyncThunk(
-  'common/fetchTaskStatuses',
-  async (_, thunkAPI) => {
-    try {
-      const state = thunkAPI.getState() as IStoreState;
-      const { loading, data } = state.common.taskStatuses;
-
-      if (loading === ILoadState.succeeded && data.length > 0) {
-        return thunkAPI.fulfillWithValue(data);
-      }
-
-      const response = await axios_base_api.get(`${server_base_endpoints.tasks.get_task_status}`);
-      return response.data.data;
-    } catch (error: any) {
-      thunkAPI.dispatch(
-        showMessage({
-          type: 'error',
-          message: error.response?.data?.message || 'Failed to fetch task statuses',
-          displayAs: 'snackbar',
-        })
-      );
-      return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
-    }
-  },
-  {
-    condition: (_, { getState }) => {
-      const state = getState() as IStoreState;
-      const { loading, data } = state.common.taskStatuses;
-      
-      // Prevent fetch if already loading or if successfully loaded
-      if (loading === ILoadState.pending || (loading === ILoadState.succeeded && data.length > 0)) {
-        return false;
-      }
-      return true;
-    },
-  }
-);
-
 export const fetchProjectStatusesAsync = createAsyncThunk(
   'common/fetchProjectStatuses',
   async (_, thunkAPI) => {
