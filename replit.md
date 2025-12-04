@@ -45,6 +45,23 @@ Assignee dropdowns in work packages **must show only project members**, not all 
 - Popovers (WorkpackageAssigneePopover) require `projectUuid` prop for correct filtering
 - Cache is invalidated after successful assignment to reflect newly added members
 
+#### Time Tracking Timer Pattern (CRITICAL)
+
+The time tracking timer persists in localStorage during navigation:
+- Timer state stored per user: `nove_time_tracker_timer_{user_uuid}` key
+- State includes `{ startTime: number, running: boolean }`
+- On stop, hours calculated as `Math.max(0.25, Math.round((seconds / 3600) * 4) / 4)` (15-minute increments, minimum 1 minute)
+- Timer clears from localStorage when stopped; dialog opens with pre-filled hours
+- User isolation prevents data leakage between different users on shared browsers
+
+#### OpenProjectAutoSearch Pattern (CRITICAL)
+
+For project selection in dialogs (Log Time, Log Cost, etc.):
+- Use `OpenProjectAutoSearch` component instead of manual project state management
+- Component handles its own data fetching with debounced search
+- Props: `value`, `onChange`, `status`, `width`, `label`, `placeholder`
+- Status filter uses lowercase values: `'active'`, `'archived'`, `'on_hold'`, or `'all'`
+
 ### Security Implementation
 
 Authentication uses JWT tokens with Google OAuth 2.0. Authorization is handled via Role-Based Access Control (RBAC). Security features include CORS protection, rate limiting, and request validation.
