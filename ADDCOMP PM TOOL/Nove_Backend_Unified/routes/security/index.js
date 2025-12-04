@@ -610,12 +610,13 @@ router.post("/upsert-role-module-content-access-permission", async (req, res) =>
       } else {
         const insertQuery = `
           INSERT INTO module_security (
-            role_module_uuid, module_uuid, module_name, module_key, submodule_name,
+            role_module_unique_id, role_module_uuid, module_uuid, module_name, module_key, submodule_name,
             table_name, map_column_user_uuid, column_relation_options,
             role_uuid, show_module, view_access, edit_access,
             send_sms, send_mail, send_whatsapp, send_call,
             filter_values, status, create_ts, insert_ts
           ) VALUES (
+            COALESCE((SELECT MAX(role_module_unique_id) FROM module_security), 0) + 1,
             gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, NOW(), NOW()
           )
           RETURNING *
