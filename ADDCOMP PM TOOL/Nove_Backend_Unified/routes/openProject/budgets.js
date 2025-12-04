@@ -27,7 +27,7 @@ router.get('/cost-types', authenticateToken, async (req, res) => {
       WHERE deleted_at IS NULL
       ORDER BY name ASC
     `);
-    res.json(createApiResponse(result.rows, 'Cost types fetched successfully'));
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
     console.error('Error fetching cost types:', error);
     res.status(500).json(createApiError('Failed to fetch cost types', error.message));
@@ -58,7 +58,7 @@ router.post('/cost-types', authenticateToken, async (req, res) => {
       `, [costTypeId, default_rate]);
     }
     
-    res.status(201).json(createApiResponse(result.rows[0], 'Cost type created successfully'));
+    res.status(201).json(createApiResponse(true, result.rows[0]));
   } catch (error) {
     console.error('Error creating cost type:', error);
     res.status(500).json(createApiError('Failed to create cost type', error.message));
@@ -112,7 +112,7 @@ router.put('/cost-types/:id', authenticateToken, async (req, res) => {
       return res.status(404).json(createApiError('Cost type not found'));
     }
     
-    res.json(createApiResponse(result.rows[0], 'Cost type updated successfully'));
+    res.json(createApiResponse(true, result.rows[0]));
   } catch (error) {
     console.error('Error updating cost type:', error);
     res.status(500).json(createApiError('Failed to update cost type', error.message));
@@ -135,7 +135,7 @@ router.delete('/cost-types/:id', authenticateToken, async (req, res) => {
       return res.status(404).json(createApiError('Cost type not found'));
     }
     
-    res.json(createApiResponse(null, 'Cost type deleted successfully'));
+    res.json(createApiResponse(true, null));
   } catch (error) {
     console.error('Error deleting cost type:', error);
     res.status(500).json(createApiError('Failed to delete cost type', error.message));
@@ -155,7 +155,7 @@ router.get('/cost-rates/:cost_type_id', authenticateToken, async (req, res) => {
       ORDER BY cr.valid_from DESC
     `, [cost_type_id]);
     
-    res.json(createApiResponse(result.rows, 'Cost rates fetched successfully'));
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
     console.error('Error fetching cost rates:', error);
     res.status(500).json(createApiError('Failed to fetch cost rates', error.message));
@@ -177,7 +177,7 @@ router.post('/cost-rates', authenticateToken, async (req, res) => {
       RETURNING *
     `, [cost_type_id, rate, valid_from || new Date().toISOString().split('T')[0]]);
     
-    res.status(201).json(createApiResponse(result.rows[0], 'Cost rate created successfully'));
+    res.status(201).json(createApiResponse(true, result.rows[0]));
   } catch (error) {
     console.error('Error creating cost rate:', error);
     res.status(500).json(createApiError('Failed to create cost rate', error.message));
@@ -385,7 +385,7 @@ router.post('/cost-entries', authenticateToken, async (req, res) => {
       spent_on
     ]);
     
-    res.status(201).json(createApiResponse(result.rows[0], 'Cost entry created successfully'));
+    res.status(201).json(createApiResponse(true, result.rows[0]));
   } catch (error) {
     console.error('Error creating cost entry:', error);
     res.status(500).json(createApiError('Failed to create cost entry', error.message));
@@ -454,7 +454,7 @@ router.put('/cost-entries/:entry_uuid', authenticateToken, async (req, res) => {
       RETURNING *
     `, params);
     
-    res.json(createApiResponse(result.rows[0], 'Cost entry updated successfully'));
+    res.json(createApiResponse(true, result.rows[0]));
   } catch (error) {
     console.error('Error updating cost entry:', error);
     res.status(500).json(createApiError('Failed to update cost entry', error.message));
@@ -475,7 +475,7 @@ router.delete('/cost-entries/:entry_uuid', authenticateToken, async (req, res) =
       return res.status(404).json(createApiError('Cost entry not found'));
     }
     
-    res.json(createApiResponse(null, 'Cost entry deleted successfully'));
+    res.json(createApiResponse(true, null));
   } catch (error) {
     console.error('Error deleting cost entry:', error);
     res.status(500).json(createApiError('Failed to delete cost entry', error.message));
@@ -608,12 +608,12 @@ router.get('/budgets/:budget_uuid', authenticateToken, async (req, res) => {
       WHERE uc.budget_id = $1
     `, [budget.id]);
     
-    res.json(createApiResponse({
+    res.json(createApiResponse(true, {
       ...budget,
       fixed_date: formatDateForResponse(budget.fixed_date),
       labor_costs: laborCostsResult.rows,
       unit_costs: unitCostsResult.rows
-    }, 'Budget fetched successfully'));
+    }));
   } catch (error) {
     console.error('Error fetching budget:', error);
     res.status(500).json(createApiError('Failed to fetch budget', error.message));
@@ -677,7 +677,7 @@ router.post('/budgets', authenticateToken, async (req, res) => {
       `, [budget.id, uc.cost_type_id, uc.units, uc.cost_per_unit || 0]);
     }
     
-    res.status(201).json(createApiResponse(budget, 'Budget created successfully'));
+    res.status(201).json(createApiResponse(true, budget));
   } catch (error) {
     console.error('Error creating budget:', error);
     res.status(500).json(createApiError('Failed to create budget', error.message));
@@ -762,7 +762,7 @@ router.put('/budgets/:budget_uuid', authenticateToken, async (req, res) => {
       [budget_uuid]
     );
     
-    res.json(createApiResponse(updatedResult.rows[0], 'Budget updated successfully'));
+    res.json(createApiResponse(true, updatedResult.rows[0]));
   } catch (error) {
     console.error('Error updating budget:', error);
     res.status(500).json(createApiError('Failed to update budget', error.message));
@@ -789,7 +789,7 @@ router.delete('/budgets/:budget_uuid', authenticateToken, async (req, res) => {
     await pool.query('DELETE FROM op_budget_unit_costs WHERE budget_id = $1', [budget.id]);
     await pool.query('DELETE FROM op_budgets WHERE budget_uuid = $1', [budget_uuid]);
     
-    res.json(createApiResponse(null, 'Budget deleted successfully'));
+    res.json(createApiResponse(true, null));
   } catch (error) {
     console.error('Error deleting budget:', error);
     res.status(500).json(createApiError('Failed to delete budget', error.message));
@@ -885,7 +885,7 @@ router.get('/cost-report', authenticateToken, async (req, res) => {
     
     report.totals.grand_total = report.totals.total_labor_cost + report.totals.total_unit_cost;
     
-    res.json(createApiResponse(report, 'Cost report generated successfully'));
+    res.json(createApiResponse(true, report));
   } catch (error) {
     console.error('Error generating cost report:', error);
     res.status(500).json(createApiError('Failed to generate cost report', error.message));

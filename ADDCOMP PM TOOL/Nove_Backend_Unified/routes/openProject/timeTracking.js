@@ -34,7 +34,7 @@ router.get('/activities', authenticateToken, async (req, res) => {
       WHERE is_active = true
       ORDER BY position ASC, name ASC
     `);
-    res.json(createApiResponse(result.rows, 'Activities fetched successfully'));
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
     console.error('Error fetching activities:', error);
     res.status(500).json(createApiError('Failed to fetch activities', error.message));
@@ -56,7 +56,7 @@ router.post('/activities', authenticateToken, async (req, res) => {
       RETURNING *
     `, [name, position, is_default]);
     
-    res.status(201).json(createApiResponse(result.rows[0], 'Activity created successfully'));
+    res.status(201).json(createApiResponse(true, result.rows[0]));
   } catch (error) {
     console.error('Error creating activity:', error);
     res.status(500).json(createApiError('Failed to create activity', error.message));
@@ -236,7 +236,7 @@ router.get('/time-entries/:entry_uuid', authenticateToken, async (req, res) => {
       return res.status(404).json(createApiError('Time entry not found'));
     }
     
-    res.json(createApiResponse(formatTimeEntry(result.rows[0]), 'Time entry fetched successfully'));
+    res.json(createApiResponse(true, formatTimeEntry(result.rows[0])));
   } catch (error) {
     console.error('Error fetching time entry:', error);
     res.status(500).json(createApiError('Failed to fetch time entry', error.message));
@@ -443,7 +443,7 @@ router.delete('/time-entries/:entry_uuid', authenticateToken, async (req, res) =
       `, [existing.hours, existing.work_package_id]);
     }
     
-    res.json(createApiResponse(null, 'Time entry deleted successfully'));
+    res.json(createApiResponse(true, null));
   } catch (error) {
     console.error('Error deleting time entry:', error);
     res.status(500).json(createApiError('Failed to delete time entry', error.message));
@@ -498,7 +498,7 @@ router.get('/time-entries/summary/by-date', authenticateToken, async (req, res) 
       date: formatDateForResponse(row.date)
     }));
     
-    res.json(createApiResponse(formattedResults, 'Time summary fetched successfully'));
+    res.json(createApiResponse(true, formattedResults));
   } catch (error) {
     console.error('Error fetching time summary:', error);
     res.status(500).json(createApiError('Failed to fetch time summary', error.message));
@@ -552,7 +552,7 @@ router.get('/time-entries/summary/by-project', authenticateToken, async (req, re
       ORDER BY total_hours DESC
     `, params);
     
-    res.json(createApiResponse(result.rows, 'Project time summary fetched successfully'));
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
     console.error('Error fetching project time summary:', error);
     res.status(500).json(createApiError('Failed to fetch project time summary', error.message));
@@ -617,7 +617,7 @@ router.get('/time-entries/summary/by-work-package', authenticateToken, async (re
       ORDER BY my_hours DESC
     `, params);
     
-    res.json(createApiResponse(result.rows, 'Work package time summary fetched successfully'));
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
     console.error('Error fetching work package time summary:', error);
     res.status(500).json(createApiError('Failed to fetch work package time summary', error.message));
@@ -696,7 +696,7 @@ router.get('/time-entries/calendar/:year/:month', authenticateToken, async (req,
     const totalEntries = summaryResult.rows.reduce((sum, row) => sum + parseInt(row.entry_count), 0);
     const workingDays = summaryResult.rows.length;
     
-    res.json(createApiResponse({
+    res.json(createApiResponse(true, {
       year: parseInt(year),
       month: parseInt(month),
       entries_by_date: entriesByDate,
@@ -707,7 +707,7 @@ router.get('/time-entries/calendar/:year/:month', authenticateToken, async (req,
         working_days: workingDays,
         average_hours_per_day: workingDays > 0 ? (totalHours / workingDays).toFixed(2) : 0
       }
-    }, 'Calendar data fetched successfully'));
+    }));
   } catch (error) {
     console.error('Error fetching calendar data:', error);
     res.status(500).json(createApiError('Failed to fetch calendar data', error.message));
@@ -789,7 +789,7 @@ router.get('/time-entries/week/:year/:week', authenticateToken, async (req, res)
       weekTotal += dayHours;
     });
     
-    res.json(createApiResponse({
+    res.json(createApiResponse(true, {
       year: parseInt(year),
       week: parseInt(week),
       week_start: startDate,
@@ -798,7 +798,7 @@ router.get('/time-entries/week/:year/:week', authenticateToken, async (req, res)
       entries_by_date: entriesByDate,
       daily_totals: dailyTotals,
       week_total: weekTotal
-    }, 'Week data fetched successfully'));
+    }));
   } catch (error) {
     console.error('Error fetching week data:', error);
     res.status(500).json(createApiError('Failed to fetch week data', error.message));

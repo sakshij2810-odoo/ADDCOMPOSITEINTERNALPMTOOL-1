@@ -399,10 +399,10 @@ export const CostsView: React.FC = () => {
         openProjectService.getCostReport({ group_by: reportGroupBy }),
       ]);
 
-      if (typesRes.success) setCostTypes(typesRes.data);
-      if (entriesRes.success) setCostEntries(entriesRes.data);
-      if (budgetsRes.success) setBudgets(budgetsRes.data);
-      if (reportRes.success) setCostReport(reportRes.data);
+      if (typesRes.success && Array.isArray(typesRes.data)) setCostTypes(typesRes.data);
+      if (entriesRes.success && Array.isArray(entriesRes.data)) setCostEntries(entriesRes.data);
+      if (budgetsRes.success && Array.isArray(budgetsRes.data)) setBudgets(budgetsRes.data);
+      if (reportRes.success && reportRes.data) setCostReport(reportRes.data);
     } catch (error) {
       console.error('Error fetching costs data:', error);
       dispatch(openSnackbarDialog({ variant: 'error', message: 'Failed to load costs data' }));
@@ -463,7 +463,7 @@ export const CostsView: React.FC = () => {
     }
   };
 
-  const totalCostEntries = costEntries.reduce((sum, e) => sum + e.total_cost, 0);
+  const totalCostEntries = (costEntries || []).reduce((sum, e) => sum + (e.total_cost || 0), 0);
 
   return (
     <Container maxWidth="xl">
