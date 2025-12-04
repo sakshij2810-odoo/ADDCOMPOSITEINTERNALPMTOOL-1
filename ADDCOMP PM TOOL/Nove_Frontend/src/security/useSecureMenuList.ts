@@ -7,7 +7,18 @@ export const useSecureMenuList = () => {
 
   // Extract accessible module keys
   const accessibleModuleIds = React.useMemo(() => {
-    return accessibleModules.filter((mod) => mod.show_module === 1).map((mod) => mod.module_key);
+    console.log('🔐 [SECURE MENU] accessibleModules:', accessibleModules);
+    console.log('🔐 [SECURE MENU] accessibleModules count:', accessibleModules?.length);
+    const filtered = accessibleModules.filter((mod) => {
+      const passes = mod.show_module === 1 || mod.show_module === '1' || mod.show_module === true;
+      if (!passes) {
+        console.log('🔐 [SECURE MENU] Module filtered out (show_module):', mod.module_key, 'show_module:', mod.show_module, 'type:', typeof mod.show_module);
+      }
+      return passes;
+    });
+    const keys = filtered.map((mod) => mod.module_key);
+    console.log('🔐 [SECURE MENU] accessibleModuleIds:', keys);
+    return keys;
   }, [accessibleModules]);
 
   // Filter menu items based on module access
@@ -19,7 +30,16 @@ export const useSecureMenuList = () => {
         ...item,
         children: filteredChildren.length > 0 ? filteredChildren : undefined,
       };
-    }).filter((item) => item.allowFullAccess || item.modules.some((id) => accessibleModuleIds.includes(id)) || (item.children && item.children.length > 0));
+    }).filter((item) => {
+      const hasFullAccess = item.allowFullAccess;
+      const hasModuleAccess = item.modules.some((id) => accessibleModuleIds.includes(id));
+      const hasChildren = item.children && item.children.length > 0;
+      const passes = hasFullAccess || hasModuleAccess || hasChildren;
+      if (!passes && item.modules.length > 0) {
+        console.log('🔐 [SECURE MENU] Item filtered out:', item.title, 'modules:', item.modules, 'accessibleModuleIds includes?:', item.modules.map(m => ({key: m, included: accessibleModuleIds.includes(m)})));
+      }
+      return passes;
+    });
   };
 
   // Filter top-level menus
