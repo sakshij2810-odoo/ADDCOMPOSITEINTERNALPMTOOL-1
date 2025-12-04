@@ -595,8 +595,8 @@ router.post("/upsert-role-module-content-access-permission", async (req, res) =>
           module_name,
           module_key,
           table_name,
-          map_column_user_uuid || ["created_by_uuid", "modified_by_uuid"],
-          column_relation_options || [],
+          JSON.stringify(map_column_user_uuid || ["created_by_uuid", "modified_by_uuid"]),
+          JSON.stringify(column_relation_options || []),
           show_module,
           view_access,
           edit_access,
@@ -604,7 +604,7 @@ router.post("/upsert-role-module-content-access-permission", async (req, res) =>
           send_mail,
           send_whatsapp,
           send_call,
-          filter_values || {},
+          JSON.stringify(filter_values || {}),
           status,
         ]);
       } else {
@@ -626,8 +626,8 @@ router.post("/upsert-role-module-content-access-permission", async (req, res) =>
           module_key,
           submodule_name || "",
           table_name,
-          map_column_user_uuid || ["created_by_uuid", "modified_by_uuid"],
-          column_relation_options || [],
+          JSON.stringify(map_column_user_uuid || ["created_by_uuid", "modified_by_uuid"]),
+          JSON.stringify(column_relation_options || []),
           role_uuid,
           show_module,
           view_access,
@@ -636,7 +636,7 @@ router.post("/upsert-role-module-content-access-permission", async (req, res) =>
           send_mail,
           send_whatsapp,
           send_call,
-          filter_values || {},
+          JSON.stringify(filter_values || {}),
           status,
         ]);
       }
