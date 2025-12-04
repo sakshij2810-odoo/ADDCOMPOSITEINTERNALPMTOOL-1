@@ -184,13 +184,13 @@ router.get('/time-entries', authenticateToken, async (req, res) => {
     
     const formattedEntries = result.rows.map(formatTimeEntry);
     
-    res.json(formatPaginatedResponse(
-      formattedEntries,
+    res.json(formatPaginatedResponse({
+      items: formattedEntries,
       total,
-      parseInt(limit),
-      parseInt(offset),
-      { sortBy: sortColumn, sortOrder: order }
-    ));
+      limit: parseInt(limit),
+      offset: parseInt(offset),
+      meta: { sortBy: sortColumn, sortOrder: order }
+    }));
   } catch (error) {
     console.error('Error fetching time entries:', error);
     res.status(500).json(createApiError('Failed to fetch time entries', error.message));

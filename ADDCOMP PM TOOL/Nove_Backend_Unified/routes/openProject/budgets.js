@@ -292,7 +292,12 @@ router.get('/cost-entries', authenticateToken, async (req, res) => {
     params.push(parseInt(limit), parseInt(offset));
     const result = await pool.query(dataQuery, params);
     
-    res.json(formatPaginatedResponse(result.rows, total, parseInt(limit), parseInt(offset)));
+    res.json(formatPaginatedResponse({
+      items: result.rows,
+      total,
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    }));
   } catch (error) {
     console.error('Error fetching cost entries:', error);
     res.status(500).json(createApiError('Failed to fetch cost entries', error.message));
@@ -564,7 +569,12 @@ router.get('/budgets', authenticateToken, async (req, res) => {
       fixed_date: formatDateForResponse(b.fixed_date)
     }));
     
-    res.json(formatPaginatedResponse(formattedBudgets, total, parseInt(limit), parseInt(offset)));
+    res.json(formatPaginatedResponse({
+      items: formattedBudgets,
+      total,
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    }));
   } catch (error) {
     console.error('Error fetching budgets:', error);
     res.status(500).json(createApiError('Failed to fetch budgets', error.message));
