@@ -1,0 +1,58 @@
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DELGBBHR.js?v=0e449194:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-DELGBBHR.js?v=0e449194:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-SFA66KAL.js?v=0e449194:35:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=0e449194:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=0e449194:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=0e449194:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=0e449194:1075:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=0e449194:624:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-GJBVD5LX.js?v=0e449194:14032
+update.callback @ chunk-GJBVD5LX.js?v=0e449194:14052
+callCallback @ chunk-GJBVD5LX.js?v=0e449194:11248
+commitUpdateQueue @ chunk-GJBVD5LX.js?v=0e449194:11265
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=0e449194:17093
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=0e449194:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=0e449194:17969
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=0e449194:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=0e449194:19353
+commitRoot @ chunk-GJBVD5LX.js?v=0e449194:19277
+finishConcurrentRender @ chunk-GJBVD5LX.js?v=0e449194:18760
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=0e449194:18718
+workLoop @ chunk-GJBVD5LX.js?v=0e449194:197
+flushWork @ chunk-GJBVD5LX.js?v=0e449194:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=0e449194:384Understand this error
+chunk-GJBVD5LX.js?v=0e449194:19413 Uncaught TypeError: teamMembers.filter is not a function
+    at TeamPlannerView (TeamPlannerView.tsx:550:40)
+    at renderWithHooks (chunk-GJBVD5LX.js?v=0e449194:11548:26)
+    at updateFunctionComponent (chunk-GJBVD5LX.js?v=0e449194:14582:28)
+    at beginWork (chunk-GJBVD5LX.js?v=0e449194:15924:22)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=0e449194:19753:22)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=0e449194:19198:20)
+    at workLoopSync (chunk-GJBVD5LX.js?v=0e449194:19137:13)
+    at renderRootSync (chunk-GJBVD5LX.js?v=0e449194:19116:15)
+    at recoverFromConcurrentError (chunk-GJBVD5LX.js?v=0e449194:18736:28)
+    at performConcurrentWorkOnRoot (chunk-GJBVD5LX.js?v=0e449194:18684:30)
+TeamPlannerView @ TeamPlannerView.tsx:550
+renderWithHooks @ chunk-GJBVD5LX.js?v=0e449194:11548
+updateFunctionComponent @ chunk-GJBVD5LX.js?v=0e449194:14582
+beginWork @ chunk-GJBVD5LX.js?v=0e449194:15924
+beginWork$1 @ chunk-GJBVD5LX.js?v=0e449194:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=0e449194:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=0e449194:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=0e449194:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=0e449194:18736
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=0e449194:18684
+workLoop @ chunk-GJBVD5LX.js?v=0e449194:197
+flushWork @ chunk-GJBVD5LX.js?v=0e449194:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=0e449194:384Understand this error
+SocketProvider.tsx:49 🧹 Cleaning up socket connection

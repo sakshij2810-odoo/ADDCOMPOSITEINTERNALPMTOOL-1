@@ -272,7 +272,7 @@ router.get('/cost-entries', authenticateToken, async (req, res) => {
         ce.updated_at,
         wp.wp_uuid,
         wp.subject as work_package_subject,
-        wp.wp_number,
+        wp.id as wp_number,
         p.project_uuid,
         p.name as project_name,
         ct.name as cost_type_name,

@@ -434,8 +434,10 @@ export const TeamPlannerView: React.FC = () => {
       if (workloadResponse.success) {
         setWorkloadData(workloadResponse.data);
       }
-      if (membersResponse.success) {
+      if (membersResponse.success && Array.isArray(membersResponse.data)) {
         setTeamMembers(membersResponse.data);
+      } else {
+        setTeamMembers([]);
       }
     } catch (error) {
       console.error('Error fetching team planner data:', error);
@@ -547,9 +549,9 @@ export const TeamPlannerView: React.FC = () => {
     }
   };
 
-  const availableMembers = teamMembers.filter(
-    m => !selectedMembers.includes(m.user_uuid)
-  );
+  const availableMembers = Array.isArray(teamMembers) 
+    ? teamMembers.filter(m => !selectedMembers.includes(m.user_uuid))
+    : [];
 
   const today = formatDateKey(new Date());
 

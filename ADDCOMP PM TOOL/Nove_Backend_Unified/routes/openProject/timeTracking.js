@@ -161,7 +161,7 @@ router.get('/time-entries', authenticateToken, async (req, res) => {
         te.updated_on,
         wp.wp_uuid,
         wp.subject as work_package_subject,
-        wp.wp_number,
+        wp.id as wp_number,
         p.project_uuid,
         p.name as project_name,
         p.identifier as project_identifier,
@@ -217,7 +217,7 @@ router.get('/time-entries/:entry_uuid', authenticateToken, async (req, res) => {
         te.updated_on,
         wp.wp_uuid,
         wp.subject as work_package_subject,
-        wp.wp_number,
+        wp.id as wp_number,
         p.project_uuid,
         p.name as project_name,
         p.identifier as project_identifier,
@@ -600,7 +600,7 @@ router.get('/time-entries/summary/by-work-package', authenticateToken, async (re
         wp.id as work_package_id,
         wp.wp_uuid,
         wp.subject as work_package_subject,
-        wp.wp_number,
+        wp.id as wp_number,
         wp.estimated_hours,
         wp.spent_hours as total_spent,
         wp.remaining_hours,
@@ -612,7 +612,7 @@ router.get('/time-entries/summary/by-work-package', authenticateToken, async (re
       LEFT JOIN op_work_packages wp ON te.work_package_id = wp.id
       LEFT JOIN op_projects p ON te.project_id = p.id
       ${whereClause}
-      GROUP BY wp.id, wp.wp_uuid, wp.subject, wp.wp_number, wp.estimated_hours, 
+      GROUP BY wp.id, wp.wp_uuid, wp.subject, wp.estimated_hours, 
                wp.spent_hours, wp.remaining_hours, p.project_uuid, p.name
       ORDER BY my_hours DESC
     `, params);
@@ -647,7 +647,7 @@ router.get('/time-entries/calendar/:year/:month', authenticateToken, async (req,
         te.spent_on,
         wp.wp_uuid,
         wp.subject as work_package_subject,
-        wp.wp_number,
+        wp.id as wp_number,
         p.project_uuid,
         p.name as project_name,
         a.name as activity_name
@@ -746,7 +746,7 @@ router.get('/time-entries/week/:year/:week', authenticateToken, async (req, res)
         te.spent_on,
         wp.wp_uuid,
         wp.subject as work_package_subject,
-        wp.wp_number,
+        wp.id as wp_number,
         p.project_uuid,
         p.name as project_name,
         a.name as activity_name
