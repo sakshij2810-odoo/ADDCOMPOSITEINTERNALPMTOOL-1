@@ -127,7 +127,10 @@ router.post("/upsert-roles", async (req, res) => {
 
     // Generate new UUID if not provided (for new roles)
     const finalRoleUuid = role_uuid || require('crypto').randomUUID();
+    // Generate role_value from role_name if not provided (lowercase, snake_case)
+    const finalRoleValue = role_value || role_name.toLowerCase().replace(/\s+/g, '_');
     console.log("📝 [SECURITY SERVICE] Final role_uuid:", finalRoleUuid);
+    console.log("📝 [SECURITY SERVICE] Final role_value:", finalRoleValue);
 
     const checkQuery = "SELECT role_uuid FROM user_roles WHERE role_uuid = $1";
     const checkResult = await pool.query(checkQuery, [finalRoleUuid]);
@@ -149,7 +152,7 @@ router.post("/upsert-roles", async (req, res) => {
       result = await pool.query(updateQuery, [
         finalRoleUuid,
         role_name,
-        role_value,
+        finalRoleValue,
         role_group,
         status,
         modified_by_uuid,
@@ -167,7 +170,7 @@ router.post("/upsert-roles", async (req, res) => {
       result = await pool.query(insertQuery, [
         finalRoleUuid,
         role_name,
-        role_value,
+        finalRoleValue,
         role_group,
         status,
         created_by_uuid,
