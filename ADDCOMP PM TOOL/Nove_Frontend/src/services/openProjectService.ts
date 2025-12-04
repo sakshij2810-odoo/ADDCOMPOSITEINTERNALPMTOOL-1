@@ -383,6 +383,255 @@ class OpenProjectService {
     const response = await this.api.delete(`/work-packages/${wpUuid}`);
     return response.data;
   }
+
+  async getTimeEntryActivities(): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/time-tracking/activities');
+    return response.data;
+  }
+
+  async createTimeEntryActivity(data: { name: string; position?: number; is_default?: boolean }): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/time-tracking/activities', data);
+    return response.data;
+  }
+
+  async getTimeEntries(params?: {
+    project_uuid?: string;
+    wp_uuid?: string;
+    from_date?: string;
+    to_date?: string;
+    my_entries_only?: string;
+    limit?: number;
+    offset?: number;
+    sort_by?: string;
+    sort_order?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/time-tracking/time-entries', { params });
+    return response.data;
+  }
+
+  async getTimeEntry(entryUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.get(`/time-tracking/time-entries/${entryUuid}`);
+    return response.data;
+  }
+
+  async createTimeEntry(data: {
+    wp_uuid?: string;
+    project_uuid?: string;
+    activity_id?: number;
+    hours: number;
+    comments?: string;
+    spent_on: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/time-tracking/time-entries', data);
+    return response.data;
+  }
+
+  async updateTimeEntry(entryUuid: string, data: {
+    activity_id?: number;
+    hours?: number;
+    comments?: string;
+    spent_on?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.put(`/time-tracking/time-entries/${entryUuid}`, data);
+    return response.data;
+  }
+
+  async deleteTimeEntry(entryUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.delete(`/time-tracking/time-entries/${entryUuid}`);
+    return response.data;
+  }
+
+  async getTimeEntrySummaryByDate(params?: {
+    from_date?: string;
+    to_date?: string;
+    my_entries_only?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/time-tracking/time-entries/summary/by-date', { params });
+    return response.data;
+  }
+
+  async getTimeEntrySummaryByProject(params?: {
+    from_date?: string;
+    to_date?: string;
+    my_entries_only?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/time-tracking/time-entries/summary/by-project', { params });
+    return response.data;
+  }
+
+  async getTimeCalendarData(year: number, month: number): Promise<ApiResponse<any>> {
+    const response = await this.api.get(`/time-tracking/time-entries/calendar/${year}/${month}`);
+    return response.data;
+  }
+
+  async getTimeWeekData(year: number, week: number): Promise<ApiResponse<any>> {
+    const response = await this.api.get(`/time-tracking/time-entries/week/${year}/${week}`);
+    return response.data;
+  }
+
+  async getCostTypes(): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/budgets/cost-types');
+    return response.data;
+  }
+
+  async createCostType(data: { name: string; unit?: string; unit_plural?: string; default_rate?: number }): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/budgets/cost-types', data);
+    return response.data;
+  }
+
+  async getCostEntries(params?: {
+    project_uuid?: string;
+    wp_uuid?: string;
+    from_date?: string;
+    to_date?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/budgets/cost-entries', { params });
+    return response.data;
+  }
+
+  async createCostEntry(data: {
+    wp_uuid?: string;
+    project_uuid?: string;
+    cost_type_id: number;
+    units: number;
+    cost_per_unit?: number;
+    comments?: string;
+    spent_on: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/budgets/cost-entries', data);
+    return response.data;
+  }
+
+  async updateCostEntry(entryUuid: string, data: Partial<{
+    cost_type_id: number;
+    units: number;
+    cost_per_unit: number;
+    comments: string;
+    spent_on: string;
+  }>): Promise<ApiResponse<any>> {
+    const response = await this.api.put(`/budgets/cost-entries/${entryUuid}`, data);
+    return response.data;
+  }
+
+  async deleteCostEntry(entryUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.delete(`/budgets/cost-entries/${entryUuid}`);
+    return response.data;
+  }
+
+  async getBudgets(params?: { project_uuid?: string; limit?: number; offset?: number }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/budgets/budgets', { params });
+    return response.data;
+  }
+
+  async getBudget(budgetUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.get(`/budgets/budgets/${budgetUuid}`);
+    return response.data;
+  }
+
+  async createBudget(data: {
+    project_uuid: string;
+    subject: string;
+    description?: string;
+    fixed_date?: string;
+    base_amount?: number;
+    labor_costs?: { user_uuid: string; hours: number; hourly_rate?: number }[];
+    unit_costs?: { cost_type_id: number; units: number; cost_per_unit?: number }[];
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/budgets/budgets', data);
+    return response.data;
+  }
+
+  async updateBudget(budgetUuid: string, data: Partial<{
+    subject: string;
+    description: string;
+    fixed_date: string;
+    base_amount: number;
+    labor_costs: { user_uuid: string; hours: number; hourly_rate?: number }[];
+    unit_costs: { cost_type_id: number; units: number; cost_per_unit?: number }[];
+  }>): Promise<ApiResponse<any>> {
+    const response = await this.api.put(`/budgets/budgets/${budgetUuid}`, data);
+    return response.data;
+  }
+
+  async deleteBudget(budgetUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.delete(`/budgets/budgets/${budgetUuid}`);
+    return response.data;
+  }
+
+  async getCostReport(params?: {
+    project_uuid?: string;
+    from_date?: string;
+    to_date?: string;
+    group_by?: 'project' | 'user' | 'work_package';
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.get('/budgets/cost-report', { params });
+    return response.data;
+  }
+
+  async getTeamMembers(params?: { project_uuid?: string; include_all?: string }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/team-planner/team-members', { params });
+    return response.data;
+  }
+
+  async getTeamWorkload(params?: {
+    user_uuids?: string;
+    project_uuid?: string;
+    start_date?: string;
+    view?: '1week' | '2weeks' | '4weeks' | '8weeks';
+    include_projects?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.get('/team-planner/workload', { params });
+    return response.data;
+  }
+
+  async getTeamCalendarData(params?: {
+    assignee_uuids?: string;
+    project_uuid?: string;
+    start_date?: string;
+    end_date?: string;
+    include_projects?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/team-planner/calendar-data', { params });
+    return response.data;
+  }
+
+  async scheduleWorkPackage(wpUuid: string, data: {
+    start_date?: string;
+    due_date?: string;
+    assigned_to_uuid?: string;
+  }): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.put(`/team-planner/work-packages/${wpUuid}/schedule`, data);
+    return response.data;
+  }
+
+  async getTeamCapacity(params: {
+    user_uuids?: string;
+    start_date: string;
+    end_date: string;
+    hours_per_day?: number;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.get('/team-planner/capacity', { params });
+    return response.data;
+  }
+
+  async getTeamPlannerViews(params?: { project_uuid?: string }): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/team-planner/views', { params });
+    return response.data;
+  }
+
+  async createTeamPlannerView(data: {
+    name: string;
+    project_uuid?: string;
+    filters?: Record<string, any>;
+    columns?: string[];
+    sort_by?: string;
+    is_public?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/team-planner/views', data);
+    return response.data;
+  }
 }
 
 export const openProjectService = new OpenProjectService();
