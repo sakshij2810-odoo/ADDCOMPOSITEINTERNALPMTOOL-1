@@ -41,9 +41,4 @@ export const defaultCommonState: ICommonState = {
       error: null,
     },
   },
-  projectStatuses: {
-    loading: ILoadState.idle,
-    data: [],
-    error: null,
-  },
 };

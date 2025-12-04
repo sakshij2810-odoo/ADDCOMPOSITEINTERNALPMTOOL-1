@@ -10,7 +10,6 @@ import {
   defaultServiceState,
   initialMessagesState,
   initialTemplateState,
-  initialProjectState,
 } from './child-reducers';
 
 import { defaultCommentState } from './child-reducers/comments';
@@ -45,9 +44,6 @@ export const defaultStoreState: IStoreState = {
   },
   dataManagement: {
     branch: defaultBranchState,
-  },
-  projects: {
-    projectsList: initialProjectState,
   },
   leads: {
     leads: {

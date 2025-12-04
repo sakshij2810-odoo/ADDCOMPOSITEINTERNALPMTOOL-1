@@ -37,11 +37,6 @@ export interface ICommonState {
       error: string | null;
     };
   };
-  projectStatuses: {
-    loading: ILoadState;
-    data: IStatusOption[];
-    error: string | null;
-  };
 }
 
 export interface IStatusOption {

@@ -10,7 +10,6 @@ import {
   generalReducer,
   loadingAndSnackbarReducer,
   messagesReducer,
-  projectsReducer,
   questionnaireReducer,
   securityReducer,
   servicesReducer,
@@ -43,8 +42,5 @@ export const root_reducer = combineReducers({
   }),
   dataManagement: combineReducers({
     branch: branchReducer,
-  }),
-  projects: combineReducers({
-    projectsList: projectsReducer,
   }),
 });

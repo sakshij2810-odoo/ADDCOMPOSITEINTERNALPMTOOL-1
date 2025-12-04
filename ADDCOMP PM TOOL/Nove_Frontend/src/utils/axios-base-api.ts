@@ -179,11 +179,6 @@ export const server_base_endpoints = {
     upsert_workflow_basic: '/api/v1/workflow/upsert-workflow-basic',
     upsert_workflow_all_definition: '/api/v1/workflow/get-workflow-all-definition',
   },
-  projects: {
-    upsert_project: '/api/v1/project',
-    get_projects: '/api/v1/project',
-    get_project_status: '/api/v1/project/statuses/list',
-  },
   template: {
     get_templates: '/api/v1/template/get-templates',
     edit_template: '/api/v1/template/edit-template',

@@ -107,39 +107,6 @@ model BranchOffices {
   @@map("branch_offices")
 }
 
-// From project-service
-model ProjectFact {
-  id                      String    @id @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
-  project_uuid            String    @unique @default(dbgenerated("(gen_random_uuid())::text")) @db.VarChar(255)
-  name                    String    @db.VarChar(255)
-  description             String?
-  status                  String    @default("PLANNING") @db.VarChar(50)
-  priority                String    @default("MEDIUM") @db.VarChar(50)
-  start_date              DateTime? @db.Timestamp(6)
-  end_date                DateTime? @db.Timestamp(6)
-  estimated_days          Int?
-  actual_days             Int?
-  budget                  Decimal?  @db.Decimal(15, 2)
-  actual_cost             Decimal?  @db.Decimal(15, 2)
-  client_uuid             String?   @db.VarChar(255)
-  client_name             String?   @db.VarChar(255)
-  project_manager_uuid    String?   @db.VarChar(255)
-  project_manager_name    String?   @db.VarChar(255)
-  google_drive_folder_id  String?   @db.VarChar(255)
-  google_calendar_id      String?   @db.VarChar(255)
-  google_chat_space_id    String?   @db.VarChar(255)
-  tags                    String[]
-  metadata                Json?
-  created_by_uuid         String?   @db.VarChar(255)
-  created_by_name         String?   @db.VarChar(255)
-  modified_by_uuid        String?   @db.VarChar(255)
-  modified_by_name        String?   @db.VarChar(255)
-  create_ts               DateTime  @default(now()) @db.Timestamp(6)
-  insert_ts               DateTime  @default(now()) @db.Timestamp(6)
-
-  @@map("project_fact")
-}
-
 // From security-service
 model ModuleSecurity {
   role_module_id              Int      @id @default(autoincrement())

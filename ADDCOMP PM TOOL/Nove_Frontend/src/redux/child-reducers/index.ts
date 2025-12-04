@@ -11,5 +11,4 @@ export * from './settings';
 export * from './data-management';
 export * from './messages';
 export * from './templates';
-export * from './projects';
 export * from './leads';

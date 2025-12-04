@@ -9,7 +9,6 @@ import type {
   IGeneralState,
   ILoadingAndSnackbarState,
   IMessagesState,
-  IProjectState,
   IQuestionnaireState,
   ISecurityState,
   IServiceState,
@@ -92,9 +91,6 @@ export interface IStoreState {
   };
   dataManagement: {
     branch: IBranchState;
-  };
-  projects: {
-    projectsList: IProjectState;
   };
   leads: ILeadsState;
 }
