@@ -47,6 +47,10 @@ import { openSnackbarDialog } from 'src/redux/child-reducers/loading-and-snackba
 import { openProjectService, Project, WorkPackage } from 'src/services/openProjectService';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { MuiFormFields } from 'src/mui-components';
+import { OpenProjectAutoSearch } from 'src/components/AutoCompleteSearches';
+import { useAuthContext } from 'src/auth/hooks';
+
+const TIMER_STORAGE_KEY_PREFIX = 'nove_time_tracker_timer_';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -157,31 +161,24 @@ const TimeEntryDialog: React.FC<{
   entry?: TimeEntry | null;
   selectedDate?: string;
   activities: Activity[];
-}> = ({ open, onClose, onSave, entry, selectedDate, activities }) => {
+  timerHours?: number;
+}> = ({ open, onClose, onSave, entry, selectedDate, activities, timerHours }) => {
   const [formData, setFormData] = useState<{
     hours: number;
     comments: string;
     activity_id: number | string;
     spent_on: string;
   }>({
-    hours: entry?.hours || 1,
+    hours: timerHours || entry?.hours || 1,
     comments: entry?.comments || '',
     activity_id: entry?.activity_id || '',
     spent_on: entry?.spent_on || selectedDate || formatDateKey(new Date()),
   });
   
-  const [projects, setProjects] = useState<Project[]>([]);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
-  const [loadingProjects, setLoadingProjects] = useState(false);
   const [loadingWorkPackages, setLoadingWorkPackages] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      fetchProjects();
-    }
-  }, [open]);
 
   useEffect(() => {
     if (entry) {
@@ -191,13 +188,15 @@ const TimeEntryDialog: React.FC<{
         activity_id: entry.activity_id || '',
         spent_on: entry.spent_on,
       });
-      if (entry.project_uuid) {
-        const proj = projects.find(p => p.project_uuid === entry.project_uuid);
-        setSelectedProject(proj || null);
+      if (entry.project_uuid && entry.project_name) {
+        setSelectedProject({
+          project_uuid: entry.project_uuid,
+          name: entry.project_name,
+        } as Project);
       }
     } else {
       setFormData({
-        hours: 1,
+        hours: timerHours || 1,
         comments: '',
         activity_id: activities.find(a => a.is_default)?.id || '',
         spent_on: selectedDate || formatDateKey(new Date()),
@@ -205,7 +204,7 @@ const TimeEntryDialog: React.FC<{
       setSelectedProject(null);
       setSelectedWorkPackage(null);
     }
-  }, [entry, selectedDate, activities, projects]);
+  }, [entry, selectedDate, activities, timerHours]);
 
   useEffect(() => {
     if (selectedProject?.project_uuid) {
@@ -215,20 +214,6 @@ const TimeEntryDialog: React.FC<{
       setSelectedWorkPackage(null);
     }
   }, [selectedProject]);
-
-  const fetchProjects = async () => {
-    setLoadingProjects(true);
-    try {
-      const response = await openProjectService.getProjects({ limit: 100, status: 'ACTIVE' });
-      if (response.success) {
-        setProjects(response.data || []);
-      }
-    } catch (error) {
-      console.error('Failed to fetch projects:', error);
-    } finally {
-      setLoadingProjects(false);
-    }
-  };
 
   const fetchWorkPackages = async (projectUuid: string) => {
     setLoadingWorkPackages(true);
@@ -258,27 +243,13 @@ const TimeEntryDialog: React.FC<{
       <DialogTitle>{entry ? 'Edit Time Entry' : 'Log Time'}</DialogTitle>
       <DialogContent>
         <Stack spacing={3} sx={{ mt: 2 }}>
-          <MuiFormFields.MuiAutocomplete
-            name="project"
+          <OpenProjectAutoSearch
             label="Project"
-            placeholder="Select a project"
+            placeholder="Search projects..."
             value={selectedProject}
-            onChange={(_, value) => setSelectedProject(value as Project | null)}
-            options={projects}
-            getOptionLabel={(option) => (option as Project).name || ''}
-            loading={loadingProjects}
-            renderOption={(props, option) => (
-              <li {...props}>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <Avatar
-                    sx={{ width: 24, height: 24, bgcolor: stringToColor((option as Project).name), fontSize: 12 }}
-                  >
-                    {(option as Project).name.charAt(0)}
-                  </Avatar>
-                  <Typography variant="body2">{(option as Project).name}</Typography>
-                </Stack>
-              </li>
-            )}
+            onChange={(project) => setSelectedProject(project)}
+            width="100%"
+            status="all"
           />
           
           <MuiFormFields.MuiAutocomplete
@@ -361,6 +332,7 @@ const TimeEntryDialog: React.FC<{
 
 export const TimeTrackingView: React.FC = () => {
   const dispatch = useDispatch();
+  const { user } = useAuthContext();
   const [viewMode, setViewMode] = useState<'month' | 'week'>('month');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [calendarData, setCalendarData] = useState<CalendarData | null>(null);
@@ -370,10 +342,54 @@ export const TimeTrackingView: React.FC = () => {
   const [selectedEntry, setSelectedEntry] = useState<TimeEntry | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [timerRunning, setTimerRunning] = useState(false);
+  const [timerStartTime, setTimerStartTime] = useState<number | null>(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
+  const [timerHoursForDialog, setTimerHoursForDialog] = useState<number | undefined>(undefined);
 
   const currentYear = currentDate.getFullYear();
   const currentMonth = currentDate.getMonth() + 1;
+
+  const timerStorageKey = useMemo(() => 
+    user?.user_uuid ? `${TIMER_STORAGE_KEY_PREFIX}${user.user_uuid}` : null
+  , [user?.user_uuid]);
+
+  // Load timer state from localStorage on mount (scoped per user)
+  useEffect(() => {
+    if (!timerStorageKey) return;
+    
+    try {
+      const savedTimer = localStorage.getItem(timerStorageKey);
+      if (savedTimer) {
+        const { startTime, running } = JSON.parse(savedTimer);
+        if (running && startTime) {
+          const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+          setTimerStartTime(startTime);
+          setTimerSeconds(elapsedSeconds);
+          setTimerRunning(true);
+        }
+      }
+    } catch (error) {
+      console.error('Error loading timer state:', error);
+    }
+  }, [timerStorageKey]);
+
+  // Save timer state to localStorage when it changes (scoped per user)
+  useEffect(() => {
+    if (!timerStorageKey) return;
+    
+    try {
+      if (timerRunning && timerStartTime) {
+        localStorage.setItem(timerStorageKey, JSON.stringify({
+          startTime: timerStartTime,
+          running: true,
+        }));
+      } else {
+        localStorage.removeItem(timerStorageKey);
+      }
+    } catch (error) {
+      console.error('Error saving timer state:', error);
+    }
+  }, [timerRunning, timerStartTime, timerStorageKey]);
 
   const fetchCalendarData = useCallback(async () => {
     setLoading(true);
@@ -403,13 +419,14 @@ export const TimeTrackingView: React.FC = () => {
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (timerRunning) {
+    if (timerRunning && timerStartTime) {
       interval = setInterval(() => {
-        setTimerSeconds((prev) => prev + 1);
+        const elapsedSeconds = Math.floor((Date.now() - timerStartTime) / 1000);
+        setTimerSeconds(elapsedSeconds);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [timerRunning]);
+  }, [timerRunning, timerStartTime]);
 
   const handlePrevMonth = () => {
     setCurrentDate(new Date(currentYear, currentMonth - 2, 1));
@@ -484,18 +501,35 @@ export const TimeTrackingView: React.FC = () => {
   };
 
   const handleStartTimer = () => {
-    setTimerRunning(true);
+    const now = Date.now();
+    setTimerStartTime(now);
     setTimerSeconds(0);
+    setTimerRunning(true);
+    dispatch(openSnackbarDialog({ variant: 'info', message: 'Timer started. It will keep running even if you navigate away.' }));
   };
 
   const handleStopTimer = () => {
     setTimerRunning(false);
-    const hours = Math.round((timerSeconds / 3600) * 4) / 4;
+    setTimerStartTime(null);
+    
+    // Calculate hours from timer (round to nearest 0.25 hour, minimum 0.25 if any time tracked)
+    const hours = timerSeconds >= 60 ? Math.max(0.25, Math.round((timerSeconds / 3600) * 4) / 4) : 0;
+    
     if (hours > 0) {
+      // Set the timer hours for dialog to pre-fill
+      setTimerHoursForDialog(hours);
       setSelectedDate(formatDateKey(new Date()));
       setSelectedEntry(null);
       setDialogOpen(true);
+    } else {
+      dispatch(openSnackbarDialog({ variant: 'warning', message: 'Timer was less than 1 minute. No time entry created.' }));
+      setTimerSeconds(0);
     }
+  };
+
+  const handleDialogClose = () => {
+    setDialogOpen(false);
+    setTimerHoursForDialog(undefined);
   };
 
   const formatTimer = (seconds: number): string => {
@@ -547,6 +581,7 @@ export const TimeTrackingView: React.FC = () => {
                 variant="contained"
                 startIcon={<AddIcon />}
                 onClick={() => {
+                  setTimerHoursForDialog(undefined);
                   setSelectedDate(formatDateKey(new Date()));
                   setSelectedEntry(null);
                   setDialogOpen(true);
@@ -805,11 +840,12 @@ export const TimeTrackingView: React.FC = () => {
 
         <TimeEntryDialog
           open={dialogOpen}
-          onClose={() => setDialogOpen(false)}
+          onClose={handleDialogClose}
           onSave={handleSaveEntry}
           entry={selectedEntry}
           selectedDate={selectedDate || undefined}
           activities={activities}
+          timerHours={timerHoursForDialog}
         />
       </Stack>
     </Container>

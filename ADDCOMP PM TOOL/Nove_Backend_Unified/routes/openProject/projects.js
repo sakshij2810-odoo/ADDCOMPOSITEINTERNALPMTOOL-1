@@ -110,10 +110,11 @@ router.get('/', authenticateToken, async (req, res) => {
     }
     
     if (status && status !== 'all') {
-      params.push(status);
-      query += ` AND p.status = $${params.length}`;
-      countParams.push(status);
-      countWhere += ` AND p.status = $${countParams.length}`;
+      const normalizedStatus = status.toLowerCase();
+      params.push(normalizedStatus);
+      query += ` AND LOWER(p.status) = $${params.length}`;
+      countParams.push(normalizedStatus);
+      countWhere += ` AND LOWER(p.status) = $${countParams.length}`;
     }
     
     if (search) {

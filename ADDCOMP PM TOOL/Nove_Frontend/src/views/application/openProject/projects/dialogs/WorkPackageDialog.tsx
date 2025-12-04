@@ -126,7 +126,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       const response = await openProjectService.getProjects({
         search,
         limit: 20,
-        status: 'ACTIVE',
+        status: 'active',
       });
       if (response.success) {
         setProjectOptions(response.data || []);
