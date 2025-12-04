@@ -14,7 +14,7 @@ The system uses a modular monolith backend (Express.js), a React-based frontend,
 
 ### Backend (Modular Monolith)
 
-The backend (`Nove_Backend_Unified`) is a unified Express.js application handling authentication, user management, project lifecycle, task generation, company information, leads, analytics, security, conversations, and Google Workspace integration. Database access uses `pg Pool` directly. The OpenProject module foundation includes 45 database tables and automatic database initialization. Key modules like Projects, Work Packages, and Work Package Detail View are complete, featuring full CRUD, DataTableV2 pattern, filtering, sorting, and comprehensive detail views. Project details include a dual navigation system (global sidebar, project-specific tabs) and an Activities API for project lifecycle events.
+The backend (`Nove_Backend_Unified`) is a unified Express.js application handling authentication, user management, project lifecycle, task generation, company information, analytics, security, conversations, and Google Workspace integration. Database access uses `pg Pool` directly. The OpenProject module foundation includes 45 database tables and automatic database initialization. Key modules like Projects, Work Packages, and Work Package Detail View are complete, featuring full CRUD, DataTableV2 pattern, filtering, sorting, and comprehensive detail views. Project details include a dual navigation system (global sidebar, project-specific tabs) and an Activities API for project lifecycle events.
 
 ### Database Design
 
@@ -48,6 +48,14 @@ Assignee dropdowns in work packages **must show only project members**, not all 
 ### Security Implementation
 
 Authentication uses JWT tokens with Google OAuth 2.0. Authorization is handled via Role-Based Access Control (RBAC). Security features include CORS protection, rate limiting, and request validation.
+
+#### Module Security (CRITICAL)
+
+The security module uses `module_security` table to store module access permissions per role. Key features:
+- **32 Default Modules**: Including OpenProject modules (Projects, Work Packages, Gantt Charts, Team Planner, Boards, Time & Costs, Members, Activity), Dashboard modules, and legacy modules
+- **Auto-population**: When editing a role, missing modules are automatically added with default permissions (all disabled)
+- **Module Keys**: Defined in `src/constants/enums.ts` as `MODULE_KEYS` enum with format `"ModuleName|SubmoduleName|TableName"`
+- **Backend Endpoint**: `/api/v1/security/get-role-module-content-access-permission` returns role permissions with auto-populated missing modules
 
 ### API Features
 

@@ -49,12 +49,11 @@ export const fetchSecurityGroupAsync = createAsyncThunk<IFetchSecurityGroupAsync
                 url = `/security/get-role-module-content-access-permission?role_uuid=${role_uuid}`;
             }
             const res = await axios_base_api.get(url);
-            const data: ISecurityGroup[] = role_uuid
-                ? res.data.data.data
-                : res.data.data;
-            const roleName = role_uuid ? res.data.data.role_name : null;
-            const roleGroup = role_uuid ? res.data.data.role_group : null;
-            const roleStatus = role_uuid ? res.data.data.status : "ACTIVE";
+            const responseData = res.data.data;
+            const data: ISecurityGroup[] = responseData.data;
+            const roleName = responseData.role_name ?? null;
+            const roleGroup = responseData.role_group ?? null;
+            const roleStatus = responseData.status ?? "ACTIVE";
 
             if (data.length > 0) {
                 const nested = createNestedSecurityGroup(data);

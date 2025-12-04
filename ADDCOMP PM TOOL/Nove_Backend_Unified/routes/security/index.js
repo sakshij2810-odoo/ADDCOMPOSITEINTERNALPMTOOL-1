@@ -239,6 +239,52 @@ router.post("/upsert-role-group", async (req, res) => {
   }
 });
 
+const DEFAULT_MODULES = [
+  { module_name: 'COMPANY INFORMATION', submodule_name: 'COMPANY INFORMATION', table_name: 'LATEST_COMPANY_INFORMATION', module_key: 'COMPANY_INFORMATION' },
+  { module_name: 'Data Management', submodule_name: 'Branch', table_name: 'LATEST_BRANCH', module_key: 'BRANCH' },
+  { module_name: 'Data Management', submodule_name: 'Zone', table_name: 'ZONE', module_key: 'ZONE' },
+  { module_name: 'Users', submodule_name: 'Users', table_name: 'LATEST_USER', module_key: 'USERS' },
+  { module_name: 'Users', submodule_name: 'Change Role', table_name: 'CHANGE_ROLE', module_key: 'USERS_CHANGE_ROLE' },
+  { module_name: 'Security', submodule_name: 'Security', table_name: 'ROLE_MODULE', module_key: 'SECURITY' },
+  { module_name: 'Security', submodule_name: 'Role Group', table_name: 'LATEST_ROLE_GROUP', module_key: 'ROLE_GROUP' },
+  { module_name: 'Tasks', submodule_name: 'Taskboard', table_name: 'LATEST_TASKS', module_key: 'TASKBOARD' },
+  { module_name: 'CUSTOMER', submodule_name: 'CUSTOMER', table_name: 'LATEST_CUSTOMER_PR', module_key: 'CUSTOMERS' },
+  { module_name: 'CUSTOMER', submodule_name: 'Services', table_name: 'LATEST_CUSTOMER_SERVICE', module_key: 'CUSTOMER_SERVICES' },
+  { module_name: 'CUSTOMER', submodule_name: 'Invoice and Payment', table_name: 'LATEST_CUSTOMER_INVOICE', module_key: 'CUSTOMER_INVOICE_AND_PAYMENT' },
+  { module_name: 'Service', submodule_name: 'Service', table_name: 'LATEST_SERVICES', module_key: 'SERVICE' },
+  { module_name: 'CONVERSATION', submodule_name: 'Conversation', table_name: 'LATEST_CONVERSATION', module_key: 'CONVERSATION' },
+  { module_name: 'CONVERSATION', submodule_name: 'Chat Messages', table_name: 'LATEST_MESSAGES', module_key: 'CHAT_MESSAGES' },
+  { module_name: 'Settings', submodule_name: 'Template', table_name: 'LATEST_TEMPLATES', module_key: 'SETTING_TEMPLATE' },
+  { module_name: 'Settings', submodule_name: 'Workflow', table_name: 'LATEST_CUSTOMER_AUTOMATION', module_key: 'SETTING_CUSTOMER_AUTOMATION' },
+  { module_name: 'Calendar', submodule_name: 'Calendar', table_name: 'LATEST_CALENDAR', module_key: 'CALENDAR' },
+  { module_name: 'Files', submodule_name: 'Files', table_name: 'LATEST_FILES', module_key: 'FILES' },
+  { module_name: 'Documents', submodule_name: 'Documents', table_name: 'LATEST_DOCUMENTS', module_key: 'DOCUMENTS' },
+  { module_name: 'Notifications', submodule_name: 'Notifications', table_name: 'LATEST_NOTIFICATIONS', module_key: 'NOTIFICATIONS' },
+  { module_name: 'OpenProject', submodule_name: 'Projects', table_name: 'OP_PROJECTS', module_key: 'OPENPROJECT_PROJECTS' },
+  { module_name: 'OpenProject', submodule_name: 'Work Packages', table_name: 'OP_WORK_PACKAGES', module_key: 'OPENPROJECT_WORK_PACKAGES' },
+  { module_name: 'OpenProject', submodule_name: 'Gantt Charts', table_name: 'OP_WORK_PACKAGES', module_key: 'OPENPROJECT_GANTT' },
+  { module_name: 'OpenProject', submodule_name: 'Team Planner', table_name: 'OP_WORK_PACKAGES', module_key: 'OPENPROJECT_TEAM_PLANNER' },
+  { module_name: 'OpenProject', submodule_name: 'Boards', table_name: 'OP_BOARDS', module_key: 'OPENPROJECT_BOARDS' },
+  { module_name: 'OpenProject', submodule_name: 'Time & Costs', table_name: 'OP_TIME_ENTRIES', module_key: 'OPENPROJECT_TIME_COSTS' },
+  { module_name: 'OpenProject', submodule_name: 'Members', table_name: 'OP_MEMBERS', module_key: 'OPENPROJECT_MEMBERS' },
+  { module_name: 'OpenProject', submodule_name: 'Activity', table_name: 'OP_ACTIVITIES', module_key: 'OPENPROJECT_ACTIVITY' },
+  { module_name: 'Meetings', submodule_name: 'Meetings', table_name: 'LATEST_MEETINGS', module_key: 'MEETINGS' },
+  { module_name: 'Dashboard', submodule_name: 'Projects Dashboard', table_name: 'DASHBOARD_PROJECTS', module_key: 'DASHBOARD_PROJECTS' },
+  { module_name: 'Dashboard', submodule_name: 'Workpackages Dashboard', table_name: 'DASHBOARD_WORKPACKAGES', module_key: 'DASHBOARD_WORKPACKAGES' },
+  { module_name: 'My Time Tracking', submodule_name: 'Time Tracking', table_name: 'OP_TIME_ENTRIES', module_key: 'MY_TIME_TRACKING' },
+];
+
+function normalizeModuleKey(moduleName, submoduleName) {
+  return `${moduleName.toLowerCase()}|${submoduleName.toLowerCase()}`;
+}
+
+function generateUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
 router.get("/get-role-module-content-access-permission", async (req, res) => {
   try {
     console.log(
@@ -250,9 +296,51 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
     const { role_uuid } = req.query;
 
     if (!role_uuid) {
-      return res
-        .status(400)
-        .json(createApiError("BAD_REQUEST", "role_uuid is required"));
+      console.log("📋 [SECURITY SERVICE] No role_uuid provided, returning default module structure for new role");
+      const defaultModules = DEFAULT_MODULES.map(mod => ({
+        role_module_uuid: null,
+        module_uuid: generateUUID(),
+        module_name: mod.module_name,
+        submodule_name: mod.submodule_name,
+        table_name: mod.table_name,
+        module_key: mod.module_key,
+        map_column_user_uuid: ["created_by_uuid", "modified_by_uuid"],
+        column_relation_options: [
+          {
+            api: "/user/get-user",
+            field: "email",
+            value: "user_uuid",
+            column_key: "user_uuid",
+            column_label: "User",
+          },
+          {
+            api: "/user/get-branch",
+            field: "branch_name",
+            value: "branch_uuid",
+            column_key: "branch_uuid",
+            column_label: "Branch",
+          },
+        ],
+        role_uuid: null,
+        show_module: 0,
+        view_access: 0,
+        edit_access: 0,
+        send_sms: 0,
+        send_mail: 0,
+        send_whatsapp: 0,
+        send_call: 0,
+        filter_values: {},
+        status: "ACTIVE",
+      }));
+
+      console.log(`📊 [SECURITY SERVICE] Returning ${defaultModules.length} default modules for new role creation`);
+      const responseData = {
+        role_name: null,
+        role_group: null,
+        status: "ACTIVE",
+        data: defaultModules,
+      };
+      return res.json(createApiResponse(true, responseData));
     }
 
     const roleQuery = `
@@ -281,6 +369,7 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
         module_name,
         submodule_name,
         table_name,
+        module_key,
         map_column_user_uuid,
         column_relation_options,
         role_uuid,
@@ -304,21 +393,57 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
       `📊 [SECURITY SERVICE] Found ${moduleResult.rows.length} module permissions for role ${role.role_name}`
     );
 
-    const responseData = {
-      role_name: role.role_name,
-      role_group: role.role_group,
-      status: role.status,
-      data: moduleResult.rows.map((row) => ({
-        role_module_uuid: row.role_module_uuid,
-        module_uuid: row.module_uuid,
-        module_name: row.module_name,
-        submodule_name: row.submodule_name,
-        table_name: row.table_name,
-        map_column_user_uuid: row.map_column_user_uuid || [
-          "created_by_uuid",
-          "modified_by_uuid",
-        ],
-        column_relation_options: row.column_relation_options || [
+    const existingModules = moduleResult.rows.map((row) => ({
+      role_module_uuid: row.role_module_uuid,
+      module_uuid: row.module_uuid,
+      module_name: row.module_name,
+      submodule_name: row.submodule_name,
+      table_name: row.table_name,
+      module_key: row.module_key,
+      map_column_user_uuid: row.map_column_user_uuid || [
+        "created_by_uuid",
+        "modified_by_uuid",
+      ],
+      column_relation_options: row.column_relation_options || [
+        {
+          api: "/user/get-user",
+          field: "email",
+          value: "user_uuid",
+          column_key: "user_uuid",
+          column_label: "User",
+        },
+        {
+          api: "/user/get-branch",
+          field: "branch_name",
+          value: "branch_uuid",
+          column_key: "branch_uuid",
+          column_label: "Branch",
+        },
+      ],
+      role_uuid: row.role_uuid,
+      show_module: row.show_module,
+      view_access: row.view_access,
+      edit_access: row.edit_access,
+      send_sms: row.send_sms,
+      send_mail: row.send_mail,
+      send_whatsapp: row.send_whatsapp,
+      send_call: row.send_call,
+      filter_values: row.filter_values || {},
+      status: row.status,
+    }));
+
+    const existingKeys = new Set(existingModules.map(m => normalizeModuleKey(m.module_name, m.submodule_name)));
+    const missingModules = DEFAULT_MODULES
+      .filter(mod => !existingKeys.has(normalizeModuleKey(mod.module_name, mod.submodule_name)))
+      .map(mod => ({
+        role_module_uuid: null,
+        module_uuid: generateUUID(),
+        module_name: mod.module_name,
+        submodule_name: mod.submodule_name,
+        table_name: mod.table_name,
+        module_key: mod.module_key,
+        map_column_user_uuid: ["created_by_uuid", "modified_by_uuid"],
+        column_relation_options: [
           {
             api: "/user/get-user",
             field: "email",
@@ -334,17 +459,29 @@ router.get("/get-role-module-content-access-permission", async (req, res) => {
             column_label: "Branch",
           },
         ],
-        role_uuid: row.role_uuid,
-        show_module: row.show_module,
-        view_access: row.view_access,
-        edit_access: row.edit_access,
-        send_sms: row.send_sms,
-        send_mail: row.send_mail,
-        send_whatsapp: row.send_whatsapp,
-        send_call: row.send_call,
-        filter_values: row.filter_values || {},
-        status: row.status,
-      })),
+        role_uuid: role_uuid,
+        show_module: 0,
+        view_access: 0,
+        edit_access: 0,
+        send_sms: 0,
+        send_mail: 0,
+        send_whatsapp: 0,
+        send_call: 0,
+        filter_values: {},
+        status: "ACTIVE",
+      }));
+
+    const allModules = [...existingModules, ...missingModules];
+
+    if (missingModules.length > 0) {
+      console.log(`📊 [SECURITY SERVICE] Added ${missingModules.length} missing modules to role permissions`);
+    }
+
+    const responseData = {
+      role_name: role.role_name,
+      role_group: role.role_group,
+      status: role.status,
+      data: allModules,
     };
 
     res.json(createApiResponse(true, responseData));
