@@ -92,9 +92,6 @@ app.get("/health", (req, res) => {
 
 app.use("/api/v1/authentication", require(path.join(backendPath, "routes/auth")));
 app.use("/api/v1/user", require(path.join(backendPath, "routes/users")));
-app.use("/api/v1/project", require(path.join(backendPath, "routes/projects")));
-app.use("/api/v1/task", require(path.join(backendPath, "routes/tasks")));
-app.use("/api/v1/tasks", require(path.join(backendPath, "routes/tasks")));
 app.use("/api/v1/general", require(path.join(backendPath, "routes/company")));
 app.use("/api/v1/companyInformation", require(path.join(backendPath, "routes/company")));
 app.use("/api/v1/branch", require(path.join(backendPath, "routes/company")));
@@ -103,7 +100,6 @@ app.use("/api/v1/departments", require(path.join(backendPath, "routes/company"))
 app.use("/api/v1/roles", require(path.join(backendPath, "routes/company")));
 app.use("/api/v1/security", require(path.join(backendPath, "routes/security")));
 app.use("/api/v1/approval", require(path.join(backendPath, "routes/approval")));
-app.use("/api/v1/lead", require(path.join(backendPath, "routes/leads")));
 app.use("/api/v1/analytics", require(path.join(backendPath, "routes/analytics")));
 app.use("/api/v1/conversation", require(path.join(backendPath, "routes/conversations")));
 app.use("/api/v1/google", require(path.join(backendPath, "routes/google")));
