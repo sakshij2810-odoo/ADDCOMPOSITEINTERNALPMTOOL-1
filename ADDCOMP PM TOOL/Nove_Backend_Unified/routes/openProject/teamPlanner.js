@@ -46,6 +46,9 @@ router.get('/team-members', authenticateToken, async (req, res) => {
   const pool = getPool();
   const { project_uuid, include_all = 'false' } = req.query;
   
+  console.log('📋 [TEAM PLANNER] Get team members request received');
+  console.log('📋 [TEAM PLANNER] Query params:', { project_uuid, include_all });
+  
   try {
     let query;
     let params = [];
@@ -92,9 +95,10 @@ router.get('/team-members', authenticateToken, async (req, res) => {
     
     const result = await pool.query(query, params);
     
-    res.json(createApiResponse(result.rows, 'Team members fetched successfully'));
+    console.log(`✅ [TEAM PLANNER] Team members fetched: ${result.rows.length} users`);
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
-    console.error('Error fetching team members:', error);
+    console.error('❌ [TEAM PLANNER] Error fetching team members:', error);
     res.status(500).json(createApiError('Failed to fetch team members', error.message));
   }
 });
@@ -236,14 +240,14 @@ router.get('/workload', authenticateToken, async (req, res) => {
       currentDate.setDate(currentDate.getDate() + 1);
     }
     
-    res.json(createApiResponse({
+    res.json(createApiResponse(true, {
       view,
       start_date: formatDateForResponse(start),
       end_date: formatDateForResponse(new Date(end.getTime() - 86400000)),
       days,
       assignees: Object.values(workloadByAssignee),
       total_work_packages: result.rows.length
-    }, 'Workload data fetched successfully'));
+    }));
   } catch (error) {
     console.error('Error fetching workload:', error);
     res.status(500).json(createApiError('Failed to fetch workload', error.message));
@@ -352,7 +356,7 @@ router.get('/calendar-data', authenticateToken, async (req, res) => {
       }
     }));
     
-    res.json(createApiResponse(calendarEvents, 'Calendar data fetched successfully'));
+    res.json(createApiResponse(true, calendarEvents));
   } catch (error) {
     console.error('Error fetching calendar data:', error);
     res.status(500).json(createApiError('Failed to fetch calendar data', error.message));
@@ -426,7 +430,7 @@ router.put('/work-packages/:wp_uuid/schedule', authenticateToken, async (req, re
       due_date: formatDateForResponse(wp.due_date)
     };
     
-    res.json(createApiResponse(formattedWp, 'Work package scheduled successfully'));
+    res.json(createApiResponse(true, formattedWp));
   } catch (error) {
     console.error('Error scheduling work package:', error);
     res.status(500).json(createApiError('Failed to schedule work package', error.message));
@@ -528,7 +532,7 @@ router.get('/capacity', authenticateToken, async (req, res) => {
       });
     }
     
-    res.json(createApiResponse({
+    res.json(createApiResponse(true, {
       start_date,
       end_date,
       hours_per_day: parseFloat(hours_per_day),
@@ -540,7 +544,7 @@ router.get('/capacity', authenticateToken, async (req, res) => {
           ? Math.round(capacityData.reduce((sum, c) => sum + c.utilization_percent, 0) / capacityData.length * 10) / 10
           : 0
       }
-    }, 'Capacity data fetched successfully'));
+    }));
   } catch (error) {
     console.error('Error fetching capacity:', error);
     res.status(500).json(createApiError('Failed to fetch capacity', error.message));
@@ -587,7 +591,7 @@ router.get('/views', authenticateToken, async (req, res) => {
       ORDER BY q.is_starred DESC, q.name ASC
     `, params);
     
-    res.json(createApiResponse(result.rows, 'Team planner views fetched successfully'));
+    res.json(createApiResponse(true, result.rows));
   } catch (error) {
     console.error('Error fetching team planner views:', error);
     res.status(500).json(createApiError('Failed to fetch team planner views', error.message));
@@ -638,7 +642,7 @@ router.post('/views', authenticateToken, async (req, res) => {
       is_public
     ]);
     
-    res.status(201).json(createApiResponse(result.rows[0], 'Team planner view created successfully'));
+    res.status(201).json(createApiResponse(true, result.rows[0]));
   } catch (error) {
     console.error('Error creating team planner view:', error);
     res.status(500).json(createApiError('Failed to create team planner view', error.message));

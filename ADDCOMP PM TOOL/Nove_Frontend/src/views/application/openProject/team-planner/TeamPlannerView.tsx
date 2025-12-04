@@ -22,8 +22,6 @@ import {
   ToggleButtonGroup,
   CircularProgress,
   LinearProgress,
-  Autocomplete,
-  TextField,
 } from '@mui/material';
 import {
   Group as TeamIcon,
@@ -41,6 +39,7 @@ import { useDispatch } from 'react-redux';
 import { openSnackbarDialog } from 'src/redux/child-reducers/loading-and-snackbar/loading-and-snackbar.reducer';
 import { openProjectService } from 'src/services/openProjectService';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -431,12 +430,17 @@ export const TeamPlannerView: React.FC = () => {
         openProjectService.getTeamMembers({ include_all: 'true' }),
       ]);
 
+      console.log('[TEAM PLANNER] Workload Response:', workloadResponse);
+      console.log('[TEAM PLANNER] Members Response:', membersResponse);
+      
       if (workloadResponse.success) {
         setWorkloadData(workloadResponse.data);
       }
       if (membersResponse.success && Array.isArray(membersResponse.data)) {
+        console.log('[TEAM PLANNER] Setting team members:', membersResponse.data.length);
         setTeamMembers(membersResponse.data);
       } else {
+        console.log('[TEAM PLANNER] Members response not valid, setting empty:', membersResponse);
         setTeamMembers([]);
       }
     } catch (error) {
@@ -493,12 +497,6 @@ export const TeamPlannerView: React.FC = () => {
     setStartDate(getMondayOfWeek(new Date()));
   };
 
-  const handleAddMember = (member: TeamMember) => {
-    if (!selectedMembers.includes(member.user_uuid)) {
-      setSelectedMembers([...selectedMembers, member.user_uuid]);
-    }
-  };
-
   const handleRemoveMember = (userUuid: string) => {
     setSelectedMembers(selectedMembers.filter(id => id !== userUuid));
   };
@@ -548,10 +546,6 @@ export const TeamPlannerView: React.FC = () => {
       setDragOverDate(null);
     }
   };
-
-  const availableMembers = Array.isArray(teamMembers) 
-    ? teamMembers.filter(m => !selectedMembers.includes(m.user_uuid))
-    : [];
 
   const today = formatDateKey(new Date());
 
@@ -611,36 +605,24 @@ export const TeamPlannerView: React.FC = () => {
                   ))}
                 </ToggleButtonGroup>
 
-                <Autocomplete
-                  size="small"
-                  options={availableMembers}
-                  getOptionLabel={(option) => option.full_name}
-                  onChange={(_, value) => value && handleAddMember(value)}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      placeholder="Add assignee"
-                      sx={{ width: 200 }}
-                      InputProps={{
-                        ...params.InputProps,
-                        startAdornment: <PersonAdd fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />,
-                      }}
-                    />
-                  )}
-                  renderOption={(props, option) => (
-                    <li {...props}>
-                      <Stack direction="row" spacing={1} alignItems="center">
-                        <Avatar
-                          src={option.photo}
-                          sx={{ width: 24, height: 24, bgcolor: stringToColor(option.full_name), fontSize: 12 }}
-                        >
-                          {option.full_name.charAt(0)}
-                        </Avatar>
-                        <Typography variant="body2">{option.full_name}</Typography>
-                      </Stack>
-                    </li>
-                  )}
-                />
+                <Box sx={{ width: 250 }}>
+                  <UserAutoSearchMultiSelect
+                    value={selectedMembers.map(uuid => {
+                      const member = teamMembers.find(m => m.user_uuid === uuid);
+                      return {
+                        user_uuid: uuid,
+                        user_name: member?.full_name || 'Unknown',
+                        user_email: member?.email || '',
+                      };
+                    })}
+                    onSelect={(users) => {
+                      setSelectedMembers(users.map(u => u.user_uuid));
+                    }}
+                    placeholder="Add assignee..."
+                    mode="button"
+                    buttonLabel="Add assignee"
+                  />
+                </Box>
               </Stack>
             </Stack>
 
