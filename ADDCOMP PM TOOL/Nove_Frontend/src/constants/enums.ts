@@ -61,7 +61,12 @@ export enum MODULE_KEYS {
 
   DASHBOARD_PROJECTS = "Dashboard|Projects Dashboard|DASHBOARD_PROJECTS",
   DASHBOARD_WORKPACKAGES = "Dashboard|Workpackages Dashboard|DASHBOARD_WORKPACKAGES",
-  MY_TIME_TRACKING = "My Time Tracking|Time Tracking|OP_TIME_ENTRIES"
+  MY_TIME_TRACKING = "My Time Tracking|Time Tracking|OP_TIME_ENTRIES",
+
+  DASHBOARD = "Dashboard|Dashboard|DASHBOARD",
+  FILE_MANAGER = "Files|File Manager|LATEST_FILES",
+  ADMIN_PANEL = "Administration|Admin Panel|ADMIN_PANEL",
+  MOBILE_SDK = "Administration|Mobile SDK|MOBILE_SDK"
 }
 
 export enum FILE_UPLOAD_KEYS {
