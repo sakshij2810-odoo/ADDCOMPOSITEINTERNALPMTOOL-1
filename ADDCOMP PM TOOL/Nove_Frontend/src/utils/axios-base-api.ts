@@ -95,6 +95,7 @@ export const server_base_endpoints = {
     upsert_roles: '/api/v1/security/upsert-roles',
     get_role_groups: '/api/v1/security/get-role-group',
     upsert_role_group: '/api/v1/security/upsert-role-group',
+    get_rmcap: '/api/v1/security/get-role-module-content-access-permission',
     upsert_rmcap: '/api/v1/security/upsert-role-module-content-access-permission',
   },
   questionnaire: {

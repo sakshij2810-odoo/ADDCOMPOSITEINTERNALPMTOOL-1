@@ -44,9 +44,9 @@ interface IFetchSecurityGroupAsync {
 export const fetchSecurityGroupAsync = createAsyncThunk<IFetchSecurityGroupAsync, string | undefined>(
     'security/fetchSecurityGroupAsync', async (role_uuid, thunkAPI) => {
         try {
-            let url = "/security/get-role-module-content-access-permission";
+            let url = server_base_endpoints.security.get_rmcap;
             if (role_uuid) {
-                url = `/security/get-role-module-content-access-permission?role_uuid=${role_uuid}`;
+                url = `${server_base_endpoints.security.get_rmcap}?role_uuid=${role_uuid}`;
             }
             const res = await axios_base_api.get(url);
             const responseData = res.data.data;
