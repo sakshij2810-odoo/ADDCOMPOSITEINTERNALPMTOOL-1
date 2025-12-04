@@ -125,8 +125,12 @@ router.post("/upsert-roles", async (req, res) => {
       modified_by_name,
     } = req.body;
 
+    // Generate new UUID if not provided (for new roles)
+    const finalRoleUuid = role_uuid || require('crypto').randomUUID();
+    console.log("📝 [SECURITY SERVICE] Final role_uuid:", finalRoleUuid);
+
     const checkQuery = "SELECT role_uuid FROM user_roles WHERE role_uuid = $1";
-    const checkResult = await pool.query(checkQuery, [role_uuid]);
+    const checkResult = await pool.query(checkQuery, [finalRoleUuid]);
 
     let result;
     if (checkResult.rows.length > 0) {
@@ -143,7 +147,7 @@ router.post("/upsert-roles", async (req, res) => {
         RETURNING *
       `;
       result = await pool.query(updateQuery, [
-        role_uuid,
+        finalRoleUuid,
         role_name,
         role_value,
         role_group,
@@ -161,7 +165,7 @@ router.post("/upsert-roles", async (req, res) => {
         RETURNING *
       `;
       result = await pool.query(insertQuery, [
-        role_uuid,
+        finalRoleUuid,
         role_name,
         role_value,
         role_group,
@@ -169,7 +173,7 @@ router.post("/upsert-roles", async (req, res) => {
         created_by_uuid,
         created_by_name,
       ]);
-      console.log("✅ [SECURITY SERVICE] Role created successfully");
+      console.log("✅ [SECURITY SERVICE] Role created successfully with UUID:", finalRoleUuid);
     }
 
     res.json(createApiResponse(true, result.rows[0]));

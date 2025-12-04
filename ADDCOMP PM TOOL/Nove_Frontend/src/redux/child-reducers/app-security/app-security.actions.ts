@@ -3,6 +3,7 @@ import axios_base_api, { server_base_endpoints } from "src/utils/axios-base-api"
 import { IRole, ISecurityApproval, ISecurityGroup, ISecurityNestedGroup } from "./app-security.types";
 import { createNestedSecurityGroup, parseNestedSecurityGroups } from "./app-security.helpers";
 import { ISelectOption } from "src/types/common";
+import { openSnackbarDialog } from "../loading-and-snackbar";
 
 // #########################################################################################################
 export const fetchMultipleSecurityRolesAsync = createAsyncThunk<{ count: number, data: IRole[] }>(
@@ -63,7 +64,7 @@ export const fetchSecurityGroupAsync = createAsyncThunk<IFetchSecurityGroupAsync
             }
 
         } catch (error: any) {
-            alert(error.message)
+            thunkAPI.dispatch(openSnackbarDialog({ variant: 'error', message: error.message || 'Failed to fetch security group' }))
             return thunkAPI.rejectWithValue(error.message)
         }
     },
@@ -112,7 +113,8 @@ export const upsertSecurityGroupAsync = createAsyncThunk<number, IUpsertSecurity
             onCallback(false)
             return thunkAPI.rejectWithValue(response.status)
         } catch (error: any) {
-            alert(error.message)
+            thunkAPI.dispatch(openSnackbarDialog({ variant: 'error', message: error.message || 'Failed to save security group' }))
+            onCallback(false)
             return thunkAPI.rejectWithValue(error.message)
         }
     },
@@ -150,7 +152,7 @@ export const fetchSingleSecurityApprovalWithArgsAsync = createAsyncThunk<ISecuri
             }
 
         } catch (error: any) {
-            alert(error.message)
+            thunkAPI.dispatch(openSnackbarDialog({ variant: 'error', message: error.message || 'Failed to fetch security approval' }))
             return thunkAPI.rejectWithValue(error.message)
         }
     },
@@ -177,7 +179,8 @@ export const upsertSecurityApprovalAsync = createAsyncThunk<number, IUpsertSecur
             onCallback(false)
             return thunkAPI.rejectWithValue(response.status)
         } catch (error: any) {
-            alert(error.message)
+            thunkAPI.dispatch(openSnackbarDialog({ variant: 'error', message: error.message || 'Failed to save security approval' }))
+            onCallback(false)
             return thunkAPI.rejectWithValue(error.message)
         }
     },
