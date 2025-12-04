@@ -53,6 +53,7 @@ import { openProjectService, Project, WorkPackage } from 'src/services/openProje
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { fCurrency } from 'src/utils/format-number';
 import { MuiFormFields } from 'src/mui-components';
+import { OpenProjectAutoSearch } from 'src/components/AutoCompleteSearches';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -162,18 +163,10 @@ const CostEntryDialog: React.FC<{
     spent_on: entry?.spent_on || formatDateKey(new Date()),
   });
   
-  const [projects, setProjects] = useState<Project[]>([]);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
-  const [loadingProjects, setLoadingProjects] = useState(false);
   const [loadingWorkPackages, setLoadingWorkPackages] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      fetchProjects();
-    }
-  }, [open]);
 
   useEffect(() => {
     if (entry) {
@@ -184,9 +177,11 @@ const CostEntryDialog: React.FC<{
         comments: entry.comments || '',
         spent_on: entry.spent_on,
       });
-      if (entry.project_uuid) {
-        const proj = projects.find(p => p.project_uuid === entry.project_uuid);
-        setSelectedProject(proj || null);
+      if (entry.project_uuid && entry.project_name) {
+        setSelectedProject({
+          project_uuid: entry.project_uuid,
+          name: entry.project_name,
+        } as Project);
       }
     } else {
       setFormData({
@@ -199,7 +194,7 @@ const CostEntryDialog: React.FC<{
       setSelectedProject(null);
       setSelectedWorkPackage(null);
     }
-  }, [entry, costTypes, projects]);
+  }, [entry, costTypes]);
 
   useEffect(() => {
     if (selectedProject?.project_uuid) {
@@ -209,20 +204,6 @@ const CostEntryDialog: React.FC<{
       setSelectedWorkPackage(null);
     }
   }, [selectedProject]);
-
-  const fetchProjects = async () => {
-    setLoadingProjects(true);
-    try {
-      const response = await openProjectService.getProjects({ limit: 100, status: 'ACTIVE' });
-      if (response.success) {
-        setProjects(response.data || []);
-      }
-    } catch (error) {
-      console.error('Failed to fetch projects:', error);
-    } finally {
-      setLoadingProjects(false);
-    }
-  };
 
   const fetchWorkPackages = async (projectUuid: string) => {
     setLoadingWorkPackages(true);
@@ -255,27 +236,13 @@ const CostEntryDialog: React.FC<{
       <DialogTitle>{entry ? 'Edit Cost Entry' : 'Log Cost'}</DialogTitle>
       <DialogContent>
         <Stack spacing={3} sx={{ mt: 2 }}>
-          <MuiFormFields.MuiAutocomplete
-            name="project"
+          <OpenProjectAutoSearch
             label="Project"
-            placeholder="Select a project"
+            placeholder="Search projects..."
             value={selectedProject}
-            onChange={(_, value) => setSelectedProject(value as Project | null)}
-            options={projects}
-            getOptionLabel={(option) => (option as Project).name || ''}
-            loading={loadingProjects}
-            renderOption={(props, option) => (
-              <li {...props}>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <Avatar
-                    sx={{ width: 24, height: 24, bgcolor: stringToColor((option as Project).name), fontSize: 12 }}
-                  >
-                    {(option as Project).name.charAt(0)}
-                  </Avatar>
-                  <Typography variant="body2">{(option as Project).name}</Typography>
-                </Stack>
-              </li>
-            )}
+            onChange={(project) => setSelectedProject(project)}
+            width="100%"
+            status="all"
           />
           
           <MuiFormFields.MuiAutocomplete
