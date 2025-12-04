@@ -41,7 +41,19 @@ import { useDispatch } from 'react-redux';
 import { openSnackbarDialog } from 'src/redux/child-reducers/loading-and-snackbar/loading-and-snackbar.reducer';
 import { openProjectService } from 'src/services/openProjectService';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { stringToColor } from 'src/utils/string-to-color';
+
+const stringToColor = (string: string) => {
+  let hash = 0;
+  for (let i = 0; i < string.length; i += 1) {
+    hash = string.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let color = '#';
+  for (let i = 0; i < 3; i += 1) {
+    const value = (hash >> (i * 8)) & 0xff;
+    color += `00${value.toString(16)}`.slice(-2);
+  }
+  return color;
+};
 
 interface WorkPackage {
   id: number;

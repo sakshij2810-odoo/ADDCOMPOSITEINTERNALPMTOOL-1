@@ -47,7 +47,19 @@ import { openSnackbarDialog } from 'src/redux/child-reducers/loading-and-snackba
 import { openProjectService, Project, WorkPackage } from 'src/services/openProjectService';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { MuiFormFields } from 'src/mui-components';
-import { stringToColor } from 'src/utils/string-to-color';
+
+const stringToColor = (string: string) => {
+  let hash = 0;
+  for (let i = 0; i < string.length; i += 1) {
+    hash = string.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let color = '#';
+  for (let i = 0; i < 3; i += 1) {
+    const value = (hash >> (i * 8)) & 0xff;
+    color += `00${value.toString(16)}`.slice(-2);
+  }
+  return color;
+};
 
 interface TimeEntry {
   id: number;
@@ -146,7 +158,12 @@ const TimeEntryDialog: React.FC<{
   selectedDate?: string;
   activities: Activity[];
 }> = ({ open, onClose, onSave, entry, selectedDate, activities }) => {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    hours: number;
+    comments: string;
+    activity_id: number | string;
+    spent_on: string;
+  }>({
     hours: entry?.hours || 1,
     comments: entry?.comments || '',
     activity_id: entry?.activity_id || '',
@@ -216,7 +233,7 @@ const TimeEntryDialog: React.FC<{
   const fetchWorkPackages = async (projectUuid: string) => {
     setLoadingWorkPackages(true);
     try {
-      const response = await openProjectService.getProjectWorkPackages(projectUuid, { limit: 100 });
+      const response = await openProjectService.getWorkPackages(projectUuid, { limit: 100 });
       if (response.success) {
         setWorkPackages(response.data || []);
       }
@@ -230,7 +247,7 @@ const TimeEntryDialog: React.FC<{
   const handleSubmit = () => {
     onSave({
       ...formData,
-      activity_id: formData.activity_id || undefined,
+      activity_id: typeof formData.activity_id === 'number' ? formData.activity_id : undefined,
       project_uuid: selectedProject?.project_uuid,
       wp_uuid: selectedWorkPackage?.wp_uuid,
     });
@@ -292,11 +309,12 @@ const TimeEntryDialog: React.FC<{
           
           <MuiFormFields.MuiDatePickerV3
             label="Date"
-            value={formData.spent_on ? new Date(formData.spent_on) : null}
-            onChange={(date) => setFormData({ ...formData, spent_on: date ? formatDateKey(date) : '' })}
+            value={formData.spent_on || ''}
+            onChange={(date) => setFormData({ ...formData, spent_on: date || '' })}
           />
           
           <MuiFormFields.MuiNumberField
+            name="hours"
             label="Hours"
             value={formData.hours}
             onChange={(e) => setFormData({ ...formData, hours: parseFloat(e.target.value) || 0 })}
@@ -322,6 +340,7 @@ const TimeEntryDialog: React.FC<{
           </FormControl>
           
           <MuiFormFields.MuiTextField
+            name="comments"
             label="Comments"
             value={formData.comments}
             onChange={(e) => setFormData({ ...formData, comments: e.target.value })}

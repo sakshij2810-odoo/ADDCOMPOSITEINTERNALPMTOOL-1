@@ -66,7 +66,7 @@ router.get('/team-members', authenticateToken, async (req, res) => {
         INNER JOIN op_members m ON u.user_uuid = m.user_uuid
         INNER JOIN op_projects p ON m.project_id = p.id
         WHERE p.project_uuid = $1
-          AND u.is_deleted = false
+          AND u.status = 'ACTIVE'
         ORDER BY u.full_name ASC
       `;
       params = [project_uuid];
@@ -85,7 +85,7 @@ router.get('/team-members', authenticateToken, async (req, res) => {
             WHERE m.user_uuid = u.user_uuid
           ) as project_count
         FROM users u
-        WHERE u.is_deleted = false
+        WHERE u.status = 'ACTIVE'
         ORDER BY u.full_name ASC
       `;
     }
@@ -157,11 +157,11 @@ router.get('/workload', authenticateToken, async (req, res) => {
         wp.id,
         wp.wp_uuid,
         wp.subject,
-        wp.wp_number,
+        wp.id as wp_number,
         wp.start_date,
         wp.due_date,
         wp.estimated_hours,
-        wp.spent_hours,
+        COALESCE(wp.estimated_hours, 0) - COALESCE(wp.remaining_hours, 0) as spent_hours,
         wp.remaining_hours,
         wp.done_ratio,
         wp.assigned_to_uuid,
@@ -301,7 +301,7 @@ router.get('/calendar-data', authenticateToken, async (req, res) => {
         wp.id,
         wp.wp_uuid,
         wp.subject,
-        wp.wp_number,
+        wp.id as wp_number,
         wp.start_date,
         wp.due_date,
         wp.estimated_hours,
@@ -332,7 +332,7 @@ router.get('/calendar-data', authenticateToken, async (req, res) => {
     const calendarEvents = result.rows.map(wp => ({
       id: wp.wp_uuid,
       title: wp.subject,
-      wp_number: wp.wp_number,
+      wp_number: wp.id,
       start: formatDateForResponse(wp.start_date) || formatDateForResponse(wp.due_date),
       end: formatDateForResponse(wp.due_date) || formatDateForResponse(wp.start_date),
       resourceId: wp.assigned_to_uuid || 'unassigned',
@@ -456,7 +456,7 @@ router.get('/capacity', authenticateToken, async (req, res) => {
       usersQuery = `
         SELECT user_uuid, full_name, photo, email
         FROM users
-        WHERE user_uuid = ANY($1) AND is_deleted = false
+        WHERE user_uuid = ANY($1) AND status = 'ACTIVE'
       `;
       usersParams = [users];
     } else {
@@ -464,7 +464,7 @@ router.get('/capacity', authenticateToken, async (req, res) => {
         SELECT DISTINCT u.user_uuid, u.full_name, u.photo, u.email
         FROM users u
         INNER JOIN op_members m ON u.user_uuid = m.user_uuid
-        WHERE u.is_deleted = false
+        WHERE u.status = 'ACTIVE'
         LIMIT 50
       `;
     }
@@ -479,7 +479,6 @@ router.get('/capacity', authenticateToken, async (req, res) => {
           wp.start_date,
           wp.due_date,
           wp.estimated_hours,
-          wp.spent_hours,
           wp.remaining_hours
         FROM op_work_packages wp
         INNER JOIN op_statuses s ON wp.status_id = s.id

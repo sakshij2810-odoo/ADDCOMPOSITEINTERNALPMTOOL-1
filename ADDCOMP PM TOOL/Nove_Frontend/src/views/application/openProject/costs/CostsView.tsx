@@ -52,8 +52,20 @@ import { openSnackbarDialog } from 'src/redux/child-reducers/loading-and-snackba
 import { openProjectService, Project, WorkPackage } from 'src/services/openProjectService';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { fCurrency } from 'src/utils/format-number';
-import { stringToColor } from 'src/utils/string-to-color';
 import { MuiFormFields } from 'src/mui-components';
+
+const stringToColor = (string: string) => {
+  let hash = 0;
+  for (let i = 0; i < string.length; i += 1) {
+    hash = string.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let color = '#';
+  for (let i = 0; i < 3; i += 1) {
+    const value = (hash >> (i * 8)) & 0xff;
+    color += `00${value.toString(16)}`.slice(-2);
+  }
+  return color;
+};
 
 interface CostType {
   id: number;
@@ -178,7 +190,7 @@ const CostEntryDialog: React.FC<{
       }
     } else {
       setFormData({
-        cost_type_id: costTypes.find(ct => ct.is_default)?.id || '',
+        cost_type_id: costTypes.find(ct => ct.is_default)?.id || 0,
         units: 1,
         cost_per_unit: 0,
         comments: '',
@@ -215,7 +227,7 @@ const CostEntryDialog: React.FC<{
   const fetchWorkPackages = async (projectUuid: string) => {
     setLoadingWorkPackages(true);
     try {
-      const response = await openProjectService.getProjectWorkPackages(projectUuid, { limit: 100 });
+      const response = await openProjectService.getWorkPackages(projectUuid, { limit: 100 });
       if (response.success) {
         setWorkPackages(response.data || []);
       }
@@ -232,6 +244,7 @@ const CostEntryDialog: React.FC<{
   const handleSubmit = () => {
     onSave({
       ...formData,
+      cost_type_id: typeof formData.cost_type_id === 'number' ? formData.cost_type_id : Number(formData.cost_type_id),
       project_uuid: selectedProject?.project_uuid,
       wp_uuid: selectedWorkPackage?.wp_uuid,
     });
@@ -308,13 +321,14 @@ const CostEntryDialog: React.FC<{
           
           <MuiFormFields.MuiDatePickerV3
             label="Date"
-            value={formData.spent_on ? new Date(formData.spent_on) : null}
-            onChange={(date) => setFormData({ ...formData, spent_on: date ? formatDateKey(date) : '' })}
+            value={formData.spent_on || ''}
+            onChange={(date) => setFormData({ ...formData, spent_on: date || '' })}
           />
           
           <Grid container spacing={2}>
             <Grid item xs={6}>
               <MuiFormFields.MuiNumberField
+                name="units"
                 label={`Units (${selectedCostType?.unit_plural || 'units'})`}
                 value={formData.units}
                 onChange={(e) => setFormData({ ...formData, units: parseFloat(e.target.value) || 0 })}
@@ -323,6 +337,7 @@ const CostEntryDialog: React.FC<{
             </Grid>
             <Grid item xs={6}>
               <MuiFormFields.MuiNumberField
+                name="cost_per_unit"
                 label="Cost per Unit"
                 value={formData.cost_per_unit}
                 onChange={(e) => setFormData({ ...formData, cost_per_unit: parseFloat(e.target.value) || 0 })}
@@ -339,6 +354,7 @@ const CostEntryDialog: React.FC<{
             </Typography>
           </Box>
           <MuiFormFields.MuiTextField
+            name="comments"
             label="Comments"
             value={formData.comments}
             onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
