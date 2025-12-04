@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Card,
@@ -10,10 +10,51 @@ import {
   MenuItem,
   Button,
   Alert,
-  CircularProgress
+  CircularProgress,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Stack,
+  Chip
 } from '@mui/material';
-import { Save as SaveIcon } from '@mui/icons-material';
+import { 
+  Save as SaveIcon, 
+  Add as AddIcon,
+  Edit as EditIcon,
+  Delete as DeleteIcon,
+  AttachMoney as MoneyIcon
+} from '@mui/icons-material';
 import openProjectService, { Project } from 'src/services/openProjectService';
+import { fCurrency } from 'src/utils/format-number';
+
+interface Budget {
+  id: number;
+  budget_uuid: string;
+  project_id: number;
+  subject: string;
+  description?: string;
+  fixed_date?: string;
+  base_amount: number;
+  total_labor_cost?: number;
+  total_unit_cost?: number;
+  total_amount?: number;
+  created_at?: string;
+}
+
+interface BudgetFormData {
+  subject: string;
+  description: string;
+  fixed_date: string;
+  base_amount: number;
+}
 
 interface ProjectSettingsTabProps {
   project: Project;
@@ -34,6 +75,112 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  
+  // Budget state
+  const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [loadingBudgets, setLoadingBudgets] = useState(false);
+  const [budgetDialogOpen, setBudgetDialogOpen] = useState(false);
+  const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
+  const [budgetFormData, setBudgetFormData] = useState<BudgetFormData>({
+    subject: '',
+    description: '',
+    fixed_date: '',
+    base_amount: 0
+  });
+  const [savingBudget, setSavingBudget] = useState(false);
+
+  // Fetch budgets for this project
+  const fetchBudgets = useCallback(async () => {
+    if (!project.project_uuid) return;
+    
+    setLoadingBudgets(true);
+    try {
+      const response = await openProjectService.getBudgets({ project_uuid: project.project_uuid });
+      if (response.success) {
+        setBudgets(Array.isArray(response.data) ? response.data : []);
+      }
+    } catch (err) {
+      console.error('Error fetching budgets:', err);
+    } finally {
+      setLoadingBudgets(false);
+    }
+  }, [project.project_uuid]);
+
+  useEffect(() => {
+    fetchBudgets();
+  }, [fetchBudgets]);
+
+  const handleOpenBudgetDialog = (budget?: Budget) => {
+    if (budget) {
+      setEditingBudget(budget);
+      setBudgetFormData({
+        subject: budget.subject || '',
+        description: budget.description || '',
+        fixed_date: budget.fixed_date ? budget.fixed_date.split('T')[0] : '',
+        base_amount: budget.base_amount || 0
+      });
+    } else {
+      setEditingBudget(null);
+      setBudgetFormData({
+        subject: '',
+        description: '',
+        fixed_date: '',
+        base_amount: 0
+      });
+    }
+    setBudgetDialogOpen(true);
+  };
+
+  const handleCloseBudgetDialog = () => {
+    setBudgetDialogOpen(false);
+    setEditingBudget(null);
+  };
+
+  const handleSaveBudget = async () => {
+    if (!budgetFormData.subject.trim()) {
+      return;
+    }
+    
+    setSavingBudget(true);
+    try {
+      if (editingBudget) {
+        await openProjectService.updateBudget(editingBudget.budget_uuid, {
+          subject: budgetFormData.subject,
+          description: budgetFormData.description || undefined,
+          fixed_date: budgetFormData.fixed_date || undefined,
+          base_amount: Number(budgetFormData.base_amount) || 0
+        });
+      } else {
+        await openProjectService.createBudget({
+          project_uuid: project.project_uuid,
+          subject: budgetFormData.subject,
+          description: budgetFormData.description || undefined,
+          fixed_date: budgetFormData.fixed_date || undefined,
+          base_amount: Number(budgetFormData.base_amount) || 0
+        });
+      }
+      
+      handleCloseBudgetDialog();
+      fetchBudgets();
+    } catch (err) {
+      console.error('Error saving budget:', err);
+    } finally {
+      setSavingBudget(false);
+    }
+  };
+
+  const handleDeleteBudget = async (budgetUuid: string) => {
+    if (!window.confirm('Are you sure you want to delete this budget?')) {
+      return;
+    }
+    
+    try {
+      await openProjectService.deleteBudget(budgetUuid);
+      fetchBudgets();
+    } catch (err) {
+      console.error('Error deleting budget:', err);
+    }
+  };
 
   const handleChange = (field: string) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -235,6 +382,167 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
           </Grid>
         </Grid>
       </Card>
+
+      {/* Budgets Section */}
+      <Card sx={{ p: 3, mt: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <MoneyIcon color="primary" />
+            <Typography variant="h6">Project Budgets</Typography>
+          </Box>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => handleOpenBudgetDialog()}
+            size="small"
+          >
+            Add Budget
+          </Button>
+        </Box>
+
+        {loadingBudgets ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+            <CircularProgress />
+          </Box>
+        ) : budgets.length === 0 ? (
+          <Box sx={{ textAlign: 'center', py: 4 }}>
+            <MoneyIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
+            <Typography variant="body1" color="text.secondary">
+              No budgets created yet
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Create a budget to track planned vs actual costs
+            </Typography>
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => handleOpenBudgetDialog()}
+            >
+              Create First Budget
+            </Button>
+          </Box>
+        ) : (
+          <TableContainer>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Subject</TableCell>
+                  <TableCell>Fixed Date</TableCell>
+                  <TableCell align="right">Base Amount</TableCell>
+                  <TableCell align="right">Total</TableCell>
+                  <TableCell align="center">Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {budgets.map((budget) => (
+                  <TableRow key={budget.budget_uuid} hover>
+                    <TableCell>
+                      <Stack>
+                        <Typography variant="body2" fontWeight={600}>
+                          {budget.subject}
+                        </Typography>
+                        {budget.description && (
+                          <Typography variant="caption" color="text.secondary">
+                            {budget.description}
+                          </Typography>
+                        )}
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
+                      {budget.fixed_date ? new Date(budget.fixed_date).toLocaleDateString() : '-'}
+                    </TableCell>
+                    <TableCell align="right">
+                      {fCurrency(budget.base_amount || 0)}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Chip 
+                        label={fCurrency(budget.total_amount || budget.base_amount || 0)}
+                        size="small"
+                        color="primary"
+                        variant="outlined"
+                      />
+                    </TableCell>
+                    <TableCell align="center">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleOpenBudgetDialog(budget)}
+                        color="primary"
+                      >
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        onClick={() => handleDeleteBudget(budget.budget_uuid)}
+                        color="error"
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </Card>
+
+      {/* Budget Dialog */}
+      <Dialog open={budgetDialogOpen} onClose={handleCloseBudgetDialog} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          {editingBudget ? 'Edit Budget' : 'Create Budget'}
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={3} sx={{ mt: 2 }}>
+            <TextField
+              fullWidth
+              label="Subject"
+              value={budgetFormData.subject}
+              onChange={(e) => setBudgetFormData({ ...budgetFormData, subject: e.target.value })}
+              required
+              placeholder="e.g., Q1 2025 Development Budget"
+            />
+            <TextField
+              fullWidth
+              multiline
+              rows={3}
+              label="Description"
+              value={budgetFormData.description}
+              onChange={(e) => setBudgetFormData({ ...budgetFormData, description: e.target.value })}
+              placeholder="Optional description of the budget"
+            />
+            <TextField
+              fullWidth
+              type="date"
+              label="Fixed Date"
+              value={budgetFormData.fixed_date}
+              onChange={(e) => setBudgetFormData({ ...budgetFormData, fixed_date: e.target.value })}
+              InputLabelProps={{ shrink: true }}
+            />
+            <TextField
+              fullWidth
+              type="number"
+              label="Base Amount"
+              value={budgetFormData.base_amount}
+              onChange={(e) => setBudgetFormData({ ...budgetFormData, base_amount: Number(e.target.value) || 0 })}
+              inputProps={{ min: 0, step: 0.01 }}
+              InputProps={{
+                startAdornment: <Typography sx={{ mr: 1 }}>$</Typography>
+              }}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseBudgetDialog}>Cancel</Button>
+          <Button
+            variant="contained"
+            onClick={handleSaveBudget}
+            disabled={savingBudget || !budgetFormData.subject.trim()}
+            startIcon={savingBudget ? <CircularProgress size={16} /> : <SaveIcon />}
+          >
+            {editingBudget ? 'Update' : 'Create'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Card sx={{ p: 3, mt: 3 }}>
         <Typography variant="h6" sx={{ mb: 2, color: 'error.main' }}>
