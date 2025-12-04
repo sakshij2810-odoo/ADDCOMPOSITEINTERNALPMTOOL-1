@@ -39,7 +39,6 @@ export interface ISearchQueryParamsV2 {
   moduleName?: string;
   subModuleName?: string;
   tableName?:
-    | 'latest_leads'
     | 'documents'
     | 'crs_draws'
     | 'answers'
@@ -55,17 +54,6 @@ export interface ISearchQueryParamsV2 {
     | 'latest_crs_draws'
     | 'latest_questionnaire'
     | 'latest_workflow_basic';
-}
-
-interface ILeadsListState {
-  data: any[];
-  loading: number;
-}
-
-interface ILeadsState {
-  leads: {
-    private_leads_list: ILeadsListState;
-  };
 }
 
 export interface IStoreState {
@@ -92,7 +80,6 @@ export interface IStoreState {
   dataManagement: {
     branch: IBranchState;
   };
-  leads: ILeadsState;
 }
 
 export interface IPostWrapperWithCallback<P, R> {

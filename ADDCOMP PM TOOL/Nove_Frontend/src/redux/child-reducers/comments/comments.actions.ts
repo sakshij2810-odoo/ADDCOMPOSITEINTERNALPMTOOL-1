@@ -149,17 +149,16 @@ export const fetchMultipleCommentsWithArgsAsync = createAsyncThunk<
     }
 });
 
-interface IUpsertSinglePrivateLeadWithCallback {
+interface IUpsertSingleCommentWithCallback {
     payload: IComment;
     onSuccess: (isSuccess: boolean, data?: IComment) => void;
 }
 
 export const upsertSingleCommentWithCallbackAsync = createAsyncThunk<
     IComment,
-    IUpsertSinglePrivateLeadWithCallback
+    IUpsertSingleCommentWithCallback
 >('comment/upsertSingleCommentWithCallbackAsync', async ({ payload, onSuccess }, thunkAPI) => {
     try {
-        // const response = await axios_base_api.post(server_base_endpoints.leads.upsert_private_leads, payload)
         const response = await axios_base_api.post(
             server_base_endpoints.comments.upsert_commnet,
             payload

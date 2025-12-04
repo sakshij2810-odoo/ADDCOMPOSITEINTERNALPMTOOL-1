@@ -58,32 +58,6 @@ export const server_base_endpoints = {
     get_approvals_count: '/approval/get-approval-count',
     upsert_approvals_count: '/approval/insert-approval-count',
   },
-  leads: {
-    leads: {
-      upsert_public_leads: '/lead/upsert-lead',
-      upsert_private_leads: '/lead/auth-upsert-lead',
-      get_private_leads: '/lead/get-leads',
-      get_private_lead_suggestions: '/lead/lead-suggestion',
-      get_private_lead_reports: '/lead/lead-reports',
-      sign_document: '/lead/sign-document',
-      signature_history: '/lead/signature-history',
-      generate_signed_document: '/lead/generate-signed-document',
-      get_retainer_agreement: '/lead/get-retainer',
-      upsert_retainer_agreement: '/lead/retainer',
-    },
-    crs_draws: {
-      upsert_crs_draws: '/lead/edit-crs_draws',
-      get_crs_draws: '/lead/get-crs_draws',
-    },
-    noc_codes: {
-      upsert_noc_codes: '/lead/edit-noc_codes',
-      get_noc_codes: '/lead/get-noc_codes',
-    },
-    study_program: {
-      upsert_study_programs: '/lead/edit-study',
-      get_study_programs: '/lead/get-study',
-    },
-  },
   history: {
     get_history: '/history/get-history',
   },

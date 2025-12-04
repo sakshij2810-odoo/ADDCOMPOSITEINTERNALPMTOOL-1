@@ -18,7 +18,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 
 import { Typography } from '@mui/material';
 import { MuiFormFields } from '../FormHooks';
-import { defaultChildrenProfile, IChildrenProfile } from 'src/redux/child-reducers/leads';
+import { defaultChildrenProfile, IChildrenProfile } from 'src/redux/child-reducers/customers/customers.types';
 
 interface IChildrenProfileTableProps {
     title: string | React.ReactNode;

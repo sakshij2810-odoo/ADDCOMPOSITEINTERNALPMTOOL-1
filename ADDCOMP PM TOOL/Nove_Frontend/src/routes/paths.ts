@@ -219,9 +219,7 @@ export const main_app_routes = {
       branch: `${ROOTS.MAIN}/management/branch-management`,
     },
   },
-  public: {
-    leads: `${ROOTS.PUBLIC}/leads`,
-  },
+  public: {},
   errors: {
     error403: `${ROOTS.ERROR}/403`,
     error404: `${ROOTS.ERROR}/404`,
@@ -422,14 +420,7 @@ export const paths = {
       booking: `${ROOTS.DASHBOARD}/booking`,
       file: `${ROOTS.DASHBOARD}/file`,
       course: `${ROOTS.DASHBOARD}/course`,
-      leads: `${ROOTS.DASHBOARD}/leads`,
       company: `${ROOTS.DASHBOARD}/company`,
-    },
-    leads: {
-      leads: `${ROOTS.DASHBOARD}/leads`,
-      crsDraws: `${ROOTS.DASHBOARD}/leads/crs-drwas`,
-      nocCodes: `${ROOTS.DASHBOARD}/leads/noc-codes`,
-      studyProgram: `${ROOTS.DASHBOARD}/leads/study-program`,
     },
     programs: {
       programs: `${ROOTS.DASHBOARD}/programs`,

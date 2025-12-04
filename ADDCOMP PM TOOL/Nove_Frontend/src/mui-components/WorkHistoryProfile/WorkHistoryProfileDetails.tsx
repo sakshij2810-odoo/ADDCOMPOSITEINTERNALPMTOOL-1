@@ -24,7 +24,7 @@ export const WorkHistoryProfileDetails: React.FC<IWorkHistoryProfileDetailsProps
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
                     <Box sx={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: 1 }}>
                         <Typography variant="h6" >{data.designation}</Typography>
-                        {data.employement_type && <Label color="primary">{work_profile_employement_type[data.employement_type]}</Label>}
+                        {data.employement_type && <Label color="primary">{data.employement_type}</Label>}
                         <Typography variant="body2" sx={{ color: 'text.secondary' }} >{`${cDate(data.from)} to ${data.currently_working ? "Present" : cDate(data.to)}`}</Typography>
                     </Box>
                     <Box>

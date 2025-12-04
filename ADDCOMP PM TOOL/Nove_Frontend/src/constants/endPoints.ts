@@ -1,10 +1,6 @@
 
 
 export const endPoints = {
-    leads: {
-        fetchleads:"/lead/get-leads",
-        upsertLead: "/lead/auth-upsert-lead",
-    },
     opportunity: {
         createOpportunity: "/lead/create-opportunity",
     },

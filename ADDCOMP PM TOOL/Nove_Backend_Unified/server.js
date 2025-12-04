@@ -60,7 +60,6 @@ app.use("/api/v1/departments", require("./routes/company"));
 app.use("/api/v1/roles", require("./routes/company"));
 app.use("/api/v1/security", require("./routes/security"));
 app.use("/api/v1/approval", require("./routes/approval"));
-app.use("/api/v1/lead", require("./routes/leads"));
 app.use("/api/v1/analytics", require("./routes/analytics"));
 app.use("/api/v1/conversation", require("./routes/conversations"));
 app.use("/api/v1/google", require("./routes/google"));

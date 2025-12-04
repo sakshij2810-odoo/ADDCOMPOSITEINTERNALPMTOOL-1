@@ -158,7 +158,7 @@ export default function ReferralDialog({ open, onClose }: ReferralDialogProps) {
 
   const [copied, setCopied] = useState(false);
   const { user } = useAuthContext();
-  const inviteLink = `${window.location.origin}${`${main_app_routes.public.leads}/create`}?referral_code=${user?.referral_code}`;
+  const inviteLink = `${window.location.origin}?referral_code=${user?.referral_code}`;
 
   console.log("inviteLink ==>", inviteLink)
 

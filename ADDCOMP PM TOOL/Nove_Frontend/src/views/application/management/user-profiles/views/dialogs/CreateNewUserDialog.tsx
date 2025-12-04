@@ -9,7 +9,7 @@ import { UserBranchAutoSearch } from '../auto-search/UserBranchAutoSearch';
 import { SecurityRoleAutoSearch } from '../../../security/auto-search/SecurityRoleAutoSearch';
 import { object, ref, string } from 'yup';
 import { validation_error_messages } from 'src/constants/constants';
-import { IEducationProfile } from 'src/redux/child-reducers/leads';
+import { IEducationProfile } from 'src/redux/child-reducers/customers/customers.types';
 
 const ValidationSchema = object().shape({
     first_name: string().required(validation_error_messages.required),

@@ -45,12 +45,4 @@ export const defaultStoreState: IStoreState = {
   dataManagement: {
     branch: defaultBranchState,
   },
-  leads: {
-    leads: {
-      private_leads_list: {
-        data: [],
-        loading: 0,
-      },
-    },
-  },
 };

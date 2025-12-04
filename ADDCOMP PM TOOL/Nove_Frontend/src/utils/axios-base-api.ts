@@ -76,35 +76,6 @@ export const server_base_endpoints = {
     get_approvals_count: '/api/v1/approval/get-approval-count',
     upsert_approvals_count: '/api/v1/approval/insert-approval-count',
   },
-  leads: {
-    leads: {
-      upsert_public_leads: '/api/v1/lead/upsert-lead',
-      upsert_private_leads: '/api/v1/lead/auth-upsert-lead',
-      get_private_leads: '/api/v1/lead/get-leads',
-      get_private_lead_suggestions: '/api/v1/lead/lead-suggestion',
-      get_private_lead_reports: '/api/v1/lead/lead-reports',
-      sign_document: '/api/v1/lead/sign-document',
-      signature_history: '/api/v1/lead/signature-history',
-      generate_signed_document: '/api/v1/lead/generate-signed-document',
-      get_retainer_agreement: '/api/v1/lead/get-retainer',
-      upsert_retainer_agreement: '/api/v1/lead/retainer',
-      regenerate_ai_report_summary: '/api/v1/lead/fetch-graphs-from-lead-data',
-      get_ai_report_summary: '/api/v1/lead/get-lead-graph-data',
-      extract_lead_with_genai: '/api/v1/lead/extract-lead-with-genai',
-    },
-    crs_draws: {
-      upsert_crs_draws: '/api/v1/lead/edit-crs_draws',
-      get_crs_draws: '/api/v1/lead/get-crs_draws',
-    },
-    noc_codes: {
-      upsert_noc_codes: '/api/v1/lead/edit-noc_codes',
-      get_noc_codes: '/api/v1/lead/get-noc_codes',
-    },
-    study_program: {
-      upsert_study_programs: '/api/v1/lead/edit-study',
-      get_study_programs: '/api/v1/lead/get-study',
-    },
-  },
   history: {
     get_history: '/api/v1/history/get-history',
   },

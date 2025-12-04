@@ -27,9 +27,9 @@ export type IAddressItem = {
 
 export type IDateValue = string | number | null;
 
-export type IDatePickerControl = Dayjs | Date | null;
+export type IDatePickerControl = Dayjs | null;
 
-export type PickerValue = Dayjs | Date | null;
+export type PickerValue = Dayjs | null;
 
 export type ISocialLink = {
   facebook: string;

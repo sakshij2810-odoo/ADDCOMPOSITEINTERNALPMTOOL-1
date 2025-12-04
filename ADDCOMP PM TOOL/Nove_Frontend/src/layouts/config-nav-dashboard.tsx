@@ -78,17 +78,6 @@ export const dashboardNavMenuData: INavbarMenu[] = [
       // { title: 'Booking', path: paths.dashboard.general.booking, icon: ICONS.booking },
       // { title: 'File', path: paths.dashboard.general.file, icon: ICONS.file },
       // { title: 'Course', path: paths.dashboard.general.course, icon: ICONS.course },
-      // { title: 'Leads', path: paths.dashboard.general.leads, icon: ICONS.course },
-      {
-        title: 'Leads',
-        path: paths.dashboard.leads.leads,
-        icon: ICONS.course,
-        modules: [MODULE_KEYS.LEADS],
-        children: [
-          { title: 'Leads', path: paths.dashboard.leads.leads, modules: [MODULE_KEYS.LEADS] },
-          { title: 'Documents', path: paths.dashboard.leads.leads, modules: [MODULE_KEYS.LEADS] },
-        ],
-      },
       {
         title: 'Programs',
         path: paths.dashboard.programs.programs,

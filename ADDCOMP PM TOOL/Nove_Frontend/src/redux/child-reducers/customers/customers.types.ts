@@ -1,10 +1,112 @@
-
-
-
 import { ILoadState } from "src/redux/store.enums";
-import { IEducationProfile, ITravelHistoryProfile, IWorkHistoryProfile } from "../leads";
 import { CUSTOMER_FAMILY_RELATION } from "./customers.constants";
 
+export interface IEducationProfile {
+    education_uuid?: string;
+    institution_name: string;
+    degree_or_diploma: string;
+    field_of_study: string;
+    country: string;
+    city: string;
+    start_date: string;
+    end_date: string;
+    graduated: "YES" | "NO";
+}
+
+export interface ITravelHistoryProfile {
+    travel_uuid?: string;
+    country: string;
+    city: string;
+    purpose: string;
+    from_date: string;
+    to_date: string;
+    visa_type: string;
+    destination: string;
+    description: string;
+    duration: string;
+    purpose_of_travel: string;
+}
+
+export interface IWorkHistoryProfile {
+    work_uuid?: string;
+    employer_name: string;
+    job_title: string;
+    country: string;
+    city: string;
+    start_date: string;
+    end_date: string;
+    duties: string;
+    employement_type: string;
+    company_name: string;
+    location_type: string;
+    noc_job_uuid: string;
+    noc_job_title: string;
+    noc_job_code: string;
+    currently_working: boolean;
+    from: string;
+    to: string;
+    company_location: string;
+    work_description: string;
+    designation: string;
+}
+
+export const defaultTravelHistoryProfile: ITravelHistoryProfile = {
+    country: '',
+    city: '',
+    purpose: '',
+    from_date: '',
+    to_date: '',
+    visa_type: '',
+    destination: '',
+    description: '',
+    duration: '',
+    purpose_of_travel: '',
+};
+
+export const defaultWorkHistoryProfile: IWorkHistoryProfile = {
+    employer_name: '',
+    job_title: '',
+    country: '',
+    city: '',
+    start_date: '',
+    end_date: '',
+    duties: '',
+    employement_type: '',
+    company_name: '',
+    location_type: '',
+    noc_job_uuid: '',
+    noc_job_title: '',
+    noc_job_code: '',
+    currently_working: false,
+    from: '',
+    to: '',
+    company_location: '',
+    work_description: '',
+    designation: '',
+};
+
+export const work_profile_employement_type = ['Full-time', 'Part-time', 'Contract', 'Self-employed', 'Internship'];
+
+export interface IChildrenProfile {
+    children_uuid?: string;
+    first_name: string;
+    last_name: string;
+    date_of_birth: string;
+    gender: string;
+    country_of_birth: string;
+    city_of_birth: string;
+    age: number;
+}
+
+export const defaultChildrenProfile: IChildrenProfile = {
+    first_name: '',
+    last_name: '',
+    date_of_birth: '',
+    gender: '',
+    country_of_birth: '',
+    city_of_birth: '',
+    age: 0,
+};
 
 export type ICustomerFamilyRelationship = (typeof CUSTOMER_FAMILY_RELATION)[number]
 

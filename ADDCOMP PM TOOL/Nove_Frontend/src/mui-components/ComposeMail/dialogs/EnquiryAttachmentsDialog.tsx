@@ -17,9 +17,8 @@ export const EnquiryAttachmentsDialog: React.FC<IEnquiryAttachmentsDialog> = ({
   onUploadSuccess,
 }) => {
   const dispatch = useAppDispatch();
-  const { data: enquiryAttachments, loading } = useSelector(
-    (storeState: IStoreState) => storeState.leads.leads.private_leads_list,
-  );
+  const [enquiryAttachments] = useState<any[]>([]);
+  const [loading] = useState(0);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<IEmailDocument[]>([]);
 
