@@ -60,6 +60,9 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
 
   const handleClickItem = useCallback(
     (path: string | ((user: any) => string)) => {
+      console.log('[ACCOUNT-DRAWER] handleClickItem called with path:', path);
+      console.log('[ACCOUNT-DRAWER] Current user:', currentUser);
+      
       if (path === '#') {
         const referralItem = data.find((item) => item.label === 'Referral');
         if (referralItem) {
@@ -69,6 +72,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
       }
       handleCloseDrawer();
       const finalPath = typeof path === 'function' ? path(currentUser) : path;
+      console.log('[ACCOUNT-DRAWER] Final path to navigate:', finalPath);
       router.push(finalPath);
     },
     [handleCloseDrawer, router, data, currentUser]

@@ -14,7 +14,7 @@ export const _account = [
   },
   {
     label: 'Profile',
-    href: (user: any) => `${main_app_routes.app.users}/manage/${user.user_uuid}?tab=general`,
+    href: (user: any) => `${main_app_routes.app.users.root}/manage/${user.user_uuid}?tab=general`,
     icon: (
       <SvgIcon>
         <path
@@ -37,7 +37,7 @@ export const _account = [
   },
   {
     label: 'Account settings',
-    href: (user: any) => `${main_app_routes.app.users}/manage/${user.user_uuid}?tab=security`,
+    href: (user: any) => `${main_app_routes.app.users.root}/manage/${user.user_uuid}?tab=security`,
     icon: <Iconify icon="solar:settings-bold-duotone" />,
   },
   {
