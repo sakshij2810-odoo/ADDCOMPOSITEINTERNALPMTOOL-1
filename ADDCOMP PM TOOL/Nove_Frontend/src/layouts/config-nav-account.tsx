@@ -14,7 +14,7 @@ export const _account = [
   },
   {
     label: 'Profile',
-    href: (user: any) => `${main_app_routes.app.users}/manage/${user.user_uuid}??tab=general`,
+    href: (user: any) => `${main_app_routes.app.users}/manage/${user.user_uuid}?tab=general`,
     icon: (
       <SvgIcon>
         <path
