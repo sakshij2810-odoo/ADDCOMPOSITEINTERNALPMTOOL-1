@@ -73,6 +73,9 @@ const ProjectDashboardPage = lazy(() => import('src/pages/dashboard/project-dash
 const WorkpackageDashboardPage = lazy(() => import('src/pages/dashboard/workpackage-dashboard'));
 const ResourceManagementPage = lazy(() => import('src/pages/dashboard/resource-management'));
 const AnalyticsDashboardPage = lazy(() => import('src/pages/dashboard/analytics-dashboard'));
+// Google Services
+const GoogleChatIframePage = lazy(() => import('src/views/application/google-services/GoogleChatIframeView'));
+const GoogleCalendarIframePage = lazy(() => import('src/views/application/google-services/GoogleCalendarIframeView'));
 
 // ----------------------------------------------------------------------
 
@@ -183,6 +186,14 @@ export const dashboardRoutes = [
       // Note: projects/dashboard and workpackages/dashboard routes are handled in routes/sections/index.tsx
       { path: 'resource-management', element: <ResourceManagementPage /> },
       { path: 'analytics-dashboard', element: <AnalyticsDashboardPage /> },
+      // Google Services
+      {
+        path: 'google',
+        children: [
+          { path: 'chat', element: <GoogleChatIframePage /> },
+          { path: 'calendar', element: <GoogleCalendarIframePage /> },
+        ],
+      },
     ],
   },
 ];

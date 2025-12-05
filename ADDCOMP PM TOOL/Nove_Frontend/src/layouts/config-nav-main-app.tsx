@@ -159,12 +159,33 @@ export const appNavbarMenuData: INavbarMenu[] = [
       },
     ],
   },
+
+  {
+    subheader: 'Google Services',
+    items: [
+      {
+        title: 'Google Chat',
+        path: main_app_routes.app.googleServices.chat,
+        icon: ICONS.chat,
+        allowFullAccess: true,
+        modules: [],
+      },
+      {
+        title: 'Google Calendar',
+        path: main_app_routes.app.googleServices.calendar,
+        icon: ICONS.calendar,
+        allowFullAccess: true,
+        modules: [],
+      },
+    ],
+  },
+
   {
     subheader: 'Dashboards Management',
     items: [
       {
         title: 'Main',
-        path: main_app_routes.app.dashboardManagement.project,
+        path: main_app_routes.app.dashboardManagement.main,
         icon: ICONS.projects,
         // allowFullAccess: true,
         modules: [MODULE_KEYS.DASHBOARD_PROJECTS],

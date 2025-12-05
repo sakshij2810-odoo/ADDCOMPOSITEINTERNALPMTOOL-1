@@ -36,9 +36,17 @@ export const main_app_routes = {
       notifications: `${ROOTS.MAIN}/dashboard/notifications`,
     },
 
+    // google Services routes
+    googleServices: {
+      root: `${ROOTS.MAIN}/google`,
+      chat: `${ROOTS.MAIN}/google/chat`,
+      calendar: `${ROOTS.MAIN}/google/calendar`,
+    },
+
     // Dashboard Management routes
     dashboardManagement: {
       root: `${ROOTS.MAIN}/dashboardManagement`,
+      main: `${ROOTS.MAIN}/main/dashboard`,
       project: `${ROOTS.MAIN}/projects/dashboard`,
       workpackage: `${ROOTS.MAIN}/workpackages/dashboard`,
     },
