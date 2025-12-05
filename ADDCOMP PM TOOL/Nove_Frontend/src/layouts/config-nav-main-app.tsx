@@ -163,6 +163,13 @@ export const appNavbarMenuData: INavbarMenu[] = [
     subheader: 'Dashboards Management',
     items: [
       {
+        title: 'Main',
+        path: main_app_routes.app.dashboardManagement.project,
+        icon: ICONS.projects,
+        // allowFullAccess: true,
+        modules: [MODULE_KEYS.DASHBOARD_PROJECTS],
+      },
+      {
         title: 'Projects',
         path: main_app_routes.app.dashboardManagement.project,
         icon: ICONS.projects,
