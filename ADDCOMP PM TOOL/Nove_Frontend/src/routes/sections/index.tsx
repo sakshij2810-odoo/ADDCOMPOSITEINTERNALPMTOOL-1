@@ -26,6 +26,10 @@ import { googleLoginCallbackRoutes } from 'src/views/application/google-login-ca
 const ProjectDashboardPage = lazy(() => import('src/pages/dashboard/project-dashboard'));
 const WorkpackageDashboardPage = lazy(() => import('src/pages/dashboard/workpackage-dashboard'));
 
+// Google Services Pages
+const GoogleChatIframePage = lazy(() => import('src/views/application/google-services/GoogleChatIframeView'));
+const GoogleCalendarIframePage = lazy(() => import('src/views/application/google-services/GoogleCalendarIframeView'));
+
 // ----------------------------------------------------------------------
 
 const IndexPage = lazy(() => import('src/pages/dashboard'));
@@ -71,6 +75,28 @@ export function Router() {
               <WorkpackageDashboardPage />
             </Suspense>
           ),
+        },
+        // Google Services routes
+        {
+          path: 'google',
+          children: [
+            {
+              path: 'chat',
+              element: (
+                <Suspense fallback={<LoadingScreen />}>
+                  <GoogleChatIframePage />
+                </Suspense>
+              ),
+            },
+            {
+              path: 'calendar',
+              element: (
+                <Suspense fallback={<LoadingScreen />}>
+                  <GoogleCalendarIframePage />
+                </Suspense>
+              ),
+            },
+          ],
         },
       ]
         .concat(configurationRoutes)
