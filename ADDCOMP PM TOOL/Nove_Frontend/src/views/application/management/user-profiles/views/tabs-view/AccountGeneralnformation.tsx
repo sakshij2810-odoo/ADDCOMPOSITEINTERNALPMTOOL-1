@@ -2,7 +2,7 @@ import { MODULE_KEYS, FILE_UPLOAD_KEYS, TEMPLATE_RELATED_MODULE_ID } from 'src/c
 import { LoadingButton } from '@mui/lab';
 import { Box, Button, Card, Grid, Stack, Typography } from '@mui/material';
 import { useFormik } from 'formik';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { MuiFormFields } from 'src/mui-components';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import {
@@ -17,6 +17,7 @@ import {
 import { useParams, useRouter } from 'src/routes/hooks';
 import { main_app_routes, paths } from 'src/routes/paths';
 import { fData } from 'src/utils/format-number';
+import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { UserBranchAutoSearch } from '../auto-search/UserBranchAutoSearch';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { SecurityRoleAutoSearch, DepartmentAutoSearch } from '../auto-search';
@@ -102,6 +103,17 @@ export const AccountGeneralnformation = () => {
     return `${firstInitial}${lastInitial}`;
   };
 
+  const resolvedPhotoUrl = useMemo(() => {
+    if (!values.photo) return null;
+    if (values.photo instanceof File) {
+      return values.photo;
+    }
+    if (typeof values.photo === 'string') {
+      return getEmployeePhoto(values.photo);
+    }
+    return null;
+  }, [values.photo]);
+
   useEffect(() => {
     return () => {
       dispatch(clearSingleUserProfileStateSync());
@@ -140,7 +152,7 @@ export const AccountGeneralnformation = () => {
                     <br /> max size of {fData(3145728)}
                   </Typography>
                 }
-                value={values.photo}
+                value={resolvedPhotoUrl}
                 onDrop={(acceptedFiles) => {
                   const file = acceptedFiles[0];
                   if (file) {
