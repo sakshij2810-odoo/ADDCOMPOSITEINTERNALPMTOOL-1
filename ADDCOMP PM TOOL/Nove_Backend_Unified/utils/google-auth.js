@@ -3,12 +3,20 @@ const { OAuth2Client } = require('google-auth-library');
 const config = require('../config/environment');
 
 const SCOPES = [
+  // Google Chat scopes
   'https://www.googleapis.com/auth/chat.spaces',
   'https://www.googleapis.com/auth/chat.messages',
   'https://www.googleapis.com/auth/chat.memberships.readonly',
+  // Google Calendar scopes
   'https://www.googleapis.com/auth/calendar',
+  'https://www.googleapis.com/auth/calendar.events',
+  // Google Tasks scopes (for bidirectional task sync)
+  'https://www.googleapis.com/auth/tasks',
+  'https://www.googleapis.com/auth/tasks.readonly',
+  // Google Drive scopes
   'https://www.googleapis.com/auth/drive',
   'https://www.googleapis.com/auth/drive.file',
+  // User info scopes
   'https://www.googleapis.com/auth/userinfo.profile',
   'https://www.googleapis.com/auth/userinfo.email',
   'https://www.googleapis.com/auth/contacts.readonly'
