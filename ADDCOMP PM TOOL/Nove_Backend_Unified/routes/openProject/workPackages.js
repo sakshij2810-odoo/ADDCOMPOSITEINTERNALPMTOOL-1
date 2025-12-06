@@ -3,6 +3,7 @@ const router = express.Router();
 const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
 const { createApiResponse, createApiError, formatPaginatedResponse } = require('../../utils/apiResponse');
+const googleSyncService = require('../../services/googleSyncService');
 
 /**
  * Normalize date to ISO format (YYYY-MM-DD)
@@ -682,6 +683,17 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     }
     
     console.log(`✅ [WORK PACKAGES] Work package created: ${result.rows[0].subject}`);
+    
+    googleSyncService.syncWorkPackageToGoogle(result.rows[0].id, user_uuid, 'create')
+      .then(syncResult => {
+        if (syncResult.success) {
+          console.log(`🔄 [WORK PACKAGES] Google sync completed for WP ${result.rows[0].id}`);
+        } else if (syncResult.skipped) {
+          console.log(`⏭️ [WORK PACKAGES] Google sync skipped: ${syncResult.reason}`);
+        }
+      })
+      .catch(err => console.error(`❌ [WORK PACKAGES] Google sync failed:`, err.message));
+    
     res.status(201).json({
       success: true,
       data: result.rows[0],
@@ -856,6 +868,17 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     }
     
     console.log(`✅ [WORK PACKAGES] Work package updated: ${result.rows[0].subject}`);
+    
+    googleSyncService.syncWorkPackageToGoogle(result.rows[0].id, user_uuid, 'update')
+      .then(syncResult => {
+        if (syncResult.success) {
+          console.log(`🔄 [WORK PACKAGES] Google sync (update) completed for WP ${result.rows[0].id}`);
+        } else if (syncResult.skipped) {
+          console.log(`⏭️ [WORK PACKAGES] Google sync skipped: ${syncResult.reason}`);
+        }
+      })
+      .catch(err => console.error(`❌ [WORK PACKAGES] Google sync failed:`, err.message));
+    
     res.json({
       success: true,
       data: result.rows[0],
@@ -874,18 +897,24 @@ router.delete('/work-packages/:wp_uuid', authenticateToken, async (req, res) => 
   
   const pool = getPool();
   const { wp_uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
   
   try {
+    const wpResult = await pool.query(`SELECT * FROM op_work_packages WHERE wp_uuid = $1`, [wp_uuid]);
+    if (wpResult.rows.length === 0) {
+      console.log('❌ [WORK PACKAGES] Work package not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
+    }
+    const workPackage = wpResult.rows[0];
+    
+    googleSyncService.syncWorkPackageToGoogle(workPackage.id, user_uuid, 'delete')
+      .catch(err => console.error(`❌ [WORK PACKAGES] Google sync (delete) failed:`, err.message));
+    
     const result = await pool.query(`
       DELETE FROM op_work_packages
       WHERE wp_uuid = $1
       RETURNING *
     `, [wp_uuid]);
-    
-    if (result.rows.length === 0) {
-      console.log('❌ [WORK PACKAGES] Work package not found');
-      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
-    }
     
     console.log(`✅ [WORK PACKAGES] Work package deleted: ${result.rows[0].subject}`);
     res.json({

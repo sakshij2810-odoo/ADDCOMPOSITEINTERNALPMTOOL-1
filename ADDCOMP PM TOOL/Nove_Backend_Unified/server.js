@@ -67,6 +67,7 @@ app.use("/api/v1/google-chat", require("./routes/googleChat"));
 app.use("/api/v1/user-google-chat", require("./routes/userGoogleChat"));
 app.use("/api/v1/google-tasks", require("./routes/googleTasks"));
 app.use("/api/v1/google-calendar", require("./routes/googleCalendar"));
+app.use("/api/v1/google-sync", require("./routes/googleSync"));
 app.use("/api/v1/openproject", require("./routes/openProject"));
 
 app.use(errorHandler);

@@ -1,0 +1,711 @@
+const { google } = require('googleapis');
+const { getPool } = require('../config/pgPool');
+const GoogleTasksService = require('./googleTasksService');
+const GoogleCalendarService = require('./googleCalendarService');
+
+class GoogleSyncService {
+  constructor() {
+    this.pool = getPool();
+  }
+
+  createOAuthClient(user) {
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET
+    );
+    oauth2Client.setCredentials({
+      access_token: user.google_access_token,
+      refresh_token: user.google_refresh_token,
+    });
+    return oauth2Client;
+  }
+
+  async getUserById(userUuid) {
+    const result = await this.pool.query(
+      `SELECT user_uuid, email, first_name, last_name, google_access_token, google_refresh_token
+       FROM users WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+      [userUuid]
+    );
+    return result.rows[0] || null;
+  }
+
+  async getProjectById(projectId) {
+    const result = await this.pool.query(
+      `SELECT id, project_uuid, name, identifier, google_chat_space_id, google_chat_space_name, 
+              google_task_list_id, google_sync_enabled
+       FROM op_projects WHERE id = $1`,
+      [projectId]
+    );
+    return result.rows[0] || null;
+  }
+
+  async getProjectByUuid(projectUuid) {
+    const result = await this.pool.query(
+      `SELECT id, project_uuid, name, identifier, google_chat_space_id, google_chat_space_name, 
+              google_task_list_id, google_sync_enabled
+       FROM op_projects WHERE project_uuid = $1`,
+      [projectUuid]
+    );
+    return result.rows[0] || null;
+  }
+
+  async logSync(entityType, entityId, googleResourceType, googleResourceId, syncDirection, syncStatus, details = null, errorMessage = null) {
+    try {
+      await this.pool.query(
+        `INSERT INTO google_sync_log (entity_type, entity_id, google_resource_type, google_resource_id, sync_direction, sync_status, sync_details, error_message)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [entityType, entityId, googleResourceType, googleResourceId, syncDirection, syncStatus, details ? JSON.stringify(details) : null, errorMessage]
+      );
+    } catch (error) {
+      console.error('Failed to log sync:', error.message);
+    }
+  }
+
+  async syncWorkPackageToGoogle(workPackageId, userUuid, operation = 'create') {
+    console.log(`🔄 [GOOGLE SYNC] Syncing work package ${workPackageId} to Google (${operation})`);
+
+    try {
+      const wpResult = await this.pool.query(
+        `SELECT wp.*, p.name as project_name, p.google_chat_space_id, p.google_task_list_id, p.google_sync_enabled
+         FROM op_work_packages wp
+         JOIN op_projects p ON wp.project_id = p.id
+         WHERE wp.id = $1`,
+        [workPackageId]
+      );
+
+      if (wpResult.rows.length === 0) {
+        console.log('⚠️ [GOOGLE SYNC] Work package not found:', workPackageId);
+        return { success: false, error: 'Work package not found' };
+      }
+
+      const workPackage = wpResult.rows[0];
+      
+      if (!workPackage.google_sync_enabled) {
+        console.log('⏭️ [GOOGLE SYNC] Sync disabled for project:', workPackage.project_name);
+        return { success: true, skipped: true, reason: 'Sync disabled for project' };
+      }
+
+      const user = await this.getUserById(userUuid);
+      if (!user || !user.google_access_token) {
+        console.log('⚠️ [GOOGLE SYNC] User has no Google credentials:', userUuid);
+        return { success: true, skipped: true, reason: 'User has no Google credentials' };
+      }
+
+      const auth = this.createOAuthClient(user);
+      const results = {
+        googleTask: null,
+        calendarEvent: null,
+        chatNotification: null,
+      };
+
+      if (operation === 'create') {
+        try {
+          const taskResult = await this.createGoogleTask(auth, workPackage, user);
+          results.googleTask = taskResult;
+        } catch (taskError) {
+          console.error('⚠️ [GOOGLE SYNC] Failed to create Google Task:', taskError.message);
+          results.googleTask = { error: taskError.message };
+        }
+
+        if (workPackage.due_date) {
+          try {
+            const calendarResult = await this.createCalendarEvent(auth, workPackage);
+            results.calendarEvent = calendarResult;
+          } catch (calError) {
+            console.error('⚠️ [GOOGLE SYNC] Failed to create Calendar Event:', calError.message);
+            results.calendarEvent = { error: calError.message };
+          }
+        }
+
+        if (workPackage.google_chat_space_id) {
+          const chatResult = await this.notifyGoogleChat(workPackage, 'created', user);
+          results.chatNotification = chatResult;
+        }
+
+        await this.logSync('work_package', workPackageId, 'task', results.googleTask?.id, 'push', 'success', results);
+      } else if (operation === 'update') {
+        if (workPackage.google_task_id) {
+          try {
+            const taskResult = await this.updateGoogleTask(auth, workPackage);
+            results.googleTask = taskResult;
+          } catch (taskError) {
+            console.error('⚠️ [GOOGLE SYNC] Failed to update Google Task:', taskError.message);
+            results.googleTask = { error: taskError.message };
+          }
+        }
+
+        if (workPackage.google_calendar_event_id && workPackage.due_date) {
+          try {
+            const calendarResult = await this.updateCalendarEvent(auth, workPackage);
+            results.calendarEvent = calendarResult;
+          } catch (calError) {
+            console.error('⚠️ [GOOGLE SYNC] Failed to update Calendar Event:', calError.message);
+            results.calendarEvent = { error: calError.message };
+          }
+        } else if (!workPackage.google_calendar_event_id && workPackage.due_date) {
+          try {
+            const calendarResult = await this.createCalendarEvent(auth, workPackage);
+            results.calendarEvent = calendarResult;
+          } catch (calError) {
+            console.error('⚠️ [GOOGLE SYNC] Failed to create Calendar Event:', calError.message);
+            results.calendarEvent = { error: calError.message };
+          }
+        }
+
+        if (workPackage.google_chat_space_id) {
+          const chatResult = await this.notifyGoogleChat(workPackage, 'updated', user);
+          results.chatNotification = chatResult;
+        }
+
+        await this.logSync('work_package', workPackageId, 'task', workPackage.google_task_id, 'push', 'success', results);
+      } else if (operation === 'delete') {
+        try {
+          if (workPackage.google_task_id) {
+            await this.deleteGoogleTask(auth, workPackage);
+          }
+        } catch (taskError) {
+          console.error('⚠️ [GOOGLE SYNC] Failed to delete Google Task:', taskError.message);
+        }
+        try {
+          if (workPackage.google_calendar_event_id) {
+            await this.deleteCalendarEvent(auth, workPackage);
+          }
+        } catch (calError) {
+          console.error('⚠️ [GOOGLE SYNC] Failed to delete Calendar Event:', calError.message);
+        }
+        
+        if (workPackage.google_chat_space_id) {
+          const chatResult = await this.notifyGoogleChat(workPackage, 'deleted', user);
+          results.chatNotification = chatResult;
+        }
+        
+        try {
+          await this.pool.query(
+            `UPDATE op_work_packages 
+             SET google_task_id = NULL, google_task_list_id = NULL, google_calendar_event_id = NULL
+             WHERE id = $1`,
+            [workPackageId]
+          );
+          await this.pool.query(
+            `DELETE FROM google_space_task_mapping WHERE work_package_id = $1`,
+            [workPackageId]
+          );
+        } catch (cleanupError) {
+          console.error('⚠️ [GOOGLE SYNC] Failed to clear Google IDs:', cleanupError.message);
+        }
+        
+        await this.logSync('work_package', workPackageId, 'task', workPackage.google_task_id, 'push', 'success', { operation: 'delete' });
+      }
+
+      console.log('✅ [GOOGLE SYNC] Work package synced successfully:', workPackageId);
+      return { success: true, results };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Error syncing work package:', error.message);
+      try {
+        await this.logSync('work_package', workPackageId, 'task', null, 'push', 'failed', null, error.message);
+      } catch (logError) {
+        console.error('❌ [GOOGLE SYNC] Failed to log sync error:', logError.message);
+      }
+      return { success: false, error: error.message };
+    }
+  }
+
+  async createGoogleTask(auth, workPackage, user) {
+    try {
+      const tasksService = new GoogleTasksService(auth);
+      
+      let taskListId = workPackage.google_task_list_id;
+      if (!taskListId) {
+        const result = await tasksService.listTaskLists();
+        const taskLists = result.taskLists || [];
+        const defaultList = taskLists.find(list => list.title === 'My Tasks') || taskLists[0];
+        taskListId = defaultList?.id || '@default';
+      }
+
+      const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
+      const taskNotes = this.formatTaskNotes(workPackage);
+
+      const googleTask = await tasksService.createTask(taskListId, {
+        title: taskTitle,
+        notes: taskNotes,
+        dueDate: workPackage.due_date ? new Date(workPackage.due_date).toISOString() : null,
+      });
+
+      await this.pool.query(
+        `UPDATE op_work_packages 
+         SET google_task_id = $1, google_task_list_id = $2, last_google_sync_at = NOW()
+         WHERE id = $3`,
+        [googleTask.id, taskListId, workPackage.id]
+      );
+
+      console.log('✅ [GOOGLE SYNC] Created Google Task:', googleTask.id);
+      return googleTask;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to create Google Task:', error.message);
+      throw error;
+    }
+  }
+
+  async updateGoogleTask(auth, workPackage) {
+    try {
+      const tasksService = new GoogleTasksService(auth);
+      
+      const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
+      const taskNotes = this.formatTaskNotes(workPackage);
+
+      const statusResult = await this.pool.query(
+        'SELECT is_closed FROM op_statuses WHERE id = $1',
+        [workPackage.status_id]
+      );
+      const isClosed = statusResult.rows[0]?.is_closed || false;
+
+      const updates = {
+        title: taskTitle,
+        notes: taskNotes,
+        status: isClosed ? 'completed' : 'needsAction',
+      };
+
+      if (workPackage.due_date) {
+        updates.due = new Date(workPackage.due_date).toISOString();
+      }
+
+      if (isClosed) {
+        updates.completed = new Date().toISOString();
+      }
+
+      const googleTask = await tasksService.updateTask(
+        workPackage.google_task_list_id,
+        workPackage.google_task_id,
+        updates
+      );
+
+      await this.pool.query(
+        `UPDATE op_work_packages SET last_google_sync_at = NOW() WHERE id = $1`,
+        [workPackage.id]
+      );
+
+      console.log('✅ [GOOGLE SYNC] Updated Google Task:', googleTask.id);
+      return googleTask;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to update Google Task:', error.message);
+      throw error;
+    }
+  }
+
+  async deleteGoogleTask(auth, workPackage) {
+    try {
+      if (!workPackage.google_task_id || !workPackage.google_task_list_id) {
+        return { success: true, skipped: true };
+      }
+
+      const tasksService = new GoogleTasksService(auth);
+      await tasksService.deleteTask(workPackage.google_task_list_id, workPackage.google_task_id);
+
+      console.log('✅ [GOOGLE SYNC] Deleted Google Task:', workPackage.google_task_id);
+      return { success: true };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to delete Google Task:', error.message);
+      throw error;
+    }
+  }
+
+  async createCalendarEvent(auth, workPackage) {
+    try {
+      const calendarService = new GoogleCalendarService(auth);
+      
+      const startDate = workPackage.start_date 
+        ? new Date(workPackage.start_date)
+        : new Date(workPackage.due_date);
+      const endDate = new Date(workPackage.due_date);
+      endDate.setDate(endDate.getDate() + 1);
+
+      const event = {
+        summary: `[${workPackage.project_name}] ${workPackage.subject}`,
+        description: this.formatCalendarDescription(workPackage),
+        start: {
+          date: startDate.toISOString().split('T')[0],
+        },
+        end: {
+          date: endDate.toISOString().split('T')[0],
+        },
+        reminders: {
+          useDefault: false,
+          overrides: [
+            { method: 'popup', minutes: 1440 },
+            { method: 'popup', minutes: 60 },
+          ],
+        },
+      };
+
+      const calendarEvent = await calendarService.createEvent('primary', event);
+
+      await this.pool.query(
+        `UPDATE op_work_packages SET google_calendar_event_id = $1 WHERE id = $2`,
+        [calendarEvent.id, workPackage.id]
+      );
+
+      console.log('✅ [GOOGLE SYNC] Created Calendar Event:', calendarEvent.id);
+      return calendarEvent;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to create Calendar Event:', error.message);
+      throw error;
+    }
+  }
+
+  async updateCalendarEvent(auth, workPackage) {
+    try {
+      if (!workPackage.google_calendar_event_id) {
+        return { success: true, skipped: true };
+      }
+
+      const calendarService = new GoogleCalendarService(auth);
+      
+      const startDate = workPackage.start_date 
+        ? new Date(workPackage.start_date)
+        : new Date(workPackage.due_date);
+      const endDate = new Date(workPackage.due_date);
+      endDate.setDate(endDate.getDate() + 1);
+      
+      const event = {
+        summary: `[${workPackage.project_name}] ${workPackage.subject}`,
+        description: this.formatCalendarDescription(workPackage),
+        start: {
+          date: startDate.toISOString().split('T')[0],
+        },
+        end: {
+          date: endDate.toISOString().split('T')[0],
+        },
+      };
+
+      const calendarEvent = await calendarService.updateEvent('primary', workPackage.google_calendar_event_id, event);
+
+      console.log('✅ [GOOGLE SYNC] Updated Calendar Event:', calendarEvent.id);
+      return calendarEvent;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to update Calendar Event:', error.message);
+      throw error;
+    }
+  }
+
+  async deleteCalendarEvent(auth, workPackage) {
+    try {
+      if (!workPackage.google_calendar_event_id) {
+        return { success: true, skipped: true };
+      }
+
+      const calendarService = new GoogleCalendarService(auth);
+      await calendarService.deleteEvent('primary', workPackage.google_calendar_event_id);
+
+      console.log('✅ [GOOGLE SYNC] Deleted Calendar Event:', workPackage.google_calendar_event_id);
+      return { success: true };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to delete Calendar Event:', error.message);
+      throw error;
+    }
+  }
+
+  async notifyGoogleChat(workPackage, action, user) {
+    try {
+      if (!workPackage.google_chat_space_id) {
+        return { success: true, skipped: true, reason: 'No Chat space linked' };
+      }
+
+      const googleChatService = require('./googleChatService');
+      
+      if (!googleChatService.isAvailable()) {
+        console.log('⚠️ [GOOGLE SYNC] Google Chat service not available (credentials missing)');
+        return { success: true, skipped: true, reason: 'Chat service not configured' };
+      }
+      
+      await googleChatService.initialize();
+      
+      const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
+      
+      const actionEmojis = { created: '📋', updated: '✏️', completed: '✅', deleted: '🗑️' };
+      const actionTexts = { created: 'New Task Created', updated: 'Task Updated', completed: 'Task Completed', deleted: 'Task Removed' };
+      const actionEmoji = actionEmojis[action] || '📋';
+      const actionText = actionTexts[action] || 'Task Update';
+      const userName = user ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : 'Unknown';
+
+      const cardJson = [{
+        cardId: `wp-notification-${Date.now()}`,
+        card: {
+          header: {
+            title: `${actionEmoji} ${actionText}`,
+            subtitle: workPackage.project_name || 'Project',
+          },
+          sections: [{
+            widgets: [
+              { decoratedText: { topLabel: 'Task', text: workPackage.subject } },
+              { decoratedText: { topLabel: 'Due Date', text: workPackage.due_date ? new Date(workPackage.due_date).toLocaleDateString() : 'No due date' } },
+              { decoratedText: { topLabel: action === 'created' ? 'Created by' : 'Updated by', text: userName } },
+              { 
+                buttonList: { 
+                  buttons: [{
+                    text: 'View in NOVE',
+                    onClick: { openLink: { url: `${appUrl}/workpackages/${workPackage.wp_uuid}` } }
+                  }]
+                }
+              }
+            ]
+          }]
+        }
+      }];
+
+      await googleChatService.sendCardMessage(workPackage.google_chat_space_id, cardJson);
+
+      console.log('✅ [GOOGLE SYNC] Sent Chat notification to space:', workPackage.google_chat_space_id);
+      return { success: true };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to send Chat notification:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
+  async linkProjectToGoogleSpace(projectUuid, googleSpaceId, googleSpaceName, googleTaskListId = null) {
+    try {
+      await this.pool.query(
+        `UPDATE op_projects 
+         SET google_chat_space_id = $1, 
+             google_chat_space_name = $2,
+             google_task_list_id = $3,
+             google_sync_enabled = true
+         WHERE project_uuid = $4`,
+        [googleSpaceId, googleSpaceName, googleTaskListId, projectUuid]
+      );
+
+      console.log('✅ [GOOGLE SYNC] Linked project to Google Space:', { projectUuid, googleSpaceId });
+      return { success: true };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to link project to space:', error.message);
+      throw error;
+    }
+  }
+
+  async unlinkProjectFromGoogleSpace(projectUuid) {
+    try {
+      await this.pool.query(
+        `UPDATE op_projects 
+         SET google_chat_space_id = NULL, 
+             google_chat_space_name = NULL,
+             google_task_list_id = NULL,
+             google_sync_enabled = false
+         WHERE project_uuid = $1`,
+        [projectUuid]
+      );
+
+      console.log('✅ [GOOGLE SYNC] Unlinked project from Google Space:', projectUuid);
+      return { success: true };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to unlink project from space:', error.message);
+      throw error;
+    }
+  }
+
+  async toggleProjectSync(projectUuid, enabled) {
+    try {
+      await this.pool.query(
+        `UPDATE op_projects SET google_sync_enabled = $1 WHERE project_uuid = $2`,
+        [enabled, projectUuid]
+      );
+
+      console.log('✅ [GOOGLE SYNC] Toggled project sync:', { projectUuid, enabled });
+      return { success: true };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to toggle project sync:', error.message);
+      throw error;
+    }
+  }
+
+  async syncGoogleTaskToWorkPackage(googleTask, projectIdOrUuid, userUuid) {
+    console.log(`🔄 [GOOGLE SYNC] Syncing Google Task to Work Package:`, googleTask.id);
+
+    try {
+      let projectId = projectIdOrUuid;
+      if (typeof projectIdOrUuid === 'string' && projectIdOrUuid.includes('-')) {
+        const projectResult = await this.pool.query(
+          'SELECT id FROM op_projects WHERE project_uuid = $1',
+          [projectIdOrUuid]
+        );
+        if (projectResult.rows.length === 0) {
+          return { success: false, error: 'Project not found' };
+        }
+        projectId = projectResult.rows[0].id;
+      }
+
+      const existingResult = await this.pool.query(
+        `SELECT * FROM google_space_task_mapping WHERE google_task_id = $1`,
+        [googleTask.id]
+      );
+
+      if (existingResult.rows.length > 0) {
+        const existing = existingResult.rows[0];
+        await this.updateWorkPackageFromTask(existing.work_package_id, googleTask);
+        return { success: true, action: 'updated', workPackageId: existing.work_package_id };
+      }
+
+      const defaultStatusResult = await this.pool.query(
+        `SELECT id FROM op_statuses WHERE is_default = true ORDER BY position LIMIT 1`
+      );
+      const defaultStatusId = defaultStatusResult.rows[0]?.id || 1;
+
+      const defaultTypeResult = await this.pool.query(
+        `SELECT id FROM op_types WHERE name = 'Task' OR is_default = true ORDER BY position LIMIT 1`
+      );
+      const defaultTypeId = defaultTypeResult.rows[0]?.id || 1;
+
+      const wpResult = await this.pool.query(
+        `INSERT INTO op_work_packages (
+          project_id, subject, description, status_id, type_id, author_uuid,
+          google_task_id, google_task_list_id, google_sync_enabled, last_google_sync_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true, NOW())
+        RETURNING *`,
+        [
+          projectId,
+          this.extractTaskTitle(googleTask.title || 'Untitled Task'),
+          googleTask.notes || '',
+          googleTask.status === 'completed' ? await this.getClosedStatusId() : defaultStatusId,
+          defaultTypeId,
+          userUuid,
+          googleTask.id,
+          googleTask.taskListId || '@default',
+        ]
+      );
+
+      const workPackage = wpResult.rows[0];
+
+      try {
+        await this.pool.query(
+          `INSERT INTO google_space_task_mapping (google_space_id, google_task_id, work_package_id, project_id)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (google_space_id, google_task_id) DO UPDATE SET work_package_id = $3, updated_at = NOW()`,
+          [googleTask.spaceId || 'default', googleTask.id, workPackage.id, projectId]
+        );
+      } catch (mappingError) {
+        console.error('⚠️ [GOOGLE SYNC] Failed to create task mapping:', mappingError.message);
+      }
+
+      await this.logSync('work_package', workPackage.id, 'task', googleTask.id, 'pull', 'success');
+
+      console.log('✅ [GOOGLE SYNC] Created Work Package from Google Task:', workPackage.id);
+      return { success: true, action: 'created', workPackageId: workPackage.id, workPackage };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to sync Google Task to Work Package:', error.message);
+      try {
+        await this.logSync('work_package', null, 'task', googleTask.id, 'pull', 'failed', null, error.message);
+      } catch (logError) {
+        console.error('❌ [GOOGLE SYNC] Failed to log sync error:', logError.message);
+      }
+      return { success: false, error: error.message };
+    }
+  }
+
+  async updateWorkPackageFromTask(workPackageId, googleTask) {
+    try {
+      const statusId = googleTask.status === 'completed' 
+        ? await this.getClosedStatusId() 
+        : await this.getOpenStatusId();
+
+      await this.pool.query(
+        `UPDATE op_work_packages 
+         SET subject = $1, description = $2, status_id = $3, 
+             due_date = $4, last_google_sync_at = NOW()
+         WHERE id = $5`,
+        [
+          this.extractTaskTitle(googleTask.title),
+          googleTask.notes || '',
+          statusId,
+          googleTask.due ? new Date(googleTask.due) : null,
+          workPackageId,
+        ]
+      );
+
+      console.log('✅ [GOOGLE SYNC] Updated Work Package from Google Task:', workPackageId);
+      return { success: true };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to update Work Package from Task:', error.message);
+      throw error;
+    }
+  }
+
+  async getClosedStatusId() {
+    const result = await this.pool.query(
+      `SELECT id FROM op_statuses WHERE is_closed = true ORDER BY position LIMIT 1`
+    );
+    return result.rows[0]?.id || 1;
+  }
+
+  async getOpenStatusId() {
+    const result = await this.pool.query(
+      `SELECT id FROM op_statuses WHERE is_closed = false AND is_default = true ORDER BY position LIMIT 1`
+    );
+    return result.rows[0]?.id || 1;
+  }
+
+  extractTaskTitle(title) {
+    const match = title.match(/^\[.*?\]\s*(.+)$/);
+    return match ? match[1] : title;
+  }
+
+  formatTaskNotes(workPackage) {
+    let notes = workPackage.description || '';
+    notes += `\n\n---\nNOVE Work Package: ${workPackage.wp_uuid}`;
+    if (workPackage.assigned_to_uuid) {
+      notes += `\nAssigned to: ${workPackage.assigned_to_name || 'Someone'}`;
+    }
+    return notes.trim();
+  }
+
+  formatCalendarDescription(workPackage) {
+    let desc = workPackage.description || '';
+    desc += `\n\n---\nNOVE Work Package: ${workPackage.wp_uuid}`;
+    desc += `\nProject: ${workPackage.project_name}`;
+    return desc.trim();
+  }
+
+  async getSyncStatus(projectUuid) {
+    const result = await this.pool.query(
+      `SELECT google_chat_space_id, google_chat_space_name, google_task_list_id, google_sync_enabled
+       FROM op_projects WHERE project_uuid = $1`,
+      [projectUuid]
+    );
+    
+    if (result.rows.length === 0) {
+      return null;
+    }
+
+    const project = result.rows[0];
+    
+    const recentSyncs = await this.pool.query(
+      `SELECT * FROM google_sync_log 
+       WHERE entity_type = 'work_package' 
+       AND entity_id IN (SELECT id FROM op_work_packages WHERE project_id = (SELECT id FROM op_projects WHERE project_uuid = $1))
+       ORDER BY created_at DESC LIMIT 10`,
+      [projectUuid]
+    );
+
+    return {
+      isLinked: !!project.google_chat_space_id,
+      syncEnabled: project.google_sync_enabled,
+      googleChatSpaceId: project.google_chat_space_id,
+      googleChatSpaceName: project.google_chat_space_name,
+      googleTaskListId: project.google_task_list_id,
+      recentSyncs: recentSyncs.rows,
+    };
+  }
+}
+
+module.exports = new GoogleSyncService();
