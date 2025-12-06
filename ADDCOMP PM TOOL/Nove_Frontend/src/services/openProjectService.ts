@@ -632,6 +632,51 @@ class OpenProjectService {
     const response = await this.api.post('/team-planner/views', data);
     return response.data;
   }
+
+  async getGoogleSyncStatus(projectUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.get(`/google-sync/projects/${projectUuid}/sync-status`);
+    return response.data;
+  }
+
+  async getUserGoogleSpaces(): Promise<ApiResponse<{ spaces: Array<{
+    space_id: string;
+    space_name: string;
+    space_type: string;
+    space_full_name: string;
+    member_count: number;
+  }> }>> {
+    const response = await this.api.get('/google-sync/user/spaces');
+    return response.data;
+  }
+
+  async linkProjectToGoogleSpace(projectUuid: string, data: {
+    google_space_id: string;
+    google_space_name?: string;
+    google_task_list_id?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.post(`/google-sync/projects/${projectUuid}/link-space`, data);
+    return response.data;
+  }
+
+  async unlinkProjectFromGoogleSpace(projectUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.post(`/google-sync/projects/${projectUuid}/unlink-space`);
+    return response.data;
+  }
+
+  async toggleProjectGoogleSync(projectUuid: string, enabled: boolean): Promise<ApiResponse<any>> {
+    const response = await this.api.post(`/google-sync/projects/${projectUuid}/toggle-sync`, { enabled });
+    return response.data;
+  }
+
+  async syncWorkPackageToGoogle(wpId: string | number): Promise<ApiResponse<any>> {
+    const response = await this.api.post(`/google-sync/work-packages/${wpId}/sync-to-google`);
+    return response.data;
+  }
+
+  async getGoogleSyncLog(params?: { entity_type?: string; entity_id?: number; limit?: number }): Promise<ApiResponse<{ logs: any[] }>> {
+    const response = await this.api.get('/google-sync/sync-log', { params });
+    return response.data;
+  }
 }
 
 export const openProjectService = new OpenProjectService();

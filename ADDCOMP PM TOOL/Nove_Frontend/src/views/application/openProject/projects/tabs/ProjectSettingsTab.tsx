@@ -23,17 +23,31 @@ import {
   DialogContent,
   DialogActions,
   Stack,
-  Chip
+  Chip,
+  Autocomplete,
+  Tooltip
 } from '@mui/material';
 import { 
   Save as SaveIcon, 
   Add as AddIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
-  AttachMoney as MoneyIcon
+  AttachMoney as MoneyIcon,
+  CloudSync as SyncIcon,
+  Link as LinkIcon,
+  LinkOff as LinkOffIcon,
+  Refresh as RefreshIcon
 } from '@mui/icons-material';
 import openProjectService, { Project } from 'src/services/openProjectService';
 import { fCurrency } from 'src/utils/format-number';
+
+interface GoogleSpace {
+  space_id: string;
+  space_name: string;
+  space_type: string;
+  space_full_name: string;
+  member_count: number;
+}
 
 interface Budget {
   id: number;
@@ -89,6 +103,15 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
   });
   const [savingBudget, setSavingBudget] = useState(false);
 
+  // Google Integration state
+  const [googleSpaces, setGoogleSpaces] = useState<GoogleSpace[]>([]);
+  const [loadingSpaces, setLoadingSpaces] = useState(false);
+  const [selectedSpace, setSelectedSpace] = useState<GoogleSpace | null>(null);
+  const [syncStatus, setSyncStatus] = useState<any>(null);
+  const [loadingSyncStatus, setLoadingSyncStatus] = useState(false);
+  const [linkingSpace, setLinkingSpace] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+
   // Fetch budgets for this project
   const fetchBudgets = useCallback(async () => {
     if (!project.project_uuid) return;
@@ -109,6 +132,96 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
   useEffect(() => {
     fetchBudgets();
   }, [fetchBudgets]);
+
+  // Fetch Google sync status
+  const fetchSyncStatus = useCallback(async () => {
+    if (!project.project_uuid) return;
+    
+    setLoadingSyncStatus(true);
+    setGoogleError(null);
+    try {
+      const response = await openProjectService.getGoogleSyncStatus(project.project_uuid);
+      if (response.success) {
+        setSyncStatus(response.data);
+      }
+    } catch (err: any) {
+      console.error('Error fetching sync status:', err);
+    } finally {
+      setLoadingSyncStatus(false);
+    }
+  }, [project.project_uuid]);
+
+  // Fetch user's Google Spaces
+  const fetchGoogleSpaces = async () => {
+    setLoadingSpaces(true);
+    setGoogleError(null);
+    try {
+      const response = await openProjectService.getUserGoogleSpaces();
+      if (response.success && response.data?.spaces) {
+        setGoogleSpaces(response.data.spaces);
+      }
+    } catch (err: any) {
+      console.error('Error fetching Google spaces:', err);
+      setGoogleError(err.response?.data?.error?.message || 'Failed to fetch Google Chat Spaces. Please re-authenticate with Google.');
+    } finally {
+      setLoadingSpaces(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSyncStatus();
+  }, [fetchSyncStatus]);
+
+  // Link project to Google Space
+  const handleLinkSpace = async () => {
+    if (!project.project_uuid || !selectedSpace) return;
+    
+    setLinkingSpace(true);
+    setGoogleError(null);
+    try {
+      await openProjectService.linkProjectToGoogleSpace(project.project_uuid, {
+        google_space_id: selectedSpace.space_full_name,
+        google_space_name: selectedSpace.space_name
+      });
+      await fetchSyncStatus();
+      setSelectedSpace(null);
+    } catch (err: any) {
+      console.error('Error linking space:', err);
+      setGoogleError(err.response?.data?.error?.message || 'Failed to link Google Chat Space');
+    } finally {
+      setLinkingSpace(false);
+    }
+  };
+
+  // Unlink project from Google Space
+  const handleUnlinkSpace = async () => {
+    if (!project.project_uuid) return;
+    if (!window.confirm('Are you sure you want to unlink this project from Google Chat Space?')) return;
+    
+    setLinkingSpace(true);
+    try {
+      await openProjectService.unlinkProjectFromGoogleSpace(project.project_uuid);
+      await fetchSyncStatus();
+    } catch (err: any) {
+      console.error('Error unlinking space:', err);
+      setGoogleError(err.response?.data?.error?.message || 'Failed to unlink Google Chat Space');
+    } finally {
+      setLinkingSpace(false);
+    }
+  };
+
+  // Toggle sync enabled
+  const handleToggleSync = async (enabled: boolean) => {
+    if (!project.project_uuid) return;
+    
+    try {
+      await openProjectService.toggleProjectGoogleSync(project.project_uuid, enabled);
+      await fetchSyncStatus();
+    } catch (err: any) {
+      console.error('Error toggling sync:', err);
+      setGoogleError(err.response?.data?.error?.message || 'Failed to toggle sync');
+    }
+  };
 
   const handleOpenBudgetDialog = (budget?: Budget) => {
     if (budget) {
@@ -483,6 +596,135 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
               </TableBody>
             </Table>
           </TableContainer>
+        )}
+      </Card>
+
+      {/* Google Integration Section */}
+      <Card sx={{ p: 3, mt: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <SyncIcon color="primary" />
+            <Typography variant="h6">Google Workspace Integration</Typography>
+          </Box>
+          <Tooltip title="Refresh sync status">
+            <IconButton onClick={fetchSyncStatus} disabled={loadingSyncStatus} size="small">
+              <RefreshIcon />
+            </IconButton>
+          </Tooltip>
+        </Box>
+
+        {googleError && (
+          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setGoogleError(null)}>
+            {googleError}
+          </Alert>
+        )}
+
+        {loadingSyncStatus ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+            <CircularProgress />
+          </Box>
+        ) : syncStatus?.linked ? (
+          <Box>
+            <Alert severity="success" sx={{ mb: 2 }}>
+              This project is linked to Google Chat Space: <strong>{syncStatus.spaceName || syncStatus.spaceId}</strong>
+            </Alert>
+            
+            <Grid container spacing={2} sx={{ mb: 2 }}>
+              <Grid item xs={12} sm={6}>
+                <Typography variant="body2" color="text.secondary">Space ID</Typography>
+                <Typography variant="body1" sx={{ fontFamily: 'monospace' }}>
+                  {syncStatus.spaceId}
+                </Typography>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <Typography variant="body2" color="text.secondary">Sync Status</Typography>
+                <Chip 
+                  label={syncStatus.syncEnabled ? 'Sync Enabled' : 'Sync Disabled'}
+                  color={syncStatus.syncEnabled ? 'success' : 'default'}
+                  size="small"
+                />
+              </Grid>
+            </Grid>
+
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mt: 2 }}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={syncStatus.syncEnabled || false}
+                    onChange={(e) => handleToggleSync(e.target.checked)}
+                  />
+                }
+                label="Auto-sync work packages to Google"
+              />
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={<LinkOffIcon />}
+                onClick={handleUnlinkSpace}
+                disabled={linkingSpace}
+                size="small"
+              >
+                Unlink Space
+              </Button>
+            </Box>
+          </Box>
+        ) : (
+          <Box>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Link this project to a Google Chat Space to enable automatic syncing of work packages 
+              to Google Tasks and Calendar, with notifications sent to the space.
+            </Typography>
+
+            <Stack direction="row" spacing={2} alignItems="flex-start">
+              <Autocomplete
+                sx={{ minWidth: 300 }}
+                options={googleSpaces}
+                getOptionLabel={(option) => option.space_name}
+                value={selectedSpace}
+                onChange={(_, newValue) => setSelectedSpace(newValue)}
+                onOpen={() => {
+                  if (googleSpaces.length === 0) {
+                    fetchGoogleSpaces();
+                  }
+                }}
+                loading={loadingSpaces}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Select Google Chat Space"
+                    placeholder="Choose a space..."
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {loadingSpaces ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+                renderOption={(props, option) => (
+                  <li {...props} key={option.space_id}>
+                    <Box>
+                      <Typography variant="body2">{option.space_name}</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {option.member_count} members
+                      </Typography>
+                    </Box>
+                  </li>
+                )}
+              />
+              <Button
+                variant="contained"
+                startIcon={linkingSpace ? <CircularProgress size={16} /> : <LinkIcon />}
+                onClick={handleLinkSpace}
+                disabled={!selectedSpace || linkingSpace}
+              >
+                Link Space
+              </Button>
+            </Stack>
+          </Box>
         )}
       </Card>
 

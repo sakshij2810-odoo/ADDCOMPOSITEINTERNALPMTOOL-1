@@ -259,4 +259,142 @@ router.get('/linked-projects', async (req, res) => {
   }
 });
 
+router.get('/user/spaces', async (req, res) => {
+  try {
+    const userUuid = req.user.user_uuid;
+    const pool = getPool();
+    
+    const userResult = await pool.query(
+      `SELECT google_access_token, google_refresh_token, google_token_expiry 
+       FROM users WHERE user_uuid = $1`,
+      [userUuid]
+    );
+
+    if (userResult.rows.length === 0 || !userResult.rows[0].google_access_token) {
+      return res.status(401).json(
+        createApiResponse(false, null, createApiError('NOT_AUTHORIZED', 'Google account not linked. Please re-authenticate with Google.'))
+      );
+    }
+
+    const { google_access_token, google_refresh_token, google_token_expiry } = userResult.rows[0];
+    
+    const UserGoogleChatService = require('../../services/userGoogleChatService');
+    const userChatService = new UserGoogleChatService();
+    
+    const auth = userChatService.createUserClient(
+      google_access_token,
+      google_refresh_token,
+      google_token_expiry,
+      userUuid,
+      async (uuid, tokens) => {
+        await userChatService.persistTokens(pool, uuid, tokens);
+      }
+    );
+
+    const chat = userChatService.getChatClient(auth);
+    const response = await chat.spaces.list({ 
+      filter: 'spaceType = "SPACE"',
+      pageSize: 100 
+    });
+    
+    const spaces = (response.data.spaces || []).map(space => ({
+      space_id: space.name?.replace('spaces/', ''),
+      space_name: space.displayName || space.name,
+      space_type: space.spaceType,
+      space_full_name: space.name,
+      member_count: space.memberCount || 0
+    }));
+
+    console.log(`✅ [GOOGLE SYNC API] Found ${spaces.length} user spaces`);
+    res.json(createApiResponse(true, { spaces }));
+  } catch (error) {
+    console.error('❌ [GOOGLE SYNC API] Error listing user spaces:', error.message);
+    const errorMessage = error.code === 401 || error.code === 403 
+      ? 'Google authentication expired. Please re-authenticate.'
+      : 'Failed to fetch Google Chat Spaces. Please try again.';
+    res.status(500).json(
+      createApiResponse(false, null, createApiError('GOOGLE_API_ERROR', errorMessage))
+    );
+  }
+});
+
+router.post('/webhook', async (req, res) => {
+  res.status(200).send('OK');
+  
+  try {
+    const channelId = req.headers['x-goog-channel-id'];
+    const resourceState = req.headers['x-goog-resource-state'];
+    const resourceId = req.headers['x-goog-resource-id'];
+    const resourceUri = req.headers['x-goog-resource-uri'];
+    
+    console.log(`📥 [GOOGLE WEBHOOK] Channel: ${channelId}, State: ${resourceState}, Resource: ${resourceId}`);
+
+    if (resourceState === 'sync') {
+      console.log('✅ [GOOGLE WEBHOOK] Sync confirmation - channel registered');
+      return;
+    }
+
+    if (resourceState === 'exists' || resourceState === 'update') {
+      const pool = getPool();
+      await pool.query(
+        `INSERT INTO google_sync_log (entity_type, entity_id, google_resource_type, google_resource_id, sync_direction, sync_status, sync_details)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        ['webhook', 0, 'notification', resourceId || 'unknown', 'pull', 'received', 
+         JSON.stringify({ channelId, resourceState, resourceUri, receivedAt: new Date().toISOString() })]
+      );
+      console.log('📋 [GOOGLE WEBHOOK] Notification logged for processing');
+    }
+  } catch (error) {
+    console.error('❌ [GOOGLE WEBHOOK] Error processing webhook:', error.message);
+  }
+});
+
+router.post('/webhook/calendar', async (req, res) => {
+  res.status(200).send('OK');
+  
+  try {
+    const channelId = req.headers['x-goog-channel-id'];
+    const resourceState = req.headers['x-goog-resource-state'];
+    const resourceId = req.headers['x-goog-resource-id'];
+    
+    console.log(`📥 [GOOGLE WEBHOOK] Calendar - Channel: ${channelId}, State: ${resourceState}`);
+    
+    if (resourceState === 'sync') return;
+    
+    const pool = getPool();
+    await pool.query(
+      `INSERT INTO google_sync_log (entity_type, entity_id, google_resource_type, google_resource_id, sync_direction, sync_status, sync_details)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      ['webhook', 0, 'calendar', resourceId || 'unknown', 'pull', 'received',
+       JSON.stringify({ channelId, resourceState, receivedAt: new Date().toISOString() })]
+    );
+  } catch (error) {
+    console.error('❌ [GOOGLE WEBHOOK] Calendar error:', error.message);
+  }
+});
+
+router.post('/webhook/tasks', async (req, res) => {
+  res.status(200).send('OK');
+  
+  try {
+    const channelId = req.headers['x-goog-channel-id'];
+    const resourceState = req.headers['x-goog-resource-state'];
+    const resourceId = req.headers['x-goog-resource-id'];
+    
+    console.log(`📥 [GOOGLE WEBHOOK] Tasks - Channel: ${channelId}, State: ${resourceState}`);
+    
+    if (resourceState === 'sync') return;
+    
+    const pool = getPool();
+    await pool.query(
+      `INSERT INTO google_sync_log (entity_type, entity_id, google_resource_type, google_resource_id, sync_direction, sync_status, sync_details)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      ['webhook', 0, 'tasks', resourceId || 'unknown', 'pull', 'received',
+       JSON.stringify({ channelId, resourceState, receivedAt: new Date().toISOString() })]
+    );
+  } catch (error) {
+    console.error('❌ [GOOGLE WEBHOOK] Tasks error:', error.message);
+  }
+});
+
 module.exports = router;

@@ -11,6 +11,7 @@ import {
   IconButton,
   Breadcrumbs,
   Link as MuiLink,
+  Tooltip,
 } from '@mui/material';
 import { Iconify } from 'src/components/iconify';
 import openProjectService, { WorkPackage } from 'src/services/openProjectService';
@@ -21,6 +22,7 @@ import { main_app_routes } from 'src/routes/paths';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import CloudSyncIcon from '@mui/icons-material/CloudSync';
 
 export const WorkPackageDetailView: React.FC = () => {
   const { wpUuid, projectUuid } = useParams<{ wpUuid: string; projectUuid: string }>();
@@ -30,6 +32,8 @@ export const WorkPackageDetailView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncSuccess, setSyncSuccess] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (wpUuid) {
@@ -79,6 +83,29 @@ export const WorkPackageDetailView: React.FC = () => {
     setEditDialogOpen(false);
     if (success) {
       fetchWorkPackage();
+    }
+  };
+
+  const handleSyncToGoogle = async () => {
+    if (!workPackage) return;
+    
+    setSyncing(true);
+    setSyncSuccess(null);
+    try {
+      const response = await openProjectService.syncWorkPackageToGoogle(workPackage.wp_uuid);
+      if (response.success) {
+        setSyncSuccess(true);
+        setTimeout(() => setSyncSuccess(null), 3000);
+      } else {
+        setSyncSuccess(false);
+        setTimeout(() => setSyncSuccess(null), 3000);
+      }
+    } catch (err) {
+      console.error('Error syncing to Google:', err);
+      setSyncSuccess(false);
+      setTimeout(() => setSyncSuccess(null), 3000);
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -160,6 +187,17 @@ export const WorkPackageDetailView: React.FC = () => {
             </Box>
 
             <Stack direction="row" spacing={1}>
+              <Tooltip title={syncSuccess === true ? 'Synced!' : syncSuccess === false ? 'Sync failed' : 'Sync to Google Tasks & Calendar'}>
+                <Button
+                  variant="outlined"
+                  color={syncSuccess === true ? 'success' : syncSuccess === false ? 'error' : 'primary'}
+                  startIcon={syncing ? <CircularProgress size={16} /> : <CloudSyncIcon />}
+                  onClick={handleSyncToGoogle}
+                  disabled={syncing}
+                >
+                  {syncing ? 'Syncing...' : 'Sync'}
+                </Button>
+              </Tooltip>
               <Button
                 variant="outlined"
                 startIcon={<EditIcon />}
