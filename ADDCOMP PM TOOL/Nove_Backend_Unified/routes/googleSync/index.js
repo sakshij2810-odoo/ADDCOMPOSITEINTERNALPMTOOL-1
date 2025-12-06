@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const getPool = require('../../config/pgPool');
+const { getPool } = require('../../config/pgPool');
 const { createApiResponse, createApiError } = require('../../utils/apiResponse');
 const googleSyncService = require('../../services/googleSyncService');
 const { authenticateToken } = require('../../middleware/auth');
