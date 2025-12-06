@@ -3,19 +3,9 @@ const router = express.Router();
 const getPool = require('../../config/pgPool');
 const { createApiResponse, createApiError } = require('../../utils/apiResponse');
 const googleSyncService = require('../../services/googleSyncService');
-const { authenticateToken, authorizeUser } = require('../../middleware/auth');
+const { authenticateToken } = require('../../middleware/auth');
 
 router.use(authenticateToken);
-router.use(authorizeUser);
-
-router.use((req, res, next) => {
-  if (!req.user?.user_uuid) {
-    return res.status(401).json(
-      createApiResponse(false, null, createApiError('UNAUTHORIZED', 'Valid user authentication required.'))
-    );
-  }
-  next();
-});
 
 router.get('/projects/:projectUuid/sync-status', async (req, res) => {
   try {
