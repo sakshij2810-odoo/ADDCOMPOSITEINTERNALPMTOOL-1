@@ -252,6 +252,8 @@ router.get('/linked-projects', async (req, res) => {
 router.get('/user/spaces', async (req, res) => {
   try {
     const userUuid = req.user.user_uuid;
+    console.log(`📋 [GOOGLE SYNC API] Fetching spaces for user: ${userUuid}`);
+    
     const pool = getPool();
     
     const userResult = await pool.query(
@@ -260,16 +262,32 @@ router.get('/user/spaces', async (req, res) => {
       [userUuid]
     );
 
-    if (userResult.rows.length === 0 || !userResult.rows[0].google_access_token) {
+    console.log(`📋 [GOOGLE SYNC API] User query result: ${userResult.rows.length} rows`);
+
+    if (userResult.rows.length === 0) {
+      console.log('❌ [GOOGLE SYNC API] User not found in database');
       return res.status(401).json(
-        createApiResponse(false, null, createApiError('NOT_AUTHORIZED', 'Google account not linked. Please re-authenticate with Google.'))
+        createApiResponse(false, null, createApiError('NOT_AUTHORIZED', 'User not found. Please log in again.'))
       );
     }
 
     const { google_access_token, google_refresh_token, google_token_expiry } = userResult.rows[0];
     
-    const UserGoogleChatService = require('../../services/userGoogleChatService');
-    const userChatService = new UserGoogleChatService();
+    console.log(`📋 [GOOGLE SYNC API] Token status:`, {
+      hasAccessToken: !!google_access_token,
+      hasRefreshToken: !!google_refresh_token,
+      tokenExpiry: google_token_expiry,
+      accessTokenLength: google_access_token?.length || 0
+    });
+
+    if (!google_access_token) {
+      console.log('❌ [GOOGLE SYNC API] No Google access token - user needs to re-authenticate');
+      return res.status(401).json(
+        createApiResponse(false, null, createApiError('NOT_AUTHORIZED', 'Google account not linked. Please re-authenticate with Google.'))
+      );
+    }
+    
+    const userChatService = require('../../services/userGoogleChatService');
     
     const auth = userChatService.createUserClient(
       google_access_token,
@@ -280,6 +298,8 @@ router.get('/user/spaces', async (req, res) => {
         await userChatService.persistTokens(pool, uuid, tokens);
       }
     );
+
+    console.log('📋 [GOOGLE SYNC API] OAuth client created, fetching spaces...');
 
     const chat = userChatService.getChatClient(auth);
     const response = await chat.spaces.list({ 
@@ -299,10 +319,19 @@ router.get('/user/spaces', async (req, res) => {
     res.json(createApiResponse(true, { spaces }));
   } catch (error) {
     console.error('❌ [GOOGLE SYNC API] Error listing user spaces:', error.message);
-    const errorMessage = error.code === 401 || error.code === 403 
-      ? 'Google authentication expired. Please re-authenticate.'
-      : 'Failed to fetch Google Chat Spaces. Please try again.';
-    res.status(500).json(
+    console.error('❌ [GOOGLE SYNC API] Full error:', error);
+    
+    let errorMessage = 'Failed to fetch Google Chat Spaces. Please try again.';
+    let statusCode = 500;
+    
+    if (error.code === 401 || error.code === 403 || error.message?.includes('invalid_grant')) {
+      errorMessage = 'Google authentication expired. Please re-authenticate with Google.';
+      statusCode = 401;
+    } else if (error.message?.includes('chat.spaces')) {
+      errorMessage = 'Google Chat API access not granted. Please ensure Chat scope is enabled.';
+    }
+    
+    res.status(statusCode).json(
       createApiResponse(false, null, createApiError('GOOGLE_API_ERROR', errorMessage))
     );
   }
