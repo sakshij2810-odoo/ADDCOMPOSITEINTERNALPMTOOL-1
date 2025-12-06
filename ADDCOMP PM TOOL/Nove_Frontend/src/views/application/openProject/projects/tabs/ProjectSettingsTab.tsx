@@ -623,17 +623,17 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
           <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
             <CircularProgress />
           </Box>
-        ) : syncStatus?.linked ? (
+        ) : syncStatus?.isLinked ? (
           <Box>
             <Alert severity="success" sx={{ mb: 2 }}>
-              This project is linked to Google Chat Space: <strong>{syncStatus.spaceName || syncStatus.spaceId}</strong>
+              This project is linked to Google Chat Space: <strong>{syncStatus.googleChatSpaceName || syncStatus.googleChatSpaceId}</strong>
             </Alert>
             
             <Grid container spacing={2} sx={{ mb: 2 }}>
               <Grid item xs={12} sm={6}>
-                <Typography variant="body2" color="text.secondary">Space ID</Typography>
-                <Typography variant="body1" sx={{ fontFamily: 'monospace' }}>
-                  {syncStatus.spaceId}
+                <Typography variant="body2" color="text.secondary">Space Name</Typography>
+                <Typography variant="body1" fontWeight="medium">
+                  {syncStatus.googleChatSpaceName || 'Unknown Space'}
                 </Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -643,6 +643,12 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
                   color={syncStatus.syncEnabled ? 'success' : 'default'}
                   size="small"
                 />
+              </Grid>
+              <Grid item xs={12}>
+                <Typography variant="body2" color="text.secondary">Space ID</Typography>
+                <Typography variant="body1" sx={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>
+                  {syncStatus.googleChatSpaceId}
+                </Typography>
               </Grid>
             </Grid>
 
