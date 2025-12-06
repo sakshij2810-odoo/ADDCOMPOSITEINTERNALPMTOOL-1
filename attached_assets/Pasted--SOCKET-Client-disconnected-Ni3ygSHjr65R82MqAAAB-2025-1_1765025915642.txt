@@ -1,0 +1,48 @@
+[SOCKET] Client disconnected: Ni3ygSHjr65R82MqAAAB
+📨 [2025-12-06T12:57:41.350Z] GET /api/v1/companyInformation/get-public-company-information
+🏢 Public company information request received
+📨 [2025-12-06T12:57:41.633Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {
+  status: 'ACTIVE',
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+🏢 Company info from database: Found
+🏢 Company info data: {
+  id: 3,
+  company_name: 'Addcomposites oy',
+  preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png',
+  company_title: 'Additive Manufacturing for Lightweight Structural Components',
+  company_description: 'Addcomposites aims to become the go-to provider of advanced manufacturing solutions that enable widespread adoption of composites.',
+  adsense_header_code: null,
+  created_at: 2025-09-22T19:40:01.142Z,
+  updated_at: 2025-12-05T10:18:10.388Z
+}
+✅ [USER] Returning single user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+📨 [2025-12-06T12:57:44.644Z] GET /api/v1/conversation/get-conversation
+📋 [CONVERSATION] Get conversations request received
+📋 [CONVERSATION] Query params: [Object: null prototype] {
+  user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'
+}
+📨 [2025-12-06T12:57:44.648Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+🔌 [SOCKET] Client connected: 4KKx4q9LIyMrM9JHAAAD
+✅ [CONVERSATION] Found 1 conversations
+✅ [USER] Returning users list, count: 24
+📨 [2025-12-06T12:57:52.746Z] GET /api/v1/openproject/projects/70521ceb-0f85-4e7c-bda4-bf6a29343c76
+📁 [OPENPROJECT] Get project by UUID request received
+📁 [OPENPROJECT] Project UUID: 70521ceb-0f85-4e7c-bda4-bf6a29343c76
+✅ [OPENPROJECT] Project found: Demo Open project 2
+📨 [2025-12-06T12:57:53.201Z] GET /api/v1/openproject/budgets/budgets
+📨 [2025-12-06T12:57:53.206Z] GET /api/v1/openproject/google-sync/projects/70521ceb-0f85-4e7c-bda4-bf6a29343c76/sync-status
+📨 [2025-12-06T12:57:56.878Z] GET /api/v1/openproject/google-sync/user/spaces
+📋 [GOOGLE SYNC API] Fetching spaces for user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+📋 [GOOGLE SYNC API] User query result: 1 rows
+📋 [GOOGLE SYNC API] Token status: {
+  hasAccessToken: true,
+  hasRefreshToken: true,
+  tokenExpiry: 2025-12-06T12:17:25.694Z,
+  accessTokenLength: 253
+}

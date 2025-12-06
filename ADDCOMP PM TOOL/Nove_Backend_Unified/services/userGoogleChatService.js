@@ -15,10 +15,21 @@ class UserGoogleChatService {
    * @param {Function} onTokenRefresh - Callback to persist refreshed tokens
    */
   createUserClient(accessToken, refreshToken, tokenExpiry, userUuid = null, onTokenRefresh = null) {
+    const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const redirectUri = `https://${process.env.REPLIT_DOMAINS || process.env.REPLIT_DEV_DOMAIN}/auth/google/login-callback`;
+    
+    console.log(`🔐 [USER GOOGLE CHAT] Creating OAuth client:`, {
+      hasClientId: !!clientId,
+      clientIdLength: clientId?.length || 0,
+      hasClientSecret: !!clientSecret,
+      redirectUri
+    });
+    
     const oauth2Client = new google.auth.OAuth2(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET,
-      `${process.env.REPLIT_DOMAINS}/auth/google/login-callback`
+      clientId,
+      clientSecret,
+      redirectUri
     );
 
     oauth2Client.setCredentials({
