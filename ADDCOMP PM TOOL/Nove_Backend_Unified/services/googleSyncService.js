@@ -9,10 +9,17 @@ class GoogleSyncService {
   }
 
   createOAuthClient(user) {
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET
-    );
+    const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    
+    console.log(`🔐 [GOOGLE SYNC] Creating OAuth client:`, {
+      hasClientId: !!clientId,
+      hasClientSecret: !!clientSecret,
+      hasAccessToken: !!user.google_access_token,
+      hasRefreshToken: !!user.google_refresh_token
+    });
+    
+    const oauth2Client = new google.auth.OAuth2(clientId, clientSecret);
     oauth2Client.setCredentials({
       access_token: user.google_access_token,
       refresh_token: user.google_refresh_token,
