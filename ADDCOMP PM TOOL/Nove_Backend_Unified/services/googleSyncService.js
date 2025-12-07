@@ -74,10 +74,10 @@ class GoogleSyncService {
     try {
       const wpResult = await this.pool.query(
         `SELECT wp.*, p.name as project_name, p.project_uuid, p.google_chat_space_id, p.google_task_list_id, p.google_sync_enabled,
-                u.first_name || ' ' || u.last_name as assigned_to_name, u.user_uuid as assigned_to_uuid
+                u.first_name || ' ' || u.last_name as assigned_to_name
          FROM op_work_packages wp
          JOIN op_projects p ON wp.project_id = p.id
-         LEFT JOIN users u ON wp.assigned_to_id = u.id
+         LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
          WHERE wp.id = $1`,
         [workPackageId]
       );
