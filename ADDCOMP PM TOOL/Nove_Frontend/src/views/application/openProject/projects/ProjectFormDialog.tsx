@@ -23,7 +23,19 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { MuiDatePicker } from 'src/mui-components/FormHooks/MuiDatePicker';
 import openProjectService, { Project } from 'src/services/openProjectService';
 import axios from 'src/utils/axios';
-import { stringToColor } from 'src/utils/stringToColor';
+
+const stringToColor = (string: string) => {
+  let hash = 0;
+  for (let i = 0; i < string.length; i++) {
+    hash = string.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let color = '#';
+  for (let i = 0; i < 3; i++) {
+    const value = (hash >> (i * 8)) & 0xff;
+    color += `00${value.toString(16)}`.slice(-2);
+  }
+  return color;
+};
 
 interface UserOption {
   user_uuid: string;
