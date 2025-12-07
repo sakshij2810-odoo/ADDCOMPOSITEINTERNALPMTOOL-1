@@ -1,0 +1,159 @@
+ChatGPT said:
+
+Below is everything you need to create a Google Task using the Google Tasks API, including:
+
+API endpoint
+
+Required scopes
+
+Authentication method
+
+Sample code (Node.js + Python)
+
+How to get the correct Task List ID
+
+How to link this with your application’s Work Package creation flow
+
+✅ 1. Google Tasks API – Create Task
+Endpoint
+POST https://tasks.googleapis.com/tasks/v1/lists/{taskListId}/tasks
+
+Required OAuth Scope
+
+You must request one of these scopes during user login or service account authorization:
+
+https://www.googleapis.com/auth/tasks
+
+
+or
+
+https://www.googleapis.com/auth/tasks.add
+
+⚠️ Important: You MUST know the Task List ID
+
+A Google Task must belong to a task list.
+
+To get all task lists:
+GET https://tasks.googleapis.com/tasks/v1/users/@me/lists
+
+
+Each Chat Space also has its own Google Task List if Chat Tasks are enabled.
+
+✅ 2. Sample Code — Create Task using Google Tasks API
+Option A — Node.js Example
+
+Install Google client:
+
+npm install googleapis
+
+
+Code:
+
+const { google } = require("googleapis");
+
+async function createGoogleTask(auth, taskListId, title, notes, dueDate) {
+  const tasks = google.tasks({ version: "v1", auth });
+
+  const task = {
+    title: title,
+    notes: notes,
+    due: dueDate ? new Date(dueDate).toISOString() : undefined,
+  };
+
+  const response = await tasks.tasks.insert({
+    tasklist: taskListId,
+    requestBody: task,
+  });
+
+  return response.data;
+}
+
+
+Usage:
+
+createGoogleTask(
+  oauthClient,               // OAuth/Service account client
+  "Yvdfgt23456abc",          // taskListId
+  "Prepare Project Report",  // title
+  "This came from my app",   // notes
+  "2025-01-18"               // due date
+).then(console.log);
+
+Option B — Python Example
+
+Install client:
+
+pip install google-api-python-client google-auth google-auth-oauthlib
+
+
+Code:
+
+from googleapiclient.discovery import build
+
+def create_google_task(credentials, task_list_id, title, notes=None, due=None):
+    service = build('tasks', 'v1', credentials=credentials)
+
+    task_body = {
+        'title': title,
+        'notes': notes,
+    }
+
+    if due:
+        task_body['due'] = due
+
+    task = service.tasks().insert(
+        tasklist=task_list_id,
+        body=task_body
+    ).execute()
+
+    return task
+
+✅ 3. How to Get the Google Task List ID (important)
+Get user's task lists
+GET https://tasks.googleapis.com/tasks/v1/users/@me/lists
+
+
+Response:
+
+{
+  "items": [
+    {
+      "id": "MDgxMDc3MzY4ODU5OTY2ODU4NjY",
+      "title": "My Tasks"
+    },
+    {
+      "id": "chat-rooms/tasks/space-ABCD123",
+      "title": "Conversation Tasks"
+    }
+  ]
+}
+
+For Google Chat Space tasks
+
+When Chat tasks are enabled, each Google Chat Space auto-creates a List (example):
+
+chat-rooms/tasks/space-AAAA1234
+
+
+You must store this list ID with your project.
+
+✨ 4. How to Integrate with Your Application
+When your app creates a new Work Package:
+
+Identify the project → find mapping to Google Chat Space
+
+Get taskListId associated with that space
+
+Call the Google Tasks “create task” API
+
+Store the resulting Google Task ID inside your Work Package model
+
+Example Workflow:
+
+WorkPackage Created in App
+       ↓
+Retrieve Project → Chat Space → TaskListId
+       ↓
+POST /tasks.googleapis.com/... create task
+       ↓
+Store googleTaskId in DB
