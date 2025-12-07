@@ -12,17 +12,17 @@ import {
   MenuItem,
   Alert,
   CircularProgress,
-  Autocomplete,
   Chip,
   Box,
   Avatar,
-  Typography
+  Stack
 } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { MuiDatePicker } from 'src/mui-components/FormHooks/MuiDatePicker';
 import openProjectService, { Project } from 'src/services/openProjectService';
-import axios from 'src/utils/axios';
+import { UsersAutoSearchByRole } from 'src/views/application/management/user-profiles/views/auto-search/UsersAutoSearchByRole';
+import type { IUserProfile } from 'src/redux';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -37,7 +37,7 @@ const stringToColor = (string: string) => {
   return color;
 };
 
-interface UserOption {
+interface SelectedMember {
   user_uuid: string;
   full_name: string;
   email: string;
@@ -68,34 +68,25 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedMembers, setSelectedMembers] = useState<UserOption[]>([]);
-  const [userOptions, setUserOptions] = useState<UserOption[]>([]);
-  const [usersLoading, setUsersLoading] = useState(false);
+  const [selectedMembers, setSelectedMembers] = useState<SelectedMember[]>([]);
 
-  useEffect(() => {
-    if (open && !project) {
-      fetchUsers();
-    }
-  }, [open, project]);
-
-  const fetchUsers = async () => {
-    try {
-      setUsersLoading(true);
-      const response = await axios.get('/api/v1/users?status=ACTIVE');
-      if (response.data?.success && Array.isArray(response.data.data)) {
-        const users: UserOption[] = response.data.data.map((user: any) => ({
+  const handleAddMember = (user: IUserProfile) => {
+    if (user && user.user_uuid) {
+      const alreadyAdded = selectedMembers.some(m => m.user_uuid === user.user_uuid);
+      if (!alreadyAdded) {
+        const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim();
+        setSelectedMembers(prev => [...prev, {
           user_uuid: user.user_uuid,
-          full_name: user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim(),
+          full_name: fullName || user.email || '',
           email: user.email || user.personal_email || '',
           photo: user.photo
-        }));
-        setUserOptions(users);
+        }]);
       }
-    } catch (err) {
-      console.error('Error fetching users:', err);
-    } finally {
-      setUsersLoading(false);
     }
+  };
+
+  const handleRemoveMember = (userUuid: string) => {
+    setSelectedMembers(prev => prev.filter(m => m.user_uuid !== userUuid));
   };
 
   useEffect(() => {
@@ -301,74 +292,35 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
 
           {!project && (
             <Grid item xs={12}>
-              <Autocomplete
-                multiple
-                options={userOptions}
-                loading={usersLoading}
-                value={selectedMembers}
-                onChange={(_, newValue) => setSelectedMembers(newValue)}
-                getOptionLabel={(option) => option.full_name || option.email}
-                isOptionEqualToValue={(option, value) => option.user_uuid === value.user_uuid}
-                renderOption={(props, option) => (
-                  <Box component="li" {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Avatar
-                      src={option.photo}
-                      sx={{
-                        width: 32,
-                        height: 32,
-                        bgcolor: option.photo ? undefined : stringToColor(option.full_name || option.email),
-                        fontSize: '0.875rem'
-                      }}
-                    >
-                      {!option.photo && (option.full_name || option.email || '?').charAt(0).toUpperCase()}
-                    </Avatar>
-                    <Box>
-                      <Typography variant="body2">{option.full_name}</Typography>
-                      <Typography variant="caption" color="text.secondary">{option.email}</Typography>
-                    </Box>
-                  </Box>
-                )}
-                renderTags={(value, getTagProps) =>
-                  value.map((option, index) => {
-                    const { key, ...chipProps } = getTagProps({ index });
-                    return (
+              <Box>
+                <UsersAutoSearchByRole
+                  label="Add Project Members (Optional)"
+                  value=""
+                  onSelect={handleAddMember}
+                />
+                {selectedMembers.length > 0 && (
+                  <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mt: 1.5 }}>
+                    {selectedMembers.map((member) => (
                       <Chip
-                        key={key}
-                        {...chipProps}
+                        key={member.user_uuid}
                         avatar={
                           <Avatar
-                            src={option.photo}
+                            src={member.photo}
                             sx={{
-                              bgcolor: option.photo ? undefined : stringToColor(option.full_name || option.email)
+                              bgcolor: member.photo ? undefined : stringToColor(member.full_name || member.email)
                             }}
                           >
-                            {!option.photo && (option.full_name || option.email || '?').charAt(0).toUpperCase()}
+                            {!member.photo && (member.full_name || member.email || '?').charAt(0).toUpperCase()}
                           </Avatar>
                         }
-                        label={option.full_name || option.email}
+                        label={member.full_name || member.email}
                         size="small"
+                        onDelete={() => handleRemoveMember(member.user_uuid)}
                       />
-                    );
-                  })
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Project Members (Optional)"
-                    placeholder="Select members to add..."
-                    helperText="Members will be added to the project and Google Chat Space"
-                    InputProps={{
-                      ...params.InputProps,
-                      endAdornment: (
-                        <>
-                          {usersLoading ? <CircularProgress size={20} /> : null}
-                          {params.InputProps.endAdornment}
-                        </>
-                      ),
-                    }}
-                  />
+                    ))}
+                  </Stack>
                 )}
-              />
+              </Box>
             </Grid>
           )}
         </Grid>
