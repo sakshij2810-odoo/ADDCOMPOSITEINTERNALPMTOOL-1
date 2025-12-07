@@ -498,6 +498,157 @@ class GoogleSyncService {
     }
   }
 
+  async setupProjectGoogleSync(projectUuid, googleSpaceId, googleSpaceName, userUuid) {
+    console.log(`🚀 [GOOGLE SYNC] Setting up full Google sync for project: ${projectUuid}`);
+
+    try {
+      const projectResult = await this.pool.query(
+        `SELECT id, name, identifier FROM op_projects WHERE project_uuid = $1`,
+        [projectUuid]
+      );
+
+      if (projectResult.rows.length === 0) {
+        return { success: false, error: 'Project not found' };
+      }
+
+      const project = projectResult.rows[0];
+      let taskListId = null;
+      let taskListUrl = null;
+
+      const user = await this.getUserById(userUuid);
+      if (!user || !user.google_access_token) {
+        console.error('❌ [GOOGLE SYNC] User has no Google credentials');
+        return { success: false, error: 'User has no Google credentials. Please re-authenticate with Google.' };
+      }
+
+      try {
+        const auth = this.createOAuthClient(user);
+        const tasksService = new GoogleTasksService(auth);
+
+        const taskListTitle = `[NOVE] ${project.name}`;
+        const taskList = await tasksService.createTaskList(taskListTitle);
+        
+        taskListId = taskList.id;
+        taskListUrl = `https://tasks.google.com/embed/list/${encodeURIComponent(taskListId)}`;
+        
+        console.log(`✅ [GOOGLE SYNC] Created Task List: ${taskListTitle} (${taskListId})`);
+
+      } catch (taskError) {
+        console.error('❌ [GOOGLE SYNC] Failed to create Task List:', taskError.message);
+        return { 
+          success: false, 
+          error: `Failed to create Google Task List: ${taskError.message}. Please ensure you have granted Google Tasks permission.` 
+        };
+      }
+
+      await this.pool.query(
+        `UPDATE op_projects 
+         SET google_chat_space_id = $1, 
+             google_chat_space_name = $2,
+             google_task_list_id = $3,
+             google_sync_enabled = true
+         WHERE project_uuid = $4`,
+        [googleSpaceId, googleSpaceName, taskListId, projectUuid]
+      );
+
+      try {
+        const googleChatService = require('./googleChatService');
+        
+        if (googleChatService.isAvailable()) {
+          await googleChatService.initialize();
+          
+          const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
+          
+          const welcomeCard = [{
+            cardId: `project-welcome-${Date.now()}`,
+            card: {
+              header: {
+                title: '🎉 Project Connected to NOVE',
+                subtitle: project.name,
+                imageUrl: 'https://www.gstatic.com/images/branding/product/2x/tasks_2020q4_48dp.png',
+                imageType: 'CIRCLE'
+              },
+              sections: [
+                {
+                  header: 'Google Sync Enabled',
+                  widgets: [
+                    {
+                      decoratedText: {
+                        topLabel: 'Project',
+                        text: project.name,
+                        startIcon: { knownIcon: 'BOOKMARK' }
+                      }
+                    },
+                    {
+                      decoratedText: {
+                        topLabel: 'Identifier',
+                        text: project.identifier || projectUuid.substring(0, 8),
+                        startIcon: { knownIcon: 'DESCRIPTION' }
+                      }
+                    },
+                    taskListId ? {
+                      decoratedText: {
+                        topLabel: 'Task List Created',
+                        text: `[NOVE] ${project.name}`,
+                        startIcon: { knownIcon: 'STAR' }
+                      }
+                    } : null,
+                    {
+                      textParagraph: {
+                        text: '<b>What happens now:</b><br>• Work packages created in NOVE will appear as Google Tasks<br>• Task updates sync to Google Calendar<br>• Notifications will be posted to this space'
+                      }
+                    }
+                  ].filter(Boolean)
+                },
+                {
+                  widgets: [
+                    {
+                      buttonList: {
+                        buttons: [
+                          {
+                            text: 'Open Project in NOVE',
+                            onClick: { openLink: { url: `${appUrl}/projects/${projectUuid}/work-packages` } }
+                          },
+                          taskListId ? {
+                            text: 'View Google Tasks',
+                            onClick: { openLink: { url: taskListUrl } }
+                          } : null
+                        ].filter(Boolean)
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }];
+
+          await googleChatService.sendCardMessage(googleSpaceId, welcomeCard);
+          console.log('✅ [GOOGLE SYNC] Sent welcome message to Chat Space');
+        }
+      } catch (chatError) {
+        console.error('⚠️ [GOOGLE SYNC] Failed to send welcome message:', chatError.message);
+      }
+
+      console.log('✅ [GOOGLE SYNC] Project Google sync setup complete:', {
+        projectUuid,
+        googleSpaceId,
+        taskListId
+      });
+
+      return { 
+        success: true, 
+        taskListId,
+        taskListUrl,
+        googleSpaceId,
+        googleSpaceName
+      };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to setup project Google sync:', error.message);
+      throw error;
+    }
+  }
+
   async unlinkProjectFromGoogleSpace(projectUuid) {
     try {
       await this.pool.query(

@@ -31,6 +31,7 @@ router.post('/projects/:projectUuid/link-space', async (req, res) => {
   try {
     const { projectUuid } = req.params;
     const { google_space_id, google_space_name, google_task_list_id } = req.body;
+    const userUuid = req.user.user_uuid;
 
     if (!google_space_id) {
       return res.status(400).json(
@@ -38,18 +39,31 @@ router.post('/projects/:projectUuid/link-space', async (req, res) => {
       );
     }
 
-    await googleSyncService.linkProjectToGoogleSpace(
+    const setupResult = await googleSyncService.setupProjectGoogleSync(
       projectUuid,
       google_space_id,
       google_space_name || null,
-      google_task_list_id || null
+      userUuid
     );
+
+    if (!setupResult.success) {
+      console.error(`❌ [GOOGLE SYNC API] Failed to setup sync for project ${projectUuid}:`, setupResult.error);
+      return res.status(400).json(
+        createApiResponse(false, null, createApiError('SYNC_SETUP_FAILED', setupResult.error))
+      );
+    }
 
     const syncStatus = await googleSyncService.getSyncStatus(projectUuid);
 
-    console.log(`✅ [GOOGLE SYNC API] Linked project ${projectUuid} to Google Space ${google_space_id}`);
+    console.log(`✅ [GOOGLE SYNC API] Full Google sync setup for project ${projectUuid}:`, {
+      spaceId: google_space_id,
+      taskListId: setupResult.taskListId
+    });
+
     res.json(createApiResponse(true, { 
-      message: 'Project linked to Google Space successfully',
+      message: 'Project linked to Google Space with Task List created',
+      taskListId: setupResult.taskListId,
+      taskListUrl: setupResult.taskListUrl,
       syncStatus 
     }));
   } catch (error) {
