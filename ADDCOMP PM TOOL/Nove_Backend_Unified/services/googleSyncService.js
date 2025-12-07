@@ -718,79 +718,21 @@ class GoogleSyncService {
       }
 
       try {
-        const googleChatService = require('./googleChatService');
+        const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
         
-        if (googleChatService.isAvailable()) {
-          await googleChatService.initialize();
-          
-          const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
-          
-          const welcomeCard = [{
-            cardId: `project-created-${Date.now()}`,
-            card: {
-              header: {
-                title: '🎉 New Project Created in NOVE',
-                subtitle: projectName,
-                imageUrl: 'https://www.gstatic.com/images/branding/product/2x/tasks_2020q4_48dp.png',
-                imageType: 'CIRCLE'
-              },
-              sections: [
-                {
-                  header: 'Google Integration Active',
-                  widgets: [
-                    {
-                      decoratedText: {
-                        topLabel: 'Project',
-                        text: projectName,
-                        startIcon: { knownIcon: 'BOOKMARK' }
-                      }
-                    },
-                    {
-                      decoratedText: {
-                        topLabel: 'Identifier',
-                        text: projectIdentifier,
-                        startIcon: { knownIcon: 'DESCRIPTION' }
-                      }
-                    },
-                    taskListId ? {
-                      decoratedText: {
-                        topLabel: 'Task List',
-                        text: `[NOVE] ${projectName}`,
-                        startIcon: { knownIcon: 'STAR' }
-                      }
-                    } : null,
-                    {
-                      textParagraph: {
-                        text: '<b>How it works:</b><br>• Work packages → Google Tasks<br>• Due dates → Calendar Events<br>• Updates → Chat Notifications'
-                      }
-                    }
-                  ].filter(Boolean)
-                },
-                {
-                  widgets: [
-                    {
-                      buttonList: {
-                        buttons: [
-                          {
-                            text: 'Open Project',
-                            onClick: { openLink: { url: `${appUrl}/projects/${projectUuid}/work-packages` } }
-                          },
-                          taskListId ? {
-                            text: 'View Tasks',
-                            onClick: { openLink: { url: taskListUrl } }
-                          } : null
-                        ].filter(Boolean)
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          }];
+        const welcomeText = `🎉 *Welcome to ${projectName}!*\n\n` +
+          `This Google Chat Space is now linked to your NOVE project.\n\n` +
+          `*How it works:*\n` +
+          `• Work packages sync to Google Tasks\n` +
+          `• Due dates sync to Calendar Events\n` +
+          `• Updates appear here as notifications\n\n` +
+          `📋 *Project:* ${projectName}\n` +
+          `🔗 *Open Project:* ${appUrl}/projects/${projectUuid}/work-packages\n` +
+          (taskListId ? `📝 *Task List:* ${taskListUrl}\n` : '') +
+          `\nHappy collaborating! 🚀`;
 
-          await googleChatService.sendCardMessage(googleSpaceId, welcomeCard);
-          console.log('✅ [GOOGLE SYNC] Sent welcome message to new Chat Space');
-        }
+        await userChatService.sendMessage(auth, googleSpaceId, welcomeText);
+        console.log('✅ [GOOGLE SYNC] Sent welcome message to new Chat Space');
       } catch (chatError) {
         console.error('⚠️ [GOOGLE SYNC] Failed to send welcome message:', chatError.message);
       }

@@ -11,12 +11,26 @@ import {
   Switch,
   MenuItem,
   Alert,
-  CircularProgress
+  CircularProgress,
+  Autocomplete,
+  Chip,
+  Box,
+  Avatar,
+  Typography
 } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { MuiDatePicker } from 'src/mui-components/FormHooks/MuiDatePicker';
 import openProjectService, { Project } from 'src/services/openProjectService';
+import { userApi } from 'src/api/user';
+import { stringToColor } from 'src/utils/stringToColor';
+
+interface UserOption {
+  user_uuid: string;
+  full_name: string;
+  email: string;
+  photo?: string;
+}
 
 interface ProjectFormDialogProps {
   open: boolean;
@@ -42,6 +56,35 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedMembers, setSelectedMembers] = useState<UserOption[]>([]);
+  const [userOptions, setUserOptions] = useState<UserOption[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+
+  useEffect(() => {
+    if (open && !project) {
+      fetchUsers();
+    }
+  }, [open, project]);
+
+  const fetchUsers = async () => {
+    try {
+      setUsersLoading(true);
+      const response = await userApi.getUser({ status: 'ACTIVE' });
+      if (response.data?.success && Array.isArray(response.data.data)) {
+        const users: UserOption[] = response.data.data.map((user: any) => ({
+          user_uuid: user.user_uuid,
+          full_name: user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim(),
+          email: user.email || user.personal_email || '',
+          photo: user.photo
+        }));
+        setUserOptions(users);
+      }
+    } catch (err) {
+      console.error('Error fetching users:', err);
+    } finally {
+      setUsersLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (project) {
@@ -54,6 +97,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
         start_date: project.start_date || '',
         due_date: project.due_date || '',
       });
+      setSelectedMembers([]);
     } else {
       setFormData({
         name: '',
@@ -64,6 +108,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
         start_date: '',
         due_date: '',
       });
+      setSelectedMembers([]);
     }
     setError(null);
   }, [project, open]);
@@ -90,7 +135,13 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
       if (project?.project_uuid) {
         await openProjectService.updateProject(project.project_uuid, formData);
       } else {
-        await openProjectService.createProject(formData);
+        const memberEmails = selectedMembers.map(m => m.email).filter(Boolean);
+        const memberUuids = selectedMembers.map(m => m.user_uuid);
+        await openProjectService.createProject({
+          ...formData,
+          member_emails: memberEmails,
+          member_uuids: memberUuids
+        });
       }
 
       onSuccess();
@@ -235,6 +286,79 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
               />
             </LocalizationProvider>
           </Grid>
+
+          {!project && (
+            <Grid item xs={12}>
+              <Autocomplete
+                multiple
+                options={userOptions}
+                loading={usersLoading}
+                value={selectedMembers}
+                onChange={(_, newValue) => setSelectedMembers(newValue)}
+                getOptionLabel={(option) => option.full_name || option.email}
+                isOptionEqualToValue={(option, value) => option.user_uuid === value.user_uuid}
+                renderOption={(props, option) => (
+                  <Box component="li" {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Avatar
+                      src={option.photo}
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        bgcolor: option.photo ? undefined : stringToColor(option.full_name || option.email),
+                        fontSize: '0.875rem'
+                      }}
+                    >
+                      {!option.photo && (option.full_name || option.email || '?').charAt(0).toUpperCase()}
+                    </Avatar>
+                    <Box>
+                      <Typography variant="body2">{option.full_name}</Typography>
+                      <Typography variant="caption" color="text.secondary">{option.email}</Typography>
+                    </Box>
+                  </Box>
+                )}
+                renderTags={(value, getTagProps) =>
+                  value.map((option, index) => {
+                    const { key, ...chipProps } = getTagProps({ index });
+                    return (
+                      <Chip
+                        key={key}
+                        {...chipProps}
+                        avatar={
+                          <Avatar
+                            src={option.photo}
+                            sx={{
+                              bgcolor: option.photo ? undefined : stringToColor(option.full_name || option.email)
+                            }}
+                          >
+                            {!option.photo && (option.full_name || option.email || '?').charAt(0).toUpperCase()}
+                          </Avatar>
+                        }
+                        label={option.full_name || option.email}
+                        size="small"
+                      />
+                    );
+                  })
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Project Members (Optional)"
+                    placeholder="Select members to add..."
+                    helperText="Members will be added to the project and Google Chat Space"
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {usersLoading ? <CircularProgress size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+              />
+            </Grid>
+          )}
         </Grid>
       </DialogContent>
       <DialogActions>

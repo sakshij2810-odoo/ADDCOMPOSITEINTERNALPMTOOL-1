@@ -215,9 +215,10 @@ router.post('/', authenticateToken, async (req, res) => {
   console.log('📁 [OPENPROJECT] Request body:', req.body);
   
   const pool = getPool();
-  const { name, identifier, description, status, is_public, start_date, due_date, parent_id, member_emails, skip_google_sync } = req.body;
+  const { name, identifier, description, status, is_public, start_date, due_date, parent_id, member_emails, member_uuids, skip_google_sync } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
+  const user_email = req.user.email;
   
   if (!name || !identifier) {
     console.log('❌ [OPENPROJECT] Validation error: name and identifier are required');
@@ -236,17 +237,61 @@ router.post('/', authenticateToken, async (req, res) => {
     const project = result.rows[0];
     console.log(`✅ [OPENPROJECT] Project created successfully: ${project.name} (${project.identifier})`);
     
+    await pool.query(`
+      INSERT INTO op_members (project_id, user_uuid)
+      VALUES ($1, $2)
+      ON CONFLICT (project_id, user_uuid) DO NOTHING
+    `, [project.id, user_uuid]);
+    console.log(`✅ [OPENPROJECT] Project creator added as member: ${user_name}`);
+    
+    const addedMembers = [];
+    if (Array.isArray(member_uuids) && member_uuids.length > 0) {
+      const uniqueMemberUuids = [...new Set(member_uuids)].filter(uuid => uuid && uuid !== user_uuid);
+      
+      if (uniqueMemberUuids.length > 0) {
+        const validUsersResult = await pool.query(
+          `SELECT user_uuid, email FROM users WHERE user_uuid = ANY($1) AND status = 'ACTIVE'`,
+          [uniqueMemberUuids]
+        );
+        const validUserUuids = new Set(validUsersResult.rows.map(u => u.user_uuid));
+        
+        for (const memberUuid of uniqueMemberUuids) {
+          if (validUserUuids.has(memberUuid)) {
+            try {
+              await pool.query(`
+                INSERT INTO op_members (project_id, user_uuid)
+                VALUES ($1, $2)
+                ON CONFLICT (project_id, user_uuid) DO NOTHING
+              `, [project.id, memberUuid]);
+              addedMembers.push(memberUuid);
+            } catch (memberError) {
+              console.warn(`⚠️ [OPENPROJECT] Failed to add member ${memberUuid}:`, memberError.message);
+            }
+          } else {
+            console.warn(`⚠️ [OPENPROJECT] Skipping invalid member UUID: ${memberUuid}`);
+          }
+        }
+        console.log(`✅ [OPENPROJECT] Added ${addedMembers.length} additional members to project`);
+      }
+    }
+    
     let googleSyncResult = null;
     if (!skip_google_sync) {
       try {
         const googleSyncService = require('../../services/googleSyncService');
+        
+        const allMemberEmails = member_emails || [];
+        if (user_email && !allMemberEmails.includes(user_email)) {
+          allMemberEmails.unshift(user_email);
+        }
+        
         googleSyncResult = await googleSyncService.autoSetupProjectGoogleSync(
           project.id,
           project.name,
           project.identifier,
           project.project_uuid,
           user_uuid,
-          member_emails || []
+          allMemberEmails
         );
         
         if (googleSyncResult.success && !googleSyncResult.skipped) {
@@ -270,7 +315,8 @@ router.post('/', authenticateToken, async (req, res) => {
       success: true,
       data: project,
       message: 'Project created successfully',
-      googleSync: googleSyncResult
+      googleSync: googleSyncResult,
+      membersAdded: addedMembers.length + 1
     });
   } catch (error) {
     console.error('❌ [OPENPROJECT] Error creating project:', error);
