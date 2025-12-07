@@ -27,24 +27,44 @@ class GoogleChatService {
       try {
         const keyObj = JSON.parse(rawKey);
         console.log('✅ [GOOGLE CHAT] Parsed service account JSON');
+        console.log('📋 [GOOGLE CHAT] JSON keys found:', Object.keys(keyObj));
         serviceAccountEmail = keyObj.client_email;
         privateKey = keyObj.private_key;
-      } catch (parseError) {
-        console.log('⚠️ [GOOGLE CHAT] Key is not JSON, treating as raw PEM key');
-        if (!serviceAccountEmail) {
-          throw new Error('GOOGLE_SERVICE_ACCOUNT_EMAIL required when using raw private key');
+        
+        // Debug: Check if private key was extracted
+        console.log('🔑 [GOOGLE CHAT] Private key found:', !!privateKey);
+        console.log('🔑 [GOOGLE CHAT] Private key length:', privateKey ? privateKey.length : 0);
+        
+        if (!privateKey) {
+          throw new Error('No private_key field found in service account JSON');
         }
-        privateKey = rawKey.replace(/\\n/g, '\n');
+        
+        // Handle escaped newlines if present
+        if (privateKey.includes('\\n')) {
+          privateKey = privateKey.replace(/\\n/g, '\n');
+        }
+        
+      } catch (parseError) {
+        if (parseError.message.includes('JSON')) {
+          console.log('⚠️ [GOOGLE CHAT] Key is not JSON, treating as raw PEM key');
+          if (!serviceAccountEmail) {
+            throw new Error('GOOGLE_SERVICE_ACCOUNT_EMAIL required when using raw private key');
+          }
+          privateKey = rawKey.replace(/\\n/g, '\n');
+        } else {
+          throw parseError;
+        }
       }
 
       console.log('📧 [GOOGLE CHAT] Using service account:', serviceAccountEmail);
+      console.log('🔑 [GOOGLE CHAT] Private key starts with:', privateKey ? privateKey.substring(0, 40) : 'N/A');
 
-      this.auth = new google.auth.JWT(
-        serviceAccountEmail,
-        null,
-        privateKey,
-        ['https://www.googleapis.com/auth/chat.bot']
-      );
+      // Use object syntax (same as adminDirectoryService which works)
+      this.auth = new google.auth.JWT({
+        email: serviceAccountEmail,
+        key: privateKey,
+        scopes: ['https://www.googleapis.com/auth/chat.bot']
+      });
 
       await this.auth.authorize();
 

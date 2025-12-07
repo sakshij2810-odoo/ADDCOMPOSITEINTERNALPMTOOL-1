@@ -127,7 +127,7 @@ class GoogleSyncService {
         }
 
         if (workPackage.google_chat_space_id) {
-          const chatResult = await this.notifyGoogleChat(workPackage, 'created', user);
+          const chatResult = await this.notifyGoogleChat(workPackage, 'created', user, auth);
           results.chatNotification = chatResult;
         }
 
@@ -162,7 +162,7 @@ class GoogleSyncService {
         }
 
         if (workPackage.google_chat_space_id) {
-          const chatResult = await this.notifyGoogleChat(workPackage, 'updated', user);
+          const chatResult = await this.notifyGoogleChat(workPackage, 'updated', user, auth);
           results.chatNotification = chatResult;
         }
 
@@ -184,7 +184,7 @@ class GoogleSyncService {
         }
         
         if (workPackage.google_chat_space_id) {
-          const chatResult = await this.notifyGoogleChat(workPackage, 'deleted', user);
+          const chatResult = await this.notifyGoogleChat(workPackage, 'deleted', user, auth);
           results.chatNotification = chatResult;
         }
         
@@ -492,21 +492,18 @@ class GoogleSyncService {
     }
   }
 
-  async notifyGoogleChat(workPackage, action, user) {
+  async notifyGoogleChat(workPackage, action, user, auth) {
     try {
       if (!workPackage.google_chat_space_id) {
         return { success: true, skipped: true, reason: 'No Chat space linked' };
       }
 
-      const googleChatService = require('./googleChatService');
-      
-      if (!googleChatService.isAvailable()) {
-        console.log('⚠️ [GOOGLE SYNC] Google Chat service not available (credentials missing)');
-        return { success: true, skipped: true, reason: 'Chat service not configured' };
+      if (!auth) {
+        console.log('⚠️ [GOOGLE SYNC] No user auth provided for Chat notification');
+        return { success: true, skipped: true, reason: 'No user auth for Chat' };
       }
-      
-      await googleChatService.initialize();
-      
+
+      const userChatService = require('./userGoogleChatService');
       const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
       
       const actionEmojis = { created: '📋', updated: '✏️', completed: '✅', deleted: '🗑️' };
@@ -514,33 +511,20 @@ class GoogleSyncService {
       const actionEmoji = actionEmojis[action] || '📋';
       const actionText = actionTexts[action] || 'Task Update';
       const userName = user ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : 'Unknown';
+      const assigneeName = workPackage.assigned_to_name || 'Unassigned';
+      const dueDate = workPackage.due_date ? new Date(workPackage.due_date).toLocaleDateString() : 'No due date';
 
-      const cardJson = [{
-        cardId: `wp-notification-${Date.now()}`,
-        card: {
-          header: {
-            title: `${actionEmoji} ${actionText}`,
-            subtitle: workPackage.project_name || 'Project',
-          },
-          sections: [{
-            widgets: [
-              { decoratedText: { topLabel: 'Task', text: workPackage.subject } },
-              { decoratedText: { topLabel: 'Due Date', text: workPackage.due_date ? new Date(workPackage.due_date).toLocaleDateString() : 'No due date' } },
-              { decoratedText: { topLabel: action === 'created' ? 'Created by' : 'Updated by', text: userName } },
-              { 
-                buttonList: { 
-                  buttons: [{
-                    text: 'View in NOVE',
-                    onClick: { openLink: { url: `${appUrl}/projects/${workPackage.project_uuid || ''}/work-packages/${workPackage.wp_uuid}` } }
-                  }]
-                }
-              }
-            ]
-          }]
-        }
-      }];
+      // Send as plain text message (same as welcome message) - works with user's OAuth
+      const messageText = 
+        `${actionEmoji} *${actionText}*\n\n` +
+        `📋 *Task:* ${workPackage.subject}\n` +
+        `📁 *Project:* ${workPackage.project_name || 'Project'}\n` +
+        `👤 *Assignee:* ${assigneeName}\n` +
+        `📅 *Due Date:* ${dueDate}\n` +
+        `👤 *${action === 'created' ? 'Created by' : 'Updated by'}:* ${userName}\n\n` +
+        `🔗 *View in NOVE:* ${appUrl}/openProjects/${workPackage.project_uuid}/work-packages/${workPackage.id}`;
 
-      await googleChatService.sendCardMessage(workPackage.google_chat_space_id, cardJson);
+      await userChatService.sendMessage(auth, workPackage.google_chat_space_id, messageText);
 
       console.log('✅ [GOOGLE SYNC] Sent Chat notification to space:', workPackage.google_chat_space_id);
       return { success: true };
