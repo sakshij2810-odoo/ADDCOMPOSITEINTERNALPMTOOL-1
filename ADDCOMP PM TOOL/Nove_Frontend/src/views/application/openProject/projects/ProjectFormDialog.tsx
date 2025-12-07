@@ -22,7 +22,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { MuiDatePicker } from 'src/mui-components/FormHooks/MuiDatePicker';
 import openProjectService, { Project } from 'src/services/openProjectService';
-import { userApi } from 'src/api/user';
+import axios from 'src/utils/axios';
 import { stringToColor } from 'src/utils/stringToColor';
 
 interface UserOption {
@@ -69,7 +69,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
   const fetchUsers = async () => {
     try {
       setUsersLoading(true);
-      const response = await userApi.getUser({ status: 'ACTIVE' });
+      const response = await axios.get('/api/v1/users?status=ACTIVE');
       if (response.data?.success && Array.isArray(response.data.data)) {
         const users: UserOption[] = response.data.data.map((user: any) => ({
           user_uuid: user.user_uuid,
