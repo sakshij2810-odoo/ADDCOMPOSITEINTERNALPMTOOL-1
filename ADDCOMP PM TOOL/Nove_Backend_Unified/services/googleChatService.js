@@ -12,17 +12,32 @@ class GoogleChatService {
       return this.chat;
     }
 
-    const serviceAccountEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-    const serviceAccountKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
+    const rawKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
+    let serviceAccountEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
 
-    if (!serviceAccountEmail || !serviceAccountKey) {
-      const error = new Error('Google Chat service account credentials not configured. Please set GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY environment variables.');
+    if (!rawKey) {
+      const error = new Error('Google Chat service account credentials not configured. Please set GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY environment variable.');
       error.code = 'CREDENTIALS_MISSING';
       throw error;
     }
 
     try {
-      const privateKey = serviceAccountKey.replace(/\\n/g, '\n');
+      let privateKey;
+      
+      try {
+        const keyObj = JSON.parse(rawKey);
+        console.log('✅ [GOOGLE CHAT] Parsed service account JSON');
+        serviceAccountEmail = keyObj.client_email;
+        privateKey = keyObj.private_key;
+      } catch (parseError) {
+        console.log('⚠️ [GOOGLE CHAT] Key is not JSON, treating as raw PEM key');
+        if (!serviceAccountEmail) {
+          throw new Error('GOOGLE_SERVICE_ACCOUNT_EMAIL required when using raw private key');
+        }
+        privateKey = rawKey.replace(/\\n/g, '\n');
+      }
+
+      console.log('📧 [GOOGLE CHAT] Using service account:', serviceAccountEmail);
 
       this.auth = new google.auth.JWT(
         serviceAccountEmail,
@@ -49,7 +64,7 @@ class GoogleChatService {
   }
 
   isAvailable() {
-    return !!(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY);
+    return !!process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
   }
 
   validateSpaceName(spaceName) {
