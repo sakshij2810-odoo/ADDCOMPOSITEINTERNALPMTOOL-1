@@ -73,7 +73,7 @@ class GoogleSyncService {
 
     try {
       const wpResult = await this.pool.query(
-        `SELECT wp.*, p.name as project_name, p.google_chat_space_id, p.google_task_list_id, p.google_sync_enabled
+        `SELECT wp.*, p.name as project_name, p.project_uuid, p.google_chat_space_id, p.google_task_list_id, p.google_sync_enabled
          FROM op_work_packages wp
          JOIN op_projects p ON wp.project_id = p.id
          WHERE wp.id = $1`,
@@ -246,12 +246,74 @@ class GoogleSyncService {
         [googleTask.id, taskListId, workPackage.id]
       );
 
-      console.log('✅ [GOOGLE SYNC] Created Google Task:', googleTask.id);
+      console.log('✅ [GOOGLE SYNC] Created Google Task for creator:', googleTask.id);
+
+      this.syncTaskToAllMembers(workPackage, user.user_uuid, 'create').catch(err => {
+        console.warn('⚠️ [GOOGLE SYNC] Background member sync failed:', err.message);
+      });
+
       return googleTask;
 
     } catch (error) {
       console.error('❌ [GOOGLE SYNC] Failed to create Google Task:', error.message);
       throw error;
+    }
+  }
+
+  async syncTaskToAllMembers(workPackage, creatorUuid, operation = 'create') {
+    try {
+      const membersResult = await this.pool.query(
+        `SELECT mtl.user_uuid, mtl.google_task_list_id, u.google_access_token, u.google_refresh_token, u.email
+         FROM op_member_task_lists mtl
+         JOIN users u ON mtl.user_uuid = u.user_uuid
+         WHERE mtl.project_id = $1 
+           AND mtl.user_uuid != $2
+           AND u.google_access_token IS NOT NULL
+           AND u.status = 'ACTIVE'`,
+        [workPackage.project_id, creatorUuid]
+      );
+
+      if (membersResult.rows.length === 0) {
+        console.log('📋 [GOOGLE SYNC] No other members with task lists to sync');
+        return [];
+      }
+
+      console.log(`📋 [GOOGLE SYNC] Syncing task to ${membersResult.rows.length} member task lists`);
+      
+      const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
+      const taskNotes = this.formatTaskNotes(workPackage);
+      const results = [];
+
+      for (const member of membersResult.rows) {
+        try {
+          const memberAuth = this.createOAuthClient(member);
+          const GoogleTasksService = require('./googleTasksService');
+          const tasksService = new GoogleTasksService(memberAuth);
+
+          if (operation === 'create') {
+            await tasksService.createTask(member.google_task_list_id, {
+              title: taskTitle,
+              notes: taskNotes,
+              dueDate: workPackage.due_date ? new Date(workPackage.due_date).toISOString() : null,
+            });
+          }
+          
+          console.log(`✅ [GOOGLE SYNC] Synced task to member: ${member.email}`);
+          results.push({ email: member.email, success: true });
+          
+        } catch (memberError) {
+          console.warn(`⚠️ [GOOGLE SYNC] Failed to sync task to ${member.email}:`, memberError.message);
+          results.push({ email: member.email, success: false, error: memberError.message });
+        }
+      }
+
+      const successCount = results.filter(r => r.success).length;
+      console.log(`📋 [GOOGLE SYNC] Synced task to ${successCount}/${membersResult.rows.length} members`);
+      return results;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to sync task to members:', error.message);
+      return [];
     }
   }
 
@@ -457,7 +519,7 @@ class GoogleSyncService {
                 buttonList: { 
                   buttons: [{
                     text: 'View in NOVE',
-                    onClick: { openLink: { url: `${appUrl}/workpackages/${workPackage.wp_uuid}` } }
+                    onClick: { openLink: { url: `${appUrl}/projects/${workPackage.project_uuid || ''}/work-packages/${workPackage.wp_uuid}` } }
                   }]
                 }
               }
@@ -690,7 +752,17 @@ class GoogleSyncService {
         taskListId = taskList.id;
         taskListUrl = `https://tasks.google.com/embed/list/${encodeURIComponent(taskListId)}`;
         
-        console.log(`✅ [GOOGLE SYNC] Created Task List: ${taskListId}`);
+        console.log(`✅ [GOOGLE SYNC] Created Task List for creator: ${taskListId}`);
+
+        await this.pool.query(
+          `INSERT INTO op_member_task_lists (project_id, user_uuid, google_task_list_id, google_task_list_url)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (project_id, user_uuid) DO UPDATE SET 
+             google_task_list_id = EXCLUDED.google_task_list_id,
+             google_task_list_url = EXCLUDED.google_task_list_url,
+             updated_at = NOW()`,
+          [projectId, userUuid, taskListId, taskListUrl]
+        );
 
       } catch (taskError) {
         console.error('⚠️ [GOOGLE SYNC] Failed to create Task List:', taskError.message);
@@ -715,6 +787,8 @@ class GoogleSyncService {
         } catch (memberError) {
           console.warn('⚠️ [GOOGLE SYNC] Failed to add some members (non-blocking):', memberError.message);
         }
+
+        await this.createTaskListsForMembers(projectId, projectName, memberEmails, userUuid);
       }
 
       try {
@@ -757,6 +831,64 @@ class GoogleSyncService {
     }
   }
 
+  async createTaskListsForMembers(projectId, projectName, memberEmails, creatorUuid) {
+    console.log(`📋 [GOOGLE SYNC] Creating task lists for ${memberEmails.length} project members`);
+    
+    try {
+      const usersResult = await this.pool.query(
+        `SELECT user_uuid, email, google_access_token, google_refresh_token
+         FROM users 
+         WHERE (email = ANY($1) OR personal_email = ANY($1))
+           AND status = 'ACTIVE'
+           AND google_access_token IS NOT NULL
+           AND user_uuid != $2`,
+        [memberEmails, creatorUuid]
+      );
+
+      const membersWithGoogle = usersResult.rows;
+      console.log(`📋 [GOOGLE SYNC] Found ${membersWithGoogle.length} members with Google credentials`);
+
+      const results = [];
+      for (const member of membersWithGoogle) {
+        try {
+          const memberAuth = this.createOAuthClient(member);
+          const GoogleTasksService = require('./googleTasksService');
+          const tasksService = new GoogleTasksService(memberAuth);
+          
+          const taskListTitle = `[NOVE] ${projectName}`;
+          const taskList = await tasksService.createTaskList(taskListTitle);
+          
+          const taskListUrl = `https://tasks.google.com/embed/list/${encodeURIComponent(taskList.id)}`;
+          
+          await this.pool.query(
+            `INSERT INTO op_member_task_lists (project_id, user_uuid, google_task_list_id, google_task_list_url)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (project_id, user_uuid) DO UPDATE SET 
+               google_task_list_id = EXCLUDED.google_task_list_id,
+               google_task_list_url = EXCLUDED.google_task_list_url,
+               updated_at = NOW()`,
+            [projectId, member.user_uuid, taskList.id, taskListUrl]
+          );
+
+          console.log(`✅ [GOOGLE SYNC] Created task list for member: ${member.email}`);
+          results.push({ email: member.email, success: true, taskListId: taskList.id });
+          
+        } catch (memberError) {
+          console.warn(`⚠️ [GOOGLE SYNC] Failed to create task list for ${member.email}:`, memberError.message);
+          results.push({ email: member.email, success: false, error: memberError.message });
+        }
+      }
+
+      const successCount = results.filter(r => r.success).length;
+      console.log(`📋 [GOOGLE SYNC] Created ${successCount}/${memberEmails.length} member task lists`);
+      return results;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to create member task lists:', error.message);
+      return [];
+    }
+  }
+
   async unlinkProjectFromGoogleSpace(projectUuid) {
     try {
       await this.pool.query(
@@ -766,6 +898,11 @@ class GoogleSyncService {
              google_task_list_id = NULL,
              google_sync_enabled = false
          WHERE project_uuid = $1`,
+        [projectUuid]
+      );
+
+      await this.pool.query(
+        `DELETE FROM op_member_task_lists WHERE project_id = (SELECT id FROM op_projects WHERE project_uuid = $1)`,
         [projectUuid]
       );
 

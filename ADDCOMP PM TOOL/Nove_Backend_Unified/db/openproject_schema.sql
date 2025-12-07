@@ -663,6 +663,43 @@ CREATE INDEX IF NOT EXISTS idx_op_comments_wp_id ON op_comments(work_package_id)
 CREATE INDEX IF NOT EXISTS idx_op_comments_user_uuid ON op_comments(user_uuid);
 
 -- =====================================================
+-- GOOGLE SYNC MEMBER TASK LISTS
+-- =====================================================
+
+-- Member-specific Google Task Lists (each member has their own task list per project)
+CREATE TABLE IF NOT EXISTS op_member_task_lists (
+    id SERIAL PRIMARY KEY,
+    project_id INTEGER NOT NULL REFERENCES op_projects(id) ON DELETE CASCADE,
+    user_uuid VARCHAR(255) NOT NULL,
+    google_task_list_id VARCHAR(255) NOT NULL,
+    google_task_list_url VARCHAR(500),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(project_id, user_uuid)
+);
+
+-- Index for fast lookups
+CREATE INDEX IF NOT EXISTS idx_op_member_task_lists_project ON op_member_task_lists(project_id);
+CREATE INDEX IF NOT EXISTS idx_op_member_task_lists_user ON op_member_task_lists(user_uuid);
+
+-- Google Sync Log (track sync operations)
+CREATE TABLE IF NOT EXISTS google_sync_log (
+    id SERIAL PRIMARY KEY,
+    entity_type VARCHAR(50) NOT NULL,
+    entity_id INTEGER NOT NULL,
+    google_resource_type VARCHAR(50),
+    google_resource_id VARCHAR(255),
+    sync_direction VARCHAR(20), -- push, pull
+    sync_status VARCHAR(20), -- success, failed, skipped
+    sync_details JSONB,
+    error_message TEXT,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Index for sync log
+CREATE INDEX IF NOT EXISTS idx_google_sync_log_entity ON google_sync_log(entity_type, entity_id);
+
+-- =====================================================
 -- USER FAVOURITES
 -- =====================================================
 
