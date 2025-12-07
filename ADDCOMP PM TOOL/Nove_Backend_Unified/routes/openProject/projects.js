@@ -215,7 +215,7 @@ router.post('/', authenticateToken, async (req, res) => {
   console.log('📁 [OPENPROJECT] Request body:', req.body);
   
   const pool = getPool();
-  const { name, identifier, description, status, is_public, start_date, due_date, parent_id } = req.body;
+  const { name, identifier, description, status, is_public, start_date, due_date, parent_id, member_emails, skip_google_sync } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
   
@@ -233,11 +233,44 @@ router.post('/', authenticateToken, async (req, res) => {
       RETURNING *
     `, [name, identifier, description, status || 'active', is_public || false, start_date, due_date, parent_id, user_uuid, user_name]);
     
-    console.log(`✅ [OPENPROJECT] Project created successfully: ${result.rows[0].name} (${result.rows[0].identifier})`);
+    const project = result.rows[0];
+    console.log(`✅ [OPENPROJECT] Project created successfully: ${project.name} (${project.identifier})`);
+    
+    let googleSyncResult = null;
+    if (!skip_google_sync) {
+      try {
+        const googleSyncService = require('../../services/googleSyncService');
+        googleSyncResult = await googleSyncService.autoSetupProjectGoogleSync(
+          project.id,
+          project.name,
+          project.identifier,
+          project.project_uuid,
+          user_uuid,
+          member_emails || []
+        );
+        
+        if (googleSyncResult.success && !googleSyncResult.skipped) {
+          console.log(`✅ [OPENPROJECT] Google sync auto-setup complete for project: ${project.name}`);
+          
+          const updatedResult = await pool.query(
+            `SELECT * FROM op_projects WHERE id = $1`,
+            [project.id]
+          );
+          if (updatedResult.rows.length > 0) {
+            Object.assign(project, updatedResult.rows[0]);
+          }
+        }
+      } catch (syncError) {
+        console.error('⚠️ [OPENPROJECT] Google sync auto-setup failed (non-blocking):', syncError.message);
+        googleSyncResult = { success: false, error: syncError.message };
+      }
+    }
+    
     res.status(201).json({
       success: true,
-      data: result.rows[0],
-      message: 'Project created successfully'
+      data: project,
+      message: 'Project created successfully',
+      googleSync: googleSyncResult
     });
   } catch (error) {
     console.error('❌ [OPENPROJECT] Error creating project:', error);

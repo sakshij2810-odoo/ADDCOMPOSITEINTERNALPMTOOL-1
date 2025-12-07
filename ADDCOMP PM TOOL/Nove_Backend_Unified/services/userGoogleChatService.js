@@ -222,6 +222,98 @@ class UserGoogleChatService {
   }
 
   /**
+   * Create a new Google Chat Space
+   * @param {Object} auth - OAuth2 client
+   * @param {string} displayName - Display name for the space
+   * @param {string} spaceType - Type of space: 'SPACE' (default) or 'GROUP_CHAT'
+   * @returns {Promise<Object>} Created space object
+   */
+  async createSpace(auth, displayName, spaceType = 'SPACE') {
+    const chat = this.getChatClient(auth);
+
+    try {
+      console.log(`🚀 [USER GOOGLE CHAT] Creating space: ${displayName}`);
+
+      const response = await chat.spaces.create({
+        requestBody: {
+          displayName: displayName,
+          spaceType: spaceType
+        }
+      });
+
+      console.log(`✅ [USER GOOGLE CHAT] Space created: ${response.data.name}`);
+      return response.data;
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error creating space:', error.message);
+      if (error.message?.includes('insufficient')) {
+        throw new Error('Missing permission to create Chat spaces. Please log out and log back in to grant the required permissions.');
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Add a member to a Google Chat Space by email
+   * Note: This requires the chat.memberships OAuth scope
+   * @param {Object} auth - OAuth2 client
+   * @param {string} spaceName - Full space name (e.g., "spaces/AAAA")
+   * @param {string} email - Email of the member to add
+   * @returns {Promise<Object>} Created membership object
+   */
+  async addMemberToSpace(auth, spaceName, email) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      console.log(`👤 [USER GOOGLE CHAT] Adding member ${email} to space ${spaceName}`);
+
+      const response = await chat.spaces.members.create({
+        parent: spaceName,
+        requestBody: {
+          member: {
+            name: `users/${email}`,
+            type: 'HUMAN'
+          }
+        }
+      });
+
+      console.log(`✅ [USER GOOGLE CHAT] Member added: ${email}`);
+      return response.data;
+    } catch (error) {
+      console.error(`❌ [USER GOOGLE CHAT] Error adding member ${email}:`, error.message);
+      if (error.message?.includes('INVALID_ARGUMENT')) {
+        throw new Error(`Unable to add ${email} - user may not have Google Chat enabled or email is invalid`);
+      }
+      if (error.message?.includes('PERMISSION_DENIED')) {
+        throw new Error(`Permission denied adding ${email} - may need admin approval`);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Add multiple members to a Google Chat Space
+   * @param {Object} auth - OAuth2 client
+   * @param {string} spaceName - Full space name (e.g., "spaces/AAAA")
+   * @param {string[]} emails - List of member emails to add
+   * @returns {Promise<Object[]>} Array of results (success/failure for each)
+   */
+  async addMembersToSpace(auth, spaceName, emails) {
+    const results = [];
+
+    for (const email of emails) {
+      try {
+        const membership = await this.addMemberToSpace(auth, spaceName, email);
+        results.push({ email, success: true, membership });
+      } catch (error) {
+        console.warn(`⚠️ [USER GOOGLE CHAT] Failed to add ${email}: ${error.message}`);
+        results.push({ email, success: false, error: error.message });
+      }
+    }
+
+    return results;
+  }
+
+  /**
    * List user's Google Chat spaces (DMs and group conversations)
    * @param {Object} auth - OAuth2 client
    * @param {number} pageSize - Number of spaces to return
