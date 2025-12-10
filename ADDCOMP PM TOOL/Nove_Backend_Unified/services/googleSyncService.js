@@ -249,7 +249,7 @@ class GoogleSyncService {
       const assigneeAuth = this.createOAuthClient(assignee);
       const tasksService = new GoogleTasksService(assigneeAuth);
       
-      const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
+      const taskTitle = workPackage.subject;
       const taskNotes = this.formatTaskNotes(workPackage);
 
       const googleTask = await tasksService.createTask(assignee.google_task_list_id, {
@@ -315,7 +315,7 @@ class GoogleSyncService {
       const assigneeAuth = this.createOAuthClient(assignee);
       const tasksService = new GoogleTasksService(assigneeAuth);
       
-      const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
+      const taskTitle = workPackage.subject;
       const taskNotes = this.formatTaskNotes(workPackage);
 
       const statusResult = await this.pool.query(
@@ -411,7 +411,7 @@ class GoogleSyncService {
       endDate.setDate(endDate.getDate() + 1);
 
       const event = {
-        summary: `[${workPackage.project_name}] ${workPackage.subject}`,
+        summary: workPackage.subject,
         description: this.formatCalendarDescription(workPackage),
         start: {
           date: startDate.toISOString().split('T')[0],
@@ -459,7 +459,7 @@ class GoogleSyncService {
       endDate.setDate(endDate.getDate() + 1);
       
       const event = {
-        summary: `[${workPackage.project_name}] ${workPackage.subject}`,
+        summary: workPackage.subject,
         description: this.formatCalendarDescription(workPackage),
         start: {
           date: startDate.toISOString().split('T')[0],
@@ -589,7 +589,7 @@ class GoogleSyncService {
         const auth = this.createOAuthClient(user);
         const tasksService = new GoogleTasksService(auth);
 
-        const taskListTitle = `[NOVE] ${project.name}`;
+        const taskListTitle = project.name;
         const taskList = await tasksService.createTaskList(taskListTitle);
         
         taskListId = taskList.id;
@@ -653,7 +653,7 @@ class GoogleSyncService {
                     taskListId ? {
                       decoratedText: {
                         topLabel: 'Task List Created',
-                        text: `[NOVE] ${project.name}`,
+                        text: project.name,
                         startIcon: { knownIcon: 'STAR' }
                       }
                     } : null,
@@ -733,7 +733,7 @@ class GoogleSyncService {
       let taskListUrl = null;
 
       try {
-        const spaceDisplayName = `[NOVE] ${projectName}`;
+        const spaceDisplayName = projectName;
         const space = await userChatService.createSpace(auth, spaceDisplayName, 'SPACE');
         
         googleSpaceId = space.name;
@@ -748,7 +748,7 @@ class GoogleSyncService {
 
       try {
         const tasksService = new GoogleTasksService(auth);
-        const taskListTitle = `[NOVE] ${projectName}`;
+        const taskListTitle = projectName;
         const taskList = await tasksService.createTaskList(taskListTitle);
         
         taskListId = taskList.id;
@@ -857,7 +857,7 @@ class GoogleSyncService {
           const GoogleTasksService = require('./googleTasksService');
           const tasksService = new GoogleTasksService(memberAuth);
           
-          const taskListTitle = `[NOVE] ${projectName}`;
+          const taskListTitle = projectName;
           const taskList = await tasksService.createTaskList(taskListTitle);
           
           const taskListUrl = `https://tasks.google.com/embed/list/${encodeURIComponent(taskList.id)}`;
