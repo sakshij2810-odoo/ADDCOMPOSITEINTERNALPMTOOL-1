@@ -222,20 +222,37 @@ class GoogleSyncService {
 
   async createGoogleTask(auth, workPackage, user) {
     try {
-      const tasksService = new GoogleTasksService(auth);
-      
-      let taskListId = workPackage.google_task_list_id;
-      if (!taskListId) {
-        const result = await tasksService.listTaskLists();
-        const taskLists = result.taskLists || [];
-        const defaultList = taskLists.find(list => list.title === 'My Tasks') || taskLists[0];
-        taskListId = defaultList?.id || '@default';
+      if (!workPackage.assigned_to_uuid) {
+        console.log('📋 [GOOGLE SYNC] No assignee for work package, skipping Google Task creation');
+        return { skipped: true, reason: 'No assignee' };
       }
 
+      const assigneeResult = await this.pool.query(
+        `SELECT mtl.user_uuid, mtl.google_task_list_id, u.google_access_token, u.google_refresh_token, u.email, u.first_name, u.last_name
+         FROM op_member_task_lists mtl
+         JOIN users u ON mtl.user_uuid = u.user_uuid
+         WHERE mtl.project_id = $1 
+           AND mtl.user_uuid = $2
+           AND u.google_access_token IS NOT NULL
+           AND u.status = 'ACTIVE'`,
+        [workPackage.project_id, workPackage.assigned_to_uuid]
+      );
+
+      if (assigneeResult.rows.length === 0) {
+        console.log('📋 [GOOGLE SYNC] Assignee has no task list for this project or no Google credentials, skipping');
+        return { skipped: true, reason: 'Assignee has no task list or Google credentials' };
+      }
+
+      const assignee = assigneeResult.rows[0];
+      console.log(`📋 [GOOGLE SYNC] Creating task in assignee's task list: ${assignee.email}`);
+
+      const assigneeAuth = this.createOAuthClient(assignee);
+      const tasksService = new GoogleTasksService(assigneeAuth);
+      
       const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
       const taskNotes = this.formatTaskNotes(workPackage);
 
-      const googleTask = await tasksService.createTask(taskListId, {
+      const googleTask = await tasksService.createTask(assignee.google_task_list_id, {
         title: taskTitle,
         notes: taskNotes,
         dueDate: workPackage.due_date ? new Date(workPackage.due_date).toISOString() : null,
@@ -245,14 +262,10 @@ class GoogleSyncService {
         `UPDATE op_work_packages 
          SET google_task_id = $1, google_task_list_id = $2, last_google_sync_at = NOW()
          WHERE id = $3`,
-        [googleTask.id, taskListId, workPackage.id]
+        [googleTask.id, assignee.google_task_list_id, workPackage.id]
       );
 
-      console.log('✅ [GOOGLE SYNC] Created Google Task for creator:', googleTask.id);
-
-      this.syncTaskToAssignee(workPackage, user.user_uuid, 'create').catch(err => {
-        console.warn('⚠️ [GOOGLE SYNC] Background assignee sync failed:', err.message);
-      });
+      console.log(`✅ [GOOGLE SYNC] Created Google Task for assignee ${assignee.email}:`, googleTask.id);
 
       return googleTask;
 
@@ -262,16 +275,22 @@ class GoogleSyncService {
     }
   }
 
-  async syncTaskToAssignee(workPackage, creatorUuid, operation = 'create') {
+  formatTaskNotesWithAssignee(workPackage) {
+    let notes = `📋 Assigned to: ${workPackage.assigned_to_name || 'You'}\n\n`;
+    notes += this.formatTaskNotes(workPackage);
+    return notes;
+  }
+
+  async updateGoogleTask(auth, workPackage) {
     try {
-      if (!workPackage.assigned_to_uuid) {
-        console.log('📋 [GOOGLE SYNC] No assignee for work package, skipping assignee task sync');
-        return [];
+      if (!workPackage.google_task_id || !workPackage.google_task_list_id) {
+        console.log('📋 [GOOGLE SYNC] No Google Task ID to update');
+        return { skipped: true, reason: 'No Google Task ID' };
       }
 
-      if (workPackage.assigned_to_uuid === creatorUuid) {
-        console.log('📋 [GOOGLE SYNC] Assignee is the creator, task already synced to their list');
-        return [];
+      if (!workPackage.assigned_to_uuid) {
+        console.log('📋 [GOOGLE SYNC] No assignee for work package, cannot update Google Task');
+        return { skipped: true, reason: 'No assignee' };
       }
 
       const assigneeResult = await this.pool.query(
@@ -286,52 +305,15 @@ class GoogleSyncService {
       );
 
       if (assigneeResult.rows.length === 0) {
-        console.log('📋 [GOOGLE SYNC] Assignee has no task list or Google credentials, skipping');
-        return [];
+        console.log('📋 [GOOGLE SYNC] Assignee has no task list or Google credentials, skipping update');
+        return { skipped: true, reason: 'Assignee has no task list or Google credentials' };
       }
 
       const assignee = assigneeResult.rows[0];
-      console.log(`📋 [GOOGLE SYNC] Syncing task to assignee: ${assignee.email}`);
-      
-      const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
-      const taskNotes = this.formatTaskNotesWithAssignee(workPackage);
+      console.log(`📋 [GOOGLE SYNC] Updating task in assignee's task list: ${assignee.email}`);
 
-      try {
-        const assigneeAuth = this.createOAuthClient(assignee);
-        const GoogleTasksService = require('./googleTasksService');
-        const tasksService = new GoogleTasksService(assigneeAuth);
-
-        if (operation === 'create') {
-          await tasksService.createTask(assignee.google_task_list_id, {
-            title: taskTitle,
-            notes: taskNotes,
-            dueDate: workPackage.due_date ? new Date(workPackage.due_date).toISOString() : null,
-          });
-        }
-        
-        console.log(`✅ [GOOGLE SYNC] Synced task to assignee: ${assignee.email}`);
-        return [{ email: assignee.email, success: true }];
-        
-      } catch (syncError) {
-        console.warn(`⚠️ [GOOGLE SYNC] Failed to sync task to assignee ${assignee.email}:`, syncError.message);
-        return [{ email: assignee.email, success: false, error: syncError.message }];
-      }
-
-    } catch (error) {
-      console.error('❌ [GOOGLE SYNC] Failed to sync task to assignee:', error.message);
-      return [];
-    }
-  }
-
-  formatTaskNotesWithAssignee(workPackage) {
-    let notes = `📋 Assigned to: ${workPackage.assigned_to_name || 'You'}\n\n`;
-    notes += this.formatTaskNotes(workPackage);
-    return notes;
-  }
-
-  async updateGoogleTask(auth, workPackage) {
-    try {
-      const tasksService = new GoogleTasksService(auth);
+      const assigneeAuth = this.createOAuthClient(assignee);
+      const tasksService = new GoogleTasksService(assigneeAuth);
       
       const taskTitle = `[${workPackage.project_name}] ${workPackage.subject}`;
       const taskNotes = this.formatTaskNotes(workPackage);
@@ -367,7 +349,7 @@ class GoogleSyncService {
         [workPackage.id]
       );
 
-      console.log('✅ [GOOGLE SYNC] Updated Google Task:', googleTask.id);
+      console.log(`✅ [GOOGLE SYNC] Updated Google Task for assignee ${assignee.email}:`, googleTask.id);
       return googleTask;
 
     } catch (error) {
@@ -382,10 +364,34 @@ class GoogleSyncService {
         return { success: true, skipped: true };
       }
 
-      const tasksService = new GoogleTasksService(auth);
+      if (!workPackage.assigned_to_uuid) {
+        console.log('📋 [GOOGLE SYNC] No assignee for work package, cannot delete Google Task');
+        return { success: true, skipped: true, reason: 'No assignee' };
+      }
+
+      const assigneeResult = await this.pool.query(
+        `SELECT mtl.user_uuid, mtl.google_task_list_id, u.google_access_token, u.google_refresh_token, u.email
+         FROM op_member_task_lists mtl
+         JOIN users u ON mtl.user_uuid = u.user_uuid
+         WHERE mtl.project_id = $1 
+           AND mtl.user_uuid = $2
+           AND u.google_access_token IS NOT NULL
+           AND u.status = 'ACTIVE'`,
+        [workPackage.project_id, workPackage.assigned_to_uuid]
+      );
+
+      if (assigneeResult.rows.length === 0) {
+        console.log('📋 [GOOGLE SYNC] Assignee has no task list or Google credentials, skipping delete');
+        return { success: true, skipped: true, reason: 'Assignee has no task list or Google credentials' };
+      }
+
+      const assignee = assigneeResult.rows[0];
+      const assigneeAuth = this.createOAuthClient(assignee);
+      const tasksService = new GoogleTasksService(assigneeAuth);
+      
       await tasksService.deleteTask(workPackage.google_task_list_id, workPackage.google_task_id);
 
-      console.log('✅ [GOOGLE SYNC] Deleted Google Task:', workPackage.google_task_id);
+      console.log(`✅ [GOOGLE SYNC] Deleted Google Task for assignee ${assignee.email}:`, workPackage.google_task_id);
       return { success: true };
 
     } catch (error) {
