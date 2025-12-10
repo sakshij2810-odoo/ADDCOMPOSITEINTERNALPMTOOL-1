@@ -1,0 +1,141 @@
+ [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+📨 [2025-12-10T03:40:02.166Z] GET /api/v1/openproject/projects
+📁 [OPENPROJECT] Get projects list request received
+📁 [OPENPROJECT] Query params: [Object: null prototype] { limit: '1000' }
+📨 [2025-12-10T03:40:02.170Z] GET /api/v1/openproject/work-packages
+📋 [WORK PACKAGES] Get all work packages request received
+📋 [WORK PACKAGES] Query params: [Object: null prototype] { limit: '1000' }
+📨 [2025-12-10T03:40:02.172Z] GET /api/v1/openproject/work-packages
+📋 [WORK PACKAGES] Get all work packages request received
+📋 [WORK PACKAGES] Query params: [Object: null prototype] { limit: '1000' }
+📨 [2025-12-10T03:40:02.186Z] GET /api/v1/branch/get-branches
+🏢 Get branches request received
+🏢 Query params: [Object: null prototype] { pageNo: '1', itemPerPage: '100' }
+✅ [USER] Returning users list, count: 24
+📨 [2025-12-10T03:40:03.124Z] GET /api/v1/openproject/projects
+📁 [OPENPROJECT] Get projects list request received
+📁 [OPENPROJECT] Query params: [Object: null prototype] { limit: '1000' }
+📨 [2025-12-10T03:40:03.198Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] {}
+✅ [OPENPROJECT] Retrieved 10 projects (total: 10, my_projects: undefined, status: undefined, sort: created_desc)
+📨 [2025-12-10T03:40:03.376Z] GET /api/v1/roles/get-count
+📨 [2025-12-10T03:40:03.408Z] GET /api/v1/departments/get-count
+📨 [2025-12-10T03:40:03.438Z] GET /api/v1/branch/get-branches
+🏢 Get branches request received
+🏢 Query params: [Object: null prototype] { pageNo: '1', itemPerPage: '1000' }
+📨 [2025-12-10T03:40:03.522Z] GET /api/v1/departments/get-departments
+✅ [WORK PACKAGES] Retrieved 44 work packages (total: 44)
+📅 [DEBUG DATES] work1 after formatting: {
+  id: 22,
+  subject: 'work1',
+  start_date: '2025-12-07',
+  due_date: '2025-12-09'
+}
+📨 [2025-12-10T03:40:03.545Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] { status: 'ACTIVE' }
+📨 [2025-12-10T03:40:03.607Z] GET /api/v1/openproject/projects
+📁 [OPENPROJECT] Get projects list request received
+📁 [OPENPROJECT] Query params: [Object: null prototype] {
+  limit: '5',
+  status: 'active',
+  sort_by: 'create_ts:desc'
+}
+✅ [USER] Returning users list, count: 24
+✅ [OPENPROJECT] Retrieved 10 projects (total: 10, my_projects: undefined, status: undefined, sort: created_desc)
+✅ [USER] Returning users list, count: 24
+✅ [OPENPROJECT] Retrieved 5 projects (total: 8, my_projects: undefined, status: active, sort: create_ts:desc)
+✅ [WORK PACKAGES] Retrieved 44 work packages (total: 44)
+📅 [DEBUG DATES] work1 after formatting: {
+  id: 22,
+  subject: 'work1',
+  start_date: '2025-12-07',
+  due_date: '2025-12-09'
+}
+📨 [2025-12-10T03:40:06.673Z] GET /api/v1/general/get-record-counts
+📊 [GENERAL] Get record counts request received
+📊 [GENERAL] Query params: [Object: null prototype] {
+  table_name: 'op_projects',
+  duration_type: 'ALL_TIMES'
+}
+📊 [GENERAL] Executing query: 
+        SELECT 
+          status as status,
+          COUNT(*)::integer as count
+        FROM op_projects
+        WHERE 1=1
+          
+          
+          
+        GROUP BY status
+        ORDER BY status
+      
+📊 [GENERAL] Query params: []
+📨 [2025-12-10T03:40:06.675Z] GET /api/v1/openproject/projects
+📁 [OPENPROJECT] Get projects list request received
+📁 [OPENPROJECT] Query params: [Object: null prototype] {
+  sort_by: 'created_desc',
+  limit: '50',
+  offset: '0'
+}
+✅ [OPENPROJECT] Retrieved 10 projects (total: 10, my_projects: undefined, status: undefined, sort: created_desc)
+📨 [2025-12-10T03:42:08.278Z] GET /api/v1/openproject/projects/288451f4-c66a-47ad-b842-8314cbc0e22f
+📁 [OPENPROJECT] Get project by UUID request received
+📁 [OPENPROJECT] Project UUID: 288451f4-c66a-47ad-b842-8314cbc0e22f
+✅ [OPENPROJECT] Project found: Rushikesh Project 1
+📨 [2025-12-10T03:42:12.464Z] GET /api/v1/openproject/activities
+📨 [2025-12-10T03:42:14.876Z] GET /api/v1/openproject/budgets/budgets
+📨 [2025-12-10T03:42:14.877Z] GET /api/v1/openproject/google-sync/projects/288451f4-c66a-47ad-b842-8314cbc0e22f/sync-status
+📨 [2025-12-10T03:42:16.708Z] GET /api/v1/openproject/projects/288451f4-c66a-47ad-b842-8314cbc0e22f/google-sync-info
+📁 [OPENPROJECT] Get project Google sync info request
+📁 [OPENPROJECT] Project UUID: 288451f4-c66a-47ad-b842-8314cbc0e22f
+📨 [2025-12-10T03:42:22.480Z] DELETE /api/v1/openproject/projects/288451f4-c66a-47ad-b842-8314cbc0e22f
+📁 [OPENPROJECT] Delete project request received
+📁 [OPENPROJECT] Project UUID: 288451f4-c66a-47ad-b842-8314cbc0e22f
+🗑️ [OPENPROJECT] Deleting Google resources before project deletion...
+🗑️ [GOOGLE SYNC] Deleting Google resources for project: 288451f4-c66a-47ad-b842-8314cbc0e22f
+🔐 [GOOGLE SYNC] Creating OAuth client: {
+  hasClientId: true,
+  hasClientSecret: true,
+  hasAccessToken: true,
+  hasRefreshToken: true
+}
+🗑️ [GOOGLE SYNC] Deleting Google Chat Space: spaces/AAQACx_so94
+🗑️ [USER GOOGLE CHAT] Deleting space: spaces/AAQACx_so94
+❌ [USER GOOGLE CHAT] Error deleting space: Request had insufficient authentication scopes.
+⚠️ [GOOGLE SYNC] Failed to delete Chat Space: Request had insufficient authentication scopes.
+🗑️ [GOOGLE SYNC] Found 2 task lists to delete
+🔐 [GOOGLE SYNC] Creating OAuth client: {
+  hasClientId: true,
+  hasClientSecret: true,
+  hasAccessToken: true,
+  hasRefreshToken: true
+}
+✅ [GOOGLE TASKS] Deleted task list: U3o4REcxNko3VkJ1c3loRg
+✅ [GOOGLE SYNC] Deleted task list: U3o4REcxNko3VkJ1c3loRg
+🔐 [GOOGLE SYNC] Creating OAuth client: {
+  hasClientId: true,
+  hasClientSecret: true,
+  hasAccessToken: true,
+  hasRefreshToken: true
+}
+✅ [GOOGLE TASKS] Deleted task list: N0J0TUlPLXlRdVhzUEVKbA
+✅ [GOOGLE SYNC] Deleted task list: N0J0TUlPLXlRdVhzUEVKbA
+✅ [GOOGLE SYNC] Deleted 2 task lists
+✅ [GOOGLE SYNC] Project Google resources deletion complete: {
+  spaceDeleted: false,
+  taskListsDeleted: 2,
+  taskListDeleteErrors: [],
+  spaceDeleteError: 'Request had insufficient authentication scopes.'
+}
+✅ [OPENPROJECT] Google resources deletion result: {
+  success: true,
+  results: {
+    spaceDeleted: false,
+    taskListsDeleted: 2,
+    taskListDeleteErrors: [],
+    spaceDeleteError: 'Request had insufficient authentication scopes.'
+  }
+}

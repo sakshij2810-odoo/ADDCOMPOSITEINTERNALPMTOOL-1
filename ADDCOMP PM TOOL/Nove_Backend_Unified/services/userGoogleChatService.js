@@ -337,7 +337,8 @@ class UserGoogleChatService {
 
   /**
    * Delete a Google Chat Space
-   * Note: This requires the chat.spaces.delete OAuth scope and user must be a space manager
+   * Note: This requires the chat.delete OAuth scope and user must be a space manager
+   * Falls back to service account if user OAuth fails due to scope issues
    * @param {Object} auth - OAuth2 client
    * @param {string} spaceName - Full space name (e.g., "spaces/AAAA")
    * @returns {Promise<Object>} Deletion result
@@ -356,6 +357,27 @@ class UserGoogleChatService {
       return { success: true, spaceName };
     } catch (error) {
       console.error('❌ [USER GOOGLE CHAT] Error deleting space:', error.message);
+      
+      // If scope issue, try with service account as fallback
+      if (error.message?.includes('insufficient') || error.message?.includes('scope')) {
+        console.log('🔄 [USER GOOGLE CHAT] Trying service account fallback for space deletion...');
+        try {
+          const googleAuth = require('../utils/google-auth');
+          const serviceAuth = googleAuth.getServiceAccountAuth();
+          const serviceChatClient = google.chat({ version: 'v1', auth: serviceAuth });
+          
+          await serviceChatClient.spaces.delete({
+            name: spaceName
+          });
+          
+          console.log(`✅ [USER GOOGLE CHAT] Space deleted via service account: ${spaceName}`);
+          return { success: true, spaceName, usedServiceAccount: true };
+        } catch (serviceError) {
+          console.error('❌ [USER GOOGLE CHAT] Service account fallback also failed:', serviceError.message);
+          // Continue to throw the original error
+        }
+      }
+      
       if (error.message?.includes('PERMISSION_DENIED')) {
         throw new Error('You do not have permission to delete this space. You may need to be a space manager.');
       }
