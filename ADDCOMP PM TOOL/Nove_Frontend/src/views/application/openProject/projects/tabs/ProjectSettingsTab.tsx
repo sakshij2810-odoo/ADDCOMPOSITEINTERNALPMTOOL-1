@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Card,
@@ -76,6 +77,7 @@ interface ProjectSettingsTabProps {
 }
 
 export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project, onRefresh }) => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: project.name || '',
     identifier: project.identifier || '',
@@ -111,6 +113,17 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
   const [loadingSyncStatus, setLoadingSyncStatus] = useState(false);
   const [linkingSpace, setLinkingSpace] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
+
+  // Delete confirmation state
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteSyncInfo, setDeleteSyncInfo] = useState<{
+    hasGoogleSync: boolean;
+    hasChatSpace: boolean;
+    chatSpaceName: string | null;
+    taskListCount: number;
+  } | null>(null);
+  const [loadingDeleteInfo, setLoadingDeleteInfo] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Fetch budgets for this project
   const fetchBudgets = useCallback(async () => {
@@ -292,6 +305,46 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
       fetchBudgets();
     } catch (err) {
       console.error('Error deleting budget:', err);
+    }
+  };
+
+  // Delete project handlers
+  const handleOpenDeleteDialog = async () => {
+    setDeleteDialogOpen(true);
+    setLoadingDeleteInfo(true);
+    
+    try {
+      const response = await openProjectService.getProjectGoogleSyncInfo(project.project_uuid!);
+      if (response.success) {
+        setDeleteSyncInfo(response.data);
+      }
+    } catch (err) {
+      console.error('Error fetching sync info:', err);
+      setDeleteSyncInfo(null);
+    } finally {
+      setLoadingDeleteInfo(false);
+    }
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setDeleteDialogOpen(false);
+    setDeleteSyncInfo(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!project.project_uuid) return;
+    
+    setDeleting(true);
+    try {
+      const hasGoogleResources = deleteSyncInfo?.hasChatSpace || (deleteSyncInfo?.taskListCount || 0) > 0;
+      await openProjectService.deleteProject(project.project_uuid, hasGoogleResources);
+      handleCloseDeleteDialog();
+      navigate('/openProjects');
+    } catch (err) {
+      console.error('Error deleting project:', err);
+      setError('Failed to delete project');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -803,11 +856,74 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
           <Button variant="outlined" color="warning">
             Archive Project
           </Button>
-          <Button variant="outlined" color="error">
+          <Button 
+            variant="outlined" 
+            color="error"
+            onClick={handleOpenDeleteDialog}
+            startIcon={<DeleteIcon />}
+          >
             Delete Project
           </Button>
         </Box>
       </Card>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onClose={handleCloseDeleteDialog} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ color: 'error.main' }}>
+          Delete Project
+        </DialogTitle>
+        <DialogContent>
+          <Alert severity="error" sx={{ mb: 2 }}>
+            This action cannot be undone. This will permanently delete the project "{project.name}" and all its data.
+          </Alert>
+
+          {loadingDeleteInfo ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+              <CircularProgress size={24} />
+            </Box>
+          ) : deleteSyncInfo && (deleteSyncInfo.hasChatSpace || deleteSyncInfo.taskListCount > 0) ? (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+                This will also delete the following Google resources:
+              </Typography>
+              <Box component="ul" sx={{ m: 0, pl: 2 }}>
+                {deleteSyncInfo.hasChatSpace && (
+                  <li>
+                    <Typography variant="body2">
+                      Google Chat Space: <strong>{deleteSyncInfo.chatSpaceName || 'Linked Space'}</strong>
+                    </Typography>
+                  </li>
+                )}
+                {deleteSyncInfo.taskListCount > 0 && (
+                  <li>
+                    <Typography variant="body2">
+                      <strong>{deleteSyncInfo.taskListCount}</strong> Google Task List{deleteSyncInfo.taskListCount > 1 ? 's' : ''} (one per member)
+                    </Typography>
+                  </li>
+                )}
+              </Box>
+            </Alert>
+          ) : null}
+
+          <Typography variant="body2" color="text.secondary">
+            All work packages, members, budgets, and associated data will be permanently removed.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDeleteDialog} disabled={deleting}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConfirmDelete}
+            disabled={deleting}
+            startIcon={deleting ? <CircularProgress size={16} /> : <DeleteIcon />}
+          >
+            {deleting ? 'Deleting...' : 'Yes, Delete Project'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

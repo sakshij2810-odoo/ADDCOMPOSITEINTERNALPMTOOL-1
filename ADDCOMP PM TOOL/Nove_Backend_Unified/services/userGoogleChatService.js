@@ -336,6 +336,38 @@ class UserGoogleChatService {
   }
 
   /**
+   * Delete a Google Chat Space
+   * Note: This requires the chat.spaces.delete OAuth scope and user must be a space manager
+   * @param {Object} auth - OAuth2 client
+   * @param {string} spaceName - Full space name (e.g., "spaces/AAAA")
+   * @returns {Promise<Object>} Deletion result
+   */
+  async deleteSpace(auth, spaceName) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      console.log(`🗑️ [USER GOOGLE CHAT] Deleting space: ${spaceName}`);
+
+      await chat.spaces.delete({
+        name: spaceName
+      });
+
+      console.log(`✅ [USER GOOGLE CHAT] Space deleted: ${spaceName}`);
+      return { success: true, spaceName };
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error deleting space:', error.message);
+      if (error.message?.includes('PERMISSION_DENIED')) {
+        throw new Error('You do not have permission to delete this space. You may need to be a space manager.');
+      }
+      if (error.message?.includes('NOT_FOUND')) {
+        console.log('⚠️ [USER GOOGLE CHAT] Space not found, may already be deleted');
+        return { success: true, spaceName, alreadyDeleted: true };
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Add a member to a Google Chat Space by email
    * Note: This requires the chat.memberships OAuth scope
    * @param {Object} auth - OAuth2 client

@@ -228,8 +228,21 @@ class OpenProjectService {
     return response.data;
   }
 
-  async deleteProject(uuid: string): Promise<ApiResponse<Project>> {
-    const response = await this.api.delete(`/projects/${uuid}`);
+  async deleteProject(uuid: string, deleteGoogleResources: boolean = false): Promise<ApiResponse<Project>> {
+    const response = await this.api.delete(`/projects/${uuid}`, {
+      params: { deleteGoogleResources: deleteGoogleResources ? 'true' : 'false' }
+    });
+    return response.data;
+  }
+
+  async getProjectGoogleSyncInfo(uuid: string): Promise<ApiResponse<{
+    hasGoogleSync: boolean;
+    hasChatSpace: boolean;
+    chatSpaceName: string | null;
+    chatSpaceId: string | null;
+    taskListCount: number;
+  }>> {
+    const response = await this.api.get(`/projects/${uuid}/google-sync-info`);
     return response.data;
   }
 

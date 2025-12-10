@@ -1023,6 +1023,53 @@ class GoogleSyncService {
         results.spaceUpdateError = updateError.message;
       }
 
+      // Update Google Task Lists for all members (if project name changed)
+      if (actuallyChangedFields.name !== undefined) {
+        try {
+          console.log('📝 [GOOGLE SYNC] Updating task list names for all members...');
+          const GoogleTasksService = require('./googleTasksService');
+          
+          // Get all member task lists for this project
+          const taskListsResult = await this.pool.query(
+            `SELECT mtl.google_task_list_id, mtl.user_uuid, u.google_access_token, u.google_refresh_token
+             FROM op_member_task_lists mtl
+             JOIN users u ON mtl.user_uuid = u.user_uuid
+             WHERE mtl.project_id = $1 AND mtl.google_task_list_id IS NOT NULL`,
+            [project.id]
+          );
+
+          results.taskListsUpdated = 0;
+          results.taskListUpdateErrors = [];
+
+          for (const taskList of taskListsResult.rows) {
+            try {
+              if (!taskList.google_access_token) {
+                console.log(`⏭️ [GOOGLE SYNC] Skipping task list update for user ${taskList.user_uuid} - no OAuth tokens`);
+                continue;
+              }
+
+              const memberAuth = this.createOAuthClient({
+                google_access_token: taskList.google_access_token,
+                google_refresh_token: taskList.google_refresh_token
+              });
+              
+              const tasksService = new GoogleTasksService(memberAuth);
+              await tasksService.updateTaskList(taskList.google_task_list_id, actuallyChangedFields.name);
+              results.taskListsUpdated++;
+              console.log(`✅ [GOOGLE SYNC] Updated task list ${taskList.google_task_list_id} to "${actuallyChangedFields.name}"`);
+            } catch (taskListError) {
+              console.error(`⚠️ [GOOGLE SYNC] Failed to update task list ${taskList.google_task_list_id}:`, taskListError.message);
+              results.taskListUpdateErrors.push({ taskListId: taskList.google_task_list_id, error: taskListError.message });
+            }
+          }
+
+          console.log(`✅ [GOOGLE SYNC] Updated ${results.taskListsUpdated} task lists`);
+        } catch (taskListsError) {
+          console.error('⚠️ [GOOGLE SYNC] Failed to update task lists:', taskListsError.message);
+          results.taskListsError = taskListsError.message;
+        }
+      }
+
       // Build notification message with only actually changed fields and their values
       try {
         const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
@@ -1078,6 +1125,149 @@ class GoogleSyncService {
 
     } catch (error) {
       console.error('❌ [GOOGLE SYNC] Failed to sync project update:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
+   * Delete all Google resources associated with a project
+   * This includes the Google Chat Space and all member Google Task Lists
+   * @param {string} projectUuid - Project UUID
+   * @param {string} userUuid - User UUID (must have permissions to delete)
+   * @returns {Promise<Object>} Deletion results
+   */
+  async deleteProjectGoogleResources(projectUuid, userUuid) {
+    console.log(`🗑️ [GOOGLE SYNC] Deleting Google resources for project: ${projectUuid}`);
+
+    try {
+      // Get project details
+      const projectResult = await this.pool.query(
+        `SELECT id, name, google_chat_space_id, google_sync_enabled
+         FROM op_projects WHERE project_uuid = $1`,
+        [projectUuid]
+      );
+
+      if (projectResult.rows.length === 0) {
+        console.log('⚠️ [GOOGLE SYNC] Project not found:', projectUuid);
+        return { success: false, error: 'Project not found' };
+      }
+
+      const project = projectResult.rows[0];
+      const results = {
+        spaceDeleted: false,
+        taskListsDeleted: 0,
+        taskListDeleteErrors: []
+      };
+
+      // Get user's OAuth credentials
+      const user = await this.getUserById(userUuid);
+      if (!user || !user.google_access_token) {
+        console.log('⚠️ [GOOGLE SYNC] User has no Google credentials, skipping Google resource deletion');
+        return { success: true, skipped: true, reason: 'User has no Google credentials' };
+      }
+
+      const auth = this.createOAuthClient(user);
+      const userChatService = require('./userGoogleChatService');
+      const GoogleTasksService = require('./googleTasksService');
+
+      // Delete Google Chat Space (if exists)
+      if (project.google_chat_space_id) {
+        try {
+          console.log(`🗑️ [GOOGLE SYNC] Deleting Google Chat Space: ${project.google_chat_space_id}`);
+          await userChatService.deleteSpace(auth, project.google_chat_space_id);
+          results.spaceDeleted = true;
+          console.log('✅ [GOOGLE SYNC] Google Chat Space deleted');
+        } catch (spaceError) {
+          console.error('⚠️ [GOOGLE SYNC] Failed to delete Chat Space:', spaceError.message);
+          results.spaceDeleteError = spaceError.message;
+        }
+      }
+
+      // Delete all member Google Task Lists
+      try {
+        const taskListsResult = await this.pool.query(
+          `SELECT mtl.google_task_list_id, mtl.user_uuid, u.google_access_token, u.google_refresh_token
+           FROM op_member_task_lists mtl
+           JOIN users u ON mtl.user_uuid = u.user_uuid
+           WHERE mtl.project_id = $1 AND mtl.google_task_list_id IS NOT NULL`,
+          [project.id]
+        );
+
+        console.log(`🗑️ [GOOGLE SYNC] Found ${taskListsResult.rows.length} task lists to delete`);
+
+        for (const taskList of taskListsResult.rows) {
+          try {
+            if (!taskList.google_access_token) {
+              console.log(`⏭️ [GOOGLE SYNC] Skipping task list deletion for user ${taskList.user_uuid} - no OAuth tokens`);
+              continue;
+            }
+
+            const memberAuth = this.createOAuthClient({
+              google_access_token: taskList.google_access_token,
+              google_refresh_token: taskList.google_refresh_token
+            });
+
+            const tasksService = new GoogleTasksService(memberAuth);
+            await tasksService.deleteTaskList(taskList.google_task_list_id);
+            results.taskListsDeleted++;
+            console.log(`✅ [GOOGLE SYNC] Deleted task list: ${taskList.google_task_list_id}`);
+          } catch (taskListError) {
+            console.error(`⚠️ [GOOGLE SYNC] Failed to delete task list ${taskList.google_task_list_id}:`, taskListError.message);
+            results.taskListDeleteErrors.push({ taskListId: taskList.google_task_list_id, error: taskListError.message });
+          }
+        }
+
+        console.log(`✅ [GOOGLE SYNC] Deleted ${results.taskListsDeleted} task lists`);
+      } catch (taskListsError) {
+        console.error('⚠️ [GOOGLE SYNC] Failed to query task lists:', taskListsError.message);
+        results.taskListsQueryError = taskListsError.message;
+      }
+
+      console.log('✅ [GOOGLE SYNC] Project Google resources deletion complete:', results);
+      return { success: true, results };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to delete project Google resources:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
+   * Get project's Google sync info for confirmation dialog
+   * @param {string} projectUuid - Project UUID
+   * @returns {Promise<Object>} Google sync info
+   */
+  async getProjectGoogleSyncInfo(projectUuid) {
+    try {
+      const projectResult = await this.pool.query(
+        `SELECT id, name, google_chat_space_id, google_chat_space_name, google_sync_enabled
+         FROM op_projects WHERE project_uuid = $1`,
+        [projectUuid]
+      );
+
+      if (projectResult.rows.length === 0) {
+        return { success: false, error: 'Project not found' };
+      }
+
+      const project = projectResult.rows[0];
+
+      // Count member task lists
+      const taskListsResult = await this.pool.query(
+        `SELECT COUNT(*) as count FROM op_member_task_lists 
+         WHERE project_id = $1 AND google_task_list_id IS NOT NULL`,
+        [project.id]
+      );
+
+      return {
+        success: true,
+        hasGoogleSync: project.google_sync_enabled,
+        hasChatSpace: !!project.google_chat_space_id,
+        chatSpaceName: project.google_chat_space_name,
+        chatSpaceId: project.google_chat_space_id,
+        taskListCount: parseInt(taskListsResult.rows[0]?.count || 0)
+      };
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to get project sync info:', error.message);
       return { success: false, error: error.message };
     }
   }

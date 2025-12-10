@@ -492,14 +492,49 @@ router.patch('/:uuid/archive', authenticateToken, async (req, res) => {
   }
 });
 
+// Get project's Google sync info (for delete confirmation dialog)
+router.get('/:uuid/google-sync-info', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Get project Google sync info request');
+  console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
+  
+  const { uuid } = req.params;
+  
+  try {
+    const googleSyncService = require('../../services/googleSyncService');
+    const syncInfo = await googleSyncService.getProjectGoogleSyncInfo(uuid);
+    
+    res.json({
+      success: true,
+      data: syncInfo
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error getting sync info:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('SYNC_INFO_ERROR', error.message)));
+  }
+});
+
 router.delete('/:uuid', authenticateToken, async (req, res) => {
   console.log('📁 [OPENPROJECT] Delete project request received');
   console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
   
   const pool = getPool();
   const { uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
+  const { deleteGoogleResources } = req.query; // Optional: "true" to delete Google resources
   
   try {
+    // First, delete Google resources if requested
+    if (deleteGoogleResources === 'true') {
+      try {
+        console.log('🗑️ [OPENPROJECT] Deleting Google resources before project deletion...');
+        const googleSyncService = require('../../services/googleSyncService');
+        const googleResult = await googleSyncService.deleteProjectGoogleResources(uuid, user_uuid);
+        console.log('✅ [OPENPROJECT] Google resources deletion result:', googleResult);
+      } catch (googleError) {
+        console.error('⚠️ [OPENPROJECT] Google resources deletion failed (continuing with project deletion):', googleError.message);
+      }
+    }
+
     const result = await pool.query(`
       DELETE FROM op_projects
       WHERE project_uuid = $1
