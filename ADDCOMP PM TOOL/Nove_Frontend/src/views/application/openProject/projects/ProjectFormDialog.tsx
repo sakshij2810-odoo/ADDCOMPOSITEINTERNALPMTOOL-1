@@ -61,6 +61,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
     name: '',
     identifier: '',
     description: '',
+    guidelines: '',
     status: 'active' as 'active' | 'archived' | 'on_hold',
     is_public: false,
     start_date: '',
@@ -95,6 +96,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
         name: project.name || '',
         identifier: project.identifier || '',
         description: project.description || '',
+        guidelines: project.guidelines || '',
         status: project.status || 'active',
         is_public: project.is_public || false,
         start_date: project.start_date || '',
@@ -106,6 +108,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
         name: '',
         identifier: '',
         description: '',
+        guidelines: '',
         status: 'active',
         is_public: false,
         start_date: '',
@@ -223,6 +226,19 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
               rows={3}
               value={formData.description}
               onChange={handleChange('description')}
+              helperText="Brief description of the project (syncs to Google Chat Space)"
+            />
+          </Grid>
+
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Guidelines"
+              multiline
+              rows={2}
+              value={formData.guidelines}
+              onChange={handleChange('guidelines')}
+              helperText="Project guidelines and rules (syncs to Google Chat Space)"
             />
           </Grid>
 

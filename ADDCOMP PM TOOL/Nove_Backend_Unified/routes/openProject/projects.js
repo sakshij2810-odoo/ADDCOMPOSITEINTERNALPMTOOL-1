@@ -334,7 +334,7 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
   
   const pool = getPool();
   const { uuid } = req.params;
-  const { name, identifier, description, status, is_public, start_date, due_date, parent_id, progress } = req.body;
+  const { name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
   
@@ -345,17 +345,18 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
         name = COALESCE($1, name),
         identifier = COALESCE($2, identifier),
         description = COALESCE($3, description),
-        status = COALESCE($4, status),
-        is_public = COALESCE($5, is_public),
-        start_date = COALESCE($6, start_date),
-        due_date = COALESCE($7, due_date),
-        parent_id = COALESCE($8, parent_id),
-        progress = COALESCE($9, progress),
-        modified_by_uuid = $10,
-        modified_by_name = $11
-      WHERE project_uuid = $12
+        guidelines = COALESCE($4, guidelines),
+        status = COALESCE($5, status),
+        is_public = COALESCE($6, is_public),
+        start_date = COALESCE($7, start_date),
+        due_date = COALESCE($8, due_date),
+        parent_id = COALESCE($9, parent_id),
+        progress = COALESCE($10, progress),
+        modified_by_uuid = $11,
+        modified_by_name = $12
+      WHERE project_uuid = $13
       RETURNING *
-    `, [name, identifier, description, status, is_public, start_date, due_date, parent_id, progress, user_uuid, user_name, uuid]);
+    `, [name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, user_uuid, user_name, uuid]);
     
     if (result.rows.length === 0) {
       console.log('❌ [OPENPROJECT] Project not found');
@@ -363,10 +364,37 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
     }
     
     console.log(`✅ [OPENPROJECT] Project updated successfully: ${result.rows[0].name}`);
+
+    const updatedProject = result.rows[0];
+    let googleSyncResult = null;
+
+    if (updatedProject.google_sync_enabled && updatedProject.google_chat_space_id) {
+      try {
+        const GoogleSyncService = require('../../services/googleSyncService');
+        const googleSyncService = new GoogleSyncService(pool);
+
+        const updatedFields = {};
+        if (name !== undefined) updatedFields.name = name;
+        if (description !== undefined) updatedFields.description = description;
+        if (guidelines !== undefined) updatedFields.guidelines = guidelines;
+        if (status !== undefined) updatedFields.status = status;
+        if (is_public !== undefined) updatedFields.is_public = is_public;
+        if (start_date !== undefined) updatedFields.start_date = start_date;
+        if (due_date !== undefined) updatedFields.due_date = due_date;
+
+        googleSyncResult = await googleSyncService.syncProjectUpdateToGoogleChat(uuid, user_uuid, updatedFields);
+        console.log('✅ [OPENPROJECT] Google Chat sync completed:', googleSyncResult);
+      } catch (syncError) {
+        console.error('⚠️ [OPENPROJECT] Google sync failed (non-blocking):', syncError.message);
+        googleSyncResult = { success: false, error: syncError.message };
+      }
+    }
+    
     res.json({
       success: true,
-      data: result.rows[0],
-      message: 'Project updated successfully'
+      data: updatedProject,
+      message: 'Project updated successfully',
+      googleSync: googleSyncResult
     });
   } catch (error) {
     console.error('❌ [OPENPROJECT] Error updating project:', error);

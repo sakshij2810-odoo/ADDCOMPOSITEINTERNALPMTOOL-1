@@ -253,6 +253,66 @@ class UserGoogleChatService {
   }
 
   /**
+   * Update a Google Chat Space's details (name, description, guidelines)
+   * @param {Object} auth - OAuth2 client
+   * @param {string} spaceName - Full space name (e.g., "spaces/AAAA")
+   * @param {Object} updates - Object containing fields to update
+   * @param {string} [updates.displayName] - New display name for the space
+   * @param {string} [updates.description] - New description for the space
+   * @param {string} [updates.guidelines] - New guidelines for the space
+   * @returns {Promise<Object>} Updated space object
+   */
+  async updateSpace(auth, spaceName, updates = {}) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      console.log(`📝 [USER GOOGLE CHAT] Updating space: ${spaceName}`, updates);
+
+      const updateMaskFields = [];
+      const requestBody = {};
+
+      if (updates.displayName !== undefined) {
+        requestBody.displayName = updates.displayName;
+        updateMaskFields.push('displayName');
+      }
+
+      if (updates.description !== undefined || updates.guidelines !== undefined) {
+        requestBody.spaceDetails = {};
+        
+        if (updates.description !== undefined) {
+          requestBody.spaceDetails.description = updates.description || '';
+          updateMaskFields.push('spaceDetails.description');
+        }
+        
+        if (updates.guidelines !== undefined) {
+          requestBody.spaceDetails.guidelines = updates.guidelines || '';
+          updateMaskFields.push('spaceDetails.guidelines');
+        }
+      }
+
+      if (updateMaskFields.length === 0) {
+        console.log('⚠️ [USER GOOGLE CHAT] No fields to update');
+        return null;
+      }
+
+      const response = await chat.spaces.patch({
+        name: spaceName,
+        updateMask: updateMaskFields.join(','),
+        requestBody: requestBody
+      });
+
+      console.log(`✅ [USER GOOGLE CHAT] Space updated: ${spaceName}`);
+      return response.data;
+    } catch (error) {
+      console.error('❌ [USER GOOGLE CHAT] Error updating space:', error.message);
+      if (error.message?.includes('insufficient') || error.message?.includes('PERMISSION_DENIED')) {
+        throw new Error('Missing permission to update Chat spaces. You may need space manager permissions.');
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Add a member to a Google Chat Space by email
    * Note: This requires the chat.memberships OAuth scope
    * @param {Object} auth - OAuth2 client

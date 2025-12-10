@@ -7,6 +7,7 @@ export interface Project {
   name: string;
   identifier: string;
   description?: string;
+  guidelines?: string;
   status?: 'active' | 'archived' | 'on_hold';
   is_public?: boolean;
   start_date?: string;

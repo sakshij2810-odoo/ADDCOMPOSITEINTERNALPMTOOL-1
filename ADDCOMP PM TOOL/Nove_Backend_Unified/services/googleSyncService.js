@@ -933,6 +933,106 @@ class GoogleSyncService {
     }
   }
 
+  async syncProjectUpdateToGoogleChat(projectUuid, userUuid, updatedFields = {}) {
+    console.log(`🔄 [GOOGLE SYNC] Syncing project update to Google Chat:`, projectUuid);
+
+    try {
+      const projectResult = await this.pool.query(
+        `SELECT id, name, description, guidelines, status, is_public, start_date, due_date, 
+                google_chat_space_id, google_sync_enabled, project_uuid
+         FROM op_projects WHERE project_uuid = $1`,
+        [projectUuid]
+      );
+
+      if (projectResult.rows.length === 0) {
+        console.log('⚠️ [GOOGLE SYNC] Project not found:', projectUuid);
+        return { success: false, error: 'Project not found' };
+      }
+
+      const project = projectResult.rows[0];
+
+      if (!project.google_sync_enabled || !project.google_chat_space_id) {
+        console.log('⏭️ [GOOGLE SYNC] Project has no Google Chat space or sync disabled');
+        return { success: true, skipped: true, reason: 'No Chat space or sync disabled' };
+      }
+
+      const user = await this.getUserById(userUuid);
+      if (!user || !user.google_access_token) {
+        console.log('⚠️ [GOOGLE SYNC] User has no Google credentials:', userUuid);
+        return { success: true, skipped: true, reason: 'User has no Google credentials' };
+      }
+
+      const auth = this.createOAuthClient(user);
+      const userChatService = require('./userGoogleChatService');
+      const results = { spaceUpdated: false, notificationSent: false };
+
+      try {
+        const spaceUpdates = {};
+        
+        if (updatedFields.name !== undefined) {
+          spaceUpdates.displayName = updatedFields.name;
+        }
+        if (updatedFields.description !== undefined) {
+          spaceUpdates.description = updatedFields.description || '';
+        }
+        if (updatedFields.guidelines !== undefined) {
+          spaceUpdates.guidelines = updatedFields.guidelines || '';
+        }
+
+        if (Object.keys(spaceUpdates).length > 0) {
+          await userChatService.updateSpace(auth, project.google_chat_space_id, spaceUpdates);
+          results.spaceUpdated = true;
+          console.log('✅ [GOOGLE SYNC] Updated Google Chat Space details');
+        }
+      } catch (updateError) {
+        console.error('⚠️ [GOOGLE SYNC] Failed to update space details:', updateError.message);
+        results.spaceUpdateError = updateError.message;
+      }
+
+      try {
+        const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
+        const userName = user ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : 'Unknown';
+        
+        const changedFieldsList = Object.keys(updatedFields)
+          .filter(key => updatedFields[key] !== undefined)
+          .map(key => {
+            const labels = {
+              name: 'Name',
+              description: 'Description',
+              guidelines: 'Guidelines',
+              status: 'Status',
+              is_public: 'Visibility',
+              start_date: 'Start Date',
+              due_date: 'Due Date'
+            };
+            return labels[key] || key;
+          })
+          .join(', ');
+
+        const messageText = 
+          `✏️ *Project Updated*\n\n` +
+          `📁 *Project:* ${project.name}\n` +
+          `📝 *Changed:* ${changedFieldsList || 'Project details'}\n` +
+          `👤 *Updated by:* ${userName}\n\n` +
+          `🔗 *View in NOVE:* ${appUrl}/openProjects/${projectUuid}/overview`;
+
+        await userChatService.sendMessage(auth, project.google_chat_space_id, messageText);
+        results.notificationSent = true;
+        console.log('✅ [GOOGLE SYNC] Sent project update notification to Chat Space');
+      } catch (chatError) {
+        console.error('⚠️ [GOOGLE SYNC] Failed to send update notification:', chatError.message);
+        results.notificationError = chatError.message;
+      }
+
+      console.log('✅ [GOOGLE SYNC] Project update sync complete:', results);
+      return { success: true, results };
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to sync project update:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
   async syncGoogleTaskToWorkPackage(googleTask, projectIdOrUuid, userUuid) {
     console.log(`🔄 [GOOGLE SYNC] Syncing Google Task to Work Package:`, googleTask.id);
 
