@@ -339,6 +339,15 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
   const user_name = req.user.full_name;
   
   try{
+    // Fetch old project values BEFORE updating (for change detection)
+    const oldProjectResult = await pool.query(
+      `SELECT name, description, guidelines, status, is_public, start_date, due_date 
+       FROM op_projects WHERE project_uuid = $1`,
+      [uuid]
+    );
+    const oldProject = oldProjectResult.rows[0] || {};
+    console.log('📋 [OPENPROJECT] Old project values:', oldProject);
+
     const result = await pool.query(`
       UPDATE op_projects
       SET 
@@ -380,18 +389,43 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
         console.log('📦 [OPENPROJECT] GoogleSyncService loaded:', typeof googleSyncService);
         console.log('📦 [OPENPROJECT] syncProjectUpdateToGoogleChat method exists:', typeof googleSyncService.syncProjectUpdateToGoogleChat);
 
+        // Build updatedFields with new values and oldValues for comparison
         const updatedFields = {};
-        if (name !== undefined) updatedFields.name = name;
-        if (description !== undefined) updatedFields.description = description;
-        if (guidelines !== undefined) updatedFields.guidelines = guidelines;
-        if (status !== undefined) updatedFields.status = status;
-        if (is_public !== undefined) updatedFields.is_public = is_public;
-        if (start_date !== undefined) updatedFields.start_date = start_date;
-        if (due_date !== undefined) updatedFields.due_date = due_date;
+        const oldValues = {};
+        
+        if (name !== undefined) {
+          updatedFields.name = name;
+          oldValues.name = oldProject.name;
+        }
+        if (description !== undefined) {
+          updatedFields.description = description;
+          oldValues.description = oldProject.description;
+        }
+        if (guidelines !== undefined) {
+          updatedFields.guidelines = guidelines;
+          oldValues.guidelines = oldProject.guidelines;
+        }
+        if (status !== undefined) {
+          updatedFields.status = status;
+          oldValues.status = oldProject.status;
+        }
+        if (is_public !== undefined) {
+          updatedFields.is_public = is_public;
+          oldValues.is_public = oldProject.is_public;
+        }
+        if (start_date !== undefined) {
+          updatedFields.start_date = start_date;
+          oldValues.start_date = oldProject.start_date;
+        }
+        if (due_date !== undefined) {
+          updatedFields.due_date = due_date;
+          oldValues.due_date = oldProject.due_date;
+        }
         
         console.log('📝 [OPENPROJECT] Updated fields to sync:', updatedFields);
+        console.log('📝 [OPENPROJECT] Old values for comparison:', oldValues);
 
-        googleSyncResult = await googleSyncService.syncProjectUpdateToGoogleChat(uuid, user_uuid, updatedFields);
+        googleSyncResult = await googleSyncService.syncProjectUpdateToGoogleChat(uuid, user_uuid, updatedFields, oldValues);
         console.log('✅ [OPENPROJECT] Google Chat sync completed:', JSON.stringify(googleSyncResult, null, 2));
       } catch (syncError) {
         console.error('⚠️ [OPENPROJECT] Google sync failed (non-blocking):', syncError.message);

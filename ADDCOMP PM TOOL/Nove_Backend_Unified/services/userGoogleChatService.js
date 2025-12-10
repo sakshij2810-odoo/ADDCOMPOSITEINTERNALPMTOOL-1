@@ -271,22 +271,24 @@ class UserGoogleChatService {
       const updateMaskFields = [];
       const requestBody = {};
 
+      // Update display name (space name)
       if (updates.displayName !== undefined) {
         requestBody.displayName = updates.displayName;
-        updateMaskFields.push('displayName');
+        updateMaskFields.push('display_name');  // Google API uses snake_case for updateMask
       }
 
+      // Update space details (description and guidelines)
       if (updates.description !== undefined || updates.guidelines !== undefined) {
         requestBody.spaceDetails = {};
         
         if (updates.description !== undefined) {
           requestBody.spaceDetails.description = updates.description || '';
-          updateMaskFields.push('spaceDetails.description');
+          updateMaskFields.push('space_details.description');
         }
         
         if (updates.guidelines !== undefined) {
           requestBody.spaceDetails.guidelines = updates.guidelines || '';
-          updateMaskFields.push('spaceDetails.guidelines');
+          updateMaskFields.push('space_details.guidelines');
         }
       }
 
@@ -294,6 +296,9 @@ class UserGoogleChatService {
         console.log('⚠️ [USER GOOGLE CHAT] No fields to update');
         return null;
       }
+
+      console.log(`📝 [USER GOOGLE CHAT] Update mask: ${updateMaskFields.join(',')}`);
+      console.log(`📝 [USER GOOGLE CHAT] Request body:`, JSON.stringify(requestBody, null, 2));
 
       const response = await chat.spaces.patch({
         name: spaceName,
@@ -305,6 +310,24 @@ class UserGoogleChatService {
       return response.data;
     } catch (error) {
       console.error('❌ [USER GOOGLE CHAT] Error updating space:', error.message);
+      console.error('❌ [USER GOOGLE CHAT] Full error:', error.response?.data || error);
+      
+      // Check if space_details is not updatable - try updating just displayName
+      if (error.message?.includes('space_details') && updates.displayName !== undefined) {
+        console.log('🔄 [USER GOOGLE CHAT] Retrying with just displayName...');
+        try {
+          const retryResponse = await chat.spaces.patch({
+            name: spaceName,
+            updateMask: 'display_name',
+            requestBody: { displayName: updates.displayName }
+          });
+          console.log(`✅ [USER GOOGLE CHAT] Space displayName updated: ${spaceName}`);
+          return { ...retryResponse.data, partialUpdate: true, skippedFields: ['description', 'guidelines'] };
+        } catch (retryError) {
+          console.error('❌ [USER GOOGLE CHAT] Retry also failed:', retryError.message);
+        }
+      }
+      
       if (error.message?.includes('insufficient') || error.message?.includes('PERMISSION_DENIED')) {
         throw new Error('Missing permission to update Chat spaces. You may need space manager permissions.');
       }

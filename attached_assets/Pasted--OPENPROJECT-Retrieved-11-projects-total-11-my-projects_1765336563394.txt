@@ -1,0 +1,92 @@
+}
+✅ [OPENPROJECT] Retrieved 11 projects (total: 11, my_projects: undefined, status: undefined, sort: created_desc)
+📨 [2025-12-10T03:13:07.414Z] PUT /api/v1/openproject/projects/0c7c2846-d112-46d2-b6df-44e1bd61b05d
+📁 [OPENPROJECT] Update project request received
+📁 [OPENPROJECT] Project UUID: 0c7c2846-d112-46d2-b6df-44e1bd61b05d
+📁 [OPENPROJECT] Request body: {
+  name: 'Sakshi Project  New00',
+  identifier: 'sakshi-project-new00',
+  description: 'testing 11100.....',
+  guidelines: '1,2,3,4',
+  status: 'active',
+  is_public: true,
+  start_date: '2025-11-05T00:00:00.000Z',
+  due_date: '2025-12-30T00:00:00.000Z'
+}
+✅ [OPENPROJECT] Project updated successfully: Sakshi Project  New00
+🔄 [OPENPROJECT] Starting Google Chat sync for project update...
+📋 [OPENPROJECT] Sync conditions met: {
+  google_sync_enabled: true,
+  google_chat_space_id: 'spaces/AAQA4SmHD2k'
+}
+📦 [OPENPROJECT] GoogleSyncService loaded: object
+📦 [OPENPROJECT] syncProjectUpdateToGoogleChat method exists: function
+📝 [OPENPROJECT] Updated fields to sync: {
+  name: 'Sakshi Project  New00',
+  description: 'testing 11100.....',
+  guidelines: '1,2,3,4',
+  status: 'active',
+  is_public: true,
+  start_date: '2025-11-05T00:00:00.000Z',
+  due_date: '2025-12-30T00:00:00.000Z'
+}
+🔄 [GOOGLE SYNC] Syncing project update to Google Chat: 0c7c2846-d112-46d2-b6df-44e1bd61b05d
+🔐 [GOOGLE SYNC] Creating OAuth client: {
+  hasClientId: true,
+  hasClientSecret: true,
+  hasAccessToken: true,
+  hasRefreshToken: true
+}
+📝 [USER GOOGLE CHAT] Updating space: spaces/AAQA4SmHD2k {
+  displayName: 'Sakshi Project  New00',
+  description: 'testing 11100.....',
+  guidelines: '1,2,3,4'
+}
+❌ [USER GOOGLE CHAT] Error updating space: Invalid update mask: space_details.description.
+⚠️ [GOOGLE SYNC] Failed to update space details: Invalid update mask: space_details.description.
+✅ [USER GOOGLE CHAT] Message sent to spaces/AAQA4SmHD2k
+✅ [GOOGLE SYNC] Sent project update notification to Chat Space
+✅ [GOOGLE SYNC] Project update sync complete: {
+  spaceUpdated: false,
+  notificationSent: true,
+  spaceUpdateError: 'Invalid update mask: space_details.description.'
+}
+✅ [OPENPROJECT] Google Chat sync completed: {
+  "success": true,
+  "results": {
+    "spaceUpdated": false,
+    "notificationSent": true,
+    "spaceUpdateError": "Invalid update mask: space_details.description."
+  }
+}
+📨 [2025-12-10T03:13:11.467Z] GET /api/v1/general/get-record-counts
+📊 [GENERAL] Get record counts request received
+📊 [GENERAL] Query params: [Object: null prototype] {
+  table_name: 'op_projects',
+  duration_type: 'ALL_TIMES'
+}
+📊 [GENERAL] Executing query: 
+        SELECT 
+          status as status,
+          COUNT(*)::integer as count
+        FROM op_projects
+        WHERE 1=1
+          
+          
+          
+        GROUP BY status
+        ORDER BY status
+      
+📊 [GENERAL] Query params: []
+📨 [2025-12-10T03:13:11.469Z] GET /api/v1/openproject/projects
+📁 [OPENPROJECT] Get projects list request received
+📁 [OPENPROJECT] Query params: [Object: null prototype] {
+  sort_by: 'created_desc',
+  limit: '50',
+  offset: '0'
+}
+📨 [2025-12-10T03:13:11.556Z] GET /api/v1/user/get-user
+👤 [USER] Get user request received
+👤 [USER] Query params: [Object: null prototype] { status: 'ACTIVE' }
+✅ [OPENPROJECT] Retrieved 11 projects (total: 11, my_projects: undefined, status: undefined, sort: created_desc)
+✅ [USER] Returning users list, count: 24

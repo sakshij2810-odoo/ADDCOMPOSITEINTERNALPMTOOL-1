@@ -933,8 +933,10 @@ class GoogleSyncService {
     }
   }
 
-  async syncProjectUpdateToGoogleChat(projectUuid, userUuid, updatedFields = {}) {
+  async syncProjectUpdateToGoogleChat(projectUuid, userUuid, updatedFields = {}, oldValues = {}) {
     console.log(`🔄 [GOOGLE SYNC] Syncing project update to Google Chat:`, projectUuid);
+    console.log(`📋 [GOOGLE SYNC] Updated fields:`, updatedFields);
+    console.log(`📋 [GOOGLE SYNC] Old values:`, oldValues);
 
     try {
       const projectResult = await this.pool.query(
@@ -966,20 +968,52 @@ class GoogleSyncService {
       const userChatService = require('./userGoogleChatService');
       const results = { spaceUpdated: false, notificationSent: false };
 
+      // Helper function to normalize values for comparison
+      const normalizeValue = (val) => {
+        if (val === null || val === undefined) return '';
+        if (val instanceof Date) return val.toISOString().split('T')[0];
+        if (typeof val === 'string' && val.includes('T')) return val.split('T')[0];
+        return String(val);
+      };
+
+      // Find actually changed fields by comparing old vs new values
+      const actuallyChangedFields = {};
+      for (const key of Object.keys(updatedFields)) {
+        const newVal = normalizeValue(updatedFields[key]);
+        const oldVal = normalizeValue(oldValues[key]);
+        
+        if (newVal !== oldVal) {
+          actuallyChangedFields[key] = updatedFields[key];
+          console.log(`🔄 [GOOGLE SYNC] Field "${key}" changed: "${oldVal}" → "${newVal}"`);
+        } else {
+          console.log(`⏭️ [GOOGLE SYNC] Field "${key}" unchanged: "${newVal}"`);
+        }
+      }
+
+      console.log(`📊 [GOOGLE SYNC] Actually changed fields:`, Object.keys(actuallyChangedFields));
+
+      // If nothing actually changed, skip the notification
+      if (Object.keys(actuallyChangedFields).length === 0) {
+        console.log('⏭️ [GOOGLE SYNC] No fields actually changed, skipping notification');
+        return { success: true, skipped: true, reason: 'No fields actually changed' };
+      }
+
+      // Update Google Chat Space (only if name, description, or guidelines changed)
       try {
         const spaceUpdates = {};
         
-        if (updatedFields.name !== undefined) {
-          spaceUpdates.displayName = updatedFields.name;
+        if (actuallyChangedFields.name !== undefined) {
+          spaceUpdates.displayName = actuallyChangedFields.name;
         }
-        if (updatedFields.description !== undefined) {
-          spaceUpdates.description = updatedFields.description || '';
+        if (actuallyChangedFields.description !== undefined) {
+          spaceUpdates.description = actuallyChangedFields.description || '';
         }
-        if (updatedFields.guidelines !== undefined) {
-          spaceUpdates.guidelines = updatedFields.guidelines || '';
+        if (actuallyChangedFields.guidelines !== undefined) {
+          spaceUpdates.guidelines = actuallyChangedFields.guidelines || '';
         }
 
         if (Object.keys(spaceUpdates).length > 0) {
+          console.log('📝 [GOOGLE SYNC] Updating space with:', spaceUpdates);
           await userChatService.updateSpace(auth, project.google_chat_space_id, spaceUpdates);
           results.spaceUpdated = true;
           console.log('✅ [GOOGLE SYNC] Updated Google Chat Space details');
@@ -989,30 +1023,45 @@ class GoogleSyncService {
         results.spaceUpdateError = updateError.message;
       }
 
+      // Build notification message with only actually changed fields and their values
       try {
         const appUrl = process.env.APP_URL || 'https://nove.addcomposites.com';
         const userName = user ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : 'Unknown';
         
-        const changedFieldsList = Object.keys(updatedFields)
-          .filter(key => updatedFields[key] !== undefined)
+        const fieldLabels = {
+          name: 'Name',
+          description: 'Description',
+          guidelines: 'Guidelines',
+          status: 'Status',
+          is_public: 'Visibility',
+          start_date: 'Start Date',
+          due_date: 'Due Date'
+        };
+        
+        // Format each changed field with its new value
+        const changedFieldsDetails = Object.keys(actuallyChangedFields)
           .map(key => {
-            const labels = {
-              name: 'Name',
-              description: 'Description',
-              guidelines: 'Guidelines',
-              status: 'Status',
-              is_public: 'Visibility',
-              start_date: 'Start Date',
-              due_date: 'Due Date'
-            };
-            return labels[key] || key;
+            const label = fieldLabels[key] || key;
+            let newValue = actuallyChangedFields[key];
+            
+            // Format specific field values for display
+            if (key === 'is_public') {
+              newValue = newValue ? 'Public' : 'Private';
+            } else if (key === 'start_date' || key === 'due_date') {
+              newValue = newValue ? normalizeValue(newValue) : 'Not set';
+            } else if (key === 'description' || key === 'guidelines') {
+              // Truncate long text
+              newValue = newValue && newValue.length > 50 ? newValue.substring(0, 50) + '...' : (newValue || 'Empty');
+            }
+            
+            return `• *${label}:* ${newValue}`;
           })
-          .join(', ');
+          .join('\n');
 
         const messageText = 
           `✏️ *Project Updated*\n\n` +
-          `📁 *Project:* ${project.name}\n` +
-          `📝 *Changed:* ${changedFieldsList || 'Project details'}\n` +
+          `📁 *Project:* ${project.name}\n\n` +
+          `📝 *Changes:*\n${changedFieldsDetails}\n\n` +
           `👤 *Updated by:* ${userName}\n\n` +
           `🔗 *View in NOVE:* ${appUrl}/openProjects/${projectUuid}/overview`;
 
