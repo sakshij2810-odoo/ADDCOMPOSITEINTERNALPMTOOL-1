@@ -370,8 +370,15 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
 
     if (updatedProject.google_sync_enabled && updatedProject.google_chat_space_id) {
       try {
-        const GoogleSyncService = require('../../services/googleSyncService');
-        const googleSyncService = new GoogleSyncService(pool);
+        console.log('🔄 [OPENPROJECT] Starting Google Chat sync for project update...');
+        console.log('📋 [OPENPROJECT] Sync conditions met:', {
+          google_sync_enabled: updatedProject.google_sync_enabled,
+          google_chat_space_id: updatedProject.google_chat_space_id
+        });
+        
+        const googleSyncService = require('../../services/googleSyncService');
+        console.log('📦 [OPENPROJECT] GoogleSyncService loaded:', typeof googleSyncService);
+        console.log('📦 [OPENPROJECT] syncProjectUpdateToGoogleChat method exists:', typeof googleSyncService.syncProjectUpdateToGoogleChat);
 
         const updatedFields = {};
         if (name !== undefined) updatedFields.name = name;
@@ -381,13 +388,22 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
         if (is_public !== undefined) updatedFields.is_public = is_public;
         if (start_date !== undefined) updatedFields.start_date = start_date;
         if (due_date !== undefined) updatedFields.due_date = due_date;
+        
+        console.log('📝 [OPENPROJECT] Updated fields to sync:', updatedFields);
 
         googleSyncResult = await googleSyncService.syncProjectUpdateToGoogleChat(uuid, user_uuid, updatedFields);
-        console.log('✅ [OPENPROJECT] Google Chat sync completed:', googleSyncResult);
+        console.log('✅ [OPENPROJECT] Google Chat sync completed:', JSON.stringify(googleSyncResult, null, 2));
       } catch (syncError) {
         console.error('⚠️ [OPENPROJECT] Google sync failed (non-blocking):', syncError.message);
+        console.error('⚠️ [OPENPROJECT] Sync error stack:', syncError.stack);
         googleSyncResult = { success: false, error: syncError.message };
       }
+    } else {
+      console.log('ℹ️ [OPENPROJECT] Skipping Google Chat sync:', {
+        google_sync_enabled: updatedProject.google_sync_enabled,
+        google_chat_space_id: updatedProject.google_chat_space_id,
+        reason: !updatedProject.google_sync_enabled ? 'Sync not enabled' : 'No Chat space linked'
+      });
     }
     
     res.json({
