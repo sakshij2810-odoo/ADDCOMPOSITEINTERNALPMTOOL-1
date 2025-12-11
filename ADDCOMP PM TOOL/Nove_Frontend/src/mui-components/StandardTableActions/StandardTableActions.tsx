@@ -2,7 +2,19 @@
 /* eslint-disable react/jsx-curly-brace-presence */
 import React from 'react';
 
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import ContentPasteSearchOutlinedIcon from '@mui/icons-material/ContentPasteSearchOutlined';
+import {
+  ContentCopyOutlined,
+  Delete,
+  Download,
+  Email,
+  SettingsBackupRestore,
+  Visibility,
+} from '@mui/icons-material';
+
 import { Box, CircularProgress, Stack, Tooltip, Typography, IconButton } from '@mui/material';
+import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -10,6 +22,8 @@ import { Dialog } from '../Dialogs/Dialog';
 import { ContextMenu } from '../ContextMenu/ContextMenu';
 
 import type { IStandardTableActionsProps } from './StandardTableActions.types';
+// import { CommentsSideBar } from "../CommentsSideBar/CommentsSideBar";
+// import { HistorySideBar } from "../HistorySideBar/HistorySideBar";
 
 export const StandardTableActions: React.FC<IStandardTableActionsProps> = (props) => {
   const {
@@ -43,32 +57,35 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (props
           },
         }}
       >
+        {/* {historyCompData && <HistorySideBar module_code={historyCompData.module_code}  />} */}
+
+        {/* {commentBoxTypeId && <CommentsSideBar typeId={commentBoxTypeId} />} */}
         {otherActions &&
           otherActions.map((action, index) => (
-            <Tooltip key={index} title={action.tooltip} placement="top" arrow>
-              <IconButton color={'default'} onClick={action.onClick}>
-                <action.icon />
+            <Tooltip title={action.tooltip}>
+              <IconButton key={index} onClick={action.onClick}>
+                <action.icon color="primary" />
               </IconButton>
             </Tooltip>
           ))}
         {onCommentClick && (
-          <Tooltip title="Activity" placement="top" arrow>
-            <IconButton color={'default'} onClick={onCommentClick}>
-              <Iconify icon="solar:clipboard-check-bold" />
+          <Tooltip title="Activity">
+            <IconButton onClick={onCommentClick}>
+              <AssignmentTurnedInIcon color="primary" fontSize="medium" />
             </IconButton>
           </Tooltip>
         )}
         {onViewDetails && (
-          <Tooltip title="View Details" placement="top" arrow>
-            <IconButton color={'default'} onClick={onViewDetails}>
-              <Iconify icon="solar:eye-bold" />
+          <Tooltip title="View Details">
+            <IconButton onClick={onViewDetails}>
+              <Visibility color="primary" />
             </IconButton>
           </Tooltip>
         )}
         {onViewClick && (
-          <Tooltip title="View" placement="top" arrow>
-            <IconButton color={'default'} onClick={onViewClick}>
-              <Iconify icon="solar:eye-bold" />
+          <Tooltip title="View">
+            <IconButton onClick={onViewClick}>
+              <VisibilityIcon color="primary" />
             </IconButton>
           </Tooltip>
         )}
@@ -80,51 +97,51 @@ export const StandardTableActions: React.FC<IStandardTableActionsProps> = (props
           </Tooltip>
         )}
         {onEmailClick && (
-          <Tooltip title="Email" placement="top" arrow>
+          <Tooltip title="Email">
             <IconButton color={'default'} onClick={onEmailClick}>
-              <Iconify icon="solar:letter-bold" />
+              <Email color="primary" />
             </IconButton>
           </Tooltip>
         )}
         {onDuplicateClick && (
-          <Tooltip title="Duplicate" placement="top" arrow>
-            <IconButton color={'default'} onClick={onDuplicateClick}>
-              <Iconify icon="solar:copy-bold" />
+          <Tooltip title="Duplicate">
+            <IconButton onClick={onDuplicateClick} color={'default'}>
+              <Iconify icon="solar:copy-outline" />
             </IconButton>
           </Tooltip>
         )}
         {onDownloadPreview && (
-          <Tooltip title="Preview" placement="top" arrow>
-            <IconButton color={'default'} onClick={onDownloadPreview}>
-              <Iconify icon="solar:document-text-bold" />
+          <Tooltip title="Preview">
+            <IconButton onClick={onDownloadPreview} color={'default'}>
+              <ContentPasteSearchOutlinedIcon color="primary" />
             </IconButton>
           </Tooltip>
         )}
         {onDownLoadClick && (
-          <Tooltip title="Download" placement="top" arrow>
-            <IconButton color={'default'} onClick={!downloadLoading ? onDownLoadClick : undefined}>
-              <Iconify icon="solar:download-bold" />
+          <Tooltip title="Download">
+            <IconButton onClick={!downloadLoading ? onDownLoadClick : undefined} color={'default'}>
+              <Download color="primary" />
             </IconButton>
           </Tooltip>
         )}
         {onCreateClick && (
-          <Tooltip title="Create" placement="top" arrow>
-            <IconButton color={'default'} onClick={onCreateClick}>
-              <Iconify icon="solar:add-circle-bold" />
+          <Tooltip title="Create">
+            <IconButton onClick={onCreateClick}>
+              <Iconify icon="material-symbols:add" />
             </IconButton>
           </Tooltip>
         )}
         {onDeleteClick && (
-          <Tooltip title="Delete" placement="top" arrow>
-            <IconButton color={'default'} onClick={onDeleteClick}>
+          <Tooltip title="Delete">
+            <IconButton onClick={onDeleteClick}>
               <Iconify icon="solar:trash-bin-trash-bold" />
             </IconButton>
           </Tooltip>
         )}
         {onRestoreClick && (
-          <Tooltip title="Restore" placement="top" arrow>
-            <IconButton color={'default'} onClick={onRestoreClick}>
-              <Iconify icon="solar:restart-bold" />
+          <Tooltip title="Restore">
+            <IconButton onClick={onRestoreClick}>
+              <SettingsBackupRestore color="primary" />
             </IconButton>
           </Tooltip>
         )}
