@@ -183,7 +183,7 @@ router.post('/:project_uuid/members', authenticateToken, async (req, res) => {
         try {
           console.log(`📋 [OPENPROJECT] Creating task list for member: ${newMemberUser.email}`);
           
-          const googleSyncService = new GoogleSyncService();
+          const googleSyncService = require('../../services/googleSyncService');
           const memberAuth = googleSyncService.createOAuthClient(newMemberUser);
           const GoogleTasksService = require('../../services/googleTasksService');
           const tasksService = new GoogleTasksService(memberAuth);
