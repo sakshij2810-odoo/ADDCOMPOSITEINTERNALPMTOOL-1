@@ -457,7 +457,8 @@ class UserGoogleChatService {
       }
 
       // Construct the membership name using the Google user ID
-      const memberName = `${spaceName}/members/users/${googleUserId}`;
+      // Format: spaces/{space}/members/{member_id} - without 'users/' prefix
+      const memberName = `${spaceName}/members/${googleUserId}`;
       console.log(`🔍 [USER GOOGLE CHAT] Attempting to delete membership: ${memberName}`);
 
       // Delete the member using the Google user ID
