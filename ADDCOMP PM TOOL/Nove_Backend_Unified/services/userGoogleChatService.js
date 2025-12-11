@@ -457,19 +457,32 @@ class UserGoogleChatService {
         const members = membersResponse.data.memberships || [];
         pageToken = membersResponse.data.nextPageToken;
 
+        console.log(`🔍 [USER GOOGLE CHAT] Found ${members.length} memberships in space`);
+
         // Find the member by checking their email from member details
         for (const member of members) {
+          console.log(`🔍 [USER GOOGLE CHAT] Checking membership:`, JSON.stringify({
+            name: member.name,
+            memberName: member.member?.name,
+            memberType: member.member?.type,
+            memberDomainId: member.member?.domainId,
+            state: member.state
+          }));
+          
           // Check if member object has email directly
           if (member.member?.email?.toLowerCase() === email.toLowerCase()) {
             memberName = member.name;
+            console.log(`✅ [USER GOOGLE CHAT] Matched by direct email`);
             break;
           }
           
           // Check by the user identifier in the member name (sometimes it's the email)
           if (member.member?.name?.includes('users/')) {
             const userIdentifier = member.member.name.split('users/')[1];
+            console.log(`🔍 [USER GOOGLE CHAT] User identifier from name: ${userIdentifier}`);
             if (userIdentifier && userIdentifier.toLowerCase() === email.toLowerCase()) {
               memberName = member.name;
+              console.log(`✅ [USER GOOGLE CHAT] Matched by user identifier`);
               break;
             }
           }
