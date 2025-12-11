@@ -440,12 +440,27 @@ class UserGoogleChatService {
     try {
       console.log(`👤 [USER GOOGLE CHAT] Removing member ${email} from space ${spaceName}`);
 
-      // Google Chat API accepts members in the format: spaces/{space}/members/users/{user}
-      // where {user} can be the email address (same format used when adding members)
-      const memberName = `${spaceName}/members/users/${email}`;
+      // First, look up the Google user ID from the email using Admin Directory API
+      let googleUserId = null;
+      try {
+        const adminDirectoryService = require('./adminDirectoryService');
+        const userInfo = await adminDirectoryService.getUserByEmail(email);
+        googleUserId = userInfo?.googleId;
+        console.log(`🔍 [USER GOOGLE CHAT] Found Google user ID: ${googleUserId} for ${email}`);
+      } catch (lookupError) {
+        console.warn(`⚠️ [USER GOOGLE CHAT] Could not look up Google user ID for ${email}:`, lookupError.message);
+      }
+
+      if (!googleUserId) {
+        console.log(`⚠️ [USER GOOGLE CHAT] Cannot remove member ${email} - Google user ID not found`);
+        return { state: 'LOOKUP_FAILED', email, error: 'Could not find Google user ID' };
+      }
+
+      // Construct the membership name using the Google user ID
+      const memberName = `${spaceName}/members/users/${googleUserId}`;
       console.log(`🔍 [USER GOOGLE CHAT] Attempting to delete membership: ${memberName}`);
 
-      // Delete the member directly using email format
+      // Delete the member using the Google user ID
       const response = await chat.spaces.members.delete({
         name: memberName
       });
