@@ -37,6 +37,7 @@ import { Label } from 'src/components/label';
 import { varAlpha } from 'src/theme/styles';
 import { paths } from 'src/routes/paths';
 import { ProjectFormDialog } from './ProjectFormDialog';
+import { DeleteProjectConfirmation } from './components/DeleteProjectConfirmation';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import {
   DataTableV2RowRenderType,
@@ -96,6 +97,8 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
   const [formOpen, setFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [togglingFavourite, setTogglingFavourite] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const isInitialMount = useRef(true);
   const hasCompletedInitialFetch = useRef(false);
 
@@ -294,22 +297,18 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
     }
   };
 
-  const handleDeleteProject = async (project: Project) => {
-    if (
-      !window.confirm(
-        `Are you sure you want to permanently delete "${project.name}"? This action cannot be undone.`
-      )
-    ) {
-      return;
-    }
+  const handleDeleteProject = (project: Project) => {
+    setDeletingProject(project);
+    setDeleteDialogOpen(true);
+  };
 
-    try {
-      await openProjectService.deleteProject(project.project_uuid!);
-      fetchProjects();
-    } catch (err: any) {
-      console.error('Error deleting project:', err);
-      setError(err.response?.data?.error?.message || 'Failed to delete project');
-    }
+  const handleCloseDeleteDialog = () => {
+    setDeleteDialogOpen(false);
+    setDeletingProject(null);
+  };
+
+  const handleDeleteSuccess = () => {
+    fetchProjects();
   };
 
   const handleFormSuccess = () => {
@@ -435,7 +434,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: Project) => {
           return (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 0.25 }}>
               <Tooltip title={row.is_favourite ? 'Remove from favourites' : 'Add to favourites'}>
                 <IconButton
                   size="small"
@@ -447,9 +446,10 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
                   sx={{ 
                     color: row.is_favourite ? 'warning.main' : 'text.secondary',
                     opacity: togglingFavourite === row.project_uuid ? 0.5 : 1,
+                    p: 0.5,
                   }}
                 >
-                  {row.is_favourite ? <StarIcon /> : <StarBorderIcon />}
+                  {row.is_favourite ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
                 </IconButton>
               </Tooltip>
               <StandardTableActions
@@ -706,6 +706,13 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         onClose={() => setFormOpen(false)}
         onSuccess={handleFormSuccess}
         project={editingProject}
+      />
+
+      <DeleteProjectConfirmation
+        open={deleteDialogOpen}
+        onClose={handleCloseDeleteDialog}
+        project={deletingProject}
+        onSuccess={handleDeleteSuccess}
       />
     </DashboardContent>
   );
