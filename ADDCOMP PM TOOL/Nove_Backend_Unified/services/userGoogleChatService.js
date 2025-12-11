@@ -440,64 +440,12 @@ class UserGoogleChatService {
     try {
       console.log(`👤 [USER GOOGLE CHAT] Removing member ${email} from space ${spaceName}`);
 
-      // List all members with pagination to find the member by email
-      let memberName = null;
-      let pageToken = null;
-      
-      do {
-        const params = {
-          parent: spaceName,
-          pageSize: 100
-        };
-        if (pageToken) {
-          params.pageToken = pageToken;
-        }
-        
-        const membersResponse = await chat.spaces.members.list(params);
-        const members = membersResponse.data.memberships || [];
-        pageToken = membersResponse.data.nextPageToken;
+      // Google Chat API accepts members in the format: spaces/{space}/members/users/{user}
+      // where {user} can be the email address (same format used when adding members)
+      const memberName = `${spaceName}/members/users/${email}`;
+      console.log(`🔍 [USER GOOGLE CHAT] Attempting to delete membership: ${memberName}`);
 
-        console.log(`🔍 [USER GOOGLE CHAT] Found ${members.length} memberships in space`);
-
-        // Find the member by checking their email from member details
-        for (const member of members) {
-          console.log(`🔍 [USER GOOGLE CHAT] Checking membership:`, JSON.stringify({
-            name: member.name,
-            memberName: member.member?.name,
-            memberType: member.member?.type,
-            memberDomainId: member.member?.domainId,
-            state: member.state
-          }));
-          
-          // Check if member object has email directly
-          if (member.member?.email?.toLowerCase() === email.toLowerCase()) {
-            memberName = member.name;
-            console.log(`✅ [USER GOOGLE CHAT] Matched by direct email`);
-            break;
-          }
-          
-          // Check by the user identifier in the member name (sometimes it's the email)
-          if (member.member?.name?.includes('users/')) {
-            const userIdentifier = member.member.name.split('users/')[1];
-            console.log(`🔍 [USER GOOGLE CHAT] User identifier from name: ${userIdentifier}`);
-            if (userIdentifier && userIdentifier.toLowerCase() === email.toLowerCase()) {
-              memberName = member.name;
-              console.log(`✅ [USER GOOGLE CHAT] Matched by user identifier`);
-              break;
-            }
-          }
-        }
-        
-        if (memberName) break;
-      } while (pageToken);
-
-      // If not found after checking all pages, the member may already be removed
-      if (!memberName) {
-        console.log(`⚠️ [USER GOOGLE CHAT] Member ${email} not found in space - may already be removed`);
-        return { state: 'NOT_A_MEMBER', email, alreadyRemoved: true };
-      }
-
-      // Delete the member
+      // Delete the member directly using email format
       const response = await chat.spaces.members.delete({
         name: memberName
       });
