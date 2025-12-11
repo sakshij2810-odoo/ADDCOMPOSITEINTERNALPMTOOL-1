@@ -318,30 +318,112 @@ router.delete('/:project_uuid/members/:member_id', authenticateToken, async (req
   
   const pool = getPool();
   const { project_uuid, member_id } = req.params;
+  const requestingUserUuid = req.user?.user_uuid;
+  
+  const googleSyncResults = {
+    chatSpaceRemoved: false,
+    chatSpaceError: null
+  };
   
   try {
-    const projectResult = await pool.query('SELECT id FROM op_projects WHERE project_uuid = $1', [project_uuid]);
+    // Get project with Google sync info
+    const projectResult = await pool.query(
+      `SELECT id, name, google_sync_enabled, google_chat_space_id, created_by_uuid 
+       FROM op_projects WHERE project_uuid = $1`, 
+      [project_uuid]
+    );
     if (projectResult.rows.length === 0) {
       console.log('❌ [OPENPROJECT] Project not found');
       return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
     }
+    const project = projectResult.rows[0];
     
+    // Get member info before deleting
+    const memberResult = await pool.query(
+      `SELECT m.*, u.email, u.full_name 
+       FROM op_members m
+       JOIN users u ON m.user_uuid = u.user_uuid
+       WHERE m.id = $1`,
+      [member_id]
+    );
+    
+    if (memberResult.rows.length === 0) {
+      console.log('❌ [OPENPROJECT] Member not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Member not found')));
+    }
+    const memberToRemove = memberResult.rows[0];
+    
+    // Remove from Google Chat Space if project has sync enabled
+    if (project.google_sync_enabled && project.google_chat_space_id && memberToRemove.email) {
+      console.log(`🔄 [OPENPROJECT] Project has Google sync, removing member from Chat Space`);
+      
+      // Get credentials for Chat API (try requesting user, fallback to project creator)
+      let chatAuthUser = null;
+      let chatAuthUserUuid = null;
+      
+      const requestingUserResult = await pool.query(
+        `SELECT user_uuid, email, google_access_token, google_refresh_token
+         FROM users WHERE user_uuid = $1 AND status = 'ACTIVE'`,
+        [requestingUserUuid]
+      );
+      const requestingUser = requestingUserResult.rows[0];
+      
+      if (requestingUser?.google_access_token) {
+        chatAuthUser = requestingUser;
+        chatAuthUserUuid = requestingUserUuid;
+      } else {
+        console.log(`⚠️ [OPENPROJECT] Requesting user has no Google credentials, trying project creator`);
+        const projectCreatorResult = await pool.query(
+          `SELECT u.user_uuid, u.email, u.google_access_token, u.google_refresh_token
+           FROM users u
+           WHERE u.user_uuid = $1 AND u.status = 'ACTIVE' AND u.google_access_token IS NOT NULL`,
+          [project.created_by_uuid]
+        );
+        if (projectCreatorResult.rows.length > 0) {
+          chatAuthUser = projectCreatorResult.rows[0];
+          chatAuthUserUuid = projectCreatorResult.rows[0].user_uuid;
+          console.log(`✅ [OPENPROJECT] Using project creator's credentials: ${chatAuthUser.email}`);
+        }
+      }
+      
+      if (chatAuthUser) {
+        try {
+          console.log(`👥 [OPENPROJECT] Removing ${memberToRemove.email} from Google Chat Space: ${project.google_chat_space_id}`);
+          
+          const auth = userGoogleChatService.createUserClient(
+            chatAuthUser.google_access_token,
+            chatAuthUser.google_refresh_token,
+            null,
+            chatAuthUserUuid,
+            async (uuid, tokens) => await userGoogleChatService.persistTokens(pool, uuid, tokens)
+          );
+          
+          await userGoogleChatService.removeMemberFromSpace(auth, project.google_chat_space_id, memberToRemove.email);
+          googleSyncResults.chatSpaceRemoved = true;
+          console.log(`✅ [OPENPROJECT] Member removed from Google Chat Space: ${memberToRemove.email}`);
+        } catch (chatError) {
+          console.warn(`⚠️ [OPENPROJECT] Failed to remove member from Chat Space:`, chatError.message);
+          googleSyncResults.chatSpaceError = chatError.message;
+        }
+      } else {
+        console.log(`⏭️ [OPENPROJECT] No user with Google credentials available to remove from Chat Space`);
+        googleSyncResults.chatSpaceError = 'No authorized user available';
+      }
+    }
+    
+    // Delete the member from database
     const result = await pool.query(`
       DELETE FROM op_members
       WHERE id = $1
       RETURNING *
     `, [member_id]);
     
-    if (result.rows.length === 0) {
-      console.log('❌ [OPENPROJECT] Member not found');
-      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Member not found')));
-    }
-    
-    console.log(`✅ [OPENPROJECT] Member removed successfully`);
+    console.log(`✅ [OPENPROJECT] Member removed successfully: ${memberToRemove.full_name}`);
     res.json({
       success: true,
       message: 'Member removed successfully',
-      data: result.rows[0]
+      data: result.rows[0],
+      googleSync: googleSyncResults
     });
   } catch (error) {
     console.error('❌ [OPENPROJECT] Error removing project member:', error);

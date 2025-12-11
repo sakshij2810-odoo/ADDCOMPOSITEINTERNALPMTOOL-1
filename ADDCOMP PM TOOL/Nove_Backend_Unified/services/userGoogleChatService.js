@@ -428,6 +428,83 @@ class UserGoogleChatService {
   }
 
   /**
+   * Remove a member from a Google Chat Space by email
+   * @param {Object} auth - OAuth2 client
+   * @param {string} spaceName - Full space name (e.g., "spaces/AAAA")
+   * @param {string} email - Member email to remove
+   * @returns {Promise<Object>} Deleted membership object
+   */
+  async removeMemberFromSpace(auth, spaceName, email) {
+    const chat = this.getChatClient(auth);
+
+    try {
+      console.log(`👤 [USER GOOGLE CHAT] Removing member ${email} from space ${spaceName}`);
+
+      // List all members with pagination to find the member by email
+      let memberName = null;
+      let pageToken = null;
+      
+      do {
+        const params = {
+          parent: spaceName,
+          pageSize: 100
+        };
+        if (pageToken) {
+          params.pageToken = pageToken;
+        }
+        
+        const membersResponse = await chat.spaces.members.list(params);
+        const members = membersResponse.data.memberships || [];
+        pageToken = membersResponse.data.nextPageToken;
+
+        // Find the member by checking their email from member details
+        for (const member of members) {
+          // Check if member object has email directly
+          if (member.member?.email?.toLowerCase() === email.toLowerCase()) {
+            memberName = member.name;
+            break;
+          }
+          
+          // Check by the user identifier in the member name (sometimes it's the email)
+          if (member.member?.name?.includes('users/')) {
+            const userIdentifier = member.member.name.split('users/')[1];
+            if (userIdentifier && userIdentifier.toLowerCase() === email.toLowerCase()) {
+              memberName = member.name;
+              break;
+            }
+          }
+        }
+        
+        if (memberName) break;
+      } while (pageToken);
+
+      // If not found after checking all pages, the member may already be removed
+      if (!memberName) {
+        console.log(`⚠️ [USER GOOGLE CHAT] Member ${email} not found in space - may already be removed`);
+        return { state: 'NOT_A_MEMBER', email, alreadyRemoved: true };
+      }
+
+      // Delete the member
+      const response = await chat.spaces.members.delete({
+        name: memberName
+      });
+
+      console.log(`✅ [USER GOOGLE CHAT] Member removed: ${email}`);
+      return response.data;
+    } catch (error) {
+      console.error(`❌ [USER GOOGLE CHAT] Error removing member ${email}:`, error.message);
+      if (error.message?.includes('NOT_FOUND')) {
+        console.log(`⚠️ [USER GOOGLE CHAT] Member ${email} not found in space - may already be removed`);
+        return { state: 'NOT_A_MEMBER', email, alreadyRemoved: true };
+      }
+      if (error.message?.includes('PERMISSION_DENIED')) {
+        throw new Error(`Permission denied removing ${email} - may need admin approval`);
+      }
+      throw error;
+    }
+  }
+
+  /**
    * Add multiple members to a Google Chat Space
    * @param {Object} auth - OAuth2 client
    * @param {string} spaceName - Full space name (e.g., "spaces/AAAA")

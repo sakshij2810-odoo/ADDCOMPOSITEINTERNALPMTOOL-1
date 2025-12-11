@@ -14,7 +14,8 @@ import {
   Avatar,
   Chip,
   CircularProgress,
-  Alert
+  Alert,
+  Tooltip
 } from '@mui/material';
 import {
   PersonAdd as PersonAddIcon,
@@ -22,6 +23,7 @@ import {
 } from '@mui/icons-material';
 import openProjectService, { Project, ProjectMember } from 'src/services/openProjectService';
 import { AddMemberDialog } from '../dialogs/AddMemberDialog';
+import { DeleteMemberConfirmation } from '../components/DeleteMemberConfirmation';
 
 interface ProjectMembersTabProps {
   project: Project;
@@ -33,6 +35,8 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [memberToDelete, setMemberToDelete] = useState<ProjectMember | null>(null);
 
   useEffect(() => {
     fetchMembers();
@@ -61,8 +65,8 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
     }
   };
 
-  const handleRemoveMember = async (member: ProjectMember) => {
-    console.log('👥 [MEMBERS TAB] Attempting to remove member:', member);
+  const handleRemoveMember = (member: ProjectMember) => {
+    console.log('👥 [MEMBERS TAB] Opening delete dialog for member:', member);
     console.log('👥 [MEMBERS TAB] Member ID:', member.id);
     console.log('👥 [MEMBERS TAB] Project UUID:', project.project_uuid);
     
@@ -72,18 +76,19 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
       return;
     }
     
-    if (!project.project_uuid || !window.confirm(`Remove ${member.full_name || 'this member'} from the project?`)) {
+    if (!project.project_uuid) {
       return;
     }
 
-    try {
-      await openProjectService.removeProjectMember(project.project_uuid, member.id);
-      fetchMembers();
-      onRefresh();
-    } catch (err: any) {
-      console.error('Error removing member:', err);
-      setError(err.response?.data?.error?.message || 'Failed to remove member');
-    }
+    setMemberToDelete(member);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteSuccess = () => {
+    setDeleteDialogOpen(false);
+    setMemberToDelete(null);
+    fetchMembers();
+    onRefresh();
   };
 
   if (loading) {
@@ -171,13 +176,15 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
                     </TableCell>
                     <TableCell>{member.department || '-'}</TableCell>
                     <TableCell align="right">
-                      <IconButton
-                        size="small"
-                        onClick={() => handleRemoveMember(member)}
-                        color="error"
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
+                      <Tooltip title="Remove Member">
+                        <IconButton
+                          size="small"
+                          onClick={() => handleRemoveMember(member)}
+                          color="error"
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
                 ))
@@ -199,6 +206,17 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({ project, o
           projectUuid={project.project_uuid}
         />
       )}
+
+      <DeleteMemberConfirmation
+        open={deleteDialogOpen}
+        onClose={() => {
+          setDeleteDialogOpen(false);
+          setMemberToDelete(null);
+        }}
+        project={project}
+        member={memberToDelete}
+        onSuccess={handleDeleteSuccess}
+      />
     </Box>
   );
 };
