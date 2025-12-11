@@ -80,7 +80,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
           user_uuid: user.user_uuid,
           full_name: fullName || user.email || '',
           email: user.email || user.personal_email || '',
-          photo: user.photo
+          photo: user.photo || undefined
         }]);
       }
     }

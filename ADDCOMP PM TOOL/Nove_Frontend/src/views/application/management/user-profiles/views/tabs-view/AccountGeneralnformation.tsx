@@ -105,11 +105,12 @@ export const AccountGeneralnformation = () => {
 
   const resolvedPhotoUrl = useMemo(() => {
     if (!values.photo) return null;
-    if (values.photo instanceof File) {
-      return values.photo;
+    const photo = values.photo as string | File;
+    if (photo instanceof File) {
+      return photo;
     }
-    if (typeof values.photo === 'string') {
-      return getEmployeePhoto(values.photo);
+    if (typeof photo === 'string') {
+      return getEmployeePhoto(photo);
     }
     return null;
   }, [values.photo]);

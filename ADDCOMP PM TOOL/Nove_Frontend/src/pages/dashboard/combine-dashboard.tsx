@@ -5,16 +5,16 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { SeoIllustration } from 'src/assets/illustrations';
 import { svgColorClasses } from 'src/components/svg-color';
 import { useAuthContext } from 'src/auth/hooks';
-import { AppWidget } from '../app-widget';
-import { AppWelcome } from '../app-welcome';
-import { AppWidgetSummary } from '../app-widget-summary';
-import { AppCurrentDownload } from '../app-current-download';
-import { AppAreaInstalled } from '../app-area-installed';
-import { AppTopInstalledCountries } from '../app-top-installed-countries';
-import { AppTopAuthors } from '../app-top-authors';
-import { AppDepartmentsList } from '../app-departments-list';
-import AppUsersList from '../app-users-list';
-import { CurrentProjectsDashboard } from '../CurrentProjects.dashboard';
+import { AppWidget } from 'src/sections/overview/app/app-widget';
+import { AppWelcome } from 'src/sections/overview/app/app-welcome';
+import { AppWidgetSummary } from 'src/sections/overview/app/app-widget-summary';
+import { AppCurrentDownload } from 'src/sections/overview/app/app-current-download';
+import { AppAreaInstalled } from 'src/sections/overview/app/app-area-installed';
+import { AppTopInstalledCountries } from 'src/sections/overview/app/app-top-installed-countries';
+import { AppTopAuthors } from 'src/sections/overview/app/app-top-authors';
+import { AppDepartmentsList } from 'src/sections/overview/app/app-departments-list';
+import AppUsersList from 'src/sections/overview/app/app-users-list';
+import { CurrentProjectsDashboard } from 'src/sections/overview/app/CurrentProjects.dashboard';
 import { useEffect, useState } from 'react';
 import {
   fetchDashboardStats,
@@ -32,7 +32,7 @@ import {
   UserDistribution,
   Department,
   DashboardUser,
-} from '../services/dashboard-data.service';
+} from 'src/sections/overview/app/services/dashboard-data.service';
 import moment from 'moment';
 
 export function OverviewAppView() {
@@ -196,7 +196,7 @@ export function OverviewAppView() {
               series:
                 workPackageStats?.workPackagesByStatus &&
                 workPackageStats.workPackagesByStatus.length > 0
-                  ? workPackageStats.workPackagesByStatus.map((item) => ({
+                  ? workPackageStats.workPackagesByStatus.map((item: { status: string; count: number }) => ({
                       label: item.status,
                       value: item.count,
                     }))
@@ -212,7 +212,7 @@ export function OverviewAppView() {
             chart={{
               categories:
                 projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0
-                  ? projectStats.projectsByMonth.map((item) => item.month)
+                  ? projectStats.projectsByMonth.map((item: { month: string; count: number }) => item.month)
                   : [
                       'Jan 2025',
                       'Feb 2025',
@@ -235,7 +235,7 @@ export function OverviewAppView() {
                       ? [
                           {
                             name: 'Projects',
-                            data: projectStats.projectsByMonth.map((item) => item.count),
+                            data: projectStats.projectsByMonth.map((item: { month: string; count: number }) => item.count),
                           },
                         ]
                       : [

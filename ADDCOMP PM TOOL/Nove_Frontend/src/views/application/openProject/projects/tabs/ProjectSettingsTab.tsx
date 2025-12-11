@@ -278,7 +278,7 @@ export const ProjectSettingsTab: React.FC<ProjectSettingsTabProps> = ({ project,
         });
       } else {
         await openProjectService.createBudget({
-          project_uuid: project.project_uuid,
+          project_uuid: project.project_uuid!,
           subject: budgetFormData.subject,
           description: budgetFormData.description || undefined,
           fixed_date: budgetFormData.fixed_date || undefined,

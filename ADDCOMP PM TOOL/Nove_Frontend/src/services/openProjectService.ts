@@ -24,6 +24,8 @@ export interface Project {
   members_count?: number;
   work_packages_count?: number;
   is_favourite?: boolean;
+  member_emails?: string[];
+  member_uuids?: string[];
 }
 
 export interface ProjectMember {
