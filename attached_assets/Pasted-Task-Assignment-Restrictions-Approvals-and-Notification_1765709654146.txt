@@ -1,0 +1,137 @@
+Task Assignment Restrictions, Approvals, and Notifications – System Design Request
+
+I will describe the current issues we are facing. Based on this, please suggest the best possible solution, including backend logic, edge cases, and UI/UX suggestions.
+
+1. Weekend Task Assignment
+
+Saturday and Sunday are weekend holidays.
+
+By default, tasks should not be assignable on weekends.
+
+However, in urgent cases:
+
+Suggest a controlled override mechanism (approval-based).
+
+Explain how the system should handle this scenario logically and technically.
+
+2. Public Holidays
+
+On public holidays, tasks should not be assigned by default.
+
+The system should recognize public holidays automatically.
+
+Suggest how exceptions (urgent work) can be handled similarly to weekends.
+
+3. Employee on Leave
+
+If an employee is on:
+
+Holiday
+
+Sick leave
+
+Any other approved leave
+then tasks should not be assigned to them.
+
+Leave and holiday data can be fetched from Google Calendar, such as:
+
+Out of Office
+
+Time off
+
+Leave events
+
+4. Google Calendar Integration
+
+Explain how we can:
+
+Sync employee availability from Google Calendar
+
+Detect “Out of Office” or leave events
+
+Keep this data updated reliably
+
+5. Approval Flow for Exceptions
+
+When a project manager tries to assign a task to an employee who is unavailable:
+
+Show a warning message such as:
+“This employee is currently on leave/holiday. Please confirm with them before assigning the task.”
+
+Provide an approval option, for example:
+
+“Request Availability Approval”
+
+“Approve & Assign Task”
+
+Describe:
+
+Approval workflow (who approves, how, and when)
+
+Timeout or expiry rules for approvals
+
+6. UI/UX Suggestions
+
+Suggest how approvals and warnings should be shown in the UI:
+
+Modal dialogs
+
+Confirmation banners
+
+Status badges (e.g., “On Leave”, “Available on Approval”)
+
+Keep the UI consistent with an existing notification system.
+
+7. Notifications System
+
+We already have a notification UI; backend logic needs to be implemented.
+
+Suggest how to track and trigger notifications for every activity, such as:
+
+Task assignment attempted on a holiday
+
+Approval request sent
+
+Approval accepted or rejected
+
+Notifications should be sent to:
+
+Project Manager
+
+Assigned Employee
+
+Example Notification Flow:
+
+Project Manager attempts to assign a task to an employee on holiday
+
+Notification sent to both parties
+
+If approval is rejected or not approved:
+
+Send follow-up notification
+
+If the task has a deadline:
+
+Include deadline-related alerts and reminders
+
+8. Additional Notification Ideas
+
+Please suggest more useful notification scenarios, such as:
+
+Upcoming deadlines during leave periods
+
+Task reassignment suggestions
+
+Repeated urgent assignments
+
+Overloaded employee warnings
+
+Please provide:
+
+Architecture-level suggestions
+
+Backend logic (pseudo-code if helpful)
+
+UI/UX recommendations
+
+Edge cases and scalability considerations
