@@ -10,7 +10,6 @@ import {
   WeeklyHoursChart,
   UpcomingDeadlinesCard,
   QuickActions,
-  WeeklySchedule,
   TodayActivityTimeline,
 } from '../today-dashboard';
 import { fetchTodaySummary, TodaySummaryData } from '../services/today-dashboard.service';
@@ -54,7 +53,8 @@ export function OverviewAppView() {
   return (
     <DashboardContent maxWidth="xl">
       <Grid container spacing={3}>
-        <Grid xs={12} md={12}>
+        {/* Row 1: Welcome Card - Full Width */}
+        <Grid xs={12}>
           <AppWelcome
             title={`Welcome back 👋 \n ${userName}`}
             img={<SeoIllustration hideBackground />}
@@ -65,66 +65,41 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        <Grid xs={12} md={12}>
-          <Grid xs={12} md={12}>
-            <Grid container spacing={3}>
-              <Grid xs={12} md={12}>
-                <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
-              </Grid>
-
-              <Grid xs={12} md={12}>
-                <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
-              </Grid>
+        {/* Row 2: Progress + QuickActions (4 cols) | Priority Tasks (8 cols) */}
+        <Grid xs={12} md={4}>
+          <Grid container spacing={3}>
+            <Grid xs={12}>
+              <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
             </Grid>
-          </Grid>
-
-          <Grid xs={12} md={4}>
-            <Grid container spacing={3}>
-              {/* <Grid xs={12}>
-              <WeeklySchedule
-                deadlines={data?.upcomingDeadlines || []}
-                todaysTasks={data?.todaysTasks || []}
-                currentDate={data?.currentDate || new Date().toISOString().split('T')[0]}
-                loading={loading}
-              />
-            </Grid> */}
-
-              {/* <Grid xs={12}>
-              <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
-            </Grid> */}
+            <Grid xs={12}>
+              <QuickActions timeLoggedToday={data?.timeLoggedToday || 0} />
             </Grid>
           </Grid>
         </Grid>
+        <Grid xs={12} md={8}>
+          <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
+        </Grid>
 
-        <Grid xs={12} md={12}>
-          <Grid xs={9} md={9}>
-            <Grid xs={12} md={12}>
+        {/* Row 3: Left (9 cols) - All Tasks + 3 cards | Right (3 cols) - Activity Timeline */}
+        <Grid xs={12} md={9}>
+          <Grid container spacing={3}>
+            <Grid xs={12}>
               <TodayAllTasks tasks={data?.todaysTasks || []} loading={loading} />
             </Grid>
-
             <Grid xs={12} md={4}>
               <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
             </Grid>
-
             <Grid xs={12} md={4}>
               <WeeklyHoursChart data={data?.weeklyHours || []} loading={loading} />
             </Grid>
-
             <Grid xs={12} md={4}>
               <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
             </Grid>
           </Grid>
-
-          <Grid xs={3} md={3}>
-            <Grid xs={12} md={12}>
-              <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
-            </Grid>
-          </Grid>
         </Grid>
-
-        {/* <Grid xs={12} md={4}>
-            < timeLoggedToday={data?.timeLoggedToday || 0} />
-          </Grid> */}
+        <Grid xs={12} md={3}>
+          <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
+        </Grid>
       </Grid>
     </DashboardContent>
   );
