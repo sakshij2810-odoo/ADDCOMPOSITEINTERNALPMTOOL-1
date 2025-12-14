@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import {
   Box,
   Card,
+  CardContent,
   Typography,
   Stack,
   CircularProgress,
@@ -29,6 +30,9 @@ import {
   Chip,
   IconButton,
   InputAdornment,
+  ToggleButton,
+  ToggleButtonGroup,
+  Grid,
 } from '@mui/material';
 import { Search as SearchIcon, Close as CloseIcon } from '@mui/icons-material';
 import {
@@ -36,6 +40,7 @@ import {
   Refresh as RefreshIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
+  Today as TodayIcon,
 } from '@mui/icons-material';
 import {
   openProjectService,
@@ -1116,76 +1121,71 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
       <Card sx={{ p: 3 }}>
         <Stack spacing={2}>
-          {/* Controls */}
-          <Stack direction="row" spacing={2} alignItems="center" sx={{ flexWrap: 'wrap' }}>
-            {/* Time Period Selector */}
-            <FormControl size="small" sx={{ minWidth: 200 }}>
-              <Select
-                value={timePeriod}
-                onChange={(e) => {
-                  setTimePeriod(e.target.value as TimePeriod);
-                  setBaseDate(new Date()); // Reset to today when switching time periods
-                }}
-                sx={{
-                  backgroundColor: 'white',
-                  border: '1px solid #ddd',
-                  '&:hover': { backgroundColor: '#f9f9f9' },
+          {/* Controls - Team Planner Style */}
+          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+            {/* Left side: Navigation arrows and date range */}
+            <Stack direction="row" spacing={2} alignItems="center">
+              <IconButton 
+                onClick={() => {
+                  const newDate = new Date(baseDate);
+                  if (timePeriod === 'today') newDate.setDate(newDate.getDate() - 1);
+                  else if (timePeriod === 'week') newDate.setDate(newDate.getDate() - 7);
+                  else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() - 1);
+                  else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() - 3);
+                  else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() - 1);
+                  setBaseDate(newDate);
                 }}
               >
-                <MenuItem value="today">Today</MenuItem>
-                <MenuItem value="week">This Week</MenuItem>
-                <MenuItem value="month">This Month</MenuItem>
-                <MenuItem value="quarter">This Quarter</MenuItem>
-                <MenuItem value="year">This Year</MenuItem>
-              </Select>
-            </FormControl>
+                <ChevronLeftIcon />
+              </IconButton>
+              <Typography variant="h6" sx={{ minWidth: 200, textAlign: 'center' }}>
+                {dateRange.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                {' - '}
+                {dateRange.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              </Typography>
+              <IconButton 
+                onClick={() => {
+                  const newDate = new Date(baseDate);
+                  if (timePeriod === 'today') newDate.setDate(newDate.getDate() + 1);
+                  else if (timePeriod === 'week') newDate.setDate(newDate.getDate() + 7);
+                  else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() + 1);
+                  else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() + 3);
+                  else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() + 1);
+                  setBaseDate(newDate);
+                }}
+              >
+                <ChevronRightIcon />
+              </IconButton>
+              <Button 
+                variant="outlined" 
+                size="small" 
+                startIcon={<TodayIcon />} 
+                onClick={() => setBaseDate(new Date())}
+              >
+                Today
+              </Button>
+            </Stack>
 
-            <Box sx={{ flex: 1 }} />
-
-            {/* Navigation buttons - update baseDate which triggers dateRange recalculation via useMemo */}
-            <Button
-              size="small"
-              startIcon={<ChevronLeftIcon />}
-              onClick={() => {
-                const newDate = new Date(baseDate);
-                if (timePeriod === 'today') newDate.setDate(newDate.getDate() - 1);
-                else if (timePeriod === 'week') newDate.setDate(newDate.getDate() - 7);
-                else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() - 1);
-                else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() - 3);
-                else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() - 1);
-                setBaseDate(newDate);
-              }}
-            >
-              Prev
-            </Button>
-
-            <Button size="small" onClick={() => {
-              setBaseDate(new Date());
-            }}>
-              Today
-            </Button>
-
-            <Button
-              size="small"
-              endIcon={<ChevronRightIcon />}
-              onClick={() => {
-                const newDate = new Date(baseDate);
-                if (timePeriod === 'today') newDate.setDate(newDate.getDate() + 1);
-                else if (timePeriod === 'week') newDate.setDate(newDate.getDate() + 7);
-                else if (timePeriod === 'month') newDate.setMonth(newDate.getMonth() + 1);
-                else if (timePeriod === 'quarter') newDate.setMonth(newDate.getMonth() + 3);
-                else if (timePeriod === 'year') newDate.setFullYear(newDate.getFullYear() + 1);
-                setBaseDate(newDate);
-              }}
-            >
-              Next
-            </Button>
-
-            <Button size="small" startIcon={<RefreshIcon />} onClick={() => {
-              onPageChange(1);
-            }}>
-              Refresh
-            </Button>
+            {/* Right side: Time period toggle buttons */}
+            <Stack direction="row" spacing={2} alignItems="center">
+              <ToggleButtonGroup
+                value={timePeriod}
+                exclusive
+                onChange={(_, value) => {
+                  if (value) {
+                    setTimePeriod(value);
+                    setBaseDate(new Date());
+                  }
+                }}
+                size="small"
+              >
+                <ToggleButton value="today">Today</ToggleButton>
+                <ToggleButton value="week">Week</ToggleButton>
+                <ToggleButton value="month">Month</ToggleButton>
+                <ToggleButton value="quarter">Quarter</ToggleButton>
+                <ToggleButton value="year">Year</ToggleButton>
+              </ToggleButtonGroup>
+            </Stack>
           </Stack>
 
           {/* Gantt Chart */}
@@ -1224,7 +1224,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   variant="subtitle2"
                   sx={{ fontWeight: 600, mb: 3, mt: 4, px: 2, color: '#666' }}
                 >
-                  Team Members
+                  Assignee
                 </Typography>
                 <Stack spacing={0} sx={{ flex: 1 }}>
                   {members.map((member) => {
@@ -1431,19 +1431,29 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                     </Box>
                   </Box>
 
-                  {/* Date header */}
+                  {/* Date header - Team Planner style */}
                   <Box
                     sx={{
                       display: 'flex',
-                      mb: 2,
+                      mb: 0,
                       position: 'sticky',
                       top: 42,
                       zIndex: 10,
-                      backgroundColor: 'white',
+                      bgcolor: 'grey.200',
+                      borderBottom: '1px solid',
+                      borderColor: 'divider',
                     }}
                   >
                     {dateHeaders.map((date, idx) => {
                       const cellWidth = getColumnWidth();
+                      const dayOfWeek = date.getDay();
+                      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                      const todayMatch = isToday(date);
+                      const dayShort = timePeriod === 'year' 
+                        ? date.toLocaleString('en-US', { month: 'short' })
+                        : timePeriod === 'today'
+                        ? `${date.getHours()}:00`
+                        : date.toLocaleDateString('en-US', { weekday: 'short' });
 
                       return (
                         <Box
@@ -1451,17 +1461,29 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           sx={{
                             width: `${cellWidth}px`,
                             minWidth: `${cellWidth}px`,
-                            px: 0.5,
-                            py: 1,
-                            borderRight: '1px solid #ddd',
+                            p: 1,
                             textAlign: 'center',
-                            fontSize: '0.7rem',
-                            fontWeight: 600,
-                            bgcolor: isToday(date) ? '#fff3e0' : 'white',
-                            borderTop: isToday(date) ? '3px solid #ff9800' : 'none',
+                            borderRight: '1px solid',
+                            borderColor: 'divider',
+                            bgcolor: isWeekend ? 'grey.300' : todayMatch ? 'primary.light' : 'grey.200',
                           }}
                         >
-                          {formatHeaderDate(date)}
+                          <Typography
+                            variant="caption"
+                            color={todayMatch ? 'primary.contrastText' : isWeekend ? 'text.secondary' : 'text.primary'}
+                            fontWeight={todayMatch ? 700 : 400}
+                          >
+                            {dayShort}
+                          </Typography>
+                          {timePeriod !== 'today' && timePeriod !== 'year' && (
+                            <Typography
+                              variant="body2"
+                              fontWeight={todayMatch ? 700 : 500}
+                              color={todayMatch ? 'primary.contrastText' : 'text.primary'}
+                            >
+                              {date.getDate()}
+                            </Typography>
+                          )}
                         </Box>
                       );
                     })}
@@ -1941,6 +1963,51 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           )}
         </Stack>
       </Card>
+
+      {/* Summary Section - Team Planner Style */}
+      {!loading && workPackages.filter(wp => wp.start_date || wp.due_date).length > 0 && (
+        <Card sx={{ mt: 2 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>
+              Summary
+            </Typography>
+            <Grid container spacing={3}>
+              <Grid item xs={6} md={3}>
+                <Typography variant="body2" color="text.secondary">
+                  Assignees
+                </Typography>
+                <Typography variant="h4">
+                  {members.length}
+                </Typography>
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <Typography variant="body2" color="text.secondary">
+                  Total Work Packages
+                </Typography>
+                <Typography variant="h4">
+                  {workPackages.filter(wp => wp.start_date || wp.due_date).length}
+                </Typography>
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <Typography variant="body2" color="text.secondary">
+                  Total Estimated Hours
+                </Typography>
+                <Typography variant="h4">
+                  {workPackages.reduce((sum, wp) => sum + (wp.estimated_hours || 0), 0).toFixed(1)}h
+                </Typography>
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <Typography variant="body2" color="text.secondary">
+                  Total Spent Hours
+                </Typography>
+                <Typography variant="h4">
+                  {workPackages.reduce((sum, wp) => sum + (wp.spent_hours || 0), 0).toFixed(1)}h
+                </Typography>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Work Package Edit Dialog */}
       {dialogOpen && selectedWorkPackage && (project || selectedWorkPackage.project_uuid) && (
