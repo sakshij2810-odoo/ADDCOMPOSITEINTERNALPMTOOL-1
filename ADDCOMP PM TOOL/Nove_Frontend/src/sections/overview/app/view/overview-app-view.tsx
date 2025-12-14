@@ -63,11 +63,18 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        <Grid xs={12} md={6}>
-          <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
+        <Grid xs={12} md={4}>
+          <Grid container spacing={3}>
+            <Grid xs={12}>
+              <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
+            </Grid>
+            <Grid xs={12}>
+              <QuickActions timeLoggedToday={data?.timeLoggedToday || 0} />
+            </Grid>
+          </Grid>
         </Grid>
 
-        <Grid xs={12} md={6}>
+        <Grid xs={12} md={8}>
           <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
         </Grid>
 
@@ -77,20 +84,16 @@ export function OverviewAppView() {
               <TodayAllTasks tasks={data?.todaysTasks || []} loading={loading} />
             </Grid>
 
-            <Grid xs={12} md={3}>
+            <Grid xs={12} md={4}>
               <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
             </Grid>
 
-            <Grid xs={12} md={3}>
+            <Grid xs={12} md={4}>
               <WeeklyHoursChart data={data?.weeklyHours || []} loading={loading} />
             </Grid>
 
-            <Grid xs={12} md={3}>
+            <Grid xs={12} md={4}>
               <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
-            </Grid>
-
-            <Grid xs={12} md={3}>
-              <QuickActions timeLoggedToday={data?.timeLoggedToday || 0} />
             </Grid>
           </Grid>
         </Grid>
