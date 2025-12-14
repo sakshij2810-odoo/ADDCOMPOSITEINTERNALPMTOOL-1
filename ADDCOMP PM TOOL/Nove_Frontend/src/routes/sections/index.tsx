@@ -23,6 +23,7 @@ import { googleCallbackRoutes } from 'src/views/application/google-callback/Goog
 import { googleLoginCallbackRoutes } from 'src/views/application/google-login-callback';
 
 // Dashboard Management Pages
+const CombineDashboardPage = lazy(() => import('src/pages/dashboard/combine-dashboard'));
 const ProjectDashboardPage = lazy(() => import('src/pages/dashboard/project-dashboard'));
 const WorkpackageDashboardPage = lazy(() => import('src/pages/dashboard/workpackage-dashboard'));
 
@@ -60,6 +61,14 @@ export function Router() {
         { element: <IndexPage />, index: true },
         { path: main_app_routes.app.dashboard.root, element: <IndexPage /> },
         // Dashboard Management routes - must come BEFORE openProjectRoutes to avoid dynamic route conflicts
+        {
+          path: main_app_routes.app.dashboardManagement.main,
+          element: (
+            <Suspense fallback={<LoadingScreen />}>
+              <CombineDashboardPage />
+            </Suspense>
+          ),
+        },
         {
           path: main_app_routes.app.dashboardManagement.project,
           element: (
