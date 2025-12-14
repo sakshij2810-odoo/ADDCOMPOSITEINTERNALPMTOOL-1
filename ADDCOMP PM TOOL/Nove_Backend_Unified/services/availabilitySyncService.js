@@ -373,7 +373,7 @@ class AvailabilitySyncService {
     };
   }
 
-  async checkAssignmentConflicts(assigneeUuid, workPackageStartDate, workPackageDueDate) {
+  async checkAssignmentConflicts(assigneeUuid, workPackageStartDate, workPackageDueDate, excludeWpUuid = null) {
     const conflicts = [];
     const pool = this.getPool();
     const settings = await this.getUserCalendarSettings(assigneeUuid);
@@ -428,6 +428,45 @@ class AvailabilitySyncService {
         eventType: leave.event_type,
         message: `${leave.title || 'Time off'} from ${leave.start_at} to ${leave.end_at}`,
         details: leave
+      });
+    }
+
+    // Check for overlapping tasks already assigned to this user
+    // Exclude the work package being moved/rescheduled to avoid self-conflicts
+    let overlappingTasksQuery = `
+      SELECT wp.wp_uuid, wp.subject, wp.start_date, wp.due_date, 
+             p.name as project_name, s.name as status_name
+      FROM op_work_packages wp
+      LEFT JOIN op_projects p ON wp.project_uuid = p.project_uuid
+      LEFT JOIN op_statuses s ON wp.status_id = s.status_id
+      WHERE wp.assigned_to_uuid = $1
+        AND wp.start_date IS NOT NULL
+        AND wp.due_date IS NOT NULL
+        AND wp.start_date <= $3::date
+        AND wp.due_date >= $2::date
+        AND s.is_closed = false
+    `;
+    const queryParams = [assigneeUuid, startDate, endDate];
+    
+    if (excludeWpUuid) {
+      overlappingTasksQuery += ` AND wp.wp_uuid != $4`;
+      queryParams.push(excludeWpUuid);
+    }
+    
+    overlappingTasksQuery += ` ORDER BY wp.start_date ASC`;
+    
+    const overlappingTasksResult = await pool.query(overlappingTasksQuery, queryParams);
+
+    for (const task of overlappingTasksResult.rows) {
+      conflicts.push({
+        type: 'existing_task',
+        wpUuid: task.wp_uuid,
+        subject: task.subject,
+        startDate: task.start_date,
+        dueDate: task.due_date,
+        projectName: task.project_name,
+        statusName: task.status_name,
+        message: `Already assigned to "${task.subject}" (${task.project_name}) from ${task.start_date} to ${task.due_date}`
       });
     }
 

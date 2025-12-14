@@ -24,6 +24,7 @@ interface WorkpackageAssigneePopoverProps {
   assignedToPhoto?: string | null;
   wpIdentifier: string | number;
   wpId?: number;
+  wpUuid?: string;
   projectId?: number;
   projectUuid: string;
   startDate?: string;
@@ -44,6 +45,7 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
   assignedToPhoto,
   wpIdentifier,
   wpId,
+  wpUuid,
   projectId,
   projectUuid,
   startDate,
@@ -184,7 +186,8 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
       const conflictResponse = await openProjectService.checkAssignmentConflicts(
         selectedMember.user_uuid,
         startDate,
-        dueDate
+        dueDate,
+        wpUuid
       );
 
       if (conflictResponse.success && conflictResponse.data?.hasConflicts) {

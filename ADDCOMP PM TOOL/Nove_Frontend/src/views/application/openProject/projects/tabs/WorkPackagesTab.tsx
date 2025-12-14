@@ -857,7 +857,11 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             assignedToName={row.assigned_to_name || ''}
             assignedToPhoto={row.assigned_to_photo || getEmployeePhoto(row.assigned_to_uuid || '')}
             wpIdentifier={row.wp_uuid || row.id}
+            wpId={row.id}
+            wpUuid={row.wp_uuid}
             projectUuid={row.project_uuid || project?.project_uuid || ''}
+            startDate={row.start_date}
+            dueDate={row.due_date}
             size="medium"
             onSuccess={fetchWorkPackages}
           />

@@ -35,11 +35,12 @@ import {
   PersonAdd,
   Close,
 } from '@mui/icons-material';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { openSnackbarDialog } from 'src/redux/child-reducers/loading-and-snackbar/loading-and-snackbar.reducer';
 import { openProjectService } from 'src/services/openProjectService';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { UserAutoSearchMultiSelect } from 'src/components/AutoCompleteSearches';
+import { AssignmentConflictModal, ConflictItem } from 'src/components/availability/AssignmentConflictModal';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -405,8 +406,16 @@ const AssigneeRow: React.FC<{
   );
 };
 
+interface PendingDropData {
+  date: string;
+  assigneeUuid?: string;
+  assigneeName?: string;
+  updateData: { start_date?: string; due_date?: string; assigned_to_uuid?: string };
+}
+
 export const TeamPlannerView: React.FC = () => {
   const dispatch = useDispatch();
+  const currentUser = useSelector((state: any) => state?.auth?.user);
   const [view, setView] = useState<ViewType>('2weeks');
   const [startDate, setStartDate] = useState(() => getMondayOfWeek(new Date()));
   const [workloadData, setWorkloadData] = useState<WorkloadData | null>(null);
@@ -417,6 +426,9 @@ export const TeamPlannerView: React.FC = () => {
   const [draggedWorkPackage, setDraggedWorkPackage] = useState<WorkPackage | null>(null);
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
   const [scheduling, setScheduling] = useState(false);
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
+  const [pendingDropData, setPendingDropData] = useState<PendingDropData | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -505,30 +517,11 @@ export const TeamPlannerView: React.FC = () => {
     setDraggedWorkPackage(wp);
   };
 
-  const handleDrop = async (date: string, assigneeUuid?: string) => {
+  const executeSchedule = async (updateData: { start_date?: string; due_date?: string; assigned_to_uuid?: string }) => {
     if (!draggedWorkPackage) return;
     
     setScheduling(true);
     try {
-      const updateData: { start_date?: string; due_date?: string; assigned_to_uuid?: string } = {
-        start_date: date,
-      };
-      
-      if (draggedWorkPackage.start_date && draggedWorkPackage.due_date) {
-        const originalStart = parseDate(draggedWorkPackage.start_date);
-        const originalEnd = parseDate(draggedWorkPackage.due_date);
-        const duration = Math.floor((originalEnd.getTime() - originalStart.getTime()) / (1000 * 60 * 60 * 24));
-        const newEndDate = new Date(parseDate(date));
-        newEndDate.setDate(newEndDate.getDate() + duration);
-        updateData.due_date = formatDateKey(newEndDate);
-      } else {
-        updateData.due_date = date;
-      }
-      
-      if (assigneeUuid && assigneeUuid !== draggedWorkPackage.assigned_to_uuid) {
-        updateData.assigned_to_uuid = assigneeUuid;
-      }
-      
       const response = await openProjectService.scheduleWorkPackage(draggedWorkPackage.wp_uuid, updateData);
       
       if (response.success) {
@@ -544,6 +537,101 @@ export const TeamPlannerView: React.FC = () => {
       setScheduling(false);
       setDraggedWorkPackage(null);
       setDragOverDate(null);
+      setPendingDropData(null);
+    }
+  };
+
+  const handleDrop = async (date: string, assigneeUuid?: string) => {
+    if (!draggedWorkPackage) return;
+    
+    const updateData: { start_date?: string; due_date?: string; assigned_to_uuid?: string } = {
+      start_date: date,
+    };
+    
+    if (draggedWorkPackage.start_date && draggedWorkPackage.due_date) {
+      const originalStart = parseDate(draggedWorkPackage.start_date);
+      const originalEnd = parseDate(draggedWorkPackage.due_date);
+      const duration = Math.floor((originalEnd.getTime() - originalStart.getTime()) / (1000 * 60 * 60 * 24));
+      const newEndDate = new Date(parseDate(date));
+      newEndDate.setDate(newEndDate.getDate() + duration);
+      updateData.due_date = formatDateKey(newEndDate);
+    } else {
+      updateData.due_date = date;
+    }
+    
+    if (assigneeUuid && assigneeUuid !== draggedWorkPackage.assigned_to_uuid) {
+      updateData.assigned_to_uuid = assigneeUuid;
+    }
+
+    const targetAssigneeUuid = assigneeUuid || draggedWorkPackage.assigned_to_uuid;
+    if (!targetAssigneeUuid) {
+      await executeSchedule(updateData);
+      return;
+    }
+
+    setScheduling(true);
+    try {
+      const conflictResponse = await openProjectService.checkAssignmentConflicts(
+        targetAssigneeUuid,
+        updateData.start_date,
+        updateData.due_date,
+        draggedWorkPackage.wp_uuid
+      );
+
+      if (conflictResponse.success && conflictResponse.data?.hasConflicts && conflictResponse.data.conflicts.length > 0) {
+        const assignee = workloadData?.assignees.find(a => a.user_uuid === targetAssigneeUuid);
+        setPendingDropData({
+          date,
+          assigneeUuid: targetAssigneeUuid,
+          assigneeName: assignee?.user_name || 'Unknown',
+          updateData,
+        });
+        setConflicts(conflictResponse.data.conflicts);
+        setConflictModalOpen(true);
+        setScheduling(false);
+      } else {
+        await executeSchedule(updateData);
+      }
+    } catch (error) {
+      console.error('Error checking availability:', error);
+      await executeSchedule(updateData);
+    }
+  };
+
+  const handleAssignAnyway = async () => {
+    if (!pendingDropData) return;
+    await executeSchedule(pendingDropData.updateData);
+  };
+
+  const handleRequestApproval = async () => {
+    if (!pendingDropData || !draggedWorkPackage) return;
+    
+    try {
+      const response = await openProjectService.checkAndRequestApproval({
+        workPackageId: draggedWorkPackage.id,
+        projectId: undefined,
+        assigneeUuid: pendingDropData.assigneeUuid || '',
+        requesterUuid: currentUser?.user_uuid || '',
+        requesterName: `${currentUser?.first_name || ''} ${currentUser?.last_name || ''}`.trim() || 'Unknown',
+        startDate: pendingDropData.updateData.start_date,
+        dueDate: pendingDropData.updateData.due_date,
+        forceAssign: false,
+      });
+
+      if (response.success) {
+        dispatch(openSnackbarDialog({ 
+          variant: 'info', 
+          message: 'Approval request sent. The assignee will be notified.' 
+        }));
+      } else {
+        dispatch(openSnackbarDialog({ variant: 'error', message: 'Failed to send approval request' }));
+      }
+    } catch (error) {
+      console.error('Error requesting approval:', error);
+      dispatch(openSnackbarDialog({ variant: 'error', message: 'Failed to send approval request' }));
+    } finally {
+      setDraggedWorkPackage(null);
+      setPendingDropData(null);
     }
   };
 
@@ -758,6 +846,22 @@ export const TeamPlannerView: React.FC = () => {
           </Card>
         )}
       </Stack>
+
+      <AssignmentConflictModal
+        open={conflictModalOpen}
+        onClose={() => {
+          setConflictModalOpen(false);
+          setConflicts([]);
+          setPendingDropData(null);
+          setDraggedWorkPackage(null);
+        }}
+        conflicts={conflicts}
+        assigneeName={pendingDropData?.assigneeName || ''}
+        workPackageSubject={draggedWorkPackage?.subject}
+        onAssignAnyway={handleAssignAnyway}
+        onRequestApproval={handleRequestApproval}
+        loading={scheduling}
+      />
     </Container>
   );
 };

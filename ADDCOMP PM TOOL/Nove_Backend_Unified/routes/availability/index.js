@@ -55,7 +55,7 @@ router.get("/check/:userUuid", async (req, res) => {
 
 router.post("/check-assignment-conflicts", async (req, res) => {
   try {
-    const { assigneeUuid, startDate, dueDate } = req.body;
+    const { assigneeUuid, startDate, dueDate, excludeWpUuid } = req.body;
 
     if (!assigneeUuid) {
       return res.status(400).json(createApiError("BAD_REQUEST", "assigneeUuid is required"));
@@ -68,7 +68,8 @@ router.post("/check-assignment-conflicts", async (req, res) => {
     const conflicts = await availabilitySyncService.checkAssignmentConflicts(
       assigneeUuid,
       startDate,
-      dueDate
+      dueDate,
+      excludeWpUuid || null
     );
 
     res.json(createApiResponse(true, { 

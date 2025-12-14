@@ -725,11 +725,11 @@ class OpenProjectService {
     return response.data;
   }
 
-  async checkAssignmentConflicts(assigneeUuid: string, startDate?: string, dueDate?: string): Promise<ApiResponse<{
+  async checkAssignmentConflicts(assigneeUuid: string, startDate?: string, dueDate?: string, excludeWpUuid?: string): Promise<ApiResponse<{
     hasConflicts: boolean;
     conflicts: Array<{
       date: string;
-      type: 'weekend' | 'holiday' | 'leave';
+      type: 'weekend' | 'holiday' | 'leave' | 'existing_task';
       reason: string;
     }>;
   }>> {
@@ -737,6 +737,7 @@ class OpenProjectService {
       assigneeUuid,
       startDate,
       dueDate,
+      excludeWpUuid,
     });
     return response.data;
   }
