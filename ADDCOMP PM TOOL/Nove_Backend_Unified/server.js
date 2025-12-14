@@ -8,6 +8,7 @@ const requestLogger = require("./middleware/requestLogger");
 const errorHandler = require("./middleware/errorHandler");
 const { createApiResponse } = require("./utils/apiResponse");
 const { initializeOpenProjectDatabase } = require("./utils/openProject/initDatabase");
+const socketEmitter = require("./utils/socketEmitter");
 
 const app = express();
 const server = http.createServer(app);
@@ -83,6 +84,16 @@ io.on("connection", (socket) => {
     console.log(`🔌 [SOCKET] Client disconnected: ${socket.id}`);
   });
 
+  socket.on("join-user-room", (userUuid) => {
+    socket.join(`user-${userUuid}`);
+    console.log(`🔌 [SOCKET] Client ${socket.id} joined user room: ${userUuid}`);
+  });
+
+  socket.on("leave-user-room", (userUuid) => {
+    socket.leave(`user-${userUuid}`);
+    console.log(`🔌 [SOCKET] Client ${socket.id} left user room: ${userUuid}`);
+  });
+
   socket.on("join-project-room", (projectId) => {
     socket.join(`project-${projectId}`);
     console.log(`🔌 [SOCKET] Client ${socket.id} joined project room: ${projectId}`);
@@ -95,6 +106,7 @@ io.on("connection", (socket) => {
 });
 
 app.set("io", io);
+socketEmitter.setSocketIO(io);
 
 const shutdown = async (signal) => {
   console.log(`\n🛑 [NOVE] Received ${signal}, shutting down gracefully...`);

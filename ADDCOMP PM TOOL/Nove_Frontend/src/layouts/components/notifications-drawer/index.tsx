@@ -1,7 +1,7 @@
 import type { IconButtonProps } from '@mui/material/IconButton';
 
 import { m } from 'framer-motion';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -57,13 +57,29 @@ export type NotificationsDrawerProps = IconButtonProps & {
 export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDrawerProps) {
   const drawer = useBoolean();
 
-  const { notifications: chatNotifications } = useSocketContext();
+  const { notifications: chatNotifications, approvalNotifications: socketApprovalNotifications = [] } = useSocketContext();
   const { user: currentUser } = useAuthContext();
   
-  const [approvalNotifications, setApprovalNotifications] = useState<ApprovalNotification[]>([]);
+  const [fetchedNotifications, setFetchedNotifications] = useState<ApprovalNotification[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState<ApprovalNotification | null>(null);
   const detailDialog = useBoolean();
+
+  const approvalNotifications = useMemo(() => {
+    // CRITICAL: Fetched notifications have the most up-to-date read state (from server)
+    // Socket notifications are only used for NEW items not yet in fetched list
+    // Order: fetched first (priority), then socket (only if not already in fetched)
+    const allNotifications = [...fetchedNotifications, ...(socketApprovalNotifications || [])];
+    const uniqueMap = new Map<string, ApprovalNotification>();
+    allNotifications.forEach(n => {
+      if (!uniqueMap.has(n.notification_uuid)) {
+        uniqueMap.set(n.notification_uuid, n);
+      }
+    });
+    return Array.from(uniqueMap.values()).sort((a, b) => 
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [socketApprovalNotifications, fetchedNotifications]);
 
   const fetchApprovalNotifications = useCallback(async () => {
     if (!currentUser?.user_uuid) return;
@@ -75,7 +91,7 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
         unreadOnly: false
       });
       if (response.success && response.data?.notifications) {
-        setApprovalNotifications(response.data.notifications);
+        setFetchedNotifications(response.data.notifications);
       }
     } catch (error) {
       console.error('Failed to fetch approval notifications:', error);
@@ -97,16 +113,21 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
   const handleMarkAllAsRead = async () => {
     if (!currentUser?.user_uuid || approvalNotifications.length === 0) return;
     
-    const unreadIds = approvalNotifications
-      .filter(n => !n.is_read)
-      .map(n => n.notification_uuid);
+    const unreadNotifications = approvalNotifications.filter(n => !n.is_read);
+    const unreadIds = unreadNotifications.map(n => n.notification_uuid);
     
     if (unreadIds.length > 0) {
       try {
         await openProjectService.markNotificationsRead(currentUser.user_uuid, unreadIds);
-        setApprovalNotifications(prev => 
-          prev.map(n => ({ ...n, is_read: true }))
-        );
+        // Update all existing notifications and add any socket-only notifications to fetched state
+        setFetchedNotifications(prev => {
+          const existingIds = new Set(prev.map(n => n.notification_uuid));
+          const socketOnlyNotifications = unreadNotifications
+            .filter(n => !existingIds.has(n.notification_uuid))
+            .map(n => ({ ...n, is_read: true }));
+          const updatedExisting = prev.map(n => ({ ...n, is_read: true }));
+          return [...socketOnlyNotifications, ...updatedExisting];
+        });
       } catch (error) {
         console.error('Failed to mark notifications as read:', error);
       }
@@ -148,9 +169,17 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
     if (!notification.is_read && currentUser?.user_uuid) {
       try {
         await openProjectService.markNotificationsRead(currentUser.user_uuid, [notification.notification_uuid]);
-        setApprovalNotifications(prev => 
-          prev.map(n => n.notification_uuid === notification.notification_uuid ? { ...n, is_read: true } : n)
-        );
+        // Update or add the notification to fetchedNotifications with is_read=true
+        // This ensures socket notifications get added to fetched state with correct read status
+        setFetchedNotifications(prev => {
+          const exists = prev.some(n => n.notification_uuid === notification.notification_uuid);
+          if (exists) {
+            return prev.map(n => n.notification_uuid === notification.notification_uuid ? { ...n, is_read: true } : n);
+          } else {
+            // Add socket notification to fetched list with read state
+            return [{ ...notification, is_read: true }, ...prev];
+          }
+        });
       } catch (error) {
         console.error('Failed to mark notification as read:', error);
       }

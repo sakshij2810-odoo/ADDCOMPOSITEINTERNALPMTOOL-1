@@ -49,6 +49,7 @@
     "http-proxy-middleware": "^3.0.5",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
+    "notistack": "^3.0.2",
     "pg": "^8.16.3",
     "pg-copy-streams": "^7.0.0",
     "react-big-calendar": "^1.19.4",

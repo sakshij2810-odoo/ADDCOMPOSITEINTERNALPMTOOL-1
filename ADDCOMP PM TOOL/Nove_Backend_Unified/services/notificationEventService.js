@@ -1,4 +1,5 @@
 const { getPool } = require('../config/pgPool');
+const { emitToUser } = require('../utils/socketEmitter');
 
 const EVENT_TYPES = {
   ASSIGNMENT_CONFLICT: 'assignment_conflict',
@@ -55,7 +56,29 @@ class NotificationEventService {
     ]);
 
     console.log(`🔔 [NOTIFICATION] Created notification for user: ${recipientUuid}`);
-    return result.rows[0];
+    
+    const notification = result.rows[0];
+    
+    let parsedMetadata = notification.metadata;
+    if (typeof parsedMetadata === 'string') {
+      try {
+        parsedMetadata = JSON.parse(parsedMetadata);
+      } catch (e) {
+        parsedMetadata = {};
+      }
+    }
+    
+    emitToUser(recipientUuid, 'notification:new', {
+      notification_uuid: notification.event_uuid,
+      event_type: notification.event_type,
+      title: notification.title,
+      message: notification.message,
+      data: parsedMetadata || {},
+      is_read: notification.is_read || false,
+      created_at: notification.created_at
+    });
+    
+    return notification;
   }
 
   async getNotificationsForUser(userUuid, options = {}) {

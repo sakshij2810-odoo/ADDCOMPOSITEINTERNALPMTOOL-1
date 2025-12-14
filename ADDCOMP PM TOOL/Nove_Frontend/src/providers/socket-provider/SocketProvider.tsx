@@ -1,14 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { ISocket } from './SocketProvider.types';
 import { SocketContext } from './SocketProvider.context';
 import { initializeSocket } from './SocketProvider.utils';
 import { useAuthContext } from 'src/auth/hooks';
 import { useChatNotifications } from './SocketProvider.hooks';
+import { useSnackbar } from 'notistack';
+
+interface ApprovalNotification {
+  notification_uuid: string;
+  event_type: string;
+  title: string;
+  message: string;
+  data: any;
+  is_read: boolean;
+  created_at: string;
+}
 
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = (props) => {
   const [appSocket, setAppSocket] = useState<ISocket>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [approvalNotifications, setApprovalNotifications] = useState<ApprovalNotification[]>([]);
+  const { enqueueSnackbar } = useSnackbar();
   const {
     user: { user_uuid },
   } = useAuthContext();
@@ -56,6 +69,31 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = (props) =
     };
   }, [user_uuid]);
 
+  useEffect(() => {
+    if (!appSocket || !user_uuid) return;
+
+    appSocket.emit('join-user-room', user_uuid);
+    console.log('🔔 [SOCKET] Joined user notification room:', user_uuid);
+
+    const handleNewNotification = (notification: ApprovalNotification) => {
+      console.log('🔔 [SOCKET] Received new notification:', notification);
+      setApprovalNotifications(prev => [notification, ...prev]);
+      
+      enqueueSnackbar(notification.title, {
+        variant: notification.event_type === 'approval_rejected' ? 'error' : 
+                 notification.event_type === 'approval_accepted' ? 'success' : 'info',
+        autoHideDuration: 5000,
+      });
+    };
+
+    appSocket.on('notification:new', handleNewNotification);
+
+    return () => {
+      appSocket.emit('leave-user-room', user_uuid);
+      appSocket.off('notification:new', handleNewNotification);
+    };
+  }, [appSocket, user_uuid, enqueueSnackbar]);
+
   const chatHookValues = useChatNotifications(appSocket);
 
   console.log('🔌 Socket state:', {
@@ -94,11 +132,22 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = (props) =
   console.log('✅ Socket ready, providing context');
   console.log('💬 Chat notifications:', chatHookValues.notifications);
 
+  const clearApprovalNotification = useCallback((notificationUuid: string) => {
+    setApprovalNotifications(prev => prev.filter(n => n.notification_uuid !== notificationUuid));
+  }, []);
+
+  const clearAllApprovalNotifications = useCallback(() => {
+    setApprovalNotifications([]);
+  }, []);
+
   return (
     <SocketContext.Provider
       value={{
         socket: appSocket,
         ...chatHookValues,
+        approvalNotifications,
+        clearApprovalNotification,
+        clearAllApprovalNotifications,
       }}
     >
       {props.children}
