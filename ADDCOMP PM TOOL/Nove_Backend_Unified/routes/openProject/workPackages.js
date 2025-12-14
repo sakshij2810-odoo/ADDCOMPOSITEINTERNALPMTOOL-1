@@ -627,6 +627,17 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       normalizedDueDate 
     });
     
+    // Auto-determine status based on assignee if no status provided
+    let finalStatusId = status_id;
+    if (!status_id) {
+      const statusName = assigned_to_uuid ? 'Assigned' : 'Not Assigned';
+      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', [statusName]);
+      if (statusResult.rows.length > 0) {
+        finalStatusId = statusResult.rows[0].id;
+        console.log(`📋 [WORK PACKAGES] Auto-set status to "${statusName}" (id: ${finalStatusId})`);
+      }
+    }
+    
     // Insert work package
     const result = await pool.query(`
       INSERT INTO op_work_packages (
@@ -653,7 +664,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       subject,
       description || null,
       type_id || null,
-      status_id || null,
+      finalStatusId || null,
       priority_id || null,
       assigned_to_uuid || null,
       parent_id || null,

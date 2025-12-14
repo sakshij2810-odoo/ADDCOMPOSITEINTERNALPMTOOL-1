@@ -20,6 +20,7 @@ import openProjectService, { Project, WorkPackage, ProjectMember } from 'src/ser
 import { MuiFormFields } from 'src/mui-components';
 import debounce from 'lodash/debounce';
 import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
+import { useAuthContext } from 'src/auth/hooks';
 
 interface WorkPackageDialogProps {
   open: boolean;
@@ -42,6 +43,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   isGlobalView = false,
   availableProjects,
 }) => {
+  const { user } = useAuthContext();
   const isEditMode = Boolean(workPackage);
   const metadataFetchedRef = useRef(false);
   const dialogOpenedRef = useRef(false);
@@ -372,8 +374,63 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   const handleConflictRequestApproval = async () => {
     if (!pendingPayload) return;
     setConflictModalOpen(false);
-    await performSave(pendingPayload);
-    setPendingPayload(null);
+    setLoading(true);
+    
+    const targetProject = selectedProject || project;
+    
+    try {
+      // First, save the work package with "In Approval" status
+      const inApprovalStatus = statuses.find(s => s.name === 'In Approval');
+      const payloadWithStatus = {
+        ...pendingPayload,
+        status_id: inApprovalStatus?.id || pendingPayload.status_id,
+      };
+      
+      let savedWpId: number | undefined;
+      
+      if (isEditMode && workPackage) {
+        await openProjectService.updateWorkPackage(workPackage.wp_uuid, payloadWithStatus);
+        savedWpId = workPackage.id;
+      } else {
+        const createResult = await openProjectService.createWorkPackage(targetProject!.project_uuid, payloadWithStatus);
+        savedWpId = createResult?.data?.id;
+      }
+      
+      // Then create an approval request
+      if (savedWpId && formData.assigned_to_uuid && user?.user_uuid) {
+        try {
+          await openProjectService.checkAndRequestApproval({
+            workPackageId: savedWpId,
+            projectId: targetProject?.id,
+            assigneeUuid: formData.assigned_to_uuid,
+            requesterUuid: user.user_uuid,
+            requesterName: user.full_name || user.email || 'Unknown',
+            startDate: formData.start_date,
+            dueDate: formData.due_date,
+            forceAssign: false,
+          });
+        } catch (approvalErr) {
+          console.error('Failed to create approval request:', approvalErr);
+        }
+      }
+      
+      setToast({
+        open: true,
+        message: `Work package ${isEditMode ? 'updated' : 'created'} - awaiting approval`,
+        type: 'success',
+      });
+      onClose(true);
+    } catch (err: any) {
+      setError(err.response?.data?.error?.message || err.message || 'Failed to save work package');
+      setToast({
+        open: true,
+        message: `Error: ${err.message}`,
+        type: 'error',
+      });
+    } finally {
+      setLoading(false);
+      setPendingPayload(null);
+    }
   };
 
   const showProjectField = isGlobalView;
