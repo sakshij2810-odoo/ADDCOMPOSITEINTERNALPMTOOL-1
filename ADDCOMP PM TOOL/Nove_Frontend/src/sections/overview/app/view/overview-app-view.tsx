@@ -66,8 +66,8 @@ export function OverviewAppView() {
         </Grid>
 
         {/* Row 2: Progress + QuickActions (4 cols) | Priority Tasks (8 cols) */}
-        <Grid xs={12} md={4}>
-          <Grid container spacing={3} sx={{ height: '100%' }}>
+        <Grid xs={12} md={6}>
+          <Grid container spacing={3}>
             <Grid xs={12}>
               <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
             </Grid>
@@ -76,7 +76,7 @@ export function OverviewAppView() {
             </Grid>
           </Grid>
         </Grid>
-        <Grid xs={12} md={8}>
+        <Grid xs={12} md={6}>
           <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
         </Grid>
 
