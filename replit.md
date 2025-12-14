@@ -73,6 +73,18 @@ For project selection in dialogs (Log Time, Log Cost, etc.):
 - Props: `value`, `onChange`, `status`, `width`, `label`, `placeholder`
 - Status filter uses lowercase values: `'active'`, `'archived'`, `'on_hold'`, or `'all'`
 
+#### Real-time Notifications Pattern (CRITICAL)
+
+The system supports real-time notifications via Socket.IO with toast messages (notistack):
+- **Backend**: `socketEmitter.js` utility provides `emitToUser()` for sending notifications to specific users
+- **Backend**: `server.js` handles `join-user-room` and `leave-user-room` events for user-specific rooms
+- **Backend**: `notificationEventService.js` emits `notification:new` when creating notifications
+- **Frontend**: `SocketProvider.tsx` joins user room on connect, listens for `notification:new`, shows toast via notistack
+- **Frontend**: `NotificationsDrawer` merges socket and fetched notifications (fetched takes priority for accurate read state)
+- **State Management**: Socket notifications are temporary; fetched notifications are authoritative
+- Click-to-open: Opens detail dialog, marks as read via API, adds to fetchedNotifications
+- Mark-all-as-read: Updates API, adds any socket-only notifications to fetchedNotifications
+
 ### Security Implementation
 
 Authentication uses JWT tokens with Google OAuth 2.0. Authorization is handled via Role-Based Access Control (RBAC). Security features include CORS protection, rate limiting, and request validation.
