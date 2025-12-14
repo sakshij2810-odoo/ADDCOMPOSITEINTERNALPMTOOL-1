@@ -56,6 +56,19 @@ import { Drawer } from '@mui/material';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { WorkPackageDrawer } from '../drawer/WorkPackageDrawer';
 
+const stringToColor = (string: string) => {
+  let hash = 0;
+  for (let i = 0; i < string.length; i += 1) {
+    hash = string.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let color = '#';
+  for (let i = 0; i < 3; i += 1) {
+    const value = (hash >> (i * 8)) & 0xff;
+    color += `00${value.toString(16)}`.slice(-2);
+  }
+  return color;
+};
+
 interface GanttTabProps {
   project?: Project;
   isGlobalView?: boolean;
@@ -531,7 +544,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
       duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
     } else if (timePeriod === 'week') {
-      // Week view: columns are days (getColumnWidth() returns 140px per day)
+      // Week view: columns are days (getColumnWidth() returns 100px per day)
       const unitMs = 24 * 60 * 60 * 1000;
       startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
       duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
@@ -628,16 +641,14 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     return '';
   };
 
-  // Calculate responsive column width based on time period
+  // Calculate responsive column width based on time period (Team Planner uses 100px for days)
   const getColumnWidth = (): number => {
-    // Week and Year have fewer columns, so use wider columns to fill screen
-    if (timePeriod === 'week') return 140; // 7 columns * 140px = 980px
+    if (timePeriod === 'week') return 100; // 7 columns * 100px = 700px (matches Team Planner)
     if (timePeriod === 'year') return 100; // 12 columns * 100px = 1200px
-    // Today and Quarter - make spacious like Month/Year
-    if (timePeriod === 'today') return 50; // 24 columns * 50px = 1200px, scrollable but spacious
-    if (timePeriod === 'quarter') return 35; // ~90 columns * 35px = 3150px, very spacious for readability
-    // Month default
-    return 50; // 28-31 columns
+    if (timePeriod === 'today') return 50; // 24 columns * 50px = 1200px
+    if (timePeriod === 'quarter') return 35; // ~90 columns * 35px = 3150px
+    if (timePeriod === 'month') return 50; // 28-31 columns
+    return 100; // default
   };
 
   // INVERSE FUNCTION: Convert pixel offset to date
@@ -1205,27 +1216,52 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                 overflow: 'hidden',
               }}
             >
-              {/* Left panel - Member cards (NO scrolling, aligned with right side) */}
+              {/* Left panel - Member cards (Team Planner style: 200px, sticky) */}
               <Box
                 sx={{
-                  width: 280,
+                  width: 200,
+                  minWidth: 200,
                   flexShrink: 0,
-                  pr: 0,
-                  borderRight: '2px solid #e0e0e0',
+                  borderRight: '1px solid',
+                  borderColor: 'divider',
                   overflowY: 'hidden',
                   overflowX: 'hidden',
                   zIndex: 5,
-                  bgcolor: 'white',
+                  bgcolor: 'grey.50',
                   display: 'flex',
                   flexDirection: 'column',
+                  position: 'sticky',
+                  left: 0,
                 }}
               >
-                <Typography
-                  variant="subtitle2"
-                  sx={{ fontWeight: 600, mb: 3, mt: 4, px: 2, color: '#666' }}
+                {/* Header row for Assignee column */}
+                <Box
+                  sx={{
+                    p: 1,
+                    bgcolor: 'grey.200',
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    height: 42,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
                 >
-                  Assignee
-                </Typography>
+                  <Typography variant="subtitle2" fontWeight={600}>
+                    Assignee
+                  </Typography>
+                </Box>
+                {/* Second header row to align with date headers */}
+                <Box
+                  sx={{
+                    p: 1,
+                    bgcolor: 'grey.200',
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
+                    height: 52,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                />
                 <Stack spacing={0} sx={{ flex: 1 }}>
                   {members.map((member) => {
                     const memberTasks = getTasksForMember(member.user_uuid);
@@ -1235,81 +1271,37 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                       <Box
                         key={member.user_uuid}
                         sx={{
-                          px: 2,
-                          py: 1.5,
-                          bgcolor: 'white',
-                          borderRadius: 0,
-                          border: 'none',
-                          borderTop: '1px solid #eee',
-                          borderBottom: '1px solid #eee',
-                          '&:hover': { bgcolor: '#fafafa' },
-                          transition: 'all 0.2s',
-                          height: memberHeights[member.user_uuid]
-                            ? `${memberHeights[member.user_uuid]}px`
-                            : 'auto',
-                          minHeight: 120,
-                          boxSizing: 'border-box',
+                          p: 1.5,
+                          bgcolor: 'grey.50',
+                          borderBottom: '1px solid',
+                          borderColor: 'divider',
                           display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'flex-start',
-                          mt: 1,
+                          alignItems: 'center',
+                          gap: 1.5,
+                          minHeight: 60,
+                          boxSizing: 'border-box',
                         }}
                       >
-                        <Stack direction="row" spacing={1.5} alignItems="center">
-                          {/* Avatar */}
-                          <Tooltip title={member.full_name || 'Unknown'}>
-                            <Avatar
-                              src={getEmployeePhoto(member.photo || member.full_name)}
-                              alt={member.full_name}
-                              sx={{
-                                width: 48,
-                                height: 48,
-                                flexShrink: 0,
-                                bgcolor: 'primary.main',
-                                fontSize: '0.9rem',
-                                fontWeight: 600,
-                              }}
-                            >
-                              {getInitials(member.full_name || '')}
-                            </Avatar>
-                          </Tooltip>
-
-                          {/* Member info */}
-                          <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                fontWeight: 600,
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}
-                            >
-                              {member.full_name || 'Unassigned'}
-                            </Typography>
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                color: 'text.secondary',
-                                display: 'block',
-                              }}
-                            >
-                              {taskCount} task{taskCount !== 1 ? 's' : ''}
-                            </Typography>
-                            {member.job_title && (
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  color: 'text.secondary',
-                                  display: 'block',
-                                  fontSize: '0.7rem',
-                                }}
-                              >
-                                {member.job_title}
-                              </Typography>
-                            )}
-                          </Box>
-                        </Stack>
+                        <Avatar
+                          src={getEmployeePhoto(member.photo || member.full_name)}
+                          alt={member.full_name}
+                          sx={{
+                            width: 36,
+                            height: 36,
+                            bgcolor: stringToColor(member.full_name || 'User'),
+                            fontSize: 14,
+                          }}
+                        >
+                          {(member.full_name || 'U').charAt(0).toUpperCase()}
+                        </Avatar>
+                        <Box sx={{ flex: 1, overflow: 'hidden' }}>
+                          <Typography variant="body2" fontWeight={600} noWrap>
+                            {member.full_name || 'Unknown'}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {taskCount} task{taskCount !== 1 ? 's' : ''}
+                          </Typography>
+                        </Box>
                       </Box>
                     );
                   })}
@@ -1320,68 +1312,43 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   ).length > 0 && (
                     <Box
                       sx={{
-                        px: 2,
-                        py: 1.5,
-                        bgcolor: '#f9f9f9',
-                        borderRadius: 0,
-                        border: 'none',
-                        borderBottom: '1px solid #eee',
-                        height: memberHeights['unassigned']
-                          ? `${memberHeights['unassigned']}px`
-                          : 'auto',
-                        minHeight: 120,
-                        boxSizing: 'border-box',
+                        p: 1.5,
+                        bgcolor: 'grey.50',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
                         display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'flex-start',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        minHeight: 60,
+                        boxSizing: 'border-box',
                       }}
                     >
-                      <Stack direction="row" spacing={1.5} alignItems="center">
-                        <Avatar
-                          sx={{
-                            width: 48,
-                            height: 48,
-                            flexShrink: 0,
-                            bgcolor: '#ccc',
-                            fontSize: '0.9rem',
-                            fontWeight: 600,
-                          }}
-                        >
-                          ?
-                        </Avatar>
-                        <Box sx={{ flex: 1, minWidth: 0 }}>
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              fontWeight: 600,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
-                            Unassigned
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              color: 'text.secondary',
-                              display: 'block',
-                            }}
-                          >
-                            {
-                              workPackages.filter(
-                                (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
-                              ).length
-                            }{' '}
-                            task
-                            {workPackages.filter(
-                              (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
-                            ).length !== 1
-                              ? 's'
-                              : ''}
-                          </Typography>
-                        </Box>
-                      </Stack>
+                      <Avatar
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          bgcolor: '#9e9e9e',
+                          fontSize: 14,
+                        }}
+                      >
+                        ?
+                      </Avatar>
+                      <Box sx={{ flex: 1, overflow: 'hidden' }}>
+                        <Typography variant="body2" fontWeight={600} noWrap>
+                          Unassigned
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {workPackages.filter(
+                            (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                          ).length}{' '}
+                          task
+                          {workPackages.filter(
+                            (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                          ).length !== 1
+                            ? 's'
+                            : ''}
+                        </Typography>
+                      </Box>
                     </Box>
                   )}
                 </Stack>
@@ -1489,10 +1456,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                     })}
                   </Box>
 
-                  {/* Grid with members and tasks */}
-                  <Stack spacing={1} ref={timelineRef}>
+                  {/* Grid with members and tasks - Team Planner style */}
+                  <Stack spacing={0} ref={timelineRef}>
                     {members.map((member) => {
                       const memberTasks = getTasksForMember(member.user_uuid);
+                      const cellWidth = getColumnWidth();
 
                       return (
                         <Box
@@ -1504,450 +1472,360 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           }}
                           onClick={(e) => handleBlankSpaceClick(member, e)}
                           sx={{
-                            pb: 1,
-                            minHeight: 120,
                             display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between',
-                            borderBottom: '1px solid #eee',
-                            cursor: 'pointer',
-                            '&:hover': {
-                              bgcolor: 'rgba(0,0,0,0.02)',
-                            },
+                            borderBottom: '1px solid',
+                            borderColor: 'divider',
+                            minHeight: 60,
+                            position: 'relative',
                           }}
                         >
-                          {/* Member row header */}
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              height: 40,
-                              mb: 1,
-                              fontWeight: 500,
-                              fontSize: '0.9rem',
-                              color: '#666',
-                            }}
-                          >
-                            {member.full_name || 'Unassigned'}
-                          </Box>
-
-                          {/* Tasks for this member */}
-                          <Stack spacing={0.5}>
-                            {memberTasks.length > 0 ? (
-                              memberTasks.map((wp) => {
-                                const barPos = getBarPosition(wp);
-                                const cellWidth = getColumnWidth();
-
-                                return (
+                          {/* Day cells grid */}
+                          {dateHeaders.map((date, idx) => {
+                            const dayOfWeek = date.getDay();
+                            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                            const todayMatch = isToday(date);
+                            
+                            return (
+                              <Box
+                                key={idx}
+                                sx={{
+                                  width: cellWidth,
+                                  minWidth: cellWidth,
+                                  minHeight: 60,
+                                  p: 0.5,
+                                  borderRight: '1px solid',
+                                  borderColor: 'divider',
+                                  bgcolor: isWeekend 
+                                    ? 'grey.100' 
+                                    : todayMatch 
+                                      ? 'primary.lighter' 
+                                      : 'background.paper',
+                                  position: 'relative',
+                                }}
+                              />
+                            );
+                          })}
+                          
+                          {/* Task bars overlaid on top */}
+                          {memberTasks.map((wp, taskIndex) => {
+                            const barPos = getBarPosition(wp);
+                            if (!barPos) return null;
+                            
+                            const bgColor = wp.type_color || wp.status_color || '#1976d2';
+                            
+                            return (
+                              <Tooltip 
+                                key={wp.wp_uuid}
+                                title={
+                                  dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
+                                    ? (() => {
+                                        const dates = getDragDisplayDates();
+                                        return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
+                                      })()
+                                    : `${wp.subject} - ${wp.done_ratio || 0}%`
+                                }
+                                open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
+                              >
+                                <Paper
+                                  elevation={1}
+                                  data-gantt-bar="true"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (!dragState.isDragging) {
+                                      setSelectedWP(wp);
+                                      setDetailsDrawerOpen(true);
+                                    }
+                                  }}
+                                  onMouseDown={(e) => handleDragStart(e, wp, 'move')}
+                                  sx={{
+                                    position: 'absolute',
+                                    top: 4 + (taskIndex * 42),
+                                    left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                      ? `${dragState.currentLeft + 4}px` 
+                                      : `calc(${barPos.left} + 4px)`,
+                                    width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                      ? `${dragState.currentWidth - 8}px` 
+                                      : `calc(${barPos.width} - 8px)`,
+                                    p: 0.75,
+                                    bgcolor: bgColor,
+                                    color: 'white',
+                                    borderRadius: 1,
+                                    cursor: dragState.isDragging ? 'grabbing' : 'grab',
+                                    overflow: 'visible',
+                                    minHeight: 36,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    justifyContent: 'center',
+                                    zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
+                                    transition: dragState.isDragging ? 'none' : 'all 0.15s ease',
+                                    '&:hover': {
+                                      filter: 'brightness(0.9)',
+                                      transform: 'scale(1.01)',
+                                      '& .resize-handle': { opacity: 1 },
+                                    },
+                                    userSelect: 'none',
+                                  }}
+                                >
+                                  {/* Left resize handle */}
                                   <Box
-                                    key={wp.wp_uuid}
+                                    className="resize-handle"
+                                    onMouseDown={(e) => {
+                                      e.stopPropagation();
+                                      handleDragStart(e, wp, 'resize-start');
+                                    }}
                                     sx={{
+                                      position: 'absolute',
+                                      left: -4,
+                                      top: 0,
+                                      bottom: 0,
+                                      width: 8,
+                                      cursor: 'ew-resize',
+                                      opacity: 0,
+                                      transition: 'opacity 0.2s',
                                       display: 'flex',
                                       alignItems: 'center',
-                                      height: 36,
-                                      position: 'relative',
-                                      borderBottom: '1px solid #f0f0f0',
+                                      justifyContent: 'center',
+                                      '&:hover': { opacity: 1 },
+                                      '&::before': {
+                                        content: '""',
+                                        width: 3,
+                                        height: 16,
+                                        bgcolor: 'rgba(255,255,255,0.8)',
+                                        borderRadius: 2,
+                                      },
+                                    }}
+                                  />
+                                  <Typography
+                                    variant="caption"
+                                    sx={{
+                                      fontWeight: 600,
+                                      whiteSpace: 'nowrap',
                                       overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
                                     }}
                                   >
-                                    {/* Grid background */}
-                                    <Box
-                                      sx={{
-                                        position: 'absolute',
-                                        top: 0,
-                                        left: 0,
-                                        right: 0,
-                                        bottom: 0,
-                                        display: 'flex',
-                                        zIndex: 0,
-                                      }}
-                                    >
-                                      {dateHeaders.map((date, idx) => (
-                                        <Box
-                                          key={idx}
-                                          sx={{
-                                            width: `${cellWidth}px`,
-                                            minWidth: `${cellWidth}px`,
-                                            borderRight: '1px solid #f0f0f0',
-                                            bgcolor: isToday(date)
-                                              ? 'rgba(255, 152, 0, 0.05)'
-                                              : 'transparent',
-                                          }}
-                                        />
-                                      ))}
-                                    </Box>
-
-                                    {/* Task bar with drag and resize handles */}
-                                    {barPos && (
-                                      <Tooltip 
-                                        title={
-                                          dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
-                                            ? (() => {
-                                                const dates = getDragDisplayDates();
-                                                return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
-                                              })()
-                                            : `${wp.subject} - ${wp.done_ratio || 0}%`
-                                        }
-                                        open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
-                                      >
-                                        <Box
-                                          data-gantt-bar="true"
-                                          onClick={(e) => {
-                                            if (!dragState.isDragging) {
-                                              setSelectedWP(wp);
-                                              setDetailsDrawerOpen(true);
-                                            }
-                                          }}
-                                          sx={{
-                                            position: 'absolute',
-                                            left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
-                                              ? `${dragState.currentLeft}px` 
-                                              : barPos.left,
-                                            width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
-                                              ? `${dragState.currentWidth}px` 
-                                              : barPos.width,
-                                            height: 28,
-                                            bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
-                                            borderRadius: '4px',
-                                            cursor: dragState.isDragging ? 'grabbing' : 'grab',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'space-between',
-                                            color: 'white',
-                                            fontSize: '0.7rem',
-                                            fontWeight: 600,
-                                            zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 5,
-                                            overflow: 'visible',
-                                            transition: dragState.isDragging ? 'none' : 'all 0.2s',
-                                            '&:hover': {
-                                              boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-                                              '& .resize-handle': {
-                                                opacity: 1,
-                                              },
-                                            },
-                                            backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
-                                          }}
-                                          onMouseDown={(e) => handleDragStart(e, wp, 'move')}
-                                        >
-                                          {/* Left resize handle */}
-                                          <Box
-                                            className="resize-handle"
-                                            onMouseDown={(e) => {
-                                              e.stopPropagation();
-                                              handleDragStart(e, wp, 'resize-start');
-                                            }}
-                                            sx={{
-                                              position: 'absolute',
-                                              left: -4,
-                                              top: 0,
-                                              bottom: 0,
-                                              width: 8,
-                                              cursor: 'ew-resize',
-                                              opacity: 0,
-                                              transition: 'opacity 0.2s',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              '&:hover': {
-                                                opacity: 1,
-                                              },
-                                              '&::before': {
-                                                content: '""',
-                                                width: 3,
-                                                height: 16,
-                                                bgcolor: 'rgba(255,255,255,0.8)',
-                                                borderRadius: 2,
-                                              },
-                                            }}
-                                          />
-
-                                          {/* Bar content */}
-                                          <Typography
-                                            variant="caption"
-                                            sx={{
-                                              whiteSpace: 'nowrap',
-                                              overflow: 'hidden',
-                                              textOverflow: 'ellipsis',
-                                              flex: 1,
-                                              px: 1,
-                                              pointerEvents: 'none',
-                                            }}
-                                          >
-                                            {wp.subject}
-                                          </Typography>
-
-                                          {/* Right resize handle */}
-                                          <Box
-                                            className="resize-handle"
-                                            onMouseDown={(e) => {
-                                              e.stopPropagation();
-                                              handleDragStart(e, wp, 'resize-end');
-                                            }}
-                                            sx={{
-                                              position: 'absolute',
-                                              right: -4,
-                                              top: 0,
-                                              bottom: 0,
-                                              width: 8,
-                                              cursor: 'ew-resize',
-                                              opacity: 0,
-                                              transition: 'opacity 0.2s',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              '&:hover': {
-                                                opacity: 1,
-                                              },
-                                              '&::before': {
-                                                content: '""',
-                                                width: 3,
-                                                height: 16,
-                                                bgcolor: 'rgba(255,255,255,0.8)',
-                                                borderRadius: 2,
-                                              },
-                                            }}
-                                          />
-                                        </Box>
-                                      </Tooltip>
-                                    )}
-                                  </Box>
-                                );
-                              })
-                            ) : (
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  color: 'text.secondary',
-                                  fontStyle: 'italic',
-                                  py: 1,
-                                }}
-                              >
-                                No tasks assigned
-                              </Typography>
-                            )}
-                          </Stack>
+                                    {wp.wp_number && `#${wp.wp_number} `}{wp.subject}
+                                  </Typography>
+                                  {wp.type_name && (
+                                    <Typography variant="caption" sx={{ opacity: 0.85, fontSize: 10 }}>
+                                      {wp.type_name}
+                                    </Typography>
+                                  )}
+                                  {/* Right resize handle */}
+                                  <Box
+                                    className="resize-handle"
+                                    onMouseDown={(e) => {
+                                      e.stopPropagation();
+                                      handleDragStart(e, wp, 'resize-end');
+                                    }}
+                                    sx={{
+                                      position: 'absolute',
+                                      right: -4,
+                                      top: 0,
+                                      bottom: 0,
+                                      width: 8,
+                                      cursor: 'ew-resize',
+                                      opacity: 0,
+                                      transition: 'opacity 0.2s',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      '&:hover': { opacity: 1 },
+                                      '&::before': {
+                                        content: '""',
+                                        width: 3,
+                                        height: 16,
+                                        bgcolor: 'rgba(255,255,255,0.8)',
+                                        borderRadius: 2,
+                                      },
+                                    }}
+                                  />
+                                </Paper>
+                              </Tooltip>
+                            );
+                          })}
                         </Box>
                       );
                     })}
 
-                    {/* Unassigned tasks */}
-                    {workPackages.filter(
-                      (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
-                    ).length > 0 && (
-                      <Box
-                        ref={(ref: HTMLDivElement | null) => {
-                          if (ref) {
-                            memberHeightRefs.current['unassigned'] = ref;
-                          }
-                        }}
-                        sx={{
-                          pb: 1,
-                          minHeight: 120,
-                          display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'space-between',
-                          borderBottom: '1px solid #eee',
-                        }}
-                      >
+                    {/* Unassigned tasks - Team Planner style */}
+                    {(() => {
+                      const unassignedTasks = workPackages.filter(
+                        (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                      );
+                      const cellWidth = getColumnWidth();
+                      
+                      if (unassignedTasks.length === 0) return null;
+                      
+                      return (
                         <Box
+                          ref={(ref: HTMLDivElement | null) => {
+                            if (ref) {
+                              memberHeightRefs.current['unassigned'] = ref;
+                            }
+                          }}
                           sx={{
                             display: 'flex',
-                            alignItems: 'center',
-                            height: 40,
-                            mb: 1,
-                            fontWeight: 500,
-                            fontSize: '0.9rem',
-                            color: '#999',
+                            borderBottom: '1px solid',
+                            borderColor: 'divider',
+                            minHeight: 60,
+                            position: 'relative',
                           }}
                         >
-                          Unassigned
-                        </Box>
-
-                        <Stack spacing={0.5}>
-                          {workPackages
-                            .filter((wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date))
-                            .map((wp) => {
-                              const barPos = getBarPosition(wp);
-                              const cellWidth = getColumnWidth();
-
-                              return (
-                                <Box
-                                  key={wp.wp_uuid}
+                          {/* Day cells grid */}
+                          {dateHeaders.map((date, idx) => {
+                            const dayOfWeek = date.getDay();
+                            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                            const todayMatch = isToday(date);
+                            
+                            return (
+                              <Box
+                                key={idx}
+                                sx={{
+                                  width: cellWidth,
+                                  minWidth: cellWidth,
+                                  minHeight: 60,
+                                  p: 0.5,
+                                  borderRight: '1px solid',
+                                  borderColor: 'divider',
+                                  bgcolor: isWeekend 
+                                    ? 'grey.100' 
+                                    : todayMatch 
+                                      ? 'primary.lighter' 
+                                      : 'background.paper',
+                                  position: 'relative',
+                                }}
+                              />
+                            );
+                          })}
+                          
+                          {/* Task bars overlaid on top */}
+                          {unassignedTasks.map((wp, taskIndex) => {
+                            const barPos = getBarPosition(wp);
+                            if (!barPos) return null;
+                            
+                            const bgColor = wp.type_color || wp.status_color || '#9e9e9e';
+                            
+                            return (
+                              <Tooltip 
+                                key={wp.wp_uuid}
+                                title={`${wp.subject} - ${wp.done_ratio || 0}%`}
+                              >
+                                <Paper
+                                  elevation={1}
+                                  data-gantt-bar="true"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedWP(wp);
+                                    setDetailsDrawerOpen(true);
+                                  }}
+                                  onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                   sx={{
+                                    position: 'absolute',
+                                    top: 4 + (taskIndex * 42),
+                                    left: `calc(${barPos.left} + 4px)`,
+                                    width: `calc(${barPos.width} - 8px)`,
+                                    p: 0.75,
+                                    bgcolor: bgColor,
+                                    color: 'white',
+                                    borderRadius: 1,
+                                    cursor: 'grab',
+                                    overflow: 'visible',
+                                    minHeight: 36,
                                     display: 'flex',
-                                    alignItems: 'center',
-                                    height: 36,
-                                    position: 'relative',
-                                    borderBottom: '1px solid #f0f0f0',
-                                    overflow: 'hidden',
+                                    flexDirection: 'column',
+                                    justifyContent: 'center',
+                                    zIndex: 2,
+                                    transition: 'all 0.15s ease',
+                                    '&:hover': {
+                                      filter: 'brightness(0.9)',
+                                      transform: 'scale(1.01)',
+                                      '& .resize-handle': { opacity: 1 },
+                                    },
+                                    userSelect: 'none',
                                   }}
                                 >
-                                  {/* Grid background */}
+                                  {/* Left resize handle */}
                                   <Box
+                                    className="resize-handle"
+                                    onMouseDown={(e) => {
+                                      e.stopPropagation();
+                                      handleDragStart(e, wp, 'resize-start');
+                                    }}
                                     sx={{
                                       position: 'absolute',
+                                      left: -4,
                                       top: 0,
-                                      left: 0,
-                                      right: 0,
                                       bottom: 0,
+                                      width: 8,
+                                      cursor: 'ew-resize',
+                                      opacity: 0,
+                                      transition: 'opacity 0.2s',
                                       display: 'flex',
-                                      zIndex: 0,
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      '&:hover': { opacity: 1 },
+                                      '&::before': {
+                                        content: '""',
+                                        width: 3,
+                                        height: 16,
+                                        bgcolor: 'rgba(255,255,255,0.8)',
+                                        borderRadius: 2,
+                                      },
+                                    }}
+                                  />
+                                  <Typography
+                                    variant="caption"
+                                    sx={{
+                                      fontWeight: 600,
+                                      whiteSpace: 'nowrap',
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
                                     }}
                                   >
-                                    {dateHeaders.map((date, idx) => (
-                                      <Box
-                                        key={idx}
-                                        sx={{
-                                          width: `${cellWidth}px`,
-                                          minWidth: `${cellWidth}px`,
-                                          borderRight: '1px solid #f0f0f0',
-                                          bgcolor: isToday(date)
-                                            ? 'rgba(255, 152, 0, 0.05)'
-                                            : 'transparent',
-                                        }}
-                                      />
-                                    ))}
-                                  </Box>
-
-                                  {/* Task bar with drag and resize handles */}
-                                  {barPos && (
-                                    <Tooltip 
-                                      title={
-                                        dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
-                                          ? (() => {
-                                              const dates = getDragDisplayDates();
-                                              return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
-                                            })()
-                                          : `${wp.subject} - ${wp.done_ratio || 0}%`
-                                      }
-                                      open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
-                                    >
-                                      <Box
-                                        data-gantt-bar="true"
-                                        onClick={(e) => {
-                                          if (!dragState.isDragging) {
-                                            setSelectedWP(wp);
-                                            setDetailsDrawerOpen(true);
-                                          }
-                                        }}
-                                        sx={{
-                                          position: 'absolute',
-                                          left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
-                                            ? `${dragState.currentLeft}px` 
-                                            : barPos.left,
-                                          width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
-                                            ? `${dragState.currentWidth}px` 
-                                            : barPos.width,
-                                          height: 28,
-                                          bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
-                                          borderRadius: '4px',
-                                          cursor: dragState.isDragging ? 'grabbing' : 'grab',
-                                          display: 'flex',
-                                          alignItems: 'center',
-                                          justifyContent: 'space-between',
-                                          color: 'white',
-                                          fontSize: '0.7rem',
-                                          fontWeight: 600,
-                                          zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 5,
-                                          overflow: 'visible',
-                                          transition: dragState.isDragging ? 'none' : 'all 0.2s',
-                                          '&:hover': {
-                                            boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-                                            '& .resize-handle': {
-                                              opacity: 1,
-                                            },
-                                          },
-                                          backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.1) ${wp.done_ratio || 0}%, transparent ${wp.done_ratio || 0}%, transparent 100%)`,
-                                        }}
-                                        onMouseDown={(e) => handleDragStart(e, wp, 'move')}
-                                      >
-                                        {/* Left resize handle */}
-                                        <Box
-                                          className="resize-handle"
-                                          onMouseDown={(e) => {
-                                            e.stopPropagation();
-                                            handleDragStart(e, wp, 'resize-start');
-                                          }}
-                                          sx={{
-                                            position: 'absolute',
-                                            left: -4,
-                                            top: 0,
-                                            bottom: 0,
-                                            width: 8,
-                                            cursor: 'ew-resize',
-                                            opacity: 0,
-                                            transition: 'opacity 0.2s',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            '&:hover': {
-                                              opacity: 1,
-                                            },
-                                            '&::before': {
-                                              content: '""',
-                                              width: 3,
-                                              height: 16,
-                                              bgcolor: 'rgba(255,255,255,0.8)',
-                                              borderRadius: 2,
-                                            },
-                                          }}
-                                        />
-
-                                        {/* Bar content */}
-                                        <Typography
-                                          variant="caption"
-                                          sx={{
-                                            whiteSpace: 'nowrap',
-                                            overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
-                                            flex: 1,
-                                            px: 1,
-                                            pointerEvents: 'none',
-                                          }}
-                                        >
-                                          {wp.subject}
-                                        </Typography>
-
-                                        {/* Right resize handle */}
-                                        <Box
-                                          className="resize-handle"
-                                          onMouseDown={(e) => {
-                                            e.stopPropagation();
-                                            handleDragStart(e, wp, 'resize-end');
-                                          }}
-                                          sx={{
-                                            position: 'absolute',
-                                            right: -4,
-                                            top: 0,
-                                            bottom: 0,
-                                            width: 8,
-                                            cursor: 'ew-resize',
-                                            opacity: 0,
-                                            transition: 'opacity 0.2s',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            '&:hover': {
-                                              opacity: 1,
-                                            },
-                                            '&::before': {
-                                              content: '""',
-                                              width: 3,
-                                              height: 16,
-                                              bgcolor: 'rgba(255,255,255,0.8)',
-                                              borderRadius: 2,
-                                            },
-                                          }}
-                                        />
-                                      </Box>
-                                    </Tooltip>
+                                    {wp.wp_number && `#${wp.wp_number} `}{wp.subject}
+                                  </Typography>
+                                  {wp.type_name && (
+                                    <Typography variant="caption" sx={{ opacity: 0.85, fontSize: 10 }}>
+                                      {wp.type_name}
+                                    </Typography>
                                   )}
-                                </Box>
-                              );
-                            })}
-                        </Stack>
-                      </Box>
-                    )}
+                                  {/* Right resize handle */}
+                                  <Box
+                                    className="resize-handle"
+                                    onMouseDown={(e) => {
+                                      e.stopPropagation();
+                                      handleDragStart(e, wp, 'resize-end');
+                                    }}
+                                    sx={{
+                                      position: 'absolute',
+                                      right: -4,
+                                      top: 0,
+                                      bottom: 0,
+                                      width: 8,
+                                      cursor: 'ew-resize',
+                                      opacity: 0,
+                                      transition: 'opacity 0.2s',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      '&:hover': { opacity: 1 },
+                                      '&::before': {
+                                        content: '""',
+                                        width: 3,
+                                        height: 16,
+                                        bgcolor: 'rgba(255,255,255,0.8)',
+                                        borderRadius: 2,
+                                      },
+                                    }}
+                                  />
+                                </Paper>
+                              </Tooltip>
+                            );
+                          })}
+                        </Box>
+                      );
+                    })()}
                   </Stack>
                 </Box>
               </Box>
