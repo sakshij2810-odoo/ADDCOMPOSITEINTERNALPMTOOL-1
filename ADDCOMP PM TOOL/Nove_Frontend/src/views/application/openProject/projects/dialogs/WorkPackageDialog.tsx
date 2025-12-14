@@ -379,7 +379,6 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     const targetProject = selectedProject || project;
     
     try {
-      // First, save the work package with "In Approval" status
       const inApprovalStatus = statuses.find(s => s.name === 'In Approval');
       const payloadWithStatus = {
         ...pendingPayload,
@@ -393,10 +392,11 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         savedWpId = workPackage.id;
       } else {
         const createResult = await openProjectService.createWorkPackage(targetProject!.project_uuid, payloadWithStatus);
-        savedWpId = createResult?.data?.id;
+        if (createResult?.success && createResult.data) {
+          savedWpId = createResult.data.id;
+        }
       }
       
-      // Then create an approval request
       if (savedWpId && formData.assigned_to_uuid && user?.user_uuid) {
         try {
           await openProjectService.checkAndRequestApproval({
@@ -412,6 +412,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         } catch (approvalErr) {
           console.error('Failed to create approval request:', approvalErr);
         }
+      } else if (!savedWpId) {
+        console.warn('Work package created but ID not returned - approval request not created');
       }
       
       setToast({
