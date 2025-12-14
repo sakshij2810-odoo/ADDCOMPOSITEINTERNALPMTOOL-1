@@ -26,6 +26,7 @@ export interface Project {
   is_favourite?: boolean;
   member_emails?: string[];
   member_uuids?: string[];
+  google_sync_enabled?: boolean;
 }
 
 export interface ProjectMember {
