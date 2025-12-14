@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import Grid from '@mui/material/Unstable_Grid2';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useAuthContext } from 'src/auth/hooks';
 import {
@@ -65,39 +67,36 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Row 2: Progress + QuickActions (4 cols) | Priority Tasks (8 cols) */}
-        <Grid xs={12} md={6}>
-          <Grid container spacing={3}>
-            <Grid xs={12}>
-              <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
-            </Grid>
-            <Grid xs={12}>
-              <QuickActions timeLoggedToday={data?.timeLoggedToday || 0} />
-            </Grid>
-          </Grid>
+        {/* Row 2: Progress + QuickActions (5 cols) | Priority Tasks (7 cols) */}
+        <Grid xs={12} md={5}>
+          <Stack spacing={3} sx={{ height: '100%' }}>
+            <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
+            <QuickActions timeLoggedToday={data?.timeLoggedToday || 0} />
+          </Stack>
         </Grid>
-        <Grid xs={12} md={6}>
+        <Grid xs={12} md={7}>
           <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
         </Grid>
 
-        {/* Row 3: Left (9 cols) - All Tasks + 3 cards | Right (3 cols) - Activity Timeline */}
+        {/* Row 3: All Tasks (full width of left section) */}
         <Grid xs={12} md={9}>
-          <Grid container spacing={3}>
-            <Grid xs={12} md={12}>
-              <TodayAllTasks tasks={data?.todaysTasks || []} loading={loading} />
-            </Grid>
-            <Grid xs={12} md={4}>
-              <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
-            </Grid>
-            <Grid xs={12} md={4}>
-              <WeeklyHoursChart data={data?.weeklyHours || []} loading={loading} />
-            </Grid>
-            <Grid xs={12} md={4}>
-              <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
-            </Grid>
-          </Grid>
+          <TodayAllTasks tasks={data?.todaysTasks || []} loading={loading} />
         </Grid>
-        <Grid xs={12} md={3}>
+        <Grid xs={12} md={3} sx={{ display: { xs: 'none', md: 'block' } }}>
+          {/* Placeholder for alignment */}
+        </Grid>
+
+        {/* Row 4: 3 small cards + Activity Timeline */}
+        <Grid xs={12} sm={6} md={3}>
+          <WeeklyHoursChart data={data?.weeklyHours || []} loading={loading} />
+        </Grid>
+        <Grid xs={12} sm={6} md={3}>
+          <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
+        </Grid>
+        <Grid xs={12} sm={6} md={3}>
+          <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
+        </Grid>
+        <Grid xs={12} sm={6} md={3}>
           <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
         </Grid>
       </Grid>
