@@ -74,6 +74,7 @@ app.use("/api/v1/openproject", require("./routes/openProject"));
 app.use("/api/v1/availability", require("./routes/availability"));
 app.use("/api/v1/approval-workflow", require("./routes/approvalWorkflow"));
 app.use("/api/v1/notification-events", require("./routes/notifications"));
+app.use("/api/v1/dashboard", require("./routes/dashboard"));
 
 app.use(errorHandler);
 
