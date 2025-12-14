@@ -29,8 +29,7 @@ import type { NotificationItemProps } from './notification-item';
 import { useSocketContext } from 'src/providers';
 import { ChatNotification } from './ChatNotification';
 import { openProjectService } from 'src/services/openProjectService';
-import { useSelector } from 'react-redux';
-import { selectAuthenticatedUser } from 'src/store/slices/authSlice';
+import { useAuthContext } from 'src/auth/hooks';
 import { fToNow } from 'src/utils/format-time';
 
 // ----------------------------------------------------------------------
@@ -55,7 +54,7 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
   const drawer = useBoolean();
 
   const { notifications: chatNotifications } = useSocketContext();
-  const currentUser = useSelector(selectAuthenticatedUser);
+  const { user: currentUser } = useAuthContext();
   
   const [approvalNotifications, setApprovalNotifications] = useState<ApprovalNotification[]>([]);
   const [loading, setLoading] = useState(false);
