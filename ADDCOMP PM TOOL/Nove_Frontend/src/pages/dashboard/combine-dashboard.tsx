@@ -304,3 +304,5 @@ export function OverviewAppView() {
     </DashboardContent>
   );
 }
+
+export default OverviewAppView;
