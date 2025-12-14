@@ -45,6 +45,17 @@ Assignee dropdowns in work packages **must show only project members**, not all 
 - Popovers (WorkpackageAssigneePopover) require `projectUuid` prop for correct filtering
 - Cache is invalidated after successful assignment to reflect newly added members
 
+#### Availability-Aware Task Assignment (NEW)
+
+The system now includes availability checking before task assignment:
+- **WorkpackageAssigneePopover** checks conflicts before assignment via `checkAvailability` prop
+- Pass `startDate`, `dueDate`, `wpId`, `projectId`, `wpSubject` for full conflict detection
+- Shows `AssignmentConflictModal` when conflicts are detected (weekends, holidays, leave)
+- Users can "Assign Anyway" (force), "Request Approval", or "Cancel"
+- Backend APIs: `/api/v1/availability`, `/api/v1/approval-workflow`, `/api/v1/notification-events`
+- Frontend components: `AvailabilityBadge`, `AssignmentConflictModal` in `src/components/availability/`
+- Database tables: `op_availability_windows`, `op_public_holidays`, `op_assignment_rules`, `op_assignment_approval_requests`, `op_notification_events`, `op_calendar_sync_tokens`, `op_user_calendar_settings`
+
 #### Time Tracking Timer Pattern (CRITICAL)
 
 The time tracking timer persists in localStorage during navigation:
