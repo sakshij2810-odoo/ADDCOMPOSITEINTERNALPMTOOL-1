@@ -18,6 +18,10 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemAvatar from '@mui/material/ListItemAvatar';
 import ListItemText from '@mui/material/ListItemText';
 import Chip from '@mui/material/Chip';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
@@ -30,7 +34,7 @@ import { useSocketContext } from 'src/providers';
 import { ChatNotification } from './ChatNotification';
 import { openProjectService } from 'src/services/openProjectService';
 import { useAuthContext } from 'src/auth/hooks';
-import { fToNow } from 'src/utils/format-time';
+import { fToNow, fDateTime } from 'src/utils/format-time';
 
 // ----------------------------------------------------------------------
 
@@ -58,6 +62,8 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
   
   const [approvalNotifications, setApprovalNotifications] = useState<ApprovalNotification[]>([]);
   const [loading, setLoading] = useState(false);
+  const [selectedNotification, setSelectedNotification] = useState<ApprovalNotification | null>(null);
+  const detailDialog = useBoolean();
 
   const fetchApprovalNotifications = useCallback(async () => {
     if (!currentUser?.user_uuid) return;
@@ -135,6 +141,37 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
     }
   };
 
+  const handleNotificationClick = async (notification: ApprovalNotification) => {
+    setSelectedNotification(notification);
+    detailDialog.onTrue();
+    
+    if (!notification.is_read && currentUser?.user_uuid) {
+      try {
+        await openProjectService.markNotificationsRead(currentUser.user_uuid, [notification.notification_uuid]);
+        setApprovalNotifications(prev => 
+          prev.map(n => n.notification_uuid === notification.notification_uuid ? { ...n, is_read: true } : n)
+        );
+      } catch (error) {
+        console.error('Failed to mark notification as read:', error);
+      }
+    }
+  };
+
+  const getEventTypeLabel = (eventType: string): string => {
+    switch (eventType) {
+      case 'approval_requested':
+        return 'Approval Requested';
+      case 'approval_granted':
+        return 'Approval Granted';
+      case 'approval_rejected':
+        return 'Approval Rejected';
+      case 'assignment_completed':
+        return 'Assignment Completed';
+      default:
+        return eventType.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+  };
+
   const renderHead = (
     <Stack direction="row" alignItems="center" sx={{ py: 2, pl: 2.5, pr: 1, minHeight: 68 }}>
       <Typography variant="h6" sx={{ flexGrow: 1 }}>
@@ -167,10 +204,11 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
       {approvalNotifications.map((notification) => (
         <ListItemButton
           key={notification.notification_uuid}
+          onClick={() => handleNotificationClick(notification)}
           sx={{
             py: 1.5,
             px: 2.5,
-            ...(notification.is_read && {
+            ...(!notification.is_read && {
               bgcolor: 'action.selected',
             }),
           }}
@@ -286,6 +324,130 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
           </Button>
         </Box>
       </Drawer>
+
+      <Dialog
+        open={detailDialog.value}
+        onClose={detailDialog.onFalse}
+        maxWidth="sm"
+        fullWidth
+      >
+        {selectedNotification && (
+          <>
+            <DialogTitle>
+              <Stack direction="row" alignItems="center" spacing={2}>
+                <Avatar sx={{ bgcolor: `${getNotificationColor(selectedNotification.event_type)}.lighter`, width: 48, height: 48 }}>
+                  <Iconify 
+                    icon={getNotificationIcon(selectedNotification.event_type)} 
+                    color={`${getNotificationColor(selectedNotification.event_type)}.main`}
+                    width={28}
+                  />
+                </Avatar>
+                <Box sx={{ flex: 1 }}>
+                  <Typography variant="h6">{selectedNotification.title}</Typography>
+                  <Chip 
+                    size="small" 
+                    label={getEventTypeLabel(selectedNotification.event_type)} 
+                    color={getNotificationColor(selectedNotification.event_type)}
+                    sx={{ mt: 0.5 }}
+                  />
+                </Box>
+                <IconButton onClick={detailDialog.onFalse} sx={{ alignSelf: 'flex-start' }}>
+                  <Iconify icon="mingcute:close-line" />
+                </IconButton>
+              </Stack>
+            </DialogTitle>
+            <DialogContent dividers>
+              <Stack spacing={2}>
+                <Box>
+                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                    Message
+                  </Typography>
+                  <Typography variant="body1">
+                    {selectedNotification.message}
+                  </Typography>
+                </Box>
+                
+                <Box>
+                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                    Date & Time
+                  </Typography>
+                  <Typography variant="body2">
+                    {fDateTime(selectedNotification.created_at)}
+                  </Typography>
+                  <Typography variant="caption" color="text.disabled">
+                    {fToNow(selectedNotification.created_at)}
+                  </Typography>
+                </Box>
+
+                {selectedNotification.data && Object.keys(selectedNotification.data).length > 0 && (
+                  <Box>
+                    <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                      Details
+                    </Typography>
+                    <Stack spacing={1}>
+                      {selectedNotification.data.work_package_subject && (
+                        <Stack direction="row" spacing={1}>
+                          <Typography variant="body2" color="text.secondary" sx={{ minWidth: 120 }}>
+                            Work Package:
+                          </Typography>
+                          <Typography variant="body2">
+                            {selectedNotification.data.work_package_subject}
+                          </Typography>
+                        </Stack>
+                      )}
+                      {selectedNotification.data.project_name && (
+                        <Stack direction="row" spacing={1}>
+                          <Typography variant="body2" color="text.secondary" sx={{ minWidth: 120 }}>
+                            Project:
+                          </Typography>
+                          <Typography variant="body2">
+                            {selectedNotification.data.project_name}
+                          </Typography>
+                        </Stack>
+                      )}
+                      {selectedNotification.data.assignee_name && (
+                        <Stack direction="row" spacing={1}>
+                          <Typography variant="body2" color="text.secondary" sx={{ minWidth: 120 }}>
+                            Assignee:
+                          </Typography>
+                          <Typography variant="body2">
+                            {selectedNotification.data.assignee_name}
+                          </Typography>
+                        </Stack>
+                      )}
+                      {selectedNotification.data.requester_name && (
+                        <Stack direction="row" spacing={1}>
+                          <Typography variant="body2" color="text.secondary" sx={{ minWidth: 120 }}>
+                            Requested By:
+                          </Typography>
+                          <Typography variant="body2">
+                            {selectedNotification.data.requester_name}
+                          </Typography>
+                        </Stack>
+                      )}
+                      {selectedNotification.data.reason && (
+                        <Stack direction="row" spacing={1}>
+                          <Typography variant="body2" color="text.secondary" sx={{ minWidth: 120 }}>
+                            Reason:
+                          </Typography>
+                          <Typography variant="body2">
+                            {selectedNotification.data.reason}
+                          </Typography>
+                        </Stack>
+                      )}
+                    </Stack>
+                  </Box>
+                )}
+              </Stack>
+            </DialogContent>
+            <DialogActions>
+              <Button variant="outlined" color="inherit" onClick={detailDialog.onFalse}>
+                Close
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </>
   );
 }

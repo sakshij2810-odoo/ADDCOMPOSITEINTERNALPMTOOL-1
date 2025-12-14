@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Container, Stack, Typography, Box, Alert, Card, CardContent } from '@mui/material';
 import { Assignment as WorkPackagesIcon, Build as BuildIcon } from '@mui/icons-material';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -6,6 +6,7 @@ import { WorkPackagesTab } from '../projects/tabs/WorkPackagesTab';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
 import { MODULE_KEYS } from 'src/constants/enums';
 import { Iconify } from 'src/components/iconify';
+import { WorkPackageDialog } from '../projects/dialogs/WorkPackageDialog';
 
 export type WorkPackageViewType = 
   | 'all' 
@@ -98,6 +99,19 @@ const VIEW_CONFIG: Record<WorkPackageViewType, {
 export const WorkPackagesView: React.FC<WorkPackagesViewProps> = ({ viewType = 'all' }) => {
   const config = VIEW_CONFIG[viewType];
   const isImplemented = config.isImplemented !== false;
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleCreateClick = () => {
+    setCreateDialogOpen(true);
+  };
+
+  const handleDialogClose = (success?: boolean) => {
+    setCreateDialogOpen(false);
+    if (success) {
+      setRefreshKey(prev => prev + 1);
+    }
+  };
   
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
@@ -114,7 +128,7 @@ export const WorkPackagesView: React.FC<WorkPackagesViewProps> = ({ viewType = '
               isImplemented ? (
                 <ButtonWithWriteAccess
                   module={MODULE_KEYS.USERS}
-                  onClick={() => {}}
+                  onClick={handleCreateClick}
                   variant="contained"
                   startIcon={<Iconify icon="mingcute:add-line" />}
                 >
@@ -139,6 +153,7 @@ export const WorkPackagesView: React.FC<WorkPackagesViewProps> = ({ viewType = '
 
         {isImplemented ? (
           <WorkPackagesTab 
+            key={refreshKey}
             isGlobalView={true} 
             viewType={viewType}
             viewTypeFilter={config.viewTypeFilter}
@@ -167,6 +182,12 @@ export const WorkPackagesView: React.FC<WorkPackagesViewProps> = ({ viewType = '
           </Card>
         )}
       </Stack>
+
+      <WorkPackageDialog
+        open={createDialogOpen}
+        onClose={handleDialogClose}
+        isGlobalView={true}
+      />
     </Container>
   );
 };

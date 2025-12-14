@@ -56,6 +56,7 @@ import { Drawer } from '@mui/material';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { WorkPackageDrawer } from '../drawer/WorkPackageDrawer';
 import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
+import { Iconify } from 'src/components/iconify';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -141,6 +142,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [unassignedTasks, setUnassignedTasks] = useState<WorkPackage[]>([]);
   const [selectedTasksForAssign, setSelectedTasksForAssign] = useState<string[]>([]);
   const [assignLoading, setAssignLoading] = useState(false);
+  const [createWpFromAssignDialogOpen, setCreateWpFromAssignDialogOpen] = useState(false);
   
   // Availability Conflict Modal State
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
@@ -2120,21 +2122,54 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           </TableContainer>
         </DialogContent>
 
-        <DialogActions sx={{ px: 2, py: 1.5 }}>
+        <DialogActions sx={{ px: 2, py: 1.5, justifyContent: 'space-between' }}>
           <Button
-            variant="contained"
+            variant="outlined"
             color="primary"
-            disabled={selectedTasksForAssign.length === 0 || assignLoading}
-            onClick={handleAssignTasks}
-            startIcon={assignLoading ? <CircularProgress size={16} /> : null}
+            onClick={() => setCreateWpFromAssignDialogOpen(true)}
+            startIcon={<Iconify icon="solar:add-circle-bold" width={20} />}
           >
-            {assignLoading ? 'Assigning...' : `Select (${selectedTasksForAssign.length})`}
+            Create Work Package
           </Button>
-          <Button variant="outlined" color="inherit" onClick={() => setAssignDialogOpen(false)}>
-            Close
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="contained"
+              color="primary"
+              disabled={selectedTasksForAssign.length === 0 || assignLoading}
+              onClick={handleAssignTasks}
+              startIcon={assignLoading ? <CircularProgress size={16} /> : null}
+            >
+              {assignLoading ? 'Assigning...' : `Select (${selectedTasksForAssign.length})`}
+            </Button>
+            <Button variant="outlined" color="inherit" onClick={() => setAssignDialogOpen(false)}>
+              Close
+            </Button>
+          </Stack>
         </DialogActions>
       </Dialog>
+
+      {/* Create Work Package Dialog from Assign Dialog */}
+      {project && (
+        <WorkPackageDialog
+          open={createWpFromAssignDialogOpen}
+          onClose={(created) => {
+            setCreateWpFromAssignDialogOpen(false);
+            if (created) {
+              fetchGanttData();
+              if (project?.project_uuid) {
+                openProjectService.getWorkPackages(project.project_uuid, { limit: 100 }).then((res) => {
+                  if (res?.success) {
+                    const unassigned = res.data?.filter((wp: WorkPackage) => !wp.assigned_to_uuid) || [];
+                    setUnassignedTasks(unassigned);
+                  }
+                });
+              }
+            }
+          }}
+          project={project}
+          defaultAssignee={assignTargetMember?.user_uuid}
+        />
+      )}
 
       {/* Availability Conflict Modal */}
       <AssignmentConflictModal
