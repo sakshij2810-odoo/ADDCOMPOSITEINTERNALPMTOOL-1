@@ -14,6 +14,9 @@ import {
   UpcomingDeadlinesCard,
   QuickActions,
   TodayWelcome,
+  TodayListCard,
+  WeeklySchedule,
+  QuickActionInput,
 } from '../today-dashboard';
 import {
   fetchTodaySummary,
@@ -64,26 +67,54 @@ export function OverviewAppView() {
           />
         </Grid>
 
+        <Grid xs={12}>
+          <QuickActionInput />
+        </Grid>
+
         <Grid xs={12} md={8}>
-          <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
+          <Grid container spacing={3}>
+            <Grid xs={12} md={7}>
+              <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
+            </Grid>
+
+            <Grid xs={12} md={5}>
+              <StreakTracker streak={data?.streak || 0} loading={loading} />
+            </Grid>
+
+            <Grid xs={12}>
+              <TodayListCard
+                tasks={data?.todaysTasks || []}
+                loading={loading}
+              />
+            </Grid>
+
+            <Grid xs={12}>
+              <TopPriorityTasks
+                tasks={data?.topPriorityTasks || []}
+                loading={loading}
+              />
+            </Grid>
+          </Grid>
         </Grid>
 
         <Grid xs={12} md={4}>
-          <StreakTracker streak={data?.streak || 0} loading={loading} />
-        </Grid>
+          <Grid container spacing={3}>
+            <Grid xs={12}>
+              <WeeklySchedule
+                deadlines={data?.upcomingDeadlines || []}
+                todaysTasks={data?.todaysTasks || []}
+                currentDate={data?.currentDate || new Date().toISOString().split('T')[0]}
+                loading={loading}
+              />
+            </Grid>
 
-        <Grid xs={12} md={6}>
-          <TopPriorityTasks
-            tasks={data?.topPriorityTasks || []}
-            loading={loading}
-          />
-        </Grid>
-
-        <Grid xs={12} md={6}>
-          <TodayActivityTimeline
-            activities={data?.todaysActivities || []}
-            loading={loading}
-          />
+            <Grid xs={12}>
+              <TodayActivityTimeline
+                activities={data?.todaysActivities || []}
+                loading={loading}
+              />
+            </Grid>
+          </Grid>
         </Grid>
 
         <Grid xs={12}>

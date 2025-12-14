@@ -5,3 +5,6 @@ export { TodayActivityTimeline } from './TodayActivityTimeline';
 export { TaskDistributionChart, WeeklyHoursChart } from './TodayCharts';
 export { StreakTracker, UpcomingDeadlinesCard, QuickActions } from './UniqueFeatures';
 export { TodayWelcome } from './TodayWelcome';
+export { TodayListCard } from './TodayListCard';
+export { WeeklySchedule } from './WeeklySchedule';
+export { QuickActionInput } from './QuickActionInput';
