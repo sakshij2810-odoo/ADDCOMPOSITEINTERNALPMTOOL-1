@@ -125,59 +125,78 @@ export interface ApiResponse<T> {
 
 class OpenProjectService {
   private api: AxiosInstance;
+  private availabilityApi: AxiosInstance;
+  private approvalApi: AxiosInstance;
+  private notificationApi: AxiosInstance;
   private baseURL: string;
 
-  constructor() {
-    this.baseURL = `${CONFIG.serverBaseUrl}/api/v1/openproject`;
-
-    this.api = axios.create({
-      baseURL: this.baseURL,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    this.api.interceptors.request.use(
+  private setupInterceptors(apiInstance: AxiosInstance, logPrefix: string) {
+    apiInstance.interceptors.request.use(
       (config) => {
         const token = localStorage.getItem('jwt_access_token');
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
-        console.log(`📡 [OPENPROJECT API] ${config.method?.toUpperCase()} ${config.url}`);
-        console.log(`📡 [OPENPROJECT API] Token present: ${token ? 'YES ✅' : 'NO ❌'}`);
+        console.log(`📡 [${logPrefix}] ${config.method?.toUpperCase()} ${config.url}`);
         return config;
       },
       (error) => {
-        console.error('❌ [OPENPROJECT API] Request error:', error);
+        console.error(`❌ [${logPrefix}] Request error:`, error);
         return Promise.reject(error);
       }
     );
 
-    this.api.interceptors.response.use(
+    apiInstance.interceptors.response.use(
       (response) => {
-        console.log(`✅ [OPENPROJECT API] Response:`, response.data);
+        console.log(`✅ [${logPrefix}] Response:`, response.data);
         return response;
       },
       (error) => {
         console.error(
-          '❌ [OPENPROJECT API] Response error:',
+          `❌ [${logPrefix}] Response error:`,
           error.response?.data || error.message
         );
         
-        // Handle expired token (403 Forbidden with token error)
         if (error.response?.status === 403 && 
             (error.response?.data?.error?.code === 'FORBIDDEN' || 
              error.response?.data?.error?.message?.includes('token'))) {
-          console.warn('🔐 [OPENPROJECT API] Token expired or invalid, clearing session');
+          console.warn(`🔐 [${logPrefix}] Token expired or invalid, clearing session`);
           localStorage.removeItem('jwt_access_token');
           localStorage.removeItem('user_info');
-          // Redirect to login
           window.location.href = '/auth/jwt/sign-in?returnTo=/openProject/gantt';
         }
         
         return Promise.reject(error);
       }
     );
+  }
+
+  constructor() {
+    this.baseURL = `${CONFIG.serverBaseUrl}/api/v1/openproject`;
+
+    this.api = axios.create({
+      baseURL: this.baseURL,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    this.setupInterceptors(this.api, 'OPENPROJECT API');
+
+    this.availabilityApi = axios.create({
+      baseURL: `${CONFIG.serverBaseUrl}/api/v1/availability`,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    this.setupInterceptors(this.availabilityApi, 'AVAILABILITY API');
+
+    this.approvalApi = axios.create({
+      baseURL: `${CONFIG.serverBaseUrl}/api/v1/approval-workflow`,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    this.setupInterceptors(this.approvalApi, 'APPROVAL API');
+
+    this.notificationApi = axios.create({
+      baseURL: `${CONFIG.serverBaseUrl}/api/v1/notification-events`,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    this.setupInterceptors(this.notificationApi, 'NOTIFICATION API');
   }
 
   async getProjects(params?: {
@@ -692,6 +711,114 @@ class OpenProjectService {
 
   async getGoogleSyncLog(params?: { entity_type?: string; entity_id?: number; limit?: number }): Promise<ApiResponse<{ logs: any[] }>> {
     const response = await this.api.get('/google-sync/sync-log', { params });
+    return response.data;
+  }
+
+  // Availability API
+  async checkUserAvailability(userUuid: string, date: string): Promise<ApiResponse<{
+    isAvailable: boolean;
+    reason?: string;
+    type?: string;
+    details?: any;
+  }>> {
+    const response = await this.availabilityApi.get(`/check/${userUuid}`, { params: { date } });
+    return response.data;
+  }
+
+  async checkAssignmentConflicts(assigneeUuid: string, startDate?: string, dueDate?: string): Promise<ApiResponse<{
+    hasConflicts: boolean;
+    conflicts: Array<{
+      date: string;
+      type: 'weekend' | 'holiday' | 'leave';
+      reason: string;
+    }>;
+  }>> {
+    const response = await this.availabilityApi.post('/check-assignment-conflicts', {
+      assigneeUuid,
+      startDate,
+      dueDate,
+    });
+    return response.data;
+  }
+
+  // Approval Workflow API
+  async checkAndRequestApproval(data: {
+    workPackageId: number;
+    projectId?: number;
+    assigneeUuid: string;
+    requesterUuid: string;
+    requesterName: string;
+    startDate?: string;
+    dueDate?: string;
+    forceAssign?: boolean;
+  }): Promise<ApiResponse<{
+    assigned: boolean;
+    conflicts: Array<{ date: string; type: string; reason: string }>;
+    approvalRequired: boolean;
+    approvalRequest?: any;
+    warning?: string;
+  }>> {
+    const response = await this.approvalApi.post('/check-and-request', data);
+    return response.data;
+  }
+
+  async getPendingApprovals(userUuid: string): Promise<ApiResponse<{
+    requests: any[];
+    count: number;
+  }>> {
+    const response = await this.approvalApi.get(`/pending/${userUuid}`);
+    return response.data;
+  }
+
+  async getMyApprovalRequests(userUuid: string, options?: { status?: string; limit?: number; offset?: number }): Promise<ApiResponse<{
+    requests: any[];
+    count: number;
+  }>> {
+    const response = await this.approvalApi.get(`/my-requests/${userUuid}`, { params: options });
+    return response.data;
+  }
+
+  async getApprovalStats(userUuid: string): Promise<ApiResponse<{
+    pending: number;
+    approved: number;
+    rejected: number;
+    expired: number;
+  }>> {
+    const response = await this.approvalApi.get(`/stats/${userUuid}`);
+    return response.data;
+  }
+
+  async approveRequest(requestUuid: string, approverUuid: string, approverName: string): Promise<ApiResponse<any>> {
+    const response = await this.approvalApi.post(`/approve/${requestUuid}`, { approverUuid, approverName });
+    return response.data;
+  }
+
+  async rejectRequest(requestUuid: string, rejecterUuid: string, rejecterName: string, reason?: string): Promise<ApiResponse<any>> {
+    const response = await this.approvalApi.post(`/reject/${requestUuid}`, { rejecterUuid, rejecterName, reason });
+    return response.data;
+  }
+
+  async cancelApprovalRequest(requestUuid: string, cancellerUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.approvalApi.post(`/cancel/${requestUuid}`, { cancellerUuid });
+    return response.data;
+  }
+
+  // Notification Events API
+  async getNotifications(userUuid: string, options?: { unreadOnly?: boolean; limit?: number; offset?: number }): Promise<ApiResponse<{
+    notifications: any[];
+    count: number;
+  }>> {
+    const response = await this.notificationApi.get(`/user/${userUuid}`, { params: options });
+    return response.data;
+  }
+
+  async getUnreadNotificationCount(userUuid: string): Promise<ApiResponse<{ count: number }>> {
+    const response = await this.notificationApi.get(`/unread-count/${userUuid}`);
+    return response.data;
+  }
+
+  async markNotificationsRead(userUuid: string, notificationIds: string[]): Promise<ApiResponse<{ updated: number }>> {
+    const response = await this.notificationApi.post('/mark-read', { userUuid, notificationIds });
     return response.data;
   }
 }

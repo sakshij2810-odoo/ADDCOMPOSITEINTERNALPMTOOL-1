@@ -70,6 +70,9 @@ app.use("/api/v1/google-calendar", require("./routes/googleCalendar"));
 app.use("/api/v1/google-sync", require("./routes/googleSync"));
 app.use("/api/v1/openproject/google-sync", require("./routes/googleSync"));
 app.use("/api/v1/openproject", require("./routes/openProject"));
+app.use("/api/v1/availability", require("./routes/availability"));
+app.use("/api/v1/approval-workflow", require("./routes/approvalWorkflow"));
+app.use("/api/v1/notification-events", require("./routes/notifications"));
 
 app.use(errorHandler);
 

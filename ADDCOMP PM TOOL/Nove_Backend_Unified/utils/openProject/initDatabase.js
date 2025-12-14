@@ -12,6 +12,7 @@ async function initializeOpenProjectDatabase() {
   try {
     const schemaPath = path.join(__dirname, '../../db/openproject_schema.sql');
     const seedPath = path.join(__dirname, '../../db/openproject_seed.sql');
+    const availabilitySchemaPath = path.join(__dirname, '../../db/availability_schema.sql');
     
     const schemaSQL = await fs.readFile(schemaPath, 'utf-8');
     console.log('✅ [OPENPROJECT] Schema SQL loaded');
@@ -24,6 +25,21 @@ async function initializeOpenProjectDatabase() {
     
     await pool.query(seedSQL);
     console.log('✅ [OPENPROJECT] Seed data loaded successfully');
+
+    try {
+      const availabilitySQL = await fs.readFile(availabilitySchemaPath, 'utf-8');
+      console.log('✅ [AVAILABILITY] Schema SQL loaded');
+      await pool.query(availabilitySQL);
+      console.log('✅ [AVAILABILITY] Schema created successfully');
+    } catch (availErr) {
+      if (availErr.code === 'ENOENT') {
+        console.log('ℹ️  [AVAILABILITY] Schema file not found, skipping');
+      } else if (availErr.message && availErr.message.includes('already exists')) {
+        console.log('ℹ️  [AVAILABILITY] Schema already initialized');
+      } else {
+        console.error('⚠️  [AVAILABILITY] Schema initialization warning:', availErr.message);
+      }
+    }
     
     const result = await pool.query(`
       SELECT 

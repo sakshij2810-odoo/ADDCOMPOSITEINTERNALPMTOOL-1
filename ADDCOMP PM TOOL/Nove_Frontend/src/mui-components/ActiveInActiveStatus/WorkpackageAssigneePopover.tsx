@@ -11,20 +11,29 @@ import {
   ListItemText,
   Avatar,
   CircularProgress,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 import { Check as CheckIcon, Person as PersonIcon } from '@mui/icons-material';
 import { openProjectService, ProjectMember } from 'src/services/openProjectService';
+import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
 
 interface WorkpackageAssigneePopoverProps {
   assignedToUuid: string | undefined;
   assignedToName: string;
   assignedToPhoto?: string | null;
   wpIdentifier: string | number;
+  wpId?: number;
+  projectId?: number;
   projectUuid: string;
+  startDate?: string;
+  dueDate?: string;
+  wpSubject?: string;
   size?: 'small' | 'medium' | 'large';
   onChange?: (userUuid: string, userName: string) => void;
   onSuccess?: () => void;
   disabled?: boolean;
+  checkAvailability?: boolean;
 }
 
 const membersCache: Record<string, ProjectMember[]> = {};
@@ -34,11 +43,17 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
   assignedToName,
   assignedToPhoto,
   wpIdentifier,
+  wpId,
+  projectId,
   projectUuid,
+  startDate,
+  dueDate,
+  wpSubject,
   size = 'medium',
   onChange,
   onSuccess,
   disabled = false,
+  checkAvailability = true,
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [search, setSearch] = useState('');
@@ -46,6 +61,15 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
   const fetchedRef = useRef(false);
+
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
+  const [pendingMember, setPendingMember] = useState<ProjectMember | null>(null);
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'info' | 'warning' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'info',
+  });
 
   const sizeStyles = useMemo(() => ({
     small: {
@@ -109,11 +133,20 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
     return name.slice(0, 2).toUpperCase();
   };
 
-  const handleSelect = async (selectedMember: ProjectMember | null) => {
-    const newUuid = selectedMember?.user_uuid || null;
-    const currentUuid = assignedToUuid || null;
-    if (newUuid === currentUuid || updating) return;
+  const getUserInfo = () => {
+    try {
+      const userInfo = localStorage.getItem('user_info');
+      if (userInfo) {
+        return JSON.parse(userInfo);
+      }
+    } catch (e) {
+      console.error('Failed to parse user info:', e);
+    }
+    return null;
+  };
 
+  const performAssignment = async (memberToAssign: ProjectMember | null) => {
+    const newUuid = memberToAssign?.user_uuid || null;
     setUpdating(true);
     try {
       const response = await openProjectService.updateWorkPackage(wpIdentifier.toString(), {
@@ -121,16 +154,110 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
       });
 
       if (response.success) {
-        const newName = selectedMember?.full_name || '';
+        const newName = memberToAssign?.full_name || '';
         delete membersCache[projectUuid];
         onChange?.(newUuid || '', newName);
         onSuccess?.();
         handleClose();
+        setSnackbar({ open: true, message: 'Assignee updated successfully', severity: 'success' });
       }
     } catch (error) {
       console.error('Failed to update work package assignee:', error);
+      setSnackbar({ open: true, message: 'Failed to update assignee', severity: 'error' });
     } finally {
       setUpdating(false);
+    }
+  };
+
+  const handleSelect = async (selectedMember: ProjectMember | null) => {
+    const newUuid = selectedMember?.user_uuid || null;
+    const currentUuid = assignedToUuid || null;
+    if (newUuid === currentUuid || updating) return;
+
+    if (!selectedMember || !checkAvailability || (!startDate && !dueDate)) {
+      await performAssignment(selectedMember);
+      return;
+    }
+
+    setUpdating(true);
+    try {
+      const conflictResponse = await openProjectService.checkAssignmentConflicts(
+        selectedMember.user_uuid,
+        startDate,
+        dueDate
+      );
+
+      if (conflictResponse.success && conflictResponse.data?.hasConflicts) {
+        setPendingMember(selectedMember);
+        setConflicts(conflictResponse.data.conflicts);
+        setConflictModalOpen(true);
+        handleClose();
+      } else {
+        await performAssignment(selectedMember);
+      }
+    } catch (error) {
+      console.error('Failed to check availability:', error);
+      await performAssignment(selectedMember);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleAssignAnyway = async () => {
+    if (!pendingMember) return;
+
+    const userInfo = getUserInfo();
+    const numericWpId = wpId || (typeof wpIdentifier === 'number' ? wpIdentifier : parseInt(wpIdentifier.toString(), 10));
+
+    const response = await openProjectService.checkAndRequestApproval({
+      workPackageId: numericWpId,
+      projectId,
+      assigneeUuid: pendingMember.user_uuid,
+      requesterUuid: userInfo?.user_uuid || '',
+      requesterName: userInfo?.full_name || userInfo?.name || 'Unknown',
+      startDate,
+      dueDate,
+      forceAssign: true,
+    });
+
+    if (response.success && response.data?.assigned) {
+      delete membersCache[projectUuid];
+      onChange?.(pendingMember.user_uuid, pendingMember.full_name || '');
+      onSuccess?.();
+      setSnackbar({ open: true, message: 'Task assigned despite conflicts', severity: 'warning' });
+    }
+  };
+
+  const handleRequestApproval = async () => {
+    if (!pendingMember) return;
+
+    const userInfo = getUserInfo();
+    const numericWpId = wpId || (typeof wpIdentifier === 'number' ? wpIdentifier : parseInt(wpIdentifier.toString(), 10));
+
+    const response = await openProjectService.checkAndRequestApproval({
+      workPackageId: numericWpId,
+      projectId,
+      assigneeUuid: pendingMember.user_uuid,
+      requesterUuid: userInfo?.user_uuid || '',
+      requesterName: userInfo?.full_name || userInfo?.name || 'Unknown',
+      startDate,
+      dueDate,
+      forceAssign: false,
+    });
+
+    if (response.success) {
+      if (response.data?.approvalRequired) {
+        setSnackbar({
+          open: true,
+          message: `Approval request sent to ${pendingMember.full_name}`,
+          severity: 'info',
+        });
+      } else if (response.data?.assigned) {
+        delete membersCache[projectUuid];
+        onChange?.(pendingMember.user_uuid, pendingMember.full_name || '');
+        onSuccess?.();
+        setSnackbar({ open: true, message: 'Task assigned successfully', severity: 'success' });
+      }
     }
   };
 
@@ -291,6 +418,36 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
           </List>
         )}
       </Popover>
+
+      <AssignmentConflictModal
+        open={conflictModalOpen}
+        onClose={() => {
+          setConflictModalOpen(false);
+          setPendingMember(null);
+          setConflicts([]);
+        }}
+        conflicts={conflicts}
+        assigneeName={pendingMember?.full_name || 'Unknown'}
+        workPackageSubject={wpSubject}
+        onAssignAnyway={handleAssignAnyway}
+        onRequestApproval={handleRequestApproval}
+      />
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+          severity={snackbar.severity}
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </>
   );
 };
