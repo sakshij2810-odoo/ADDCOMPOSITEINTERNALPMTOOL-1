@@ -3,6 +3,17 @@ import { IChatParticipant, IGetUserMessage, IUserChatMessage } from "src/views/a
 
 
 export type ISocket = Socket | null
+
+export interface ApprovalNotification {
+  notification_uuid: string;
+  event_type: string;
+  title: string;
+  message: string;
+  data: any;
+  is_read: boolean;
+  created_at: string;
+}
+
 export interface ISocketContextState {
   socket: ISocket;
   contacts: IChatParticipant[]
@@ -22,4 +33,8 @@ export interface ISocketContextState {
   onAddNewMessage: (new_msg: IUserChatMessage) => void,
 
   onNotificationClick: (nf: IGetUserMessage) => void
+
+  approvalNotifications: ApprovalNotification[];
+  clearApprovalNotification: (notificationUuid: string) => void;
+  clearAllApprovalNotifications: () => void;
 }

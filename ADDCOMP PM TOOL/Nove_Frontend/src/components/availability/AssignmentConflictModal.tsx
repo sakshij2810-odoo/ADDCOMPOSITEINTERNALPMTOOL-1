@@ -24,7 +24,7 @@ import {
 
 export interface ConflictItem {
   date: string;
-  type: 'weekend' | 'holiday' | 'leave';
+  type: 'weekend' | 'holiday' | 'leave' | 'existing_task';
   reason: string;
 }
 
@@ -43,12 +43,14 @@ const conflictIcons: Record<string, React.ReactNode> = {
   weekend: <WeekendIcon color="action" />,
   holiday: <HolidayIcon color="secondary" />,
   leave: <LeaveIcon color="error" />,
+  existing_task: <LeaveIcon color="warning" />,
 };
 
 const conflictColors: Record<string, 'default' | 'warning' | 'error' | 'secondary'> = {
   weekend: 'default',
   holiday: 'secondary',
   leave: 'error',
+  existing_task: 'warning',
 };
 
 export const AssignmentConflictModal: React.FC<AssignmentConflictModalProps> = ({

@@ -285,12 +285,16 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
 
   const performSave = async (payload: any) => {
     const targetProject = selectedProject || project;
+    if (!targetProject?.project_uuid) {
+      setError('No project selected');
+      return;
+    }
     try {
       setLoading(true);
       if (isEditMode && workPackage) {
         await openProjectService.updateWorkPackage(workPackage.wp_uuid, payload);
       } else {
-        await openProjectService.createWorkPackage(targetProject!.project_uuid, payload);
+        await openProjectService.createWorkPackage(targetProject.project_uuid, payload);
       }
       setToast({
         open: true,
@@ -387,11 +391,17 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       
       let savedWpId: number | undefined;
       
+      if (!targetProject?.project_uuid) {
+        setError('No project selected');
+        setLoading(false);
+        return;
+      }
+      
       if (isEditMode && workPackage) {
         await openProjectService.updateWorkPackage(workPackage.wp_uuid, payloadWithStatus);
         savedWpId = workPackage.id;
       } else {
-        const createResult = await openProjectService.createWorkPackage(targetProject!.project_uuid, payloadWithStatus);
+        const createResult = await openProjectService.createWorkPackage(targetProject.project_uuid, payloadWithStatus);
         if (createResult?.success && createResult.data) {
           savedWpId = createResult.data.id;
         }

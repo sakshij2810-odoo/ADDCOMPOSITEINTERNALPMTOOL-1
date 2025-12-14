@@ -865,7 +865,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       // Remove duplicate conflicts
       const uniqueConflicts = allConflicts.filter((conflict, index, self) =>
         index === self.findIndex((c) => 
-          c.type === conflict.type && c.message === conflict.message
+          c.type === conflict.type && c.reason === conflict.reason
         )
       );
 
@@ -2167,7 +2167,6 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
             }
           }}
           project={project}
-          defaultAssignee={assignTargetMember?.user_uuid}
         />
       )}
 

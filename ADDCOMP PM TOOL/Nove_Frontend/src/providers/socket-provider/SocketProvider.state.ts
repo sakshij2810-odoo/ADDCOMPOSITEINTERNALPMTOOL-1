@@ -18,5 +18,9 @@ export const defaultSocketContextState: ISocketContextState = {
 
   messages: [],
   onAddNewMessage: () => { },
-  onNotificationClick: () => { }
+  onNotificationClick: () => { },
+
+  approvalNotifications: [],
+  clearApprovalNotification: () => { },
+  clearAllApprovalNotifications: () => { },
 };
