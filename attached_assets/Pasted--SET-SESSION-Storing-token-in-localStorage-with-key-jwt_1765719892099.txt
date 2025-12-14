@@ -1,0 +1,190 @@
+💾 [SET SESSION] Storing token in localStorage with key: jwt_access_token
+utils.ts:136 ✅ [SET SESSION] Token stored successfully
+utils.ts:140 🔑 [SET SESSION] Authorization header set with Bearer token
+utils.ts:146 ⏰ [SET SESSION] Token has expiration, setting tokenExpired handler
+utils.ts:152 ✅ [SET SESSION] Session setup complete
+auth-provider.tsx:48 🔐 [AUTH-PROVIDER] User UUID: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+action.ts:201 🔍 [FRONTEND] Getting user info for UUID: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+action.ts:202 🔍 [FRONTEND] Making API call to: /api/v1/user/get-user?status=ACTIVE&user_uuid=b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+SocketProvider.tsx:99 🔌 Socket state: {user_uuid: '', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:109 ⏸️ Waiting for user_uuid...
+ConfigurationProvider.tsx:50 🔍 [CONFIG] API Response: {success: true, message: 'Company information retrieved successfully', data: {…}}
+ConfigurationProvider.tsx:51 🔍 [CONFIG] Response Status: 200
+ConfigurationProvider.tsx:52 🔍 [CONFIG] Response Type: object
+ConfigurationProvider.tsx:81 🔍 [CONFIG] Company Data: {id: 3, company_name: 'Addcomposites oy', preview_logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', preview_fav_icon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', company_title: 'Additive Manufacturing for Lightweight Structural Components', …}
+ConfigurationProvider.tsx:82 🔍 [CONFIG] Preview Logo: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:83 🔍 [CONFIG] Preview Favicon: https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png
+ConfigurationProvider.tsx:91 🔍 [CONFIG] Config Data: {companyName: 'Addcomposites oy', logo: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png', favIcon: 'https://cdn.prod.website-files.com/65d8589d1d07ae7c06b4b253/65dc150bf8f7695a87422fa3_hdr-logo.png'}
+action.ts:209 ✅ [FRONTEND] Get user info successful: {message: 'User Details', totalRecords: 1, currentRecords: 1, data: Array(1)}
+utils.ts:165 👤 [SAVE USER] Storing user data in localStorage with key: auth_user
+utils.ts:166 👤 [SAVE USER] User data: {email: 'sakshi.jadhav@addcomposites.com', full_name: 'Sakshi Jadhav', user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd'}
+utils.ts:168 ✅ [SAVE USER] User data stored successfully
+auth-provider.tsx:72 🔐 [AUTH-PROVIDER] Setting authenticated state with user: {user_fact_id: 42, user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', email: 'sakshi.jadhav@addcomposites.com', status: 'ACTIVE', created_by_uuid: 'system', …}
+auth-provider.tsx:95 🔐 [AUTH-PROVIDER] Current auth state: {hasUser: true, userUuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', loading: false, status: 'authenticated', authenticated: true}
+SocketProvider.tsx:99 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'null', isConnecting: false, connectionError: null, connected: false}
+SocketProvider.tsx:128 ⏸️ Socket not connected yet, but rendering children anyway
+auth-guard.tsx:22 🔐 [AUTH-GUARD] Auth context: {isAuthenticated: true, isLoading: false, fullContext: {…}}
+auth-guard.tsx:71 🔐 [AUTH-GUARD] User authenticated, rendering children
+layout.tsx:52 📐 [DASHBOARD-LAYOUT] Component mounted
+useSecureMenuList.ts:10 🔐 [SECURE MENU] accessibleModules: (36) [{…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}, {…}]
+useSecureMenuList.ts:11 🔐 [SECURE MENU] accessibleModules count: 36
+useSecureMenuList.ts:21 🔐 [SECURE MENU] accessibleModuleIds: (36) ['Files|File Manager|LATEST_FILES', 'Administration|Admin Panel|ADMIN_PANEL', 'Dashboard|Dashboard|DASHBOARD', 'Security|Role Group|LATEST_ROLE_GROUP', 'Tasks|Taskboard|LATEST_TASKS', 'CUSTOMER|CUSTOMER|LATEST_CUSTOMER_PR', 'CUSTOMER|Services|LATEST_CUSTOMER_SERVICE', 'Administration|Mobile SDK|MOBILE_SDK', 'CUSTOMER|Invoice and Payment|LATEST_CUSTOMER_INVOICE', 'Service|Service|LATEST_SERVICES', 'CONVERSATION|Conversation|LATEST_CONVERSATION', 'CONVERSATION|Chat Messages|LATEST_MESSAGES', 'COMPANY INFORMATION|COMPANY INFORMATION|LATEST_COMPANY_INFORMATION', 'Data Management|Branch|LATEST_BRANCH', 'Data Management|Zone|ZONE', 'Users|Users|LATEST_USER', 'Users|Change Role|CHANGE_ROLE', 'Security|Security|ROLE_MODULE', 'Settings|Template|LATEST_TEMPLATES', 'Settings|Workflow|LATEST_CUSTOMER_AUTOMATION', 'Calendar|Calendar|LATEST_CALENDAR', 'Files|Files|LATEST_FILES', 'Documents|Documents|LATEST_DOCUMENTS', 'Notifications|Notifications|LATEST_NOTIFICATIONS', 'Meetings|Meetings|LATEST_MEETINGS', 'OpenProject|Projects|OP_PROJECTS', 'OpenProject|Work Packages|OP_WORK_PACKAGES', 'OpenProject|Gantt Charts|OP_WORK_PACKAGES', 'OpenProject|Team Planner|OP_WORK_PACKAGES', 'OpenProject|Boards|OP_BOARDS', 'OpenProject|Time & Costs|OP_TIME_ENTRIES', 'OpenProject|Members|OP_MEMBERS', 'OpenProject|Activity|OP_ACTIVITIES', 'Dashboard|Projects Dashboard|DASHBOARD_PROJECTS', 'Dashboard|Workpackages Dashboard|DASHBOARD_WORKPACKAGES', 'My Time Tracking|Time Tracking|OP_TIME_ENTRIES']
+layout.tsx:66 📐 [DASHBOARD-LAYOUT] navData: (6) [{…}, {…}, {…}, {…}, {…}, {…}]
+layout.tsx:67 📐 [DASHBOARD-LAYOUT] Rendering layout with children
+layout.tsx:73 📐 [DASHBOARD-LAYOUT] Rendering Main component with children
+SocketProvider.tsx:35 🔄 Initializing socket for user: b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd
+SocketProvider.tsx:99 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'null', isConnecting: true, connectionError: null, connected: false}
+SocketProvider.tsx:115 🔄 Socket connecting...
+SocketProvider.tsx:42 ✅ Socket connected: pBOpimN1Ubob9rLnAAAD
+SocketProvider.tsx:99 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'pBOpimN1Ubob9rLnAAAD', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:132 ✅ Socket ready, providing context
+SocketProvider.tsx:133 💬 Chat notifications: []
+SocketProvider.tsx:135 Warning: React has detected a change in the order of Hooks called by SocketProvider. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://reactjs.org/link/rules-of-hooks
+
+   Previous render            Next render
+   ------------------------------------------------------
+1. useState                   useState
+2. useState                   useState
+3. useState                   useState
+4. useState                   useState
+5. useContext                 useContext
+6. useContext                 useContext
+7. useEffect                  useEffect
+8. useEffect                  useEffect
+9. useContext                 useContext
+10. useContext                useContext
+11. useContext                useContext
+12. useContext                useContext
+13. useContext                useContext
+14. useContext                useContext
+15. useContext                useContext
+16. useContext                useContext
+17. useRef                    useRef
+18. useContext                useContext
+19. useLayoutEffect           useLayoutEffect
+20. useCallback               useCallback
+21. useMemo                   useMemo
+22. useState                  useState
+23. useState                  useState
+24. useCallback               useCallback
+25. useEffect                 useEffect
+26. useEffect                 useEffect
+27. useEffect                 useEffect
+28. useEffect                 useEffect
+29. useMemo                   useMemo
+30. undefined                 useCallback
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    at SocketProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/socket-provider/SocketProvider.tsx:19:39)
+    at BillingCompanyProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/billing-company-context/BillingCompanyContext.tsx:14:42)
+    at AuthProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/auth/context/jwt/auth-provider.tsx:17:32)
+    at RTL (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/with-settings/right-to-left.tsx:22:23)
+    at DefaultPropsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-JSOG2WI7.js?v=1aa6f0d8:1099:3)
+    at RtlProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-7YHAMCYV.js?v=1aa6f0d8:30:5)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-F2LML6LY.js?v=1aa6f0d8:840:5)
+    at ThemeProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-F2LML6LY.js?v=1aa6f0d8:948:5)
+    at CssVarsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-F2LML6LY.js?v=1aa6f0d8:1305:7)
+    at ThemeProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/theme/theme-provider.tsx:18:33)
+    at SettingsProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/components/settings/context/settings-provider.tsx:18:36)
+    at LocalizationProvider2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-3VCHZ32L.js?v=1aa6f0d8:35:17)
+    at LocalizationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/localization-provider.tsx:20:40)
+    at I18nextProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-i18next.js?v=030465f6:709:3)
+    at I18nProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/locales/i18n-provider.tsx:30:32)
+    at App (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/app.tsx:42:5)
+    at Suspense
+    at AppConfigurationProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/providers/configuration-provider/ConfigurationProvider.tsx:27:49)
+    at Router (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=1aa6f0d8:4473:15)
+    at BrowserRouter (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=2e0424ab:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=44c79843:1075:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=3415687f:624:5)
+printWarning @ chunk-GJBVD5LX.js?v=1aa6f0d8:521
+error @ chunk-GJBVD5LX.js?v=1aa6f0d8:505
+warnOnHookMismatchInDev @ chunk-GJBVD5LX.js?v=1aa6f0d8:11495
+updateHookTypesDev @ chunk-GJBVD5LX.js?v=1aa6f0d8:11465
+useCallback @ chunk-GJBVD5LX.js?v=1aa6f0d8:12692
+useCallback @ chunk-NKBGLYTV.js?v=1aa6f0d8:1090
+SocketProvider @ SocketProvider.tsx:135
+renderWithHooks @ chunk-GJBVD5LX.js?v=1aa6f0d8:11548
+updateFunctionComponent @ chunk-GJBVD5LX.js?v=1aa6f0d8:14582
+beginWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:15924
+beginWork$1 @ chunk-GJBVD5LX.js?v=1aa6f0d8:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=1aa6f0d8:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=1aa6f0d8:19116
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=1aa6f0d8:18678
+workLoop @ chunk-GJBVD5LX.js?v=1aa6f0d8:197
+flushWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=1aa6f0d8:384Understand this error
+SocketProvider.tsx:99 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'pBOpimN1Ubob9rLnAAAD', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:132 ✅ Socket ready, providing context
+SocketProvider.tsx:133 💬 Chat notifications: []
+chunk-GJBVD5LX.js?v=1aa6f0d8:11678 Uncaught Error: Rendered more hooks than during the previous render.
+    at updateWorkInProgressHook (chunk-GJBVD5LX.js?v=1aa6f0d8:11678:21)
+    at updateCallback (chunk-GJBVD5LX.js?v=1aa6f0d8:12177:22)
+    at Object.useCallback (chunk-GJBVD5LX.js?v=1aa6f0d8:12693:22)
+    at useCallback (chunk-NKBGLYTV.js?v=1aa6f0d8:1090:29)
+    at SocketProvider (SocketProvider.tsx:135:37)
+    at renderWithHooks (chunk-GJBVD5LX.js?v=1aa6f0d8:11548:26)
+    at updateFunctionComponent (chunk-GJBVD5LX.js?v=1aa6f0d8:14582:28)
+    at beginWork (chunk-GJBVD5LX.js?v=1aa6f0d8:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=1aa6f0d8:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=1aa6f0d8:3699:24)
+updateWorkInProgressHook @ chunk-GJBVD5LX.js?v=1aa6f0d8:11678
+updateCallback @ chunk-GJBVD5LX.js?v=1aa6f0d8:12177
+useCallback @ chunk-GJBVD5LX.js?v=1aa6f0d8:12693
+useCallback @ chunk-NKBGLYTV.js?v=1aa6f0d8:1090
+SocketProvider @ SocketProvider.tsx:135
+renderWithHooks @ chunk-GJBVD5LX.js?v=1aa6f0d8:11548
+updateFunctionComponent @ chunk-GJBVD5LX.js?v=1aa6f0d8:14582
+beginWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:15924
+callCallback2 @ chunk-GJBVD5LX.js?v=1aa6f0d8:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=1aa6f0d8:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=1aa6f0d8:3733
+beginWork$1 @ chunk-GJBVD5LX.js?v=1aa6f0d8:19765
+performUnitOfWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=1aa6f0d8:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=1aa6f0d8:19116
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=1aa6f0d8:18678
+workLoop @ chunk-GJBVD5LX.js?v=1aa6f0d8:197
+flushWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=1aa6f0d8:384Understand this error
+SocketProvider.tsx:99 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'pBOpimN1Ubob9rLnAAAD', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:132 ✅ Socket ready, providing context
+SocketProvider.tsx:133 💬 Chat notifications: []
+SocketProvider.tsx:99 🔌 Socket state: {user_uuid: 'b856a37d-59bc-4717-b790-526e9f38ab05e9c3f0bd', appSocket: 'pBOpimN1Ubob9rLnAAAD', isConnecting: false, connectionError: null, connected: true}
+SocketProvider.tsx:132 ✅ Socket ready, providing context
+SocketProvider.tsx:133 💬 Chat notifications: []
+chunk-GJBVD5LX.js?v=1aa6f0d8:11678 Uncaught Error: Rendered more hooks than during the previous render.
+    at updateWorkInProgressHook (chunk-GJBVD5LX.js?v=1aa6f0d8:11678:21)
+    at updateCallback (chunk-GJBVD5LX.js?v=1aa6f0d8:12177:22)
+    at Object.useCallback (chunk-GJBVD5LX.js?v=1aa6f0d8:12693:22)
+    at useCallback (chunk-NKBGLYTV.js?v=1aa6f0d8:1090:29)
+    at SocketProvider (SocketProvider.tsx:135:37)
+    at renderWithHooks (chunk-GJBVD5LX.js?v=1aa6f0d8:11548:26)
+    at updateFunctionComponent (chunk-GJBVD5LX.js?v=1aa6f0d8:14582:28)
+    at beginWork (chunk-GJBVD5LX.js?v=1aa6f0d8:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=1aa6f0d8:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=1aa6f0d8:3699:24)
+updateWorkInProgressHook @ chunk-GJBVD5LX.js?v=1aa6f0d8:11678
+updateCallback @ chunk-GJBVD5LX.js?v=1aa6f0d8:12177
+useCallback @ chunk-GJBVD5LX.js?v=1aa6f0d8:12693
+useCallback @ chunk-NKBGLYTV.js?v=1aa6f0d8:1090
+SocketProvider @ SocketProvider.tsx:135
+renderWithHooks @ chunk-GJBVD5LX.js?v=1aa6f0d8:11548
+updateFunctionComponent @ chunk-GJBVD5LX.js?v=1aa6f0d8:14582
+beginWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:15924
+callCallback2 @ chunk-GJBVD5LX.js?v=1aa6f0d8:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=1aa6f0d8:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=1aa6f0d8:3733
+beginWork$1 @ chunk-GJBVD5LX.js?v=1aa6f0d8:19765
+performUnitOfWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=1aa6f0d8:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=1aa6f0d8:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=1aa6f0d8:18736
+performConcurrentWorkOnRoot @ chunk-GJBVD5LX.js?v=1aa6f0d8:18684
+workLoop @ chunk-GJBVD5LX.js?v=1aa6f0d8:197
+flushWork @ chunk-GJBVD5LX.js?v=1aa6f0d8:176
+performWorkUntilDeadline @ chunk-GJBVD5LX.js?v=1aa6f0d8:384Understand this error
+chunk-GJBVD5LX.js?v=1aa6f0d8:14032 The above error occurred in the <SocketProvider> component:
+
+    at SocketProvider (

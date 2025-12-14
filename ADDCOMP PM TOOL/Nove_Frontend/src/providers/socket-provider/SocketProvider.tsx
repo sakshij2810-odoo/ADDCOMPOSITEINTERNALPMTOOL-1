@@ -96,42 +96,6 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = (props) =
 
   const chatHookValues = useChatNotifications(appSocket);
 
-  console.log('🔌 Socket state:', {
-    user_uuid,
-    appSocket: appSocket?.id || 'null',
-    isConnecting,
-    connectionError,
-    connected: appSocket?.connected || false,
-  });
-
-  // Don't render anything until we have a user_uuid
-  if (!user_uuid) {
-    console.log('⏸️ Waiting for user_uuid...');
-    return <>{props.children}</>; // Or a loading state if preferred
-  }
-
-  // Show loading state while connecting
-  if (isConnecting) {
-    console.log('🔄 Socket connecting...');
-    return <>{props.children}</>; // Or a loading spinner
-  }
-
-  // Show error state if connection failed
-  if (connectionError) {
-    console.error('❌ Socket connection failed:', connectionError);
-    // You can show an error message here or just continue without socket
-    return <>{props.children}</>;
-  }
-
-  // If we have a socket but it's not connected yet, still render children
-  if (!appSocket || !appSocket.connected) {
-    console.log('⏸️ Socket not connected yet, but rendering children anyway');
-    return <>{props.children}</>;
-  }
-
-  console.log('✅ Socket ready, providing context');
-  console.log('💬 Chat notifications:', chatHookValues.notifications);
-
   const clearApprovalNotification = useCallback((notificationUuid: string) => {
     setApprovalNotifications(prev => prev.filter(n => n.notification_uuid !== notificationUuid));
   }, []);
@@ -139,6 +103,14 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = (props) =
   const clearAllApprovalNotifications = useCallback(() => {
     setApprovalNotifications([]);
   }, []);
+
+  console.log('🔌 Socket state:', {
+    user_uuid,
+    appSocket: appSocket?.id || 'null',
+    isConnecting,
+    connectionError,
+    connected: appSocket?.connected || false,
+  });
 
   return (
     <SocketContext.Provider
