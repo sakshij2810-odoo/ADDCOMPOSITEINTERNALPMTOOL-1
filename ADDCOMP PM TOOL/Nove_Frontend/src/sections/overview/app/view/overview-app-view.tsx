@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import Box from '@mui/material/Box';
 import Grid from '@mui/material/Unstable_Grid2';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useAuthContext } from 'src/auth/hooks';
@@ -7,21 +6,15 @@ import {
   TodayProgressCard,
   TopPriorityTasks,
   TodayAllTasks,
-  TodayActivityTimeline,
   TaskDistributionChart,
   WeeklyHoursChart,
-  StreakTracker,
   UpcomingDeadlinesCard,
   QuickActions,
-  TodayWelcome,
-  TodayListCard,
   WeeklySchedule,
-  QuickActionInput,
 } from '../today-dashboard';
-import {
-  fetchTodaySummary,
-  TodaySummaryData,
-} from '../services/today-dashboard.service';
+import { fetchTodaySummary, TodaySummaryData } from '../services/today-dashboard.service';
+import { AppWelcome } from '../app-welcome';
+import { SeoIllustration } from 'src/assets/illustrations';
 
 export function OverviewAppView() {
   const {
@@ -61,38 +54,25 @@ export function OverviewAppView() {
     <DashboardContent maxWidth="xl">
       <Grid container spacing={3}>
         <Grid xs={12}>
-          <TodayWelcome
+          <AppWelcome
+            title={`Welcome back 👋 \n ${userName}`}
+            img={<SeoIllustration hideBackground />}
             userName={userName}
             currentDate={data?.currentDate || new Date().toISOString().split('T')[0]}
+            streak={data?.streak || 0}
+            showGreeting
+            showStreak
           />
-        </Grid>
-
-        <Grid xs={12}>
-          <QuickActionInput />
         </Grid>
 
         <Grid xs={12} md={8}>
           <Grid container spacing={3}>
-            <Grid xs={12} md={7}>
+            <Grid xs={12}>
               <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
             </Grid>
 
-            <Grid xs={12} md={5}>
-              <StreakTracker streak={data?.streak || 0} loading={loading} />
-            </Grid>
-
             <Grid xs={12}>
-              <TodayListCard
-                tasks={data?.todaysTasks || []}
-                loading={loading}
-              />
-            </Grid>
-
-            <Grid xs={12}>
-              <TopPriorityTasks
-                tasks={data?.topPriorityTasks || []}
-                loading={loading}
-              />
+              <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
             </Grid>
           </Grid>
         </Grid>
@@ -108,12 +88,9 @@ export function OverviewAppView() {
               />
             </Grid>
 
-            <Grid xs={12}>
-              <TodayActivityTimeline
-                activities={data?.todaysActivities || []}
-                loading={loading}
-              />
-            </Grid>
+            {/* <Grid xs={12}>
+              <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
+            </Grid> */}
           </Grid>
         </Grid>
 
@@ -122,10 +99,7 @@ export function OverviewAppView() {
         </Grid>
 
         <Grid xs={12} md={4}>
-          <TaskDistributionChart
-            data={data?.statusDistribution || []}
-            loading={loading}
-          />
+          <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
         </Grid>
 
         <Grid xs={12} md={4}>
@@ -133,10 +107,7 @@ export function OverviewAppView() {
         </Grid>
 
         <Grid xs={12} md={4}>
-          <UpcomingDeadlinesCard
-            deadlines={data?.upcomingDeadlines || []}
-            loading={loading}
-          />
+          <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
         </Grid>
 
         <Grid xs={12}>
