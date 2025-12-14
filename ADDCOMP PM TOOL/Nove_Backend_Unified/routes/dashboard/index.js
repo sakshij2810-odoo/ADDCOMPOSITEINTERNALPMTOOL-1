@@ -83,9 +83,9 @@ router.get('/today-summary', authenticateToken, async (req, res) => {
     const statsResult = await pool.query(`
       SELECT 
         COUNT(*) FILTER (WHERE wp.due_date = $2::date) as total,
-        COUNT(*) FILTER (WHERE wp.due_date = $2::date AND s.is_closed = true) as completed,
-        COUNT(*) FILTER (WHERE wp.due_date = $2::date AND (s.is_closed = false OR s.is_closed IS NULL)) as pending,
-        COUNT(*) FILTER (WHERE wp.due_date < $2::date AND (s.is_closed = false OR s.is_closed IS NULL)) as overdue
+        COUNT(*) FILTER (WHERE wp.due_date = $2::date AND (s.is_closed = true OR LOWER(s.name) = 'done')) as completed,
+        COUNT(*) FILTER (WHERE wp.due_date = $2::date AND (s.is_closed = false OR s.is_closed IS NULL) AND LOWER(s.name) != 'done') as pending,
+        COUNT(*) FILTER (WHERE wp.due_date < $2::date AND (s.is_closed = false OR s.is_closed IS NULL) AND LOWER(s.name) != 'done') as overdue
       FROM op_work_packages wp
       LEFT JOIN op_statuses s ON wp.status_id = s.id
       WHERE wp.assigned_to_uuid = $1
@@ -194,10 +194,10 @@ router.get('/today-summary', authenticateToken, async (req, res) => {
       FROM op_work_packages wp
       LEFT JOIN op_statuses s ON wp.status_id = s.id
       WHERE wp.assigned_to_uuid = $1
-        AND (s.is_closed = false OR s.is_closed IS NULL)
+        AND wp.due_date = $2::date
       GROUP BY s.name, s.color
       ORDER BY count DESC
-    `, [user_uuid]);
+    `, [user_uuid, today]);
 
     const weeklyHoursResult = await pool.query(`
       SELECT 

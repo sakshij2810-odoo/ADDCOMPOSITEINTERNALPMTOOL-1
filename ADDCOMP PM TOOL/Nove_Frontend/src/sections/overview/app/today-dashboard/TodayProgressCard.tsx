@@ -32,8 +32,6 @@ export function TodayProgressCard({ stats, loading }: TodayProgressCardProps) {
     <Card
       sx={{
         height: '100%',
-        background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(theme.palette.primary.dark, 0.2)} 100%)`,
-        border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
       }}
     >
       <CardContent sx={{ p: 3 }}>
