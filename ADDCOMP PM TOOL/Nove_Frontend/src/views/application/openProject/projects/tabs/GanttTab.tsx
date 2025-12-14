@@ -1788,9 +1788,9 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                             );
                           })}
                         </Box>
-                      );
-                    })()}
-                  </Stack>
+                      </Box>
+                    );
+                  })()}
                 </Box>
               </Box>
             </Box>
