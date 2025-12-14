@@ -55,6 +55,7 @@ import { Edit as EditIcon } from '@mui/icons-material';
 import { Drawer } from '@mui/material';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { WorkPackageDrawer } from '../drawer/WorkPackageDrawer';
+import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -140,6 +141,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [unassignedTasks, setUnassignedTasks] = useState<WorkPackage[]>([]);
   const [selectedTasksForAssign, setSelectedTasksForAssign] = useState<string[]>([]);
   const [assignLoading, setAssignLoading] = useState(false);
+  
+  // Availability Conflict Modal State
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
+  const [pendingAssignments, setPendingAssignments] = useState<{ wpUuids: string[]; member: ProjectMember } | null>(null);
 
   // Drag State
   const [dragState, setDragState] = useState<{
@@ -804,30 +810,99 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   };
 
   // Handle assigning selected tasks to the target member
-  const handleAssignTasks = async () => {
-    if (!assignTargetMember || selectedTasksForAssign.length === 0) return;
-
+  const performAssignments = async (wpUuids: string[], member: ProjectMember) => {
     setAssignLoading(true);
     try {
-      // Update each selected task
       await Promise.all(
-        selectedTasksForAssign.map((wpUuid) =>
+        wpUuids.map((wpUuid) =>
           openProjectService.updateWorkPackage(wpUuid, {
-            assigned_to_uuid: assignTargetMember.user_uuid,
+            assigned_to_uuid: member.user_uuid,
           })
         )
       );
-
-      // Refresh Gantt data
       await fetchGanttData();
       setAssignDialogOpen(false);
       setSelectedTasksForAssign([]);
+      setPendingAssignments(null);
     } catch (err) {
       console.error('Error assigning tasks:', err);
       setError('Failed to assign tasks. Please try again.');
     } finally {
       setAssignLoading(false);
     }
+  };
+
+  const handleAssignTasks = async () => {
+    if (!assignTargetMember || selectedTasksForAssign.length === 0) return;
+
+    setAssignLoading(true);
+    try {
+      // Get selected work packages from unassignedTasks (the dialog's data source)
+      const selectedWPs = unassignedTasks.filter(wp => selectedTasksForAssign.includes(wp.wp_uuid));
+      
+      // Check for conflicts on work packages that have dates
+      let allConflicts: ConflictItem[] = [];
+      for (const wp of selectedWPs) {
+        if (wp.start_date || wp.due_date) {
+          try {
+            const conflictResponse = await openProjectService.checkAssignmentConflicts(
+              assignTargetMember.user_uuid,
+              wp.start_date,
+              wp.due_date,
+              wp.wp_uuid
+            );
+            if (conflictResponse.success && conflictResponse.data?.hasConflicts) {
+              allConflicts = [...allConflicts, ...conflictResponse.data.conflicts];
+            }
+          } catch (checkErr) {
+            console.warn('Conflict check failed for WP:', wp.wp_uuid, checkErr);
+          }
+        }
+      }
+      
+      // Remove duplicate conflicts
+      const uniqueConflicts = allConflicts.filter((conflict, index, self) =>
+        index === self.findIndex((c) => 
+          c.type === conflict.type && c.message === conflict.message
+        )
+      );
+
+      if (uniqueConflicts.length > 0) {
+        setConflicts(uniqueConflicts);
+        setPendingAssignments({ wpUuids: selectedTasksForAssign, member: assignTargetMember });
+        setConflictModalOpen(true);
+        setAssignLoading(false);
+        return;
+      }
+
+      // No conflicts (or no WPs with dates to check), proceed with assignment
+      await performAssignments(selectedTasksForAssign, assignTargetMember);
+    } catch (err) {
+      console.error('Error in handleAssignTasks:', err);
+      // If anything fails, still try to proceed with assignment
+      try {
+        await performAssignments(selectedTasksForAssign, assignTargetMember);
+      } catch (assignErr) {
+        console.error('Assignment also failed:', assignErr);
+        setError('Failed to assign tasks. Please try again.');
+        setAssignLoading(false);
+      }
+    }
+  };
+
+  const handleAssignAnyway = async () => {
+    if (!pendingAssignments) return;
+    setConflictModalOpen(false);
+    await performAssignments(pendingAssignments.wpUuids, pendingAssignments.member);
+  };
+
+  const handleRequestApproval = async () => {
+    if (!pendingAssignments) return;
+    // For bulk assignments, we'll just assign anyway with a warning logged
+    // A more complex implementation could send approval requests for each
+    console.log('Approval request for bulk assignment - proceeding with assignment');
+    setConflictModalOpen(false);
+    await performAssignments(pendingAssignments.wpUuids, pendingAssignments.member);
   };
 
   // Toggle task selection for assignment
@@ -2060,6 +2135,21 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Availability Conflict Modal */}
+      <AssignmentConflictModal
+        open={conflictModalOpen}
+        onClose={() => {
+          setConflictModalOpen(false);
+          setPendingAssignments(null);
+          setConflicts([]);
+        }}
+        conflicts={conflicts}
+        assigneeName={pendingAssignments?.member.full_name || 'Unknown'}
+        workPackageSubject={`${pendingAssignments?.wpUuids.length || 0} task(s)`}
+        onAssignAnyway={handleAssignAnyway}
+        onRequestApproval={handleRequestApproval}
+      />
     </Box>
   );
 };

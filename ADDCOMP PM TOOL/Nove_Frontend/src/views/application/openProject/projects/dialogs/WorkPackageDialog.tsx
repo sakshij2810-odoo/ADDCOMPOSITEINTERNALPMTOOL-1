@@ -19,6 +19,7 @@ import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-m
 import openProjectService, { Project, WorkPackage, ProjectMember } from 'src/services/openProjectService';
 import { MuiFormFields } from 'src/mui-components';
 import debounce from 'lodash/debounce';
+import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
 
 interface WorkPackageDialogProps {
   open: boolean;
@@ -83,6 +84,11 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     message: '',
     type: 'success',
   });
+
+  // Availability Conflict Modal State
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
+  const [pendingPayload, setPendingPayload] = useState<any>(null);
 
   const stringToColor = (string: string) => {
     let hash = 0;
@@ -275,42 +281,15 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     setFormData((prev) => ({ ...prev, assigned_to_uuid: value?.user_uuid || '' }));
   }, []);
 
-  const handleSubmit = async () => {
-    if (!formData.subject.trim()) {
-      setError('Subject is required');
-      return;
-    }
-
+  const performSave = async (payload: any) => {
     const targetProject = selectedProject || project;
-    if (!targetProject?.project_uuid) {
-      setError('Please select a project');
-      return;
-    }
-
     try {
       setLoading(true);
-      setError(null);
-
-      const payload: any = {
-        subject: formData.subject,
-        description: formData.description || undefined,
-        type_id: formData.type_id ? parseInt(formData.type_id) : undefined,
-        status_id: formData.status_id ? parseInt(formData.status_id) : undefined,
-        priority_id: formData.priority_id ? parseInt(formData.priority_id) : undefined,
-        assigned_to_uuid: formData.assigned_to_uuid || undefined,
-        start_date: formData.start_date || undefined,
-        due_date: formData.due_date || undefined,
-        estimated_hours: formData.estimated_hours ? parseFloat(formData.estimated_hours) : undefined,
-        remaining_hours: formData.remaining_hours ? parseFloat(formData.remaining_hours) : undefined,
-        done_ratio: formData.done_ratio,
-      };
-
       if (isEditMode && workPackage) {
         await openProjectService.updateWorkPackage(workPackage.wp_uuid, payload);
       } else {
-        await openProjectService.createWorkPackage(targetProject.project_uuid, payload);
+        await openProjectService.createWorkPackage(targetProject!.project_uuid, payload);
       }
-
       setToast({
         open: true,
         message: `Work package ${isEditMode ? 'updated' : 'created'} successfully`,
@@ -327,6 +306,74 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.subject.trim()) {
+      setError('Subject is required');
+      return;
+    }
+
+    const targetProject = selectedProject || project;
+    if (!targetProject?.project_uuid) {
+      setError('Please select a project');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    const payload: any = {
+      subject: formData.subject,
+      description: formData.description || undefined,
+      type_id: formData.type_id ? parseInt(formData.type_id) : undefined,
+      status_id: formData.status_id ? parseInt(formData.status_id) : undefined,
+      priority_id: formData.priority_id ? parseInt(formData.priority_id) : undefined,
+      assigned_to_uuid: formData.assigned_to_uuid || undefined,
+      start_date: formData.start_date || undefined,
+      due_date: formData.due_date || undefined,
+      estimated_hours: formData.estimated_hours ? parseFloat(formData.estimated_hours) : undefined,
+      remaining_hours: formData.remaining_hours ? parseFloat(formData.remaining_hours) : undefined,
+      done_ratio: formData.done_ratio,
+    };
+
+    // Check availability if assignee selected with dates
+    if (formData.assigned_to_uuid && (formData.start_date || formData.due_date)) {
+      try {
+        const conflictResponse = await openProjectService.checkAssignmentConflicts(
+          formData.assigned_to_uuid,
+          formData.start_date,
+          formData.due_date,
+          workPackage?.wp_uuid
+        );
+        if (conflictResponse.success && conflictResponse.data?.hasConflicts) {
+          setConflicts(conflictResponse.data.conflicts);
+          setPendingPayload(payload);
+          setConflictModalOpen(true);
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error('Error checking availability:', err);
+        // Continue with save if check fails
+      }
+    }
+
+    await performSave(payload);
+  };
+
+  const handleAssignAnyway = async () => {
+    if (!pendingPayload) return;
+    setConflictModalOpen(false);
+    await performSave(pendingPayload);
+    setPendingPayload(null);
+  };
+
+  const handleConflictRequestApproval = async () => {
+    if (!pendingPayload) return;
+    setConflictModalOpen(false);
+    await performSave(pendingPayload);
+    setPendingPayload(null);
   };
 
   const showProjectField = isGlobalView;
@@ -550,6 +597,21 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Availability Conflict Modal */}
+      <AssignmentConflictModal
+        open={conflictModalOpen}
+        onClose={() => {
+          setConflictModalOpen(false);
+          setPendingPayload(null);
+          setConflicts([]);
+        }}
+        conflicts={conflicts}
+        assigneeName={selectedAssignee?.full_name || 'Unknown'}
+        workPackageSubject={formData.subject}
+        onAssignAnyway={handleAssignAnyway}
+        onRequestApproval={handleConflictRequestApproval}
+      />
 
       <Snackbar
         open={toast.open}
