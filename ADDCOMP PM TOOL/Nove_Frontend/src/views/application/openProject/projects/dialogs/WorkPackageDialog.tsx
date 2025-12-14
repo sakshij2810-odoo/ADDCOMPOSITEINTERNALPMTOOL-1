@@ -247,7 +247,12 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     setProjectOptions(mergedOptions.length > 0 ? mergedOptions : []);
     setError(null);
     setSelectedAssignee(null);
-  }, [open, workPackage?.wp_uuid, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata]);
+
+    // Fetch projects on initial load when in global view and no options available
+    if (isGlobalView && mergedOptions.length === 0) {
+      fetchProjects();
+    }
+  }, [open, workPackage?.wp_uuid, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata, fetchProjects]);
 
   useEffect(() => {
     const targetProjectUuid = selectedProject?.project_uuid || project?.project_uuid;

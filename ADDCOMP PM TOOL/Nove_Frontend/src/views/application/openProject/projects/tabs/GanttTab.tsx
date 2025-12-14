@@ -2149,26 +2149,25 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       </Dialog>
 
       {/* Create Work Package Dialog from Assign Dialog */}
-      {project && (
-        <WorkPackageDialog
-          open={createWpFromAssignDialogOpen}
-          onClose={(created) => {
-            setCreateWpFromAssignDialogOpen(false);
-            if (created) {
-              fetchGanttData();
-              if (project?.project_uuid) {
-                openProjectService.getWorkPackages(project.project_uuid, { limit: 100 }).then((res) => {
-                  if (res?.success) {
-                    const unassigned = res.data?.filter((wp: WorkPackage) => !wp.assigned_to_uuid) || [];
-                    setUnassignedTasks(unassigned);
-                  }
-                });
-              }
+      <WorkPackageDialog
+        open={createWpFromAssignDialogOpen}
+        onClose={(created) => {
+          setCreateWpFromAssignDialogOpen(false);
+          if (created) {
+            fetchGanttData();
+            if (project?.project_uuid) {
+              openProjectService.getWorkPackages(project.project_uuid, { limit: 100 }).then((res) => {
+                if (res?.success) {
+                  const unassigned = res.data?.filter((wp: WorkPackage) => !wp.assigned_to_uuid) || [];
+                  setUnassignedTasks(unassigned);
+                }
+              });
             }
-          }}
-          project={project}
-        />
-      )}
+          }
+        }}
+        project={project}
+        isGlobalView={isGlobalView || !project}
+      />
 
       {/* Availability Conflict Modal */}
       <AssignmentConflictModal
