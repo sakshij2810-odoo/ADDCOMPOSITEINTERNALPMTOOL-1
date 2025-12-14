@@ -1,4 +1,16 @@
-import { Box, Card, CardContent, Typography, Chip, IconButton, Avatar, alpha, useTheme, Tooltip, Skeleton } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  Chip,
+  IconButton,
+  Avatar,
+  alpha,
+  useTheme,
+  Tooltip,
+  Skeleton,
+} from '@mui/material';
 import { Iconify } from 'src/components/iconify';
 import { TodayTask } from '../services/today-dashboard.service';
 import { useRouter } from 'src/routes/hooks';
@@ -49,7 +61,9 @@ export function TopPriorityTasks({ tasks, loading, onMarkComplete }: TopPriority
     return (
       <Card sx={{ height: '100%' }}>
         <CardContent>
-          <Typography variant="h6" sx={{ mb: 2 }}>Top Priority Tasks</Typography>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            Top 3 Priority Tasks
+          </Typography>
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} variant="rectangular" height={80} sx={{ mb: 2, borderRadius: 1 }} />
           ))}
@@ -71,7 +85,10 @@ export function TopPriorityTasks({ tasks, loading, onMarkComplete }: TopPriority
           <Chip
             label={`${tasks.length} tasks`}
             size="small"
-            sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), color: theme.palette.primary.main }}
+            sx={{
+              bgcolor: alpha(theme.palette.primary.main, 0.1),
+              color: theme.palette.primary.main,
+            }}
           />
         </Box>
 
@@ -86,7 +103,10 @@ export function TopPriorityTasks({ tasks, loading, onMarkComplete }: TopPriority
               color: 'text.secondary',
             }}
           >
-            <Iconify icon="solar:check-circle-bold-duotone" sx={{ width: 48, height: 48, mb: 1, color: 'success.main' }} />
+            <Iconify
+              icon="solar:check-circle-bold-duotone"
+              sx={{ width: 48, height: 48, mb: 1, color: 'success.main' }}
+            />
             <Typography variant="body1">No priority tasks for today!</Typography>
             <Typography variant="body2" color="text.secondary">
               Enjoy your productive day
@@ -200,7 +220,11 @@ export function TopPriorityTasks({ tasks, loading, onMarkComplete }: TopPriority
                         fontSize: 12,
                       }}
                     >
-                      {task.assigned_to_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                      {task.assigned_to_name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')
+                        .slice(0, 2)}
                     </Avatar>
                   </Tooltip>
                 )}
@@ -218,7 +242,10 @@ export function TopPriorityTasks({ tasks, loading, onMarkComplete }: TopPriority
                         '&:hover': { bgcolor: alpha(theme.palette.success.main, 0.2) },
                       }}
                     >
-                      <Iconify icon="solar:check-circle-bold" sx={{ width: 18, height: 18, color: 'success.main' }} />
+                      <Iconify
+                        icon="solar:check-circle-bold"
+                        sx={{ width: 18, height: 18, color: 'success.main' }}
+                      />
                     </IconButton>
                   </Tooltip>
                 </Box>
