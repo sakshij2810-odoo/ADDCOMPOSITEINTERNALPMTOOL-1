@@ -404,10 +404,13 @@ class AvailabilitySyncService {
     `, [startDate, endDate, countryCode]);
 
     for (const holiday of holidayResult.rows) {
+      const holidayDateStr = holiday.holiday_date instanceof Date 
+        ? holiday.holiday_date.toISOString().split('T')[0]
+        : String(holiday.holiday_date).split('T')[0];
       conflicts.push({
         type: 'holiday',
-        date: holiday.holiday_date,
-        message: `${holiday.name} on ${holiday.holiday_date}`,
+        date: holidayDateStr,
+        message: `${holiday.name} (${holidayDateStr})`,
         details: holiday
       });
     }
@@ -421,12 +424,19 @@ class AvailabilitySyncService {
     `, [assigneeUuid, startDate, endDate]);
 
     for (const leave of leaveResult.rows) {
+      const leaveStartStr = leave.start_at instanceof Date 
+        ? leave.start_at.toISOString().split('T')[0]
+        : String(leave.start_at).split('T')[0];
+      const leaveEndStr = leave.end_at instanceof Date 
+        ? leave.end_at.toISOString().split('T')[0]
+        : String(leave.end_at).split('T')[0];
       conflicts.push({
         type: 'leave',
-        startAt: leave.start_at,
-        endAt: leave.end_at,
+        date: leaveStartStr,
+        startAt: leaveStartStr,
+        endAt: leaveEndStr,
         eventType: leave.event_type,
-        message: `${leave.title || 'Time off'} from ${leave.start_at} to ${leave.end_at}`,
+        message: `${leave.title || 'Time off'} (${leaveStartStr} to ${leaveEndStr})`,
         details: leave
       });
     }
@@ -458,15 +468,22 @@ class AvailabilitySyncService {
     const overlappingTasksResult = await pool.query(overlappingTasksQuery, queryParams);
 
     for (const task of overlappingTasksResult.rows) {
+      const taskStartStr = task.start_date instanceof Date 
+        ? task.start_date.toISOString().split('T')[0]
+        : String(task.start_date).split('T')[0];
+      const taskDueStr = task.due_date instanceof Date 
+        ? task.due_date.toISOString().split('T')[0]
+        : String(task.due_date).split('T')[0];
       conflicts.push({
         type: 'existing_task',
+        date: taskStartStr,
         wpUuid: task.wp_uuid,
         subject: task.subject,
-        startDate: task.start_date,
-        dueDate: task.due_date,
+        startDate: taskStartStr,
+        dueDate: taskDueStr,
         projectName: task.project_name,
         statusName: task.status_name,
-        message: `Already assigned to "${task.subject}" (${task.project_name}) from ${task.start_date} to ${task.due_date}`
+        message: `Already assigned to "${task.subject}" (${taskStartStr} to ${taskDueStr})`
       });
     }
 

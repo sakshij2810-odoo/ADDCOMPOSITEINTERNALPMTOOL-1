@@ -91,12 +91,32 @@ export const AssignmentConflictModal: React.FC<AssignmentConflictModalProps> = (
   const hasHolidayConflicts = conflicts.some((c) => c.type === 'holiday');
 
   const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    });
+    if (!dateStr) return 'Unknown Date';
+    
+    try {
+      let dateValue: Date;
+      
+      if (dateStr.includes('T')) {
+        dateValue = new Date(dateStr);
+      } else if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const [year, month, day] = dateStr.split('-').map(Number);
+        dateValue = new Date(year, month - 1, day);
+      } else {
+        dateValue = new Date(dateStr);
+      }
+      
+      if (isNaN(dateValue.getTime())) {
+        return dateStr;
+      }
+      
+      return dateValue.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      });
+    } catch {
+      return dateStr || 'Unknown Date';
+    }
   };
 
   return (
