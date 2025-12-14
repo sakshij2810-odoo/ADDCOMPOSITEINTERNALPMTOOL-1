@@ -437,8 +437,8 @@ class AvailabilitySyncService {
       SELECT wp.wp_uuid, wp.subject, wp.start_date, wp.due_date, 
              p.name as project_name, s.name as status_name
       FROM op_work_packages wp
-      LEFT JOIN op_projects p ON wp.project_uuid = p.project_uuid
-      LEFT JOIN op_statuses s ON wp.status_id = s.status_id
+      LEFT JOIN op_projects p ON wp.project_id = p.id
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
       WHERE wp.assigned_to_uuid = $1
         AND wp.start_date IS NOT NULL
         AND wp.due_date IS NOT NULL
