@@ -78,26 +78,23 @@ export function OverviewAppView() {
           <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
         </Grid>
 
-        {/* Row 3: All Tasks (full width of left section) */}
+        {/* Row 3: All Tasks (9 cols) | Activity Timeline (3 cols) */}
         <Grid xs={12} md={9}>
           <TodayAllTasks tasks={data?.todaysTasks || []} loading={loading} />
         </Grid>
-        <Grid xs={12} md={3} sx={{ display: { xs: 'none', md: 'block' } }}>
-          {/* Placeholder for alignment */}
+        <Grid xs={12} md={3}>
+          <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
         </Grid>
 
-        {/* Row 4: 3 small cards + Activity Timeline */}
-        <Grid xs={12} sm={6} md={3}>
+        {/* Row 4: 3 small cards */}
+        <Grid xs={12} sm={6} md={4}>
           <WeeklyHoursChart data={data?.weeklyHours || []} loading={loading} />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={4}>
           <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
         </Grid>
-        <Grid xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={12} md={4}>
           <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
-        </Grid>
-        <Grid xs={12} sm={6} md={3}>
-          <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
         </Grid>
       </Grid>
     </DashboardContent>
