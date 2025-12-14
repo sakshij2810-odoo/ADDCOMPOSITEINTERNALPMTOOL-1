@@ -43,7 +43,7 @@ export function OverviewAppView() {
   console.log('✅ [OverviewAppView] render successfully:');
 
   const theme = useTheme();
-  
+
   const [dashboardStats, setDashboardStats] = useState<DashboardStats | null>(null);
   const [workPackageStats, setWorkPackageStats] = useState<WorkPackageStats | null>(null);
   const [projectStats, setProjectStats] = useState<ProjectStats | null>(null);
@@ -59,7 +59,17 @@ export function OverviewAppView() {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        const [stats, workPackages, projects, users, roles, departments, branches, departmentList, activeUsers] = await Promise.all([
+        const [
+          stats,
+          workPackages,
+          projects,
+          users,
+          roles,
+          departments,
+          branches,
+          departmentList,
+          activeUsers,
+        ] = await Promise.all([
           fetchDashboardStats(),
           fetchWorkPackageDistribution(),
           fetchProjectDistribution(),
@@ -70,7 +80,7 @@ export function OverviewAppView() {
           fetchDepartmentsList(),
           fetchActiveUsersList(),
         ]);
-        
+
         setDashboardStats(stats);
         setWorkPackageStats(workPackages);
         setProjectStats(projects);
@@ -183,14 +193,14 @@ export function OverviewAppView() {
             title="Work Package Distribution"
             subheader="Work packages by status"
             chart={{
-              series: (workPackageStats?.workPackagesByStatus && workPackageStats.workPackagesByStatus.length > 0)
-                ? workPackageStats.workPackagesByStatus.map((item) => ({
-                    label: item.status,
-                    value: item.count,
-                  }))
-                : [
-                    { label: 'No Data', value: 1 },
-                  ],
+              series:
+                workPackageStats?.workPackagesByStatus &&
+                workPackageStats.workPackagesByStatus.length > 0
+                  ? workPackageStats.workPackagesByStatus.map((item) => ({
+                      label: item.status,
+                      value: item.count,
+                    }))
+                  : [{ label: 'No Data', value: 1 }],
             }}
           />
         </Grid>
@@ -200,25 +210,40 @@ export function OverviewAppView() {
             title="Projects Over Time"
             subheader={`${dashboardStats?.projects.total || 0} total projects`}
             chart={{
-              categories: (projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0)
-                ? projectStats.projectsByMonth.map((item) => item.month)
-                : ['Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025', 'May 2025', 'Jun 2025', 'Jul 2025', 'Aug 2025', 'Sep 2025', 'Oct 2025', 'Nov 2025', 'Dec 2025'],
+              categories:
+                projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0
+                  ? projectStats.projectsByMonth.map((item) => item.month)
+                  : [
+                      'Jan 2025',
+                      'Feb 2025',
+                      'Mar 2025',
+                      'Apr 2025',
+                      'May 2025',
+                      'Jun 2025',
+                      'Jul 2025',
+                      'Aug 2025',
+                      'Sep 2025',
+                      'Oct 2025',
+                      'Nov 2025',
+                      'Dec 2025',
+                    ],
               series: [
                 {
                   name: moment().format('YYYY'),
-                  data: (projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0)
-                    ? [
-                        {
-                          name: 'Projects',
-                          data: projectStats.projectsByMonth.map((item) => item.count),
-                        },
-                      ]
-                    : [
-                        {
-                          name: 'Projects',
-                          data: [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17],
-                        },
-                      ],
+                  data:
+                    projectStats?.projectsByMonth && projectStats.projectsByMonth.length > 0
+                      ? [
+                          {
+                            name: 'Projects',
+                            data: projectStats.projectsByMonth.map((item) => item.count),
+                          },
+                        ]
+                      : [
+                          {
+                            name: 'Projects',
+                            data: [6, 18, 14, 9, 20, 6, 22, 19, 8, 22, 8, 17],
+                          },
+                        ],
                 },
               ],
             }}
@@ -251,9 +276,15 @@ export function OverviewAppView() {
               title="Open Work Packages"
               total={dashboardStats?.workPackages?.open || 0}
               icon="solar:file-text-bold"
-              chart={{ series: (dashboardStats?.workPackages?.total ?? 0) > 0 
-                ? Math.round(((dashboardStats?.workPackages?.open ?? 0) / (dashboardStats?.workPackages?.total ?? 1)) * 100)
-                : 0 
+              chart={{
+                series:
+                  (dashboardStats?.workPackages?.total ?? 0) > 0
+                    ? Math.round(
+                        ((dashboardStats?.workPackages?.open ?? 0) /
+                          (dashboardStats?.workPackages?.total ?? 1)) *
+                          100
+                      )
+                    : 0,
               }}
             />
 

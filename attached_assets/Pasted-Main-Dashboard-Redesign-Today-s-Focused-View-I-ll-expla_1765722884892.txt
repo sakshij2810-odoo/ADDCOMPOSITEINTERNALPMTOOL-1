@@ -1,0 +1,103 @@
+Main Dashboard Redesign – Today’s Focused View
+
+I’ll explain the current setup and the goal. Based on this, please suggest the best implementation approach, including component structure, data flow, and UI/UX ideas.
+
+1. Current Structure
+
+File: overview-app-view.tsx
+
+This file currently renders when a user lands on a project after successful login.
+
+At the moment, it shows the entire application overview.
+
+I have created a new file: main-dashboard.tsx
+
+I copied the existing overview code into this file.
+
+Purpose: If a user wants to see the full application overview, they can navigate to the Main Dashboard.
+
+2. New Objective for Landing Page
+
+When a user opens the application, the first screen should be action-oriented.
+
+The user should immediately understand:
+
+What tasks they need to work on today
+
+What is high priority
+
+What deadlines are approaching
+
+3. Today’s Tasks & Priorities
+
+Show today’s top 3 priority tasks, based on:
+
+Due date
+
+Priority level
+
+Status
+
+Display:
+
+Task titles
+
+Deadlines / remaining time
+
+Priority indicators (e.g., High / Medium / Low)
+
+4. Progress Overview
+
+Show a clear summary of today’s progress, such as:
+
+Tasks completed today
+
+Tasks still pending
+
+Tasks overdue or at risk
+
+Add motivational or alert messages like:
+
+“You’ve completed 60% of today’s work”
+
+“2 high-priority tasks are still pending—please complete them ASAP”
+
+5. UI / UX Requirements
+
+All data should be presented using clean, modern, and user-friendly UI components, such as:
+
+Cards for key metrics
+
+Graphs (progress charts, donut charts, bar graphs)
+
+Tables for detailed task lists
+
+Feel free to explore unique and creative UI ideas that improve clarity and usability.
+
+The design should be:
+
+Easy to scan
+
+Visually appealing
+
+Focused on productivity
+
+6. Core Goal
+
+The primary goal is that as soon as the user lands on this page, they instantly understand:
+
+What they need to do today
+
+What is most important
+
+Where they stand in terms of progress
+
+Please provide:
+
+Suggested component layout
+
+Data-fetching and state management approach
+
+UI/UX design ideas
+
+Any performance or scalability considerations
