@@ -1199,7 +1199,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
             </Stack>
           </Stack>
 
-          {/* Gantt Chart */}
+          {/* Gantt Chart - Unified Row Layout */}
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
               <CircularProgress />
@@ -1208,78 +1208,162 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
             workPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
             <Box
               sx={{
-                display: 'flex',
-                gap: 0,
                 bgcolor: 'white',
                 borderRadius: 1,
                 minHeight: 400,
-                overflow: 'hidden',
+                overflowX: 'auto',
+                border: '1px solid',
+                borderColor: 'divider',
               }}
             >
-              {/* Left panel - Member cards (Team Planner style: 200px, sticky) */}
+              {/* Unified container with fixed width based on timeline */}
               <Box
                 sx={{
-                  width: 200,
-                  minWidth: 200,
-                  flexShrink: 0,
-                  borderRight: '1px solid',
-                  borderColor: 'divider',
-                  overflowY: 'hidden',
-                  overflowX: 'hidden',
-                  zIndex: 5,
-                  bgcolor: 'grey.50',
                   display: 'flex',
                   flexDirection: 'column',
-                  position: 'sticky',
-                  left: 0,
+                  minWidth: `${200 + getTimelineMinWidth()}px`,
                 }}
               >
-                {/* Header row for Assignee column */}
-                <Box
-                  sx={{
-                    p: 1,
-                    bgcolor: 'grey.200',
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    height: 42,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Typography variant="subtitle2" fontWeight={600}>
-                    Assignee
-                  </Typography>
+                {/* Header Row - Assignee + Period Label + Date Headers */}
+                <Box sx={{ display: 'flex', borderBottom: '1px solid', borderColor: 'divider' }}>
+                  {/* Assignee header cell */}
+                  <Box
+                    sx={{
+                      width: 200,
+                      minWidth: 200,
+                      flexShrink: 0,
+                      p: 1,
+                      bgcolor: 'grey.200',
+                      borderRight: '1px solid',
+                      borderColor: 'divider',
+                      display: 'flex',
+                      alignItems: 'center',
+                      position: 'sticky',
+                      left: 0,
+                      zIndex: 10,
+                    }}
+                  >
+                    <Typography variant="subtitle2" fontWeight={600}>
+                      Assignee
+                    </Typography>
+                  </Box>
+                  {/* Period header spanning all date columns */}
+                  <Box
+                    sx={{
+                      px: 2,
+                      py: 1,
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      color: '#333',
+                      bgcolor: 'grey.100',
+                      borderBottom: '2px solid #ff9800',
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {getPeriodHeaderLabel()}
+                  </Box>
                 </Box>
-                {/* Second header row to align with date headers */}
-                <Box
-                  sx={{
-                    p: 1,
-                    bgcolor: 'grey.200',
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    height: 52,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                />
-                <Stack spacing={0} sx={{ flex: 1 }}>
-                  {members.map((member) => {
-                    const memberTasks = getTasksForMember(member.user_uuid);
-                    const taskCount = memberTasks.length;
+
+                {/* Date Headers Row */}
+                <Box sx={{ display: 'flex', borderBottom: '1px solid', borderColor: 'divider' }}>
+                  {/* Empty cell to align with assignee column */}
+                  <Box
+                    sx={{
+                      width: 200,
+                      minWidth: 200,
+                      flexShrink: 0,
+                      bgcolor: 'grey.200',
+                      borderRight: '1px solid',
+                      borderColor: 'divider',
+                      position: 'sticky',
+                      left: 0,
+                      zIndex: 10,
+                    }}
+                  />
+                  {/* Date column headers */}
+                  {dateHeaders.map((date, idx) => {
+                    const cellWidth = getColumnWidth();
+                    const dayOfWeek = date.getDay();
+                    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                    const todayMatch = isToday(date);
+                    const dayShort = timePeriod === 'year' 
+                      ? date.toLocaleString('en-US', { month: 'short' })
+                      : timePeriod === 'today'
+                      ? `${date.getHours()}:00`
+                      : date.toLocaleDateString('en-US', { weekday: 'short' });
 
                     return (
                       <Box
-                        key={member.user_uuid}
+                        key={idx}
                         sx={{
+                          width: `${cellWidth}px`,
+                          minWidth: `${cellWidth}px`,
+                          p: 1,
+                          textAlign: 'center',
+                          borderRight: '1px solid',
+                          borderColor: 'divider',
+                          bgcolor: isWeekend ? 'grey.300' : todayMatch ? 'primary.light' : 'grey.200',
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          color={todayMatch ? 'primary.contrastText' : isWeekend ? 'text.secondary' : 'text.primary'}
+                          fontWeight={todayMatch ? 700 : 400}
+                        >
+                          {dayShort}
+                        </Typography>
+                        {timePeriod !== 'today' && timePeriod !== 'year' && (
+                          <Typography
+                            variant="body2"
+                            fontWeight={todayMatch ? 700 : 500}
+                            color={todayMatch ? 'primary.contrastText' : 'text.primary'}
+                          >
+                            {date.getDate()}
+                          </Typography>
+                        )}
+                      </Box>
+                    );
+                  })}
+                </Box>
+
+                {/* Member Rows - Each row has assignee cell + timeline cells in same flex row */}
+                {members.map((member) => {
+                  const memberTasks = getTasksForMember(member.user_uuid);
+                  const taskCount = memberTasks.length;
+                  const cellWidth = getColumnWidth();
+                  // Dynamic row height: base 60px + 44px per additional task (with 8px gap)
+                  const rowHeight = Math.max(60, taskCount * 44 + 12);
+
+                  return (
+                    <Box
+                      key={member.user_uuid}
+                      ref={(ref: HTMLDivElement | null) => {
+                        if (ref) memberHeightRefs.current[member.user_uuid] = ref;
+                      }}
+                      sx={{
+                        display: 'flex',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        minHeight: rowHeight,
+                      }}
+                    >
+                      {/* Assignee cell - sticky left */}
+                      <Box
+                        sx={{
+                          width: 200,
+                          minWidth: 200,
+                          flexShrink: 0,
                           p: 1.5,
                           bgcolor: 'grey.50',
-                          borderBottom: '1px solid',
+                          borderRight: '1px solid',
                           borderColor: 'divider',
                           display: 'flex',
-                          alignItems: 'center',
+                          alignItems: 'flex-start',
                           gap: 1.5,
-                          minHeight: 60,
-                          boxSizing: 'border-box',
+                          position: 'sticky',
+                          left: 0,
+                          zIndex: 5,
                         }}
                       >
                         <Avatar
@@ -1303,401 +1387,280 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                           </Typography>
                         </Box>
                       </Box>
-                    );
-                  })}
 
-                  {/* Unassigned tasks */}
-                  {workPackages.filter(
-                    (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
-                  ).length > 0 && (
-                    <Box
-                      sx={{
-                        p: 1.5,
-                        bgcolor: 'grey.50',
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.5,
-                        minHeight: 60,
-                        boxSizing: 'border-box',
-                      }}
-                    >
-                      <Avatar
+                      {/* Timeline cells container */}
+                      <Box
+                        onClick={(e) => handleBlankSpaceClick(member, e)}
                         sx={{
-                          width: 36,
-                          height: 36,
-                          bgcolor: '#9e9e9e',
-                          fontSize: 14,
+                          display: 'flex',
+                          position: 'relative',
+                          minHeight: rowHeight,
                         }}
                       >
-                        ?
-                      </Avatar>
-                      <Box sx={{ flex: 1, overflow: 'hidden' }}>
-                        <Typography variant="body2" fontWeight={600} noWrap>
-                          Unassigned
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {workPackages.filter(
-                            (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
-                          ).length}{' '}
-                          task
-                          {workPackages.filter(
-                            (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
-                          ).length !== 1
-                            ? 's'
-                            : ''}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  )}
-                </Stack>
-              </Box>
-
-              {/* Right panel - Timeline (scrollable) */}
-              <Box
-                sx={{
-                  flex: 1,
-                  position: 'relative',
-                  overflowX: 'auto',
-                  overflowY: 'hidden',
-                }}
-              >
-                {/* Inner timeline container with calculated width based on actual columns */}
-                <Box
-                  sx={{
-                    width: `${getTimelineMinWidth()}px`,
-                    minWidth: `${getTimelineMinWidth()}px`,
-                    position: 'relative',
-                  }}
-                >
-                  {/* Period header label */}
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      mb: 0,
-                      position: 'sticky',
-                      top: 0,
-                      zIndex: 11,
-                      backgroundColor: 'white',
-                      borderBottom: '1px solid #ddd',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        px: 1,
-                        py: 1.5,
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
-                        color: '#333',
-                        textAlign: 'center',
-                        borderBottom: '2px solid #ff9800',
-                      }}
-                    >
-                      {getPeriodHeaderLabel()}
-                    </Box>
-                  </Box>
-
-                  {/* Date header - Team Planner style */}
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      mb: 0,
-                      position: 'sticky',
-                      top: 42,
-                      zIndex: 10,
-                      bgcolor: 'grey.200',
-                      borderBottom: '1px solid',
-                      borderColor: 'divider',
-                    }}
-                  >
-                    {dateHeaders.map((date, idx) => {
-                      const cellWidth = getColumnWidth();
-                      const dayOfWeek = date.getDay();
-                      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-                      const todayMatch = isToday(date);
-                      const dayShort = timePeriod === 'year' 
-                        ? date.toLocaleString('en-US', { month: 'short' })
-                        : timePeriod === 'today'
-                        ? `${date.getHours()}:00`
-                        : date.toLocaleDateString('en-US', { weekday: 'short' });
-
-                      return (
-                        <Box
-                          key={idx}
-                          sx={{
-                            width: `${cellWidth}px`,
-                            minWidth: `${cellWidth}px`,
-                            p: 1,
-                            textAlign: 'center',
-                            borderRight: '1px solid',
-                            borderColor: 'divider',
-                            bgcolor: isWeekend ? 'grey.300' : todayMatch ? 'primary.light' : 'grey.200',
-                          }}
-                        >
-                          <Typography
-                            variant="caption"
-                            color={todayMatch ? 'primary.contrastText' : isWeekend ? 'text.secondary' : 'text.primary'}
-                            fontWeight={todayMatch ? 700 : 400}
-                          >
-                            {dayShort}
-                          </Typography>
-                          {timePeriod !== 'today' && timePeriod !== 'year' && (
-                            <Typography
-                              variant="body2"
-                              fontWeight={todayMatch ? 700 : 500}
-                              color={todayMatch ? 'primary.contrastText' : 'text.primary'}
-                            >
-                              {date.getDate()}
-                            </Typography>
-                          )}
-                        </Box>
-                      );
-                    })}
-                  </Box>
-
-                  {/* Grid with members and tasks - Team Planner style */}
-                  <Stack spacing={0} ref={timelineRef}>
-                    {members.map((member) => {
-                      const memberTasks = getTasksForMember(member.user_uuid);
-                      const cellWidth = getColumnWidth();
-
-                      return (
-                        <Box
-                          key={member.user_uuid}
-                          ref={(ref: HTMLDivElement | null) => {
-                            if (ref) {
-                              memberHeightRefs.current[member.user_uuid] = ref;
-                            }
-                          }}
-                          onClick={(e) => handleBlankSpaceClick(member, e)}
-                          sx={{
-                            display: 'flex',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
-                            minHeight: 60,
-                            position: 'relative',
-                          }}
-                        >
-                          {/* Day cells grid */}
-                          {dateHeaders.map((date, idx) => {
-                            const dayOfWeek = date.getDay();
-                            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-                            const todayMatch = isToday(date);
-                            
-                            return (
-                              <Box
-                                key={idx}
-                                sx={{
-                                  width: cellWidth,
-                                  minWidth: cellWidth,
-                                  minHeight: 60,
-                                  p: 0.5,
-                                  borderRight: '1px solid',
-                                  borderColor: 'divider',
-                                  bgcolor: isWeekend 
-                                    ? 'grey.100' 
-                                    : todayMatch 
-                                      ? 'primary.lighter' 
-                                      : 'background.paper',
-                                  position: 'relative',
-                                }}
-                              />
-                            );
-                          })}
+                        {/* Day cells grid */}
+                        {dateHeaders.map((date, idx) => {
+                          const dayOfWeek = date.getDay();
+                          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                          const todayMatch = isToday(date);
                           
-                          {/* Task bars overlaid on top */}
-                          {memberTasks.map((wp, taskIndex) => {
-                            const barPos = getBarPosition(wp);
-                            if (!barPos) return null;
-                            
-                            const bgColor = wp.type_color || wp.status_color || '#1976d2';
-                            
-                            return (
-                              <Tooltip 
-                                key={wp.wp_uuid}
-                                title={
-                                  dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
-                                    ? (() => {
-                                        const dates = getDragDisplayDates();
-                                        return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
-                                      })()
-                                    : `${wp.subject} - ${wp.done_ratio || 0}%`
-                                }
-                                open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
+                          return (
+                            <Box
+                              key={idx}
+                              sx={{
+                                width: cellWidth,
+                                minWidth: cellWidth,
+                                minHeight: rowHeight,
+                                borderRight: '1px solid',
+                                borderColor: 'divider',
+                                bgcolor: isWeekend 
+                                  ? 'grey.100' 
+                                  : todayMatch 
+                                    ? 'primary.lighter' 
+                                    : 'background.paper',
+                              }}
+                            />
+                          );
+                        })}
+                        
+                        {/* Task bars overlaid on top with proper spacing */}
+                        {memberTasks.map((wp, taskIndex) => {
+                          const barPos = getBarPosition(wp);
+                          if (!barPos) return null;
+                          
+                          const bgColor = wp.type_color || wp.status_color || '#1976d2';
+                          
+                          return (
+                            <Tooltip 
+                              key={wp.wp_uuid}
+                              title={
+                                dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid
+                                  ? (() => {
+                                      const dates = getDragDisplayDates();
+                                      return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
+                                    })()
+                                  : `${wp.subject} - ${wp.done_ratio || 0}%`
+                              }
+                              open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
+                            >
+                              <Paper
+                                elevation={1}
+                                data-gantt-bar="true"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (!dragState.isDragging) {
+                                    setSelectedWP(wp);
+                                    setDetailsDrawerOpen(true);
+                                  }
+                                }}
+                                onMouseDown={(e) => handleDragStart(e, wp, 'move')}
+                                sx={{
+                                  position: 'absolute',
+                                  top: 6 + (taskIndex * 44),
+                                  left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                    ? `${dragState.currentLeft + 4}px` 
+                                    : `calc(${barPos.left} + 4px)`,
+                                  width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                    ? `${dragState.currentWidth - 8}px` 
+                                    : `calc(${barPos.width} - 8px)`,
+                                  px: 1,
+                                  py: 0.5,
+                                  bgcolor: bgColor,
+                                  color: 'white',
+                                  borderRadius: 1,
+                                  cursor: dragState.isDragging ? 'grabbing' : 'grab',
+                                  overflow: 'visible',
+                                  height: 36,
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  justifyContent: 'center',
+                                  zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
+                                  transition: dragState.isDragging ? 'none' : 'all 0.15s ease',
+                                  '&:hover': {
+                                    filter: 'brightness(0.9)',
+                                    transform: 'scale(1.01)',
+                                    '& .resize-handle': { opacity: 1 },
+                                  },
+                                  userSelect: 'none',
+                                }}
                               >
-                                <Paper
-                                  elevation={1}
-                                  data-gantt-bar="true"
-                                  onClick={(e) => {
+                                {/* Left resize handle */}
+                                <Box
+                                  className="resize-handle"
+                                  onMouseDown={(e) => {
                                     e.stopPropagation();
-                                    if (!dragState.isDragging) {
-                                      setSelectedWP(wp);
-                                      setDetailsDrawerOpen(true);
-                                    }
+                                    handleDragStart(e, wp, 'resize-start');
                                   }}
-                                  onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                   sx={{
                                     position: 'absolute',
-                                    top: 4 + (taskIndex * 42),
-                                    left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
-                                      ? `${dragState.currentLeft + 4}px` 
-                                      : `calc(${barPos.left} + 4px)`,
-                                    width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
-                                      ? `${dragState.currentWidth - 8}px` 
-                                      : `calc(${barPos.width} - 8px)`,
-                                    p: 0.75,
-                                    bgcolor: bgColor,
-                                    color: 'white',
-                                    borderRadius: 1,
-                                    cursor: dragState.isDragging ? 'grabbing' : 'grab',
-                                    overflow: 'visible',
-                                    minHeight: 36,
+                                    left: -4,
+                                    top: 0,
+                                    bottom: 0,
+                                    width: 8,
+                                    cursor: 'ew-resize',
+                                    opacity: 0,
+                                    transition: 'opacity 0.2s',
                                     display: 'flex',
-                                    flexDirection: 'column',
+                                    alignItems: 'center',
                                     justifyContent: 'center',
-                                    zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
-                                    transition: dragState.isDragging ? 'none' : 'all 0.15s ease',
-                                    '&:hover': {
-                                      filter: 'brightness(0.9)',
-                                      transform: 'scale(1.01)',
-                                      '& .resize-handle': { opacity: 1 },
+                                    '&:hover': { opacity: 1 },
+                                    '&::before': {
+                                      content: '""',
+                                      width: 3,
+                                      height: 16,
+                                      bgcolor: 'rgba(255,255,255,0.8)',
+                                      borderRadius: 2,
                                     },
-                                    userSelect: 'none',
+                                  }}
+                                />
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    fontWeight: 600,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    lineHeight: 1.2,
                                   }}
                                 >
-                                  {/* Left resize handle */}
-                                  <Box
-                                    className="resize-handle"
-                                    onMouseDown={(e) => {
-                                      e.stopPropagation();
-                                      handleDragStart(e, wp, 'resize-start');
-                                    }}
-                                    sx={{
-                                      position: 'absolute',
-                                      left: -4,
-                                      top: 0,
-                                      bottom: 0,
-                                      width: 8,
-                                      cursor: 'ew-resize',
-                                      opacity: 0,
-                                      transition: 'opacity 0.2s',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      '&:hover': { opacity: 1 },
-                                      '&::before': {
-                                        content: '""',
-                                        width: 3,
-                                        height: 16,
-                                        bgcolor: 'rgba(255,255,255,0.8)',
-                                        borderRadius: 2,
-                                      },
-                                    }}
-                                  />
-                                  <Typography
-                                    variant="caption"
-                                    sx={{
-                                      fontWeight: 600,
-                                      whiteSpace: 'nowrap',
-                                      overflow: 'hidden',
-                                      textOverflow: 'ellipsis',
-                                    }}
-                                  >
-                                    {wp.wp_number && `#${wp.wp_number} `}{wp.subject}
+                                  {wp.wp_number && `#${wp.wp_number} `}{wp.subject}
+                                </Typography>
+                                {wp.type_name && (
+                                  <Typography variant="caption" sx={{ opacity: 0.85, fontSize: 10, lineHeight: 1 }}>
+                                    {wp.type_name}
                                   </Typography>
-                                  {wp.type_name && (
-                                    <Typography variant="caption" sx={{ opacity: 0.85, fontSize: 10 }}>
-                                      {wp.type_name}
-                                    </Typography>
-                                  )}
-                                  {/* Right resize handle */}
-                                  <Box
-                                    className="resize-handle"
-                                    onMouseDown={(e) => {
-                                      e.stopPropagation();
-                                      handleDragStart(e, wp, 'resize-end');
-                                    }}
-                                    sx={{
-                                      position: 'absolute',
-                                      right: -4,
-                                      top: 0,
-                                      bottom: 0,
-                                      width: 8,
-                                      cursor: 'ew-resize',
-                                      opacity: 0,
-                                      transition: 'opacity 0.2s',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      '&:hover': { opacity: 1 },
-                                      '&::before': {
-                                        content: '""',
-                                        width: 3,
-                                        height: 16,
-                                        bgcolor: 'rgba(255,255,255,0.8)',
-                                        borderRadius: 2,
-                                      },
-                                    }}
-                                  />
-                                </Paper>
-                              </Tooltip>
-                            );
-                          })}
-                        </Box>
-                      );
-                    })}
+                                )}
+                                {/* Right resize handle */}
+                                <Box
+                                  className="resize-handle"
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    handleDragStart(e, wp, 'resize-end');
+                                  }}
+                                  sx={{
+                                    position: 'absolute',
+                                    right: -4,
+                                    top: 0,
+                                    bottom: 0,
+                                    width: 8,
+                                    cursor: 'ew-resize',
+                                    opacity: 0,
+                                    transition: 'opacity 0.2s',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    '&:hover': { opacity: 1 },
+                                    '&::before': {
+                                      content: '""',
+                                      width: 3,
+                                      height: 16,
+                                      bgcolor: 'rgba(255,255,255,0.8)',
+                                      borderRadius: 2,
+                                    },
+                                  }}
+                                />
+                              </Paper>
+                            </Tooltip>
+                          );
+                        })}
+                      </Box>
+                    </Box>
+                  );
+                })}
 
-                    {/* Unassigned tasks - Team Planner style */}
-                    {(() => {
-                      const unassignedTasks = workPackages.filter(
-                        (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
-                      );
-                      const cellWidth = getColumnWidth();
-                      
-                      if (unassignedTasks.length === 0) return null;
-                      
-                      return (
-                        <Box
-                          ref={(ref: HTMLDivElement | null) => {
-                            if (ref) {
-                              memberHeightRefs.current['unassigned'] = ref;
-                            }
-                          }}
+                {/* Unassigned Row */}
+                {(() => {
+                  const unassignedTasks = workPackages.filter(
+                    (wp) => !wp.assigned_to_uuid && (wp.start_date || wp.due_date)
+                  );
+                  const cellWidth = getColumnWidth();
+                  
+                  if (unassignedTasks.length === 0) return null;
+                  
+                  const taskCount = unassignedTasks.length;
+                  const rowHeight = Math.max(60, taskCount * 44 + 12);
+                  
+                  return (
+                    <Box
+                      ref={(ref: HTMLDivElement | null) => {
+                        if (ref) memberHeightRefs.current['unassigned'] = ref;
+                      }}
+                      sx={{
+                        display: 'flex',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        minHeight: rowHeight,
+                      }}
+                    >
+                      {/* Unassigned cell - sticky left */}
+                      <Box
+                        sx={{
+                          width: 200,
+                          minWidth: 200,
+                          flexShrink: 0,
+                          p: 1.5,
+                          bgcolor: 'grey.50',
+                          borderRight: '1px solid',
+                          borderColor: 'divider',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: 1.5,
+                          position: 'sticky',
+                          left: 0,
+                          zIndex: 5,
+                        }}
+                      >
+                        <Avatar
                           sx={{
-                            display: 'flex',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
-                            minHeight: 60,
-                            position: 'relative',
+                            width: 36,
+                            height: 36,
+                            bgcolor: '#9e9e9e',
+                            fontSize: 14,
                           }}
                         >
-                          {/* Day cells grid */}
-                          {dateHeaders.map((date, idx) => {
-                            const dayOfWeek = date.getDay();
-                            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-                            const todayMatch = isToday(date);
-                            
-                            return (
-                              <Box
-                                key={idx}
-                                sx={{
-                                  width: cellWidth,
-                                  minWidth: cellWidth,
-                                  minHeight: 60,
-                                  p: 0.5,
-                                  borderRight: '1px solid',
-                                  borderColor: 'divider',
-                                  bgcolor: isWeekend 
-                                    ? 'grey.100' 
-                                    : todayMatch 
-                                      ? 'primary.lighter' 
-                                      : 'background.paper',
-                                  position: 'relative',
-                                }}
-                              />
-                            );
-                          })}
+                          ?
+                        </Avatar>
+                        <Box sx={{ flex: 1, overflow: 'hidden' }}>
+                          <Typography variant="body2" fontWeight={600} noWrap>
+                            Unassigned
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {taskCount} task{taskCount !== 1 ? 's' : ''}
+                          </Typography>
+                        </Box>
+                      </Box>
+
+                      {/* Timeline cells container */}
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          position: 'relative',
+                          minHeight: rowHeight,
+                        }}
+                      >
+                        {/* Day cells grid */}
+                        {dateHeaders.map((date, idx) => {
+                          const dayOfWeek = date.getDay();
+                          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                          const todayMatch = isToday(date);
+                          
+                          return (
+                            <Box
+                              key={idx}
+                              sx={{
+                                width: cellWidth,
+                                minWidth: cellWidth,
+                                minHeight: rowHeight,
+                                borderRight: '1px solid',
+                                borderColor: 'divider',
+                                bgcolor: isWeekend 
+                                  ? 'grey.100' 
+                                  : todayMatch 
+                                    ? 'primary.lighter' 
+                                    : 'background.paper',
+                              }}
+                            />
+                          );
+                        })}
                           
                           {/* Task bars overlaid on top */}
                           {unassignedTasks.map((wp, taskIndex) => {
@@ -1722,16 +1685,17 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                   onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                   sx={{
                                     position: 'absolute',
-                                    top: 4 + (taskIndex * 42),
+                                    top: 6 + (taskIndex * 44),
                                     left: `calc(${barPos.left} + 4px)`,
                                     width: `calc(${barPos.width} - 8px)`,
-                                    p: 0.75,
+                                    px: 1,
+                                    py: 0.5,
                                     bgcolor: bgColor,
                                     color: 'white',
                                     borderRadius: 1,
                                     cursor: 'grab',
                                     overflow: 'visible',
-                                    minHeight: 36,
+                                    height: 36,
                                     display: 'flex',
                                     flexDirection: 'column',
                                     justifyContent: 'center',
