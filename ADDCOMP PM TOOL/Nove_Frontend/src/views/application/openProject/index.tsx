@@ -38,10 +38,6 @@ const MilestonesView = lazy(() =>
   import('./gantt/Milestones').then((module) => ({ default: module.Milestones }))
 );
 
-const TeamPlannerView = lazy(() =>
-  import('./team-planner/TeamPlannerView').then((module) => ({ default: module.TeamPlannerView }))
-);
-
 const BoardsView = lazy(() =>
   import('./boards/BoardsView').then((module) => ({ default: module.BoardsView }))
 );
@@ -130,14 +126,7 @@ export const openProjectRoutes = [
       </Suspense>
     ),
   },
-  {
-    path: main_app_routes.app.openProjects.workpackages.LatestActivityWorkPackages,
-    element: (
-      <Suspense fallback={<LoadingScreen />}>
-        <WorkPackagesView viewType="latest_activity" />
-      </Suspense>
-    ),
-  },
+
   {
     path: main_app_routes.app.openProjects.workpackages.RecentlyCreatedWorkPackages,
     element: (
@@ -213,14 +202,6 @@ export const openProjectRoutes = [
   },
 
   {
-    path: main_app_routes.app.openProjects.teamPlanner,
-    element: (
-      <Suspense fallback={<LoadingScreen />}>
-        <TeamPlannerView />
-      </Suspense>
-    ),
-  },
-  {
     path: main_app_routes.app.openProjects.board,
     element: (
       <Suspense fallback={<LoadingScreen />}>
@@ -294,14 +275,7 @@ export const openProjectRoutes = [
       </Suspense>
     ),
   },
-  {
-    path: main_app_routes.app.openProjects.projectDetail.teamPlanner,
-    element: (
-      <Suspense fallback={<LoadingScreen />}>
-        <ProjectDetailsView />
-      </Suspense>
-    ),
-  },
+
   {
     path: main_app_routes.app.openProjects.projectDetail.meetings,
     element: (
