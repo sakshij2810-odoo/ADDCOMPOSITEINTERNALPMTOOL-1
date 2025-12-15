@@ -6,11 +6,11 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { useAuthContext } from 'src/auth/hooks';
 import {
   TodayProgressCard,
-  TopPriorityTasks,
   TodayAllTasks,
   TaskDistributionChart,
   WeeklyHoursChart,
   UpcomingDeadlinesCard,
+  OverdueDeadlinesCard,
   QuickActions,
   TodayActivityTimeline,
 } from '../today-dashboard';
@@ -67,34 +67,43 @@ export function OverviewAppView() {
           />
         </Grid>
 
-        {/* Row 2: Progress + QuickActions (5 cols) | Priority Tasks (7 cols) */}
-        <Grid xs={12} md={5}>
-          <Stack spacing={3} sx={{ height: '100%' }}>
-            <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
-            <QuickActions timeLoggedToday={data?.timeLoggedToday || 0} />
+        {/* Left Column (9 cols) */}
+        <Grid xs={12} md={9}>
+          <Stack spacing={3}>
+            {/* Row 2/1: TodayAllTasks with filter */}
+            <TodayAllTasks tasks={data?.todaysTasks || []} loading={loading} />
+
+            {/* Row 2/2: Progress + QuickActions (left) | TaskDistribution (right) */}
+            <Grid container spacing={3}>
+              <Grid xs={12} md={8}>
+                <Stack spacing={3}>
+                  <TodayProgressCard stats={data?.stats || defaultStats} loading={loading} />
+                  <QuickActions timeLoggedToday={data?.timeLoggedToday || 0} />
+                </Stack>
+              </Grid>
+              <Grid xs={12} md={4}>
+                <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
+              </Grid>
+            </Grid>
+
+            {/* Row 2/3: 3 small cards */}
+            <Grid container spacing={3}>
+              <Grid xs={12} sm={6} md={4}>
+                <WeeklyHoursChart data={data?.weeklyHours || []} loading={loading} />
+              </Grid>
+              <Grid xs={12} sm={6} md={4}>
+                <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
+              </Grid>
+              <Grid xs={12} sm={12} md={4}>
+                <OverdueDeadlinesCard tasks={data?.todaysTasks?.filter(t => t.due_date && new Date(t.due_date) < new Date() && !t.status_is_closed) || []} loading={loading} />
+              </Grid>
+            </Grid>
           </Stack>
         </Grid>
-        <Grid xs={12} md={7}>
-          <TopPriorityTasks tasks={data?.topPriorityTasks || []} loading={loading} />
-        </Grid>
 
-        {/* Row 3: All Tasks (9 cols) | Activity Timeline (3 cols) */}
-        <Grid xs={12} md={9}>
-          <TodayAllTasks tasks={data?.todaysTasks || []} loading={loading} />
-        </Grid>
+        {/* Right Column (3 cols) - Activity Timeline */}
         <Grid xs={12} md={3}>
           <TodayActivityTimeline activities={data?.todaysActivities || []} loading={loading} />
-        </Grid>
-
-        {/* Row 4: 3 small cards */}
-        <Grid xs={12} sm={6} md={4}>
-          <WeeklyHoursChart data={data?.weeklyHours || []} loading={loading} />
-        </Grid>
-        <Grid xs={12} sm={6} md={4}>
-          <TaskDistributionChart data={data?.statusDistribution || []} loading={loading} />
-        </Grid>
-        <Grid xs={12} sm={12} md={4}>
-          <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
         </Grid>
       </Grid>
     </DashboardContent>

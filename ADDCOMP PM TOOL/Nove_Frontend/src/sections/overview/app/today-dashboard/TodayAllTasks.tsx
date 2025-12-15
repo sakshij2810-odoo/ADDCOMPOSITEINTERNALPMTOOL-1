@@ -18,6 +18,8 @@ import {
   TableHead,
   TableRow,
   Skeleton,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@mui/material';
 import { Iconify } from 'src/components/iconify';
 import { TodayTask } from '../services/today-dashboard.service';
@@ -27,6 +29,8 @@ interface TodayAllTasksProps {
   tasks: TodayTask[];
   loading?: boolean;
 }
+
+type FilterType = 'top3' | 'all';
 
 const stringToColor = (string: string): string => {
   let hash = 0;
@@ -41,20 +45,46 @@ const stringToColor = (string: string): string => {
   return color;
 };
 
+const getPriorityOrder = (task: TodayTask): number => {
+  if (task.priority_id) {
+    return 10 - Math.min(task.priority_id, 10);
+  }
+  const lower = (task.priority_name || '').toLowerCase();
+  if (lower.includes('immediate') || lower.includes('highest') || lower.includes('urgent')) return 0;
+  if (lower.includes('high') || lower.includes('very')) return 1;
+  if (lower.includes('normal') || lower.includes('medium')) return 2;
+  if (lower.includes('low')) return 3;
+  return 4;
+};
+
 export function TodayAllTasks({ tasks, loading }: TodayAllTasksProps) {
   const theme = useTheme();
   const router = useRouter();
   const [expanded, setExpanded] = useState(true);
+  const [filter, setFilter] = useState<FilterType>('top3');
 
   const handleViewTask = (task: TodayTask) => {
     router.push(`/main/openproject/projects/${task.project_uuid}/work-packages/${task.id}`);
   };
 
+  const handleFilterChange = (_: React.MouseEvent<HTMLElement>, newFilter: FilterType | null) => {
+    if (newFilter !== null) {
+      setFilter(newFilter);
+    }
+  };
+
+  const sortedByPriority = [...tasks].sort((a, b) => 
+    getPriorityOrder(a) - getPriorityOrder(b)
+  );
+  
+  const displayTasks = filter === 'top3' ? sortedByPriority.slice(0, 3) : sortedByPriority;
+  const title = filter === 'top3' ? "Top 3 Today's Priority Tasks" : "Today's All Tasks";
+
   if (loading) {
     return (
       <Card>
         <CardContent>
-          <Typography variant="h6" sx={{ mb: 2 }}>All Today's Tasks</Typography>
+          <Typography variant="h6" sx={{ mb: 2 }}>Top 3 Today's Priority Tasks</Typography>
           <Skeleton variant="rectangular" height={200} />
         </CardContent>
       </Card>
@@ -69,31 +99,48 @@ export function TodayAllTasks({ tasks, loading }: TodayAllTasksProps) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            cursor: 'pointer',
           }}
-          onClick={() => setExpanded(!expanded)}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box 
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer' }}
+            onClick={() => setExpanded(!expanded)}
+          >
             <Iconify icon="solar:list-bold" sx={{ color: theme.palette.primary.main }} />
             <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              All Today's Tasks
+              {title}
             </Typography>
             <Chip
-              label={`${tasks.length} tasks`}
+              label={`${displayTasks.length} tasks`}
               size="small"
               sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), color: theme.palette.primary.main }}
             />
           </Box>
-          <IconButton size="small">
-            <Iconify
-              icon={expanded ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'}
-              sx={{ transition: 'transform 0.2s' }}
-            />
-          </IconButton>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <ToggleButtonGroup
+              value={filter}
+              exclusive
+              onChange={handleFilterChange}
+              size="small"
+              sx={{ height: 28 }}
+            >
+              <ToggleButton value="top3" sx={{ px: 1.5, py: 0.5, fontSize: 11 }}>
+                Top 3
+              </ToggleButton>
+              <ToggleButton value="all" sx={{ px: 1.5, py: 0.5, fontSize: 11 }}>
+                All Tasks
+              </ToggleButton>
+            </ToggleButtonGroup>
+            <IconButton size="small" onClick={() => setExpanded(!expanded)}>
+              <Iconify
+                icon={expanded ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'}
+                sx={{ transition: 'transform 0.2s' }}
+              />
+            </IconButton>
+          </Box>
         </Box>
 
         <Collapse in={expanded}>
-          {tasks.length === 0 ? (
+          {displayTasks.length === 0 ? (
             <Box
               sx={{
                 display: 'flex',
@@ -125,7 +172,7 @@ export function TodayAllTasks({ tasks, loading }: TodayAllTasksProps) {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {tasks.map((task) => (
+                  {displayTasks.map((task) => (
                     <TableRow
                       key={task.id}
                       hover

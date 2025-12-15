@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Box, Card, CardContent, Typography, IconButton, alpha, useTheme, Tooltip, Chip, Button, Skeleton } from '@mui/material';
 import { Iconify } from 'src/components/iconify';
-import { UpcomingDeadline } from '../services/today-dashboard.service';
+import { UpcomingDeadline, TodayTask } from '../services/today-dashboard.service';
 import { formatDistanceToNow, differenceInDays } from 'date-fns';
+import { useRouter } from 'src/routes/hooks';
 
 interface StreakTrackerProps {
   streak: number;
@@ -273,6 +274,141 @@ export function QuickActions({ timeLoggedToday, onLogTime, onFocusMode }: QuickA
             />
           </Tooltip>
         </Box>
+      </CardContent>
+    </Card>
+  );
+}
+
+interface OverdueDeadlinesProps {
+  tasks: TodayTask[];
+  loading?: boolean;
+}
+
+export function OverdueDeadlinesCard({ tasks, loading }: OverdueDeadlinesProps) {
+  const theme = useTheme();
+  const router = useRouter();
+
+  const handleViewTask = (task: TodayTask) => {
+    router.push(`/main/openproject/projects/${task.project_uuid}/work-packages/${task.id}`);
+  };
+
+  if (loading) {
+    return (
+      <Card sx={{ height: '100%' }}>
+        <CardContent>
+          <Typography variant="h6" sx={{ mb: 2 }}>Past / Overdue Deadlines</Typography>
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} variant="rectangular" height={40} sx={{ mb: 1, borderRadius: 1 }} />
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card sx={{ height: '100%' }}>
+      <CardContent>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <Iconify icon="solar:danger-triangle-bold" sx={{ color: theme.palette.error.main }} />
+          <Typography variant="h6" sx={{ fontWeight: 600 }}>
+            Past / Overdue Deadlines
+          </Typography>
+        </Box>
+
+        {tasks.length === 0 ? (
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              py: 3,
+              color: 'text.secondary',
+            }}
+          >
+            <Iconify icon="solar:check-circle-bold-duotone" sx={{ width: 40, height: 40, mb: 1, color: 'success.main' }} />
+            <Typography variant="body2">No overdue tasks</Typography>
+          </Box>
+        ) : (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+            {tasks.slice(0, 5).map((task) => {
+              const daysOverdue = task.due_date ? differenceInDays(new Date(), new Date(task.due_date)) : 0;
+
+              return (
+                <Box
+                  key={task.id}
+                  onClick={() => handleViewTask(task)}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.5,
+                    p: 1.5,
+                    borderRadius: 1,
+                    cursor: 'pointer',
+                    bgcolor: alpha(theme.palette.error.main, 0.08),
+                    border: `1px solid ${alpha(theme.palette.error.main, 0.3)}`,
+                    '&:hover': {
+                      bgcolor: alpha(theme.palette.error.main, 0.12),
+                    },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 1,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      bgcolor: theme.palette.error.main,
+                      color: 'white',
+                    }}
+                  >
+                    {task.due_date && (
+                      <>
+                        <Typography variant="caption" sx={{ fontSize: 8, lineHeight: 1 }}>
+                          {new Date(task.due_date).toLocaleDateString('en-US', { month: 'short' })}
+                        </Typography>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1 }}>
+                          {new Date(task.due_date).getDate()}
+                        </Typography>
+                      </>
+                    )}
+                  </Box>
+
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 500,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {task.subject}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {task.project_name}
+                    </Typography>
+                  </Box>
+
+                  <Chip
+                    label={`${daysOverdue} days ago`}
+                    size="small"
+                    sx={{
+                      height: 20,
+                      fontSize: 10,
+                      bgcolor: alpha(theme.palette.error.main, 0.2),
+                      color: theme.palette.error.main,
+                    }}
+                  />
+                </Box>
+              );
+            })}
+          </Box>
+        )}
       </CardContent>
     </Card>
   );
