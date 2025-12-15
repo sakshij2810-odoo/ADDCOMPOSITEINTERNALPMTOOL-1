@@ -62,14 +62,20 @@ router.get('/today-summary', authenticateToken, async (req, res) => {
       LEFT JOIN users u_assigned ON wp.assigned_to_uuid = u_assigned.user_uuid
       LEFT JOIN op_projects proj ON wp.project_id = proj.id
       WHERE wp.assigned_to_uuid = $1
-        AND wp.due_date = $2::date
+        AND (s.is_closed = false OR s.is_closed IS NULL)
+        AND (
+          (wp.start_date IS NOT NULL AND wp.due_date IS NOT NULL AND wp.start_date <= $2::date AND wp.due_date >= $2::date)
+          OR (wp.start_date IS NULL AND wp.due_date = $2::date)
+          OR (wp.start_date <= $2::date AND wp.due_date IS NULL)
+          OR (wp.start_date = $2::date)
+        )
       ORDER BY 
         CASE WHEN p.name = 'Immediate' THEN 1
              WHEN p.name = 'High' THEN 2
              WHEN p.name = 'Normal' THEN 3
              WHEN p.name = 'Low' THEN 4
              ELSE 5 END ASC,
-        wp.due_date ASC
+        wp.due_date ASC NULLS LAST
     `, [user_uuid, today]);
 
     const todaysTasks = todaysTasksResult.rows.map(wp => ({
@@ -82,9 +88,28 @@ router.get('/today-summary', authenticateToken, async (req, res) => {
 
     const statsResult = await pool.query(`
       SELECT 
-        COUNT(*) FILTER (WHERE wp.due_date = $2::date) as total,
-        COUNT(*) FILTER (WHERE wp.due_date = $2::date AND (s.is_closed = true OR LOWER(s.name) = 'done')) as completed,
-        COUNT(*) FILTER (WHERE wp.due_date = $2::date AND (s.is_closed = false OR s.is_closed IS NULL) AND LOWER(s.name) != 'done') as pending,
+        COUNT(*) FILTER (WHERE 
+          (wp.start_date IS NOT NULL AND wp.due_date IS NOT NULL AND wp.start_date <= $2::date AND wp.due_date >= $2::date)
+          OR (wp.start_date IS NULL AND wp.due_date = $2::date)
+          OR (wp.start_date <= $2::date AND wp.due_date IS NULL)
+          OR (wp.start_date = $2::date)
+        ) as total,
+        COUNT(*) FILTER (WHERE 
+          (s.is_closed = true OR LOWER(s.name) = 'done') AND (
+            (wp.start_date IS NOT NULL AND wp.due_date IS NOT NULL AND wp.start_date <= $2::date AND wp.due_date >= $2::date)
+            OR (wp.start_date IS NULL AND wp.due_date = $2::date)
+            OR (wp.start_date <= $2::date AND wp.due_date IS NULL)
+            OR (wp.start_date = $2::date)
+          )
+        ) as completed,
+        COUNT(*) FILTER (WHERE 
+          (s.is_closed = false OR s.is_closed IS NULL) AND LOWER(s.name) != 'done' AND (
+            (wp.start_date IS NOT NULL AND wp.due_date IS NOT NULL AND wp.start_date <= $2::date AND wp.due_date >= $2::date)
+            OR (wp.start_date IS NULL AND wp.due_date = $2::date)
+            OR (wp.start_date <= $2::date AND wp.due_date IS NULL)
+            OR (wp.start_date = $2::date)
+          )
+        ) as pending,
         COUNT(*) FILTER (WHERE wp.due_date < $2::date AND (s.is_closed = false OR s.is_closed IS NULL) AND LOWER(s.name) != 'done') as overdue
       FROM op_work_packages wp
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -194,7 +219,13 @@ router.get('/today-summary', authenticateToken, async (req, res) => {
       FROM op_work_packages wp
       LEFT JOIN op_statuses s ON wp.status_id = s.id
       WHERE wp.assigned_to_uuid = $1
-        AND wp.due_date = $2::date
+        AND (s.is_closed = false OR s.is_closed IS NULL)
+        AND (
+          (wp.start_date IS NOT NULL AND wp.due_date IS NOT NULL AND wp.start_date <= $2::date AND wp.due_date >= $2::date)
+          OR (wp.start_date IS NULL AND wp.due_date = $2::date)
+          OR (wp.start_date <= $2::date AND wp.due_date IS NULL)
+          OR (wp.start_date = $2::date)
+        )
       GROUP BY s.name, s.color
       ORDER BY count DESC
     `, [user_uuid, today]);
