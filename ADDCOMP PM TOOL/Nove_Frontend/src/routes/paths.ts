@@ -94,7 +94,6 @@ export const main_app_routes = {
         AssignedtoMeWorkPackages: `${ROOTS.MAIN}/workpackages/assigned-to-me`,
         SharedwithUsersWorkPackages: `${ROOTS.MAIN}/workpackages/shared-with-users`,
         SharedwithMeWorkPackages: `${ROOTS.MAIN}/workpackages/shared-with-me`,
-        LatestActivityWorkPackages: `${ROOTS.MAIN}/workpackages/latest-activity`,
       },
 
       gantt: {
@@ -107,7 +106,6 @@ export const main_app_routes = {
 
       // Global navigation (all projects)
       timeTracking: `${ROOTS.MAIN}/time-tracking`,
-      teamPlanner: `${ROOTS.MAIN}/team-planner`,
       board: `${ROOTS.MAIN}/board`,
       meetings: `${ROOTS.MAIN}/meetings`,
       news: `${ROOTS.MAIN}/news`,
@@ -121,7 +119,7 @@ export const main_app_routes = {
           `${ROOTS.MAIN}/openProjects/${projectUuid}/workpackages/${wpUuid}`,
         gantt: `${ROOTS.MAIN}/openProjects/:uuid/gantt`,
         board: `${ROOTS.MAIN}/openProjects/:uuid/board`,
-        teamPlanner: `${ROOTS.MAIN}/openProjects/:uuid/team-planner`,
+
         meetings: `${ROOTS.MAIN}/openProjects/:uuid/meetings`,
         news: `${ROOTS.MAIN}/openProjects/:uuid/news`,
         wiki: `${ROOTS.MAIN}/openProjects/:uuid/wiki`,

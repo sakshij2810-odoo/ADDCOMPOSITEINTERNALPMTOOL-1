@@ -41,12 +41,20 @@ import { ProjectSettingsTab } from './tabs/ProjectSettingsTab';
 import { WorkPackagesTab } from './tabs/WorkPackagesTab';
 import { GanttTab } from './tabs/GanttTab';
 import { BoardTab } from './tabs/BoardTab';
-import { TeamPlannerTab } from './tabs/TeamPlannerTab';
 import { MeetingsTab } from './tabs/MeetingsTab';
 import { NewsTab } from './tabs/NewsTab';
 import { WikiTab } from './tabs/WikiTab';
 
-type TabType = 'overview' | 'workpackages' | 'gantt' | 'board' | 'team-planner' | 'meetings' | 'news' | 'wiki' | 'members' | 'settings';
+type TabType =
+  | 'overview'
+  | 'workpackages'
+  | 'gantt'
+  | 'board'
+  | 'meetings'
+  | 'news'
+  | 'wiki'
+  | 'members'
+  | 'settings';
 
 export const ProjectDetailsView: React.FC = () => {
   const { uuid } = useParams<{ uuid: string }>();
@@ -56,14 +64,13 @@ export const ProjectDetailsView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  
+
   // Determine active tab from URL (memoized for stability across renders)
   const activeTab = useMemo((): TabType => {
     const pathname = location.pathname;
     if (pathname.endsWith('/workpackages')) return 'workpackages';
     if (pathname.endsWith('/gantt')) return 'gantt';
     if (pathname.endsWith('/board')) return 'board';
-    if (pathname.endsWith('/team-planner')) return 'team-planner';
     if (pathname.endsWith('/meetings')) return 'meetings';
     if (pathname.endsWith('/news')) return 'news';
     if (pathname.endsWith('/wiki')) return 'wiki';
@@ -254,12 +261,7 @@ export const ProjectDetailsView: React.FC = () => {
             active={activeTab === 'board'}
             onClick={() => navigate(`/openProjects/${uuid}/board`)}
           />
-          <NavTab
-            icon={<TeamPlannerIcon />}
-            label="Team Planner"
-            active={activeTab === 'team-planner'}
-            onClick={() => navigate(`/openProjects/${uuid}/team-planner`)}
-          />
+
           <NavTab
             icon={<MeetingsIcon />}
             label="Meetings"
@@ -297,30 +299,14 @@ export const ProjectDetailsView: React.FC = () => {
       {activeTab === 'overview' && (
         <ProjectOverviewTab project={project} onRefresh={fetchProject} />
       )}
-      {activeTab === 'workpackages' && (
-        <WorkPackagesTab project={project} />
-      )}
-      {activeTab === 'gantt' && (
-        <GanttTab project={project} />
-      )}
-      {activeTab === 'board' && (
-        <BoardTab project={project} />
-      )}
-      {activeTab === 'team-planner' && (
-        <TeamPlannerTab project={project} />
-      )}
-      {activeTab === 'meetings' && (
-        <MeetingsTab project={project} />
-      )}
-      {activeTab === 'news' && (
-        <NewsTab project={project} />
-      )}
-      {activeTab === 'wiki' && (
-        <WikiTab project={project} />
-      )}
-      {activeTab === 'members' && (
-        <ProjectMembersTab project={project} onRefresh={fetchProject} />
-      )}
+      {activeTab === 'workpackages' && <WorkPackagesTab project={project} />}
+      {activeTab === 'gantt' && <GanttTab project={project} />}
+      {activeTab === 'board' && <BoardTab project={project} />}
+
+      {activeTab === 'meetings' && <MeetingsTab project={project} />}
+      {activeTab === 'news' && <NewsTab project={project} />}
+      {activeTab === 'wiki' && <WikiTab project={project} />}
+      {activeTab === 'members' && <ProjectMembersTab project={project} onRefresh={fetchProject} />}
       {activeTab === 'settings' && (
         <ProjectSettingsTab project={project} onRefresh={fetchProject} />
       )}

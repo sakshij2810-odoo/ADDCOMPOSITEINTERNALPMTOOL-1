@@ -260,11 +260,7 @@ export const appNavbarMenuData: INavbarMenu[] = [
             path: main_app_routes.app.openProjects.workpackages.AllWorkPackages,
             modules: [MODULE_KEYS.OPENPROJECT_WORK_PACKAGES],
           },
-          {
-            title: 'Latest Activity',
-            path: main_app_routes.app.openProjects.workpackages.LatestActivityWorkPackages,
-            modules: [MODULE_KEYS.OPENPROJECT_WORK_PACKAGES],
-          },
+
           {
             title: 'Recently Created',
             path: main_app_routes.app.openProjects.workpackages.RecentlyCreatedWorkPackages,
@@ -315,12 +311,7 @@ export const appNavbarMenuData: INavbarMenu[] = [
           },
         ],
       },
-      {
-        title: 'Team Planner',
-        icon: ICONS.projects,
-        path: main_app_routes.app.openProjects.teamPlanner,
-        modules: [MODULE_KEYS.OPENPROJECT_TEAM_PLANNER],
-      },
+
       {
         title: 'Boards',
         icon: ICONS.projects,
