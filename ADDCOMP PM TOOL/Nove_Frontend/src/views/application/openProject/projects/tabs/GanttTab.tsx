@@ -1911,7 +1911,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   Total Estimated Hours
                 </Typography>
                 <Typography variant="h4">
-                  {workPackages.reduce((sum, wp) => sum + (wp.estimated_hours || 0), 0).toFixed(1)}h
+                  {(Array.isArray(workPackages) ? workPackages.reduce((sum, wp) => sum + (Number(wp.estimated_hours) || 0), 0) : 0).toFixed(1)}h
                 </Typography>
               </Grid>
               <Grid item xs={6} md={3}>
@@ -1919,7 +1919,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   Total Spent Hours
                 </Typography>
                 <Typography variant="h4">
-                  {workPackages.reduce((sum, wp) => sum + (wp.spent_hours || 0), 0).toFixed(1)}h
+                  {(Array.isArray(workPackages) ? workPackages.reduce((sum, wp) => sum + (Number(wp.spent_hours) || 0), 0) : 0).toFixed(1)}h
                 </Typography>
               </Grid>
             </Grid>
