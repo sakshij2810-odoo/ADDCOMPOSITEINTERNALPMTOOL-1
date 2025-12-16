@@ -36,6 +36,32 @@ CREATE TABLE IF NOT EXISTS op_projects (
     update_ts TIMESTAMP DEFAULT NOW()
 );
 
+-- Work Package Groups (Container for Tasks - the new "Work Package" layer)
+-- Structure: Project -> Work Package Group -> Work Package (Task)
+CREATE TABLE IF NOT EXISTS op_work_package_groups (
+    id SERIAL PRIMARY KEY,
+    group_uuid VARCHAR(255) UNIQUE NOT NULL DEFAULT gen_random_uuid()::text,
+    project_id INTEGER REFERENCES op_projects(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    status VARCHAR(50) DEFAULT 'open', -- open, in_progress, completed, on_hold
+    start_date DATE,
+    due_date DATE,
+    position INTEGER DEFAULT 0, -- for ordering within project
+    progress INTEGER DEFAULT 0, -- 0-100 percentage (calculated from tasks)
+    color VARCHAR(7), -- hex color for visual grouping
+    created_by_uuid VARCHAR(255) REFERENCES users(user_uuid),
+    modified_by_uuid VARCHAR(255) REFERENCES users(user_uuid),
+    created_by_name VARCHAR(255),
+    modified_by_name VARCHAR(255),
+    create_ts TIMESTAMP DEFAULT NOW(),
+    update_ts TIMESTAMP DEFAULT NOW()
+);
+
+-- Indexes for work package groups
+CREATE INDEX IF NOT EXISTS idx_op_work_package_groups_project ON op_work_package_groups(project_id);
+CREATE INDEX IF NOT EXISTS idx_op_work_package_groups_status ON op_work_package_groups(status);
+
 -- Work Package Types (Task, Bug, Feature, Milestone, User Story, Risk, etc.)
 CREATE TABLE IF NOT EXISTS op_types (
     id SERIAL PRIMARY KEY,
@@ -715,6 +741,27 @@ CREATE TABLE IF NOT EXISTS op_project_favourites (
 -- Index for fast lookup by user
 CREATE INDEX IF NOT EXISTS idx_op_project_favourites_user ON op_project_favourites(user_uuid);
 CREATE INDEX IF NOT EXISTS idx_op_project_favourites_project ON op_project_favourites(project_id);
+
+-- =====================================================
+-- SCHEMA MIGRATIONS (Safe column additions)
+-- =====================================================
+
+-- Add work_package_group_id column to op_work_packages (links tasks to work package groups)
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns 
+        WHERE table_name = 'op_work_packages' 
+        AND column_name = 'work_package_group_id'
+    ) THEN
+        ALTER TABLE op_work_packages 
+        ADD COLUMN work_package_group_id INTEGER REFERENCES op_work_package_groups(id) ON DELETE SET NULL;
+        
+        CREATE INDEX IF NOT EXISTS idx_op_work_packages_group ON op_work_packages(work_package_group_id);
+        
+        RAISE NOTICE 'Added work_package_group_id column to op_work_packages';
+    END IF;
+END $$;
 
 -- =====================================================
 -- TRIGGERS FOR AUTO-UPDATE TIMESTAMPS
