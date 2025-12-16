@@ -56,7 +56,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     try {
       setLoading(true);
       setError(null);
-      const response = await openProjectService.getWorkPackageGroups(project.project_uuid);
+      const response = await openProjectService.getWorkPackageGroups({ project_uuid: project.project_uuid });
       if (response.success) {
         setGroups(response.data || []);
       } else {

@@ -12,8 +12,11 @@ import {
   Typography,
   Snackbar,
   SnackbarContent,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@mui/material';
 import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-material';
+import dayjs from 'dayjs';
 import openProjectService, { Project, WorkPackageGroup } from 'src/services/openProjectService';
 import { MuiFormFields } from 'src/mui-components';
 import debounce from 'lodash/debounce';
@@ -330,48 +333,76 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiSelect
-                  label="Color"
-                  value={formData.color}
-                  onChange={(e) => handleChange('color', e.target.value)}
-                  options={COLOR_OPTIONS}
-                  fullWidth
-                  renderValue={(value) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box
-                        sx={{
-                          width: 16,
-                          height: 16,
-                          borderRadius: '50%',
-                          backgroundColor: value as string,
-                        }}
-                      />
-                      {COLOR_OPTIONS.find((c) => c.value === value)?.label || 'Select color'}
-                    </Box>
-                  )}
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
                 <MuiFormFields.MuiDatePicker
+                  name="start_date"
                   label="Start Date"
-                  value={formData.start_date ? new Date(formData.start_date) : null}
-                  onChange={(date) =>
-                    handleChange('start_date', date ? date.toISOString().split('T')[0] : '')
-                  }
+                  value={formData.start_date ? dayjs(formData.start_date) : null}
+                  onChange={(date) => {
+                    const dateStr = typeof date === 'string' ? date : (date ? dayjs(date).format('YYYY-MM-DD') : '');
+                    handleChange('start_date', dateStr);
+                  }}
+                  formattedOutput
+                  format="YYYY-MM-DD"
                   slotProps={{ textField: { fullWidth: true } }}
                 />
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <MuiFormFields.MuiDatePicker
+                  name="due_date"
                   label="Due Date"
-                  value={formData.due_date ? new Date(formData.due_date) : null}
-                  onChange={(date) =>
-                    handleChange('due_date', date ? date.toISOString().split('T')[0] : '')
-                  }
+                  value={formData.due_date ? dayjs(formData.due_date) : null}
+                  onChange={(date) => {
+                    const dateStr = typeof date === 'string' ? date : (date ? dayjs(date).format('YYYY-MM-DD') : '');
+                    handleChange('due_date', dateStr);
+                  }}
+                  formattedOutput
+                  format="YYYY-MM-DD"
                   slotProps={{ textField: { fullWidth: true } }}
                 />
+              </Grid>
+
+              <Grid item xs={12}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                  Color
+                </Typography>
+                <ToggleButtonGroup
+                  value={formData.color}
+                  exclusive
+                  onChange={(_e, value) => value && handleChange('color', value)}
+                  aria-label="Color selection"
+                  sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
+                >
+                  {COLOR_OPTIONS.map((color) => (
+                    <ToggleButton
+                      key={color.value}
+                      value={color.value}
+                      aria-label={color.label}
+                      sx={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: '4px !important',
+                        backgroundColor: color.value,
+                        border: 'none !important',
+                        p: 0,
+                        m: 0.25,
+                        '&:hover': {
+                          backgroundColor: color.value,
+                          transform: 'scale(1.1)',
+                        },
+                        '&.Mui-selected': {
+                          backgroundColor: color.value,
+                          outline: '2px solid',
+                          outlineColor: 'primary.main',
+                          outlineOffset: 2,
+                          '&:hover': {
+                            backgroundColor: color.value,
+                          },
+                        },
+                      }}
+                    />
+                  ))}
+                </ToggleButtonGroup>
               </Grid>
             </Grid>
           </Box>
