@@ -94,11 +94,22 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
 
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [selectedGroupForTask, setSelectedGroupForTask] = useState<WorkPackageGroup | null>(null);
+  const [totalRecords, setTotalRecords] = useState(0);
 
-  const [tableState, updateTableState] = useTableV2State({
-    filtersQuery: '',
-    sortingQuery: 'sort_by=create_ts&sort_order=desc',
+  const {
+    state,
+    onPageChange,
+    onRowsPerPageChange,
+  } = useTableV2State({
+    pagination: {
+      pageNumber: 1,
+      rowsInPerPage: 25,
+      apiFetchRowCount: 26,
+      extraFetchFactor: 1,
+    },
   });
+
+  const { pagination } = state;
 
   const fetchGroups = useCallback(async () => {
     if (!project?.project_uuid) return;
@@ -108,17 +119,14 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
       setError(null);
       const response = await openProjectService.getWorkPackageGroups({
         project_uuid: project.project_uuid,
-        search: tableState.search || undefined,
-        limit: tableState.pagination.pageSize,
-        pageNumber: tableState.pagination.page,
+        limit: pagination.rowsInPerPage,
+        pageNumber: pagination.pageNumber,
         sort_by: 'create_ts',
         sort_order: 'desc',
       });
       if (response.success) {
         setGroups(response.data || []);
-        updateTableState({
-          totalRecords: response.pagination?.total_records || response.data?.length || 0,
-        });
+        setTotalRecords(response.pagination?.total_records || response.data?.length || 0);
       } else {
         setError('Failed to fetch work package groups');
       }
@@ -128,7 +136,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     } finally {
       setLoading(false);
     }
-  }, [project?.project_uuid, tableState.search, tableState.pagination.pageSize, tableState.pagination.page, updateTableState]);
+  }, [project?.project_uuid, pagination.rowsInPerPage, pagination.pageNumber]);
 
   useEffect(() => {
     if (project?.project_uuid) {
