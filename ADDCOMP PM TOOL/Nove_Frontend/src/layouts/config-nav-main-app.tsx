@@ -250,8 +250,21 @@ export const appNavbarMenuData: INavbarMenu[] = [
         ],
       },
       {
-        title: 'Work Packages',
+        title: 'Work Package Groups',
         icon: ICONS.projects,
+        path: main_app_routes.app.openProjects.workPackageGroups.root,
+        modules: [MODULE_KEYS.OPENPROJECT_WORK_PACKAGES],
+        children: [
+          {
+            title: 'All Groups',
+            path: main_app_routes.app.openProjects.workPackageGroups.all,
+            modules: [MODULE_KEYS.OPENPROJECT_WORK_PACKAGES],
+          },
+        ],
+      },
+      {
+        title: 'Tasks',
+        icon: ICONS.course,
         path: main_app_routes.app.openProjects.workpackages.root,
         modules: [MODULE_KEYS.OPENPROJECT_WORK_PACKAGES],
         children: [
@@ -260,7 +273,6 @@ export const appNavbarMenuData: INavbarMenu[] = [
             path: main_app_routes.app.openProjects.workpackages.AllWorkPackages,
             modules: [MODULE_KEYS.OPENPROJECT_WORK_PACKAGES],
           },
-
           {
             title: 'Recently Created',
             path: main_app_routes.app.openProjects.workpackages.RecentlyCreatedWorkPackages,

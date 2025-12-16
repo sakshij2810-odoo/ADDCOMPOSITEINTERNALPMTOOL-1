@@ -47,6 +47,7 @@ import {
   WorkPackage,
   Project,
   ProjectMember,
+  WorkPackageGroup,
 } from 'src/services/openProjectService';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
@@ -128,6 +129,7 @@ const parseLocalDate = (dateStr: string | Date): Date => {
 export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = false }) => {
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
+  const [workPackageGroups, setWorkPackageGroups] = useState<WorkPackageGroup[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
@@ -290,6 +292,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     try {
       let membersData: ProjectMember[] = [];
       let wpData: WorkPackage[] = [];
+      let groupsData: WorkPackageGroup[] = [];
 
       if (!isGlobalView && project?.project_uuid) {
         // Fetch project members for per-project view
@@ -305,6 +308,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         });
         if (wpResponse?.success) {
           wpData = wpResponse.data || [];
+        }
+
+        // Fetch work package groups for this project
+        const groupsResponse = await openProjectService.getWorkPackageGroups(project.project_uuid);
+        if (groupsResponse?.success) {
+          groupsData = groupsResponse.data || [];
         }
       } else if (isGlobalView) {
         // For global view, fetch all work packages
@@ -333,6 +342,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
       setMembers(membersData);
       setWorkPackages(wpData);
+      setWorkPackageGroups(groupsData);
       
       // Update selectedWP with fresh data if drawer is open
       const currentSelectedWP = selectedWPRef.current;
@@ -476,6 +486,13 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
     return headers;
   }, [dateRange, timePeriod]);
+
+  // Get the work package group name for a work package
+  const getGroupName = (wp: WorkPackage): string | null => {
+    if (!wp.work_package_group_id) return null;
+    const group = workPackageGroups.find(g => g.id === wp.work_package_group_id);
+    return group?.name || null;
+  };
 
   // Get tasks assigned to a specific member
   const getTasksForMember = (memberUuid: string): WorkPackage[] => {
@@ -1515,7 +1532,11 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                       const dates = getDragDisplayDates();
                                       return dates ? `${dates.start} → ${dates.end}` : `${wp.subject}`;
                                     })()
-                                  : `${wp.subject} - ${wp.done_ratio || 0}%`
+                                  : (() => {
+                                      const groupName = getGroupName(wp);
+                                      const groupLabel = groupName ? `[${groupName}] ` : '';
+                                      return `${groupLabel}${wp.subject} - ${wp.done_ratio || 0}%`;
+                                    })()
                               }
                               open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? true : undefined}
                             >
@@ -1601,11 +1622,12 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                                 >
                                   {wp.wp_number && `#${wp.wp_number} `}{wp.subject}
                                 </Typography>
-                                {wp.type_name && (
-                                  <Typography variant="caption" sx={{ opacity: 0.85, fontSize: 10, lineHeight: 1 }}>
-                                    {wp.type_name}
-                                  </Typography>
-                                )}
+                                <Typography variant="caption" sx={{ opacity: 0.85, fontSize: 10, lineHeight: 1, display: 'flex', gap: 0.5 }}>
+                                  {getGroupName(wp) && (
+                                    <span style={{ fontWeight: 600 }}>[{getGroupName(wp)}]</span>
+                                  )}
+                                  {wp.type_name && <span>{wp.type_name}</span>}
+                                </Typography>
                                 {/* Right resize handle */}
                                 <Box
                                   className="resize-handle"

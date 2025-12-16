@@ -23,6 +23,7 @@ import {
   People as MembersIcon,
   Settings as SettingsIcon,
   Assignment as WorkPackageIcon,
+  Checklist as TaskIcon,
   Timeline as GanttIcon,
   ViewKanban as BoardIcon,
   CalendarToday as TeamPlannerIcon,
@@ -39,6 +40,7 @@ import { ProjectOverviewTab } from './tabs/ProjectOverviewTab';
 import { ProjectMembersTab } from './tabs/ProjectMembersTab';
 import { ProjectSettingsTab } from './tabs/ProjectSettingsTab';
 import { WorkPackagesTab } from './tabs/WorkPackagesTab';
+import { WorkPackageGroupsTab } from './tabs/WorkPackageGroupsTab';
 import { GanttTab } from './tabs/GanttTab';
 import { BoardTab } from './tabs/BoardTab';
 import { MeetingsTab } from './tabs/MeetingsTab';
@@ -47,7 +49,8 @@ import { WikiTab } from './tabs/WikiTab';
 
 type TabType =
   | 'overview'
-  | 'workpackages'
+  | 'workpackagegroups'
+  | 'tasks'
   | 'gantt'
   | 'board'
   | 'meetings'
@@ -68,7 +71,8 @@ export const ProjectDetailsView: React.FC = () => {
   // Determine active tab from URL (memoized for stability across renders)
   const activeTab = useMemo((): TabType => {
     const pathname = location.pathname;
-    if (pathname.endsWith('/workpackages')) return 'workpackages';
+    if (pathname.endsWith('/workpackagegroups')) return 'workpackagegroups';
+    if (pathname.endsWith('/tasks')) return 'tasks';
     if (pathname.endsWith('/gantt')) return 'gantt';
     if (pathname.endsWith('/board')) return 'board';
     if (pathname.endsWith('/meetings')) return 'meetings';
@@ -245,9 +249,15 @@ export const ProjectDetailsView: React.FC = () => {
           />
           <NavTab
             icon={<WorkPackageIcon />}
-            label="Work Packages"
-            active={activeTab === 'workpackages'}
-            onClick={() => navigate(`/openProjects/${uuid}/workpackages`)}
+            label="Work Package Groups"
+            active={activeTab === 'workpackagegroups'}
+            onClick={() => navigate(`/openProjects/${uuid}/workpackagegroups`)}
+          />
+          <NavTab
+            icon={<TaskIcon />}
+            label="Tasks"
+            active={activeTab === 'tasks'}
+            onClick={() => navigate(`/openProjects/${uuid}/tasks`)}
           />
           <NavTab
             icon={<GanttIcon />}
@@ -299,7 +309,8 @@ export const ProjectDetailsView: React.FC = () => {
       {activeTab === 'overview' && (
         <ProjectOverviewTab project={project} onRefresh={fetchProject} />
       )}
-      {activeTab === 'workpackages' && <WorkPackagesTab project={project} />}
+      {activeTab === 'workpackagegroups' && <WorkPackageGroupsTab project={project} />}
+      {activeTab === 'tasks' && <WorkPackagesTab project={project} />}
       {activeTab === 'gantt' && <GanttTab project={project} />}
       {activeTab === 'board' && <BoardTab project={project} />}
 

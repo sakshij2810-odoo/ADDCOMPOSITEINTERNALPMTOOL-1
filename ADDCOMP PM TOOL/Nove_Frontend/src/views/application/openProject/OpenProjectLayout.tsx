@@ -38,7 +38,8 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: 'time-tracking', label: 'My Time Tracking', icon: <TimeIcon />, path: '/openproject/time-tracking' },
   { id: 'projects', label: 'Projects', icon: <ProjectsIcon />, path: '/openproject/projects' },
-  { id: 'work-packages', label: 'Work Packages', icon: <WorkPackagesIcon />, path: '/openproject/work-packages' },
+  { id: 'work-package-groups', label: 'Work Package Groups', icon: <WorkPackagesIcon />, path: '/openproject/work-package-groups' },
+  { id: 'tasks', label: 'Tasks', icon: <WorkPackagesIcon />, path: '/openproject/work-packages' },
   { id: 'gantt', label: 'Gantt Charts', icon: <GanttIcon />, path: '/openproject/gantt' },
   { id: 'teams', label: 'Team Planner', icon: <TeamIcon />, path: '/openproject/teams' },
   { id: 'boards', label: 'Boards', icon: <BoardsIcon />, path: '/openproject/boards' },

@@ -266,6 +266,22 @@ export const openProjectRoutes = [
     ),
   },
   {
+    path: main_app_routes.app.openProjects.projectDetail.workPackageGroups,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.projectDetail.tasks,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
+  },
+  {
     path: main_app_routes.app.openProjects.projectDetail.workPackages,
     element: (
       <Suspense fallback={<LoadingScreen />}>

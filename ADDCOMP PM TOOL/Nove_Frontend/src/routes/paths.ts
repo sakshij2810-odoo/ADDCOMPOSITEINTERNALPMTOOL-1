@@ -119,6 +119,8 @@ export const main_app_routes = {
       // Project-specific navigation (single project)
       projectDetail: {
         overview: `${ROOTS.MAIN}/openProjects/:uuid/overview`,
+        workPackageGroups: `${ROOTS.MAIN}/openProjects/:uuid/workpackagegroups`,
+        tasks: `${ROOTS.MAIN}/openProjects/:uuid/tasks`,
         workPackages: `${ROOTS.MAIN}/openProjects/:uuid/workpackages`,
         workPackageDetail: (projectUuid: string, wpUuid: string) =>
           `${ROOTS.MAIN}/openProjects/${projectUuid}/workpackages/${wpUuid}`,
