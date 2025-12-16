@@ -266,7 +266,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
             <Grid container spacing={2}>
               {isGlobalView && !isEditMode && (
                 <Grid item xs={12}>
-                  <MuiFormFields.AutoComplete
+                  <MuiFormFields.MuiAutocomplete
                     label="Project"
                     options={projectOptions}
                     value={selectedProject}
@@ -292,7 +292,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               )}
 
               <Grid item xs={12}>
-                <MuiFormFields.TextField
+                <MuiFormFields.MuiTextField
                   label="Name"
                   value={formData.name}
                   onChange={(e) => handleChange('name', e.target.value)}
@@ -303,7 +303,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               </Grid>
 
               <Grid item xs={12}>
-                <MuiFormFields.TextField
+                <MuiFormFields.MuiTextField
                   label="Description"
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}
@@ -315,7 +315,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.Select
+                <MuiFormFields.MuiSelect
                   label="Status"
                   value={formData.status}
                   onChange={(e) => handleChange('status', e.target.value)}
@@ -325,7 +325,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.Select
+                <MuiFormFields.MuiSelect
                   label="Color"
                   value={formData.color}
                   onChange={(e) => handleChange('color', e.target.value)}
@@ -348,7 +348,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.DatePicker
+                <MuiFormFields.MuiDatePicker
                   label="Start Date"
                   value={formData.start_date ? new Date(formData.start_date) : null}
                   onChange={(date) =>
@@ -359,7 +359,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.DatePicker
+                <MuiFormFields.MuiDatePicker
                   label="Due Date"
                   value={formData.due_date ? new Date(formData.due_date) : null}
                   onChange={(date) =>

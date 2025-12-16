@@ -1,0 +1,122 @@
+7chunk-GJBVD5LX.js?v=a83f8312:20442 Uncaught Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+
+Check the render method of `WorkPackageGroupDialog`.
+    at createFiberFromTypeAndProps (chunk-GJBVD5LX.js?v=a83f8312:20442:23)
+    at createFiberFromElement (chunk-GJBVD5LX.js?v=a83f8312:20463:23)
+    at reconcileSingleElement (chunk-GJBVD5LX.js?v=a83f8312:10513:31)
+    at reconcileChildFibers2 (chunk-GJBVD5LX.js?v=a83f8312:10550:43)
+    at reconcileChildren (chunk-GJBVD5LX.js?v=a83f8312:14290:37)
+    at updateHostComponent (chunk-GJBVD5LX.js?v=a83f8312:14807:11)
+    at beginWork (chunk-GJBVD5LX.js?v=a83f8312:15935:22)
+    at HTMLUnknownElement.callCallback2 (chunk-GJBVD5LX.js?v=a83f8312:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-GJBVD5LX.js?v=a83f8312:3699:24)
+    at invokeGuardedCallback (chunk-GJBVD5LX.js?v=a83f8312:3733:39)
+createFiberFromTypeAndProps @ chunk-GJBVD5LX.js?v=a83f8312:20442
+createFiberFromElement @ chunk-GJBVD5LX.js?v=a83f8312:20463
+reconcileSingleElement @ chunk-GJBVD5LX.js?v=a83f8312:10513
+reconcileChildFibers2 @ chunk-GJBVD5LX.js?v=a83f8312:10550
+reconcileChildren @ chunk-GJBVD5LX.js?v=a83f8312:14290
+updateHostComponent @ chunk-GJBVD5LX.js?v=a83f8312:14807
+beginWork @ chunk-GJBVD5LX.js?v=a83f8312:15935
+callCallback2 @ chunk-GJBVD5LX.js?v=a83f8312:3674
+invokeGuardedCallbackDev @ chunk-GJBVD5LX.js?v=a83f8312:3699
+invokeGuardedCallback @ chunk-GJBVD5LX.js?v=a83f8312:3733
+beginWork$1 @ chunk-GJBVD5LX.js?v=a83f8312:19765
+performUnitOfWork @ chunk-GJBVD5LX.js?v=a83f8312:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=a83f8312:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=a83f8312:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=a83f8312:18736
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=a83f8312:18879
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=a83f8312:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=a83f8312:18627Understand this error
+7chunk-GJBVD5LX.js?v=a83f8312:14032 The above error occurred in the <div> component:
+
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=a83f8312:2234:22)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=a83f8312:2234:22)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at DialogContent2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-HDZBLIFY.js?v=a83f8312:91:17)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-BKXG5CAZ.js?v=a83f8312:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Transition2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-RDAM5KIU.js?v=a83f8312:76:30)
+    at Fade2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-4GAI3EO4.js?v=a83f8312:53:17)
+    at FocusTrap (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-MPZODTTM.js?v=a83f8312:306:5)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Portal2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-XRZM3XVS.js?v=a83f8312:39:5)
+    at Modal2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-MPZODTTM.js?v=a83f8312:744:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Dialog2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-E2K5BEAY.js?v=a83f8312:202:17)
+    at WorkPackageGroupDialog (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/work-package-groups/WorkPackageGroupDialog.tsx:78:42)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Container3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:1842:19)
+    at WorkPackageGroupsView (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/work-package-groups/WorkPackageGroupsView.tsx:36:22)
+    at Suspense
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=a83f8312:4021:5)
+    at Outlet (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=a83f8312:4466:26)
+    at Suspense
+    at main
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at Main (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/layouts/dashboard/main.tsx:19:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/no
+logCapturedError @ chunk-GJBVD5LX.js?v=a83f8312:14032
+update.callback @ chunk-GJBVD5LX.js?v=a83f8312:14052
+callCallback @ chunk-GJBVD5LX.js?v=a83f8312:11248
+commitUpdateQueue @ chunk-GJBVD5LX.js?v=a83f8312:11265
+commitLayoutEffectOnFiber @ chunk-GJBVD5LX.js?v=a83f8312:17093
+commitLayoutMountEffects_complete @ chunk-GJBVD5LX.js?v=a83f8312:17980
+commitLayoutEffects_begin @ chunk-GJBVD5LX.js?v=a83f8312:17969
+commitLayoutEffects @ chunk-GJBVD5LX.js?v=a83f8312:17920
+commitRootImpl @ chunk-GJBVD5LX.js?v=a83f8312:19353
+commitRoot @ chunk-GJBVD5LX.js?v=a83f8312:19277
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=a83f8312:18895
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=a83f8312:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=a83f8312:18627Understand this error
+chunk-GJBVD5LX.js?v=a83f8312:20442 Uncaught Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+
+Check the render method of `WorkPackageGroupDialog`.
+    at createFiberFromTypeAndProps (chunk-GJBVD5LX.js?v=a83f8312:20442:23)
+    at createFiberFromElement (chunk-GJBVD5LX.js?v=a83f8312:20463:23)
+    at reconcileSingleElement (chunk-GJBVD5LX.js?v=a83f8312:10513:31)
+    at reconcileChildFibers2 (chunk-GJBVD5LX.js?v=a83f8312:10550:43)
+    at reconcileChildren (chunk-GJBVD5LX.js?v=a83f8312:14290:37)
+    at updateHostComponent (chunk-GJBVD5LX.js?v=a83f8312:14807:11)
+    at beginWork (chunk-GJBVD5LX.js?v=a83f8312:15935:22)
+    at beginWork$1 (chunk-GJBVD5LX.js?v=a83f8312:19753:22)
+    at performUnitOfWork (chunk-GJBVD5LX.js?v=a83f8312:19198:20)
+    at workLoopSync (chunk-GJBVD5LX.js?v=a83f8312:19137:13)
+createFiberFromTypeAndProps @ chunk-GJBVD5LX.js?v=a83f8312:20442
+createFiberFromElement @ chunk-GJBVD5LX.js?v=a83f8312:20463
+reconcileSingleElement @ chunk-GJBVD5LX.js?v=a83f8312:10513
+reconcileChildFibers2 @ chunk-GJBVD5LX.js?v=a83f8312:10550
+reconcileChildren @ chunk-GJBVD5LX.js?v=a83f8312:14290
+updateHostComponent @ chunk-GJBVD5LX.js?v=a83f8312:14807
+beginWork @ chunk-GJBVD5LX.js?v=a83f8312:15935
+beginWork$1 @ chunk-GJBVD5LX.js?v=a83f8312:19753
+performUnitOfWork @ chunk-GJBVD5LX.js?v=a83f8312:19198
+workLoopSync @ chunk-GJBVD5LX.js?v=a83f8312:19137
+renderRootSync @ chunk-GJBVD5LX.js?v=a83f8312:19116
+recoverFromConcurrentError @ chunk-GJBVD5LX.js?v=a83f8312:18736
+performSyncWorkOnRoot @ chunk-GJBVD5LX.js?v=a83f8312:18879
+flushSyncCallbacks @ chunk-GJBVD5LX.js?v=a83f8312:9119
+(anonymous) @ chunk-GJBVD5LX.js?v=a83f8312:18627Understand this error
+openProjectService.ts:172 📡 [OPENPROJECT API] GET /projects
+SocketProvider.tsx:62 🧹 Cleaning up socket connection
+openProjectService.ts:183 ✅ [OPENPROJECT API] Response: {success: true, data: Array(4), pagination: {…}, meta: {…}, timestamp: '2025-12-16T09:13:03.131Z'}
