@@ -34,6 +34,7 @@ import { EmbeddedTasksTable } from '../components/EmbeddedTasksTable';
 
 interface WorkPackageGroupsTabProps {
   project?: Project;
+  isGlobalView?: boolean;
 }
 
 const STATUS_COLORS: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'success'> = {
@@ -52,7 +53,7 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled: 'Cancelled',
 };
 
-export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ project }) => {
+export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ project, isGlobalView = false }) => {
   const navigate = useNavigate();
   const [groups, setGroups] = useState<WorkPackageGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,18 +88,21 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const { pagination } = state;
 
   const fetchGroups = useCallback(async () => {
-    if (!project?.project_uuid) return;
+    if (!isGlobalView && !project?.project_uuid) return;
     
     try {
       setLoading(true);
       setError(null);
-      const response = await openProjectService.getWorkPackageGroups({
-        project_uuid: project.project_uuid,
+      const params: any = {
         limit: pagination.rowsInPerPage,
         pageNumber: pagination.pageNumber,
         sort_by: 'create_ts',
         sort_order: 'desc',
-      });
+      };
+      if (!isGlobalView && project?.project_uuid) {
+        params.project_uuid = project.project_uuid;
+      }
+      const response = await openProjectService.getWorkPackageGroups(params);
       if (response.success) {
         setGroups(response.data || []);
         setTotalRecords(response.pagination?.total_records || response.data?.length || 0);
@@ -111,20 +115,21 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     } finally {
       setLoading(false);
     }
-  }, [project?.project_uuid, pagination.rowsInPerPage, pagination.pageNumber]);
+  }, [isGlobalView, project?.project_uuid, pagination.rowsInPerPage, pagination.pageNumber]);
 
   useEffect(() => {
-    if (project?.project_uuid) {
+    if (isGlobalView || project?.project_uuid) {
       fetchGroups();
     }
-  }, [fetchGroups, project?.project_uuid]);
+  }, [fetchGroups, isGlobalView, project?.project_uuid]);
 
-  const fetchTasksForGroup = useCallback(async (groupUuid: string) => {
-    if (!project?.project_uuid) return;
+  const fetchTasksForGroup = useCallback(async (groupUuid: string, groupProjectUuid?: string) => {
+    const projectUuid = project?.project_uuid || groupProjectUuid;
+    if (!projectUuid) return;
     
     setLoadingTasks(prev => ({ ...prev, [groupUuid]: true }));
     try {
-      const response = await openProjectService.getWorkPackages(project.project_uuid, {
+      const response = await openProjectService.getWorkPackages(projectUuid, {
         work_package_group_uuid: groupUuid,
         limit: 50,
         sort_by: 'created',
@@ -142,10 +147,11 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   }, [project?.project_uuid]);
 
   const handleExpandToggle = useCallback((rowId: string, row: any) => {
+    const group = row as WorkPackageGroup;
     setExpandedRowIds(prev => {
       const isExpanding = !prev.includes(rowId);
       if (isExpanding && !groupTasks[rowId]) {
-        fetchTasksForGroup(rowId);
+        fetchTasksForGroup(rowId, group.project_uuid);
       }
       return isExpanding ? [...prev, rowId] : prev.filter(id => id !== rowId);
     });
@@ -198,8 +204,9 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   };
 
   const handleRowClick = (group: WorkPackageGroup) => {
-    if (project?.project_uuid) {
-      navigate(`/openProjects/${project.project_uuid}/work-packages?group=${group.group_uuid}`);
+    const projectUuid = project?.project_uuid || group.project_uuid;
+    if (projectUuid) {
+      navigate(`/openProjects/${projectUuid}/workpackagegroups`);
     }
   };
 
@@ -221,6 +228,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     const group = row as WorkPackageGroup;
     const tasks = groupTasks[group.group_uuid] || [];
     const isLoadingTasks = loadingTasks[group.group_uuid];
+    const projectUuid = project?.project_uuid || group.project_uuid || '';
 
     if (isLoadingTasks) {
       return (
@@ -255,9 +263,9 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
         ) : (
           <EmbeddedTasksTable
             tasks={tasks}
-            projectUuid={project?.project_uuid || ''}
+            projectUuid={projectUuid}
             isLoading={false}
-            onRefresh={() => fetchTasksForGroup(group.group_uuid)}
+            onRefresh={() => fetchTasksForGroup(group.group_uuid, group.project_uuid)}
             showActions={true}
             compact={true}
           />
@@ -266,7 +274,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     );
   };
 
-  if (!project?.project_uuid) {
+  if (!isGlobalView && !project?.project_uuid) {
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
         <Typography color="text.secondary">
@@ -379,6 +387,14 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
                 </Box>
               ),
             },
+            ...(isGlobalView ? [{
+              key: 'project_name',
+              headerName: 'Project',
+              fieldName: 'project_name',
+              width: '150px',
+              renderType: DataTableV2RowRenderType.TEXT,
+              onRowCellRender: (value: any, row: WorkPackageGroup) => row.project_name || '-',
+            }] : []),
             {
               key: 'status',
               headerName: 'Status',
@@ -451,15 +467,16 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
         open={dialogOpen}
         onClose={handleDialogClose}
         onSuccess={handleDialogSuccess}
-        projectUuid={project?.project_uuid}
+        projectUuid={selectedGroup?.project_uuid || project?.project_uuid}
         group={selectedGroup}
+        isGlobalView={isGlobalView}
       />
 
-      {taskDialogOpen && project && (
+      {taskDialogOpen && (project || selectedGroupForTask?.project_uuid) && (
         <WorkPackageDialog
           open={taskDialogOpen}
           onClose={handleTaskDialogClose}
-          project={project}
+          project={project || { project_uuid: selectedGroupForTask?.project_uuid } as Project}
           workPackageGroup={selectedGroupForTask}
         />
       )}
