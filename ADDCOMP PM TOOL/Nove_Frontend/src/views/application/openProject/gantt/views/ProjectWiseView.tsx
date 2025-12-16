@@ -615,27 +615,38 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                           </Box>
 
                           <Collapse in={isGroupExpanded}>
-                            {groupTasks.map((wp) => (
-                              <Box
-                                key={wp.wp_uuid}
-                                onClick={() => handleBarClick(wp)}
-                                sx={{
-                                  height: rowHeight,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  pl: 7,
-                                  pr: 1,
-                                  cursor: 'pointer',
-                                  borderBottom: '1px solid',
-                                  borderColor: 'divider',
-                                  '&:hover': { bgcolor: 'action.hover' },
-                                }}
-                              >
-                                <Typography variant="body2" noWrap sx={{ flex: 1 }}>
-                                  {wp.subject}
-                                </Typography>
-                              </Box>
-                            ))}
+                            {groupTasks.map((wp) => {
+                              const hasDates = wp.start_date && wp.due_date;
+                              return (
+                                <Box
+                                  key={wp.wp_uuid}
+                                  onClick={() => handleBarClick(wp)}
+                                  sx={{
+                                    height: rowHeight,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    pl: 7,
+                                    pr: 1,
+                                    cursor: 'pointer',
+                                    borderBottom: '1px solid',
+                                    borderColor: 'divider',
+                                    '&:hover': { bgcolor: 'action.hover' },
+                                  }}
+                                >
+                                  <Typography variant="body2" noWrap sx={{ flex: 1 }}>
+                                    {wp.subject}
+                                  </Typography>
+                                  {!hasDates && (
+                                    <Chip
+                                      label="No dates"
+                                      size="small"
+                                      variant="outlined"
+                                      sx={{ height: 18, fontSize: '0.6rem', color: 'text.disabled' }}
+                                    />
+                                  )}
+                                </Box>
+                              );
+                            })}
                           </Collapse>
                         </Box>
                       );
@@ -678,27 +689,38 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                           </Box>
 
                           <Collapse in={isUngroupedExpanded}>
-                            {ungroupedTasks.map((wp) => (
-                              <Box
-                                key={wp.wp_uuid}
-                                onClick={() => handleBarClick(wp)}
-                                sx={{
-                                  height: rowHeight,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  pl: 7,
-                                  pr: 1,
-                                  cursor: 'pointer',
-                                  borderBottom: '1px solid',
-                                  borderColor: 'divider',
-                                  '&:hover': { bgcolor: 'action.hover' },
-                                }}
-                              >
-                                <Typography variant="body2" noWrap sx={{ flex: 1 }}>
-                                  {wp.subject}
-                                </Typography>
-                              </Box>
-                            ))}
+                            {ungroupedTasks.map((wp) => {
+                              const hasDates = wp.start_date && wp.due_date;
+                              return (
+                                <Box
+                                  key={wp.wp_uuid}
+                                  onClick={() => handleBarClick(wp)}
+                                  sx={{
+                                    height: rowHeight,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    pl: 7,
+                                    pr: 1,
+                                    cursor: 'pointer',
+                                    borderBottom: '1px solid',
+                                    borderColor: 'divider',
+                                    '&:hover': { bgcolor: 'action.hover' },
+                                  }}
+                                >
+                                  <Typography variant="body2" noWrap sx={{ flex: 1 }}>
+                                    {wp.subject}
+                                  </Typography>
+                                  {!hasDates && (
+                                    <Chip
+                                      label="No dates"
+                                      size="small"
+                                      variant="outlined"
+                                      sx={{ height: 18, fontSize: '0.6rem', color: 'text.disabled' }}
+                                    />
+                                  )}
+                                </Box>
+                              );
+                            })}
                           </Collapse>
                         </Box>
                       );
