@@ -308,7 +308,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       });
       onClose(true);
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || err.message || 'Failed to save work package');
+      setError(err.response?.data?.error?.message || err.message || 'Failed to save task');
       setToast({
         open: true,
         message: `Error: ${err.message}`,
@@ -433,12 +433,12 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       
       setToast({
         open: true,
-        message: `Work package ${isEditMode ? 'updated' : 'created'} - awaiting approval`,
+        message: `Task ${isEditMode ? 'updated' : 'created'} - awaiting approval`,
         type: 'success',
       });
       onClose(true);
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || err.message || 'Failed to save work package');
+      setError(err.response?.data?.error?.message || err.message || 'Failed to save task');
       setToast({
         open: true,
         message: `Error: ${err.message}`,
@@ -455,7 +455,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   return (
     <>
       <Dialog open={open} onClose={() => onClose()} maxWidth="md" fullWidth>
-        <DialogTitle>{isEditMode ? 'Edit Work Package' : 'Create Work Package'}</DialogTitle>
+        <DialogTitle>{isEditMode ? 'Edit Task' : 'Create Task'}</DialogTitle>
         <DialogContent>
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>

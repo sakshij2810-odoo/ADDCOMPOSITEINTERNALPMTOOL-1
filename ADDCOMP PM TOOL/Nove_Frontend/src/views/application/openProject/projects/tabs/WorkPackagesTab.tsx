@@ -404,7 +404,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       }
     } catch (err: any) {
       console.error('Error fetching work packages:', err);
-      setError(err.response?.data?.error?.message || 'Failed to fetch work packages');
+      setError(err.response?.data?.error?.message || 'Failed to fetch tasks');
     } finally {
       setLoading(false);
     }
@@ -428,7 +428,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         setDetailedWorkPackage(response.data);
         setDetailsError(null);
       } else {
-        setDetailsError('Work package not found');
+        setDetailsError('Task not found');
         setDetailedWorkPackage(null);
       }
     } catch (err: any) {
@@ -436,7 +436,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       if (!isMountedRef.current || activeRequestIdRef.current !== wpId) return;
 
       console.error('Error fetching work package details:', err);
-      setDetailsError(err.response?.data?.error?.message || 'Failed to load work package details');
+      setDetailsError(err.response?.data?.error?.message || 'Failed to load task details');
       setDetailedWorkPackage(null);
     } finally {
       // Only update loading state if still mounted and request is still active for this ID
@@ -608,7 +608,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
           {!isGlobalView && (
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
               <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreateClick}>
-                Create Work Package
+                Create Task
               </Button>
             </Box>
           )}
@@ -748,7 +748,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
                               fetchWorkPackages();
                             } catch (err: any) {
                               console.error('Error duplicating work package:', err);
-                              alert('Failed to duplicate work package');
+                              alert('Failed to duplicate task');
                             }
                           },
                         },
@@ -757,13 +757,13 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
                 ],
               }}
               onDeleteClick={async () => {
-                if (window.confirm('Are you sure you want to delete this work package?')) {
+                if (window.confirm('Are you sure you want to delete this task?')) {
                   try {
                     await openProjectService.deleteWorkPackage(row.id.toString());
                     fetchWorkPackages();
                   } catch (err: any) {
                     console.error('Error deleting work package:', err);
-                    alert('Failed to delete work package');
+                    alert('Failed to delete task');
                   }
                 }
               }}

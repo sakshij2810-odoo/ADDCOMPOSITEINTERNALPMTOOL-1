@@ -33,22 +33,22 @@ const VIEW_CONFIG: Record<WorkPackageViewType, {
   isImplemented?: boolean;
 }> = {
   all: { 
-    title: 'Work Packages', 
-    breadcrumb: 'Work Packages',
+    title: 'Tasks', 
+    breadcrumb: 'Tasks',
     description: 'Tasks, bugs, features, and milestones across all projects',
     isImplemented: true
   },
   all_open: { 
     title: 'All Open', 
     breadcrumb: 'All Open',
-    description: 'All open work packages across all projects',
+    description: 'All open tasks across all projects',
     viewTypeFilter: 'all_open',
     isImplemented: true
   },
   latest_activity: { 
     title: 'Latest Activity', 
     breadcrumb: 'Latest Activity',
-    description: 'Work packages with recent activity',
+    description: 'Tasks with recent activity',
     sortBy: 'updated',
     sortOrder: 'desc',
     isImplemented: true
@@ -56,7 +56,7 @@ const VIEW_CONFIG: Record<WorkPackageViewType, {
   recently_created: { 
     title: 'Recently Created', 
     breadcrumb: 'Recently Created',
-    description: 'Work packages created recently',
+    description: 'Tasks created recently',
     sortBy: 'created',
     sortOrder: 'desc',
     isImplemented: true
@@ -64,34 +64,34 @@ const VIEW_CONFIG: Record<WorkPackageViewType, {
   overdue: { 
     title: 'Overdue', 
     breadcrumb: 'Overdue',
-    description: 'Work packages that are past their due date',
+    description: 'Tasks that are past their due date',
     viewTypeFilter: 'overdue',
     isImplemented: true
   },
   created_by_me: { 
     title: 'Created by me', 
     breadcrumb: 'Created by me',
-    description: 'Work packages that you have created',
+    description: 'Tasks that you have created',
     viewTypeFilter: 'created_by_me',
     isImplemented: true
   },
   assigned_to_me: { 
     title: 'Assigned to me', 
     breadcrumb: 'Assigned to me',
-    description: 'Work packages assigned to you',
+    description: 'Tasks assigned to you',
     viewTypeFilter: 'assigned_to_me',
     isImplemented: true
   },
   shared_with_users: { 
     title: 'Shared with users', 
     breadcrumb: 'Shared with users',
-    description: 'Work packages shared with other users',
+    description: 'Tasks shared with other users',
     isImplemented: false
   },
   shared_with_me: { 
     title: 'Shared with me', 
     breadcrumb: 'Shared with me',
-    description: 'Work packages shared with you',
+    description: 'Tasks shared with you',
     isImplemented: false
   },
 };
@@ -132,7 +132,7 @@ export const WorkPackagesView: React.FC<WorkPackagesViewProps> = ({ viewType = '
                   variant="contained"
                   startIcon={<Iconify icon="mingcute:add-line" />}
                 >
-                  Create New Workpackage
+                  Create New Task
                 </ButtonWithWriteAccess>
               ) : undefined
             }
@@ -174,7 +174,7 @@ export const WorkPackagesView: React.FC<WorkPackagesViewProps> = ({ viewType = '
                   Coming Soon
                 </Typography>
                 <Typography variant="body2" color="text.secondary" textAlign="center" maxWidth={400}>
-                  The work package sharing feature is currently under development. 
+                  The task sharing feature is currently under development. 
                   This view will be available in a future update.
                 </Typography>
               </Stack>

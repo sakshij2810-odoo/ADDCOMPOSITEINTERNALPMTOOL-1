@@ -122,12 +122,12 @@ export const WorkPackageDetailView: React.FC = () => {
   if (error || !workPackage) {
     return (
       <Box sx={{ p: 3 }}>
-        <Typography color="error">{error || 'Work package not found'}</Typography>
+        <Typography color="error">{error || 'Task not found'}</Typography>
         <Button
           onClick={() => navigate(main_app_routes.app.openProjects.workpackages.root)}
           sx={{ mt: 2 }}
         >
-          Back to Work Packages
+          Back to Tasks
         </Button>
       </Box>
     );
@@ -140,7 +140,7 @@ export const WorkPackageDetailView: React.FC = () => {
         heading=""
         links={[
           { name: 'OpenProject', href: main_app_routes.app.openProjects.projects.root },
-          { name: 'Work Packages', href: main_app_routes.app.openProjects.workpackages.root },
+          { name: 'Tasks', href: main_app_routes.app.openProjects.workpackages.root },
           { name: workPackage.subject },
         ]}
         sx={{ mb: 3 }}
