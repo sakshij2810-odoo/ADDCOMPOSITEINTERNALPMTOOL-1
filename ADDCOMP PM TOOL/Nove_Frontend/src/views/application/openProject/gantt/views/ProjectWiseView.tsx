@@ -83,6 +83,19 @@ interface ProjectData {
   workPackages: WorkPackage[];
 }
 
+interface DragState {
+  isDragging: boolean;
+  wp: WorkPackage | null;
+  mode: 'move' | 'resize-start' | 'resize-end' | null;
+  startX: number;
+  initialLeft: number;
+  initialWidth: number;
+  originalStartDate: Date | null;
+  originalDueDate: Date | null;
+  currentLeft: number;
+  currentWidth: number;
+}
+
 export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlobalView = false }) => {
   const [projectsData, setProjectsData] = useState<ProjectData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -95,6 +108,19 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
   
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('month');
   const [baseDate, setBaseDate] = useState<Date>(() => new Date());
+  
+  const [dragState, setDragState] = useState<DragState>({
+    isDragging: false,
+    wp: null,
+    mode: null,
+    startX: 0,
+    initialLeft: 0,
+    initialWidth: 0,
+    originalStartDate: null,
+    originalDueDate: null,
+    currentLeft: 0,
+    currentWidth: 0,
+  });
 
   const calculateDateRange = (period: TimePeriod, baseDate?: Date): DateRange => {
     const today = baseDate ? new Date(baseDate) : new Date();
@@ -337,6 +363,171 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
     }
   };
 
+  const handleDragStart = (
+    e: React.MouseEvent,
+    wp: WorkPackage,
+    mode: 'move' | 'resize-start' | 'resize-end'
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const barPosition = getBarPosition(wp);
+    if (!barPosition || !wp.start_date || !wp.due_date) return;
+
+    const left = parseFloat(barPosition.left);
+    const width = parseFloat(barPosition.width);
+
+    setDragState({
+      isDragging: true,
+      wp,
+      mode,
+      startX: e.clientX,
+      initialLeft: left,
+      initialWidth: width,
+      originalStartDate: parseLocalDate(wp.start_date),
+      originalDueDate: parseLocalDate(wp.due_date),
+      currentLeft: left,
+      currentWidth: width,
+    });
+  };
+
+  const handleDragMove = useCallback(
+    (e: MouseEvent) => {
+      if (!dragState.isDragging || !dragState.wp) return;
+
+      const deltaX = e.clientX - dragState.startX;
+      const columnWidth = getColumnWidth();
+
+      if (dragState.mode === 'move') {
+        setDragState((prev) => ({
+          ...prev,
+          currentLeft: Math.max(0, prev.initialLeft + deltaX),
+        }));
+      } else if (dragState.mode === 'resize-start') {
+        const newLeft = Math.max(0, dragState.initialLeft + deltaX);
+        const newWidth = Math.max(columnWidth, dragState.initialWidth - deltaX);
+        setDragState((prev) => ({
+          ...prev,
+          currentLeft: newLeft,
+          currentWidth: newWidth,
+        }));
+      } else if (dragState.mode === 'resize-end') {
+        const newWidth = Math.max(columnWidth, dragState.initialWidth + deltaX);
+        setDragState((prev) => ({
+          ...prev,
+          currentWidth: newWidth,
+        }));
+      }
+    },
+    [dragState.isDragging, dragState.mode, dragState.startX, dragState.initialLeft, dragState.initialWidth, getColumnWidth]
+  );
+
+  const handleDragEnd = useCallback(async () => {
+    if (!dragState.isDragging || !dragState.wp) {
+      setDragState((prev) => ({ ...prev, isDragging: false, wp: null, mode: null }));
+      return;
+    }
+
+    const { wp, mode, currentLeft, currentWidth, initialLeft, initialWidth, originalStartDate, originalDueDate } = dragState;
+    if (!originalStartDate || !originalDueDate) {
+      setDragState((prev) => ({ ...prev, isDragging: false, wp: null, mode: null }));
+      return;
+    }
+
+    const columnWidth = getColumnWidth();
+    let newStartDate = new Date(originalStartDate);
+    let newDueDate = new Date(originalDueDate);
+
+    const deltaColumns = Math.round((currentLeft - initialLeft) / columnWidth);
+    const endDeltaColumns = Math.round((currentWidth - initialWidth) / columnWidth);
+
+    if (mode === 'move') {
+      if (timePeriod === 'today') {
+        newStartDate.setHours(newStartDate.getHours() + deltaColumns);
+        newDueDate.setHours(newDueDate.getHours() + deltaColumns);
+      } else if (timePeriod === 'year') {
+        newStartDate.setMonth(newStartDate.getMonth() + deltaColumns);
+        newDueDate.setMonth(newDueDate.getMonth() + deltaColumns);
+      } else {
+        newStartDate.setDate(newStartDate.getDate() + deltaColumns);
+        newDueDate.setDate(newDueDate.getDate() + deltaColumns);
+      }
+    } else if (mode === 'resize-start') {
+      if (timePeriod === 'today') {
+        newStartDate.setHours(newStartDate.getHours() + deltaColumns);
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setHours(newStartDate.getHours() - 1);
+        }
+      } else if (timePeriod === 'year') {
+        newStartDate.setMonth(newStartDate.getMonth() + deltaColumns);
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setMonth(newStartDate.getMonth() - 1);
+        }
+      } else {
+        newStartDate.setDate(newStartDate.getDate() + deltaColumns);
+        if (newStartDate >= newDueDate) {
+          newStartDate = new Date(newDueDate);
+          newStartDate.setDate(newStartDate.getDate() - 1);
+        }
+      }
+    } else if (mode === 'resize-end') {
+      if (timePeriod === 'today') {
+        newDueDate.setHours(newDueDate.getHours() + endDeltaColumns);
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setHours(newDueDate.getHours() + 1);
+        }
+      } else if (timePeriod === 'year') {
+        newDueDate.setMonth(newDueDate.getMonth() + endDeltaColumns);
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setMonth(newDueDate.getMonth() + 1);
+        }
+      } else {
+        newDueDate.setDate(newDueDate.getDate() + endDeltaColumns);
+        if (newDueDate <= newStartDate) {
+          newDueDate = new Date(newStartDate);
+          newDueDate.setDate(newDueDate.getDate() + 1);
+        }
+      }
+    }
+
+    setDragState((prev) => ({ ...prev, isDragging: false, wp: null, mode: null }));
+
+    const formatDate = (date: Date): string => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    try {
+      await openProjectService.updateWorkPackage(wp.project_id.toString(), wp.wp_uuid, {
+        start_date: formatDate(newStartDate),
+        due_date: formatDate(newDueDate),
+      });
+      await fetchData();
+    } catch (error) {
+      console.error('Failed to update work package dates:', error);
+    }
+  }, [dragState, getColumnWidth, timePeriod, fetchData]);
+
+  useEffect(() => {
+    if (dragState.isDragging) {
+      window.addEventListener('mousemove', handleDragMove);
+      window.addEventListener('mouseup', handleDragEnd);
+      document.body.style.cursor = dragState.mode === 'move' ? 'grabbing' : 'ew-resize';
+
+      return () => {
+        window.removeEventListener('mousemove', handleDragMove);
+        window.removeEventListener('mouseup', handleDragEnd);
+        document.body.style.cursor = '';
+      };
+    }
+  }, [dragState.isDragging, handleDragMove, handleDragEnd, dragState.mode]);
+
   const handlePrev = () => {
     const newDate = new Date(baseDate);
     if (timePeriod === 'today') {
@@ -558,14 +749,27 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                     </IconButton>
                     <Box
                       sx={{
-                        width: 8,
-                        height: 8,
+                        width: 10,
+                        height: 10,
                         borderRadius: '50%',
                         bgcolor: projectColor,
-                        mr: 1,
+                        mr: 0.5,
                       }}
                     />
-                    <Typography variant="body2" fontWeight={600} noWrap sx={{ flex: 1 }}>
+                    <Tooltip title={`Project: ${projectData.project.name}`}>
+                      <Avatar
+                        sx={{
+                          width: 22,
+                          height: 22,
+                          fontSize: '0.7rem',
+                          mr: 1,
+                          bgcolor: projectColor,
+                        }}
+                      >
+                        {(projectData.project.name || 'P').charAt(0).toUpperCase()}
+                      </Avatar>
+                    </Tooltip>
+                    <Typography variant="body2" fontWeight={600} noWrap sx={{ flex: 1, fontSize: '0.85rem' }}>
                       {projectData.project.name}
                     </Typography>
                     <Chip
@@ -600,11 +804,26 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                               {isGroupExpanded ? <ExpandMoreIcon /> : <ChevronRightSmallIcon />}
                             </IconButton>
                             {isGroupExpanded ? (
-                              <FolderOpenIcon sx={{ fontSize: 18, color: group.color || 'primary.main', mr: 1 }} />
+                              <FolderOpenIcon sx={{ fontSize: 18, color: group.color || 'primary.main', mr: 0.5 }} />
                             ) : (
-                              <FolderIcon sx={{ fontSize: 18, color: group.color || 'primary.main', mr: 1 }} />
+                              <FolderIcon sx={{ fontSize: 18, color: group.color || 'primary.main', mr: 0.5 }} />
                             )}
-                            <Typography variant="body2" noWrap sx={{ flex: 1 }}>
+                            {group.created_by_name && (
+                              <Tooltip title={`Manager: ${group.created_by_name}`}>
+                                <Avatar
+                                  sx={{
+                                    width: 20,
+                                    height: 20,
+                                    fontSize: '0.65rem',
+                                    mr: 0.5,
+                                    bgcolor: stringToColor(group.created_by_name),
+                                  }}
+                                >
+                                  {group.created_by_name.charAt(0).toUpperCase()}
+                                </Avatar>
+                              </Tooltip>
+                            )}
+                            <Typography variant="body2" noWrap sx={{ flex: 1, fontSize: '0.85rem' }}>
                               {group.name}
                             </Typography>
                             <Chip
@@ -617,6 +836,8 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                           <Collapse in={isGroupExpanded}>
                             {groupTasks.map((wp) => {
                               const hasDates = wp.start_date && wp.due_date;
+                              const assigneeName = wp.assigned_to_name || 'Unassigned';
+                              const assigneeInitial = assigneeName.charAt(0).toUpperCase();
                               return (
                                 <Box
                                   key={wp.wp_uuid}
@@ -625,7 +846,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     height: rowHeight,
                                     display: 'flex',
                                     alignItems: 'center',
-                                    pl: 7,
+                                    pl: 6,
                                     pr: 1,
                                     cursor: 'pointer',
                                     borderBottom: '1px solid',
@@ -633,7 +854,21 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     '&:hover': { bgcolor: 'action.hover' },
                                   }}
                                 >
-                                  <Typography variant="body2" noWrap sx={{ flex: 1 }}>
+                                  <Tooltip title={assigneeName}>
+                                    <Avatar
+                                      src={wp.assigned_to_photo || undefined}
+                                      sx={{
+                                        width: 22,
+                                        height: 22,
+                                        fontSize: '0.7rem',
+                                        mr: 1,
+                                        bgcolor: wp.assigned_to_photo ? 'transparent' : stringToColor(assigneeName),
+                                      }}
+                                    >
+                                      {!wp.assigned_to_photo && assigneeInitial}
+                                    </Avatar>
+                                  </Tooltip>
+                                  <Typography variant="body2" noWrap sx={{ flex: 1, fontSize: '0.8rem' }}>
                                     {wp.subject}
                                   </Typography>
                                   {!hasDates && (
@@ -691,6 +926,8 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                           <Collapse in={isUngroupedExpanded}>
                             {ungroupedTasks.map((wp) => {
                               const hasDates = wp.start_date && wp.due_date;
+                              const assigneeName = wp.assigned_to_name || 'Unassigned';
+                              const assigneeInitial = assigneeName.charAt(0).toUpperCase();
                               return (
                                 <Box
                                   key={wp.wp_uuid}
@@ -699,7 +936,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     height: rowHeight,
                                     display: 'flex',
                                     alignItems: 'center',
-                                    pl: 7,
+                                    pl: 6,
                                     pr: 1,
                                     cursor: 'pointer',
                                     borderBottom: '1px solid',
@@ -707,7 +944,21 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     '&:hover': { bgcolor: 'action.hover' },
                                   }}
                                 >
-                                  <Typography variant="body2" noWrap sx={{ flex: 1 }}>
+                                  <Tooltip title={assigneeName}>
+                                    <Avatar
+                                      src={wp.assigned_to_photo || undefined}
+                                      sx={{
+                                        width: 22,
+                                        height: 22,
+                                        fontSize: '0.7rem',
+                                        mr: 1,
+                                        bgcolor: wp.assigned_to_photo ? 'transparent' : stringToColor(assigneeName),
+                                      }}
+                                    >
+                                      {!wp.assigned_to_photo && assigneeInitial}
+                                    </Avatar>
+                                  </Tooltip>
+                                  <Typography variant="body2" noWrap sx={{ flex: 1, fontSize: '0.8rem' }}>
                                     {wp.subject}
                                   </Typography>
                                   {!hasDates && (
@@ -858,28 +1109,61 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     ))}
                                     
                                     {barPosition && (
-                                      <Tooltip title={`${wp.subject} (${wp.start_date} - ${wp.due_date})`}>
+                                      <Tooltip 
+                                        title={`${wp.subject} (${wp.start_date} - ${wp.due_date})`}
+                                        open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? false : undefined}
+                                      >
                                         <Box
-                                          onClick={() => handleBarClick(wp)}
+                                          onClick={(e) => {
+                                            if (!dragState.isDragging) {
+                                              handleBarClick(wp);
+                                            }
+                                          }}
+                                          onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                           sx={{
                                             position: 'absolute',
                                             top: 4,
-                                            left: barPosition.left,
-                                            width: barPosition.width,
+                                            left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                              ? `${dragState.currentLeft}px` 
+                                              : barPosition.left,
+                                            width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                              ? `${dragState.currentWidth}px` 
+                                              : barPosition.width,
                                             height: rowHeight - 8,
-                                            bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
+                                            bgcolor: wp.work_package_group_color || getPriorityColor(wp.priority_name || 'Normal'),
                                             borderRadius: 1,
-                                            cursor: 'pointer',
+                                            cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
                                             px: 1,
                                             overflow: 'hidden',
+                                            zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
+                                            transition: dragState.isDragging ? 'none' : 'all 0.15s ease',
                                             '&:hover': {
                                               opacity: 0.9,
                                               boxShadow: 2,
+                                              '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
                                         >
+                                          <Box
+                                            className="resize-handle"
+                                            onMouseDown={(e) => {
+                                              e.stopPropagation();
+                                              handleDragStart(e, wp, 'resize-start');
+                                            }}
+                                            sx={{
+                                              position: 'absolute',
+                                              left: 0,
+                                              top: 0,
+                                              width: 8,
+                                              height: '100%',
+                                              cursor: 'ew-resize',
+                                              opacity: 0,
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '4px 0 0 4px',
+                                            }}
+                                          />
                                           <Typography
                                             variant="caption"
                                             sx={{
@@ -888,10 +1172,30 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               whiteSpace: 'nowrap',
                                               overflow: 'hidden',
                                               textOverflow: 'ellipsis',
+                                              flex: 1,
+                                              textAlign: 'center',
                                             }}
                                           >
                                             {wp.subject}
                                           </Typography>
+                                          <Box
+                                            className="resize-handle"
+                                            onMouseDown={(e) => {
+                                              e.stopPropagation();
+                                              handleDragStart(e, wp, 'resize-end');
+                                            }}
+                                            sx={{
+                                              position: 'absolute',
+                                              right: 0,
+                                              top: 0,
+                                              width: 8,
+                                              height: '100%',
+                                              cursor: 'ew-resize',
+                                              opacity: 0,
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '0 4px 4px 0',
+                                            }}
+                                          />
                                         </Box>
                                       </Tooltip>
                                     )}
@@ -965,28 +1269,61 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     ))}
                                     
                                     {barPosition && (
-                                      <Tooltip title={`${wp.subject} (${wp.start_date} - ${wp.due_date})`}>
+                                      <Tooltip 
+                                        title={`${wp.subject} (${wp.start_date} - ${wp.due_date})`}
+                                        open={dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? false : undefined}
+                                      >
                                         <Box
-                                          onClick={() => handleBarClick(wp)}
+                                          onClick={(e) => {
+                                            if (!dragState.isDragging) {
+                                              handleBarClick(wp);
+                                            }
+                                          }}
+                                          onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                           sx={{
                                             position: 'absolute',
                                             top: 4,
-                                            left: barPosition.left,
-                                            width: barPosition.width,
+                                            left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                              ? `${dragState.currentLeft}px` 
+                                              : barPosition.left,
+                                            width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
+                                              ? `${dragState.currentWidth}px` 
+                                              : barPosition.width,
                                             height: rowHeight - 8,
-                                            bgcolor: getPriorityColor(wp.priority_name || 'Normal'),
+                                            bgcolor: wp.work_package_group_color || getPriorityColor(wp.priority_name || 'Normal'),
                                             borderRadius: 1,
-                                            cursor: 'pointer',
+                                            cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
                                             px: 1,
                                             overflow: 'hidden',
+                                            zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
+                                            transition: dragState.isDragging ? 'none' : 'all 0.15s ease',
                                             '&:hover': {
                                               opacity: 0.9,
                                               boxShadow: 2,
+                                              '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
                                         >
+                                          <Box
+                                            className="resize-handle"
+                                            onMouseDown={(e) => {
+                                              e.stopPropagation();
+                                              handleDragStart(e, wp, 'resize-start');
+                                            }}
+                                            sx={{
+                                              position: 'absolute',
+                                              left: 0,
+                                              top: 0,
+                                              width: 8,
+                                              height: '100%',
+                                              cursor: 'ew-resize',
+                                              opacity: 0,
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '4px 0 0 4px',
+                                            }}
+                                          />
                                           <Typography
                                             variant="caption"
                                             sx={{
@@ -995,10 +1332,30 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               whiteSpace: 'nowrap',
                                               overflow: 'hidden',
                                               textOverflow: 'ellipsis',
+                                              flex: 1,
+                                              textAlign: 'center',
                                             }}
                                           >
                                             {wp.subject}
                                           </Typography>
+                                          <Box
+                                            className="resize-handle"
+                                            onMouseDown={(e) => {
+                                              e.stopPropagation();
+                                              handleDragStart(e, wp, 'resize-end');
+                                            }}
+                                            sx={{
+                                              position: 'absolute',
+                                              right: 0,
+                                              top: 0,
+                                              width: 8,
+                                              height: '100%',
+                                              cursor: 'ew-resize',
+                                              opacity: 0,
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '0 4px 4px 0',
+                                            }}
+                                          />
                                         </Box>
                                       </Tooltip>
                                     )}
