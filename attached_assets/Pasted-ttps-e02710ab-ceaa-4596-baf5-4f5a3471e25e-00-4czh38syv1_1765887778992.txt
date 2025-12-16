@@ -1,0 +1,72 @@
+ttps://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=a83f8312:624:5)
+
+chunk-NSV7NH3B.js?v=a83f8312:681 MUI: You have provided an out-of-range value `5` for the select (name="table-pagination-select") component.
+Consider providing a value that matches one of the available options or ''.
+The available values are `10`, `25`, `50`.
+chunk-NSV7NH3B.js?v=a83f8312:681 MUI: You have provided an out-of-range value `5` for the select (name="table-pagination-select") component.
+Consider providing a value that matches one of the available options or ''.
+The available values are `10`, `25`, `50`.
+openProjectService.ts:172 📡 [OPENPROJECT API] GET /projects/fc4a6836-36d9-49e2-86a9-f1cc025c1e44/work-packages
+openProjectService.ts:183 ✅ [OPENPROJECT API] Response: 
+{success: true, data: Array(2), pagination: {…}, meta: {…}, timestamp: '2025-12-16T12:22:48.524Z'}
+DataTableV2.tsx:62 Uncaught TypeError: Cannot use 'in' operator to search for '' in undefined
+    at DataTableV2.tsx:62:24
+    at Array.filter (<anonymous>)
+    at DataTableV2.tsx:59:34
+    at DataTableV2 (DataTableV2.tsx:58:31)
+DataTableV2.tsx:62 Uncaught TypeError: Cannot use 'in' operator to search for '' in undefined
+    at DataTableV2.tsx:62:24
+    at Array.filter (<anonymous>)
+    at DataTableV2.tsx:59:34
+    at DataTableV2 (DataTableV2.tsx:58:31)
+chunk-GJBVD5LX.js?v=a83f8312:14032 The above error occurred in the <DataTableV2> component:
+
+    at DataTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/DataTableV2.tsx:23:13)
+    at EmbeddedTasksTable (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/projects/components/EmbeddedTasksTable.tsx:32:38)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Transition2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-RDAM5KIU.js?v=a83f8312:76:30)
+    at Collapse2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-2WGWY6PD.js?v=a83f8312:138:17)
+    at TableRow (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/RenderTableV2/RenderTableV2.tsx:384:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Grid2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:2662:24)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at CardContent2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/@mui_material.js?v=a83f8312:1587:17)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Paper2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-BKXG5CAZ.js?v=a83f8312:109:17)
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Card2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-R6OTQKBA.js?v=a83f8312:75:17)
+    at RenderTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/components/RenderTableV2/RenderTableV2.tsx:23:13)
+    at DataTableV2 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/mui-components/TableV2/DataTableV2.tsx:23:13)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at WorkPackageGroupsTab (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/projects/tabs/WorkPackageGroupsTab.tsx:38:40)
+    at div
+    at https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-KQQXPI5E.js?v=a83f8312:477:49
+    at Box3 (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-OQD4VPX3.js?v=a83f8312:517:19)
+    at ProjectDetailsView (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/projects/ProjectDetailsView.tsx:30:22)
+    at Suspense
+    at RenderedRoute (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/chunk-5C7SWZNK.js?v=a83f8312:4021:5)
+    at Outlet (https://e02710ab-ceaa-459
+chunk-GJBVD5LX.js?v=a83f8312:19413 Uncaught TypeError: Cannot use 'in' operator to search for '' in undefined
+    at DataTableV2.tsx:62:24
+    at Array.filter (<anonymous>)
+    at DataTableV2.tsx:59:34
+    at DataTableV2 (DataTableV2.tsx:58:31)

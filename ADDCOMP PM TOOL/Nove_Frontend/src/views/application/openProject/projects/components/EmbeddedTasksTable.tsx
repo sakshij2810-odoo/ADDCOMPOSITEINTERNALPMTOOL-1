@@ -248,9 +248,9 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
       uniqueRowKeyName="wp_uuid"
       isDataLoading={isLoading}
       onRowClick={handleRowClick}
+      paginationList={[10, 25, 50]}
       tableCommandBarProps={{
         preDefinedPlugins: {
-          columnVisibility: {},
           refresh: onRefresh ? { onClick: onRefresh } : undefined,
         },
       }}
