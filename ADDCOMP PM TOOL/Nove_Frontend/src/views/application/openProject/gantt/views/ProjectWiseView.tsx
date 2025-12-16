@@ -46,18 +46,83 @@ const stringToColor = (string: string) => {
   return color;
 };
 
-const adjustColorBrightness = (hex: string, percent: number): string => {
-  const num = parseInt(hex.replace('#', ''), 16);
-  const amt = Math.round(2.55 * percent);
-  const R = Math.min(255, Math.max(0, (num >> 16) + amt));
-  const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
-  const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
-  return `#${(0x1000000 + (R << 16) + (G << 8) + B).toString(16).slice(1)}`;
+const colorFamilies: Record<string, {
+  project: string;
+  workPackage: string;
+  task: { bg: string; border: string };
+  text: string;
+}> = {
+  indigo: {
+    project: '#6366f1',
+    workPackage: '#818cf8',
+    task: { bg: 'rgba(129, 140, 248, 0.25)', border: '#818cf8' },
+    text: '#e0e7ff'
+  },
+  emerald: {
+    project: '#10b981',
+    workPackage: '#34d399',
+    task: { bg: 'rgba(52, 211, 153, 0.25)', border: '#34d399' },
+    text: '#d1fae5'
+  },
+  amber: {
+    project: '#f59e0b',
+    workPackage: '#fbbf24',
+    task: { bg: 'rgba(251, 191, 36, 0.25)', border: '#fbbf24' },
+    text: '#fef3c7'
+  },
+  rose: {
+    project: '#f43f5e',
+    workPackage: '#fb7185',
+    task: { bg: 'rgba(251, 113, 133, 0.25)', border: '#fb7185' },
+    text: '#ffe4e6'
+  },
+  cyan: {
+    project: '#06b6d4',
+    workPackage: '#22d3ee',
+    task: { bg: 'rgba(34, 211, 238, 0.25)', border: '#22d3ee' },
+    text: '#cffafe'
+  },
+  violet: {
+    project: '#8b5cf6',
+    workPackage: '#a78bfa',
+    task: { bg: 'rgba(167, 139, 250, 0.25)', border: '#a78bfa' },
+    text: '#ede9fe'
+  }
 };
 
-const getProjectBarColor = (color: string) => color;
-const getGroupBarColor = (color: string) => adjustColorBrightness(color, 30);
-const getTaskBarColor = (color: string) => adjustColorBrightness(color, 50);
+const colorFamilyKeys = Object.keys(colorFamilies);
+
+const getColorFamilyFromHex = (hex: string): string => {
+  if (!hex) return 'indigo';
+  const normalizedHex = hex.toLowerCase();
+  for (const [key, family] of Object.entries(colorFamilies)) {
+    if (family.project.toLowerCase() === normalizedHex || 
+        family.workPackage.toLowerCase() === normalizedHex) {
+      return key;
+    }
+  }
+  const hash = hex.split('').reduce((acc, char) => {
+    return char.charCodeAt(0) + ((acc << 5) - acc);
+  }, 0);
+  return colorFamilyKeys[Math.abs(hash) % colorFamilyKeys.length];
+};
+
+const getColorFamily = (color: string) => {
+  const familyKey = getColorFamilyFromHex(color);
+  return colorFamilies[familyKey] || colorFamilies.indigo;
+};
+
+const BAR_HEIGHTS = {
+  project: 36,
+  workPackage: 26,
+  task: 18,
+};
+
+const ROW_HEIGHTS = {
+  project: 52,
+  workPackage: 44,
+  task: 36,
+};
 
 const parseLocalDate = (dateStr: string | Date): Date => {
   if (dateStr instanceof Date) return new Date(dateStr);
@@ -828,102 +893,153 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
           <Box sx={{ overflowY: 'auto', maxHeight: 600 }}>
             {projectsData.map((projectData) => {
               const isProjectExpanded = expandedProjects.has(projectData.project.project_uuid);
-              const projectColor = stringToColor(projectData.project.name || 'Project');
+              const colorFamily = getColorFamily(projectData.project.color || stringToColor(projectData.project.name || 'Project'));
+              const wpCount = projectData.workPackageGroups.length;
+              const taskCount = projectData.workPackages.length;
               
               return (
                 <Box key={projectData.project.project_uuid}>
                   <Box
                     onClick={() => toggleProject(projectData.project.project_uuid)}
                     sx={{
-                      height: rowHeight,
+                      height: ROW_HEIGHTS.project,
                       display: 'flex',
                       alignItems: 'center',
-                      px: 1,
+                      px: 1.5,
                       cursor: 'pointer',
-                      bgcolor: 'action.hover',
+                      bgcolor: 'rgba(255,255,255,0.01)',
                       borderBottom: '1px solid',
                       borderColor: 'divider',
-                      '&:hover': { bgcolor: 'action.selected' },
+                      '&:hover': { bgcolor: 'action.hover' },
                     }}
                   >
-                    <IconButton size="small" sx={{ mr: 0.5 }}>
-                      {isProjectExpanded ? <ExpandMoreIcon /> : <ChevronRightSmallIcon />}
+                    <IconButton 
+                      size="small" 
+                      sx={{ 
+                        mr: 1,
+                        transform: isProjectExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.15s ease',
+                      }}
+                    >
+                      <ChevronRightSmallIcon sx={{ fontSize: 16 }} />
                     </IconButton>
-                    <Tooltip title={`Project: ${projectData.project.name}`}>
-                      <Avatar
-                        sx={{
-                          width: 22,
-                          height: 22,
-                          fontSize: '0.7rem',
-                          mr: 1,
-                          bgcolor: projectColor,
-                        }}
-                      >
-                        {(projectData.project.name || 'P').charAt(0).toUpperCase()}
-                      </Avatar>
-                    </Tooltip>
-                    <Typography variant="body2" fontWeight={600} noWrap sx={{ flex: 1, fontSize: '0.85rem' }}>
-                      {projectData.project.name}
-                    </Typography>
-                    <Chip
-                      label={`${projectData.workPackages.length} tasks`}
-                      size="small"
-                      sx={{ height: 20, fontSize: '0.7rem' }}
+                    <Box
+                      sx={{
+                        width: 8,
+                        height: 28,
+                        borderRadius: 0.5,
+                        bgcolor: colorFamily.project,
+                        mr: 1.5,
+                      }}
                     />
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: '0.875rem' }}>
+                          {projectData.project.name}
+                        </Typography>
+                        <Chip
+                          label={`${wpCount} WP · ${taskCount} tasks`}
+                          size="small"
+                          sx={{ 
+                            height: 18, 
+                            fontSize: '0.65rem',
+                            fontWeight: 600,
+                            bgcolor: 'action.hover',
+                            '& .MuiChip-label': { px: 1 },
+                          }}
+                        />
+                      </Box>
+                      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
+                        {projectData.project.start_date && projectData.project.due_date 
+                          ? `${new Date(projectData.project.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} — ${new Date(projectData.project.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                          : 'No dates set'}
+                      </Typography>
+                    </Box>
                   </Box>
 
                   <Collapse in={isProjectExpanded}>
                     {projectData.workPackageGroups.map((group) => {
                       const isGroupExpanded = expandedGroups.has(group.group_uuid);
                       const groupTasks = getTasksForGroup(projectData, group.id);
+                      const groupColorFamily = getColorFamily(group.color || colorFamily.workPackage);
+                      const totalHours = groupTasks.reduce((sum, t) => sum + (t.estimated_hours || 0), 0);
                       
                       return (
                         <Box key={group.group_uuid}>
                           <Box
                             onClick={() => toggleGroup(group.group_uuid)}
                             sx={{
-                              height: rowHeight,
+                              height: ROW_HEIGHTS.workPackage,
                               display: 'flex',
                               alignItems: 'center',
-                              pl: 4,
+                              pl: 5,
                               pr: 1,
                               cursor: 'pointer',
                               borderBottom: '1px solid',
                               borderColor: 'divider',
+                              bgcolor: 'rgba(0,0,0,0.02)',
                               '&:hover': { bgcolor: 'action.hover' },
                             }}
                           >
-                            <IconButton size="small" sx={{ mr: 0.5 }}>
-                              {isGroupExpanded ? <ExpandMoreIcon /> : <ChevronRightSmallIcon />}
+                            <IconButton 
+                              size="small" 
+                              sx={{ 
+                                mr: 1,
+                                transform: isGroupExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                transition: 'transform 0.15s ease',
+                              }}
+                            >
+                              <ChevronRightSmallIcon sx={{ fontSize: 14 }} />
                             </IconButton>
-                            {isGroupExpanded ? (
-                              <FolderOpenIcon sx={{ fontSize: 18, color: group.color || 'primary.main', mr: 0.5 }} />
-                            ) : (
-                              <FolderIcon sx={{ fontSize: 18, color: group.color || 'primary.main', mr: 0.5 }} />
-                            )}
-                            {group.created_by_name && (
-                              <Tooltip title={`Manager: ${group.created_by_name}`}>
-                                <Avatar
-                                  sx={{
-                                    width: 20,
-                                    height: 20,
-                                    fontSize: '0.65rem',
-                                    mr: 0.5,
-                                    bgcolor: stringToColor(group.created_by_name),
-                                  }}
-                                >
-                                  {group.created_by_name.charAt(0).toUpperCase()}
-                                </Avatar>
-                              </Tooltip>
-                            )}
-                            <Typography variant="body2" noWrap sx={{ flex: 1, fontSize: '0.85rem' }}>
-                              {group.name}
-                            </Typography>
-                            <Chip
-                              label={groupTasks.length}
-                              size="small"
-                              sx={{ height: 18, fontSize: '0.65rem', minWidth: 24 }}
+                            <Box
+                              sx={{
+                                width: 4,
+                                height: 22,
+                                borderRadius: 0.25,
+                                bgcolor: group.color || colorFamily.workPackage,
+                                opacity: 0.8,
+                                mr: 1,
+                              }}
                             />
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Typography variant="body2" fontWeight={600} noWrap sx={{ fontSize: '0.8rem' }}>
+                                  {group.name}
+                                </Typography>
+                                {groupTasks.length > 0 && (
+                                  <Chip
+                                    label={`${groupTasks.length} · ${totalHours > 0 ? `${totalHours}h` : ''}`}
+                                    size="small"
+                                    sx={{ 
+                                      height: 16, 
+                                      fontSize: '0.6rem',
+                                      fontWeight: 600,
+                                      bgcolor: 'action.hover',
+                                      '& .MuiChip-label': { px: 0.75 },
+                                    }}
+                                  />
+                                )}
+                              </Box>
+                              {group.created_by_name && (
+                                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+                                  {group.created_by_name}
+                                </Typography>
+                              )}
+                            </Box>
+                            <Button
+                              size="small"
+                              variant="text"
+                              sx={{ 
+                                minWidth: 'auto', 
+                                px: 1, 
+                                py: 0.25, 
+                                fontSize: '0.6rem',
+                                color: 'text.secondary',
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              + Task
+                            </Button>
                           </Box>
 
                           <Collapse in={isGroupExpanded}>
@@ -931,47 +1047,56 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                               const hasDates = wp.start_date && wp.due_date;
                               const assigneeName = wp.assigned_to_name || 'Unassigned';
                               const assigneeInitial = assigneeName.charAt(0).toUpperCase();
+                              const taskAccentColor = group.color || colorFamily.workPackage;
                               return (
                                 <Box
                                   key={wp.wp_uuid}
                                   onClick={() => handleBarClick(wp)}
                                   sx={{
-                                    height: rowHeight,
+                                    height: ROW_HEIGHTS.task,
                                     display: 'flex',
                                     alignItems: 'center',
-                                    pl: 6,
+                                    pl: 7,
                                     pr: 1,
                                     cursor: 'pointer',
                                     borderBottom: '1px solid',
                                     borderColor: 'divider',
+                                    bgcolor: 'rgba(0,0,0,0.03)',
                                     '&:hover': { bgcolor: 'action.hover' },
                                   }}
                                 >
-                                  <Tooltip title={assigneeName}>
-                                    <Avatar
-                                      src={wp.assigned_to_photo || undefined}
-                                      sx={{
-                                        width: 22,
-                                        height: 22,
-                                        fontSize: '0.7rem',
-                                        mr: 1,
-                                        bgcolor: wp.assigned_to_photo ? 'transparent' : stringToColor(assigneeName),
-                                      }}
-                                    >
-                                      {!wp.assigned_to_photo && assigneeInitial}
-                                    </Avatar>
-                                  </Tooltip>
-                                  <Typography variant="body2" noWrap sx={{ flex: 1, fontSize: '0.8rem' }}>
-                                    {wp.subject}
-                                  </Typography>
-                                  {!hasDates && (
-                                    <Chip
-                                      label="No dates"
-                                      size="small"
-                                      variant="outlined"
-                                      sx={{ height: 18, fontSize: '0.6rem', color: 'text.disabled' }}
-                                    />
-                                  )}
+                                  <Box
+                                    sx={{
+                                      width: 3,
+                                      height: 18,
+                                      borderRadius: 0.25,
+                                      bgcolor: taskAccentColor,
+                                      opacity: 0.6,
+                                      mr: 1,
+                                    }}
+                                  />
+                                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                                      <Typography variant="body2" noWrap sx={{ fontSize: '0.75rem' }}>
+                                        {wp.subject}
+                                      </Typography>
+                                      {wp.estimated_hours && (
+                                        <Chip
+                                          label={`${wp.estimated_hours}h`}
+                                          size="small"
+                                          sx={{ 
+                                            height: 14, 
+                                            fontSize: '0.55rem',
+                                            bgcolor: 'action.hover',
+                                            '& .MuiChip-label': { px: 0.5 },
+                                          }}
+                                        />
+                                      )}
+                                    </Box>
+                                    <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.6rem' }}>
+                                      {assigneeName}
+                                    </Typography>
+                                  </Box>
                                 </Box>
                               );
                             })}
@@ -991,77 +1116,101 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                           <Box
                             onClick={() => toggleGroup(`ungrouped-${projectData.project.project_uuid}`)}
                             sx={{
-                              height: rowHeight,
+                              height: ROW_HEIGHTS.workPackage,
                               display: 'flex',
                               alignItems: 'center',
-                              pl: 4,
+                              pl: 5,
                               pr: 1,
                               cursor: 'pointer',
                               borderBottom: '1px solid',
                               borderColor: 'divider',
+                              bgcolor: 'rgba(0,0,0,0.02)',
                               '&:hover': { bgcolor: 'action.hover' },
                             }}
                           >
-                            <IconButton size="small" sx={{ mr: 0.5 }}>
-                              {isUngroupedExpanded ? <ExpandMoreIcon /> : <ChevronRightSmallIcon />}
+                            <IconButton 
+                              size="small" 
+                              sx={{ 
+                                mr: 1,
+                                transform: isUngroupedExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                transition: 'transform 0.15s ease',
+                              }}
+                            >
+                              <ChevronRightSmallIcon sx={{ fontSize: 14 }} />
                             </IconButton>
-                            <FolderIcon sx={{ fontSize: 18, color: 'text.secondary', mr: 1 }} />
-                            <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1 }}>
+                            <Box
+                              sx={{
+                                width: 4,
+                                height: 22,
+                                borderRadius: 0.25,
+                                bgcolor: 'text.secondary',
+                                opacity: 0.5,
+                                mr: 1,
+                              }}
+                            />
+                            <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1, fontSize: '0.8rem' }}>
                               Ungrouped Tasks
                             </Typography>
                             <Chip
                               label={ungroupedTasks.length}
                               size="small"
-                              sx={{ height: 18, fontSize: '0.65rem', minWidth: 24 }}
+                              sx={{ height: 16, fontSize: '0.6rem', minWidth: 24, bgcolor: 'action.hover' }}
                             />
                           </Box>
 
                           <Collapse in={isUngroupedExpanded}>
                             {ungroupedTasks.map((wp) => {
-                              const hasDates = wp.start_date && wp.due_date;
                               const assigneeName = wp.assigned_to_name || 'Unassigned';
-                              const assigneeInitial = assigneeName.charAt(0).toUpperCase();
+                              const taskAccentColor = colorFamily.workPackage;
                               return (
                                 <Box
                                   key={wp.wp_uuid}
                                   onClick={() => handleBarClick(wp)}
                                   sx={{
-                                    height: rowHeight,
+                                    height: ROW_HEIGHTS.task,
                                     display: 'flex',
                                     alignItems: 'center',
-                                    pl: 6,
+                                    pl: 7,
                                     pr: 1,
                                     cursor: 'pointer',
                                     borderBottom: '1px solid',
                                     borderColor: 'divider',
+                                    bgcolor: 'rgba(0,0,0,0.03)',
                                     '&:hover': { bgcolor: 'action.hover' },
                                   }}
                                 >
-                                  <Tooltip title={assigneeName}>
-                                    <Avatar
-                                      src={wp.assigned_to_photo || undefined}
-                                      sx={{
-                                        width: 22,
-                                        height: 22,
-                                        fontSize: '0.7rem',
-                                        mr: 1,
-                                        bgcolor: wp.assigned_to_photo ? 'transparent' : stringToColor(assigneeName),
-                                      }}
-                                    >
-                                      {!wp.assigned_to_photo && assigneeInitial}
-                                    </Avatar>
-                                  </Tooltip>
-                                  <Typography variant="body2" noWrap sx={{ flex: 1, fontSize: '0.8rem' }}>
-                                    {wp.subject}
-                                  </Typography>
-                                  {!hasDates && (
-                                    <Chip
-                                      label="No dates"
-                                      size="small"
-                                      variant="outlined"
-                                      sx={{ height: 18, fontSize: '0.6rem', color: 'text.disabled' }}
-                                    />
-                                  )}
+                                  <Box
+                                    sx={{
+                                      width: 3,
+                                      height: 18,
+                                      borderRadius: 0.25,
+                                      bgcolor: taskAccentColor,
+                                      opacity: 0.6,
+                                      mr: 1,
+                                    }}
+                                  />
+                                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                                      <Typography variant="body2" noWrap sx={{ fontSize: '0.75rem' }}>
+                                        {wp.subject}
+                                      </Typography>
+                                      {wp.estimated_hours && (
+                                        <Chip
+                                          label={`${wp.estimated_hours}h`}
+                                          size="small"
+                                          sx={{ 
+                                            height: 14, 
+                                            fontSize: '0.55rem',
+                                            bgcolor: 'action.hover',
+                                            '& .MuiChip-label': { px: 0.5 },
+                                          }}
+                                        />
+                                      )}
+                                    </Box>
+                                    <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.6rem' }}>
+                                      {assigneeName}
+                                    </Typography>
+                                  </Box>
                                 </Box>
                               );
                             })}
@@ -1112,7 +1261,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
             <Box sx={{ maxHeight: 600, overflowY: 'auto' }}>
               {projectsData.map((projectData) => {
                 const isProjectExpanded = expandedProjects.has(projectData.project.project_uuid);
-                const projectColor = stringToColor(projectData.project.name || 'Project');
+                const colorFamily = getColorFamily(projectData.project.color || stringToColor(projectData.project.name || 'Project'));
                 
                 return (
                   <Box key={projectData.project.project_uuid}>
@@ -1123,9 +1272,9 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                       return (
                         <Box
                           sx={{
-                            height: rowHeight,
+                            height: ROW_HEIGHTS.project,
                             position: 'relative',
-                            bgcolor: 'action.hover',
+                            bgcolor: 'rgba(255,255,255,0.01)',
                             borderBottom: '1px solid',
                             borderColor: 'divider',
                           }}
@@ -1140,7 +1289,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                 height: '100%',
                                 borderRight: '1px solid',
                                 borderColor: 'divider',
-                                bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.1)' : isWeekend(date) ? 'action.hover' : 'transparent',
+                                bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.08)' : isWeekend(date) ? 'action.hover' : 'transparent',
                               }}
                             />
                           ))}
@@ -1150,23 +1299,25 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                               <Box
                                 sx={{
                                   position: 'absolute',
-                                  top: 6,
+                                  top: '50%',
+                                  transform: 'translateY(-50%)',
                                   left: projectBarPosition.left,
                                   width: projectBarPosition.width,
-                                  height: rowHeight - 12,
-                                  bgcolor: getProjectBarColor(projectColor),
-                                  borderRadius: 1,
-                                  border: '2px solid',
-                                  borderColor: projectColor,
+                                  height: BAR_HEIGHTS.project,
+                                  background: `linear-gradient(135deg, ${colorFamily.project} 0%, ${colorFamily.project}dd 100%)`,
+                                  borderRadius: 1.5,
+                                  boxShadow: `0 2px 8px ${colorFamily.project}50, inset 0 1px 0 rgba(255,255,255,0.1)`,
                                   display: 'flex',
                                   alignItems: 'center',
-                                  px: 1,
+                                  justifyContent: 'center',
+                                  px: 1.5,
                                   overflow: 'hidden',
                                   zIndex: 2,
-                                  opacity: 0.9,
+                                  cursor: 'pointer',
+                                  transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                                   '&:hover': {
-                                    opacity: 1,
-                                    boxShadow: 2,
+                                    transform: 'translateY(-50%) translateY(-1px)',
+                                    boxShadow: `0 4px 12px ${colorFamily.project}60`,
                                   },
                                 }}
                               >
@@ -1175,10 +1326,12 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                   sx={{
                                     color: 'white',
                                     fontWeight: 600,
+                                    fontSize: '0.7rem',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
-                                    textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                                    textShadow: '0 1px 2px rgba(0,0,0,0.2)',
+                                    fontFamily: "'JetBrains Mono', monospace",
                                   }}
                                 >
                                   {projectData.project.name}
@@ -1194,7 +1347,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                       {projectData.workPackageGroups.map((group) => {
                         const isGroupExpanded = expandedGroups.has(group.group_uuid);
                         const groupTasks = getTasksForGroup(projectData, group.id);
-                        const groupColor = group.color || projectColor;
+                        const groupColorFamily = getColorFamily(group.color || colorFamily.workPackage);
                         const groupDates = getGroupDateRange(projectData, group.id);
                         const groupBarPosition = getAggregateBarPosition(groupDates.startDate, groupDates.endDate);
                         
@@ -1202,10 +1355,11 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                           <Box key={group.group_uuid}>
                             <Box
                               sx={{
-                                height: rowHeight,
+                                height: ROW_HEIGHTS.workPackage,
                                 position: 'relative',
                                 borderBottom: '1px solid',
                                 borderColor: 'divider',
+                                bgcolor: 'rgba(0,0,0,0.02)',
                               }}
                             >
                               {dateHeaders.map((date, idx) => (
@@ -1218,7 +1372,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     height: '100%',
                                     borderRight: '1px solid',
                                     borderColor: 'divider',
-                                    bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.1)' : isWeekend(date) ? 'action.hover' : 'transparent',
+                                    bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.08)' : isWeekend(date) ? 'action.hover' : 'transparent',
                                   }}
                                 />
                               ))}
@@ -1228,23 +1382,25 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                   <Box
                                     sx={{
                                       position: 'absolute',
-                                      top: 6,
+                                      top: '50%',
+                                      transform: 'translateY(-50%)',
                                       left: groupBarPosition.left,
                                       width: groupBarPosition.width,
-                                      height: rowHeight - 12,
-                                      bgcolor: getGroupBarColor(groupColor),
-                                      borderRadius: 1,
-                                      border: '1.5px solid',
-                                      borderColor: groupColor,
+                                      height: BAR_HEIGHTS.workPackage,
+                                      background: `linear-gradient(135deg, ${groupColorFamily.workPackage}cc 0%, ${groupColorFamily.workPackage}99 100%)`,
+                                      borderRadius: 1.25,
+                                      border: `1px solid ${groupColorFamily.workPackage}`,
                                       display: 'flex',
                                       alignItems: 'center',
-                                      px: 1,
+                                      justifyContent: 'center',
+                                      px: 1.25,
                                       overflow: 'hidden',
                                       zIndex: 2,
-                                      opacity: 0.85,
+                                      cursor: 'pointer',
+                                      transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                                       '&:hover': {
-                                        opacity: 1,
-                                        boxShadow: 2,
+                                        transform: 'translateY(-50%) translateY(-1px)',
+                                        boxShadow: `0 3px 10px ${groupColorFamily.workPackage}40`,
                                       },
                                     }}
                                   >
@@ -1252,12 +1408,13 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                       variant="caption"
                                       sx={{
                                         color: 'white',
-                                        fontWeight: 500,
-                                        fontSize: '0.7rem',
+                                        fontWeight: 600,
+                                        fontSize: '0.65rem',
                                         whiteSpace: 'nowrap',
                                         overflow: 'hidden',
                                         textOverflow: 'ellipsis',
-                                        textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                                        textShadow: '0 1px 1px rgba(0,0,0,0.2)',
+                                        fontFamily: "'JetBrains Mono', monospace",
                                       }}
                                     >
                                       {group.name}
@@ -1270,16 +1427,17 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                             <Collapse in={isGroupExpanded}>
                               {groupTasks.map((wp) => {
                                 const barPosition = getBarPosition(wp);
-                                const taskColor = getTaskBarColor(groupColor);
+                                const taskAccentColor = group.color || groupColorFamily.workPackage;
                                 
                                 return (
                                   <Box
                                     key={wp.wp_uuid}
                                     sx={{
-                                      height: rowHeight,
+                                      height: ROW_HEIGHTS.task,
                                       position: 'relative',
                                       borderBottom: '1px solid',
                                       borderColor: 'divider',
+                                      bgcolor: 'rgba(0,0,0,0.03)',
                                     }}
                                   >
                                     {dateHeaders.map((date, idx) => (
@@ -1292,7 +1450,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                           height: '100%',
                                           borderRight: '1px solid',
                                           borderColor: 'divider',
-                                          bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.1)' : isWeekend(date) ? 'action.hover' : 'transparent',
+                                          bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.08)' : isWeekend(date) ? 'action.hover' : 'transparent',
                                         }}
                                       />
                                     ))}
@@ -1311,28 +1469,30 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                           onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                           sx={{
                                             position: 'absolute',
-                                            top: 4,
+                                            top: '50%',
+                                            transform: 'translateY(-50%)',
                                             left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
                                               ? `${dragState.currentLeft}px` 
                                               : barPosition.left,
                                             width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
-                                            height: rowHeight - 8,
-                                            bgcolor: taskColor,
-                                            borderRadius: 1,
-                                            border: '1px solid',
-                                            borderColor: groupColor,
+                                            height: BAR_HEIGHTS.task,
+                                            bgcolor: groupColorFamily.task.bg,
+                                            borderRadius: 0.75,
+                                            borderLeft: `3px solid ${taskAccentColor}`,
+                                            borderTop: '1px solid rgba(255,255,255,0.1)',
+                                            borderRight: '1px solid rgba(255,255,255,0.05)',
+                                            borderBottom: '1px solid rgba(255,255,255,0.05)',
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
                                             px: 1,
                                             overflow: 'hidden',
                                             zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
-                                            transition: dragState.isDragging ? 'none' : 'all 0.15s ease',
+                                            transition: dragState.isDragging ? 'none' : 'transform 0.15s ease',
                                             '&:hover': {
-                                              opacity: 0.9,
-                                              boxShadow: 2,
+                                              transform: 'translateY(-50%) translateY(-1px)',
                                               '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
@@ -1347,24 +1507,25 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               position: 'absolute',
                                               left: 0,
                                               top: 0,
-                                              width: 8,
+                                              width: 6,
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: 'rgba(255,255,255,0.3)',
-                                              borderRadius: '4px 0 0 4px',
+                                              bgcolor: taskAccentColor,
+                                              borderRadius: '3px 0 0 3px',
                                             }}
                                           />
                                           <Typography
                                             variant="caption"
                                             sx={{
-                                              color: 'white',
+                                              color: 'rgba(255,255,255,0.8)',
                                               fontWeight: 500,
+                                              fontSize: '0.6rem',
                                               whiteSpace: 'nowrap',
                                               overflow: 'hidden',
                                               textOverflow: 'ellipsis',
                                               flex: 1,
-                                              textAlign: 'center',
+                                              fontFamily: "'JetBrains Mono', monospace",
                                             }}
                                           >
                                             {wp.subject}
@@ -1379,12 +1540,12 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               position: 'absolute',
                                               right: 0,
                                               top: 0,
-                                              width: 8,
+                                              width: 6,
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
                                               bgcolor: 'rgba(255,255,255,0.3)',
-                                              borderRadius: '0 4px 4px 0',
+                                              borderRadius: '0 3px 3px 0',
                                             }}
                                           />
                                         </Box>
@@ -1408,10 +1569,11 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                           <Box>
                             <Box
                               sx={{
-                                height: rowHeight,
+                                height: ROW_HEIGHTS.workPackage,
                                 position: 'relative',
                                 borderBottom: '1px solid',
                                 borderColor: 'divider',
+                                bgcolor: 'rgba(0,0,0,0.02)',
                               }}
                             >
                               {dateHeaders.map((date, idx) => (
@@ -1424,7 +1586,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     height: '100%',
                                     borderRight: '1px solid',
                                     borderColor: 'divider',
-                                    bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.1)' : isWeekend(date) ? 'action.hover' : 'transparent',
+                                    bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.08)' : isWeekend(date) ? 'action.hover' : 'transparent',
                                   }}
                                 />
                               ))}
@@ -1433,16 +1595,17 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                             <Collapse in={isUngroupedExpanded}>
                               {ungroupedTasks.map((wp) => {
                                 const barPosition = getBarPosition(wp);
-                                const ungroupedTaskColor = getTaskBarColor(projectColor);
+                                const ungroupedAccentColor = colorFamily.workPackage;
                                 
                                 return (
                                   <Box
                                     key={wp.wp_uuid}
                                     sx={{
-                                      height: rowHeight,
+                                      height: ROW_HEIGHTS.task,
                                       position: 'relative',
                                       borderBottom: '1px solid',
                                       borderColor: 'divider',
+                                      bgcolor: 'rgba(0,0,0,0.03)',
                                     }}
                                   >
                                     {dateHeaders.map((date, idx) => (
@@ -1455,7 +1618,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                           height: '100%',
                                           borderRight: '1px solid',
                                           borderColor: 'divider',
-                                          bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.1)' : isWeekend(date) ? 'action.hover' : 'transparent',
+                                          bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.08)' : isWeekend(date) ? 'action.hover' : 'transparent',
                                         }}
                                       />
                                     ))}
@@ -1474,28 +1637,30 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                           onMouseDown={(e) => handleDragStart(e, wp, 'move')}
                                           sx={{
                                             position: 'absolute',
-                                            top: 4,
+                                            top: '50%',
+                                            transform: 'translateY(-50%)',
                                             left: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
                                               ? `${dragState.currentLeft}px` 
                                               : barPosition.left,
                                             width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
-                                            height: rowHeight - 8,
-                                            bgcolor: ungroupedTaskColor,
-                                            borderRadius: 1,
-                                            border: '1px solid',
-                                            borderColor: projectColor,
+                                            height: BAR_HEIGHTS.task,
+                                            bgcolor: colorFamily.task.bg,
+                                            borderRadius: 0.75,
+                                            borderLeft: `3px solid ${ungroupedAccentColor}`,
+                                            borderTop: '1px solid rgba(255,255,255,0.1)',
+                                            borderRight: '1px solid rgba(255,255,255,0.05)',
+                                            borderBottom: '1px solid rgba(255,255,255,0.05)',
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
                                             px: 1,
                                             overflow: 'hidden',
                                             zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
-                                            transition: dragState.isDragging ? 'none' : 'all 0.15s ease',
+                                            transition: dragState.isDragging ? 'none' : 'transform 0.15s ease',
                                             '&:hover': {
-                                              opacity: 0.9,
-                                              boxShadow: 2,
+                                              transform: 'translateY(-50%) translateY(-1px)',
                                               '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
@@ -1510,24 +1675,25 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               position: 'absolute',
                                               left: 0,
                                               top: 0,
-                                              width: 8,
+                                              width: 6,
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: 'rgba(255,255,255,0.3)',
-                                              borderRadius: '4px 0 0 4px',
+                                              bgcolor: ungroupedAccentColor,
+                                              borderRadius: '3px 0 0 3px',
                                             }}
                                           />
                                           <Typography
                                             variant="caption"
                                             sx={{
-                                              color: 'white',
+                                              color: 'rgba(255,255,255,0.8)',
                                               fontWeight: 500,
+                                              fontSize: '0.6rem',
                                               whiteSpace: 'nowrap',
                                               overflow: 'hidden',
                                               textOverflow: 'ellipsis',
                                               flex: 1,
-                                              textAlign: 'center',
+                                              fontFamily: "'JetBrains Mono', monospace",
                                             }}
                                           >
                                             {wp.subject}
@@ -1542,7 +1708,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               position: 'absolute',
                                               right: 0,
                                               top: 0,
-                                              width: 8,
+                                              width: 6,
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,

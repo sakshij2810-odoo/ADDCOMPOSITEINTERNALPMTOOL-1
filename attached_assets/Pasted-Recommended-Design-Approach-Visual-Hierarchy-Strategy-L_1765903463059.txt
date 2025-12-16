@@ -1,0 +1,46 @@
+Recommended Design Approach
+Visual Hierarchy Strategy
+LevelHeightStyleColor TreatmentProject40pxSolid fill, 8px radius, subtle shadowBase color at 100% saturationWork Package28pxLighter fill, 6px radius, thin borderSame hue at 60% lightnessTask20pxVery light fill or outline, 4px radiusSame hue at 85% lightness (pastel)
+Color Palette Recommendation
+Instead of random colors per item, use project-based color families:
+Project A (Indigo family):
+├── Project bar:      #4f46e5 (bold indigo)
+├── Work Package:     #818cf8 (medium indigo) + border
+└── Task:             #e0e7ff (pale indigo) + colored left border
+
+Project B (Emerald family):
+├── Project bar:      #059669 (bold emerald)
+├── Work Package:     #34d399 (medium emerald) + border
+└── Task:             #d1fae5 (pale emerald) + colored left border
+Key Styling Principles
+
+Tonal progression: Dark → Medium → Light as you go deeper
+Left accent border on tasks: A 3px colored left border connects tasks to their parent visually
+Consistent saturation drop: Each level is ~30% lighter than parent
+Subtle shadows on projects: Gives depth without being heavy
+Light mode friendly: Pastels for tasks, no harsh contrasts
+
+Let me implement this:4 stepsPresented fileSynthesized hierarchical design strategy balancing aesthetics and usability.The user asked for design recommendations and a proper implementation. Let me summarize what I've done and the key design decisions.Here's the redesigned Gantt chart with a proper visual hierarchy system.
+Design System Applied
+Visual Hierarchy
+LevelBar HeightBorder RadiusStylingProject36px6pxSolid gradient fill, subtle shadow, white textWork Package26px5pxSlightly transparent gradient, 1px border, white textTask18px3pxVery light fill, 3px colored left accent border, muted text
+Color Families (Tonal Progression)
+Each project gets a color family. All child elements share the same hue but with different saturation/lightness:
+Project (100% saturation)  →  Work Package (80%)  →  Task (25% + accent border)
+Available families: Indigo, Emerald, Amber, Rose, Cyan, Violet
+Key Improvements
+
+Left accent border on tasks - Creates a clear visual connection to the parent work package without harsh fills
+Progressively lighter fills - Task bars use ~25% opacity fill, making hierarchy instantly clear
+Consistent indentation - Row padding increases at each level (20px → 48px → 76px)
+Vertical color markers - Left sidebar has colored bars that shrink with hierarchy (8px → 4px → 3px)
+Dark/Light mode toggle - Both modes use the same tonal logic with appropriate adjustments
+
+Light Mode Specifics
+
+Softer, more muted project colors
+Task fills use very subtle pastel backgrounds (~15% opacity)
+Borders and shadows are gentler
+Text uses darker tones from the same color family
+
+The hierarchy legend at the top helps users understand the visual language immediately.

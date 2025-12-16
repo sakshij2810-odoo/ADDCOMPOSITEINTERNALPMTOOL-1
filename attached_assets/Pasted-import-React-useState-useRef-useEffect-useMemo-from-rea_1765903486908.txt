@@ -1,0 +1,1092 @@
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+
+const GanttChart = () => {
+  const HOURS_PER_DAY = 8;
+
+  // Theme state
+  const [isDarkMode, setIsDarkMode] = useState(true);
+
+  // Color families - each project gets a color family with tonal variations
+  const colorFamilies = {
+    indigo: {
+      project: { dark: '#6366f1', light: '#4f46e5' },
+      workPackage: { dark: '#818cf8', light: '#6366f1' },
+      task: { dark: 'rgba(129, 140, 248, 0.25)', light: 'rgba(99, 102, 241, 0.15)' },
+      taskBorder: { dark: '#818cf8', light: '#6366f1' },
+      text: { dark: '#e0e7ff', light: '#312e81' }
+    },
+    emerald: {
+      project: { dark: '#10b981', light: '#059669' },
+      workPackage: { dark: '#34d399', light: '#10b981' },
+      task: { dark: 'rgba(52, 211, 153, 0.25)', light: 'rgba(16, 185, 129, 0.15)' },
+      taskBorder: { dark: '#34d399', light: '#10b981' },
+      text: { dark: '#d1fae5', light: '#064e3b' }
+    },
+    amber: {
+      project: { dark: '#f59e0b', light: '#d97706' },
+      workPackage: { dark: '#fbbf24', light: '#f59e0b' },
+      task: { dark: 'rgba(251, 191, 36, 0.25)', light: 'rgba(245, 158, 11, 0.15)' },
+      taskBorder: { dark: '#fbbf24', light: '#f59e0b' },
+      text: { dark: '#fef3c7', light: '#78350f' }
+    },
+    rose: {
+      project: { dark: '#f43f5e', light: '#e11d48' },
+      workPackage: { dark: '#fb7185', light: '#f43f5e' },
+      task: { dark: 'rgba(251, 113, 133, 0.25)', light: 'rgba(244, 63, 94, 0.15)' },
+      taskBorder: { dark: '#fb7185', light: '#f43f5e' },
+      text: { dark: '#ffe4e6', light: '#881337' }
+    },
+    cyan: {
+      project: { dark: '#06b6d4', light: '#0891b2' },
+      workPackage: { dark: '#22d3ee', light: '#06b6d4' },
+      task: { dark: 'rgba(34, 211, 238, 0.25)', light: 'rgba(6, 182, 212, 0.15)' },
+      taskBorder: { dark: '#22d3ee', light: '#06b6d4' },
+      text: { dark: '#cffafe', light: '#164e63' }
+    },
+    violet: {
+      project: { dark: '#8b5cf6', light: '#7c3aed' },
+      workPackage: { dark: '#a78bfa', light: '#8b5cf6' },
+      task: { dark: 'rgba(167, 139, 250, 0.25)', light: 'rgba(139, 92, 246, 0.15)' },
+      taskBorder: { dark: '#a78bfa', light: '#8b5cf6' },
+      text: { dark: '#ede9fe', light: '#4c1d95' }
+    }
+  };
+
+  const colorFamilyKeys = Object.keys(colorFamilies);
+
+  // Holidays configuration
+  const [holidays] = useState([
+    '2025-01-01', '2025-01-06', '2025-04-18', '2025-04-21', '2025-05-01',
+    '2025-05-29', '2025-06-09', '2025-06-20', '2025-12-24', '2025-12-25', '2025-12-26',
+  ]);
+
+  const [project, setProject] = useState({
+    name: 'Product Launch 2025',
+    startDate: '2025-01-06',
+    endDate: '2025-06-30'
+  });
+
+  // Projects contain Work Packages, Work Packages contain Tasks
+  const [projects, setProjects] = useState([
+    {
+      id: 1,
+      name: 'Marketing & Growth',
+      colorFamily: 'emerald',
+      start: '2025-01-06',
+      end: '2025-03-28',
+      expanded: true,
+      workPackages: [
+        {
+          id: 101,
+          name: 'Social Media Campaigns',
+          owner: 'Sarah Chen',
+          start: '2025-01-06',
+          end: '2025-02-21',
+          expanded: true,
+          tasks: [
+            { id: 1001, name: 'Design Social Media Graphics', assignee: 'Sarah Chen', start: '2025-01-06', hours: 40 },
+            { id: 1002, name: 'Schedule Twitter Campaign', assignee: 'David Park', start: '2025-01-20', hours: 32 },
+            { id: 1003, name: 'Write LinkedIn Campaign Posts', assignee: 'Sarah Chen', start: '2025-02-03', hours: 24 },
+          ]
+        },
+        {
+          id: 102,
+          name: 'Content Marketing',
+          owner: 'Anna Kowalski',
+          start: '2025-02-10',
+          end: '2025-03-28',
+          expanded: false,
+          tasks: [
+            { id: 1004, name: 'Write Blog Post Series', assignee: 'Anna Kowalski', start: '2025-02-10', hours: 48 },
+            { id: 1005, name: 'Create Case Study', assignee: 'Anna Kowalski', start: '2025-03-03', hours: 32 },
+          ]
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'Product Development',
+      colorFamily: 'indigo',
+      start: '2025-01-13',
+      end: '2025-05-30',
+      expanded: true,
+      workPackages: [
+        {
+          id: 201,
+          name: 'Frontend Development',
+          owner: 'Marcus Webb',
+          start: '2025-01-13',
+          end: '2025-03-14',
+          expanded: true,
+          tasks: [
+            { id: 2001, name: 'Setup Testing Framework', assignee: 'Marcus Webb', start: '2025-01-13', hours: 24 },
+            { id: 2002, name: 'Implement Form Validation', assignee: 'Elena Rodriguez', start: '2025-01-27', hours: 40 },
+            { id: 2003, name: 'Build Data Table Component', assignee: 'Marcus Webb', start: '2025-02-10', hours: 56 },
+          ]
+        },
+        {
+          id: 202,
+          name: 'Backend API',
+          owner: 'James Liu',
+          start: '2025-02-17',
+          end: '2025-04-25',
+          expanded: false,
+          tasks: [
+            { id: 2004, name: 'API Documentation', assignee: 'James Liu', start: '2025-02-17', hours: 32 },
+            { id: 2005, name: 'Build Task Management API', assignee: 'James Liu', start: '2025-03-10', hours: 64 },
+          ]
+        },
+        {
+          id: 203,
+          name: 'Infrastructure & DevOps',
+          owner: 'Lisa Thompson',
+          start: '2025-03-24',
+          end: '2025-05-30',
+          expanded: false,
+          tasks: [
+            { id: 2006, name: 'Setup CI/CD Pipeline', assignee: 'Lisa Thompson', start: '2025-03-24', hours: 40 },
+            { id: 2007, name: 'Configure Docker Builds', assignee: 'Lisa Thompson', start: '2025-04-14', hours: 32 },
+          ]
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'Customer Success',
+      colorFamily: 'amber',
+      start: '2025-02-03',
+      end: '2025-04-18',
+      expanded: false,
+      workPackages: [
+        {
+          id: 301,
+          name: 'Onboarding Program',
+          owner: 'David Park',
+          start: '2025-02-03',
+          end: '2025-04-18',
+          expanded: false,
+          tasks: [
+            { id: 3001, name: 'Design Onboarding Flow', assignee: 'David Park', start: '2025-02-03', hours: 40 },
+            { id: 3002, name: 'Create Training Videos', assignee: 'David Park', start: '2025-03-03', hours: 56 },
+          ]
+        }
+      ]
+    }
+  ]);
+
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [showAddProjectModal, setShowAddProjectModal] = useState(false);
+  const [showAddWPModal, setShowAddWPModal] = useState(null);
+  const [showAddTaskModal, setShowAddTaskModal] = useState(null);
+  const [dragState, setDragState] = useState(null);
+  const timelineRef = useRef(null);
+
+  const teamMembers = [
+    'Sarah Chen', 'Marcus Webb', 'Elena Rodriguez', 'James Liu',
+    'Anna Kowalski', 'David Park', 'Lisa Thompson', 'Unassigned'
+  ];
+
+  // Theme colors
+  const theme = {
+    bg: isDarkMode ? '#0a0a0f' : '#f8fafc',
+    bgSecondary: isDarkMode ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+    bgTertiary: isDarkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
+    border: isDarkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)',
+    borderLight: isDarkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
+    text: isDarkMode ? '#e4e4e7' : '#18181b',
+    textSecondary: isDarkMode ? '#a1a1aa' : '#71717a',
+    textMuted: isDarkMode ? '#71717a' : '#a1a1aa',
+    gridLine: isDarkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)',
+    todayMarker: '#ef4444',
+    rowHover: isDarkMode ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+    taskRowBg: isDarkMode ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.02)',
+    wpRowBg: isDarkMode ? 'rgba(0,0,0,0.1)' : 'rgba(0,0,0,0.01)',
+  };
+
+  // Helper functions
+  const isWorkingDay = (date) => {
+    const d = new Date(date);
+    const day = d.getDay();
+    const dateStr = d.toISOString().split('T')[0];
+    return day !== 0 && day !== 6 && !holidays.includes(dateStr);
+  };
+
+  const getWorkingDays = useMemo(() => {
+    const start = new Date(project.startDate);
+    const end = new Date(project.endDate);
+    const days = [];
+    let current = new Date(start);
+    while (current <= end) {
+      if (isWorkingDay(current)) days.push(new Date(current));
+      current.setDate(current.getDate() + 1);
+    }
+    return days;
+  }, [project.startDate, project.endDate, holidays]);
+
+  const getEndDateFromHours = (startDate, hours) => {
+    const days = Math.ceil(hours / HOURS_PER_DAY);
+    let current = new Date(startDate);
+    let workingDaysCount = 0;
+    while (workingDaysCount < days) {
+      if (isWorkingDay(current)) {
+        workingDaysCount++;
+        if (workingDaysCount === days) break;
+      }
+      current.setDate(current.getDate() + 1);
+    }
+    return current;
+  };
+
+  const getWeeks = useMemo(() => {
+    const weeks = [];
+    let currentWeek = [];
+    let currentWeekNum = null;
+    getWorkingDays.forEach(day => {
+      const weekNum = getWeekNumber(day);
+      if (currentWeekNum !== weekNum) {
+        if (currentWeek.length > 0) {
+          weeks.push({ weekNum: currentWeekNum, days: currentWeek, start: currentWeek[0], end: currentWeek[currentWeek.length - 1] });
+        }
+        currentWeek = [day];
+        currentWeekNum = weekNum;
+      } else {
+        currentWeek.push(day);
+      }
+    });
+    if (currentWeek.length > 0) {
+      weeks.push({ weekNum: currentWeekNum, days: currentWeek, start: currentWeek[0], end: currentWeek[currentWeek.length - 1] });
+    }
+    return weeks;
+  }, [getWorkingDays]);
+
+  function getWeekNumber(d) {
+    const date = new Date(d);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() + 4 - (date.getDay() || 7));
+    const yearStart = new Date(date.getFullYear(), 0, 1);
+    return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+  }
+
+  const getWorkingDayIndex = (dateStr) => {
+    const targetDate = new Date(dateStr);
+    targetDate.setHours(0, 0, 0, 0);
+    for (let i = 0; i < getWorkingDays.length; i++) {
+      const wd = new Date(getWorkingDays[i]);
+      wd.setHours(0, 0, 0, 0);
+      if (wd >= targetDate) return i;
+    }
+    return getWorkingDays.length - 1;
+  };
+
+  const getBarPosition = (start, end) => {
+    const startIdx = getWorkingDayIndex(start);
+    const endIdx = getWorkingDayIndex(end);
+    const totalDays = getWorkingDays.length;
+    const left = (startIdx / totalDays) * 100;
+    const width = ((endIdx - startIdx + 1) / totalDays) * 100;
+    return { left: `${left}%`, width: `${Math.max(width, 1)}%` };
+  };
+
+  const getTaskBarPosition = (startDate, hours) => {
+    const startIdx = getWorkingDayIndex(startDate);
+    const durationDays = Math.max(hours / HOURS_PER_DAY, 0.5);
+    const totalDays = getWorkingDays.length;
+    const left = (startIdx / totalDays) * 100;
+    const width = (durationDays / totalDays) * 100;
+    return { left: `${left}%`, width: `${Math.max(width, 0.8)}%` };
+  };
+
+  const formatDate = (date) => date.toISOString().split('T')[0];
+  const formatDisplayDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+  const getWorkingDaysDuration = (start, end) => {
+    let count = 0;
+    let current = new Date(start);
+    const endDate = new Date(end);
+    while (current <= endDate) {
+      if (isWorkingDay(current)) count++;
+      current.setDate(current.getDate() + 1);
+    }
+    return count;
+  };
+
+  const getDurationLabel = (start, end) => {
+    const days = getWorkingDaysDuration(start, end);
+    const weeks = Math.floor(days / 5);
+    const remainingDays = days % 5;
+    if (weeks > 0 && remainingDays > 0) return `${weeks}w ${remainingDays}d`;
+    if (weeks > 0) return `${weeks}w`;
+    return `${days}d`;
+  };
+
+  const formatHours = (hours) => {
+    if (hours >= 40) {
+      const weeks = Math.floor(hours / 40);
+      const remainingHours = hours % 40;
+      if (remainingHours > 0) return `${weeks}w ${remainingHours}h`;
+      return `${weeks}w`;
+    }
+    if (hours >= 8) {
+      const days = Math.floor(hours / 8);
+      const remainingHours = hours % 8;
+      if (remainingHours > 0) return `${days}d ${remainingHours}h`;
+      return `${days}d`;
+    }
+    return `${hours}h`;
+  };
+
+  // Get color for hierarchy level
+  const getColors = (colorFamily, level) => {
+    const family = colorFamilies[colorFamily] || colorFamilies.indigo;
+    const mode = isDarkMode ? 'dark' : 'light';
+    
+    switch (level) {
+      case 'project':
+        return {
+          bg: family.project[mode],
+          text: '#ffffff',
+          border: family.project[mode]
+        };
+      case 'workPackage':
+        return {
+          bg: isDarkMode ? `${family.workPackage[mode]}` : `${family.workPackage[mode]}`,
+          text: '#ffffff',
+          border: family.workPackage[mode]
+        };
+      case 'task':
+        return {
+          bg: family.task[mode],
+          text: isDarkMode ? family.text[mode] : family.text[mode],
+          border: family.taskBorder[mode],
+          accent: family.taskBorder[mode]
+        };
+      default:
+        return { bg: '#666', text: '#fff', border: '#666' };
+    }
+  };
+
+  // Toggle functions
+  const toggleProject = (projectId) => {
+    setProjects(prev => prev.map(p => p.id === projectId ? { ...p, expanded: !p.expanded } : p));
+  };
+
+  const toggleWorkPackage = (projectId, wpId) => {
+    setProjects(prev => prev.map(p => {
+      if (p.id !== projectId) return p;
+      return {
+        ...p,
+        workPackages: p.workPackages.map(wp => wp.id === wpId ? { ...wp, expanded: !wp.expanded } : wp)
+      };
+    }));
+  };
+
+  // Count items
+  const getProjectStats = (proj) => {
+    const wpCount = proj.workPackages.length;
+    const taskCount = proj.workPackages.reduce((sum, wp) => sum + (wp.tasks?.length || 0), 0);
+    return { wpCount, taskCount };
+  };
+
+  const getWPStats = (wp) => {
+    const taskCount = wp.tasks?.length || 0;
+    const totalHours = wp.tasks?.reduce((sum, t) => sum + t.hours, 0) || 0;
+    return { taskCount, totalHours };
+  };
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: isDarkMode 
+        ? 'linear-gradient(145deg, #0a0a0f 0%, #12121a 50%, #0a0a0f 100%)'
+        : 'linear-gradient(145deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%)',
+      color: theme.text,
+      fontFamily: "'DM Sans', -apple-system, sans-serif",
+      padding: '32px',
+      transition: 'background 0.3s ease, color 0.3s ease'
+    }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        * { box-sizing: border-box; }
+        
+        .row-hover:hover { background: ${theme.rowHover}; }
+        
+        .btn-primary {
+          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+          border: none;
+          color: white;
+          padding: 10px 20px;
+          border-radius: 8px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          font-family: inherit;
+          font-size: 13px;
+        }
+        .btn-primary:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+          background: ${isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'};
+          border: 1px solid ${theme.border};
+          color: ${theme.textSecondary};
+          padding: 10px 20px;
+          border-radius: 8px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          font-family: inherit;
+          font-size: 13px;
+        }
+        .btn-secondary:hover {
+          background: ${isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'};
+          color: ${theme.text};
+        }
+        
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        
+        .input-field {
+          background: ${isDarkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)'};
+          border: 1px solid ${theme.border};
+          color: ${theme.text};
+          padding: 12px 16px;
+          border-radius: 8px;
+          font-size: 14px;
+          width: 100%;
+          font-family: inherit;
+          transition: all 0.2s ease;
+        }
+        .input-field:focus {
+          outline: none;
+          border-color: #6366f1;
+          background: ${isDarkMode ? 'rgba(99, 102, 241, 0.08)' : 'rgba(99, 102, 241, 0.08)'};
+        }
+        
+        .modal-backdrop {
+          position: fixed;
+          inset: 0;
+          background: rgba(0,0,0,0.75);
+          backdrop-filter: blur(8px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1000;
+        }
+        
+        .modal-content {
+          background: ${isDarkMode ? 'linear-gradient(145deg, #1e1e28 0%, #16161e 100%)' : 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)'};
+          border: 1px solid ${theme.border};
+          border-radius: 16px;
+          padding: 32px;
+          width: 100%;
+          max-width: 480px;
+          box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+        }
+        
+        .expand-btn {
+          width: 20px;
+          height: 20px;
+          border-radius: 4px;
+          border: none;
+          background: ${isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'};
+          color: ${theme.textMuted};
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.15s ease;
+          font-size: 10px;
+        }
+        .expand-btn:hover {
+          background: ${isDarkMode ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)'};
+          color: ${theme.text};
+        }
+        
+        .project-bar {
+          transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .project-bar:hover {
+          transform: translateY(-1px);
+        }
+        
+        .wp-bar {
+          transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .wp-bar:hover {
+          transform: translateY(-1px);
+        }
+        
+        .task-bar {
+          transition: transform 0.15s ease;
+        }
+        .task-bar:hover {
+          transform: translateY(-1px);
+        }
+        
+        .badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 2px 8px;
+          border-radius: 4px;
+          font-size: 10px;
+          font-weight: 600;
+          font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .week-header {
+          font-family: 'JetBrains Mono', monospace;
+        }
+      `}</style>
+
+      {/* Header */}
+      <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+              <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#22c55e' }} />
+              <span style={{ fontSize: 11, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1.5, fontWeight: 600 }}>
+                Project Timeline · {HOURS_PER_DAY}h/day
+              </span>
+            </div>
+            <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>
+              {project.name}
+            </h1>
+            <p style={{ color: theme.textMuted, margin: '8px 0 0', fontSize: 13 }}>
+              {formatDisplayDate(project.startDate)} — {formatDisplayDate(project.endDate)} · {getWorkingDays.length} working days
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            {/* Theme Toggle */}
+            <button
+              className="btn-secondary"
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              style={{ padding: '8px 16px' }}
+            >
+              {isDarkMode ? '☀️ Light' : '🌙 Dark'}
+            </button>
+            <button className="btn-primary" onClick={() => setShowAddProjectModal(true)}>
+              + Add Project
+            </button>
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div style={{
+          display: 'flex',
+          gap: 24,
+          marginBottom: 20,
+          padding: '12px 16px',
+          background: theme.bgSecondary,
+          borderRadius: 10,
+          border: `1px solid ${theme.border}`,
+          alignItems: 'center'
+        }}>
+          <span style={{ fontSize: 11, color: theme.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1 }}>Hierarchy:</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 24, height: 12, borderRadius: 3, background: '#6366f1' }} />
+            <span style={{ fontSize: 12, color: theme.textSecondary }}>Project</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 24, height: 10, borderRadius: 3, background: '#818cf8', opacity: 0.9 }} />
+            <span style={{ fontSize: 12, color: theme.textSecondary }}>Work Package</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ 
+              width: 24, 
+              height: 8, 
+              borderRadius: 2, 
+              background: isDarkMode ? 'rgba(129, 140, 248, 0.25)' : 'rgba(99, 102, 241, 0.15)',
+              borderLeft: '3px solid #818cf8'
+            }} />
+            <span style={{ fontSize: 12, color: theme.textSecondary }}>Task</span>
+          </div>
+        </div>
+
+        {/* Main Gantt Area */}
+        <div style={{
+          background: theme.bgSecondary,
+          border: `1px solid ${theme.border}`,
+          borderRadius: 16,
+          overflow: 'hidden'
+        }}>
+          {/* Timeline Header */}
+          <div style={{ display: 'flex', borderBottom: `1px solid ${theme.border}` }}>
+            <div style={{ width: 360, flexShrink: 0, padding: '14px 20px', borderRight: `1px solid ${theme.border}` }}>
+              <span style={{ fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1.2, fontWeight: 600 }}>
+                Project / Work Package / Task
+              </span>
+            </div>
+            <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+              {getWeeks.map((week, i) => (
+                <div
+                  key={i}
+                  style={{
+                    flex: week.days.length,
+                    padding: '10px 4px',
+                    borderRight: i < getWeeks.length - 1 ? `1px solid ${theme.borderLight}` : 'none',
+                    textAlign: 'center',
+                    minWidth: 0
+                  }}
+                >
+                  <div className="week-header" style={{ fontSize: 10, fontWeight: 600, color: theme.textMuted }}>W{week.weekNum}</div>
+                  <div style={{ fontSize: 9, color: theme.textMuted, marginTop: 2, opacity: 0.7 }}>
+                    {week.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Rows */}
+          <div>
+            {projects.map((proj, projIndex) => {
+              const projColors = getColors(proj.colorFamily, 'project');
+              const projBarPos = getBarPosition(proj.start, proj.end);
+              const { wpCount, taskCount } = getProjectStats(proj);
+
+              return (
+                <React.Fragment key={proj.id}>
+                  {/* PROJECT ROW */}
+                  <div
+                    className="row-hover"
+                    style={{
+                      display: 'flex',
+                      borderBottom: `1px solid ${theme.border}`,
+                      background: isDarkMode ? 'rgba(255,255,255,0.01)' : 'rgba(0,0,0,0.01)'
+                    }}
+                  >
+                    <div style={{
+                      width: 360,
+                      flexShrink: 0,
+                      padding: '14px 20px',
+                      borderRight: `1px solid ${theme.border}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10
+                    }}>
+                      <button
+                        className="expand-btn"
+                        onClick={() => toggleProject(proj.id)}
+                        style={{ transform: proj.expanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.15s ease' }}
+                      >
+                        ▶
+                      </button>
+                      <div style={{
+                        width: 8,
+                        height: 28,
+                        borderRadius: 2,
+                        background: projColors.bg
+                      }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: 14, color: theme.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                          {proj.name}
+                          <span className="badge" style={{ 
+                            background: isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                            color: theme.textSecondary
+                          }}>
+                            {wpCount} WP · {taskCount} tasks
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>
+                          {formatDisplayDate(proj.start)} — {formatDisplayDate(proj.end)}
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      ref={projIndex === 0 ? timelineRef : null}
+                      style={{ flex: 1, position: 'relative', padding: '10px 0' }}
+                    >
+                      {/* Grid */}
+                      <div style={{ position: 'absolute', inset: 0, display: 'flex', pointerEvents: 'none' }}>
+                        {getWeeks.map((week, i) => (
+                          <div key={i} style={{ flex: week.days.length, borderRight: i < getWeeks.length - 1 ? `1px solid ${theme.gridLine}` : 'none' }} />
+                        ))}
+                      </div>
+                      {/* Project Bar */}
+                      <div
+                        className="project-bar"
+                        style={{
+                          position: 'absolute',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          height: 36,
+                          borderRadius: 6,
+                          background: `linear-gradient(135deg, ${projColors.bg} 0%, ${projColors.bg}dd 100%)`,
+                          boxShadow: isDarkMode 
+                            ? `0 2px 8px ${projColors.bg}50, inset 0 1px 0 rgba(255,255,255,0.1)`
+                            : `0 2px 8px ${projColors.bg}30`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                          ...projBarPos
+                        }}
+                      >
+                        <span style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: 'white',
+                          fontFamily: "'JetBrains Mono', monospace",
+                          textShadow: '0 1px 2px rgba(0,0,0,0.2)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          padding: '0 12px'
+                        }}>
+                          {proj.name}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* WORK PACKAGE ROWS */}
+                  {proj.expanded && proj.workPackages.map((wp, wpIndex) => {
+                    const wpColors = getColors(proj.colorFamily, 'workPackage');
+                    const wpBarPos = getBarPosition(wp.start, wp.end);
+                    const { taskCount: wpTaskCount, totalHours } = getWPStats(wp);
+
+                    return (
+                      <React.Fragment key={wp.id}>
+                        <div
+                          className="row-hover"
+                          style={{
+                            display: 'flex',
+                            borderBottom: `1px solid ${theme.borderLight}`,
+                            background: theme.wpRowBg
+                          }}
+                        >
+                          <div style={{
+                            width: 360,
+                            flexShrink: 0,
+                            padding: '12px 20px 12px 48px',
+                            borderRight: `1px solid ${theme.border}`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10
+                          }}>
+                            <button
+                              className="expand-btn"
+                              onClick={() => toggleWorkPackage(proj.id, wp.id)}
+                              style={{ transform: wp.expanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.15s ease' }}
+                            >
+                              ▶
+                            </button>
+                            <div style={{
+                              width: 4,
+                              height: 22,
+                              borderRadius: 1,
+                              background: wpColors.bg,
+                              opacity: 0.8
+                            }} />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontWeight: 600, fontSize: 13, color: theme.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {wp.name}
+                                {wpTaskCount > 0 && (
+                                  <span className="badge" style={{
+                                    background: isDarkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+                                    color: theme.textSecondary
+                                  }}>
+                                    {wpTaskCount} · {formatHours(totalHours)}
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 1 }}>{wp.owner}</div>
+                            </div>
+                            <button
+                              className="btn-secondary btn-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setShowAddTaskModal({ projectId: proj.id, wpId: wp.id, wp });
+                              }}
+                              style={{ padding: '4px 8px', fontSize: 10 }}
+                            >
+                              + Task
+                            </button>
+                          </div>
+                          <div style={{ flex: 1, position: 'relative', padding: '10px 0' }}>
+                            <div style={{ position: 'absolute', inset: 0, display: 'flex', pointerEvents: 'none' }}>
+                              {getWeeks.map((week, i) => (
+                                <div key={i} style={{ flex: week.days.length, borderRight: i < getWeeks.length - 1 ? `1px solid ${theme.gridLine}` : 'none' }} />
+                              ))}
+                            </div>
+                            {/* Work Package Bar */}
+                            <div
+                              className="wp-bar"
+                              style={{
+                                position: 'absolute',
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                height: 26,
+                                borderRadius: 5,
+                                background: isDarkMode
+                                  ? `linear-gradient(135deg, ${wpColors.bg}cc 0%, ${wpColors.bg}99 100%)`
+                                  : `linear-gradient(135deg, ${wpColors.bg}ee 0%, ${wpColors.bg}cc 100%)`,
+                                border: `1px solid ${wpColors.border}`,
+                                boxShadow: isDarkMode ? 'none' : `0 1px 3px ${wpColors.bg}20`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                ...wpBarPos
+                              }}
+                            >
+                              <span style={{
+                                fontSize: 10,
+                                fontWeight: 600,
+                                color: 'white',
+                                fontFamily: "'JetBrains Mono', monospace",
+                                textShadow: '0 1px 1px rgba(0,0,0,0.2)',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                padding: '0 10px'
+                              }}>
+                                {wp.name}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* TASK ROWS */}
+                        {wp.expanded && wp.tasks?.map((task, taskIndex) => {
+                          const taskColors = getColors(proj.colorFamily, 'task');
+                          const taskBarPos = getTaskBarPosition(task.start, task.hours);
+
+                          return (
+                            <div
+                              key={task.id}
+                              className="row-hover"
+                              style={{
+                                display: 'flex',
+                                borderBottom: `1px solid ${theme.borderLight}`,
+                                background: theme.taskRowBg
+                              }}
+                            >
+                              <div style={{
+                                width: 360,
+                                flexShrink: 0,
+                                padding: '10px 20px 10px 76px',
+                                borderRight: `1px solid ${theme.border}`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 10
+                              }}>
+                                <div style={{
+                                  width: 3,
+                                  height: 18,
+                                  borderRadius: 1,
+                                  background: taskColors.accent,
+                                  opacity: 0.6
+                                }} />
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  <div style={{ fontSize: 12, color: theme.text, display: 'flex', alignItems: 'center', gap: 6 }}>
+                                    {task.name}
+                                    <span className="badge" style={{
+                                      background: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                                      color: theme.textMuted,
+                                      fontSize: 9
+                                    }}>
+                                      {formatHours(task.hours)}
+                                    </span>
+                                  </div>
+                                  <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 1 }}>{task.assignee}</div>
+                                </div>
+                              </div>
+                              <div style={{ flex: 1, position: 'relative', padding: '10px 0' }}>
+                                <div style={{ position: 'absolute', inset: 0, display: 'flex', pointerEvents: 'none' }}>
+                                  {getWeeks.map((week, i) => (
+                                    <div key={i} style={{ flex: week.days.length, borderRight: i < getWeeks.length - 1 ? `1px solid ${theme.gridLine}` : 'none' }} />
+                                  ))}
+                                </div>
+                                {/* Task Bar */}
+                                <div
+                                  className="task-bar"
+                                  style={{
+                                    position: 'absolute',
+                                    top: '50%',
+                                    transform: 'translateY(-50%)',
+                                    height: 18,
+                                    borderRadius: 3,
+                                    background: taskColors.bg,
+                                    borderLeft: `3px solid ${taskColors.accent}`,
+                                    borderTop: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.1)' : taskColors.accent}40`,
+                                    borderRight: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.05)' : taskColors.accent}30`,
+                                    borderBottom: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.05)' : taskColors.accent}30`,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    cursor: 'pointer',
+                                    ...taskBarPos
+                                  }}
+                                >
+                                  <span style={{
+                                    fontSize: 9,
+                                    fontWeight: 500,
+                                    color: isDarkMode ? 'rgba(255,255,255,0.8)' : taskColors.text,
+                                    fontFamily: "'JetBrains Mono', monospace",
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    padding: '0 8px'
+                                  }}>
+                                    {task.name}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </React.Fragment>
+                    );
+                  })}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          {projects.length === 0 && (
+            <div style={{ padding: 60, textAlign: 'center' }}>
+              <div style={{ fontSize: 48, marginBottom: 16, opacity: 0.3 }}>📋</div>
+              <p style={{ color: theme.textMuted, marginBottom: 20 }}>No projects yet. Start by adding one.</p>
+              <button className="btn-primary" onClick={() => setShowAddProjectModal(true)}>+ Add Project</button>
+            </div>
+          )}
+        </div>
+
+        {/* Stats Footer */}
+        <div style={{
+          display: 'flex',
+          gap: 24,
+          marginTop: 20,
+          padding: '16px 20px',
+          background: theme.bgSecondary,
+          borderRadius: 12,
+          border: `1px solid ${theme.border}`,
+          flexWrap: 'wrap'
+        }}>
+          <div style={{ display: 'flex', gap: 20 }}>
+            <div>
+              <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", color: theme.text }}>{projects.length}</div>
+              <div style={{ fontSize: 10, color: theme.textMuted }}>Projects</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", color: theme.text }}>
+                {projects.reduce((sum, p) => sum + p.workPackages.length, 0)}
+              </div>
+              <div style={{ fontSize: 10, color: theme.textMuted }}>Work Packages</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", color: theme.text }}>
+                {projects.reduce((sum, p) => sum + p.workPackages.reduce((s, wp) => s + (wp.tasks?.length || 0), 0), 0)}
+              </div>
+              <div style={{ fontSize: 10, color: theme.textMuted }}>Tasks</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", color: theme.text }}>
+                {projects.reduce((sum, p) => sum + p.workPackages.reduce((s, wp) => s + (wp.tasks?.reduce((t, task) => t + task.hours, 0) || 0), 0), 0)}h
+              </div>
+              <div style={{ fontSize: 10, color: theme.textMuted }}>Total Hours</div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ marginTop: 12, fontSize: 11, color: theme.textMuted }}>
+          📅 Excludes weekends and {holidays.length} holidays. Tasks measured in hours ({HOURS_PER_DAY}h = 1 working day).
+        </div>
+      </div>
+
+      {/* Add Project Modal */}
+      {showAddProjectModal && (
+        <div className="modal-backdrop" onClick={() => setShowAddProjectModal(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <h2 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, color: theme.text }}>Add Project</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, fontWeight: 600 }}>Name</label>
+                <input className="input-field" placeholder="e.g., Q2 Marketing Campaign" autoFocus />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10, fontWeight: 600 }}>Color Theme</label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {colorFamilyKeys.map(key => (
+                    <div
+                      key={key}
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 6,
+                        background: colorFamilies[key].project[isDarkMode ? 'dark' : 'light'],
+                        cursor: 'pointer',
+                        border: '2px solid transparent',
+                        transition: 'transform 0.15s ease'
+                      }}
+                      title={key}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, fontWeight: 600 }}>Start</label>
+                  <input className="input-field" type="date" defaultValue={project.startDate} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, fontWeight: 600 }}>End</label>
+                  <input className="input-field" type="date" defaultValue={project.endDate} />
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                <button className="btn-secondary" style={{ flex: 1 }} onClick={() => setShowAddProjectModal(false)}>Cancel</button>
+                <button className="btn-primary" style={{ flex: 1 }}>Add Project</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Task Modal */}
+      {showAddTaskModal && (
+        <div className="modal-backdrop" onClick={() => setShowAddTaskModal(null)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <h2 style={{ margin: '0 0 20px', fontSize: 18, fontWeight: 700, color: theme.text }}>Add Task to "{showAddTaskModal.wp.name}"</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, fontWeight: 600 }}>Task Name</label>
+                <input className="input-field" placeholder="e.g., Design mockups" autoFocus />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, fontWeight: 600 }}>Assignee</label>
+                <select className="input-field" defaultValue={showAddTaskModal.wp.owner}>
+                  {teamMembers.map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, fontWeight: 600 }}>Start Date</label>
+                <input className="input-field" type="date" defaultValue={showAddTaskModal.wp.start} />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6, fontWeight: 600 }}>Duration (hours)</label>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <input className="input-field" type="number" min="1" defaultValue={8} style={{ width: 100 }} />
+                  <span style={{ color: theme.textMuted, fontSize: 13 }}>hours</span>
+                  <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+                    {[4, 8, 16, 40].map(h => (
+                      <button key={h} className="btn-secondary btn-sm" style={{ padding: '4px 8px', fontSize: 10 }}>{h}h</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                <button className="btn-secondary" style={{ flex: 1 }} onClick={() => setShowAddTaskModal(null)}>Cancel</button>
+                <button className="btn-primary" style={{ flex: 1 }}>Add Task</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default GanttChart;
