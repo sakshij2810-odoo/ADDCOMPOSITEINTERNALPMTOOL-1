@@ -32,6 +32,13 @@ The frontend is built with React 18, TypeScript, Material-UI (MUI) v5, Redux Too
 
 All list views (work packages, tasks, projects) **must use the `DataTableV2` component**. This pattern ensures consistent UI/UX, reusable logic for pagination, filtering, searching, and column visibility. It requires `useTableV2State` hook, `masterColumns` definition, `tableProps`, `customCommandBar` for filters, `CustomBreadcrumbs`, and status tabs.
 
+**Expandable Rows Feature**: DataTableV2 supports expandable rows with custom content rendering:
+- Props: `expandableRows`, `expandedRowIds`, `onExpandToggle`, `renderExpandedContent`
+- Use controlled state via `expandedRowIds` (array of row IDs) and `onExpandToggle` callback
+- `renderExpandedContent: (row) => ReactNode` renders custom content when row is expanded
+- Supports nested DataTableV2 tables inside expanded content (e.g., tasks within work package groups)
+- Example: WorkPackageGroupsTab uses this to show tasks inside each group with lazy loading
+
 #### StandardTableActions Pattern (CRITICAL)
 
 All table row actions **must use the `StandardTableActions` component** for consistent action handling. It provides common actions (`onEditClick`, `onDeleteClick`, etc.) and supports simple icon-based actions (`otherActions`) or complex dropdown menus via `more` prop (using ContextMenu), automatically handling event propagation.
