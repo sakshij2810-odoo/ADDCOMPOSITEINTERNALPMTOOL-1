@@ -96,6 +96,11 @@ export const main_app_routes = {
         SharedwithMeWorkPackages: `${ROOTS.MAIN}/workpackages/shared-with-me`,
       },
 
+      workPackageGroups: {
+        root: `${ROOTS.MAIN}/work-package-groups`,
+        all: `${ROOTS.MAIN}/work-package-groups/all`,
+      },
+
       gantt: {
         root: `${ROOTS.MAIN}/gantt`,
         AllOpen: `${ROOTS.MAIN}/gantt/all-open`,

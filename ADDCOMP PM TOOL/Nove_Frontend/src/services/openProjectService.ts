@@ -80,6 +80,10 @@ export interface WorkPackage {
   author_name?: string;
   parent_id?: number;
   parent_subject?: string;
+  work_package_group_id?: number;
+  work_package_group_uuid?: string;
+  work_package_group_name?: string;
+  work_package_group_color?: string;
   start_date?: string;
   due_date?: string;
   estimated_hours?: number;
@@ -96,6 +100,34 @@ export interface WorkPackage {
   project_identifier?: string;
   project?: Project;
   progress?: number;
+}
+
+export interface WorkPackageGroup {
+  id: number;
+  group_uuid: string;
+  project_id: number;
+  project_uuid?: string;
+  project_name?: string;
+  name: string;
+  description?: string;
+  status: 'open' | 'in_progress' | 'completed' | 'on_hold';
+  start_date?: string;
+  due_date?: string;
+  position: number;
+  progress: number;
+  color?: string;
+  task_count?: number;
+  tasks?: WorkPackage[];
+  created_by_uuid?: string;
+  created_by_name?: string;
+  created_by_first_name?: string;
+  created_by_last_name?: string;
+  modified_by_uuid?: string;
+  modified_by_name?: string;
+  modified_by_first_name?: string;
+  modified_by_last_name?: string;
+  create_ts?: string;
+  update_ts?: string;
 }
 
 export interface ApiResponse<T> {
@@ -417,6 +449,80 @@ class OpenProjectService {
 
   async deleteWorkPackage(wpUuid: string): Promise<ApiResponse<WorkPackage>> {
     const response = await this.api.delete(`/work-packages/${wpUuid}`);
+    return response.data;
+  }
+
+  // Work Package Groups API
+  async getWorkPackageGroups(
+    params?: {
+      project_uuid?: string;
+      status?: string;
+      search?: string;
+      limit?: number;
+      offset?: number;
+      sort_by?: string;
+      sort_order?: 'asc' | 'desc';
+    }
+  ): Promise<ApiResponse<WorkPackageGroup[]>> {
+    const response = await this.api.get('/work-package-groups', { params });
+    return response.data;
+  }
+
+  async getWorkPackageGroup(groupUuid: string): Promise<ApiResponse<WorkPackageGroup>> {
+    const response = await this.api.get(`/work-package-groups/${groupUuid}`);
+    return response.data;
+  }
+
+  async createWorkPackageGroup(
+    data: {
+      project_uuid: string;
+      name: string;
+      description?: string;
+      status?: string;
+      start_date?: string;
+      due_date?: string;
+      position?: number;
+      color?: string;
+    }
+  ): Promise<ApiResponse<WorkPackageGroup>> {
+    const response = await this.api.post('/work-package-groups', data);
+    return response.data;
+  }
+
+  async updateWorkPackageGroup(
+    groupUuid: string,
+    data: Partial<{
+      name: string;
+      description: string;
+      status: string;
+      start_date: string;
+      due_date: string;
+      position: number;
+      progress: number;
+      color: string;
+    }>
+  ): Promise<ApiResponse<WorkPackageGroup>> {
+    const response = await this.api.put(`/work-package-groups/${groupUuid}`, data);
+    return response.data;
+  }
+
+  async deleteWorkPackageGroup(groupUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.delete(`/work-package-groups/${groupUuid}`);
+    return response.data;
+  }
+
+  async getWorkPackageGroupTasks(groupUuid: string): Promise<ApiResponse<WorkPackage[]>> {
+    const response = await this.api.get(`/work-package-groups/${groupUuid}/tasks`);
+    return response.data;
+  }
+
+  async assignTasksToGroup(groupUuid: string, taskUuids: string[]): Promise<ApiResponse<any>> {
+    const response = await this.api.post(`/work-package-groups/${groupUuid}/tasks`, { task_uuids: taskUuids });
+    return response.data;
+  }
+
+  async removeTasksFromGroup(groupUuid: string, taskUuids: string[]): Promise<ApiResponse<any>> {
+    const response = await this.api.delete(`/work-package-groups/${groupUuid}/tasks`, { data: { task_uuids: taskUuids } });
     return response.data;
   }
 

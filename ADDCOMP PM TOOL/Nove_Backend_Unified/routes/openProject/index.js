@@ -3,6 +3,7 @@ const router = express.Router();
 
 const projectsRouter = require('./projects');
 const workPackagesRouter = require('./workPackages');
+const workPackageGroupsRouter = require('./workPackageGroups');
 const typesRouter = require('./types');
 const statusesRouter = require('./statuses');
 const prioritiesRouter = require('./priorities');
@@ -20,6 +21,7 @@ const activitiesRouter = require('./activities');
 
 router.use('/projects', projectsRouter);
 router.use('/', workPackagesRouter);
+router.use('/work-package-groups', workPackageGroupsRouter);
 router.use('/types', typesRouter);
 router.use('/statuses', statusesRouter);
 router.use('/priorities', prioritiesRouter);

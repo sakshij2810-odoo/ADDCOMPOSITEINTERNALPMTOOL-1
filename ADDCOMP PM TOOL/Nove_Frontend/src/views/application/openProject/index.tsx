@@ -54,6 +54,12 @@ const CostsView = lazy(() =>
   import('./costs/CostsView').then((module) => ({ default: module.CostsView }))
 );
 
+const WorkPackageGroupsView = lazy(() =>
+  import('./work-package-groups/WorkPackageGroupsView').then((module) => ({
+    default: module.WorkPackageGroupsView,
+  }))
+);
+
 export const openProjectRoutes = [
   // All Projects (default view)
   {
@@ -230,6 +236,22 @@ export const openProjectRoutes = [
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <CostsView />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackageGroups.root,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackageGroupsView />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.workPackageGroups.all,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <WorkPackageGroupsView />
       </Suspense>
     ),
   },

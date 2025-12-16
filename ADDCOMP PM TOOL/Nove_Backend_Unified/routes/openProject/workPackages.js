@@ -224,7 +224,11 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
         parent_wp.subject as parent_subject,
         proj.project_uuid,
         proj.name as project_name,
-        proj.identifier as project_identifier
+        proj.identifier as project_identifier,
+        wp.work_package_group_id,
+        wpg.group_uuid as work_package_group_uuid,
+        wpg.name as work_package_group_name,
+        wpg.color as work_package_group_color
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -233,6 +237,7 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
       LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
       LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
       LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      LEFT JOIN op_work_package_groups wpg ON wp.work_package_group_id = wpg.id
       ${whereClause}
       ORDER BY ${sortColumn} ${sortDirection}
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
@@ -395,7 +400,11 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
         u_author.full_name as author_name,
         wp.created_by_name,
         wp.modified_by_name,
-        parent_wp.subject as parent_subject
+        parent_wp.subject as parent_subject,
+        wp.work_package_group_id,
+        wpg.group_uuid as work_package_group_uuid,
+        wpg.name as work_package_group_name,
+        wpg.color as work_package_group_color
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -403,6 +412,7 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
       LEFT JOIN users u_assigned ON wp.assigned_to_uuid = u_assigned.user_uuid
       LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
       LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
+      LEFT JOIN op_work_package_groups wpg ON wp.work_package_group_id = wpg.id
       WHERE ${whereClause}
       ORDER BY ${sortColumn} ${sortDirection}
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
@@ -495,7 +505,11 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         parent_wp.subject as parent_subject,
         proj.project_uuid,
         proj.name as project_name,
-        proj.identifier as project_identifier
+        proj.identifier as project_identifier,
+        wp.work_package_group_id,
+        wpg.group_uuid as work_package_group_uuid,
+        wpg.name as work_package_group_name,
+        wpg.color as work_package_group_color
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -504,6 +518,7 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
       LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
       LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
       LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      LEFT JOIN op_work_package_groups wpg ON wp.work_package_group_id = wpg.id
       WHERE wp.id = $1
     ` : `
       SELECT 
@@ -541,7 +556,11 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         parent_wp.subject as parent_subject,
         proj.project_uuid,
         proj.name as project_name,
-        proj.identifier as project_identifier
+        proj.identifier as project_identifier,
+        wp.work_package_group_id,
+        wpg.group_uuid as work_package_group_uuid,
+        wpg.name as work_package_group_name,
+        wpg.color as work_package_group_color
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -550,6 +569,7 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
       LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
       LEFT JOIN op_work_packages parent_wp ON wp.parent_id = parent_wp.id
       LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      LEFT JOIN op_work_package_groups wpg ON wp.work_package_group_id = wpg.id
       WHERE wp.wp_uuid = $1
     `;
     
@@ -590,6 +610,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     priority_id,
     assigned_to_uuid,
     parent_id,
+    work_package_group_id,
     start_date,
     due_date,
     estimated_hours,
@@ -649,6 +670,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
         priority_id,
         assigned_to_uuid,
         parent_id,
+        work_package_group_id,
         start_date,
         due_date,
         estimated_hours,
@@ -657,7 +679,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
         author_uuid,
         created_by_uuid,
         created_by_name
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
       RETURNING *
     `, [
       project_id,
@@ -668,6 +690,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       priority_id || null,
       assigned_to_uuid || null,
       parent_id || null,
+      work_package_group_id || null,
       normalizedStartDate,
       normalizedDueDate,
       estimated_hours || null,
@@ -732,6 +755,7 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     priority_id,
     assigned_to_uuid,
     parent_id,
+    work_package_group_id,
     start_date,
     due_date,
     estimated_hours,
@@ -814,6 +838,12 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     if (parent_id !== undefined) {
       updates.push(`parent_id = $${paramIndex}`);
       params.push(parent_id);
+      paramIndex++;
+    }
+    
+    if (work_package_group_id !== undefined) {
+      updates.push(`work_package_group_id = $${paramIndex}`);
+      params.push(work_package_group_id);
       paramIndex++;
     }
     
