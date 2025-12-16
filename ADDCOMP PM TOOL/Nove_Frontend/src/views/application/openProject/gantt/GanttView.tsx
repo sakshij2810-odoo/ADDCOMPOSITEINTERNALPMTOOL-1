@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Container,
   Stack,
@@ -8,8 +8,13 @@ import {
 import { Timeline as GanttIcon } from '@mui/icons-material';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { GanttTab } from '../projects/tabs/GanttTab';
+import { ProjectWiseView } from './views/ProjectWiseView';
+import { GanttViewSelector } from './components/GanttViewSelector';
+import { GanttViewMode } from './types';
 
 export const GanttView: React.FC = () => {
+  const [viewMode, setViewMode] = useState<GanttViewMode>('assignee');
+
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack spacing={3}>
@@ -23,21 +28,34 @@ export const GanttView: React.FC = () => {
             ]}
           />
 
-          <Stack direction="row" spacing={2} alignItems="center" sx={{ mt: 2 }}>
-            <GanttIcon sx={{ fontSize: 40, color: 'primary.main' }} />
-            <Box>
-              <Typography variant="h4" gutterBottom sx={{ mb: 0 }}>
-                Gantt Charts
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Visualize project timelines and dependencies across all projects
-              </Typography>
-            </Box>
+          <Stack 
+            direction="row" 
+            spacing={2} 
+            alignItems="center" 
+            justifyContent="space-between"
+            sx={{ mt: 2 }}
+          >
+            <Stack direction="row" spacing={2} alignItems="center">
+              <GanttIcon sx={{ fontSize: 40, color: 'primary.main' }} />
+              <Box>
+                <Typography variant="h4" gutterBottom sx={{ mb: 0 }}>
+                  Gantt Charts
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Visualize project timelines and dependencies across all projects
+                </Typography>
+              </Box>
+            </Stack>
+
+            <GanttViewSelector value={viewMode} onChange={setViewMode} />
           </Stack>
         </Box>
 
-        {/* Global Gantt View */}
-        <GanttTab isGlobalView={true} />
+        {viewMode === 'assignee' ? (
+          <GanttTab isGlobalView={true} />
+        ) : (
+          <ProjectWiseView isGlobalView={true} />
+        )}
       </Stack>
     </Container>
   );
