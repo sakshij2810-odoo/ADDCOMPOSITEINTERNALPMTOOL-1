@@ -22,7 +22,10 @@ import {
 } from '@mui/icons-material';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
-import { IDataTableV2MasterColumn } from 'src/mui-components/TableV2/interfaces/IDataTableV2Column';
+import {
+  DataTableV2RowRenderType,
+  IDataTableV2MasterColumn,
+} from 'src/mui-components/TableV2/interfaces/IDataTableV2Props';
 import { openProjectService, Project, WorkPackageGroup, WorkPackage } from 'src/services/openProjectService';
 import { WorkPackageGroupDialog } from '../../work-package-groups/WorkPackageGroupDialog';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
@@ -67,15 +70,6 @@ const getInitials = (name: string) => {
   return name.slice(0, 2).toUpperCase();
 };
 
-const masterColumns: IDataTableV2MasterColumn[] = [
-  { key: 'name', headerName: 'Name', fieldName: 'name', width: 'auto' },
-  { key: 'status', headerName: 'Status', fieldName: 'status', width: '120px' },
-  { key: 'progress', headerName: 'Progress', fieldName: 'progress', width: '150px' },
-  { key: 'task_count', headerName: 'Tasks', fieldName: 'task_count', width: '80px' },
-  { key: 'start_date', headerName: 'Start Date', fieldName: 'start_date', width: '120px' },
-  { key: 'due_date', headerName: 'Due Date', fieldName: 'due_date', width: '120px' },
-  { key: 'actions', headerName: 'Actions', fieldName: 'actions', width: '120px', isLastColumnSticky: true },
-];
 
 export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ project }) => {
   const navigate = useNavigate();
@@ -242,147 +236,10 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     setSelectedGroupForTask(null);
   };
 
-  const onTableMasterRowCellRender = (row: any, columnIndex: number) => {
-    const column = masterColumns[columnIndex];
-    const group = row as WorkPackageGroup;
-
-    switch (column.key) {
-      case 'name':
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box
-              sx={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                backgroundColor: group.color || '#1976d2',
-                flexShrink: 0,
-              }}
-            />
-            <Typography variant="body2" fontWeight={500}>
-              {group.name}
-            </Typography>
-          </Box>
-        );
-      case 'status':
-        return (
-          <Chip
-            label={STATUS_LABELS[group.status] || group.status}
-            color={STATUS_COLORS[group.status] || 'default'}
-            size="small"
-          />
-        );
-      case 'progress':
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <LinearProgress
-              variant="determinate"
-              value={group.progress || 0}
-              sx={{ flex: 1, height: 6, borderRadius: 3 }}
-            />
-            <Typography variant="caption" color="text.secondary">
-              {group.progress || 0}%
-            </Typography>
-          </Box>
-        );
-      case 'task_count':
-        return (
-          <Typography variant="body2">
-            {group.task_count || 0}
-          </Typography>
-        );
-      case 'start_date':
-        return (
-          <Typography variant="body2" color="text.secondary">
-            {group.start_date ? formatDate(group.start_date) : '-'}
-          </Typography>
-        );
-      case 'due_date':
-        return (
-          <Typography variant="body2" color="text.secondary">
-            {group.due_date ? formatDate(group.due_date) : '-'}
-          </Typography>
-        );
-      case 'actions':
-        return (
-          <StandardTableActions
-            onViewClick={() => handleRowClick(group)}
-            onEditClick={() => handleEdit(group)}
-            onDeleteClick={() => handleDeleteClick(group)}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-
   const renderExpandedContent = (row: any) => {
     const group = row as WorkPackageGroup;
     const tasks = groupTasks[group.group_uuid] || [];
     const isLoadingTasks = loadingTasks[group.group_uuid];
-
-    const taskColumns: IDataTableV2MasterColumn[] = [
-      { key: 'id', headerName: 'ID', fieldName: 'id', width: '80px' },
-      { key: 'subject', headerName: 'Subject', fieldName: 'subject', width: 'auto' },
-      { key: 'status', headerName: 'Status', fieldName: 'status_name', width: '120px' },
-      { key: 'assignee', headerName: 'Assignee', fieldName: 'assigned_to_name', width: '150px' },
-      { key: 'due_date', headerName: 'Due Date', fieldName: 'due_date', width: '100px' },
-    ];
-
-    const onTaskRowCellRender = (taskRow: any, colIndex: number) => {
-      const col = taskColumns[colIndex];
-      const task = taskRow as WorkPackage;
-
-      switch (col.key) {
-        case 'id':
-          return (
-            <Typography variant="caption" color="text.secondary">
-              #{task.id}
-            </Typography>
-          );
-        case 'subject':
-          return <Typography variant="body2">{task.subject}</Typography>;
-        case 'status':
-          return task.status_name ? (
-            <Chip
-              label={task.status_name}
-              size="small"
-              sx={{
-                bgcolor: task.status_color || 'grey.300',
-                color: 'white',
-                fontSize: '0.75rem',
-              }}
-            />
-          ) : null;
-        case 'assignee':
-          return task.assigned_to_name ? (
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <Avatar
-                src={task.assigned_to_photo || undefined}
-                sx={{
-                  width: 24,
-                  height: 24,
-                  bgcolor: task.assigned_to_photo ? 'transparent' : stringToColor(task.assigned_to_name),
-                  fontSize: 10,
-                }}
-              >
-                {!task.assigned_to_photo && getInitials(task.assigned_to_name)}
-              </Avatar>
-              <Typography variant="caption">{task.assigned_to_name}</Typography>
-            </Stack>
-          ) : (
-            <Typography variant="caption" color="text.secondary">Unassigned</Typography>
-          );
-        case 'due_date':
-          return (
-            <Typography variant="caption" color="text.secondary">
-              {task.due_date ? formatDate(task.due_date) : '-'}
-            </Typography>
-          );
-        default:
-          return null;
-      }
-    };
 
     if (isLoadingTasks) {
       return (
@@ -416,16 +273,88 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           </Box>
         ) : (
           <DataTableV2
-            data={tasks}
-            masterColumns={taskColumns}
+            rows={tasks}
             uniqueRowKeyName="wp_uuid"
             isDataLoading={false}
-            tableConfig={{
-              dense: true,
-              pagination: false,
-            }}
-            onTableMasterRowCellRender={onTaskRowCellRender}
             onRowClick={(task) => navigate(`/openProjects/tasks/${task.wp_uuid}`)}
+            masterColumns={[
+              {
+                key: 'id',
+                headerName: 'ID',
+                fieldName: 'id',
+                width: '80px',
+                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+                onRowCellRender: (value, row: WorkPackage) => (
+                  <Typography variant="caption" color="text.secondary">
+                    #{row.id}
+                  </Typography>
+                ),
+              },
+              {
+                key: 'subject',
+                headerName: 'Subject',
+                fieldName: 'subject',
+                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+                onRowCellRender: (value, row: WorkPackage) => (
+                  <Typography variant="body2">{row.subject}</Typography>
+                ),
+              },
+              {
+                key: 'status',
+                headerName: 'Status',
+                fieldName: 'status_name',
+                width: '120px',
+                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+                onRowCellRender: (value, row: WorkPackage) => row.status_name ? (
+                  <Chip
+                    label={row.status_name}
+                    size="small"
+                    sx={{
+                      bgcolor: row.status_color || 'grey.300',
+                      color: 'white',
+                      fontSize: '0.75rem',
+                    }}
+                  />
+                ) : null,
+              },
+              {
+                key: 'assignee',
+                headerName: 'Assignee',
+                fieldName: 'assigned_to_name',
+                width: '150px',
+                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+                onRowCellRender: (value, row: WorkPackage) => row.assigned_to_name ? (
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Avatar
+                      src={row.assigned_to_photo || undefined}
+                      sx={{
+                        width: 24,
+                        height: 24,
+                        bgcolor: row.assigned_to_photo ? 'transparent' : stringToColor(row.assigned_to_name),
+                        fontSize: 10,
+                      }}
+                    >
+                      {!row.assigned_to_photo && getInitials(row.assigned_to_name)}
+                    </Avatar>
+                    <Typography variant="caption">{row.assigned_to_name}</Typography>
+                  </Stack>
+                ) : (
+                  <Typography variant="caption" color="text.secondary">Unassigned</Typography>
+                ),
+              },
+              {
+                key: 'due_date',
+                headerName: 'Due Date',
+                fieldName: 'due_date',
+                width: '100px',
+                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+                onRowCellRender: (value, row: WorkPackage) => (
+                  <Typography variant="caption" color="text.secondary">
+                    {row.due_date ? formatDate(row.due_date) : '-'}
+                  </Typography>
+                ),
+              },
+            ] as IDataTableV2MasterColumn[]}
           />
         )}
       </Box>
@@ -470,39 +399,152 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
         </Card>
       ) : (
         <DataTableV2
-          data={groups}
-          masterColumns={masterColumns}
-          uniqueRowKeyName="group_uuid"
+          rows={groups}
+          isPagination
           isDataLoading={loading}
-          tableConfig={{
-            dense: true,
-          }}
-          onTableMasterRowCellRender={onTableMasterRowCellRender}
+          totalRecords={totalRecords}
+          onPageChange={onPageChange}
+          onRowsPerPageChange={onRowsPerPageChange}
+          paginationList={[10, 25, 50]}
+          uniqueRowKeyName="group_uuid"
           onRowClick={handleRowClick}
-          customCommandBar={{
-            leftItems: {
-              customComponent: (
-                <Typography variant="h6" sx={{ ml: 2 }}>Work Package Groups</Typography>
-              ),
-            },
-            rightItems: {
-              otherButtons: [
-                <Button
-                  key="new-group"
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleCreate}
-                  size="small"
-                >
-                  New Group
-                </Button>,
-              ],
-            },
-          }}
           expandableRows
           expandedRowIds={expandedRowIds}
           onExpandToggle={handleExpandToggle}
           renderExpandedContent={renderExpandedContent}
+          tableCommandBarProps={{
+            leftItems: {
+              customPlugins: [],
+            },
+            rightItems: {
+              customPlugins: [
+                {
+                  key: 'new-group',
+                  onRender: () => (
+                    <Button
+                      variant="contained"
+                      startIcon={<AddIcon />}
+                      onClick={handleCreate}
+                      size="small"
+                    >
+                      New Group
+                    </Button>
+                  ),
+                },
+              ],
+            },
+            preDefinedPlugins: {
+              refresh: { onClick: fetchGroups },
+            },
+          }}
+          masterColumns={[
+            {
+              key: 'actions',
+              headerName: 'Actions',
+              fieldName: '',
+              width: '100px',
+              isFirstColumnSticky: true,
+              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+              onRowCellRender: (value, row: WorkPackageGroup) => (
+                <StandardTableActions
+                  onEditClick={() => handleEdit(row)}
+                  onDeleteClick={() => handleDeleteClick(row)}
+                />
+              ),
+            },
+            {
+              key: 'name',
+              headerName: 'Name',
+              fieldName: 'name',
+              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+              onRowCellRender: (value, row: WorkPackageGroup) => (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box
+                    sx={{
+                      width: 12,
+                      height: 12,
+                      borderRadius: '50%',
+                      backgroundColor: row.color || '#1976d2',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <Typography variant="body2" fontWeight={500}>
+                    {row.name}
+                  </Typography>
+                </Box>
+              ),
+            },
+            {
+              key: 'status',
+              headerName: 'Status',
+              fieldName: 'status',
+              width: '120px',
+              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+              onRowCellRender: (value, row: WorkPackageGroup) => (
+                <Chip
+                  label={STATUS_LABELS[row.status] || row.status}
+                  color={STATUS_COLORS[row.status] || 'default'}
+                  size="small"
+                />
+              ),
+            },
+            {
+              key: 'progress',
+              headerName: 'Progress',
+              fieldName: 'progress',
+              width: '150px',
+              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+              onRowCellRender: (value, row: WorkPackageGroup) => (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <LinearProgress
+                    variant="determinate"
+                    value={row.progress || 0}
+                    sx={{ flex: 1, height: 6, borderRadius: 3 }}
+                  />
+                  <Typography variant="caption" color="text.secondary">
+                    {row.progress || 0}%
+                  </Typography>
+                </Box>
+              ),
+            },
+            {
+              key: 'task_count',
+              headerName: 'Tasks',
+              fieldName: 'task_count',
+              width: '80px',
+              headingAlign: 'center',
+              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+              onRowCellRender: (value, row: WorkPackageGroup) => (
+                <Box sx={{ textAlign: 'center' }}>
+                  <Chip label={row.task_count || 0} size="small" />
+                </Box>
+              ),
+            },
+            {
+              key: 'start_date',
+              headerName: 'Start Date',
+              fieldName: 'start_date',
+              width: '120px',
+              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+              onRowCellRender: (value, row: WorkPackageGroup) => (
+                <Typography variant="body2" color="text.secondary">
+                  {row.start_date ? formatDate(row.start_date) : '-'}
+                </Typography>
+              ),
+            },
+            {
+              key: 'due_date',
+              headerName: 'Due Date',
+              fieldName: 'due_date',
+              width: '120px',
+              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+              onRowCellRender: (value, row: WorkPackageGroup) => (
+                <Typography variant="body2" color="text.secondary">
+                  {row.due_date ? formatDate(row.due_date) : '-'}
+                </Typography>
+              ),
+            },
+          ] as IDataTableV2MasterColumn[]}
         />
       )}
 
