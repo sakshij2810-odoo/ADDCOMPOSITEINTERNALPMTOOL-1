@@ -45,6 +45,10 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
     uniqueRowKeyName = '',
     onRowClick,
     onRowDoubleClick,
+    expandableRows = false,
+    expandedRowIds = [],
+    onExpandToggle,
+    renderExpandedContent,
   } = props;
 
   const [sortingConfig, setSortingConfig] = React.useState<IDataTableV2SortingConfig>(
@@ -601,6 +605,10 @@ export const DataTableV2: React.FC<IDataTableV2Props> = (props) => {
         onSelectRow={handleSelectRow}
         onSelectionAllRows={handleSelectAllRows}
         onRowClick={onRowClick}
+        expandableRows={expandableRows}
+        expandedRowIds={expandedRowIds}
+        onExpandToggle={onExpandToggle}
+        renderExpandedContent={renderExpandedContent}
       />
     </>
   );

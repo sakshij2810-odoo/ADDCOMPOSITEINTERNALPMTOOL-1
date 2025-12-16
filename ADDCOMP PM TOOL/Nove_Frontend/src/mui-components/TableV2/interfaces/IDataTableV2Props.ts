@@ -221,6 +221,15 @@ export interface IDataTableV2Props {
 
   tableTabProps?: IDataTableV2TabsProps;
   uniqueRowKeyName?: string;
+  
+  /** Enable row expansion with custom content */
+  expandableRows?: boolean;
+  /** IDs of currently expanded rows (controlled mode) */
+  expandedRowIds?: string[];
+  /** Callback when expand toggle is clicked */
+  onExpandToggle?: (rowId: string, row: any) => void;
+  /** Custom render function for expanded content */
+  renderExpandedContent?: (row: any) => React.ReactNode;
 }
 
 export interface IDataTableV2MasterColumn {

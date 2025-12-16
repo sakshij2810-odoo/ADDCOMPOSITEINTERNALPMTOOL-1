@@ -69,7 +69,11 @@ export const RenderTableV2: React.FC<IRenderTableV3Props> = (props) => {
     onSelectRow,
     onSelectionAllRows,
     onRowClick,
-    onRowDoubleClick
+    onRowDoubleClick,
+    expandableRows = false,
+    expandedRowIds = [],
+    onExpandToggle,
+    renderExpandedContent,
   } = props;
   const [tableDense, setTableDense] = React.useState<boolean>(false);
   const [page, setPage] = React.useState(0);
@@ -78,6 +82,7 @@ export const RenderTableV2: React.FC<IRenderTableV3Props> = (props) => {
 
   const hasDetailColumns =
     !!(detailColumns && detailColumns.length > 0);
+  const hasExpandableContent = expandableRows && renderExpandedContent;
   const currentPageItems =
     !totalRecords && rowsPerPage > 0 && isPagination && !extraFetchFactor
       ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
@@ -189,7 +194,7 @@ export const RenderTableV2: React.FC<IRenderTableV3Props> = (props) => {
               zIndex: 5,
             })}
           >
-            {hasDetailColumns && (
+            {(hasDetailColumns || hasExpandableContent) && (
               <DataTableV2Cell renderColumnIn="header" width="80px" dense={tableDense} />
             )}
             {selectionMode === "multiple" && (
@@ -237,7 +242,7 @@ export const RenderTableV2: React.FC<IRenderTableV3Props> = (props) => {
                   return (
                     <Stack>
                       <Stack direction="row" spacing={0}>
-                        {hasDetailColumns &&
+                        {(hasDetailColumns || hasExpandableContent) &&
                           <DataTableV2Cell
                             renderColumnIn="row"
                             width="80px"
@@ -303,6 +308,10 @@ export const RenderTableV2: React.FC<IRenderTableV3Props> = (props) => {
                   onRowClick={() => onRowClick && onRowClick(row)}
                   onRowDoubleClick={() => onRowDoubleClick && onRowDoubleClick(row)}
                   dense={tableDense}
+                  expandableRows={expandableRows}
+                  isExpanded={uniqueRowKeyName ? expandedRowIds.includes(row[uniqueRowKeyName]) : false}
+                  onExpandToggle={onExpandToggle}
+                  renderExpandedContent={renderExpandedContent}
                 />
               );
             })}
@@ -438,7 +447,11 @@ const TableRow: React.FC<{
   ) => (event: React.ChangeEvent<HTMLInputElement>, checked: boolean) => void;
   onRowClick: () => void;
   onRowDoubleClick: () => void;
-  dense?: boolean
+  dense?: boolean;
+  expandableRows?: boolean;
+  isExpanded?: boolean;
+  onExpandToggle?: (rowId: string, row: any) => void;
+  renderExpandedContent?: (row: any) => React.ReactNode;
 }> = (props) => {
   const {
     hasDetailColumns,
@@ -457,10 +470,16 @@ const TableRow: React.FC<{
     uniqueRowKeyName,
     onSelectRow,
     onRowClick,
-    onRowDoubleClick
+    onRowDoubleClick,
+    expandableRows = false,
+    isExpanded = false,
+    onExpandToggle,
+    renderExpandedContent,
   } = props;
   const [open, setOpen] = React.useState(false);
   const theme = useTheme();
+  
+  const hasExpandableContent = expandableRows && renderExpandedContent;
 
   return (
     <>
@@ -470,14 +489,21 @@ const TableRow: React.FC<{
 
         }
       }}>
-        {hasDetailColumns && (
+        {(hasDetailColumns || hasExpandableContent) && (
           <DataTableV2Cell renderColumnIn="row" width="80px" dense={props.dense}>
             <IconButton
               aria-label="expand row"
               size="small"
-              onClick={() => setOpen(!open)}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (hasExpandableContent && onExpandToggle) {
+                  onExpandToggle(row[uniqueRowKeyName], row);
+                } else {
+                  setOpen(!open);
+                }
+              }}
             >
-              {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+              {(hasExpandableContent ? isExpanded : open) ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
             </IconButton>
           </DataTableV2Cell>
         )}
@@ -584,6 +610,20 @@ const TableRow: React.FC<{
             </>
           </Collapse>
         </Stack>
+      )}
+      {hasExpandableContent && (
+        <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+          <Box sx={{ 
+            pl: 2, 
+            pr: 2, 
+            pb: 2, 
+            pt: 1,
+            backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+            borderBottom: `1px solid ${theme.palette.divider}`,
+          }}>
+            {renderExpandedContent(row)}
+          </Box>
+        </Collapse>
       )}
     </>
   );

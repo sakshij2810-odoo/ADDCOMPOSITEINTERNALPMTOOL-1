@@ -41,4 +41,8 @@ export interface IRenderTableV3Props {
     row: IDataTableV2FormattedData) => void;
   onRowDoubleClick?: (
     row: IDataTableV2FormattedData) => void;
+  expandableRows?: boolean;
+  expandedRowIds?: string[];
+  onExpandToggle?: (rowId: string, row: any) => void;
+  renderExpandedContent?: (row: any) => React.ReactNode;
 }
