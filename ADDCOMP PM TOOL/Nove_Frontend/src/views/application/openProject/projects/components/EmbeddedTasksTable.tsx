@@ -214,7 +214,7 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
                 }}
               />
             </Box>
-            <Typography variant="body2" sx={{ minWidth: 35 }}>
+            <Typography variant="body1" sx={{ minWidth: 35 }}>
               {progress}%
             </Typography>
           </Box>

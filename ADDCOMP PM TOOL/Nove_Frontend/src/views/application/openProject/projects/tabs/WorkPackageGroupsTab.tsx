@@ -373,7 +373,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
                       flexShrink: 0,
                     }}
                   />
-                  <Typography variant="body2" fontWeight={500}>
+                  <Typography variant="body1" fontWeight={500}>
                     {row.name}
                   </Typography>
                 </Box>
@@ -406,7 +406,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
                     value={row.progress || 0}
                     sx={{ flex: 1, height: 6, borderRadius: 3 }}
                   />
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="body2" color="text.secondary">
                     {row.progress || 0}%
                   </Typography>
                 </Box>
@@ -430,24 +430,18 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
               headerName: 'Start Date',
               fieldName: 'start_date',
               width: '120px',
-              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-              onRowCellRender: (value, row: WorkPackageGroup) => (
-                <Typography variant="body2" color="text.secondary">
-                  {row.start_date ? formatDate(row.start_date) : '-'}
-                </Typography>
-              ),
+              renderType: DataTableV2RowRenderType.TEXT,
+              onRowCellRender: (value, row: WorkPackageGroup) =>
+                row.start_date ? formatDate(row.start_date) : '-',
             },
             {
               key: 'due_date',
               headerName: 'Due Date',
               fieldName: 'due_date',
               width: '120px',
-              renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-              onRowCellRender: (value, row: WorkPackageGroup) => (
-                <Typography variant="body2" color="text.secondary">
-                  {row.due_date ? formatDate(row.due_date) : '-'}
-                </Typography>
-              ),
+              renderType: DataTableV2RowRenderType.TEXT,
+              onRowCellRender: (value, row: WorkPackageGroup) =>
+                row.due_date ? formatDate(row.due_date) : '-',
             },
           ] as IDataTableV2MasterColumn[]}
         />
