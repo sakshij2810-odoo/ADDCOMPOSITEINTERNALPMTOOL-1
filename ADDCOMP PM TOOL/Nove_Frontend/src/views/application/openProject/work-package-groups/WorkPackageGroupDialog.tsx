@@ -21,7 +21,9 @@ import debounce from 'lodash/debounce';
 interface WorkPackageGroupDialogProps {
   open: boolean;
   onClose: (success?: boolean) => void;
+  onSuccess?: () => void;
   project?: Project;
+  projectUuid?: string;
   group?: WorkPackageGroup | null;
   isGlobalView?: boolean;
   availableProjects?: Project[];
@@ -52,7 +54,9 @@ const COLOR_OPTIONS = [
 export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
   open,
   onClose,
+  onSuccess,
   project,
+  projectUuid,
   group,
   isGlobalView = false,
   availableProjects,
@@ -190,13 +194,13 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
     if (isGlobalView) {
       return selectedProject?.project_uuid || null;
     }
-    return project?.project_uuid || null;
+    return projectUuid || project?.project_uuid || null;
   };
 
   const handleSubmit = async () => {
-    const projectUuid = getProjectUuid();
+    const resolvedProjectUuid = getProjectUuid();
 
-    if (!projectUuid) {
+    if (!resolvedProjectUuid) {
       setError('Please select a project');
       return;
     }
@@ -211,7 +215,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
 
     try {
       const payload = {
-        project_uuid: projectUuid,
+        project_uuid: resolvedProjectUuid,
         name: formData.name.trim(),
         description: formData.description.trim() || undefined,
         status: formData.status,
@@ -234,6 +238,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
           type: 'success',
         });
         onClose(true);
+        onSuccess?.();
       } else {
         throw new Error(response.message || 'Failed to save work package group');
       }
