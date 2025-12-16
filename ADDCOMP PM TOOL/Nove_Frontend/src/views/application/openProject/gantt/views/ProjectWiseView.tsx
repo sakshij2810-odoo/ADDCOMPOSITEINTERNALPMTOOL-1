@@ -46,6 +46,19 @@ const stringToColor = (string: string) => {
   return color;
 };
 
+const adjustColorBrightness = (hex: string, percent: number): string => {
+  const num = parseInt(hex.replace('#', ''), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+  const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+  const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+  return `#${(0x1000000 + (R << 16) + (G << 8) + B).toString(16).slice(1)}`;
+};
+
+const getProjectBarColor = (color: string) => color;
+const getGroupBarColor = (color: string) => adjustColorBrightness(color, 30);
+const getTaskBarColor = (color: string) => adjustColorBrightness(color, 50);
+
 const parseLocalDate = (dateStr: string | Date): Date => {
   if (dateStr instanceof Date) return new Date(dateStr);
   
@@ -282,6 +295,95 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
     const clampedStart = wpStartAdjusted < dateRange.start ? dateRange.start : wpStartAdjusted;
     
     const wpEndAdjusted = new Date(wpEnd);
+    wpEndAdjusted.setHours(23, 59, 59, 999);
+    const clampedEnd = wpEndAdjusted > dateRange.end ? dateRange.end : wpEndAdjusted;
+
+    const columnWidth = getColumnWidth();
+    let startOffset = 0;
+    let duration = 0;
+
+    if (timePeriod === 'today') {
+      const unitMs = 60 * 60 * 1000;
+      startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
+    } else if (timePeriod === 'week' || timePeriod === 'month' || timePeriod === 'quarter') {
+      const unitMs = 24 * 60 * 60 * 1000;
+      startOffset = Math.max(0, (clampedStart.getTime() - dateRange.start.getTime()) / unitMs);
+      duration = Math.max(0.1, (clampedEnd.getTime() - clampedStart.getTime()) / unitMs);
+    } else if (timePeriod === 'year') {
+      const startMonthIndex = clampedStart.getMonth();
+      const startYear = clampedStart.getFullYear();
+      const rangeStartYear = dateRange.start.getFullYear();
+      const rangeStartMonth = dateRange.start.getMonth();
+      
+      const monthsFromStart = (startYear - rangeStartYear) * 12 + (startMonthIndex - rangeStartMonth);
+      const daysInMonth = new Date(clampedStart.getFullYear(), clampedStart.getMonth() + 1, 0).getDate();
+      const dayFraction = (clampedStart.getDate() - 1) / daysInMonth;
+      
+      startOffset = Math.max(0, monthsFromStart + dayFraction);
+      
+      const endMonthIndex = clampedEnd.getMonth();
+      const endYear = clampedEnd.getFullYear();
+      const monthsToEnd = (endYear - rangeStartYear) * 12 + (endMonthIndex - rangeStartMonth);
+      const daysInEndMonth = new Date(clampedEnd.getFullYear(), clampedEnd.getMonth() + 1, 0).getDate();
+      const endDayFraction = clampedEnd.getDate() / daysInEndMonth;
+      const endOffset = monthsToEnd + endDayFraction;
+      
+      duration = Math.max(0.2, endOffset - startOffset);
+    }
+
+    return {
+      left: `${startOffset * columnWidth}px`,
+      width: `${Math.max(20, duration * columnWidth)}px`,
+    };
+  };
+
+  const getProjectDateRange = (projectData: ProjectData): { startDate: Date | null; endDate: Date | null } => {
+    const allTasks = projectData.workPackages.filter(wp => wp.start_date && wp.due_date);
+    if (allTasks.length === 0) return { startDate: null, endDate: null };
+    
+    let minStart: Date | null = null;
+    let maxEnd: Date | null = null;
+    
+    allTasks.forEach(wp => {
+      const start = parseLocalDate(wp.start_date!);
+      const end = parseLocalDate(wp.due_date!);
+      if (!minStart || start < minStart) minStart = start;
+      if (!maxEnd || end > maxEnd) maxEnd = end;
+    });
+    
+    return { startDate: minStart, endDate: maxEnd };
+  };
+
+  const getGroupDateRange = (projectData: ProjectData, groupId: number): { startDate: Date | null; endDate: Date | null } => {
+    const groupTasks = projectData.workPackages.filter(
+      wp => wp.work_package_group_id === groupId && wp.start_date && wp.due_date
+    );
+    if (groupTasks.length === 0) return { startDate: null, endDate: null };
+    
+    let minStart: Date | null = null;
+    let maxEnd: Date | null = null;
+    
+    groupTasks.forEach(wp => {
+      const start = parseLocalDate(wp.start_date!);
+      const end = parseLocalDate(wp.due_date!);
+      if (!minStart || start < minStart) minStart = start;
+      if (!maxEnd || end > maxEnd) maxEnd = end;
+    });
+    
+    return { startDate: minStart, endDate: maxEnd };
+  };
+
+  const getAggregateBarPosition = (startDate: Date | null, endDate: Date | null) => {
+    if (!startDate || !endDate) return null;
+    
+    if (endDate < dateRange.start || startDate > dateRange.end) return null;
+
+    const wpStartAdjusted = new Date(startDate);
+    wpStartAdjusted.setHours(0, 0, 0, 0);
+    const clampedStart = wpStartAdjusted < dateRange.start ? dateRange.start : wpStartAdjusted;
+    
+    const wpEndAdjusted = new Date(endDate);
     wpEndAdjusted.setHours(23, 59, 59, 999);
     const clampedEnd = wpEndAdjusted > dateRange.end ? dateRange.end : wpEndAdjusted;
 
@@ -747,15 +849,6 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                     <IconButton size="small" sx={{ mr: 0.5 }}>
                       {isProjectExpanded ? <ExpandMoreIcon /> : <ChevronRightSmallIcon />}
                     </IconButton>
-                    <Box
-                      sx={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: '50%',
-                        bgcolor: projectColor,
-                        mr: 0.5,
-                      }}
-                    />
                     <Tooltip title={`Project: ${projectData.project.name}`}>
                       <Avatar
                         sx={{
@@ -1023,35 +1116,87 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                 
                 return (
                   <Box key={projectData.project.project_uuid}>
-                    <Box
-                      sx={{
-                        height: rowHeight,
-                        position: 'relative',
-                        bgcolor: 'action.hover',
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                      }}
-                    >
-                      {dateHeaders.map((date, idx) => (
+                    {(() => {
+                      const projectDates = getProjectDateRange(projectData);
+                      const projectBarPosition = getAggregateBarPosition(projectDates.startDate, projectDates.endDate);
+                      
+                      return (
                         <Box
-                          key={idx}
                           sx={{
-                            position: 'absolute',
-                            left: idx * columnWidth,
-                            width: columnWidth,
-                            height: '100%',
-                            borderRight: '1px solid',
+                            height: rowHeight,
+                            position: 'relative',
+                            bgcolor: 'action.hover',
+                            borderBottom: '1px solid',
                             borderColor: 'divider',
-                            bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.1)' : isWeekend(date) ? 'action.hover' : 'transparent',
                           }}
-                        />
-                      ))}
-                    </Box>
+                        >
+                          {dateHeaders.map((date, idx) => (
+                            <Box
+                              key={idx}
+                              sx={{
+                                position: 'absolute',
+                                left: idx * columnWidth,
+                                width: columnWidth,
+                                height: '100%',
+                                borderRight: '1px solid',
+                                borderColor: 'divider',
+                                bgcolor: isToday(date) ? 'rgba(25, 118, 210, 0.1)' : isWeekend(date) ? 'action.hover' : 'transparent',
+                              }}
+                            />
+                          ))}
+                          
+                          {projectBarPosition && (
+                            <Tooltip title={`${projectData.project.name} (${projectData.workPackages.length} tasks)`}>
+                              <Box
+                                sx={{
+                                  position: 'absolute',
+                                  top: 6,
+                                  left: projectBarPosition.left,
+                                  width: projectBarPosition.width,
+                                  height: rowHeight - 12,
+                                  bgcolor: getProjectBarColor(projectColor),
+                                  borderRadius: 1,
+                                  border: '2px solid',
+                                  borderColor: projectColor,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  px: 1,
+                                  overflow: 'hidden',
+                                  zIndex: 2,
+                                  opacity: 0.9,
+                                  '&:hover': {
+                                    opacity: 1,
+                                    boxShadow: 2,
+                                  },
+                                }}
+                              >
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    color: 'white',
+                                    fontWeight: 600,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                                  }}
+                                >
+                                  {projectData.project.name}
+                                </Typography>
+                              </Box>
+                            </Tooltip>
+                          )}
+                        </Box>
+                      );
+                    })()}
 
                     <Collapse in={isProjectExpanded}>
                       {projectData.workPackageGroups.map((group) => {
                         const isGroupExpanded = expandedGroups.has(group.group_uuid);
                         const groupTasks = getTasksForGroup(projectData, group.id);
+                        const groupColor = group.color || projectColor;
+                        const groupDates = getGroupDateRange(projectData, group.id);
+                        const groupBarPosition = getAggregateBarPosition(groupDates.startDate, groupDates.endDate);
                         
                         return (
                           <Box key={group.group_uuid}>
@@ -1077,11 +1222,55 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                   }}
                                 />
                               ))}
+                              
+                              {groupBarPosition && (
+                                <Tooltip title={`${group.name} (${groupTasks.length} tasks)`}>
+                                  <Box
+                                    sx={{
+                                      position: 'absolute',
+                                      top: 6,
+                                      left: groupBarPosition.left,
+                                      width: groupBarPosition.width,
+                                      height: rowHeight - 12,
+                                      bgcolor: getGroupBarColor(groupColor),
+                                      borderRadius: 1,
+                                      border: '1.5px solid',
+                                      borderColor: groupColor,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      px: 1,
+                                      overflow: 'hidden',
+                                      zIndex: 2,
+                                      opacity: 0.85,
+                                      '&:hover': {
+                                        opacity: 1,
+                                        boxShadow: 2,
+                                      },
+                                    }}
+                                  >
+                                    <Typography
+                                      variant="caption"
+                                      sx={{
+                                        color: 'white',
+                                        fontWeight: 500,
+                                        fontSize: '0.7rem',
+                                        whiteSpace: 'nowrap',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                                      }}
+                                    >
+                                      {group.name}
+                                    </Typography>
+                                  </Box>
+                                </Tooltip>
+                              )}
                             </Box>
 
                             <Collapse in={isGroupExpanded}>
                               {groupTasks.map((wp) => {
                                 const barPosition = getBarPosition(wp);
+                                const taskColor = getTaskBarColor(groupColor);
                                 
                                 return (
                                   <Box
@@ -1130,8 +1319,10 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
                                             height: rowHeight - 8,
-                                            bgcolor: wp.work_package_group_color || getPriorityColor(wp.priority_name || 'Normal'),
+                                            bgcolor: taskColor,
                                             borderRadius: 1,
+                                            border: '1px solid',
+                                            borderColor: groupColor,
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
@@ -1242,6 +1433,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                             <Collapse in={isUngroupedExpanded}>
                               {ungroupedTasks.map((wp) => {
                                 const barPosition = getBarPosition(wp);
+                                const ungroupedTaskColor = getTaskBarColor(projectColor);
                                 
                                 return (
                                   <Box
@@ -1290,8 +1482,10 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
                                             height: rowHeight - 8,
-                                            bgcolor: wp.work_package_group_color || getPriorityColor(wp.priority_name || 'Normal'),
+                                            bgcolor: ungroupedTaskColor,
                                             borderRadius: 1,
+                                            border: '1px solid',
+                                            borderColor: projectColor,
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
