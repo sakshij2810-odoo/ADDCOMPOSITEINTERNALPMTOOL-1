@@ -360,6 +360,7 @@ class OpenProjectService {
       priority_id?: number;
       assigned_to_uuid?: string;
       project_uuid?: string;
+      work_package_group_uuid?: string;
       search?: string;
       limit?: number;
       offset?: number;
@@ -384,6 +385,7 @@ class OpenProjectService {
       status_id?: number;
       priority_id?: number;
       assigned_to_uuid?: string;
+      work_package_group_uuid?: string;
       search?: string;
       limit?: number;
       offset?: number;

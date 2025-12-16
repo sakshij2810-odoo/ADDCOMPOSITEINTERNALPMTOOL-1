@@ -16,17 +16,19 @@ import {
   Avatar,
 } from '@mui/material';
 import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-material';
-import openProjectService, { Project, WorkPackage, ProjectMember } from 'src/services/openProjectService';
+import openProjectService, { Project, WorkPackage, ProjectMember, WorkPackageGroup } from 'src/services/openProjectService';
 import { MuiFormFields } from 'src/mui-components';
 import debounce from 'lodash/debounce';
 import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
 import { useAuthContext } from 'src/auth/hooks';
+import { WorkPackageGroupAutocomplete } from 'src/components/openproject/WorkPackageGroupAutocomplete';
 
 interface WorkPackageDialogProps {
   open: boolean;
   onClose: (success?: boolean) => void;
   project?: Project;
   workPackage?: WorkPackage | null;
+  workPackageGroup?: WorkPackageGroup | null;
   defaultStatusId?: number;
   isGlobalView?: boolean;
   availableProjects?: Project[];
@@ -39,6 +41,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   onClose,
   project,
   workPackage,
+  workPackageGroup,
   defaultStatusId,
   isGlobalView = false,
   availableProjects,
@@ -75,6 +78,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   const [projectMembers, setProjectMembers] = useState<ProjectMember[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
   const [selectedAssignee, setSelectedAssignee] = useState<ProjectMember | null>(null);
+
+  const [selectedWorkPackageGroup, setSelectedWorkPackageGroup] = useState<WorkPackageGroup | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -247,12 +252,29 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     setProjectOptions(mergedOptions.length > 0 ? mergedOptions : []);
     setError(null);
     setSelectedAssignee(null);
+    
+    if (workPackageGroup) {
+      setSelectedWorkPackageGroup(workPackageGroup);
+    } else if (workPackage?.work_package_group_id) {
+      setSelectedWorkPackageGroup({
+        id: workPackage.work_package_group_id,
+        group_uuid: workPackage.work_package_group_uuid || '',
+        name: workPackage.work_package_group_name || '',
+        color: workPackage.work_package_group_color || '#1976d2',
+        status: 'open',
+        position: 0,
+        progress: 0,
+        project_id: 0,
+      });
+    } else {
+      setSelectedWorkPackageGroup(null);
+    }
 
     // Fetch projects on initial load when in global view and no options available
     if (isGlobalView && mergedOptions.length === 0) {
       fetchProjects();
     }
-  }, [open, workPackage?.wp_uuid, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata, fetchProjects]);
+  }, [open, workPackage?.wp_uuid, workPackageGroup, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata, fetchProjects]);
 
   useEffect(() => {
     const targetProjectUuid = selectedProject?.project_uuid || project?.project_uuid;
@@ -341,6 +363,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       status_id: formData.status_id ? parseInt(formData.status_id) : undefined,
       priority_id: formData.priority_id ? parseInt(formData.priority_id) : undefined,
       assigned_to_uuid: formData.assigned_to_uuid || undefined,
+      work_package_group_id: selectedWorkPackageGroup?.id || undefined,
       start_date: formData.start_date || undefined,
       due_date: formData.due_date || undefined,
       estimated_hours: formData.estimated_hours ? parseFloat(formData.estimated_hours) : undefined,
@@ -501,6 +524,37 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                     Project: <strong>{project.name}</strong>
                   </Typography>
+                </Grid>
+              )}
+
+              {workPackageGroup ? (
+                <Grid item xs={12}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Work Package Group:
+                    </Typography>
+                    <Box
+                      sx={{
+                        width: 12,
+                        height: 12,
+                        borderRadius: '50%',
+                        backgroundColor: workPackageGroup.color || '#1976d2',
+                        flexShrink: 0,
+                      }}
+                    />
+                    <Typography variant="body2" fontWeight={500}>
+                      {workPackageGroup.name}
+                    </Typography>
+                  </Box>
+                </Grid>
+              ) : (selectedProject?.project_uuid || project?.project_uuid) && (
+                <Grid item xs={12}>
+                  <WorkPackageGroupAutocomplete
+                    projectUuid={selectedProject?.project_uuid || project?.project_uuid || ''}
+                    value={selectedWorkPackageGroup}
+                    onChange={setSelectedWorkPackageGroup}
+                    label="Work Package Group (Optional)"
+                  />
                 </Grid>
               )}
 

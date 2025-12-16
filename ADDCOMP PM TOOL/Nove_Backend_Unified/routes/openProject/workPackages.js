@@ -89,6 +89,7 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
     priority_id,
     assigned_to_uuid,
     project_uuid,
+    work_package_group_uuid,
     search,
     limit = 100,
     offset = 0,
@@ -141,6 +142,12 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
     if (search) {
       conditions.push(`(wp.subject ILIKE $${paramIndex} OR wp.description ILIKE $${paramIndex})`);
       params.push(`%${search}%`);
+      paramIndex++;
+    }
+    
+    if (work_package_group_uuid) {
+      conditions.push(`wp.work_package_group_id = (SELECT id FROM op_work_package_groups WHERE group_uuid = $${paramIndex})`);
+      params.push(work_package_group_uuid);
       paramIndex++;
     }
     
@@ -308,6 +315,7 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
     status_id,
     priority_id,
     assigned_to_uuid,
+    work_package_group_uuid,
     search,
     limit = 100,
     offset = 0,
@@ -342,6 +350,12 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
     if (assigned_to_uuid) {
       conditions.push(`wp.assigned_to_uuid = $${paramIndex}`);
       params.push(assigned_to_uuid);
+      paramIndex++;
+    }
+    
+    if (work_package_group_uuid) {
+      conditions.push(`wp.work_package_group_id = (SELECT id FROM op_work_package_groups WHERE group_uuid = $${paramIndex})`);
+      params.push(work_package_group_uuid);
       paramIndex++;
     }
     
