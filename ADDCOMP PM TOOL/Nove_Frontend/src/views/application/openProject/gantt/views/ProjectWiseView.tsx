@@ -170,7 +170,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
       const projectsWithData: ProjectData[] = await Promise.all(
         projectsList.map(async (proj) => {
           const [groupsRes, wpRes] = await Promise.all([
-            openProjectService.getWorkPackageGroups(proj.project_uuid),
+            openProjectService.getWorkPackageGroups({ project_uuid: proj.project_uuid }),
             openProjectService.getWorkPackages(proj.project_uuid, { limit: 200, offset: 0 }),
           ]);
 
