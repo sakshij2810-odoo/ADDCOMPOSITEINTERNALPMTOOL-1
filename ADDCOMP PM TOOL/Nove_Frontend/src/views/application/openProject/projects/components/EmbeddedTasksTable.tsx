@@ -134,7 +134,6 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
         <Chip
           label={row.type_name || '-'}
           color={TYPE_COLORS[row.type_name || ''] || 'default'}
-          size="small"
         />
       ),
     },
@@ -149,7 +148,6 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
           statusId={row.status_id}
           statusName={row.status_name || 'Unknown'}
           wpIdentifier={row.wp_uuid || row.id}
-          size="small"
           onSuccess={onRefresh}
         />
       ),
@@ -166,7 +164,6 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
           priorityName={row.priority_name || 'Normal'}
           priorityColor={row.priority_color}
           wpIdentifier={row.wp_uuid || row.id}
-          size="small"
           onSuccess={onRefresh}
         />
       ),
@@ -188,7 +185,6 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
           projectUuid={row.project_uuid || projectUuid}
           startDate={row.start_date}
           dueDate={row.due_date}
-          size="small"
           onSuccess={onRefresh}
         />
       ),
