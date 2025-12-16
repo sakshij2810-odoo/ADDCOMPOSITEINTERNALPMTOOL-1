@@ -13,8 +13,6 @@ import {
   DialogContentText,
   DialogActions,
   CircularProgress,
-  Avatar,
-  Tooltip,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -32,6 +30,7 @@ import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from 'src/helpers';
+import { EmbeddedTasksTable } from '../components/EmbeddedTasksTable';
 
 interface WorkPackageGroupsTabProps {
   project?: Project;
@@ -52,24 +51,6 @@ const STATUS_LABELS: Record<string, string> = {
   on_hold: 'On Hold',
   cancelled: 'Cancelled',
 };
-
-const stringToColor = (string: string) => {
-  let hash = 0;
-  for (let i = 0; i < string.length; i++) {
-    hash = string.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const colors = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#f57c00', '#0288d1', '#c2185b'];
-  return colors[Math.abs(hash) % colors.length];
-};
-
-const getInitials = (name: string) => {
-  const parts = name.split(' ').filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
-};
-
 
 export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ project }) => {
   const navigate = useNavigate();
@@ -272,89 +253,13 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
             </Typography>
           </Box>
         ) : (
-          <DataTableV2
-            rows={tasks}
-            uniqueRowKeyName="wp_uuid"
-            isDataLoading={false}
-            onRowClick={(task) => navigate(`/openProjects/tasks/${task.wp_uuid}`)}
-            masterColumns={[
-              {
-                key: 'id',
-                headerName: 'ID',
-                fieldName: 'id',
-                width: '80px',
-                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-                onRowCellRender: (value, row: WorkPackage) => (
-                  <Typography variant="caption" color="text.secondary">
-                    #{row.id}
-                  </Typography>
-                ),
-              },
-              {
-                key: 'subject',
-                headerName: 'Subject',
-                fieldName: 'subject',
-                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-                onRowCellRender: (value, row: WorkPackage) => (
-                  <Typography variant="body2">{row.subject}</Typography>
-                ),
-              },
-              {
-                key: 'status',
-                headerName: 'Status',
-                fieldName: 'status_name',
-                width: '120px',
-                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-                onRowCellRender: (value, row: WorkPackage) => row.status_name ? (
-                  <Chip
-                    label={row.status_name}
-                    size="small"
-                    sx={{
-                      bgcolor: row.status_color || 'grey.300',
-                      color: 'white',
-                      fontSize: '0.75rem',
-                    }}
-                  />
-                ) : null,
-              },
-              {
-                key: 'assignee',
-                headerName: 'Assignee',
-                fieldName: 'assigned_to_name',
-                width: '150px',
-                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-                onRowCellRender: (value, row: WorkPackage) => row.assigned_to_name ? (
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Avatar
-                      src={row.assigned_to_photo || undefined}
-                      sx={{
-                        width: 24,
-                        height: 24,
-                        bgcolor: row.assigned_to_photo ? 'transparent' : stringToColor(row.assigned_to_name),
-                        fontSize: 10,
-                      }}
-                    >
-                      {!row.assigned_to_photo && getInitials(row.assigned_to_name)}
-                    </Avatar>
-                    <Typography variant="caption">{row.assigned_to_name}</Typography>
-                  </Stack>
-                ) : (
-                  <Typography variant="caption" color="text.secondary">Unassigned</Typography>
-                ),
-              },
-              {
-                key: 'due_date',
-                headerName: 'Due Date',
-                fieldName: 'due_date',
-                width: '100px',
-                renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-                onRowCellRender: (value, row: WorkPackage) => (
-                  <Typography variant="caption" color="text.secondary">
-                    {row.due_date ? formatDate(row.due_date) : '-'}
-                  </Typography>
-                ),
-              },
-            ] as IDataTableV2MasterColumn[]}
+          <EmbeddedTasksTable
+            tasks={tasks}
+            projectUuid={project?.project_uuid || ''}
+            isLoading={false}
+            onRefresh={() => fetchTasksForGroup(group.group_uuid)}
+            showActions={true}
+            compact={true}
           />
         )}
       </Box>
