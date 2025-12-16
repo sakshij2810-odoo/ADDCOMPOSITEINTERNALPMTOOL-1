@@ -105,12 +105,13 @@ router.get('/', authenticateToken, async (req, res) => {
     const result = await pool.query(dataQuery, params);
     const groups = result.rows.map(formatGroupDates);
 
-    res.json(formatPaginatedResponse(
-      groups,
-      totalRecords,
-      { limit: parseInt(limit), offset: parseInt(offset), sort_by: sortColumn, sort_order: sortDir },
-      req.query
-    ));
+    res.json(formatPaginatedResponse({
+      items: groups,
+      total: totalRecords,
+      limit: parseInt(limit),
+      offset: parseInt(offset),
+      meta: { sort_by: sortColumn, sort_order: sortDir }
+    }));
   } catch (error) {
     console.error('Error fetching work package groups:', error);
     res.status(500).json(createApiError('Failed to fetch work package groups', 500, error.message));
