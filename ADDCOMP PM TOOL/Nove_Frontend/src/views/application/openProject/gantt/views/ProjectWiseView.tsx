@@ -962,15 +962,6 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                     >
                       <ChevronRightSmallIcon sx={{ fontSize: 16 }} />
                     </IconButton>
-                    <Box
-                      sx={{
-                        width: 8,
-                        height: 28,
-                        borderRadius: 0.5,
-                        bgcolor: colorFamily.project,
-                        mr: 1.5,
-                      }}
-                    />
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: '0.875rem' }}>
@@ -1028,16 +1019,6 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                             >
                               <ChevronRightSmallIcon sx={{ fontSize: 14 }} />
                             </IconButton>
-                            <Box
-                              sx={{
-                                width: 4,
-                                height: 22,
-                                borderRadius: 0.25,
-                                bgcolor: colorFamily.workPackage,
-                                opacity: 0.8,
-                                mr: 1,
-                              }}
-                            />
                             <Typography variant="body2" fontWeight={600} noWrap sx={{ fontSize: '0.8rem', flex: 1 }}>
                               {group.name}
                             </Typography>
@@ -1078,16 +1059,6 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     '&:hover': { bgcolor: 'action.hover' },
                                   }}
                                 >
-                                  <Box
-                                    sx={{
-                                      width: 3,
-                                      height: 18,
-                                      borderRadius: 0.25,
-                                      bgcolor: colorFamily.workPackage,
-                                      opacity: 0.6,
-                                      mr: 1,
-                                    }}
-                                  />
                                   <Tooltip title={assigneeName}>
                                     <Avatar
                                       src={wp.assigned_to_photo || undefined}
@@ -1146,16 +1117,6 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                             >
                               <ChevronRightSmallIcon sx={{ fontSize: 14 }} />
                             </IconButton>
-                            <Box
-                              sx={{
-                                width: 4,
-                                height: 22,
-                                borderRadius: 0.25,
-                                bgcolor: colorFamily.workPackage,
-                                opacity: 0.5,
-                                mr: 1,
-                              }}
-                            />
                             <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1, fontSize: '0.8rem' }}>
                               Ungrouped Tasks
                             </Typography>
@@ -1182,16 +1143,6 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                     '&:hover': { bgcolor: 'action.hover' },
                                   }}
                                 >
-                                  <Box
-                                    sx={{
-                                      width: 3,
-                                      height: 18,
-                                      borderRadius: 0.25,
-                                      bgcolor: colorFamily.workPackage,
-                                      opacity: 0.6,
-                                      mr: 1,
-                                    }}
-                                  />
                                   <Tooltip title={assigneeName}>
                                     <Avatar
                                       src={wp.assigned_to_photo || undefined}
