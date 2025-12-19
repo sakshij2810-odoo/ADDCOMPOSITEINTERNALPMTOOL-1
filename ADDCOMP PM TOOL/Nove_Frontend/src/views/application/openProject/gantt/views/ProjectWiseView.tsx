@@ -1426,22 +1426,20 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                             width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
-                                            height: 20,
-                                            bgcolor: isDarkMode ? 'rgba(255,255,255,0.9)' : '#f5f5f0',
-                                            borderRadius: '10px',
-                                            border: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.08)'}`,
-                                            boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+                                            height: UNIFIED_BAR_HEIGHT,
+                                            bgcolor: colorFamily.project,
+                                            borderRadius: 1,
+                                            boxShadow: `0 2px 6px ${colorFamily.project}40`,
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            justifyContent: 'center',
                                             px: 1,
                                             overflow: 'hidden',
                                             zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
                                             transition: dragState.isDragging ? 'none' : 'transform 0.15s ease',
                                             '&:hover': {
                                               transform: 'translateY(-50%) translateY(-1px)',
-                                              boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
+                                              boxShadow: `0 3px 10px ${colorFamily.project}50`,
                                               '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
@@ -1460,20 +1458,22 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: 'rgba(0,0,0,0.1)',
-                                              borderRadius: '10px 0 0 10px',
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '4px 0 0 4px',
                                             }}
                                           />
                                           <Typography
                                             variant="caption"
                                             sx={{
-                                              color: 'rgba(0,0,0,0.75)',
+                                              color: 'white',
                                               fontWeight: 500,
                                               fontSize: '0.65rem',
                                               whiteSpace: 'nowrap',
                                               overflow: 'hidden',
                                               textOverflow: 'ellipsis',
-                                              fontFamily: "'Inter', sans-serif",
+                                              flex: 1,
+                                              textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                                              fontFamily: "'JetBrains Mono', monospace",
                                             }}
                                           >
                                             {wp.subject}
@@ -1492,8 +1492,8 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: 'rgba(0,0,0,0.1)',
-                                              borderRadius: '0 10px 10px 0',
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '0 4px 4px 0',
                                             }}
                                           />
                                         </Box>
@@ -1592,22 +1592,20 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                             width: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid 
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
-                                            height: 20,
-                                            bgcolor: isDarkMode ? 'rgba(255,255,255,0.9)' : '#f5f5f0',
-                                            borderRadius: '10px',
-                                            border: `1px solid ${isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.08)'}`,
-                                            boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+                                            height: UNIFIED_BAR_HEIGHT,
+                                            bgcolor: colorFamily.project,
+                                            borderRadius: 1,
+                                            boxShadow: `0 2px 6px ${colorFamily.project}40`,
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            justifyContent: 'center',
                                             px: 1,
                                             overflow: 'hidden',
                                             zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
                                             transition: dragState.isDragging ? 'none' : 'transform 0.15s ease',
                                             '&:hover': {
                                               transform: 'translateY(-50%) translateY(-1px)',
-                                              boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
+                                              boxShadow: `0 3px 10px ${colorFamily.project}50`,
                                               '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
@@ -1626,20 +1624,22 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: 'rgba(0,0,0,0.1)',
-                                              borderRadius: '10px 0 0 10px',
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '4px 0 0 4px',
                                             }}
                                           />
                                           <Typography
                                             variant="caption"
                                             sx={{
-                                              color: 'rgba(0,0,0,0.75)',
+                                              color: 'white',
                                               fontWeight: 500,
                                               fontSize: '0.65rem',
                                               whiteSpace: 'nowrap',
                                               overflow: 'hidden',
                                               textOverflow: 'ellipsis',
-                                              fontFamily: "'Inter', sans-serif",
+                                              flex: 1,
+                                              textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                                              fontFamily: "'JetBrains Mono', monospace",
                                             }}
                                           >
                                             {wp.subject}
@@ -1658,8 +1658,8 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: 'rgba(0,0,0,0.1)',
-                                              borderRadius: '0 10px 10px 0',
+                                              bgcolor: 'rgba(255,255,255,0.3)',
+                                              borderRadius: '0 4px 4px 0',
                                             }}
                                           />
                                         </Box>
