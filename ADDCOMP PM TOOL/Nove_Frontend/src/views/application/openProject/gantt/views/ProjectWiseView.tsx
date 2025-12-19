@@ -1351,7 +1351,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                       left: groupBarPosition.left,
                                       width: groupBarPosition.width,
                                       height: UNIFIED_BAR_HEIGHT,
-                                      bgcolor: colorFamily.project,
+                                      bgcolor: colorFamily.workPackage,
                                       borderRadius: '6px',
                                       boxShadow: '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08)',
                                       display: 'flex',
