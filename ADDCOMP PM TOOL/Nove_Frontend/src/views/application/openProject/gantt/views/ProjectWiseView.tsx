@@ -33,6 +33,7 @@ import {
 } from 'src/services/openProjectService';
 import { WorkPackageDrawer } from '../../projects/drawer/WorkPackageDrawer';
 import { TimePeriod, DateRange } from '../types';
+import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 
 const stringToColor = (string: string) => {
   let hash = 0;
@@ -1079,16 +1080,16 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                 >
                                   <Tooltip title={assigneeName}>
                                     <Avatar
-                                      src={wp.assigned_to_photo || undefined}
+                                      src={getEmployeePhoto(wp.assigned_to_photo || assigneeName)}
                                       sx={{
                                         width: 22,
                                         height: 22,
                                         fontSize: '0.7rem',
                                         mr: 1,
-                                        bgcolor: wp.assigned_to_photo ? 'transparent' : stringToColor(assigneeName),
+                                        bgcolor: stringToColor(assigneeName),
                                       }}
                                     >
-                                      {!wp.assigned_to_photo && assigneeInitial}
+                                      {assigneeInitial}
                                     </Avatar>
                                   </Tooltip>
                                   <Typography variant="body2" noWrap sx={{ fontSize: '0.75rem', flex: 1 }}>
@@ -1163,16 +1164,16 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                 >
                                   <Tooltip title={assigneeName}>
                                     <Avatar
-                                      src={wp.assigned_to_photo || undefined}
+                                      src={getEmployeePhoto(wp.assigned_to_photo || assigneeName)}
                                       sx={{
                                         width: 22,
                                         height: 22,
                                         fontSize: '0.7rem',
                                         mr: 1,
-                                        bgcolor: wp.assigned_to_photo ? 'transparent' : stringToColor(assigneeName),
+                                        bgcolor: stringToColor(assigneeName),
                                       }}
                                     >
-                                      {!wp.assigned_to_photo && assigneeInitial}
+                                      {assigneeInitial}
                                     </Avatar>
                                   </Tooltip>
                                   <Typography variant="body2" noWrap sx={{ fontSize: '0.75rem', flex: 1 }}>
