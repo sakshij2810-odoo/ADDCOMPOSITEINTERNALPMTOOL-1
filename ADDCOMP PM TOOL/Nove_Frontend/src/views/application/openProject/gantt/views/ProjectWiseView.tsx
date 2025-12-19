@@ -50,44 +50,51 @@ const stringToColor = (string: string) => {
 const colorFamilies: Record<string, {
   project: string;
   workPackage: string;
-  task: { bg: string; border: string };
+  task: string;
+  taskText: string;
   text: string;
 }> = {
   indigo: {
-    project: '#6366f1',
-    workPackage: '#818cf8',
-    task: { bg: 'rgba(129, 140, 248, 0.25)', border: '#818cf8' },
-    text: '#e0e7ff'
+    project: '#4f46e5',
+    workPackage: '#6366f1',
+    task: '#e0e7ff',
+    taskText: '#4338ca',
+    text: '#ffffff'
   },
   emerald: {
-    project: '#10b981',
-    workPackage: '#34d399',
-    task: { bg: 'rgba(52, 211, 153, 0.25)', border: '#34d399' },
-    text: '#d1fae5'
+    project: '#059669',
+    workPackage: '#10b981',
+    task: '#d1fae5',
+    taskText: '#047857',
+    text: '#ffffff'
   },
   amber: {
-    project: '#f59e0b',
-    workPackage: '#fbbf24',
-    task: { bg: 'rgba(251, 191, 36, 0.25)', border: '#fbbf24' },
-    text: '#fef3c7'
+    project: '#d97706',
+    workPackage: '#f59e0b',
+    task: '#fef3c7',
+    taskText: '#b45309',
+    text: '#ffffff'
   },
   rose: {
-    project: '#f43f5e',
-    workPackage: '#fb7185',
-    task: { bg: 'rgba(251, 113, 133, 0.25)', border: '#fb7185' },
-    text: '#ffe4e6'
+    project: '#e11d48',
+    workPackage: '#f43f5e',
+    task: '#ffe4e6',
+    taskText: '#be123c',
+    text: '#ffffff'
   },
   cyan: {
-    project: '#06b6d4',
-    workPackage: '#22d3ee',
-    task: { bg: 'rgba(34, 211, 238, 0.25)', border: '#22d3ee' },
-    text: '#cffafe'
+    project: '#0891b2',
+    workPackage: '#06b6d4',
+    task: '#cffafe',
+    taskText: '#0e7490',
+    text: '#ffffff'
   },
   violet: {
-    project: '#8b5cf6',
-    workPackage: '#a78bfa',
-    task: { bg: 'rgba(167, 139, 250, 0.25)', border: '#a78bfa' },
-    text: '#ede9fe'
+    project: '#7c3aed',
+    workPackage: '#8b5cf6',
+    task: '#ede9fe',
+    taskText: '#6d28d9',
+    text: '#ffffff'
   }
 };
 
@@ -970,8 +977,8 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                             height: 20, 
                             fontSize: '0.7rem',
                             fontWeight: 600,
-                            bgcolor: `${colorFamily.project}18`,
-                            color: colorFamily.project,
+                            bgcolor: colorFamily.task,
+                            color: colorFamily.taskText,
                             borderRadius: '10px',
                             '& .MuiChip-label': { px: 1.25 },
                           }}
@@ -1429,21 +1436,19 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
                                             height: UNIFIED_BAR_HEIGHT,
-                                            bgcolor: `${colorFamily.project}18`,
-                                            borderLeft: `3px solid ${colorFamily.project}`,
+                                            bgcolor: colorFamily.task,
                                             borderRadius: '4px',
-                                            boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
+                                            boxShadow: '0 1px 2px rgba(0,0,0,0.08)',
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            pl: 1.5,
-                                            pr: 1,
+                                            px: 1.5,
                                             overflow: 'hidden',
                                             zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
                                             transition: dragState.isDragging ? 'none' : 'transform 0.15s ease, box-shadow 0.15s ease',
                                             '&:hover': {
                                               transform: 'translateY(-50%) translateY(-1px)',
-                                              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                              boxShadow: '0 2px 4px rgba(0,0,0,0.12)',
                                               '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
@@ -1462,14 +1467,14 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: colorFamily.project,
+                                              bgcolor: colorFamily.taskText,
                                               borderRadius: '4px 0 0 4px',
                                             }}
                                           />
                                           <Typography
                                             variant="caption"
                                             sx={{
-                                              color: colorFamily.project,
+                                              color: colorFamily.taskText,
                                               fontWeight: 500,
                                               fontSize: '0.75rem',
                                               whiteSpace: 'nowrap',
@@ -1494,7 +1499,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: colorFamily.project,
+                                              bgcolor: colorFamily.taskText,
                                               borderRadius: '0 4px 4px 0',
                                             }}
                                           />
@@ -1595,21 +1600,19 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               ? `${dragState.currentWidth}px` 
                                               : barPosition.width,
                                             height: UNIFIED_BAR_HEIGHT,
-                                            bgcolor: `${colorFamily.project}18`,
-                                            borderLeft: `3px solid ${colorFamily.project}`,
+                                            bgcolor: colorFamily.task,
                                             borderRadius: '4px',
-                                            boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
+                                            boxShadow: '0 1px 2px rgba(0,0,0,0.08)',
                                             cursor: dragState.isDragging ? 'grabbing' : 'grab',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            pl: 1.5,
-                                            pr: 1,
+                                            px: 1.5,
                                             overflow: 'hidden',
                                             zIndex: dragState.isDragging && dragState.wp?.wp_uuid === wp.wp_uuid ? 100 : 2,
                                             transition: dragState.isDragging ? 'none' : 'transform 0.15s ease, box-shadow 0.15s ease',
                                             '&:hover': {
                                               transform: 'translateY(-50%) translateY(-1px)',
-                                              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                              boxShadow: '0 2px 4px rgba(0,0,0,0.12)',
                                               '& .resize-handle': { opacity: 1 },
                                             },
                                           }}
@@ -1628,14 +1631,14 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: colorFamily.project,
+                                              bgcolor: colorFamily.taskText,
                                               borderRadius: '4px 0 0 4px',
                                             }}
                                           />
                                           <Typography
                                             variant="caption"
                                             sx={{
-                                              color: colorFamily.project,
+                                              color: colorFamily.taskText,
                                               fontWeight: 500,
                                               fontSize: '0.75rem',
                                               whiteSpace: 'nowrap',
@@ -1660,7 +1663,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
                                               height: '100%',
                                               cursor: 'ew-resize',
                                               opacity: 0,
-                                              bgcolor: colorFamily.project,
+                                              bgcolor: colorFamily.taskText,
                                               borderRadius: '0 4px 4px 0',
                                             }}
                                           />
