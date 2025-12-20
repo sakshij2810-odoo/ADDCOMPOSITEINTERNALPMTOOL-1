@@ -160,10 +160,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       const [projectsRes, groupsRes, wpRes] = await Promise.all([
         openProjectService.getProjects({ status: 'active', page: 1, per_page: 100 }),
         openProjectService.getWorkPackageGroups({ page: 1, per_page: 100 }),
-        openProjectService.getWorkPackages({
-          page: 1,
-          per_page: 500,
-          filters: { status: 'open' },
+        openProjectService.getAllWorkPackages({
+          limit: 500,
+          offset: 0,
+          view_type: 'all_open',
         }),
       ]);
 
