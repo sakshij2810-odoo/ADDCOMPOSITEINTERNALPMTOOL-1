@@ -130,14 +130,6 @@ export const openProjectRoutes = [
       </Suspense>
     ),
   },
-  {
-    path: main_app_routes.app.openProjects.workpackages.AllWorkPackages,
-    element: (
-      <Suspense fallback={<LoadingScreen />}>
-        <WorkPackagesView viewType="all_open" />
-      </Suspense>
-    ),
-  },
 
   {
     path: main_app_routes.app.openProjects.workpackages.RecentlyCreatedWorkPackages,
