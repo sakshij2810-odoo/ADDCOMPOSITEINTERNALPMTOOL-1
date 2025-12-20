@@ -270,6 +270,7 @@ const DEFAULT_MODULES = [
   { module_name: 'OpenProject', submodule_name: 'Projects', table_name: 'OP_PROJECTS', module_key: 'OPENPROJECT_PROJECTS' },
   { module_name: 'OpenProject', submodule_name: 'Work Packages', table_name: 'OP_WORK_PACKAGES', module_key: 'OPENPROJECT_WORK_PACKAGES' },
   { module_name: 'OpenProject', submodule_name: 'Gantt Charts', table_name: 'OP_WORK_PACKAGES', module_key: 'OPENPROJECT_GANTT' },
+  { module_name: 'OpenProject', submodule_name: 'Main Table', table_name: 'OP_WORK_PACKAGES', module_key: 'OPENPROJECT_MAIN_TABLE' },
   { module_name: 'OpenProject', submodule_name: 'Team Planner', table_name: 'OP_WORK_PACKAGES', module_key: 'OPENPROJECT_TEAM_PLANNER' },
   { module_name: 'OpenProject', submodule_name: 'Boards', table_name: 'OP_BOARDS', module_key: 'OPENPROJECT_BOARDS' },
   { module_name: 'OpenProject', submodule_name: 'Time & Costs', table_name: 'OP_TIME_ENTRIES', module_key: 'OPENPROJECT_TIME_COSTS' },
