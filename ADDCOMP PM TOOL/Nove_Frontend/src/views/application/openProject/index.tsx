@@ -60,6 +60,12 @@ const WorkPackageGroupsView = lazy(() =>
   }))
 );
 
+const MainTableView = lazy(() =>
+  import('./main-table/MainTableView').then((module) => ({
+    default: module.MainTableView,
+  }))
+);
+
 export const openProjectRoutes = [
   // All Projects (default view)
   {
@@ -203,6 +209,24 @@ export const openProjectRoutes = [
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <MilestonesView />
+      </Suspense>
+    ),
+  },
+
+  // Main Table routes
+  {
+    path: main_app_routes.app.openProjects.mainTable.root,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <MainTableView viewType="all_open" />
+      </Suspense>
+    ),
+  },
+  {
+    path: main_app_routes.app.openProjects.mainTable.AllOpen,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <MainTableView viewType="all_open" />
       </Suspense>
     ),
   },

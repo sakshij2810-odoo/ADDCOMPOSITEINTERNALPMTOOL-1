@@ -107,6 +107,11 @@ export const main_app_routes = {
         Milestones: `${ROOTS.MAIN}/gantt/milestones`,
       },
 
+      mainTable: {
+        root: `${ROOTS.MAIN}/main-table`,
+        AllOpen: `${ROOTS.MAIN}/main-table/all-open`,
+      },
+
       detail: `${ROOTS.MAIN}/openProjects/:uuid`,
 
       // Global navigation (all projects)

@@ -325,6 +325,20 @@ export const appNavbarMenuData: INavbarMenu[] = [
       },
 
       {
+        title: 'Main Table',
+        icon: ICONS.kanban,
+        path: main_app_routes.app.openProjects.mainTable.root,
+        modules: [MODULE_KEYS.OPENPROJECT_MAIN_TABLE],
+        children: [
+          {
+            title: 'All Open',
+            path: main_app_routes.app.openProjects.mainTable.AllOpen,
+            modules: [MODULE_KEYS.OPENPROJECT_MAIN_TABLE],
+          },
+        ],
+      },
+
+      {
         title: 'Boards',
         icon: ICONS.projects,
         path: main_app_routes.app.openProjects.board,
