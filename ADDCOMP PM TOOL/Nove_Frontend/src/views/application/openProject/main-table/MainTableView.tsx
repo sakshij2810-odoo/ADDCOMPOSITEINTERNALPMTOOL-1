@@ -363,11 +363,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   );
 
   const renderTaskRow = (task: WorkPackage, groupColor: string, hasSubitems = false, subitemCount = 0) => {
-    const isExpanded = expandedWorkPackages.has(task.uuid);
+    const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+    const isExpanded = expandedWorkPackages.has(taskId);
 
     return (
       <Box
-        key={task.uuid}
+        key={taskId}
         sx={{
           display: 'grid',
           gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
@@ -388,7 +389,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
           {hasSubitems ? (
-            <IconButton size="small" onClick={() => toggleWorkPackage(task.uuid)} sx={{ color: colors.textMuted, p: 0.25 }}>
+            <IconButton size="small" onClick={() => toggleWorkPackage(taskId)} sx={{ color: colors.textMuted, p: 0.25 }}>
               {isExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
             </IconButton>
           ) : (
@@ -547,9 +548,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     );
   };
 
-  const renderSubitemRow = (task: WorkPackage, groupColor: string, isLast: boolean) => (
+  const renderSubitemRow = (task: WorkPackage, groupColor: string, isLast: boolean) => {
+    const subitemId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+    return (
     <Box
-      key={task.uuid}
+      key={subitemId}
       sx={{
         display: 'flex',
         alignItems: 'stretch',
@@ -645,6 +648,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       </Box>
     </Box>
   );
+  };
 
   const renderAddSubitemRow = (groupColor: string) => (
     <Box
@@ -764,9 +768,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
   const renderWorkPackageGroupView = () => {
     const wpGroupsWithTasks = workPackageGroups.map((group, index) => {
-      const tasks = filteredWorkPackages.filter((wp) => wp.work_package_group_uuid === group.uuid);
+      const groupUuid = (group as any).group_uuid || (group as any).uuid;
+      const tasks = filteredWorkPackages.filter((wp) => wp.work_package_group_uuid === groupUuid);
       return {
         ...group,
+        uuid: groupUuid,
         tasks,
         color: group.color || GROUP_COLORS[index % GROUP_COLORS.length],
       };
@@ -818,12 +824,13 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               <Collapse in={isExpanded}>
                 {renderColumnHeader()}
                 {group.tasks.map((task) => {
-                  const subTasks = filteredWorkPackages.filter((wp) => wp.parent_uuid === task.uuid);
+                  const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+                  const subTasks = filteredWorkPackages.filter((wp) => wp.parent_id === task.id);
                   const hasSubitems = subTasks.length > 0;
-                  const taskIsExpanded = expandedWorkPackages.has(task.uuid);
+                  const taskIsExpanded = expandedWorkPackages.has(taskId);
 
                   return (
-                    <React.Fragment key={task.uuid}>
+                    <React.Fragment key={taskId}>
                       {renderTaskRow(task, group.color, hasSubitems, subTasks.length)}
                       {hasSubitems && (
                         <Collapse in={taskIsExpanded}>
@@ -886,7 +893,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
   const renderProjectHierarchyView = () => {
     const projectsWithData = projects.map((project, projectIndex) => {
-      const projectTasks = filteredWorkPackages.filter((wp) => wp.project_uuid === project.uuid);
+      const projectUuid = (project as any).project_uuid || (project as any).uuid;
+      const projectTasks = filteredWorkPackages.filter((wp) => wp.project_uuid === projectUuid);
       const projectColor = GROUP_COLORS[projectIndex % GROUP_COLORS.length];
 
       const wpGroupMap = new Map<string, { group: WorkPackageGroup | null; tasks: WorkPackage[] }>();
@@ -894,7 +902,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       projectTasks.forEach((wp) => {
         const groupId = wp.work_package_group_uuid || 'ungrouped';
         if (!wpGroupMap.has(groupId)) {
-          const group = workPackageGroups.find((g) => g.uuid === groupId) || null;
+          const group = workPackageGroups.find((g) => {
+            const gUuid = (g as any).group_uuid || (g as any).uuid;
+            return gUuid === groupId;
+          }) || null;
           wpGroupMap.set(groupId, { group, tasks: [] });
         }
         wpGroupMap.get(groupId)!.tasks.push(wp);
@@ -902,6 +913,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
       return {
         ...project,
+        uuid: projectUuid,
         color: projectColor,
         wpGroups: Array.from(wpGroupMap.entries()).map(([id, data], idx) => ({
           id,
@@ -993,12 +1005,13 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                     <Box sx={{ ml: 4, borderLeft: `4px solid ${project.color}` }}>
                       {renderColumnHeader()}
                       {wpGroup.tasks.map((task, taskIdx) => {
-                        const subTasks = filteredWorkPackages.filter((wp) => wp.parent_uuid === task.uuid);
+                        const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+                        const subTasks = filteredWorkPackages.filter((wp) => wp.parent_id === task.id);
                         const hasSubitems = subTasks.length > 0;
-                        const taskIsExpanded = expandedWorkPackages.has(task.uuid);
+                        const taskIsExpanded = expandedWorkPackages.has(taskId);
 
                         return (
-                          <React.Fragment key={task.uuid}>
+                          <React.Fragment key={taskId}>
                             {renderTaskRow(task, wpGroup.color, hasSubitems, subTasks.length)}
                             {hasSubitems && (
                               <Collapse in={taskIsExpanded}>
