@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   Box,
   Typography,
@@ -15,7 +15,15 @@ import {
   Menu,
   MenuItem,
   useTheme,
+  Popover,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  ClickAwayListener,
 } from '@mui/material';
+import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import {
   Add as AddIcon,
   Search as SearchIcon,
@@ -32,6 +40,9 @@ import {
   Folder as FolderIcon,
   Assignment as AssignmentIcon,
   CheckCircle as StatusIcon,
+  FiberManualRecord as DotIcon,
+  Check as CheckIcon,
+  Close as CloseIcon,
 } from '@mui/icons-material';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { main_app_routes } from 'src/routes/paths';
@@ -40,6 +51,7 @@ import {
   WorkPackage,
   Project,
   WorkPackageGroup,
+  ProjectMember,
 } from 'src/services/openProjectService';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import '@vibe/core/tokens';
@@ -121,6 +133,30 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [searchQuery, setSearchQuery] = useState('');
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('status');
   const [groupByAnchor, setGroupByAnchor] = useState<null | HTMLElement>(null);
+  
+  // Inline add task/work package state
+  const [addingTaskInGroup, setAddingTaskInGroup] = useState<string | null>(null);
+  const [addingWPInProject, setAddingWPInProject] = useState<string | null>(null);
+  const [newTaskName, setNewTaskName] = useState('');
+  const [newWPName, setNewWPName] = useState('');
+  const [isCreatingTask, setIsCreatingTask] = useState(false);
+  const [isCreatingWP, setIsCreatingWP] = useState(false);
+  
+  // Popover state for editable columns
+  const [ownerPopoverAnchor, setOwnerPopoverAnchor] = useState<HTMLElement | null>(null);
+  const [collaboratorPopoverAnchor, setCollaboratorPopoverAnchor] = useState<HTMLElement | null>(null);
+  const [statusPopoverAnchor, setStatusPopoverAnchor] = useState<HTMLElement | null>(null);
+  const [priorityPopoverAnchor, setPriorityPopoverAnchor] = useState<HTMLElement | null>(null);
+  const [datePickerAnchor, setDatePickerAnchor] = useState<HTMLElement | null>(null);
+  const [selectedTask, setSelectedTask] = useState<WorkPackage | null>(null);
+  const [projectMembers, setProjectMembers] = useState<ProjectMember[]>([]);
+  const [allUsers, setAllUsers] = useState<any[]>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
+  const [statuses, setStatuses] = useState<{ id: number; name: string; color?: string }[]>([]);
+  const [priorities, setPriorities] = useState<{ id: number; name: string; color?: string }[]>([]);
+  const [datePickerType, setDatePickerType] = useState<'start' | 'due'>('start');
+  const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
+  const [selectedDueDate, setSelectedDueDate] = useState<Date | null>(null);
 
   const colors = useMemo(() => ({
     background: isDark ? '#1a1d21' : '#f6f7fb',
@@ -267,6 +303,243 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       else next.add(groupId);
       return next;
     });
+  };
+
+  // Fetch project members for owner popover
+  const fetchProjectMembers = async (projectUuid: string) => {
+    setLoadingMembers(true);
+    try {
+      const response = await openProjectService.getProjectMembers(projectUuid);
+      if (response.success && response.data) {
+        setProjectMembers(response.data);
+      }
+    } catch (err) {
+      console.error('Error fetching project members:', err);
+    } finally {
+      setLoadingMembers(false);
+    }
+  };
+
+  // Fetch all users for collaborator popover
+  const fetchAllUsers = async () => {
+    setLoadingMembers(true);
+    try {
+      const response = await openProjectService.getUsers?.();
+      if (response?.success && response?.data) {
+        setAllUsers(response.data);
+      }
+    } catch (err) {
+      console.error('Error fetching users:', err);
+    } finally {
+      setLoadingMembers(false);
+    }
+  };
+
+  // Fetch statuses
+  const fetchStatuses = async () => {
+    try {
+      const response = await openProjectService.getStatuses();
+      if (response.success && response.data) {
+        setStatuses(response.data);
+      }
+    } catch (err) {
+      console.error('Error fetching statuses:', err);
+    }
+  };
+
+  // Fetch priorities
+  const fetchPriorities = async () => {
+    try {
+      const response = await openProjectService.getPriorities();
+      if (response.success && response.data) {
+        setPriorities(response.data);
+      }
+    } catch (err) {
+      console.error('Error fetching priorities:', err);
+    }
+  };
+
+  // Handle add task inline
+  const handleAddTaskClick = (groupId: string) => {
+    setAddingTaskInGroup(groupId);
+    setNewTaskName('');
+  };
+
+  // Handle add work package inline
+  const handleAddWPClick = (projectUuid: string) => {
+    setAddingWPInProject(projectUuid);
+    setNewWPName('');
+  };
+
+  // Create new task
+  const handleCreateTask = async (projectUuid: string, groupUuid?: string) => {
+    if (!newTaskName.trim()) return;
+    setIsCreatingTask(true);
+    try {
+      await openProjectService.createWorkPackage(projectUuid, {
+        subject: newTaskName.trim(),
+        type_id: 1, // Default task type
+      });
+      // Refresh data
+      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+      if (wpResponse.success && wpResponse.data) {
+        setWorkPackages(wpResponse.data);
+      }
+      setAddingTaskInGroup(null);
+      setNewTaskName('');
+    } catch (err) {
+      console.error('Error creating task:', err);
+    } finally {
+      setIsCreatingTask(false);
+    }
+  };
+
+  // Create new work package group
+  const handleCreateWorkPackageGroup = async (projectUuid: string) => {
+    if (!newWPName.trim()) return;
+    setIsCreatingWP(true);
+    try {
+      await openProjectService.createWorkPackageGroup({
+        project_uuid: projectUuid,
+        name: newWPName.trim(),
+      });
+      // Refresh work package groups
+      const wpGroupsResponse = await openProjectService.getWorkPackageGroups();
+      if (wpGroupsResponse.success && wpGroupsResponse.data) {
+        setWorkPackageGroups(wpGroupsResponse.data);
+      }
+      setAddingWPInProject(null);
+      setNewWPName('');
+    } catch (err) {
+      console.error('Error creating work package group:', err);
+    } finally {
+      setIsCreatingWP(false);
+    }
+  };
+
+  // Handle owner click
+  const handleOwnerClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
+    event.stopPropagation();
+    setSelectedTask(task);
+    setOwnerPopoverAnchor(event.currentTarget);
+    if (task.project_uuid) {
+      fetchProjectMembers(task.project_uuid);
+    }
+  };
+
+  // Handle collaborator click
+  const handleCollaboratorClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
+    event.stopPropagation();
+    setSelectedTask(task);
+    setCollaboratorPopoverAnchor(event.currentTarget);
+    fetchAllUsers();
+  };
+
+  // Handle status click
+  const handleStatusClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
+    event.stopPropagation();
+    setSelectedTask(task);
+    setStatusPopoverAnchor(event.currentTarget);
+    if (statuses.length === 0) fetchStatuses();
+  };
+
+  // Handle priority click
+  const handlePriorityClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
+    event.stopPropagation();
+    setSelectedTask(task);
+    setPriorityPopoverAnchor(event.currentTarget);
+    if (priorities.length === 0) fetchPriorities();
+  };
+
+  // Handle timeline/duration click
+  const handleTimelineClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage, type: 'start' | 'due') => {
+    event.stopPropagation();
+    setSelectedTask(task);
+    setDatePickerType(type);
+    setSelectedStartDate(task.start_date ? new Date(task.start_date) : null);
+    setSelectedDueDate(task.due_date ? new Date(task.due_date) : null);
+    setDatePickerAnchor(event.currentTarget);
+  };
+
+  // Update task owner
+  const handleUpdateOwner = async (member: ProjectMember) => {
+    if (!selectedTask) return;
+    try {
+      const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
+      await openProjectService.updateWorkPackage(wpUuid, {
+        assigned_to_uuid: member.user_uuid,
+      });
+      // Refresh data
+      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+      if (wpResponse.success && wpResponse.data) {
+        setWorkPackages(wpResponse.data);
+      }
+    } catch (err) {
+      console.error('Error updating owner:', err);
+    }
+    setOwnerPopoverAnchor(null);
+    setSelectedTask(null);
+  };
+
+  // Update task status
+  const handleUpdateStatus = async (statusId: number, statusName: string) => {
+    if (!selectedTask) return;
+    try {
+      const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
+      await openProjectService.updateWorkPackage(wpUuid, {
+        status_id: statusId,
+      });
+      // Refresh data
+      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+      if (wpResponse.success && wpResponse.data) {
+        setWorkPackages(wpResponse.data);
+      }
+    } catch (err) {
+      console.error('Error updating status:', err);
+    }
+    setStatusPopoverAnchor(null);
+    setSelectedTask(null);
+  };
+
+  // Update task priority
+  const handleUpdatePriority = async (priorityId: number, priorityName: string) => {
+    if (!selectedTask) return;
+    try {
+      const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
+      await openProjectService.updateWorkPackage(wpUuid, {
+        priority_id: priorityId,
+      });
+      // Refresh data
+      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+      if (wpResponse.success && wpResponse.data) {
+        setWorkPackages(wpResponse.data);
+      }
+    } catch (err) {
+      console.error('Error updating priority:', err);
+    }
+    setPriorityPopoverAnchor(null);
+    setSelectedTask(null);
+  };
+
+  // Update task dates
+  const handleUpdateDates = async () => {
+    if (!selectedTask) return;
+    try {
+      const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
+      await openProjectService.updateWorkPackage(wpUuid, {
+        start_date: selectedStartDate?.toISOString().split('T')[0],
+        due_date: selectedDueDate?.toISOString().split('T')[0],
+      });
+      // Refresh data
+      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+      if (wpResponse.success && wpResponse.data) {
+        setWorkPackages(wpResponse.data);
+      }
+    } catch (err) {
+      console.error('Error updating dates:', err);
+    }
+    setDatePickerAnchor(null);
+    setSelectedTask(null);
   };
 
   const CurvedConnector = ({ isLast, color }: { isLast: boolean; color: string }) => (
@@ -430,9 +703,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </IconButton>
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        {/* Owner Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }} onClick={(e) => handleOwnerClick(e, task)}>
           {task.assigned_to_name ? (
-            <Tooltip title={task.assigned_to_name} arrow>
+            <Tooltip title={`${task.assigned_to_name} (click to change)`} arrow>
               <Avatar
                 src={getEmployeePhoto(task.assigned_to_photo || task.assigned_to_name)}
                 sx={{
@@ -441,6 +715,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                   fontSize: '0.75rem',
                   bgcolor: stringToColor(task.assigned_to_name),
                   border: `2px solid ${colors.rowBg}`,
+                  cursor: 'pointer',
+                  '&:hover': { boxShadow: '0 0 0 2px #0073ea' },
                 }}
               >
                 {task.assigned_to_name.charAt(0).toUpperCase()}
@@ -448,22 +724,24 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             </Tooltip>
           ) : (
             <Tooltip title="Assign owner" arrow>
-              <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}`, cursor: 'pointer' }}>
+              <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}`, cursor: 'pointer', '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } }}>
                 <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
               </Avatar>
             </Tooltip>
           )}
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        {/* Collaborators Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }} onClick={(e) => handleCollaboratorClick(e, task)}>
           <Tooltip title="Add collaborators" arrow>
-            <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}`, cursor: 'pointer' }}>
+            <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}`, cursor: 'pointer', '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } }}>
               <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
             </Avatar>
           </Tooltip>
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>
+        {/* Status Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }} onClick={(e) => handleStatusClick(e, task)}>
           <Box
             sx={{
               bgcolor: getStatusColor(task.status_name || ''),
@@ -476,19 +754,23 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               fontWeight: 500,
               width: '100%',
               cursor: 'pointer',
-              transition: 'opacity 0.15s',
-              '&:hover': { opacity: 0.85 },
+              transition: 'all 0.15s',
+              '&:hover': { opacity: 0.85, transform: 'scale(1.02)' },
             }}
           >
             {task.status_name || 'New'}
           </Box>
         </Box>
 
-        <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center' }}>
-          {calculateDuration(task.start_date, task.due_date)}
-        </Typography>
+        {/* Duration Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} onClick={(e) => handleTimelineClick(e, task, 'start')}>
+          <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center', '&:hover': { color: '#0073ea' } }}>
+            {calculateDuration(task.start_date, task.due_date)}
+          </Typography>
+        </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>
+        {/* Timeline Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5, cursor: 'pointer' }} onClick={(e) => handleTimelineClick(e, task, 'due')}>
           {task.start_date || task.due_date ? (
             <Box
               sx={{
@@ -499,6 +781,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 px: 1,
                 py: 0.25,
                 borderRadius: '4px',
+                transition: 'all 0.15s',
+                '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)' },
               }}
             >
               <Box
@@ -514,11 +798,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               </Typography>
             </Box>
           ) : (
-            <Typography sx={{ color: colors.textMuted, fontSize: '0.75rem' }}>-</Typography>
+            <Box sx={{ px: 1, py: 0.25, borderRadius: '4px', '&:hover': { bgcolor: 'rgba(0,115,234,0.1)' } }}>
+              <Typography sx={{ color: colors.textMuted, fontSize: '0.75rem' }}>Set dates</Typography>
+            </Box>
           )}
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>
+        {/* Priority Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }} onClick={(e) => handlePriorityClick(e, task)}>
           <Box
             sx={{
               bgcolor: getPriorityColor(task.priority_name),
@@ -531,8 +818,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               fontWeight: 500,
               width: '100%',
               cursor: 'pointer',
-              transition: 'opacity 0.15s',
-              '&:hover': { opacity: 0.85 },
+              transition: 'all 0.15s',
+              '&:hover': { opacity: 0.85, transform: 'scale(1.02)' },
             }}
           >
             {task.priority_name || 'Normal'}
@@ -680,25 +967,188 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     </Box>
   );
 
-  const renderAddTaskRow = (groupColor: string) => (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        p: 1.25,
-        pl: 2,
-        bgcolor: colors.rowBg,
-        borderLeft: `3px solid ${groupColor}`,
-        cursor: 'pointer',
-        transition: 'background-color 0.15s',
-        '&:hover': { bgcolor: colors.rowHover },
-      }}
-    >
-      <AddIcon sx={{ color: colors.textMuted, fontSize: 16 }} />
-      <Typography sx={{ color: colors.textMuted, fontSize: '0.875rem' }}>Add task</Typography>
-    </Box>
-  );
+  const renderAddTaskRow = (groupId: string, groupColor: string, projectUuid: string) => {
+    const isAdding = addingTaskInGroup === groupId;
+    
+    if (isAdding) {
+      return (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+            alignItems: 'center',
+            bgcolor: colors.rowBg,
+            borderBottom: `1px solid ${colors.border}`,
+            borderLeft: `3px solid ${groupColor}`,
+            py: 0.5,
+            px: 1,
+            minHeight: 40,
+          }}
+        >
+          <Box />
+          <Box />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1 }}>
+            <TextField
+              autoFocus
+              size="small"
+              placeholder="Enter task name..."
+              value={newTaskName}
+              onChange={(e) => setNewTaskName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && newTaskName.trim()) {
+                  handleCreateTask(projectUuid, groupId);
+                } else if (e.key === 'Escape') {
+                  setAddingTaskInGroup(null);
+                  setNewTaskName('');
+                }
+              }}
+              disabled={isCreatingTask}
+              sx={{
+                flex: 1,
+                '& .MuiInputBase-root': {
+                  bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)',
+                  border: `1px solid ${isDark ? '#4a4e59' : '#dfe1e6'}`,
+                  borderRadius: '4px',
+                  fontSize: '0.875rem',
+                },
+                '& .MuiInputBase-input': {
+                  color: colors.text,
+                  py: 0.75,
+                  px: 1,
+                },
+              }}
+            />
+            <IconButton 
+              size="small" 
+              onClick={() => handleCreateTask(projectUuid, groupId)}
+              disabled={!newTaskName.trim() || isCreatingTask}
+              sx={{ color: '#00c875', p: 0.5 }}
+            >
+              {isCreatingTask ? <CircularProgress size={16} /> : <CheckIcon sx={{ fontSize: 18 }} />}
+            </IconButton>
+            <IconButton 
+              size="small" 
+              onClick={() => { setAddingTaskInGroup(null); setNewTaskName(''); }}
+              sx={{ color: colors.textMuted, p: 0.5 }}
+            >
+              <CloseIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Box>
+          <Box /><Box /><Box /><Box /><Box /><Box /><Box />
+        </Box>
+      );
+    }
+
+    return (
+      <Box
+        onClick={() => handleAddTaskClick(groupId)}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          p: 1.25,
+          pl: 2,
+          bgcolor: colors.rowBg,
+          borderLeft: `3px solid ${groupColor}`,
+          cursor: 'pointer',
+          transition: 'background-color 0.15s',
+          '&:hover': { bgcolor: colors.rowHover },
+        }}
+      >
+        <AddIcon sx={{ color: colors.textMuted, fontSize: 16 }} />
+        <Typography sx={{ color: colors.textMuted, fontSize: '0.875rem' }}>Add task</Typography>
+      </Box>
+    );
+  };
+
+  const renderAddWorkPackageRow = (projectUuid: string, projectColor: string) => {
+    const isAdding = addingWPInProject === projectUuid;
+    
+    if (isAdding) {
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            p: 1,
+            pl: 4,
+            bgcolor: colors.rowBg,
+            borderLeft: `4px solid ${projectColor}`,
+          }}
+        >
+          <Box sx={{ width: 12, height: 12, borderRadius: '2px', bgcolor: projectColor }} />
+          <TextField
+            autoFocus
+            size="small"
+            placeholder="Enter work package name..."
+            value={newWPName}
+            onChange={(e) => setNewWPName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && newWPName.trim()) {
+                handleCreateWorkPackageGroup(projectUuid);
+              } else if (e.key === 'Escape') {
+                setAddingWPInProject(null);
+                setNewWPName('');
+              }
+            }}
+            disabled={isCreatingWP}
+            sx={{
+              flex: 1,
+              maxWidth: 300,
+              '& .MuiInputBase-root': {
+                bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)',
+                border: `1px solid ${isDark ? '#4a4e59' : '#dfe1e6'}`,
+                borderRadius: '4px',
+                fontSize: '0.875rem',
+              },
+              '& .MuiInputBase-input': {
+                color: colors.text,
+                py: 0.5,
+                px: 1,
+              },
+            }}
+          />
+          <IconButton 
+            size="small" 
+            onClick={() => handleCreateWorkPackageGroup(projectUuid)}
+            disabled={!newWPName.trim() || isCreatingWP}
+            sx={{ color: '#00c875', p: 0.5 }}
+          >
+            {isCreatingWP ? <CircularProgress size={16} /> : <CheckIcon sx={{ fontSize: 18 }} />}
+          </IconButton>
+          <IconButton 
+            size="small" 
+            onClick={() => { setAddingWPInProject(null); setNewWPName(''); }}
+            sx={{ color: colors.textMuted, p: 0.5 }}
+          >
+            <CloseIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </Box>
+      );
+    }
+
+    return (
+      <Box
+        onClick={() => handleAddWPClick(projectUuid)}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          p: 1,
+          pl: 4,
+          bgcolor: colors.rowBg,
+          borderLeft: `4px solid ${projectColor}`,
+          cursor: 'pointer',
+          transition: 'background-color 0.15s',
+          '&:hover': { bgcolor: colors.rowHover },
+        }}
+      >
+        <AddIcon sx={{ color: colors.textMuted, fontSize: 16 }} />
+        <Typography sx={{ color: colors.textMuted, fontSize: '0.875rem' }}>Add work package</Typography>
+      </Box>
+    );
+  };
 
   const renderStatusGroupView = () => {
     const statusMap = new Map<string, WorkPackage[]>();
@@ -759,7 +1209,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           <Collapse in={isExpanded}>
             {renderColumnHeader()}
             {tasks.map((task) => renderTaskRow(task, groupColor))}
-            {renderAddTaskRow(groupColor)}
+            {renderAddTaskRow(`status-${status}`, groupColor, tasks[0]?.project_uuid || projects[0]?.project_uuid || '')}
           </Collapse>
         </Box>
       );
@@ -841,7 +1291,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                     </React.Fragment>
                   );
                 })}
-                {renderAddTaskRow(group.color)}
+                {renderAddTaskRow(group.uuid, group.color, group.project_uuid || '')}
               </Collapse>
             </Box>
           );
@@ -883,7 +1333,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             <Collapse in={expandedStatusGroups.has('ungrouped')}>
               {renderColumnHeader()}
               {ungroupedTasks.map((task) => renderTaskRow(task, '#757575'))}
-              {renderAddTaskRow('#757575')}
+              {renderAddTaskRow('ungrouped', '#757575', ungroupedTasks[0]?.project_uuid || projects[0]?.project_uuid || '')}
             </Collapse>
           </Box>
         )}
@@ -969,13 +1419,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               return (
                 <Box key={wpGroup.id}>
                   <Box
-                    onClick={() => toggleProjectWPGroup(wpGroup.id)}
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: 1,
                       p: 1,
-                      pl: 4,
+                      pl: 2,
                       bgcolor: colors.rowBg,
                       borderLeft: `4px solid ${project.color}`,
                       cursor: 'pointer',
@@ -983,14 +1432,33 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                       '&:hover': { bgcolor: colors.rowHover },
                     }}
                   >
-                    <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
+                    {/* Checkbox for Work Package */}
+                    <input 
+                      type="checkbox" 
+                      onClick={(e) => e.stopPropagation()}
+                      style={{ width: 14, height: 14, accentColor: '#0073ea', cursor: 'pointer' }} 
+                    />
+                    <IconButton 
+                      size="small" 
+                      onClick={() => toggleProjectWPGroup(wpGroup.id)}
+                      sx={{ color: colors.textMuted, p: 0.25 }}
+                    >
                       {isWPGroupExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
                     </IconButton>
-                    <Box sx={{ width: 12, height: 12, borderRadius: '2px', bgcolor: wpGroup.color }} />
-                    <Typography sx={{ color: colors.text, fontSize: '0.9rem', fontWeight: 500 }}>{wpGroup.name}</Typography>
+                    <Box 
+                      sx={{ width: 12, height: 12, borderRadius: '2px', bgcolor: wpGroup.color }} 
+                      onClick={() => toggleProjectWPGroup(wpGroup.id)}
+                    />
+                    <Typography 
+                      onClick={() => toggleProjectWPGroup(wpGroup.id)}
+                      sx={{ color: colors.text, fontSize: '0.9rem', fontWeight: 500 }}
+                    >
+                      {wpGroup.name}
+                    </Typography>
                     <Chip
                       label={wpGroup.tasks.length}
                       size="small"
+                      onClick={() => toggleProjectWPGroup(wpGroup.id)}
                       sx={{
                         bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
                         color: colors.textSecondary,
@@ -1022,12 +1490,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                           </React.Fragment>
                         );
                       })}
-                      {renderAddTaskRow(wpGroup.color)}
+                      {renderAddTaskRow(wpGroup.id, wpGroup.color, project.uuid)}
                     </Box>
                   </Collapse>
                 </Box>
               );
             })}
+            {/* Add Work Package button */}
+            {renderAddWorkPackageRow(project.uuid, project.color)}
           </Collapse>
         </Box>
       );
@@ -1199,6 +1669,279 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           <Typography variant="body2">{searchQuery ? 'Try adjusting your search' : 'Create your first task to get started'}</Typography>
         </Box>
       )}
+
+      {/* Owner Popover */}
+      <Popover
+        open={Boolean(ownerPopoverAnchor)}
+        anchorEl={ownerPopoverAnchor}
+        onClose={() => { setOwnerPopoverAnchor(null); setSelectedTask(null); }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+        PaperProps={{
+          sx: {
+            bgcolor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: '8px',
+            width: 280,
+            maxHeight: 400,
+            boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.15)',
+          },
+        }}
+      >
+        <Box sx={{ p: 1.5, borderBottom: `1px solid ${colors.border}` }}>
+          <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem', mb: 1 }}>Assign Owner</Typography>
+          <TextField
+            size="small"
+            placeholder="Search members..."
+            fullWidth
+            sx={{
+              '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)', fontSize: '0.875rem' },
+              '& .MuiInputBase-input': { color: colors.text, py: 0.75 },
+            }}
+          />
+        </Box>
+        <List sx={{ maxHeight: 280, overflow: 'auto', py: 0.5 }}>
+          {loadingMembers ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}><CircularProgress size={24} /></Box>
+          ) : projectMembers.length === 0 ? (
+            <Typography sx={{ color: colors.textMuted, textAlign: 'center', py: 2, fontSize: '0.875rem' }}>No members found</Typography>
+          ) : (
+            projectMembers.map((member) => (
+              <ListItemButton
+                key={member.user_uuid}
+                onClick={() => handleUpdateOwner(member)}
+                sx={{ py: 1, '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
+              >
+                <Avatar
+                  src={member.photo}
+                  sx={{ width: 28, height: 28, mr: 1.5, bgcolor: stringToColor(member.user_name || '') }}
+                >
+                  {(member.user_name || '?').charAt(0).toUpperCase()}
+                </Avatar>
+                <ListItemText
+                  primary={member.user_name}
+                  primaryTypographyProps={{ sx: { color: colors.text, fontSize: '0.875rem' } }}
+                />
+                {selectedTask?.assigned_to_uuid === member.user_uuid && (
+                  <CheckIcon sx={{ color: '#00c875', fontSize: 18 }} />
+                )}
+              </ListItemButton>
+            ))
+          )}
+        </List>
+      </Popover>
+
+      {/* Collaborator Popover */}
+      <Popover
+        open={Boolean(collaboratorPopoverAnchor)}
+        anchorEl={collaboratorPopoverAnchor}
+        onClose={() => { setCollaboratorPopoverAnchor(null); setSelectedTask(null); }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+        PaperProps={{
+          sx: {
+            bgcolor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: '8px',
+            width: 280,
+            maxHeight: 400,
+            boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.15)',
+          },
+        }}
+      >
+        <Box sx={{ p: 1.5, borderBottom: `1px solid ${colors.border}` }}>
+          <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem', mb: 1 }}>Add Collaborators</Typography>
+          <TextField
+            size="small"
+            placeholder="Search users..."
+            fullWidth
+            sx={{
+              '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)', fontSize: '0.875rem' },
+              '& .MuiInputBase-input': { color: colors.text, py: 0.75 },
+            }}
+          />
+        </Box>
+        <List sx={{ maxHeight: 280, overflow: 'auto', py: 0.5 }}>
+          {loadingMembers ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}><CircularProgress size={24} /></Box>
+          ) : (
+            <Typography sx={{ color: colors.textMuted, textAlign: 'center', py: 2, fontSize: '0.875rem' }}>Select users to add as collaborators</Typography>
+          )}
+        </List>
+      </Popover>
+
+      {/* Status Popover */}
+      <Popover
+        open={Boolean(statusPopoverAnchor)}
+        anchorEl={statusPopoverAnchor}
+        onClose={() => { setStatusPopoverAnchor(null); setSelectedTask(null); }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+        PaperProps={{
+          sx: {
+            bgcolor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: '8px',
+            width: 220,
+            boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.15)',
+          },
+        }}
+      >
+        <Box sx={{ p: 1 }}>
+          <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', fontWeight: 500, px: 1, py: 0.5 }}>Change Status</Typography>
+          <List sx={{ py: 0.5 }}>
+            {statuses.map((status) => (
+              <ListItemButton
+                key={status.id}
+                onClick={() => handleUpdateStatus(status.id, status.name)}
+                sx={{ py: 0.75, borderRadius: '4px', '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
+              >
+                <Box
+                  sx={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    bgcolor: getStatusColor(status.name),
+                    mr: 1.5,
+                  }}
+                />
+                <ListItemText
+                  primary={status.name}
+                  primaryTypographyProps={{ sx: { color: colors.text, fontSize: '0.875rem' } }}
+                />
+                {selectedTask?.status_id === status.id && (
+                  <CheckIcon sx={{ color: '#00c875', fontSize: 16 }} />
+                )}
+              </ListItemButton>
+            ))}
+          </List>
+        </Box>
+      </Popover>
+
+      {/* Priority Popover */}
+      <Popover
+        open={Boolean(priorityPopoverAnchor)}
+        anchorEl={priorityPopoverAnchor}
+        onClose={() => { setPriorityPopoverAnchor(null); setSelectedTask(null); }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+        PaperProps={{
+          sx: {
+            bgcolor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: '8px',
+            width: 180,
+            boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.15)',
+          },
+        }}
+      >
+        <Box sx={{ p: 1 }}>
+          <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', fontWeight: 500, px: 1, py: 0.5 }}>Change Priority</Typography>
+          <List sx={{ py: 0.5 }}>
+            {priorities.map((priority) => (
+              <ListItemButton
+                key={priority.id}
+                onClick={() => handleUpdatePriority(priority.id, priority.name)}
+                sx={{ py: 0.75, borderRadius: '4px', '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
+              >
+                <Box
+                  sx={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    bgcolor: getPriorityColor(priority.name),
+                    mr: 1.5,
+                  }}
+                />
+                <ListItemText
+                  primary={priority.name}
+                  primaryTypographyProps={{ sx: { color: colors.text, fontSize: '0.875rem' } }}
+                />
+                {selectedTask?.priority_id === priority.id && (
+                  <CheckIcon sx={{ color: '#00c875', fontSize: 16 }} />
+                )}
+              </ListItemButton>
+            ))}
+          </List>
+        </Box>
+      </Popover>
+
+      {/* Date Picker Popover */}
+      <Popover
+        open={Boolean(datePickerAnchor)}
+        anchorEl={datePickerAnchor}
+        onClose={() => { setDatePickerAnchor(null); setSelectedTask(null); }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+        PaperProps={{
+          sx: {
+            bgcolor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: '8px',
+            p: 2,
+            boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.15)',
+          },
+        }}
+      >
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem' }}>Set Dates</Typography>
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <Box>
+                <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', mb: 0.5 }}>Start Date</Typography>
+                <DatePicker
+                  value={selectedStartDate}
+                  onChange={(date) => setSelectedStartDate(date)}
+                  slotProps={{
+                    textField: {
+                      size: 'small',
+                      sx: {
+                        width: 140,
+                        '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' },
+                        '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem' },
+                      },
+                    },
+                  }}
+                />
+              </Box>
+              <Box>
+                <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', mb: 0.5 }}>Due Date</Typography>
+                <DatePicker
+                  value={selectedDueDate}
+                  onChange={(date) => setSelectedDueDate(date)}
+                  slotProps={{
+                    textField: {
+                      size: 'small',
+                      sx: {
+                        width: 140,
+                        '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' },
+                        '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem' },
+                      },
+                    },
+                  }}
+                />
+              </Box>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+              <Button
+                size="small"
+                onClick={() => { setDatePickerAnchor(null); setSelectedTask(null); }}
+                sx={{ color: colors.textSecondary, textTransform: 'none' }}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="small"
+                variant="contained"
+                onClick={handleUpdateDates}
+                sx={{ bgcolor: '#0073ea', textTransform: 'none', '&:hover': { bgcolor: '#0060b9' } }}
+              >
+                Apply
+              </Button>
+            </Box>
+          </Box>
+        </LocalizationProvider>
+      </Popover>
     </Box>
   );
 };
