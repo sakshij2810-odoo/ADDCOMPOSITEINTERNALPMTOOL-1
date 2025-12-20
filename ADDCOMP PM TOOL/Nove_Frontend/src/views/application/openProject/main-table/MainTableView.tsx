@@ -546,44 +546,61 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     <Box
       sx={{
         position: 'relative',
-        width: 24,
+        width: 32,
         height: '100%',
-        minHeight: 40,
+        minHeight: 44,
+        ml: 1,
       }}
     >
+      {/* Vertical line from top to curve start */}
       <Box
         sx={{
           position: 'absolute',
-          left: 11,
+          left: 8,
           top: 0,
           width: 2,
-          height: isLast ? '50%' : '100%',
+          height: 'calc(50% - 8px)',
           bgcolor: color,
         }}
       />
+      {/* Curved corner using border-radius */}
       <Box
         sx={{
           position: 'absolute',
-          left: 11,
-          top: '50%',
-          width: 12,
+          left: 8,
+          top: 'calc(50% - 10px)',
+          width: 16,
+          height: 16,
+          borderLeft: `2px solid ${color}`,
+          borderBottom: `2px solid ${color}`,
+          borderBottomLeftRadius: '12px',
+          bgcolor: 'transparent',
+        }}
+      />
+      {/* Horizontal line extending from curve */}
+      <Box
+        sx={{
+          position: 'absolute',
+          left: 22,
+          top: 'calc(50% + 4px)',
+          width: 10,
           height: 2,
           bgcolor: color,
-          transform: 'translateY(-50%)',
         }}
       />
-      <Box
-        sx={{
-          position: 'absolute',
-          left: 7,
-          top: 'calc(50% - 4px)',
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          bgcolor: color,
-          border: `2px solid ${colors.rowBg}`,
-        }}
-      />
+      {/* Vertical line continuing down (only if not last) */}
+      {!isLast && (
+        <Box
+          sx={{
+            position: 'absolute',
+            left: 8,
+            top: 'calc(50% - 8px)',
+            width: 2,
+            height: 'calc(50% + 8px)',
+            bgcolor: color,
+          }}
+        />
+      )}
     </Box>
   );
 
@@ -849,7 +866,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         minHeight: 36,
       }}
     >
-      <CurvedConnector isLast={isLast} color={colors.connectorLine} />
+      <CurvedConnector isLast={isLast} color={groupColor || colors.connectorLine} />
 
       <Box
         sx={{
@@ -947,8 +964,29 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         minHeight: 32,
       }}
     >
-      <Box sx={{ width: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Box sx={{ width: 2, height: '50%', bgcolor: colors.connectorLine }} />
+      {/* End cap of the connector line */}
+      <Box sx={{ width: 32, ml: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
+        <Box 
+          sx={{ 
+            position: 'absolute',
+            left: 8,
+            top: 0,
+            width: 2, 
+            height: 'calc(50% + 1px)', 
+            bgcolor: groupColor || colors.connectorLine,
+          }} 
+        />
+        <Box 
+          sx={{ 
+            position: 'absolute',
+            left: 8,
+            top: 'calc(50% - 1px)',
+            width: 16,
+            height: 2, 
+            bgcolor: groupColor || colors.connectorLine,
+            borderBottomLeftRadius: '8px',
+          }} 
+        />
       </Box>
       <Box
         sx={{
@@ -961,7 +999,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           '&:hover': { bgcolor: colors.rowHover },
         }}
       >
-        <AddIcon sx={{ color: colors.textMuted, fontSize: 14 }} />
+        <AddIcon sx={{ color: groupColor || colors.textMuted, fontSize: 14 }} />
         <Typography sx={{ color: colors.textMuted, fontSize: '0.8rem' }}>Add subitem</Typography>
       </Box>
     </Box>
