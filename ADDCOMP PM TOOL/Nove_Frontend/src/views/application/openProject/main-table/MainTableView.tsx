@@ -22,8 +22,8 @@ import {
   ListItemText,
   ClickAwayListener,
 } from '@mui/material';
-import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { DatePicker } from '@mui/x-date-pickers';
+import dayjs, { Dayjs } from 'dayjs';
 import {
   Add as AddIcon,
   Search as SearchIcon,
@@ -155,8 +155,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [statuses, setStatuses] = useState<{ id: number; name: string; color?: string }[]>([]);
   const [priorities, setPriorities] = useState<{ id: number; name: string; color?: string }[]>([]);
   const [datePickerType, setDatePickerType] = useState<'start' | 'due'>('start');
-  const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
-  const [selectedDueDate, setSelectedDueDate] = useState<Date | null>(null);
+  const [selectedStartDate, setSelectedStartDate] = useState<Dayjs | null>(null);
+  const [selectedDueDate, setSelectedDueDate] = useState<Dayjs | null>(null);
 
   const colors = useMemo(() => ({
     background: isDark ? '#1a1d21' : '#f6f7fb',
@@ -456,8 +456,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     event.stopPropagation();
     setSelectedTask(task);
     setDatePickerType(type);
-    setSelectedStartDate(task.start_date ? new Date(task.start_date) : null);
-    setSelectedDueDate(task.due_date ? new Date(task.due_date) : null);
+    setSelectedStartDate(task.start_date ? dayjs(task.start_date) : null);
+    setSelectedDueDate(task.due_date ? dayjs(task.due_date) : null);
     setDatePickerAnchor(event.currentTarget);
   };
 
@@ -527,8 +527,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     try {
       const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
       await openProjectService.updateWorkPackage(wpUuid, {
-        start_date: selectedStartDate?.toISOString().split('T')[0],
-        due_date: selectedDueDate?.toISOString().split('T')[0],
+        start_date: selectedStartDate?.format('YYYY-MM-DD'),
+        due_date: selectedDueDate?.format('YYYY-MM-DD'),
       });
       // Refresh data
       const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
@@ -1883,64 +1883,62 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           },
         }}
       >
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem' }}>Set Dates</Typography>
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <Box>
-                <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', mb: 0.5 }}>Start Date</Typography>
-                <DatePicker
-                  value={selectedStartDate}
-                  onChange={(date) => setSelectedStartDate(date)}
-                  slotProps={{
-                    textField: {
-                      size: 'small',
-                      sx: {
-                        width: 140,
-                        '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' },
-                        '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem' },
-                      },
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem' }}>Set Dates</Typography>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Box>
+              <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', mb: 0.5 }}>Start Date</Typography>
+              <DatePicker
+                value={selectedStartDate}
+                onChange={(date) => setSelectedStartDate(date)}
+                slotProps={{
+                  textField: {
+                    size: 'small',
+                    sx: {
+                      width: 140,
+                      '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' },
+                      '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem' },
                     },
-                  }}
-                />
-              </Box>
-              <Box>
-                <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', mb: 0.5 }}>Due Date</Typography>
-                <DatePicker
-                  value={selectedDueDate}
-                  onChange={(date) => setSelectedDueDate(date)}
-                  slotProps={{
-                    textField: {
-                      size: 'small',
-                      sx: {
-                        width: 140,
-                        '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' },
-                        '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem' },
-                      },
-                    },
-                  }}
-                />
-              </Box>
+                  },
+                }}
+              />
             </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-              <Button
-                size="small"
-                onClick={() => { setDatePickerAnchor(null); setSelectedTask(null); }}
-                sx={{ color: colors.textSecondary, textTransform: 'none' }}
-              >
-                Cancel
-              </Button>
-              <Button
-                size="small"
-                variant="contained"
-                onClick={handleUpdateDates}
-                sx={{ bgcolor: '#0073ea', textTransform: 'none', '&:hover': { bgcolor: '#0060b9' } }}
-              >
-                Apply
-              </Button>
+            <Box>
+              <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', mb: 0.5 }}>Due Date</Typography>
+              <DatePicker
+                value={selectedDueDate}
+                onChange={(date) => setSelectedDueDate(date)}
+                slotProps={{
+                  textField: {
+                    size: 'small',
+                    sx: {
+                      width: 140,
+                      '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' },
+                      '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem' },
+                    },
+                  },
+                }}
+              />
             </Box>
           </Box>
-        </LocalizationProvider>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+            <Button
+              size="small"
+              onClick={() => { setDatePickerAnchor(null); setSelectedTask(null); }}
+              sx={{ color: colors.textSecondary, textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={handleUpdateDates}
+              sx={{ bgcolor: '#0073ea', textTransform: 'none', '&:hover': { bgcolor: '#0060b9' } }}
+            >
+              Apply
+            </Button>
+          </Box>
+        </Box>
       </Popover>
     </Box>
   );
