@@ -2362,7 +2362,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         
         {projectsWithData.map((project, projectIdx) => {
           const isProjectExpanded = expandedProjects.has(project.uuid);
-          const wpCount = project.wpGroups.reduce((acc: number, g: any) => acc + g.tasks.length, 0);
+          // Count only top-level Work Packages (those without a parent)
+          const wpCount = project.wpGroups.reduce((acc: number, g: any) => 
+            acc + g.tasks.filter((wp: WorkPackage) => !wp.parent_id).length, 0);
 
           return (
             <React.Fragment key={project.uuid}>
@@ -2385,12 +2387,16 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 {renderUniversalColumnHeader('workpackage', project.color)}
                 
                 {project.wpGroups.map((wpGroup: any, wpGroupIdx: number) => {
-                  return wpGroup.tasks.map((wp: WorkPackage, wpIdx: number) => {
+                  // Filter to only show TOP-LEVEL Work Packages (those without a parent)
+                  const topLevelWPs = wpGroup.tasks.filter((wp: WorkPackage) => !wp.parent_id);
+                  
+                  return topLevelWPs.map((wp: WorkPackage, wpIdx: number) => {
                     const wpId = (wp as any).wp_uuid || (wp as any).uuid || String(wp.id);
                     const isWPExpanded = expandedWorkPackages.has(wpId);
-                    const subTasks = filteredWorkPackages.filter((t) => t.parent_id === wp.id);
+                    // Get child Tasks (work packages that have this WP as parent)
+                    const subTasks = wpGroup.tasks.filter((t: WorkPackage) => t.parent_id === wp.id);
                     const hasSubTasks = subTasks.length > 0;
-                    const isLastWP = wpGroupIdx === project.wpGroups.length - 1 && wpIdx === wpGroup.tasks.length - 1;
+                    const isLastWP = wpGroupIdx === project.wpGroups.length - 1 && wpIdx === topLevelWPs.length - 1;
 
                     return (
                       <React.Fragment key={wpId}>
