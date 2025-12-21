@@ -1,0 +1,39 @@
+https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-router-dom.js?v=a83f8312:554:5)
+    at Provider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-redux.js?v=a83f8312:1075:3)
+    at _HelmetProvider (https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/node_modules/.vite/deps/react-helmet-async.js?v=a83f8312:624:5)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+chunk-GJBVD5LX.js?v=a83f8312:19413 Uncaught TypeError: Failed to fetch dynamically imported module: https://e02710ab-ceaa-4596-baf5-4f5a3471e25e-00-4czh38syv1xi.pike.replit.dev/src/views/application/openProject/gantt/GanttView.tsx
+SocketProvider.tsx:62 🧹 Cleaning up socket connection
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+y-webrtc.js?v=a83f8312:2661 WebSocket connection to 'wss://y-webrtc-eu.fly.dev/' failed: 
+﻿
+
+Press cmd i to turn on code suggestions. Press cmd x to disable code suggestions.
+cmd
+i
+ to turn on code suggestions. Don't show again
+
+MCP server
+Let your favourite coding agent debug your pages at runtime, using the Chrome DevTools MCP server.
+
+Improved trace sharing
+Optionally include resource content and script source maps in exported performance traces.
+
+Support for @starting-style
+Debug and identify CSS entry animations using the new adorner in the Elements panel.
