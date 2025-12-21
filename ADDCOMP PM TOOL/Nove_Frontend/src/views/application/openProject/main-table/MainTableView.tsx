@@ -320,7 +320,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     setLoadingMembers(true);
     try {
       const response = await axiosInstance.get('/api/v1/user/get-user');
-      if (response.data?.success && response.data?.data) {
+      if (response.data?.data && Array.isArray(response.data.data)) {
         setAllUsers(response.data.data);
       } else if (Array.isArray(response.data)) {
         setAllUsers(response.data);
@@ -496,7 +496,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const filteredMembers = useMemo(() => {
     if (!ownerSearchQuery) return projectMembers;
     return projectMembers.filter((m) => 
-      m.user_name?.toLowerCase().includes(ownerSearchQuery.toLowerCase())
+      (m.full_name || m.email || '')?.toLowerCase().includes(ownerSearchQuery.toLowerCase())
     );
   }, [projectMembers, ownerSearchQuery]);
 
@@ -504,7 +504,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const filteredUsers = useMemo(() => {
     if (!userSearchQuery) return allUsers;
     return allUsers.filter((u) => {
-      const name = u.user_name || u.first_name || u.name || '';
+      const name = u.full_name || u.first_name || u.name || u.email || '';
       return name.toLowerCase().includes(userSearchQuery.toLowerCase());
     });
   }, [allUsers, userSearchQuery]);
@@ -2819,12 +2819,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               >
                 <Avatar
                   src={member.photo}
-                  sx={{ width: 28, height: 28, mr: 1.5, bgcolor: stringToColor(member.user_name || '') }}
+                  sx={{ width: 28, height: 28, mr: 1.5, bgcolor: stringToColor(member.full_name || member.email || '') }}
                 >
-                  {(member.user_name || '?').charAt(0).toUpperCase()}
+                  {(member.full_name || member.email || '?').charAt(0).toUpperCase()}
                 </Avatar>
                 <ListItemText
-                  primary={member.user_name || member.first_name || 'Unknown'}
+                  primary={member.full_name || member.email || 'Unknown'}
                   primaryTypographyProps={{ 
                     sx: { 
                       color: colors.text, 
@@ -2885,7 +2885,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             <Typography sx={{ color: colors.textMuted, textAlign: 'center', py: 2, fontSize: '0.875rem' }}>No users found</Typography>
           ) : (
             filteredUsers.map((user) => {
-              const userName = user.user_name || user.first_name || user.name || 'Unknown';
+              const userName = user.full_name || user.first_name || user.name || user.email || 'Unknown';
               const userEmail = user.email || '';
               const userUuid = user.user_uuid || user.uuid || user.id;
               return (
