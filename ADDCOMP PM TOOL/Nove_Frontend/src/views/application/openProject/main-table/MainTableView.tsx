@@ -118,13 +118,16 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('project');
   const [groupByAnchor, setGroupByAnchor] = useState<null | HTMLElement>(null);
   
-  // Inline add task/work package state
+  // Inline add task/work package/project state
   const [addingTaskInGroup, setAddingTaskInGroup] = useState<string | null>(null);
   const [addingWPInProject, setAddingWPInProject] = useState<string | null>(null);
+  const [addingProject, setAddingProject] = useState(false);
   const [newTaskName, setNewTaskName] = useState('');
   const [newWPName, setNewWPName] = useState('');
+  const [newProjectName, setNewProjectName] = useState('');
   const [isCreatingTask, setIsCreatingTask] = useState(false);
   const [isCreatingWP, setIsCreatingWP] = useState(false);
+  const [isCreatingProject, setIsCreatingProject] = useState(false);
   
   // Popover state for editable columns
   const [ownerPopoverAnchor, setOwnerPopoverAnchor] = useState<HTMLElement | null>(null);
@@ -593,6 +596,30 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       console.error('Error creating work package group:', err);
     } finally {
       setIsCreatingWP(false);
+    }
+  };
+
+  // Create new project
+  const handleCreateProject = async () => {
+    if (!newProjectName.trim()) return;
+    setIsCreatingProject(true);
+    try {
+      await openProjectService.createProject({
+        name: newProjectName.trim(),
+        identifier: newProjectName.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''),
+        status: 'active',
+      });
+      // Refresh projects
+      const projectsResponse = await openProjectService.getProjects({ status: 'active' });
+      if (projectsResponse.success && projectsResponse.data) {
+        setProjects(projectsResponse.data);
+      }
+      setAddingProject(false);
+      setNewProjectName('');
+    } catch (err) {
+      console.error('Error creating project:', err);
+    } finally {
+      setIsCreatingProject(false);
     }
   };
 
@@ -1200,12 +1227,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             </Box>
           </Box>
 
-          {/* More Actions */}
-          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-            <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-              <MoreHorizIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </Box>
+          {/* Empty placeholder for grid alignment (removed more actions) */}
+          <Box />
         </Box>
       </Box>
     );
@@ -1695,11 +1718,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Box>
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-            <MoreHorizIcon sx={{ fontSize: 18 }} />
-          </IconButton>
-        </Box>
+        {/* Empty placeholder for grid alignment (removed more actions) */}
+        <Box />
       </Box>
     );
   };
@@ -1802,11 +1822,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           {task.due_date ? formatDate(task.due_date) : '-'}
         </Typography>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-            <MoreHorizIcon sx={{ fontSize: 16 }} />
-          </IconButton>
-        </Box>
+        {/* Empty placeholder for grid alignment (removed more actions) */}
+        <Box />
       </Box>
     </Box>
   );
@@ -2315,6 +2332,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
       const wpGroupMap = new Map<string, { group: WorkPackageGroup | null; tasks: WorkPackage[] }>();
 
+      // First, add all work package groups that belong to this project (even empty ones)
+      workPackageGroups.forEach((group: any) => {
+        if (group.project_uuid === projectUuid) {
+          const groupId = group.group_uuid || group.uuid;
+          wpGroupMap.set(groupId, { group, tasks: [] });
+        }
+      });
+
+      // Then, add tasks to their respective groups
       projectTasks.forEach((wp) => {
         const groupId = wp.work_package_group_uuid || 'ungrouped';
         if (!wpGroupMap.has(groupId)) {
@@ -2342,8 +2368,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           projectName: (project as any).name,
         })),
         totalTasks: projectTasks.length,
+        hasWpGroups: wpGroupMap.size > 0,
       };
-    }).filter((p) => p.totalTasks > 0);
+    });
 
     if (startLevel === 'task') {
       return (
@@ -2577,23 +2604,80 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           );
         })}
         
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            py: 1,
-            px: 2,
-            cursor: 'pointer',
-            color: colors.textMuted,
-            bgcolor: colors.rowBg,
-            borderBottom: `1px solid ${colors.border}`,
-            '&:hover': { bgcolor: colors.rowHover, color: '#0073ea' },
-          }}
-        >
-          <AddIcon sx={{ fontSize: 16 }} />
-          <Typography sx={{ fontSize: '0.8rem' }}>Add project</Typography>
-        </Box>
+        {/* Add Project Row */}
+        {addingProject ? (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              py: 0.75,
+              px: 2,
+              bgcolor: colors.rowBg,
+              borderBottom: `1px solid ${colors.border}`,
+            }}
+          >
+            <TextField
+              autoFocus
+              size="small"
+              value={newProjectName}
+              onChange={(e) => setNewProjectName(e.target.value)}
+              placeholder="Enter project name..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreateProject();
+                if (e.key === 'Escape') {
+                  setAddingProject(false);
+                  setNewProjectName('');
+                }
+              }}
+              sx={{
+                flex: 1,
+                '& .MuiOutlinedInput-root': {
+                  bgcolor: colors.rowBg,
+                  '& fieldset': { borderColor: colors.border },
+                },
+                '& .MuiInputBase-input': { color: colors.text, fontSize: '0.85rem', py: 0.75 },
+              }}
+            />
+            <IconButton
+              size="small"
+              onClick={handleCreateProject}
+              disabled={isCreatingProject || !newProjectName.trim()}
+              sx={{ color: '#0073ea' }}
+            >
+              {isCreatingProject ? <CircularProgress size={16} /> : <CheckIcon sx={{ fontSize: 18 }} />}
+            </IconButton>
+            <IconButton
+              size="small"
+              onClick={() => {
+                setAddingProject(false);
+                setNewProjectName('');
+              }}
+              sx={{ color: colors.textMuted }}
+            >
+              <CloseIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Box>
+        ) : (
+          <Box
+            onClick={() => setAddingProject(true)}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              py: 1,
+              px: 2,
+              cursor: 'pointer',
+              color: colors.textMuted,
+              bgcolor: colors.rowBg,
+              borderBottom: `1px solid ${colors.border}`,
+              '&:hover': { bgcolor: colors.rowHover, color: '#0073ea' },
+            }}
+          >
+            <AddIcon sx={{ fontSize: 16 }} />
+            <Typography sx={{ fontSize: '0.8rem' }}>Add project</Typography>
+          </Box>
+        )}
       </Box>
     );
   };
