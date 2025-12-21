@@ -2224,7 +2224,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     const projectsWithData = projects.map((project, projectIndex) => {
       const projectUuid = (project as any).project_uuid || (project as any).uuid;
       const projectTasks = filteredWorkPackages.filter((wp) => wp.project_uuid === projectUuid);
-      const projectColor = GROUP_COLORS[projectIndex % GROUP_COLORS.length];
+      const baseColor = GROUP_COLORS[projectIndex % GROUP_COLORS.length];
+      const colorFamily = getColorFamily(baseColor);
 
       const wpGroupMap = new Map<string, { group: WorkPackageGroup | null; tasks: WorkPackage[] }>();
 
@@ -2243,11 +2244,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       return {
         ...project,
         uuid: projectUuid,
-        color: projectColor,
-        wpGroups: Array.from(wpGroupMap.entries()).map(([id, data], idx) => ({
+        colorFamily,
+        projectColor: colorFamily.project,
+        wpColor: colorFamily.workPackage,
+        taskColor: colorFamily.task,
+        taskTextColor: colorFamily.taskText,
+        wpGroups: Array.from(wpGroupMap.entries()).map(([id, data]) => ({
           id,
           name: data.group?.name || 'Ungrouped',
-          color: data.group?.color || GROUP_COLORS[(idx + 2) % GROUP_COLORS.length],
           tasks: data.tasks,
         })),
         totalTasks: projectTasks.length,
@@ -2270,7 +2274,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               {renderUniversalRow(
                 project,
                 'project',
-                project.color,
+                project.projectColor,
                 isProjectExpanded,
                 () => toggleProject(project.uuid),
                 wpCount > 0,
@@ -2282,7 +2286,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               {/* Expanded Work Package Groups inside Project */}
               <Collapse in={isProjectExpanded}>
                 {/* Column Header for Work Packages (the groups) */}
-                {renderUniversalColumnHeader('workpackage', project.color)}
+                {renderUniversalColumnHeader('workpackage', project.wpColor)}
                 
                 {project.wpGroups.map((wpGroup: any, wpGroupIdx: number) => {
                   const wpGroupId = wpGroup.id || `group-${wpGroupIdx}`;
@@ -2305,7 +2309,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                       {renderUniversalRow(
                         groupData,
                         'workpackage',
-                        wpGroup.color || project.color,
+                        project.wpColor,
                         isGroupExpanded,
                         () => toggleWorkPackage(wpGroupId),
                         taskCount > 0,
@@ -2317,7 +2321,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                       {/* Expanded Tasks inside Work Package Group */}
                       <Collapse in={isGroupExpanded}>
                         {/* Column Header for Tasks */}
-                        {taskCount > 0 && renderUniversalColumnHeader('task', wpGroup.color || project.color)}
+                        {taskCount > 0 && renderUniversalColumnHeader('task', project.taskColor)}
                         
                         {wpGroup.tasks.map((task: WorkPackage, taskIdx: number) => {
                           const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
@@ -2329,7 +2333,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                               {renderUniversalRow(
                                 task,
                                 'task',
-                                wpGroup.color || project.color,
+                                project.taskColor,
                                 false,
                                 () => {},
                                 false,
@@ -2342,14 +2346,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                         })}
                         
                         {/* Add Task button */}
-                        {renderAddRow('task', wpGroup.color || project.color, project.uuid, wpGroupId)}
+                        {renderAddRow('task', project.taskColor, project.uuid, wpGroupId)}
                       </Collapse>
                     </React.Fragment>
                   );
                 })}
                 
                 {/* Add Work Package Group button */}
-                {renderAddRow('workpackage', project.color, project.uuid)}
+                {renderAddRow('workpackage', project.wpColor, project.uuid)}
               </Collapse>
             </React.Fragment>
           );
