@@ -61,6 +61,9 @@ import {
 } from 'src/services/openProjectService';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { stringToColor, getColorFamily, GROUP_COLORS, getNextUniqueColor } from 'src/utils/projectColors';
+import { ProjectFormDialog } from 'src/views/application/openProject/projects/ProjectFormDialog';
+import { WorkPackageGroupDialog } from 'src/views/application/openProject/work-package-groups/WorkPackageGroupDialog';
+import { WorkPackageDialog } from 'src/views/application/openProject/projects/dialogs/WorkPackageDialog';
 import '@vibe/core/tokens';
 
 type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
@@ -127,6 +130,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [isCreatingTask, setIsCreatingTask] = useState(false);
   const [isCreatingWP, setIsCreatingWP] = useState(false);
   const [isCreatingProject, setIsCreatingProject] = useState(false);
+  
+  // Dialog states for header buttons
+  const [projectDialogOpen, setProjectDialogOpen] = useState(false);
+  const [workPackageGroupDialogOpen, setWorkPackageGroupDialogOpen] = useState(false);
+  const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   
   // Popover state for editable columns
   const [ownerPopoverAnchor, setOwnerPopoverAnchor] = useState<HTMLElement | null>(null);
@@ -2728,6 +2736,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Button
           variant="contained"
           startIcon={<AddIcon />}
+          onClick={() => setTaskDialogOpen(true)}
           sx={{
             bgcolor: colors.buttonBg,
             '&:hover': { bgcolor: colors.buttonHover },
@@ -2739,7 +2748,45 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             borderRadius: '4px',
           }}
         >
-          New task
+          New Task
+        </Button>
+
+        <Button
+          variant="outlined"
+          startIcon={<AddIcon />}
+          onClick={() => setWorkPackageGroupDialogOpen(true)}
+          sx={{
+            borderColor: colors.border,
+            color: colors.textSecondary,
+            '&:hover': { borderColor: colors.buttonBg, bgcolor: 'transparent' },
+            textTransform: 'none',
+            fontWeight: 600,
+            px: 2,
+            py: 0.75,
+            fontSize: '0.875rem',
+            borderRadius: '4px',
+          }}
+        >
+          New Work Package
+        </Button>
+
+        <Button
+          variant="outlined"
+          startIcon={<AddIcon />}
+          onClick={() => setProjectDialogOpen(true)}
+          sx={{
+            borderColor: colors.border,
+            color: colors.textSecondary,
+            '&:hover': { borderColor: colors.buttonBg, bgcolor: 'transparent' },
+            textTransform: 'none',
+            fontWeight: 600,
+            px: 2,
+            py: 0.75,
+            fontSize: '0.875rem',
+            borderRadius: '4px',
+          }}
+        >
+          New Project
         </Button>
 
         <TextField
@@ -3334,6 +3381,38 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Tooltip>
         </Box>
       )}
+
+      {/* Create Project Dialog */}
+      <ProjectFormDialog
+        open={projectDialogOpen}
+        onClose={() => setProjectDialogOpen(false)}
+        onSuccess={() => {
+          setProjectDialogOpen(false);
+          fetchData();
+        }}
+      />
+
+      {/* Create Work Package Group Dialog */}
+      <WorkPackageGroupDialog
+        open={workPackageGroupDialogOpen}
+        onClose={(success) => {
+          setWorkPackageGroupDialogOpen(false);
+          if (success) fetchData();
+        }}
+        isGlobalView={true}
+        availableProjects={projects}
+      />
+
+      {/* Create Task Dialog */}
+      <WorkPackageDialog
+        open={taskDialogOpen}
+        onClose={(success) => {
+          setTaskDialogOpen(false);
+          if (success) fetchData();
+        }}
+        isGlobalView={true}
+        availableProjects={projects}
+      />
     </Box>
   );
 };

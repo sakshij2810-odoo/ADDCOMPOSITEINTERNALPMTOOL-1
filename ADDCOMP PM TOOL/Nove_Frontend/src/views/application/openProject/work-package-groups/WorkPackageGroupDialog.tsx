@@ -12,8 +12,6 @@ import {
   Typography,
   Snackbar,
   SnackbarContent,
-  ToggleButton,
-  ToggleButtonGroup,
 } from '@mui/material';
 import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-material';
 import dayjs from 'dayjs';
@@ -41,18 +39,6 @@ const STATUS_OPTIONS = [
   { value: 'on_hold', label: 'On Hold' },
 ];
 
-const COLOR_OPTIONS = [
-  { value: '#1976d2', label: 'Blue' },
-  { value: '#388e3c', label: 'Green' },
-  { value: '#d32f2f', label: 'Red' },
-  { value: '#7b1fa2', label: 'Purple' },
-  { value: '#f57c00', label: 'Orange' },
-  { value: '#0288d1', label: 'Light Blue' },
-  { value: '#c2185b', label: 'Pink' },
-  { value: '#00796b', label: 'Teal' },
-  { value: '#5d4037', label: 'Brown' },
-  { value: '#616161', label: 'Grey' },
-];
 
 export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
   open,
@@ -362,48 +348,6 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
                 />
               </Grid>
 
-              <Grid item xs={12}>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                  Color
-                </Typography>
-                <ToggleButtonGroup
-                  value={formData.color}
-                  exclusive
-                  onChange={(_e, value) => value && handleChange('color', value)}
-                  aria-label="Color selection"
-                  sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}
-                >
-                  {COLOR_OPTIONS.map((color) => (
-                    <ToggleButton
-                      key={color.value}
-                      value={color.value}
-                      aria-label={color.label}
-                      sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: '4px !important',
-                        backgroundColor: color.value,
-                        border: 'none !important',
-                        p: 0,
-                        m: 0.25,
-                        '&:hover': {
-                          backgroundColor: color.value,
-                          transform: 'scale(1.1)',
-                        },
-                        '&.Mui-selected': {
-                          backgroundColor: color.value,
-                          outline: '2px solid',
-                          outlineColor: 'primary.main',
-                          outlineOffset: 2,
-                          '&:hover': {
-                            backgroundColor: color.value,
-                          },
-                        },
-                      }}
-                    />
-                  ))}
-                </ToggleButtonGroup>
-              </Grid>
             </Grid>
           </Box>
         </DialogContent>
