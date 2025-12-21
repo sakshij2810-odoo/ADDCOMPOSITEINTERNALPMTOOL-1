@@ -2362,9 +2362,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         
         {projectsWithData.map((project, projectIdx) => {
           const isProjectExpanded = expandedProjects.has(project.uuid);
-          // Count only top-level Work Packages (those without a parent)
-          const wpCount = project.wpGroups.reduce((acc: number, g: any) => 
-            acc + g.tasks.filter((wp: WorkPackage) => !wp.parent_id).length, 0);
+          // Count Work Package Groups (the intermediate level)
+          const wpCount = project.wpGroups.length;
 
           return (
             <React.Fragment key={project.uuid}>
@@ -2381,74 +2380,76 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 false
               )}
 
-              {/* Expanded Work Packages inside Project */}
+              {/* Expanded Work Package Groups inside Project */}
               <Collapse in={isProjectExpanded}>
-                {/* Column Header for Work Packages */}
+                {/* Column Header for Work Packages (the groups) */}
                 {renderUniversalColumnHeader('workpackage', project.color)}
                 
                 {project.wpGroups.map((wpGroup: any, wpGroupIdx: number) => {
-                  // Filter to only show TOP-LEVEL Work Packages (those without a parent)
-                  const topLevelWPs = wpGroup.tasks.filter((wp: WorkPackage) => !wp.parent_id);
+                  const wpGroupId = wpGroup.id || `group-${wpGroupIdx}`;
+                  const isGroupExpanded = expandedWorkPackages.has(wpGroupId);
+                  const taskCount = wpGroup.tasks.length;
+                  const isLastGroup = wpGroupIdx === project.wpGroups.length - 1;
                   
-                  return topLevelWPs.map((wp: WorkPackage, wpIdx: number) => {
-                    const wpId = (wp as any).wp_uuid || (wp as any).uuid || String(wp.id);
-                    const isWPExpanded = expandedWorkPackages.has(wpId);
-                    // Get child Tasks (work packages that have this WP as parent)
-                    const subTasks = wpGroup.tasks.filter((t: WorkPackage) => t.parent_id === wp.id);
-                    const hasSubTasks = subTasks.length > 0;
-                    const isLastWP = wpGroupIdx === project.wpGroups.length - 1 && wpIdx === topLevelWPs.length - 1;
+                  // Create a group data object to render as a row
+                  const groupData = {
+                    uuid: wpGroupId,
+                    name: wpGroup.name || 'Ungrouped',
+                    subject: wpGroup.name || 'Ungrouped',
+                    status_name: 'Not Started',
+                    priority_name: 'Normal',
+                  };
 
-                    return (
-                      <React.Fragment key={wpId}>
-                        {/* Work Package Row - Full columns with connector */}
-                        {renderUniversalRow(
-                          wp,
-                          'workpackage',
-                          wpGroup.color || project.color,
-                          isWPExpanded,
-                          () => toggleWorkPackage(wpId),
-                          hasSubTasks,
-                          subTasks.length,
-                          isLastWP && !hasSubTasks,
-                          true
-                        )}
+                  return (
+                    <React.Fragment key={wpGroupId}>
+                      {/* Work Package Group Row - acts as the "Work Package" level */}
+                      {renderUniversalRow(
+                        groupData,
+                        'workpackage',
+                        wpGroup.color || project.color,
+                        isGroupExpanded,
+                        () => toggleWorkPackage(wpGroupId),
+                        taskCount > 0,
+                        taskCount,
+                        isLastGroup && !isGroupExpanded,
+                        true
+                      )}
 
-                        {/* Expanded Tasks inside Work Package */}
-                        <Collapse in={isWPExpanded}>
-                          {/* Column Header for Tasks */}
-                          {subTasks.length > 0 && renderUniversalColumnHeader('task', wpGroup.color || project.color)}
-                          
-                          {subTasks.map((task, taskIdx) => {
-                            const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
-                            const isLastTask = taskIdx === subTasks.length - 1;
+                      {/* Expanded Tasks inside Work Package Group */}
+                      <Collapse in={isGroupExpanded}>
+                        {/* Column Header for Tasks */}
+                        {taskCount > 0 && renderUniversalColumnHeader('task', wpGroup.color || project.color)}
+                        
+                        {wpGroup.tasks.map((task: WorkPackage, taskIdx: number) => {
+                          const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+                          const isLastTask = taskIdx === wpGroup.tasks.length - 1;
 
-                            return (
-                              <React.Fragment key={taskId}>
-                                {/* Task Row - Full columns with connector */}
-                                {renderUniversalRow(
-                                  task,
-                                  'task',
-                                  wpGroup.color || project.color,
-                                  false,
-                                  () => {},
-                                  false,
-                                  0,
-                                  isLastTask,
-                                  true
-                                )}
-                              </React.Fragment>
-                            );
-                          })}
-                          
-                          {/* Add Task button */}
-                          {renderAddRow('task', wpGroup.color || project.color, project.uuid, wpId)}
-                        </Collapse>
-                      </React.Fragment>
-                    );
-                  });
+                          return (
+                            <React.Fragment key={taskId}>
+                              {/* Task Row - individual work packages rendered as "Tasks" */}
+                              {renderUniversalRow(
+                                task,
+                                'task',
+                                wpGroup.color || project.color,
+                                false,
+                                () => {},
+                                false,
+                                0,
+                                isLastTask,
+                                true
+                              )}
+                            </React.Fragment>
+                          );
+                        })}
+                        
+                        {/* Add Task button */}
+                        {renderAddRow('task', wpGroup.color || project.color, project.uuid, wpGroupId)}
+                      </Collapse>
+                    </React.Fragment>
+                  );
                 })}
                 
-                {/* Add Work Package button */}
+                {/* Add Work Package Group button */}
                 {renderAddRow('workpackage', project.color, project.uuid)}
               </Collapse>
             </React.Fragment>
