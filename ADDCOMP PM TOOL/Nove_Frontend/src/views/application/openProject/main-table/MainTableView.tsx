@@ -651,13 +651,18 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
-  // Handle owner click
-  const handleOwnerClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
+  // Handle owner click - works for both Work Packages and Tasks
+  const handleOwnerClick = (event: React.MouseEvent<HTMLElement>, task: any) => {
     event.stopPropagation();
     setSelectedTask(task);
     setOwnerPopoverAnchor(event.currentTarget);
-    if (task.project_uuid) {
-      fetchProjectMembers(task.project_uuid);
+    // For work package groups, project_uuid might be on the data object directly
+    const projectUuid = task.project_uuid || (task as any).project_uuid;
+    if (projectUuid) {
+      fetchProjectMembers(projectUuid);
+    } else {
+      // Fallback: fetch all users if no project context
+      fetchAllUsers();
     }
   };
 
@@ -838,13 +843,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     </Box>
   );
 
+  // Column header for Task rows (no Collaborators column - Tasks only have Owner)
   const renderColumnHeader = (isSubitem = false, label = 'Task', groupColor?: string) => (
     <Box
       sx={{
         display: 'grid',
+        // Task header has 9 columns (no Collaborators), subitem has 7 columns
         gridTemplateColumns: isSubitem
           ? '24px 32px 1fr 90px 110px 100px 40px'
-          : '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+          : '32px 32px 1fr 90px 110px 90px 140px 90px 40px',
         alignItems: 'center',
         bgcolor: isDark ? '#2c2f33' : '#f5f6f8',
         borderTop: `1px solid ${colors.border}`,
@@ -865,11 +872,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
         Owner
       </Typography>
-      {!isSubitem && (
-        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
-          Collaborators
-        </Typography>
-      )}
+      {/* No Collaborators column for Tasks - Tasks only have Owner */}
       <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
         Status
       </Typography>
@@ -891,15 +894,20 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   );
 
   // Universal column header for all levels (Project, Work Package, Task)
+  // Note: Task level does NOT have Collaborators column (tasks only have Owner)
   const renderUniversalColumnHeader = (level: 'project' | 'workpackage' | 'task', groupColor: string) => {
     const levelLabels = { project: 'Project', workpackage: 'Work Package', task: 'Task' };
     const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : 80;
+    // Task level has 9 columns (no Collaborators), others have 10
+    const gridColumns = level === 'task' 
+      ? '32px 32px 1fr 90px 110px 90px 140px 90px 40px'
+      : '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px';
     
     return (
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+          gridTemplateColumns: gridColumns,
           alignItems: 'center',
           bgcolor: isDark ? '#2c2f33' : '#f5f6f8',
           borderTop: `1px solid ${colors.border}`,
@@ -918,9 +926,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Owner
         </Typography>
-        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
-          Collaborators
-        </Typography>
+        {level !== 'task' && (
+          <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+            Collaborators
+          </Typography>
+        )}
         <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Status
         </Typography>
@@ -1015,7 +1025,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+            // Task level has 9 columns (no Collaborators), others have 10
+            gridTemplateColumns: level === 'task' 
+              ? '32px 32px 1fr 90px 110px 90px 140px 90px 40px'
+              : '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
             alignItems: 'center',
             bgcolor: rowBgColor,
             borderBottom: `1px solid ${colors.border}`,
@@ -1136,24 +1149,26 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             )}
           </Box>
 
-          {/* Collaborators Column - Clickable */}
-          <Box 
-            sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
-            onClick={(e) => level !== 'project' && handleCollaboratorClick(e, data)}
-          >
-            <Tooltip title="Add collaborators" arrow>
-              <Avatar sx={{ 
-                width: 28, 
-                height: 28, 
-                bgcolor: 'transparent', 
-                border: `1px dashed ${colors.textMuted}`, 
-                cursor: 'pointer', 
-                '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } 
-              }}>
-                <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
-              </Avatar>
-            </Tooltip>
-          </Box>
+          {/* Collaborators Column - Only for Project and Work Package levels, NOT Task */}
+          {level !== 'task' && (
+            <Box 
+              sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
+              onClick={(e) => level !== 'project' && handleCollaboratorClick(e, data)}
+            >
+              <Tooltip title="Add collaborators" arrow>
+                <Avatar sx={{ 
+                  width: 28, 
+                  height: 28, 
+                  bgcolor: 'transparent', 
+                  border: `1px dashed ${colors.textMuted}`, 
+                  cursor: 'pointer', 
+                  '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } 
+                }}>
+                  <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
+                </Avatar>
+              </Tooltip>
+            </Box>
+          )}
 
           {/* Status Column - Clickable */}
           <Box 
@@ -1556,7 +1571,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         key={taskId}
         sx={{
           display: 'grid',
-          gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+          // Task rows have 9 columns (no Collaborators column - tasks only have Owner)
+          gridTemplateColumns: '32px 32px 1fr 90px 110px 90px 140px 90px 40px',
           alignItems: 'center',
           bgcolor: colors.rowBg,
           borderBottom: `1px solid ${colors.border}`,
@@ -1641,14 +1657,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           )}
         </Box>
 
-        {/* Collaborators Column - Clickable */}
-        <Box sx={{ display: 'flex', justifyContent: 'center' }} onClick={(e) => handleCollaboratorClick(e, task)}>
-          <Tooltip title="Add collaborators" arrow>
-            <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}`, cursor: 'pointer', '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } }}>
-              <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
-            </Avatar>
-          </Tooltip>
-        </Box>
+        {/* No Collaborators Column for Tasks - Tasks only have Owner */}
 
         {/* Status Column - Clickable */}
         <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }} onClick={(e) => handleStatusClick(e, task)}>
@@ -2915,11 +2924,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         </Box>
       )}
 
-      {/* Owner Popover */}
+      {/* Owner Popover - shows project members if available, otherwise all users */}
       <Popover
         open={Boolean(ownerPopoverAnchor)}
         anchorEl={ownerPopoverAnchor}
-        onClose={() => { setOwnerPopoverAnchor(null); setSelectedTask(null); setOwnerSearchQuery(''); }}
+        onClose={() => { setOwnerPopoverAnchor(null); setSelectedTask(null); setOwnerSearchQuery(''); setProjectMembers([]); }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         transformOrigin={{ vertical: 'top', horizontal: 'center' }}
         PaperProps={{
@@ -2950,9 +2959,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <List sx={{ maxHeight: 280, overflow: 'auto', py: 0.5 }}>
           {loadingMembers ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}><CircularProgress size={24} /></Box>
-          ) : filteredMembers.length === 0 ? (
+          ) : (projectMembers.length > 0 ? filteredMembers : filteredUsers).length === 0 ? (
             <Typography sx={{ color: colors.textMuted, textAlign: 'center', py: 2, fontSize: '0.875rem' }}>No members found</Typography>
-          ) : (
+          ) : projectMembers.length > 0 ? (
             filteredMembers.map((member) => (
               <ListItemButton
                 key={member.user_uuid}
@@ -2984,6 +2993,43 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 )}
               </ListItemButton>
             ))
+          ) : (
+            filteredUsers.map((user) => {
+              const userName = user.full_name || user.first_name || user.name || user.email || 'Unknown';
+              const userEmail = user.email || '';
+              const userUuid = user.user_uuid || user.uuid || user.id;
+              return (
+                <ListItemButton
+                  key={userUuid}
+                  onClick={() => handleUpdateOwner({ user_uuid: userUuid, full_name: userName, email: userEmail, photo: user.photo } as ProjectMember)}
+                  sx={{ py: 1, '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
+                >
+                  <Avatar
+                    src={user.photo}
+                    sx={{ width: 28, height: 28, mr: 1.5, bgcolor: stringToColor(userName) }}
+                  >
+                    {userName.charAt(0).toUpperCase()}
+                  </Avatar>
+                  <ListItemText
+                    primary={userName}
+                    primaryTypographyProps={{ 
+                      sx: { 
+                        color: colors.text, 
+                        fontSize: '0.875rem',
+                        fontWeight: 500,
+                      } 
+                    }}
+                    secondary={userEmail}
+                    secondaryTypographyProps={{
+                      sx: { color: colors.textSecondary, fontSize: '0.75rem' }
+                    }}
+                  />
+                  {selectedTask?.assigned_to_uuid === userUuid && (
+                    <CheckIcon sx={{ color: '#00c875', fontSize: 18 }} />
+                  )}
+                </ListItemButton>
+              );
+            })
           )}
         </List>
       </Popover>
