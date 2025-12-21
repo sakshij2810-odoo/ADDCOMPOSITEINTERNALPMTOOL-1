@@ -625,6 +625,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     assigned_to_uuid,
     parent_id,
     work_package_group_id,
+    work_package_group_uuid, // Also accept UUID and convert to ID
     start_date,
     due_date,
     estimated_hours,
@@ -645,6 +646,19 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
     }
     const project_id = projectResult.rows[0].id;
+    
+    // Resolve work_package_group_id from UUID if provided
+    let finalWorkPackageGroupId = work_package_group_id || null;
+    if (!finalWorkPackageGroupId && work_package_group_uuid) {
+      const wpGroupResult = await pool.query(
+        'SELECT id FROM op_work_package_groups WHERE group_uuid = $1',
+        [work_package_group_uuid]
+      );
+      if (wpGroupResult.rows.length > 0) {
+        finalWorkPackageGroupId = wpGroupResult.rows[0].id;
+        console.log(`📋 [WORK PACKAGES] Resolved work package group UUID ${work_package_group_uuid} to ID ${finalWorkPackageGroupId}`);
+      }
+    }
     
     // Get user info for created_by_name
     const user_uuid = req.user.user_uuid;
@@ -704,7 +718,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       priority_id || null,
       assigned_to_uuid || null,
       parent_id || null,
-      work_package_group_id || null,
+      finalWorkPackageGroupId,
       normalizedStartDate,
       normalizedDueDate,
       estimated_hours || null,

@@ -550,10 +550,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     if (!newTaskName.trim()) return;
     setIsCreatingTask(true);
     try {
-      await openProjectService.createWorkPackage(projectUuid, {
+      const payload: any = {
         subject: newTaskName.trim(),
         type_id: 1, // Default task type
-      });
+      };
+      // Include work package group UUID if task is being created inside a work package
+      if (groupUuid && groupUuid !== 'ungrouped') {
+        payload.work_package_group_uuid = groupUuid;
+      }
+      await openProjectService.createWorkPackage(projectUuid, payload);
       // Refresh data
       const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
       if (wpResponse.success && wpResponse.data) {
@@ -1487,12 +1492,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Box>
         </Box>
 
-        {/* More Actions */}
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-            <MoreHorizIcon sx={{ fontSize: 18 }} />
-          </IconButton>
-        </Box>
+        {/* Empty placeholder for grid alignment (no more actions for WP groups) */}
+        <Box />
       </Box>
     );
   };
