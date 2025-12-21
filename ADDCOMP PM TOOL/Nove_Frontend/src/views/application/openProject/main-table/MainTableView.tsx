@@ -929,6 +929,466 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     </Box>
   );
 
+  // Universal column header for all levels (Project, Work Package, Task)
+  const renderUniversalColumnHeader = (level: 'project' | 'workpackage' | 'task', groupColor: string) => {
+    const levelLabels = { project: 'Project', workpackage: 'Work Package', task: 'Task' };
+    const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : 80;
+    
+    return (
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+          alignItems: 'center',
+          bgcolor: isDark ? '#2c2f33' : '#f5f6f8',
+          borderTop: `1px solid ${colors.border}`,
+          borderBottom: `1px solid ${colors.border}`,
+          borderLeft: `4px solid ${groupColor}`,
+          py: 0.75,
+          px: 1,
+          ml: `${indentPx}px`,
+        }}
+      >
+        <Box />
+        <Box />
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, pl: 1 }}>
+          {levelLabels[level]}
+        </Typography>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+          Owner
+        </Typography>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+          Collaborators
+        </Typography>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+          Status
+        </Typography>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+          Duration
+        </Typography>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+          Timeline
+        </Typography>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+          Priority
+        </Typography>
+        <Box />
+      </Box>
+    );
+  };
+
+  // Universal row renderer for all 3 levels (Project, Work Package, Task)
+  // All levels have identical columns: Checkbox, Expand, Name, Owner, Collaborators, Status, Duration, Timeline, Priority, More
+  const renderUniversalRow = (
+    data: any,
+    level: 'project' | 'workpackage' | 'task',
+    groupColor: string,
+    isExpanded: boolean,
+    onToggle: () => void,
+    hasChildren: boolean,
+    childCount: number,
+    isLast: boolean,
+    showConnector: boolean
+  ) => {
+    const id = data.uuid || data.wp_uuid || String(data.id);
+    const name = data.name || data.subject || 'Unnamed';
+    const ownerName = data.assigned_to_name;
+    const ownerPhoto = data.assigned_to_photo;
+    const statusName = data.status_name || 'Not Started';
+    const priorityName = data.priority_name || 'Normal';
+    const estimatedHours = data.estimated_hours;
+    const startDate = data.start_date;
+    const dueDate = data.due_date;
+    
+    const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : 80;
+    const rowBgColor = level === 'task' ? colors.subitemBg : colors.rowBg;
+    
+    return (
+      <Box
+        key={id}
+        sx={{
+          display: 'flex',
+          alignItems: 'stretch',
+          minHeight: level === 'task' ? 38 : 42,
+        }}
+      >
+        {/* Curved Connector for nested levels */}
+        {showConnector && (
+          <Box sx={{ width: indentPx, display: 'flex', alignItems: 'stretch', flexShrink: 0 }}>
+            <Box sx={{ position: 'relative', width: '100%', minHeight: '100%' }}>
+              {/* Vertical line */}
+              <Box sx={{ 
+                position: 'absolute', 
+                left: level === 'task' ? 48 : 8, 
+                top: 0, 
+                width: 2, 
+                height: isLast ? '50%' : '100%', 
+                bgcolor: groupColor 
+              }} />
+              {/* Curved corner */}
+              <Box sx={{
+                position: 'absolute',
+                left: level === 'task' ? 48 : 8,
+                top: 'calc(50% - 10px)',
+                width: 14,
+                height: 14,
+                borderLeft: `2px solid ${groupColor}`,
+                borderBottom: `2px solid ${groupColor}`,
+                borderBottomLeftRadius: '10px',
+              }} />
+              {/* Horizontal line */}
+              <Box sx={{
+                position: 'absolute',
+                left: level === 'task' ? 60 : 20,
+                top: 'calc(50% + 2px)',
+                width: level === 'task' ? 20 : 20,
+                height: 2,
+                bgcolor: groupColor,
+              }} />
+            </Box>
+          </Box>
+        )}
+        
+        {/* Row Content */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+            alignItems: 'center',
+            bgcolor: rowBgColor,
+            borderBottom: `1px solid ${colors.border}`,
+            borderLeft: showConnector ? 'none' : `4px solid ${groupColor}`,
+            py: 0.5,
+            px: 1,
+            flex: 1,
+            transition: 'background-color 0.15s',
+            '&:hover': { bgcolor: colors.rowHover },
+          }}
+        >
+          {/* Checkbox */}
+          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            <input 
+              type="checkbox"
+              checked={selectedItems.has(id)}
+              onChange={() => handleCheckboxToggle(id)}
+              onClick={(e) => e.stopPropagation()}
+              style={{ width: 16, height: 16, accentColor: '#0073ea', cursor: 'pointer' }}
+            />
+          </Box>
+
+          {/* Expand/Collapse or Star */}
+          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            {hasChildren ? (
+              <IconButton size="small" onClick={onToggle} sx={{ color: colors.textMuted, p: 0.25 }}>
+                {isExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
+              </IconButton>
+            ) : (
+              <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
+                <StarBorderIcon sx={{ fontSize: 16 }} />
+              </IconButton>
+            )}
+          </Box>
+
+          {/* Name with icon and child count */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1, overflow: 'hidden' }} onClick={hasChildren ? onToggle : undefined}>
+            {level === 'project' && <FolderIcon sx={{ fontSize: 18, color: groupColor, flexShrink: 0 }} />}
+            {level === 'workpackage' && <Box sx={{ width: 10, height: 10, borderRadius: '2px', bgcolor: groupColor, flexShrink: 0 }} />}
+            <Typography
+              sx={{
+                color: colors.text,
+                fontSize: level === 'project' ? '0.9rem' : '0.85rem',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                fontWeight: level === 'project' ? 600 : level === 'workpackage' ? 500 : 400,
+                flex: 1,
+                cursor: hasChildren ? 'pointer' : 'default',
+              }}
+            >
+              {name}
+            </Typography>
+            {hasChildren && childCount > 0 && (
+              <Chip
+                label={childCount}
+                size="small"
+                sx={{
+                  height: 18,
+                  fontSize: '0.65rem',
+                  bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)',
+                  color: colors.textSecondary,
+                  minWidth: 24,
+                }}
+              />
+            )}
+            <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25, flexShrink: 0 }}>
+              <ChatIcon sx={{ fontSize: 14 }} />
+            </IconButton>
+          </Box>
+
+          {/* Owner Column - Clickable */}
+          <Box 
+            sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
+            onClick={(e) => level !== 'project' && handleOwnerClick(e, data)}
+          >
+            {ownerName ? (
+              <Tooltip title={`${ownerName} (click to change)`} arrow>
+                <Avatar
+                  src={getEmployeePhoto(ownerPhoto || ownerName)}
+                  sx={{
+                    width: 28,
+                    height: 28,
+                    fontSize: '0.75rem',
+                    bgcolor: stringToColor(ownerName),
+                    border: `2px solid ${rowBgColor}`,
+                    cursor: 'pointer',
+                    '&:hover': { boxShadow: '0 0 0 2px #0073ea' },
+                  }}
+                >
+                  {ownerName.charAt(0).toUpperCase()}
+                </Avatar>
+              </Tooltip>
+            ) : (
+              <Tooltip title="Assign owner" arrow>
+                <Avatar sx={{ 
+                  width: 28, 
+                  height: 28, 
+                  bgcolor: 'transparent', 
+                  border: `1px dashed ${colors.textMuted}`, 
+                  cursor: 'pointer', 
+                  '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } 
+                }}>
+                  <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
+                </Avatar>
+              </Tooltip>
+            )}
+          </Box>
+
+          {/* Collaborators Column - Clickable */}
+          <Box 
+            sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
+            onClick={(e) => level !== 'project' && handleCollaboratorClick(e, data)}
+          >
+            <Tooltip title="Add collaborators" arrow>
+              <Avatar sx={{ 
+                width: 28, 
+                height: 28, 
+                bgcolor: 'transparent', 
+                border: `1px dashed ${colors.textMuted}`, 
+                cursor: 'pointer', 
+                '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } 
+              }}>
+                <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
+              </Avatar>
+            </Tooltip>
+          </Box>
+
+          {/* Status Column - Clickable */}
+          <Box 
+            sx={{ display: 'flex', justifyContent: 'center', px: 0.5, cursor: 'pointer' }} 
+            onClick={(e) => level !== 'project' && handleStatusClick(e, data)}
+          >
+            <Box
+              sx={{
+                bgcolor: getStatusColor(statusName),
+                color: '#ffffff',
+                textAlign: 'center',
+                py: 0.5,
+                px: 1,
+                borderRadius: '4px',
+                fontSize: '0.7rem',
+                fontWeight: 500,
+                width: '100%',
+                cursor: 'pointer',
+                transition: 'all 0.15s',
+                '&:hover': { opacity: 0.85 },
+              }}
+            >
+              {statusName}
+            </Box>
+          </Box>
+
+          {/* Duration Column - Clickable */}
+          <Box 
+            sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
+            onClick={(e) => level !== 'project' && handleDurationClick(e, data)}
+          >
+            <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center', '&:hover': { color: '#0073ea' } }}>
+              {estimatedHours ? formatDurationDisplay(estimatedHours) : calculateDuration(startDate, dueDate)}
+            </Typography>
+          </Box>
+
+          {/* Timeline Column - Clickable */}
+          <Box 
+            sx={{ display: 'flex', justifyContent: 'center', px: 0.5, cursor: 'pointer' }} 
+            onClick={(e) => level !== 'project' && handleTimelineClick(e, data, 'due')}
+          >
+            {startDate || dueDate ? (
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)',
+                  px: 1,
+                  py: 0.25,
+                  borderRadius: '4px',
+                  transition: 'all 0.15s',
+                  '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)' },
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    bgcolor: dueDate && new Date(dueDate) < new Date() ? '#e2445c' : '#579bfc',
+                  }}
+                />
+                <Typography sx={{ color: colors.textSecondary, fontSize: '0.65rem' }}>
+                  {formatTimeline(startDate, dueDate)}
+                </Typography>
+              </Box>
+            ) : (
+              <Box sx={{ px: 1, py: 0.25, borderRadius: '4px', '&:hover': { bgcolor: 'rgba(0,115,234,0.1)' } }}>
+                <Typography sx={{ color: colors.textMuted, fontSize: '0.75rem' }}>Set dates</Typography>
+              </Box>
+            )}
+          </Box>
+
+          {/* Priority Column - Clickable */}
+          <Box 
+            sx={{ display: 'flex', justifyContent: 'center', px: 0.5, cursor: 'pointer' }} 
+            onClick={(e) => level !== 'project' && handlePriorityClick(e, data)}
+          >
+            <Box
+              sx={{
+                bgcolor: getPriorityColor(priorityName),
+                color: '#ffffff',
+                textAlign: 'center',
+                py: 0.5,
+                px: 1,
+                borderRadius: '4px',
+                fontSize: '0.7rem',
+                fontWeight: 500,
+                width: '100%',
+                cursor: 'pointer',
+                transition: 'all 0.15s',
+                '&:hover': { opacity: 0.85 },
+              }}
+            >
+              {priorityName}
+            </Box>
+          </Box>
+
+          {/* More Actions */}
+          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
+              <MoreHorizIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Box>
+        </Box>
+      </Box>
+    );
+  };
+
+  // Add inline row for creating new items
+  const renderAddRow = (level: 'project' | 'workpackage' | 'task', groupColor: string, projectUuid?: string, wpGroupId?: string) => {
+    const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : 80;
+    const isAdding = level === 'workpackage' ? addingWPInProject === projectUuid : addingTaskInGroup === wpGroupId;
+    const labels = { project: 'Add project', workpackage: 'Add work package', task: 'Add task' };
+    
+    if (!isAdding) {
+      return (
+        <Box
+          onClick={() => {
+            if (level === 'workpackage' && projectUuid) handleAddWPClick(projectUuid);
+            else if (level === 'task' && wpGroupId) handleAddTaskClick(wpGroupId);
+          }}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            ml: `${indentPx}px`,
+            py: 0.75,
+            px: 2,
+            cursor: 'pointer',
+            color: colors.textMuted,
+            borderLeft: `4px solid ${groupColor}`,
+            bgcolor: colors.rowBg,
+            borderBottom: `1px solid ${colors.border}`,
+            '&:hover': { bgcolor: colors.rowHover, color: '#0073ea' },
+          }}
+        >
+          <AddIcon sx={{ fontSize: 16 }} />
+          <Typography sx={{ fontSize: '0.8rem' }}>{labels[level]}</Typography>
+        </Box>
+      );
+    }
+    
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          ml: `${indentPx}px`,
+          py: 0.5,
+          px: 2,
+          borderLeft: `4px solid ${groupColor}`,
+          bgcolor: colors.rowBg,
+          borderBottom: `1px solid ${colors.border}`,
+        }}
+      >
+        <TextField
+          autoFocus
+          size="small"
+          value={level === 'workpackage' ? newWPName : newTaskName}
+          onChange={(e) => level === 'workpackage' ? setNewWPName(e.target.value) : setNewTaskName(e.target.value)}
+          placeholder={`Enter ${level} name...`}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              if (level === 'workpackage' && projectUuid) handleCreateWorkPackageGroup(projectUuid);
+              else if (level === 'task' && projectUuid) handleCreateTask(projectUuid, wpGroupId);
+            }
+            if (e.key === 'Escape') {
+              if (level === 'workpackage') setAddingWPInProject(null);
+              else setAddingTaskInGroup(null);
+            }
+          }}
+          sx={{
+            flex: 1,
+            '& .MuiOutlinedInput-root': {
+              bgcolor: colors.rowBg,
+              '& fieldset': { borderColor: colors.border },
+            },
+            '& .MuiInputBase-input': { color: colors.text, fontSize: '0.85rem', py: 0.75 },
+          }}
+        />
+        <IconButton
+          size="small"
+          onClick={() => {
+            if (level === 'workpackage' && projectUuid) handleCreateWorkPackageGroup(projectUuid);
+            else if (level === 'task' && projectUuid) handleCreateTask(projectUuid, wpGroupId);
+          }}
+          disabled={level === 'workpackage' ? isCreatingWP : isCreatingTask}
+          sx={{ color: '#0073ea' }}
+        >
+          {(level === 'workpackage' ? isCreatingWP : isCreatingTask) ? <CircularProgress size={16} /> : <CheckIcon sx={{ fontSize: 18 }} />}
+        </IconButton>
+        <IconButton
+          size="small"
+          onClick={() => {
+            if (level === 'workpackage') setAddingWPInProject(null);
+            else setAddingTaskInGroup(null);
+          }}
+          sx={{ color: colors.textMuted }}
+        >
+          <CloseIcon sx={{ fontSize: 18 }} />
+        </IconButton>
+      </Box>
+    );
+  };
+
   // Render Work Package row (Monday.com's Task row) with all columns
   const renderWorkPackageRow = (wpGroup: any, projectColor: string, isExpanded: boolean, onToggle: () => void) => {
     const wpId = wpGroup.uuid || String(wpGroup.id);
@@ -1895,123 +2355,120 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       };
     }).filter((p) => p.totalTasks > 0);
 
-    return projectsWithData.map((project) => {
-      const isProjectExpanded = expandedProjects.has(project.uuid);
+    return (
+      <Box>
+        {/* Column Header for Projects */}
+        {renderUniversalColumnHeader('project', '#0073ea')}
+        
+        {projectsWithData.map((project, projectIdx) => {
+          const isProjectExpanded = expandedProjects.has(project.uuid);
+          const wpCount = project.wpGroups.reduce((acc: number, g: any) => acc + g.tasks.length, 0);
 
-      return (
-        <Box key={project.uuid}>
-          <Box
-            onClick={() => toggleProject(project.uuid)}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-              p: 1.25,
-              bgcolor: colors.groupHeader,
-              cursor: 'pointer',
-              borderLeft: `4px solid ${project.color}`,
-              transition: 'background-color 0.15s',
-              '&:hover': { bgcolor: colors.groupHeaderHover },
-            }}
-          >
-            <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-              {isProjectExpanded ? <ExpandMoreIcon sx={{ fontSize: 20 }} /> : <ChevronRightIcon sx={{ fontSize: 20 }} />}
-            </IconButton>
-            <FolderIcon sx={{ color: project.color, fontSize: 20 }} />
-            <Typography sx={{ color: project.color, fontWeight: 600, fontSize: '1rem' }}>{project.name}</Typography>
-            <Chip
-              label={`${project.totalTasks} ${project.totalTasks === 1 ? 'Task' : 'Tasks'}`}
-              size="small"
-              sx={{
-                bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)',
-                color: colors.textSecondary,
-                fontSize: '0.7rem',
-                height: 20,
-                fontWeight: 500,
-              }}
-            />
-          </Box>
+          return (
+            <React.Fragment key={project.uuid}>
+              {/* Project Row - Full columns like Monday.com */}
+              {renderUniversalRow(
+                project,
+                'project',
+                project.color,
+                isProjectExpanded,
+                () => toggleProject(project.uuid),
+                wpCount > 0,
+                wpCount,
+                projectIdx === projectsWithData.length - 1,
+                false
+              )}
 
-          <Collapse in={isProjectExpanded}>
-            {project.wpGroups.map((wpGroup, wpGroupIdx) => {
-              const isWPGroupExpanded = expandedProjectWPGroups.has(wpGroup.id);
+              {/* Expanded Work Packages inside Project */}
+              <Collapse in={isProjectExpanded}>
+                {/* Column Header for Work Packages */}
+                {renderUniversalColumnHeader('workpackage', project.color)}
+                
+                {project.wpGroups.map((wpGroup: any, wpGroupIdx: number) => {
+                  return wpGroup.tasks.map((wp: WorkPackage, wpIdx: number) => {
+                    const wpId = (wp as any).wp_uuid || (wp as any).uuid || String(wp.id);
+                    const isWPExpanded = expandedWorkPackages.has(wpId);
+                    const subTasks = filteredWorkPackages.filter((t) => t.parent_id === wp.id);
+                    const hasSubTasks = subTasks.length > 0;
+                    const isLastWP = wpGroupIdx === project.wpGroups.length - 1 && wpIdx === wpGroup.tasks.length - 1;
 
-              return (
-                <Box key={wpGroup.id}>
-                  {/* Work Package Group Header (colored label row) */}
-                  <Box
-                    onClick={() => toggleProjectWPGroup(wpGroup.id)}
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                      p: 0.75,
-                      pl: 2,
-                      bgcolor: wpGroup.color || project.color,
-                      cursor: 'pointer',
-                      transition: 'opacity 0.15s',
-                      '&:hover': { opacity: 0.9 },
-                    }}
-                  >
-                    <IconButton size="small" sx={{ color: '#ffffff', p: 0.25 }}>
-                      {isWPGroupExpanded ? <ExpandMoreIcon sx={{ fontSize: 16 }} /> : <ChevronRightIcon sx={{ fontSize: 16 }} />}
-                    </IconButton>
-                    <Typography sx={{ color: '#ffffff', fontSize: '0.85rem', fontWeight: 600 }}>
-                      {wpGroup.name}
-                    </Typography>
-                    <Chip
-                      label={`${wpGroup.tasks.length} ${wpGroup.tasks.length === 1 ? 'Item' : 'Items'}`}
-                      size="small"
-                      sx={{
-                        bgcolor: 'rgba(255,255,255,0.2)',
-                        color: '#ffffff',
-                        fontSize: '0.65rem',
-                        height: 18,
-                      }}
-                    />
-                  </Box>
+                    return (
+                      <React.Fragment key={wpId}>
+                        {/* Work Package Row - Full columns with connector */}
+                        {renderUniversalRow(
+                          wp,
+                          'workpackage',
+                          wpGroup.color || project.color,
+                          isWPExpanded,
+                          () => toggleWorkPackage(wpId),
+                          hasSubTasks,
+                          subTasks.length,
+                          isLastWP && !hasSubTasks,
+                          true
+                        )}
 
-                  {/* Expanded Work Packages (Monday.com Task rows) */}
-                  <Collapse in={isWPGroupExpanded}>
-                    <Box sx={{ borderLeft: `4px solid ${wpGroup.color || project.color}` }}>
-                      {/* Column Header */}
-                      {renderColumnHeader(false, 'Work Package')}
-                      
-                      {/* Work Package rows */}
-                      {wpGroup.tasks.map((task, taskIdx) => {
-                        const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
-                        const subTasks = filteredWorkPackages.filter((wp) => wp.parent_id === task.id);
-                        const hasSubitems = subTasks.length > 0;
-                        const taskIsExpanded = expandedWorkPackages.has(taskId);
+                        {/* Expanded Tasks inside Work Package */}
+                        <Collapse in={isWPExpanded}>
+                          {/* Column Header for Tasks */}
+                          {subTasks.length > 0 && renderUniversalColumnHeader('task', wpGroup.color || project.color)}
+                          
+                          {subTasks.map((task, taskIdx) => {
+                            const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+                            const isLastTask = taskIdx === subTasks.length - 1;
 
-                        return (
-                          <React.Fragment key={taskId}>
-                            {/* Work Package row with all columns */}
-                            {renderTaskRow(task, wpGroup.color || project.color, hasSubitems, subTasks.length)}
-                            
-                            {/* Expanded Tasks (Monday.com Subitems) */}
-                            {hasSubitems && (
-                              <Collapse in={taskIsExpanded}>
-                                {subTasks.map((subTask, idx) => renderSubitemRow(subTask, wpGroup.color || project.color, idx === subTasks.length - 1))}
-                                {renderAddSubitemRow(wpGroup.color || project.color)}
-                              </Collapse>
-                            )}
-                          </React.Fragment>
-                        );
-                      })}
-                      {/* Add Work Package button */}
-                      {renderAddTaskRow(wpGroup.id, wpGroup.color || project.color, project.uuid)}
-                    </Box>
-                  </Collapse>
-                </Box>
-              );
-            })}
-            {/* Add Work Package Group button */}
-            {renderAddWorkPackageRow(project.uuid, project.color)}
-          </Collapse>
+                            return (
+                              <React.Fragment key={taskId}>
+                                {/* Task Row - Full columns with connector */}
+                                {renderUniversalRow(
+                                  task,
+                                  'task',
+                                  wpGroup.color || project.color,
+                                  false,
+                                  () => {},
+                                  false,
+                                  0,
+                                  isLastTask,
+                                  true
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+                          
+                          {/* Add Task button */}
+                          {renderAddRow('task', wpGroup.color || project.color, project.uuid, wpId)}
+                        </Collapse>
+                      </React.Fragment>
+                    );
+                  });
+                })}
+                
+                {/* Add Work Package button */}
+                {renderAddRow('workpackage', project.color, project.uuid)}
+              </Collapse>
+            </React.Fragment>
+          );
+        })}
+        
+        {/* Add Project button */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            py: 1,
+            px: 2,
+            cursor: 'pointer',
+            color: colors.textMuted,
+            bgcolor: colors.rowBg,
+            borderBottom: `1px solid ${colors.border}`,
+            '&:hover': { bgcolor: colors.rowHover, color: '#0073ea' },
+          }}
+        >
+          <AddIcon sx={{ fontSize: 16 }} />
+          <Typography sx={{ fontSize: '0.8rem' }}>Add project</Typography>
         </Box>
-      );
-    });
+      </Box>
+    );
   };
 
   if (loading) {
