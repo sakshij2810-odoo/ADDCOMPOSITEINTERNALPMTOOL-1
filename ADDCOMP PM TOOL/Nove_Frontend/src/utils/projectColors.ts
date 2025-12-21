@@ -126,10 +126,11 @@ export const getTaskTextColor = (projectColor: string | undefined, projectName: 
   return colorFamily.taskText;
 };
 
-export const getNextUniqueColor = (existingColors: (string | undefined)[]): string => {
+export const getNextUniqueColor = (existingProjects: { color?: string; name?: string }[]): string => {
   const usedPalettes = new Set<string>();
   
-  existingColors.forEach(color => {
+  existingProjects.forEach(project => {
+    const color = project.color || (project.name ? stringToColor(project.name) : null);
     if (!color) return;
     const normalizedColor = color.toLowerCase();
     for (const key of COLOR_FAMILY_KEYS) {
@@ -137,6 +138,16 @@ export const getNextUniqueColor = (existingColors: (string | undefined)[]): stri
       if (Object.values(palette).some(c => c.toLowerCase() === normalizedColor)) {
         usedPalettes.add(key);
         break;
+      }
+    }
+    if (usedPalettes.size < COLOR_FAMILY_KEYS.length) {
+      const colorFamily = getColorFamily(color);
+      for (const key of COLOR_FAMILY_KEYS) {
+        const palette = PROJECT_COLOR_PALETTES[key];
+        if (palette[500] === colorFamily.workPackage || palette[600] === colorFamily.project) {
+          usedPalettes.add(key);
+          break;
+        }
       }
     }
   });
@@ -147,6 +158,6 @@ export const getNextUniqueColor = (existingColors: (string | undefined)[]): stri
     }
   }
   
-  const index = existingColors.length % COLOR_FAMILY_KEYS.length;
+  const index = existingProjects.length % COLOR_FAMILY_KEYS.length;
   return PROJECT_COLOR_PALETTES[COLOR_FAMILY_KEYS[index]][500];
 };

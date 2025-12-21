@@ -32,7 +32,6 @@ import {
   Sort as SortIcon,
   ExpandMore as ExpandMoreIcon,
   ChevronRight as ChevronRightIcon,
-  StarBorder as StarBorderIcon,
   Chat as ChatIcon,
   MoreHoriz as MoreHorizIcon,
   ViewColumn as GroupByIcon,
@@ -612,9 +611,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     if (!newProjectName.trim()) return;
     setIsCreatingProject(true);
     try {
-      // Get unique color for new project
-      const existingColors = projects.map((p: any) => p.color);
-      const uniqueColor = getNextUniqueColor(existingColors);
+      // Get unique color for new project based on existing projects
+      const existingProjects = projects.map((p: any) => ({ color: p.color, name: p.name }));
+      const uniqueColor = getNextUniqueColor(existingProjects);
       
       const createResponse = await openProjectService.createProject({
         name: newProjectName.trim(),
@@ -1031,16 +1030,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             />
           </Box>
 
-          {/* Expand/Collapse or Star */}
+          {/* Expand/Collapse Arrow */}
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-            {hasChildren ? (
+            {(level === 'project' || level === 'workpackage') ? (
               <IconButton size="small" onClick={onToggle} sx={{ color: colors.textMuted, p: 0.25 }}>
                 {isExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
               </IconButton>
             ) : (
-              <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-                <StarBorderIcon sx={{ fontSize: 16 }} />
-              </IconButton>
+              <Box sx={{ width: 26, height: 26 }} />
             )}
           </Box>
 
@@ -1574,15 +1571,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         </Box>
 
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          {hasSubitems ? (
-            <IconButton size="small" onClick={() => toggleWorkPackage(taskId)} sx={{ color: colors.textMuted, p: 0.25 }}>
-              {isExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
-            </IconButton>
-          ) : (
-            <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-              <StarBorderIcon sx={{ fontSize: 16 }} />
-            </IconButton>
-          )}
+          <Box sx={{ width: 26, height: 26 }} />
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1, overflow: 'hidden' }}>
