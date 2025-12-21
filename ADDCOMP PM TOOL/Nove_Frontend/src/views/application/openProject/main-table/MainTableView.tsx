@@ -877,7 +877,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     </Box>
   );
 
-  const renderColumnHeader = (isSubitem = false) => (
+  const renderColumnHeader = (isSubitem = false, label = 'Task') => (
     <Box
       sx={{
         display: 'grid',
@@ -895,7 +895,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       {!isSubitem && <Box />}
       <Box />
       <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', fontWeight: 500, pl: 1 }}>
-        {isSubitem ? 'Subitem' : 'Task'}
+        {isSubitem ? 'Subitem' : label}
       </Typography>
       <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', fontWeight: 500, textAlign: 'center' }}>
         Owner
@@ -924,6 +924,199 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       <Box />
     </Box>
   );
+
+  // Render Work Package row (Monday.com's Task row) with all columns
+  const renderWorkPackageRow = (wpGroup: any, projectColor: string, isExpanded: boolean, onToggle: () => void) => {
+    const wpId = wpGroup.uuid || String(wpGroup.id);
+    const taskCount = wpGroup.tasks?.length || 0;
+    
+    // Get aggregated data for the work package (from first task or defaults)
+    const firstTask = wpGroup.tasks?.[0];
+    const wpOwner = wpGroup.assigned_to_name || firstTask?.assigned_to_name;
+    const wpOwnerPhoto = wpGroup.assigned_to_photo || firstTask?.assigned_to_photo;
+    const wpStatus = wpGroup.status_name || 'Not Started';
+    const wpPriority = wpGroup.priority_name || 'Normal';
+    const wpDuration = wpGroup.estimated_hours || wpGroup.duration;
+    const wpStartDate = wpGroup.start_date;
+    const wpDueDate = wpGroup.due_date;
+
+    return (
+      <Box
+        key={wpId}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+          alignItems: 'center',
+          bgcolor: colors.rowBg,
+          borderBottom: `1px solid ${colors.border}`,
+          borderLeft: `4px solid ${projectColor}`,
+          py: 0.75,
+          px: 1,
+          minHeight: 44,
+          transition: 'background-color 0.15s',
+          '&:hover': { bgcolor: colors.rowHover },
+        }}
+      >
+        {/* Checkbox */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <input 
+            type="checkbox"
+            checked={selectedItems.has(wpId)}
+            onChange={() => handleCheckboxToggle(wpId)}
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: 16, height: 16, accentColor: '#0073ea', cursor: 'pointer' }}
+          />
+        </Box>
+
+        {/* Expand/Collapse */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <IconButton size="small" onClick={onToggle} sx={{ color: colors.textMuted, p: 0.25 }}>
+            {isExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
+          </IconButton>
+        </Box>
+
+        {/* Work Package Name with task count */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1, overflow: 'hidden' }} onClick={onToggle}>
+          <Box sx={{ width: 10, height: 10, borderRadius: '2px', bgcolor: wpGroup.color || projectColor, flexShrink: 0 }} />
+          <Typography
+            sx={{
+              color: colors.text,
+              fontSize: '0.9rem',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              fontWeight: 500,
+              flex: 1,
+              cursor: 'pointer',
+            }}
+          >
+            {wpGroup.name}
+          </Typography>
+          <Chip
+            label={taskCount}
+            size="small"
+            sx={{
+              height: 18,
+              fontSize: '0.65rem',
+              bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)',
+              color: colors.textSecondary,
+              minWidth: 24,
+            }}
+          />
+        </Box>
+
+        {/* Owner Column */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          {wpOwner ? (
+            <Tooltip title={wpOwner} arrow>
+              <Avatar
+                src={getEmployeePhoto(wpOwnerPhoto || wpOwner)}
+                sx={{
+                  width: 28,
+                  height: 28,
+                  fontSize: '0.75rem',
+                  bgcolor: stringToColor(wpOwner),
+                  border: `2px solid ${colors.rowBg}`,
+                }}
+              >
+                {wpOwner.charAt(0).toUpperCase()}
+              </Avatar>
+            </Tooltip>
+          ) : (
+            <Tooltip title="Assign owner" arrow>
+              <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}` }}>
+                <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
+              </Avatar>
+            </Tooltip>
+          )}
+        </Box>
+
+        {/* Collaborators Column */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <Tooltip title="Add collaborators" arrow>
+            <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}` }}>
+              <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
+            </Avatar>
+          </Tooltip>
+        </Box>
+
+        {/* Status Column */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>
+          <Box
+            sx={{
+              bgcolor: getStatusColor(wpStatus),
+              color: '#ffffff',
+              textAlign: 'center',
+              py: 0.5,
+              px: 1,
+              borderRadius: '4px',
+              fontSize: '0.7rem',
+              fontWeight: 500,
+              width: '100%',
+            }}
+          >
+            {wpStatus}
+          </Box>
+        </Box>
+
+        {/* Duration Column */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center' }}>
+            {wpDuration ? formatDurationDisplay(wpDuration) : '-'}
+          </Typography>
+        </Box>
+
+        {/* Timeline Column */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>
+          {wpStartDate || wpDueDate ? (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.04)',
+                borderRadius: '4px',
+                px: 1,
+                py: 0.25,
+              }}
+            >
+              <Typography sx={{ color: colors.textSecondary, fontSize: '0.7rem' }}>
+                {wpStartDate ? formatDate(wpStartDate) : ''} - {wpDueDate ? formatDate(wpDueDate) : ''}
+              </Typography>
+            </Box>
+          ) : (
+            <Typography sx={{ color: colors.textMuted, fontSize: '0.75rem' }}>Set dates</Typography>
+          )}
+        </Box>
+
+        {/* Priority Column */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>
+          <Box
+            sx={{
+              bgcolor: getPriorityColor(wpPriority),
+              color: '#ffffff',
+              textAlign: 'center',
+              py: 0.5,
+              px: 1,
+              borderRadius: '4px',
+              fontSize: '0.7rem',
+              fontWeight: 500,
+              width: '100%',
+            }}
+          >
+            {wpPriority}
+          </Box>
+        </Box>
+
+        {/* More Actions */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
+            <MoreHorizIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </Box>
+      </Box>
+    );
+  };
 
   const renderTaskRow = (task: WorkPackage, groupColor: string, hasSubitems = false, subitemCount = 0) => {
     const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
@@ -1736,59 +1929,51 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Box>
 
           <Collapse in={isProjectExpanded}>
-            {project.wpGroups.map((wpGroup) => {
+            {project.wpGroups.map((wpGroup, wpGroupIdx) => {
               const isWPGroupExpanded = expandedProjectWPGroups.has(wpGroup.id);
 
               return (
                 <Box key={wpGroup.id}>
+                  {/* Work Package Group Header (colored label row) */}
                   <Box
+                    onClick={() => toggleProjectWPGroup(wpGroup.id)}
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: 1,
-                      p: 1,
+                      p: 0.75,
                       pl: 2,
-                      bgcolor: colors.rowBg,
-                      borderLeft: `4px solid ${project.color}`,
+                      bgcolor: wpGroup.color || project.color,
                       cursor: 'pointer',
-                      transition: 'background-color 0.15s',
-                      '&:hover': { bgcolor: colors.rowHover },
+                      transition: 'opacity 0.15s',
+                      '&:hover': { opacity: 0.9 },
                     }}
                   >
-                    {/* Expansion indicator */}
-                    <Box sx={{ width: 14, height: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: wpGroup.color || colors.textMuted }} />
-                    </Box>
-                    <IconButton 
-                      size="small" 
-                      onClick={() => toggleProjectWPGroup(wpGroup.id)}
-                      sx={{ color: colors.textMuted, p: 0.25 }}
-                    >
-                      {isWPGroupExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
+                    <IconButton size="small" sx={{ color: '#ffffff', p: 0.25 }}>
+                      {isWPGroupExpanded ? <ExpandMoreIcon sx={{ fontSize: 16 }} /> : <ChevronRightIcon sx={{ fontSize: 16 }} />}
                     </IconButton>
-                    <Typography 
-                      onClick={() => toggleProjectWPGroup(wpGroup.id)}
-                      sx={{ color: colors.text, fontSize: '0.9rem', fontWeight: 500 }}
-                    >
+                    <Typography sx={{ color: '#ffffff', fontSize: '0.85rem', fontWeight: 600 }}>
                       {wpGroup.name}
                     </Typography>
                     <Chip
-                      label={wpGroup.tasks.length}
+                      label={`${wpGroup.tasks.length} ${wpGroup.tasks.length === 1 ? 'Item' : 'Items'}`}
                       size="small"
-                      onClick={() => toggleProjectWPGroup(wpGroup.id)}
                       sx={{
-                        bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
-                        color: colors.textSecondary,
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                        color: '#ffffff',
                         fontSize: '0.65rem',
                         height: 18,
-                        minWidth: 24,
                       }}
                     />
                   </Box>
 
+                  {/* Expanded Work Packages (Monday.com Task rows) */}
                   <Collapse in={isWPGroupExpanded}>
-                    <Box sx={{ ml: 4, borderLeft: `4px solid ${project.color}` }}>
-                      {renderColumnHeader()}
+                    <Box sx={{ borderLeft: `4px solid ${wpGroup.color || project.color}` }}>
+                      {/* Column Header */}
+                      {renderColumnHeader(false, 'Work Package')}
+                      
+                      {/* Work Package rows */}
                       {wpGroup.tasks.map((task, taskIdx) => {
                         const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
                         const subTasks = filteredWorkPackages.filter((wp) => wp.parent_id === task.id);
@@ -1797,23 +1982,27 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
                         return (
                           <React.Fragment key={taskId}>
-                            {renderTaskRow(task, wpGroup.color, hasSubitems, subTasks.length)}
+                            {/* Work Package row with all columns */}
+                            {renderTaskRow(task, wpGroup.color || project.color, hasSubitems, subTasks.length)}
+                            
+                            {/* Expanded Tasks (Monday.com Subitems) */}
                             {hasSubitems && (
                               <Collapse in={taskIsExpanded}>
-                                {subTasks.map((subTask, idx) => renderSubitemRow(subTask, wpGroup.color, idx === subTasks.length - 1))}
-                                {renderAddSubitemRow(wpGroup.color)}
+                                {subTasks.map((subTask, idx) => renderSubitemRow(subTask, wpGroup.color || project.color, idx === subTasks.length - 1))}
+                                {renderAddSubitemRow(wpGroup.color || project.color)}
                               </Collapse>
                             )}
                           </React.Fragment>
                         );
                       })}
-                      {renderAddTaskRow(wpGroup.id, wpGroup.color, project.uuid)}
+                      {/* Add Work Package button */}
+                      {renderAddTaskRow(wpGroup.id, wpGroup.color || project.color, project.uuid)}
                     </Box>
                   </Collapse>
                 </Box>
               );
             })}
-            {/* Add Work Package button */}
+            {/* Add Work Package Group button */}
             {renderAddWorkPackageRow(project.uuid, project.color)}
           </Collapse>
         </Box>
