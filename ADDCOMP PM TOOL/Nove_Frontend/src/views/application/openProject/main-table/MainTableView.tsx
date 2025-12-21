@@ -885,7 +885,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           ? '24px 32px 1fr 90px 110px 100px 40px'
           : '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
         alignItems: 'center',
-        bgcolor: isDarkMode ? '#2c2f33' : '#f5f6f8',
+        bgcolor: isDark ? '#2c2f33' : '#f5f6f8',
         borderTop: `1px solid ${colors.border}`,
         borderBottom: `1px solid ${colors.border}`,
         py: 1,
@@ -898,30 +898,30 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     >
       {!isSubitem && <Box />}
       <Box />
-      <Typography sx={{ color: isDarkMode ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, pl: 1 }}>
+      <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, pl: 1 }}>
         {isSubitem ? 'Subitem' : label}
       </Typography>
-      <Typography sx={{ color: isDarkMode ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+      <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
         Owner
       </Typography>
       {!isSubitem && (
-        <Typography sx={{ color: isDarkMode ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Collaborators
         </Typography>
       )}
-      <Typography sx={{ color: isDarkMode ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+      <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
         Status
       </Typography>
       {!isSubitem && (
-        <Typography sx={{ color: isDarkMode ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Duration
         </Typography>
       )}
-      <Typography sx={{ color: isDarkMode ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+      <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
         {isSubitem ? 'Due Date' : 'Timeline'}
       </Typography>
       {!isSubitem && (
-        <Typography sx={{ color: isDarkMode ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Priority
         </Typography>
       )}
