@@ -21,6 +21,7 @@ import {
   ListItemIcon,
   ListItemText,
   ClickAwayListener,
+  Divider,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
@@ -63,7 +64,8 @@ import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { stringToColor, getColorFamily, GROUP_COLORS } from 'src/utils/projectColors';
 import '@vibe/core/tokens';
 
-type GroupingMode = 'status' | 'work_package' | 'project';
+type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
+type EntityLevel = 'project' | 'workpackage' | 'task';
 
 const STATUS_COLORS: Record<string, string> = {
   'to do': '#579bfc',
@@ -113,7 +115,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
   const [expandedProjectWPGroups, setExpandedProjectWPGroups] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
-  const [groupingMode, setGroupingMode] = useState<GroupingMode>('status');
+  const [groupingMode, setGroupingMode] = useState<GroupingMode>('project');
   const [groupByAnchor, setGroupByAnchor] = useState<null | HTMLElement>(null);
   
   // Inline add task/work package state
@@ -887,7 +889,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     hasChildren: boolean,
     childCount: number,
     isLast: boolean,
-    showConnector: boolean
+    showConnector: boolean,
+    projectName?: string
   ) => {
     const id = data.uuid || data.wp_uuid || String(data.id);
     const name = data.name || data.subject || 'Unnamed';
@@ -1018,6 +1021,19 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                   minWidth: 24,
                 }}
               />
+            )}
+            {projectName && (
+              <Typography
+                sx={{
+                  color: colors.textMuted,
+                  fontSize: '0.75rem',
+                  ml: 1,
+                  fontWeight: 400,
+                  flexShrink: 0,
+                }}
+              >
+                {projectName}
+              </Typography>
             )}
             <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25, flexShrink: 0 }}>
               <ChatIcon sx={{ fontSize: 14 }} />
@@ -2047,10 +2063,49 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       return aIndex - bIndex;
     });
 
+    const getProjectDataForTasks = () => {
+      return projects.map((project, projectIndex) => {
+        const projectUuid = (project as any).project_uuid || (project as any).uuid;
+        const baseColor = (project as any).color || stringToColor((project as any).name || `Project ${projectIndex}`);
+        const colorFamily = getColorFamily(baseColor);
+        return {
+          ...project,
+          uuid: projectUuid,
+          colorFamily,
+          projectColor: colorFamily.project,
+          wpColor: colorFamily.workPackage,
+          taskColor: colorFamily.task,
+        };
+      });
+    };
+
+    const projectDataMap = getProjectDataForTasks();
+
     return sortedStatuses.map((status, statusIndex) => {
       const tasks = statusMap.get(status) || [];
       const isExpanded = expandedStatusGroups.has(status);
       const groupColor = STATUS_COLORS[status.toLowerCase()] || GROUP_COLORS[statusIndex % GROUP_COLORS.length];
+
+      const projectsInStatus = new Map<string, { project: any; wpGroups: Map<string, WorkPackage[]> }>();
+      
+      tasks.forEach((task) => {
+        const projectUuid = task.project_uuid || '';
+        const wpGroupId = task.work_package_group_uuid || 'ungrouped';
+        
+        if (!projectsInStatus.has(projectUuid)) {
+          const projectData = projectDataMap.find(p => p.uuid === projectUuid);
+          projectsInStatus.set(projectUuid, {
+            project: projectData || { uuid: projectUuid, name: task.project_name || 'Unknown Project' },
+            wpGroups: new Map(),
+          });
+        }
+        
+        const projectEntry = projectsInStatus.get(projectUuid)!;
+        if (!projectEntry.wpGroups.has(wpGroupId)) {
+          projectEntry.wpGroups.set(wpGroupId, []);
+        }
+        projectEntry.wpGroups.get(wpGroupId)!.push(task);
+      });
 
       return (
         <Box key={status}>
@@ -2086,9 +2141,39 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Box>
 
           <Collapse in={isExpanded}>
-            {renderColumnHeader()}
-            {tasks.map((task) => renderTaskRow(task, groupColor))}
-            {renderAddTaskRow(`status-${status}`, groupColor, tasks[0]?.project_uuid || projects[0]?.project_uuid || '')}
+            {renderUniversalColumnHeader('task', groupColor)}
+            {Array.from(projectsInStatus.entries()).map(([projectUuid, projectEntry]) => {
+              const projectData = projectEntry.project;
+              const taskColor = projectData?.taskColor || groupColor;
+
+              return Array.from(projectEntry.wpGroups.entries()).flatMap(([wpGroupId, wpTasks]) => {
+                const wpGroup = workPackageGroups.find((g: any) => (g.group_uuid || g.uuid) === wpGroupId);
+                const wpGroupName = wpGroup?.name || (wpGroupId === 'ungrouped' ? null : 'Unknown');
+                
+                return wpTasks.map((task, taskIdx) => {
+                  const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+                  const isLastTask = taskIdx === wpTasks.length - 1;
+
+                  return (
+                    <React.Fragment key={taskId}>
+                      {renderUniversalRow(
+                        task,
+                        'task',
+                        taskColor,
+                        false,
+                        () => {},
+                        false,
+                        0,
+                        isLastTask,
+                        false,
+                        wpGroupName ? `${wpGroupName} • ${projectData?.name || task.project_name}` : (projectData?.name || task.project_name)
+                      )}
+                    </React.Fragment>
+                  );
+                });
+              });
+            })}
+            {tasks.length > 0 && renderAddRow('task', groupColor, tasks[0]?.project_uuid || '', tasks[0]?.work_package_group_uuid || '')}
           </Collapse>
         </Box>
       );
@@ -2220,7 +2305,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     );
   };
 
-  const renderProjectHierarchyView = () => {
+  const renderHierarchyView = (startLevel: EntityLevel) => {
     const projectsWithData = projects.map((project, projectIndex) => {
       const projectUuid = (project as any).project_uuid || (project as any).uuid;
       const projectTasks = filteredWorkPackages.filter((wp) => wp.project_uuid === projectUuid);
@@ -2253,24 +2338,165 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           id,
           name: data.group?.name || 'Ungrouped',
           tasks: data.tasks,
+          projectName: (project as any).name,
         })),
         totalTasks: projectTasks.length,
       };
     }).filter((p) => p.totalTasks > 0);
 
+    if (startLevel === 'task') {
+      return (
+        <Box>
+          {renderUniversalColumnHeader('task', '#0073ea')}
+          {filteredWorkPackages.map((task, taskIdx) => {
+            const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+            const projectData = projectsWithData.find(p => p.uuid === task.project_uuid);
+            const taskColor = projectData?.taskColor || '#c4c4c4';
+            
+            return (
+              <React.Fragment key={taskId}>
+                {renderUniversalRow(
+                  task,
+                  'task',
+                  taskColor,
+                  false,
+                  () => {},
+                  false,
+                  0,
+                  taskIdx === filteredWorkPackages.length - 1,
+                  false
+                )}
+              </React.Fragment>
+            );
+          })}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              py: 1,
+              px: 2,
+              cursor: 'pointer',
+              color: colors.textMuted,
+              bgcolor: colors.rowBg,
+              borderBottom: `1px solid ${colors.border}`,
+              '&:hover': { bgcolor: colors.rowHover, color: '#0073ea' },
+            }}
+          >
+            <AddIcon sx={{ fontSize: 16 }} />
+            <Typography sx={{ fontSize: '0.8rem' }}>Add task</Typography>
+          </Box>
+        </Box>
+      );
+    }
+
+    if (startLevel === 'workpackage') {
+      const allWpGroups = projectsWithData.flatMap(p => 
+        p.wpGroups.map(g => ({ 
+          ...g, 
+          projectUuid: p.uuid, 
+          wpColor: p.wpColor, 
+          taskColor: p.taskColor, 
+          projectName: p.name,
+          uniqueId: `${p.uuid}:${g.id}`,
+          originalGroupId: g.id,
+        }))
+      );
+
+      return (
+        <Box>
+          {renderUniversalColumnHeader('workpackage', '#0073ea')}
+          {allWpGroups.map((wpGroup: any, wpGroupIdx: number) => {
+            const uniqueWpGroupId = wpGroup.uniqueId;
+            const originalGroupId = wpGroup.originalGroupId || wpGroup.id;
+            const isGroupExpanded = expandedWorkPackages.has(uniqueWpGroupId);
+            const taskCount = wpGroup.tasks.length;
+            const isLastGroup = wpGroupIdx === allWpGroups.length - 1;
+            
+            const groupData = {
+              uuid: uniqueWpGroupId,
+              name: wpGroup.name || 'Ungrouped',
+              subject: wpGroup.name || 'Ungrouped',
+              status_name: 'Not Started',
+              priority_name: 'Normal',
+            };
+
+            return (
+              <React.Fragment key={uniqueWpGroupId}>
+                {renderUniversalRow(
+                  groupData,
+                  'workpackage',
+                  wpGroup.wpColor,
+                  isGroupExpanded,
+                  () => toggleWorkPackage(uniqueWpGroupId),
+                  taskCount > 0,
+                  taskCount,
+                  isLastGroup && !isGroupExpanded,
+                  false,
+                  wpGroup.projectName
+                )}
+
+                <Collapse in={isGroupExpanded}>
+                  {taskCount > 0 && renderUniversalColumnHeader('task', wpGroup.taskColor)}
+                  
+                  {wpGroup.tasks.map((task: WorkPackage, taskIdx: number) => {
+                    const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+                    const isLastTask = taskIdx === wpGroup.tasks.length - 1;
+
+                    return (
+                      <React.Fragment key={taskId}>
+                        {renderUniversalRow(
+                          task,
+                          'task',
+                          wpGroup.taskColor,
+                          false,
+                          () => {},
+                          false,
+                          0,
+                          isLastTask,
+                          true
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                  
+                  {renderAddRow('task', wpGroup.taskColor, wpGroup.projectUuid, originalGroupId !== 'ungrouped' ? originalGroupId : '')}
+                </Collapse>
+              </React.Fragment>
+            );
+          })}
+          
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              py: 1,
+              px: 2,
+              cursor: 'pointer',
+              color: colors.textMuted,
+              bgcolor: colors.rowBg,
+              borderBottom: `1px solid ${colors.border}`,
+              '&:hover': { bgcolor: colors.rowHover, color: '#0073ea' },
+            }}
+          >
+            <AddIcon sx={{ fontSize: 16 }} />
+            <Typography sx={{ fontSize: '0.8rem' }}>Add work package</Typography>
+          </Box>
+        </Box>
+      );
+    }
+
     return (
       <Box>
-        {/* Column Header for Projects */}
         {renderUniversalColumnHeader('project', '#0073ea')}
         
         {projectsWithData.map((project, projectIdx) => {
           const isProjectExpanded = expandedProjects.has(project.uuid);
-          // Count Work Package Groups (the intermediate level)
           const wpCount = project.wpGroups.length;
 
           return (
             <React.Fragment key={project.uuid}>
-              {/* Project Row - Full columns like Monday.com */}
               {renderUniversalRow(
                 project,
                 'project',
@@ -2283,9 +2509,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 false
               )}
 
-              {/* Expanded Work Package Groups inside Project */}
               <Collapse in={isProjectExpanded}>
-                {/* Column Header for Work Packages (the groups) */}
                 {renderUniversalColumnHeader('workpackage', project.wpColor)}
                 
                 {project.wpGroups.map((wpGroup: any, wpGroupIdx: number) => {
@@ -2294,7 +2518,6 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                   const taskCount = wpGroup.tasks.length;
                   const isLastGroup = wpGroupIdx === project.wpGroups.length - 1;
                   
-                  // Create a group data object to render as a row
                   const groupData = {
                     uuid: wpGroupId,
                     name: wpGroup.name || 'Ungrouped',
@@ -2305,7 +2528,6 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
                   return (
                     <React.Fragment key={wpGroupId}>
-                      {/* Work Package Group Row - acts as the "Work Package" level */}
                       {renderUniversalRow(
                         groupData,
                         'workpackage',
@@ -2318,9 +2540,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                         true
                       )}
 
-                      {/* Expanded Tasks inside Work Package Group */}
                       <Collapse in={isGroupExpanded}>
-                        {/* Column Header for Tasks */}
                         {taskCount > 0 && renderUniversalColumnHeader('task', project.taskColor)}
                         
                         {wpGroup.tasks.map((task: WorkPackage, taskIdx: number) => {
@@ -2329,7 +2549,6 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
                           return (
                             <React.Fragment key={taskId}>
-                              {/* Task Row - individual work packages rendered as "Tasks" */}
                               {renderUniversalRow(
                                 task,
                                 'task',
@@ -2345,21 +2564,18 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                           );
                         })}
                         
-                        {/* Add Task button */}
                         {renderAddRow('task', project.taskColor, project.uuid, wpGroupId)}
                       </Collapse>
                     </React.Fragment>
                   );
                 })}
                 
-                {/* Add Work Package Group button */}
                 {renderAddRow('workpackage', project.wpColor, project.uuid)}
               </Collapse>
             </React.Fragment>
           );
         })}
         
-        {/* Add Project button */}
         <Box
           sx={{
             display: 'flex',
@@ -2501,12 +2717,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           }}
         >
           <MenuItem
-            onClick={() => { setGroupingMode('status'); setGroupByAnchor(null); }}
-            selected={groupingMode === 'status'}
+            onClick={() => { setGroupingMode('project'); setGroupByAnchor(null); }}
+            selected={groupingMode === 'project'}
             sx={{ color: colors.text, fontSize: '0.875rem' }}
           >
-            <StatusIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
-            Task Status
+            <FolderIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
+            Project
           </MenuItem>
           <MenuItem
             onClick={() => { setGroupingMode('work_package'); setGroupByAnchor(null); }}
@@ -2517,12 +2733,21 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             Work Package
           </MenuItem>
           <MenuItem
-            onClick={() => { setGroupingMode('project'); setGroupByAnchor(null); }}
-            selected={groupingMode === 'project'}
+            onClick={() => { setGroupingMode('task'); setGroupByAnchor(null); }}
+            selected={groupingMode === 'task'}
             sx={{ color: colors.text, fontSize: '0.875rem' }}
           >
-            <FolderIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
-            Project
+            <CheckIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
+            Task
+          </MenuItem>
+          <Divider sx={{ my: 0.5, borderColor: colors.border }} />
+          <MenuItem
+            onClick={() => { setGroupingMode('status'); setGroupByAnchor(null); }}
+            selected={groupingMode === 'status'}
+            sx={{ color: colors.text, fontSize: '0.875rem' }}
+          >
+            <StatusIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
+            Status
           </MenuItem>
         </Menu>
       </Box>
@@ -2536,8 +2761,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         }}
       >
         {groupingMode === 'status' && renderStatusGroupView()}
-        {groupingMode === 'work_package' && renderWorkPackageGroupView()}
-        {groupingMode === 'project' && renderProjectHierarchyView()}
+        {groupingMode === 'work_package' && renderHierarchyView('workpackage')}
+        {groupingMode === 'task' && renderHierarchyView('task')}
+        {groupingMode === 'project' && renderHierarchyView('project')}
       </Box>
 
       {filteredWorkPackages.length === 0 && (
