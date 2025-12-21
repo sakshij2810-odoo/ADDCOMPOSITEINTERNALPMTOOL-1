@@ -61,7 +61,7 @@ import {
   ProjectMember,
 } from 'src/services/openProjectService';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
-import { stringToColor, getColorFamily, GROUP_COLORS } from 'src/utils/projectColors';
+import { stringToColor, getColorFamily, GROUP_COLORS, getNextUniqueColor } from 'src/utils/projectColors';
 import '@vibe/core/tokens';
 
 type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
@@ -581,7 +581,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     if (!newWPName.trim()) return;
     setIsCreatingWP(true);
     try {
-      await openProjectService.createWorkPackageGroup({
+      const createResponse = await openProjectService.createWorkPackageGroup({
         project_uuid: projectUuid,
         name: newWPName.trim(),
       });
@@ -589,6 +589,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       const wpGroupsResponse = await openProjectService.getWorkPackageGroups();
       if (wpGroupsResponse.success && wpGroupsResponse.data) {
         setWorkPackageGroups(wpGroupsResponse.data);
+        // Auto-expand the new work package group and show add task option
+        if (createResponse.success && createResponse.data) {
+          const newWpGroupUuid = createResponse.data.group_uuid || createResponse.data.uuid;
+          if (newWpGroupUuid) {
+            setExpandedWPGroups(prev => new Set([...prev, newWpGroupUuid]));
+            setAddingTaskInWP(newWpGroupUuid);
+          }
+        }
       }
       setAddingWPInProject(null);
       setNewWPName('');
@@ -604,15 +612,28 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     if (!newProjectName.trim()) return;
     setIsCreatingProject(true);
     try {
-      await openProjectService.createProject({
+      // Get unique color for new project
+      const existingColors = projects.map((p: any) => p.color);
+      const uniqueColor = getNextUniqueColor(existingColors);
+      
+      const createResponse = await openProjectService.createProject({
         name: newProjectName.trim(),
         identifier: newProjectName.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''),
         status: 'active',
+        color: uniqueColor,
       });
       // Refresh projects
       const projectsResponse = await openProjectService.getProjects({ status: 'active' });
       if (projectsResponse.success && projectsResponse.data) {
         setProjects(projectsResponse.data);
+        // Auto-expand the new project and show add work package option
+        if (createResponse.success && createResponse.data) {
+          const newProjectUuid = createResponse.data.project_uuid || createResponse.data.uuid;
+          if (newProjectUuid) {
+            setExpandedProjects(prev => new Set([...prev, newProjectUuid]));
+            setAddingWPInProject(newProjectUuid);
+          }
+        }
       }
       setAddingProject(false);
       setNewProjectName('');

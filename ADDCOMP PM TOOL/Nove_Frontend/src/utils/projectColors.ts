@@ -125,3 +125,28 @@ export const getTaskTextColor = (projectColor: string | undefined, projectName: 
   const colorFamily = getColorFamily(baseColor);
   return colorFamily.taskText;
 };
+
+export const getNextUniqueColor = (existingColors: (string | undefined)[]): string => {
+  const usedPalettes = new Set<string>();
+  
+  existingColors.forEach(color => {
+    if (!color) return;
+    const normalizedColor = color.toLowerCase();
+    for (const key of COLOR_FAMILY_KEYS) {
+      const palette = PROJECT_COLOR_PALETTES[key];
+      if (Object.values(palette).some(c => c.toLowerCase() === normalizedColor)) {
+        usedPalettes.add(key);
+        break;
+      }
+    }
+  });
+  
+  for (const key of COLOR_FAMILY_KEYS) {
+    if (!usedPalettes.has(key)) {
+      return PROJECT_COLOR_PALETTES[key][500];
+    }
+  }
+  
+  const index = existingColors.length % COLOR_FAMILY_KEYS.length;
+  return PROJECT_COLOR_PALETTES[COLOR_FAMILY_KEYS[index]][500];
+};
