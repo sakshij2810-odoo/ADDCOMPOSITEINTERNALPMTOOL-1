@@ -1,53 +1,4 @@
-export const PROJECT_COLOR_PALETTES: Record<string, Record<number, string>> = {
-  teal: {
-    50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4',
-    400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e',
-    800: '#115e59', 900: '#134e4a',
-  },
-  violet: {
-    50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd',
-    400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9',
-    800: '#5b21b6', 900: '#4c1d95',
-  },
-  amber: {
-    50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d',
-    400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309',
-    800: '#92400e', 900: '#78350f',
-  },
-  rose: {
-    50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af',
-    400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c',
-    800: '#9f1239', 900: '#881337',
-  },
-  sky: {
-    50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
-    400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
-    800: '#075985', 900: '#0c4a6e',
-  },
-  emerald: {
-    50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7',
-    400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857',
-    800: '#065f46', 900: '#064e3b',
-  },
-  orange: {
-    50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74',
-    400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c',
-    800: '#9a3412', 900: '#7c2d12',
-  },
-  indigo: {
-    50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
-    400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
-    800: '#3730a3', 900: '#312e81',
-  },
-};
-
-export const COLOR_FAMILY_KEYS = Object.keys(PROJECT_COLOR_PALETTES);
-
-export const GROUP_COLORS = [
-  '#579bfc', '#a25ddc', '#cab641', '#9d99b9', 
-  '#ff7575', '#00c875', '#fdab3d', '#66ccff',
-  '#ff6f91', '#6c5ce7', '#00d4aa', '#ffeaa7',
-];
+const GOLDEN_ANGLE = 137.508;
 
 export interface ColorFamily {
   palette: Record<number, string>;
@@ -56,108 +7,177 @@ export interface ColorFamily {
   task: string;
   taskText: string;
   text: string;
+  hue: number;
 }
+
+export interface ProjectColorShades {
+  project: string;
+  workPackage: string;
+  task: string;
+  taskText: string;
+  text: string;
+  hue: number;
+}
+
+const hslToHex = (h: number, s: number, l: number): string => {
+  s /= 100;
+  l /= 100;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * color).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+};
+
+const hexToHsl = (hex: string): { h: number; s: number; l: number } => {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!result) return { h: 0, s: 70, l: 45 };
+  
+  let r = parseInt(result[1], 16) / 255;
+  let g = parseInt(result[2], 16) / 255;
+  let b = parseInt(result[3], 16) / 255;
+  
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  
+  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+};
+
+export const generateUniqueHue = (index: number, startHue: number = 0): number => {
+  return (startHue + index * GOLDEN_ANGLE) % 360;
+};
+
+export const getProjectColorShades = (hue: number): ProjectColorShades => {
+  return {
+    project: hslToHex(hue, 70, 45),
+    workPackage: hslToHex(hue, 60, 55),
+    task: hslToHex(hue, 50, 85),
+    taskText: hslToHex(hue, 70, 35),
+    text: '#ffffff',
+    hue,
+  };
+};
+
+export const getColorShadesFromHex = (hexColor: string): ProjectColorShades => {
+  const { h } = hexToHsl(hexColor);
+  return getProjectColorShades(h);
+};
 
 export const stringToColor = (str: string): string => {
   let hash = 0;
   for (let i = 0; i < str.length; i += 1) {
     hash = str.charCodeAt(i) + ((hash << 5) - hash);
   }
-  let color = '#';
-  for (let i = 0; i < 3; i += 1) {
-    const value = (hash >> (i * 8)) & 0xff;
-    color += `00${value.toString(16)}`.slice(-2);
-  }
-  return color;
+  const hue = Math.abs(hash) % 360;
+  return hslToHex(hue, 70, 45);
 };
 
 export const getColorFamily = (color: string): ColorFamily => {
-  const normalizedColor = color?.toLowerCase() || '';
-  
-  for (const key of COLOR_FAMILY_KEYS) {
-    const palette = PROJECT_COLOR_PALETTES[key];
-    if (Object.values(palette).some(c => c.toLowerCase() === normalizedColor)) {
-      return {
-        palette,
-        project: palette[600],
-        workPackage: palette[500],
-        task: palette[100],
-        taskText: palette[700],
-        text: '#ffffff',
-      };
-    }
-  }
-  
-  const hash = (color || 'default').split('').reduce((acc, char) => char.charCodeAt(0) + ((acc << 5) - acc), 0);
-  const familyKey = COLOR_FAMILY_KEYS[Math.abs(hash) % COLOR_FAMILY_KEYS.length];
-  const palette = PROJECT_COLOR_PALETTES[familyKey];
+  const { h } = hexToHsl(color || '#1976d2');
+  const shades = getProjectColorShades(h);
   
   return {
-    palette,
-    project: palette[600],
-    workPackage: palette[500],
-    task: palette[100],
-    taskText: palette[700],
-    text: '#ffffff',
+    palette: {
+      50: hslToHex(h, 40, 95),
+      100: hslToHex(h, 50, 85),
+      200: hslToHex(h, 55, 75),
+      300: hslToHex(h, 60, 65),
+      400: hslToHex(h, 65, 55),
+      500: hslToHex(h, 70, 50),
+      600: hslToHex(h, 70, 45),
+      700: hslToHex(h, 70, 35),
+      800: hslToHex(h, 70, 25),
+      900: hslToHex(h, 70, 15),
+    },
+    ...shades,
   };
 };
 
 export const getProjectColor = (projectColor: string | undefined, projectName: string): string => {
-  const baseColor = projectColor || stringToColor(projectName || 'Project');
-  const colorFamily = getColorFamily(baseColor);
-  return colorFamily.project;
+  if (projectColor) {
+    const { h } = hexToHsl(projectColor);
+    return hslToHex(h, 70, 45);
+  }
+  return stringToColor(projectName || 'Project');
 };
 
 export const getWorkPackageColor = (projectColor: string | undefined, projectName: string): string => {
   const baseColor = projectColor || stringToColor(projectName || 'Project');
-  const colorFamily = getColorFamily(baseColor);
-  return colorFamily.workPackage;
+  const { h } = hexToHsl(baseColor);
+  return hslToHex(h, 60, 55);
 };
 
 export const getTaskColor = (projectColor: string | undefined, projectName: string): string => {
   const baseColor = projectColor || stringToColor(projectName || 'Project');
-  const colorFamily = getColorFamily(baseColor);
-  return colorFamily.task;
+  const { h } = hexToHsl(baseColor);
+  return hslToHex(h, 50, 85);
 };
 
 export const getTaskTextColor = (projectColor: string | undefined, projectName: string): string => {
   const baseColor = projectColor || stringToColor(projectName || 'Project');
-  const colorFamily = getColorFamily(baseColor);
-  return colorFamily.taskText;
+  const { h } = hexToHsl(baseColor);
+  return hslToHex(h, 70, 35);
 };
 
 export const getNextUniqueColor = (existingProjects: { color?: string; name?: string }[]): string => {
-  const usedPalettes = new Set<string>();
+  const usedHues = new Set<number>();
   
   existingProjects.forEach(project => {
     const color = project.color || (project.name ? stringToColor(project.name) : null);
-    if (!color) return;
-    const normalizedColor = color.toLowerCase();
-    for (const key of COLOR_FAMILY_KEYS) {
-      const palette = PROJECT_COLOR_PALETTES[key];
-      if (Object.values(palette).some(c => c.toLowerCase() === normalizedColor)) {
-        usedPalettes.add(key);
-        break;
-      }
-    }
-    if (usedPalettes.size < COLOR_FAMILY_KEYS.length) {
-      const colorFamily = getColorFamily(color);
-      for (const key of COLOR_FAMILY_KEYS) {
-        const palette = PROJECT_COLOR_PALETTES[key];
-        if (palette[500] === colorFamily.workPackage || palette[600] === colorFamily.project) {
-          usedPalettes.add(key);
-          break;
-        }
-      }
+    if (color) {
+      const { h } = hexToHsl(color);
+      usedHues.add(Math.round(h / 10) * 10);
     }
   });
   
-  for (const key of COLOR_FAMILY_KEYS) {
-    if (!usedPalettes.has(key)) {
-      return PROJECT_COLOR_PALETTES[key][500];
-    }
+  const projectCount = existingProjects.length;
+  let newHue = generateUniqueHue(projectCount);
+  
+  let attempts = 0;
+  while (usedHues.has(Math.round(newHue / 10) * 10) && attempts < 36) {
+    newHue = generateUniqueHue(projectCount + attempts + 1);
+    attempts++;
   }
   
-  const index = existingProjects.length % COLOR_FAMILY_KEYS.length;
-  return PROJECT_COLOR_PALETTES[COLOR_FAMILY_KEYS[index]][500];
+  return hslToHex(newHue, 70, 45);
 };
+
+export const GROUP_COLORS = Array.from({ length: 24 }, (_, i) => {
+  const hue = generateUniqueHue(i, 200);
+  return hslToHex(hue, 65, 50);
+});
+
+export const PROJECT_COLOR_PALETTES: Record<string, Record<number, string>> = {};
+for (let i = 0; i < 12; i++) {
+  const hue = generateUniqueHue(i);
+  const key = `palette_${i}`;
+  PROJECT_COLOR_PALETTES[key] = {
+    50: hslToHex(hue, 40, 95),
+    100: hslToHex(hue, 50, 85),
+    200: hslToHex(hue, 55, 75),
+    300: hslToHex(hue, 60, 65),
+    400: hslToHex(hue, 65, 55),
+    500: hslToHex(hue, 70, 50),
+    600: hslToHex(hue, 70, 45),
+    700: hslToHex(hue, 70, 35),
+    800: hslToHex(hue, 70, 25),
+    900: hslToHex(hue, 70, 15),
+  };
+}
+
+export const COLOR_FAMILY_KEYS = Object.keys(PROJECT_COLOR_PALETTES);
