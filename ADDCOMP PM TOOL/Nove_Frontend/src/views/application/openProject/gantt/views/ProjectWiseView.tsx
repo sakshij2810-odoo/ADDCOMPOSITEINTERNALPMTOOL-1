@@ -230,14 +230,27 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
       }
 
       const projectsWithData: ProjectData[] = await Promise.all(
-        projectsList.map(async (proj) => {
+        projectsList.map(async (proj, index) => {
           const [groupsRes, wpRes] = await Promise.all([
             openProjectService.getWorkPackageGroups({ project_uuid: proj.project_uuid }),
             openProjectService.getWorkPackages(proj.project_uuid, { limit: 200, offset: 0 }),
           ]);
 
+          let projectWithColor = proj;
+          if (!proj.color && proj.project_uuid) {
+            const generatedColor = stringToColor(proj.name || `Project ${index}`);
+            try {
+              await openProjectService.updateProject(proj.project_uuid, { color: generatedColor });
+              projectWithColor = { ...proj, color: generatedColor };
+              console.log(`🎨 [GANTT] Saved color ${generatedColor} for project: ${proj.name}`);
+            } catch (err) {
+              console.warn('Failed to save project color:', err);
+              projectWithColor = { ...proj, color: generatedColor };
+            }
+          }
+
           return {
-            project: proj,
+            project: projectWithColor,
             workPackageGroups: groupsRes?.success ? groupsRes.data || [] : [],
             workPackages: wpRes?.success ? wpRes.data || [] : [],
           };

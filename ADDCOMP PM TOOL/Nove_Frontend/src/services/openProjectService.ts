@@ -13,6 +13,7 @@ export interface Project {
   start_date?: string;
   due_date?: string;
   progress?: number;
+  color?: string;
   parent_id?: number;
   parent_name?: string;
   created_by_uuid?: string;

@@ -2224,7 +2224,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     const projectsWithData = projects.map((project, projectIndex) => {
       const projectUuid = (project as any).project_uuid || (project as any).uuid;
       const projectTasks = filteredWorkPackages.filter((wp) => wp.project_uuid === projectUuid);
-      const baseColor = GROUP_COLORS[projectIndex % GROUP_COLORS.length];
+      const baseColor = (project as any).color || stringToColor((project as any).name || `Project ${projectIndex}`);
       const colorFamily = getColorFamily(baseColor);
 
       const wpGroupMap = new Map<string, { group: WorkPackageGroup | null; tasks: WorkPackage[] }>();
