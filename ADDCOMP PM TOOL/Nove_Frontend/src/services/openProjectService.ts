@@ -503,6 +503,7 @@ class OpenProjectService {
       position: number;
       progress: number;
       color: string;
+      assigned_to_uuid: string;
     }>
   ): Promise<ApiResponse<WorkPackageGroup>> {
     const response = await this.api.put(`/work-package-groups/${groupUuid}`, data);

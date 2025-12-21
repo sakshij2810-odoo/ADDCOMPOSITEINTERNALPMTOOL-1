@@ -700,24 +700,41 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     setDatePickerAnchor(event.currentTarget);
   };
 
-  // Update task owner
+  // Update owner - handles both Work Package Groups and Tasks
   const handleUpdateOwner = async (member: ProjectMember) => {
     if (!selectedTask) return;
     try {
+      // Detect if this is a Work Package Group (has group_uuid) or a Task (has wp_uuid)
+      const groupUuid = (selectedTask as any).group_uuid;
       const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
-      await openProjectService.updateWorkPackage(wpUuid, {
-        assigned_to_uuid: member.user_uuid,
-      });
-      // Refresh data
-      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
-      if (wpResponse.success && wpResponse.data) {
-        setWorkPackages(wpResponse.data);
+      
+      if (groupUuid) {
+        // This is a Work Package Group - use updateWorkPackageGroup API
+        await openProjectService.updateWorkPackageGroup(groupUuid, {
+          assigned_to_uuid: member.user_uuid,
+        });
+        // Refresh work package groups
+        const wpGroupsResponse = await openProjectService.getWorkPackageGroups();
+        if (wpGroupsResponse.success && wpGroupsResponse.data) {
+          setWorkPackageGroups(wpGroupsResponse.data);
+        }
+      } else {
+        // This is a Task - use updateWorkPackage API
+        await openProjectService.updateWorkPackage(wpUuid, {
+          assigned_to_uuid: member.user_uuid,
+        });
+        // Refresh work packages
+        const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+        if (wpResponse.success && wpResponse.data) {
+          setWorkPackages(wpResponse.data);
+        }
       }
     } catch (err) {
       console.error('Error updating owner:', err);
     }
     setOwnerPopoverAnchor(null);
     setSelectedTask(null);
+    setProjectMembers([]);
   };
 
   // Update task status

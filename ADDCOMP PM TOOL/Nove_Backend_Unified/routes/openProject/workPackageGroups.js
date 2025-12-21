@@ -91,11 +91,17 @@ router.get('/', authenticateToken, async (req, res) => {
         cb.first_name as created_by_first_name,
         cb.last_name as created_by_last_name,
         mb.first_name as modified_by_first_name,
-        mb.last_name as modified_by_last_name
+        mb.last_name as modified_by_last_name,
+        ao.first_name as assigned_to_first_name,
+        ao.last_name as assigned_to_last_name,
+        ao.email as assigned_to_email,
+        ao.photo as assigned_to_photo,
+        CONCAT(ao.first_name, ' ', ao.last_name) as assigned_to_name
       FROM op_work_package_groups wpg
       LEFT JOIN op_projects p ON wpg.project_id = p.id
       LEFT JOIN users cb ON wpg.created_by_uuid = cb.user_uuid
       LEFT JOIN users mb ON wpg.modified_by_uuid = mb.user_uuid
+      LEFT JOIN users ao ON wpg.assigned_to_uuid = ao.user_uuid
       ${whereClause}
       ${orderClause}
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
@@ -257,7 +263,8 @@ router.put('/:group_uuid', authenticateToken, async (req, res) => {
     due_date,
     position,
     progress,
-    color
+    color,
+    assigned_to_uuid
   } = req.body;
 
   try {
@@ -283,10 +290,11 @@ router.put('/:group_uuid', authenticateToken, async (req, res) => {
         position = $6,
         progress = $7,
         color = $8,
-        modified_by_uuid = $9,
-        modified_by_name = $10,
+        assigned_to_uuid = $9,
+        modified_by_uuid = $10,
+        modified_by_name = $11,
         update_ts = NOW()
-      WHERE group_uuid = $11
+      WHERE group_uuid = $12
       RETURNING *
     `;
 
@@ -299,6 +307,7 @@ router.put('/:group_uuid', authenticateToken, async (req, res) => {
       position !== undefined ? position : existing.position,
       progress !== undefined ? progress : existing.progress,
       color !== undefined ? color : existing.color,
+      assigned_to_uuid !== undefined ? assigned_to_uuid : existing.assigned_to_uuid,
       user_uuid,
       user_name,
       group_uuid
