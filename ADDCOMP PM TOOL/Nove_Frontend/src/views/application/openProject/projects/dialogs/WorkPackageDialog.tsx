@@ -9,7 +9,6 @@ import {
   Alert,
   Box,
   Grid,
-  Slider,
   Typography,
   Snackbar,
   SnackbarContent,
@@ -356,11 +355,22 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     setLoading(true);
     setError(null);
 
+    const taskType = types.find(t => t.name?.toLowerCase() === 'task');
+    const notAssignedStatus = statuses.find(s => s.name?.toLowerCase() === 'not assigned' || s.name?.toLowerCase() === 'new');
+    const assignedStatus = statuses.find(s => s.name?.toLowerCase() === 'assigned' || s.name?.toLowerCase() === 'in progress');
+    
+    const autoTypeId = formData.type_id ? parseInt(formData.type_id) : (taskType?.id || undefined);
+    const autoStatusId = formData.status_id 
+      ? parseInt(formData.status_id) 
+      : (formData.assigned_to_uuid 
+          ? (assignedStatus?.id || undefined) 
+          : (notAssignedStatus?.id || undefined));
+
     const payload: any = {
       subject: formData.subject,
       description: formData.description || undefined,
-      type_id: formData.type_id ? parseInt(formData.type_id) : undefined,
-      status_id: formData.status_id ? parseInt(formData.status_id) : undefined,
+      type_id: autoTypeId,
+      status_id: autoStatusId,
       priority_id: formData.priority_id ? parseInt(formData.priority_id) : undefined,
       assigned_to_uuid: formData.assigned_to_uuid || undefined,
       work_package_group_id: selectedWorkPackageGroup?.id || undefined,
@@ -581,32 +591,6 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
 
               <Grid item xs={12} sm={6}>
                 <MuiFormFields.MuiSelect
-                  name="type_id"
-                  label="Type"
-                  value={formData.type_id}
-                  onChange={(e) => handleChange('type_id', e.target.value)}
-                  options={[
-                    { label: 'None', value: '' },
-                    ...types.map((type) => ({ label: type.name, value: type.id.toString() })),
-                  ]}
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiSelect
-                  name="status_id"
-                  label="Status"
-                  value={formData.status_id}
-                  onChange={(e) => handleChange('status_id', e.target.value)}
-                  options={[
-                    { label: 'None', value: '' },
-                    ...statuses.map((status) => ({ label: status.name, value: status.id.toString() })),
-                  ]}
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiSelect
                   name="priority_id"
                   label="Priority"
                   value={formData.priority_id}
@@ -696,18 +680,6 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                 />
               </Grid>
 
-              <Grid item xs={12}>
-                <Typography gutterBottom>Progress: {formData.done_ratio}%</Typography>
-                <Slider
-                  value={formData.done_ratio}
-                  onChange={(_, value) => handleChange('done_ratio', value)}
-                  min={0}
-                  max={100}
-                  step={10}
-                  marks
-                  valueLabelDisplay="auto"
-                />
-              </Grid>
             </Grid>
           </Box>
         </DialogContent>

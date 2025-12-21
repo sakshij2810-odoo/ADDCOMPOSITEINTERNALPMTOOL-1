@@ -129,9 +129,13 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
   };
 
   const handleSubmit = async () => {
-    if (!formData.name || !formData.identifier) {
-      setError('Name and identifier are required');
+    if (!formData.name) {
+      setError('Name is required');
       return;
+    }
+    
+    if (!formData.identifier) {
+      generateIdentifier();
     }
 
     try {
@@ -196,28 +200,6 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
             />
           </Grid>
 
-          <Grid item xs={12} sm={8}>
-            <TextField
-              fullWidth
-              label="Identifier"
-              required
-              value={formData.identifier}
-              onChange={handleChange('identifier')}
-              helperText="Unique URL-safe identifier (e.g., my-project)"
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={4}>
-            <Button
-              fullWidth
-              variant="outlined"
-              onClick={generateIdentifier}
-              sx={{ height: 56 }}
-            >
-              Generate from Name
-            </Button>
-          </Grid>
-
           <Grid item xs={12}>
             <TextField
               fullWidth
@@ -231,32 +213,6 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
           </Grid>
 
           <Grid item xs={12}>
-            <TextField
-              fullWidth
-              label="Guidelines"
-              multiline
-              rows={2}
-              value={formData.guidelines}
-              onChange={handleChange('guidelines')}
-              helperText="Project guidelines and rules (syncs to Google Chat Space)"
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              select
-              label="Status"
-              value={formData.status}
-              onChange={handleChange('status')}
-            >
-              <MenuItem value="active">Active</MenuItem>
-              <MenuItem value="on_hold">On Hold</MenuItem>
-              <MenuItem value="archived">Archived</MenuItem>
-            </TextField>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
             <FormControlLabel
               control={
                 <Switch

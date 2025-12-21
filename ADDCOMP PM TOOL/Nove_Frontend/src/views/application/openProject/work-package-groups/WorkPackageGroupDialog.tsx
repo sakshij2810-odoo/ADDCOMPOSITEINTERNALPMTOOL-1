@@ -309,16 +309,6 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiSelect
-                  label="Status"
-                  value={formData.status}
-                  onChange={(e) => handleChange('status', e.target.value)}
-                  options={STATUS_OPTIONS}
-                  fullWidth
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
                 <MuiFormFields.MuiDatePicker
                   name="start_date"
                   label="Start Date"
