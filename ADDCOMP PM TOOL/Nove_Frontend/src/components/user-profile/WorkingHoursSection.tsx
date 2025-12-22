@@ -390,7 +390,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
                 <Typography variant="caption" color="text.secondary" sx={{ width: 90 }}>
                   
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ width: 240, textAlign: 'center' }}>
+                <Typography variant="caption" color="text.secondary" sx={{ width: 300, textAlign: 'center' }}>
                   WORKING HOURS
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ width: 150 }}>
@@ -426,7 +426,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
                           {periodIndex === 0 ? DAY_LABELS[day] : ''}
                         </Typography>
 
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: 240 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: 300 }}>
                           <CustomTimePicker
                             value={period.start ? `${period.start}:00` : null}
                             onChange={(newValue) => {
@@ -434,7 +434,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
                                 updatePeriod(day, periodIndex, 'start', dayjs(newValue).format('HH:mm'));
                               }
                             }}
-                            sx={{ width: 100 }}
+                            sx={{ width: 130 }}
                           />
                           <Typography variant="body2" color="text.secondary">
                             to
@@ -446,7 +446,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
                                 updatePeriod(day, periodIndex, 'end', dayjs(newValue).format('HH:mm'));
                               }
                             }}
-                            sx={{ width: 100 }}
+                            sx={{ width: 130 }}
                           />
                         </Box>
 
