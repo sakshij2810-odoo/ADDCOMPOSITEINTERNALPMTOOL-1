@@ -2708,9 +2708,20 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         wpGroupMap.get(groupId)!.tasks.push(wp);
       });
 
+      // Map project status to status_name for display
+      const projectStatus = (project as any).status || 'active';
+      const statusNameMap: Record<string, string> = {
+        'active': 'Active',
+        'inactive': 'Inactive', 
+        'archived': 'Archived',
+        'on_hold': 'On Hold',
+      };
+      const projectStatusName = statusNameMap[projectStatus.toLowerCase()] || 'Active';
+
       return {
         ...project,
         uuid: projectUuid,
+        status_name: projectStatusName,
         colorFamily,
         projectColor: colorFamily.project,
         wpColor: colorFamily.workPackage,
@@ -2718,6 +2729,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         taskTextColor: colorFamily.taskText,
         wpGroups: Array.from(wpGroupMap.entries()).map(([id, data]) => ({
           id,
+          ...data.group, // Spread all group fields (group_uuid, status, priority, etc.)
           name: data.group?.name || 'Ungrouped',
           tasks: data.tasks,
           projectName: (project as any).name,
@@ -2798,10 +2810,17 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             
             const groupData = {
               uuid: uniqueWpGroupId,
+              group_uuid: wpGroup.group_uuid || wpGroup.uuid || originalGroupId,
+              project_uuid: wpGroup.projectUuid,
               name: wpGroup.name || 'Ungrouped',
               subject: wpGroup.name || 'Ungrouped',
-              status_name: 'Not Started',
-              priority_name: 'Normal',
+              status_name: wpGroup.status || 'On Track',
+              priority_name: wpGroup.priority || 'Normal',
+              assigned_to_name: wpGroup.assigned_to_name,
+              assigned_to_photo: wpGroup.assigned_to_photo,
+              start_date: wpGroup.start_date,
+              due_date: wpGroup.due_date,
+              estimated_hours: wpGroup.estimated_hours,
             };
 
             return (
@@ -2903,10 +2922,17 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                   
                   const groupData = {
                     uuid: wpGroupId,
+                    group_uuid: wpGroup.group_uuid || wpGroup.uuid || wpGroupId,
+                    project_uuid: project.uuid,
                     name: wpGroup.name || 'Ungrouped',
                     subject: wpGroup.name || 'Ungrouped',
-                    status_name: 'Not Started',
-                    priority_name: 'Normal',
+                    status_name: wpGroup.status || 'On Track',
+                    priority_name: wpGroup.priority || 'Normal',
+                    assigned_to_name: wpGroup.assigned_to_name,
+                    assigned_to_photo: wpGroup.assigned_to_photo,
+                    start_date: wpGroup.start_date,
+                    due_date: wpGroup.due_date,
+                    estimated_hours: wpGroup.estimated_hours,
                   };
 
                   return (
