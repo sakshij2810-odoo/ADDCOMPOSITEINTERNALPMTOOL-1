@@ -258,8 +258,8 @@ router.post('/', authenticateToken, async (req, res) => {
     const result = await pool.query(`
       INSERT INTO op_projects (
         name, identifier, description, status, is_public, start_date, due_date, parent_id,
-        created_by_uuid, modified_by_uuid, created_by_name, modified_by_name, color
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10, $10, $11)
+        created_by_uuid, modified_by_uuid, created_by_name, modified_by_name, color, assigned_to_uuid
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10, $10, $11, $9)
       RETURNING *
     `, [name, identifier, description, status || 'active', is_public || false, start_date, due_date, parent_id, user_uuid, user_name, color || null]);
     
