@@ -15,8 +15,10 @@ import {
   Avatar,
 } from '@mui/material';
 import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-material';
+import dayjs from 'dayjs';
 import openProjectService, { Project, WorkPackage, ProjectMember, WorkPackageGroup } from 'src/services/openProjectService';
 import { MuiFormFields } from 'src/mui-components';
+import { CustomTimePicker } from 'src/components/formsComponents/CustomDatePicker';
 import debounce from 'lodash/debounce';
 import { AssignmentConflictModal, ConflictItem, TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
 import { useAuthContext } from 'src/auth/hooks';
@@ -718,38 +720,40 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiTimePicker
-                  name="start_time"
-                  label="Start Time"
-                  value={formData.start_time ? `2000-01-01T${formData.start_time}:00` : null}
-                  onChange={(value) => {
-                    if (value) {
-                      const timePart = value.split('T')[1]?.substring(0, 5) || '';
-                      handleChange('start_time', timePart);
+                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                  Start Time
+                </Typography>
+                <CustomTimePicker
+                  value={formData.start_time ? `${formData.start_time}:00` : null}
+                  onChange={(newValue) => {
+                    if (newValue && dayjs(newValue).isValid()) {
+                      handleChange('start_time', dayjs(newValue).format('HH:mm'));
                     } else {
                       handleChange('start_time', '');
                     }
                   }}
+                  onClear={() => handleChange('start_time', '')}
                   format="HH:mm"
-                  formattedOutput={false}
+                  fullWidth
                 />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiTimePicker
-                  name="end_time"
-                  label="End Time"
-                  value={formData.end_time ? `2000-01-01T${formData.end_time}:00` : null}
-                  onChange={(value) => {
-                    if (value) {
-                      const timePart = value.split('T')[1]?.substring(0, 5) || '';
-                      handleChange('end_time', timePart);
+                <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                  End Time
+                </Typography>
+                <CustomTimePicker
+                  value={formData.end_time ? `${formData.end_time}:00` : null}
+                  onChange={(newValue) => {
+                    if (newValue && dayjs(newValue).isValid()) {
+                      handleChange('end_time', dayjs(newValue).format('HH:mm'));
                     } else {
                       handleChange('end_time', '');
                     }
                   }}
+                  onClear={() => handleChange('end_time', '')}
                   format="HH:mm"
-                  formattedOutput={false}
+                  fullWidth
                 />
               </Grid>
 

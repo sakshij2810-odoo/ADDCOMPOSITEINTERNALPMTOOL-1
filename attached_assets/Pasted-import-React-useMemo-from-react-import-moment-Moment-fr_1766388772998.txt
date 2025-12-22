@@ -1,0 +1,254 @@
+import React, { useMemo } from "react";
+import moment, { Moment } from "moment-timezone";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { TimePicker, renderTimeViewClock } from "@mui/x-date-pickers";
+import { ErrorMessage } from "../ErrorMessage/ErrorMessage";
+import { Box, Typography } from "@mui/material";
+import { CustomFormLabel } from "./CustomFormLabel";
+
+export const CustomDatePicker: React.FC<{
+  value: string | null;
+  placeholder?: string;
+  sx?: any;
+  disabled?: boolean;
+  views?: ("day" | "month" | "year")[];
+  inputFormat?: string;
+  fullWidth?: boolean;
+  errorMessage?: string;
+  minDate?: any;
+  maxDate?: any;
+  onChange: (
+    value: any,
+    timeWithSeconds: any,
+    momentObject: Moment | null
+  ) => void;
+}> = (props) => {
+  const {
+    value,
+    sx,
+    placeholder,
+    views = ["year", "month", "day"],
+    inputFormat = "DD-MM-YYYY",
+    fullWidth,
+    disabled,
+    errorMessage,
+    minDate,
+    maxDate,
+  } = props;
+  return (
+    <>
+      <DatePicker
+        views={views}
+        label={placeholder}
+        disabled={disabled}
+        format={inputFormat}
+        sx={{
+          width: fullWidth ? "100%" : "unset",
+          "& .MuiInputLabel-root": {
+            fontSize: "0.8rem",
+            marginTop: "-0.4rem",
+          },
+          "& .MuiInputLabel-shrink": {
+            fontSize: "0.85rem",
+            fontWeight: 600, // Increase the font size here
+            marginTop: "0.1rem",
+          },
+
+          "& .MuiOutlinedInput-input": {
+            padding: "9px 13px",
+            fontSize: "0.8rem",
+            color: "rgb(38, 38, 38)",
+          },
+
+          ...sx,
+        }}
+        minDate={minDate}
+        maxDate={maxDate}
+        value={value ? moment(value) : null}
+        onChange={(newValue) => {
+          if (newValue) {
+            const newDate = moment(newValue).format("YYYY-MM-DD");
+            const newDate1 = moment(newValue).format("YYYY-MM-DD, HH:mm:ss a");
+            props.onChange(newDate, newDate1, newValue);
+          } else {
+            props.onChange(null, null, null);
+          }
+        }}
+      />
+      {errorMessage && <ErrorMessage value={errorMessage} />}
+    </>
+  );
+};
+
+export const CustomShrinkDatePicker: React.FC<{
+  value: string;
+  label: string;
+  sx?: any;
+  disabled?: boolean;
+  views?: ("day" | "month" | "year")[];
+  inputFormat?: string;
+  fullWidth?: boolean;
+  errorMessage?: string;
+  onChange: (
+    value: any,
+    timeWithSeconds: any,
+    momentObject: Moment | null
+  ) => void;
+}> = (props) => {
+  const {
+    value,
+    sx,
+    views = ["year", "month", "day"],
+    inputFormat = "DD-MM-YYYY",
+    fullWidth,
+    disabled,
+    errorMessage,
+  } = props;
+  return (
+    <>
+      <DatePicker
+        views={views}
+        label={props.label}
+        disabled={disabled}
+        format={inputFormat}
+        sx={{
+          width: fullWidth ? "100%" : "unset",
+
+          "& .MuiInputLabel-shrink": {
+            fontSize: "1.3rem",
+            fontWeight: 600, // Increase the font size here
+          },
+
+          "& .MuiInputLabel-shrink + .MuiOutlinedInput-root": {
+            "& fieldset": {
+              legend: {
+                maxWidth: "100%", // Ensure it does not overflow
+                fontSize: "1.05rem",
+              },
+            },
+          },
+          ...sx,
+        }}
+        value={value ? moment(value) : null}
+        onChange={(newValue) => {
+          if (newValue) {
+            const newDate = moment(newValue).format("YYYY-MM-DD");
+            const newDate1 = moment(newValue).format("YYYY-MM-DD, HH:mm:ss a");
+            props.onChange(newDate, newDate1, newValue);
+          } else {
+            props.onChange(null, null, null);
+          }
+        }}
+      />
+      {errorMessage && <ErrorMessage value={errorMessage} />}
+    </>
+  );
+};
+
+export const CustomTimePicker: React.FC<{
+  value: string | null;
+  sx?: any;
+  fullWidth?: boolean;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}> = (props) => {
+  const { value, sx, fullWidth, disabled, onChange } = props;
+
+  // Handle null/undefined values and invalid dates
+  const momentValue = useMemo(() => {
+    if (!value) return null;
+    const time = moment(value, "HH:mm:ss");
+    return time.isValid() ? time : null;
+  }, [value]);
+
+  return (
+    <TimePicker
+      value={momentValue}
+      disabled={disabled}
+      viewRenderers={{
+        hours: renderTimeViewClock,
+        minutes: renderTimeViewClock,
+      }}
+      format="HH:mm"
+      onChange={(newValue) => {
+        if (newValue && newValue.isValid()) {
+          // Format as HH:mm:ss
+          const formatted = newValue.format("HH:mm:ss");
+          onChange(formatted);
+        } else {
+          onChange("");
+        }
+      }}
+      sx={{
+        width: fullWidth ? "100%" : "unset",
+        "& .MuiOutlinedInput-input": {
+          padding: "9px 13px",
+          fontSize: "0.8rem",
+          color: "rgb(38, 38, 38)",
+        },
+        ...sx,
+      }}
+    />
+  );
+};
+
+export const CustomDateRangeFilter: React.FC<{
+  startDate: string | null;
+  endDate: string | null;
+  onStartDateChange: (date: string | null) => void;
+  onEndDateChange: (date: string | null) => void;
+  errorMessage?: string;
+  minDate?: Date;
+  maxDate?: Date;
+}> = ({
+  startDate,
+  endDate,
+  onStartDateChange,
+  onEndDateChange,
+  errorMessage,
+  minDate,
+  maxDate,
+}) => {
+  const handleStartDateChange = (newDate: string | null) => {
+    onStartDateChange(newDate);
+    // Reset end date if it's before new start date
+    if (newDate && endDate && moment(endDate).isBefore(moment(newDate))) {
+      onEndDateChange(null);
+    }
+  };
+
+  return (
+    <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+      <Box flex={1}>
+        <CustomFormLabel>From</CustomFormLabel>
+        <CustomDatePicker
+          value={startDate}
+          onChange={(newValue) => handleStartDateChange(newValue)}
+          inputFormat="DD-MM-YYYY"
+          minDate={moment().subtract(10, "years").toDate()} // Adjust as needed
+          maxDate={maxDate}
+        />
+      </Box>
+
+      <Box flex={1}>
+        <CustomFormLabel>To</CustomFormLabel>
+        <CustomDatePicker
+          value={endDate}
+          onChange={(newValue) => onEndDateChange(newValue)}
+          inputFormat="DD-MM-YYYY"
+          minDate={startDate ? moment(startDate).toDate() : undefined}
+          maxDate={maxDate}
+        />
+        {errorMessage && (
+          <Typography
+            variant="caption"
+            color="error"
+            sx={{ mt: 0.5, display: "block" }}
+          >
+            {errorMessage}
+          </Typography>
+        )}
+      </Box>
+    </Box>
+  );
+};
