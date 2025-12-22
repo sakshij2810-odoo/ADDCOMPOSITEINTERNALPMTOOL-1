@@ -63,6 +63,21 @@ The system now includes availability checking before task assignment:
 - Frontend components: `AvailabilityBadge`, `AssignmentConflictModal` in `src/components/availability/`
 - Database tables: `op_availability_windows`, `op_public_holidays`, `op_assignment_rules`, `op_assignment_approval_requests`, `op_notification_events`, `op_calendar_sync_tokens`, `op_user_calendar_settings`
 
+#### Time-Based Task Scheduling (NEW)
+
+Work packages now support hourly time-based scheduling with conflict detection:
+- **Database fields**: `start_time` (TIME) and `end_time` (TIME) columns in `op_work_packages`, plus `working_hours` (JSONB) and `work_location` (VARCHAR) in `users` table
+- **WorkPackageDialog**: Time picker fields (type="time") for selecting task time slots in HH:MM format
+- **Backend APIs**: 
+  - POST `/api/v1/availability/check-time-slot-conflicts` - Detects hourly overlaps for assignee on specific date
+  - GET `/api/v1/availability/fetch-working-hours/:userUuid` - Fetches/syncs working hours from Google Calendar
+- **Conflict Types**:
+  - `time_overlap`: Direct time slot overlap with existing task
+  - `full_day_task`: Date-only task blocking entire working day
+  - `outside_working_hours`: Requested time outside employee's working hours
+- **API Response**: Includes `hasConflicts`, `isDayBlocked`, `freeSlots` (empty if day blocked), `summary` with available hours
+- **Multi-day support**: Conflicts include `dateSpan` for tasks spanning multiple days
+
 #### Time Tracking Timer Pattern (CRITICAL)
 
 The time tracking timer persists in localStorage during navigation:
