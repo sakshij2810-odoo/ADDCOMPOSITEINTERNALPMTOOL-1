@@ -1249,7 +1249,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     const dueDate = data.due_date;
     
     const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : 80;
-    const rowBgColor = level === 'task' ? colors.subitemBg : colors.rowBg;
+    // Use white background for all levels including tasks
+    const rowBgColor = colors.rowBg;
     
     return (
       <Box
