@@ -908,7 +908,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         const projectUuid = (selectedTask as any).project_uuid;
         const statusMap: Record<string, string> = {
           'Active': 'active',
-          'Inactive': 'on_hold',
+          'Inactive': 'inactive',
           'Archived': 'archived',
         };
         await openProjectService.updateProject(projectUuid, {
@@ -3522,7 +3522,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               const isSelected = currentStatusName.toLowerCase() === status.name.toLowerCase() || 
                 (selectedEntityType === 'project' && 
                   ((status.name === 'Active' && currentStatusName === 'active') ||
-                   (status.name === 'Inactive' && currentStatusName === 'on_hold') ||
+                   (status.name === 'Inactive' && currentStatusName === 'inactive') ||
                    (status.name === 'Archived' && currentStatusName === 'archived')));
               
               return (
