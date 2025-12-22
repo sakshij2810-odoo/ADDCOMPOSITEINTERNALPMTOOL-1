@@ -666,12 +666,17 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
-  // Handle collaborator click
+  // Handle collaborator click - fetch both all users and current project members
   const handleCollaboratorClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
     event.stopPropagation();
     setSelectedTask(task);
     setCollaboratorPopoverAnchor(event.currentTarget);
     fetchAllUsers();
+    // Also fetch project members to show which are already selected
+    const projectUuid = (task as any).project_uuid;
+    if (projectUuid) {
+      fetchProjectMembers(projectUuid);
+    }
   };
 
   // Handle status click
@@ -752,54 +757,45 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     setProjectMembers([]);
   };
 
-  // Add collaborator - handles Projects and Work Package Groups
-  const handleAddCollaborator = async (user: any) => {
+  // Toggle collaborator - adds if not a member, removes if already a member
+  const handleToggleCollaborator = async (user: any, isCurrentMember: boolean) => {
     if (!selectedTask) return;
+    
+    const projectUuid = (selectedTask as any).project_uuid;
+    if (!projectUuid) {
+      console.error('No project UUID found for toggling collaborator');
+      return;
+    }
+    
+    const userUuid = user.user_uuid || user.uuid || user.id;
+    
     try {
-      // Get the project_uuid from the selected entity
-      const projectUuid = (selectedTask as any).project_uuid;
-      const groupUuid = (selectedTask as any).group_uuid;
-      const wpUuid = (selectedTask as any).wp_uuid;
-      
-      // Determine which project to add the member to
-      let targetProjectUuid = projectUuid;
-      
-      // For Work Package Groups, get the project_uuid from the group data
-      if (groupUuid && !wpUuid) {
-        // This is a Work Package Group - it should have project_uuid in the data
-        targetProjectUuid = projectUuid;
+      if (isCurrentMember) {
+        // Find the member ID and remove
+        const existingMember = projectMembers.find(m => m.user_uuid === userUuid);
+        if (existingMember) {
+          await openProjectService.removeProjectMember(projectUuid, existingMember.id);
+          console.log(`Removed collaborator ${user.full_name || user.email} from project`);
+        }
+      } else {
+        // Add user as project member
+        await openProjectService.addProjectMember(projectUuid, {
+          user_uuid: userUuid,
+        });
+        console.log(`Added collaborator ${user.full_name || user.email} to project`);
       }
       
-      if (!targetProjectUuid) {
-        console.error('No project UUID found for adding collaborator');
-        return;
-      }
+      // Refresh project members for the popover
+      await fetchProjectMembers(projectUuid);
       
-      const userUuid = user.user_uuid || user.uuid || user.id;
-      
-      // Add user as project member (collaborator)
-      await openProjectService.addProjectMember(targetProjectUuid, {
-        user_uuid: userUuid,
-      });
-      
-      // Refresh projects to show updated member count
+      // Refresh projects to show updated member count/avatars
       const projectsResponse = await openProjectService.getProjects({ limit: 500, offset: 0 });
       if (projectsResponse.success && projectsResponse.data) {
         setProjects(projectsResponse.data);
       }
-      
-      console.log(`Added collaborator ${user.first_name || user.name || user.email} to project ${targetProjectUuid}`);
     } catch (err: any) {
-      // Check if user is already a member
-      if (err?.response?.data?.error?.code === 'MEMBER_EXISTS') {
-        console.log('User is already a member of this project');
-      } else {
-        console.error('Error adding collaborator:', err);
-      }
+      console.error('Error toggling collaborator:', err);
     }
-    setCollaboratorPopoverAnchor(null);
-    setSelectedTask(null);
-    setUserSearchQuery('');
   };
 
   // Update task status
@@ -1232,25 +1228,81 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Box>
 
           {/* Collaborators Column - Only for Project and Work Package levels, NOT Task */}
-          {level !== 'task' && (
-            <Box 
-              sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
-              onClick={(e) => handleCollaboratorClick(e, data)}
-            >
-              <Tooltip title="Add collaborators" arrow>
-                <Avatar sx={{ 
-                  width: 28, 
-                  height: 28, 
-                  bgcolor: 'transparent', 
-                  border: `1px dashed ${colors.textMuted}`, 
-                  cursor: 'pointer', 
-                  '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } 
-                }}>
-                  <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
-                </Avatar>
-              </Tooltip>
-            </Box>
-          )}
+          {level !== 'task' && (() => {
+            const membersPreview = (data as any).members_preview || [];
+            const membersCount = parseInt((data as any).members_count || '0', 10);
+            const displayMembers = membersPreview.slice(0, 2);
+            const remainingCount = membersCount - displayMembers.length;
+            
+            return (
+              <Box 
+                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer' }} 
+                onClick={(e) => handleCollaboratorClick(e, data)}
+              >
+                {displayMembers.length > 0 ? (
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', position: 'relative' }}>
+                      {displayMembers.map((member: any, idx: number) => {
+                        const memberName = member.full_name || member.email || 'Unknown';
+                        return (
+                          <Tooltip key={member.user_uuid || idx} title={memberName} arrow>
+                            <Avatar
+                              src={member.photo || getEmployeePhoto(memberName)}
+                              sx={{
+                                width: 26,
+                                height: 26,
+                                fontSize: '0.7rem',
+                                bgcolor: stringToColor(memberName),
+                                border: `2px solid ${rowBgColor}`,
+                                ml: idx > 0 ? -1 : 0,
+                                zIndex: displayMembers.length - idx,
+                                cursor: 'pointer',
+                                '&:hover': { zIndex: 10, transform: 'scale(1.1)' },
+                                transition: 'transform 0.15s',
+                              }}
+                            >
+                              {memberName.charAt(0).toUpperCase()}
+                            </Avatar>
+                          </Tooltip>
+                        );
+                      })}
+                    </Box>
+                    {remainingCount > 0 && (
+                      <Box
+                        sx={{
+                          ml: 0.5,
+                          bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                          color: colors.text,
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                          px: 0.75,
+                          py: 0.25,
+                          borderRadius: '10px',
+                          minWidth: 24,
+                          textAlign: 'center',
+                        }}
+                      >
+                        +{remainingCount}
+                      </Box>
+                    )}
+                  </Box>
+                ) : (
+                  <Tooltip title="Add collaborators" arrow>
+                    <Avatar sx={{ 
+                      width: 28, 
+                      height: 28, 
+                      bgcolor: 'transparent', 
+                      border: `1px dashed ${colors.textMuted}`, 
+                      cursor: 'pointer', 
+                      '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } 
+                    }}>
+                      <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
+                    </Avatar>
+                  </Tooltip>
+                )}
+              </Box>
+            );
+          })()}
 
           {/* Status Column - Clickable */}
           <Box 
@@ -3116,11 +3168,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         </List>
       </Popover>
 
-      {/* Collaborator Popover */}
+      {/* Collaborator Popover - Monday.com style with checkboxes */}
       <Popover
         open={Boolean(collaboratorPopoverAnchor)}
         anchorEl={collaboratorPopoverAnchor}
-        onClose={() => { setCollaboratorPopoverAnchor(null); setSelectedTask(null); setUserSearchQuery(''); }}
+        onClose={() => { setCollaboratorPopoverAnchor(null); setSelectedTask(null); setUserSearchQuery(''); setProjectMembers([]); }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         transformOrigin={{ vertical: 'top', horizontal: 'center' }}
         PaperProps={{
@@ -3128,14 +3180,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             bgcolor: colors.surface,
             border: `1px solid ${colors.border}`,
             borderRadius: '8px',
-            width: 280,
-            maxHeight: 400,
+            width: 300,
+            maxHeight: 420,
             boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.15)',
           },
         }}
       >
         <Box sx={{ p: 1.5, borderBottom: `1px solid ${colors.border}` }}>
-          <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem', mb: 1 }}>Add Collaborators</Typography>
+          <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem', mb: 1 }}>Manage Collaborators</Typography>
           <TextField
             size="small"
             placeholder="Search users..."
@@ -3148,8 +3200,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             }}
           />
         </Box>
-        <List sx={{ maxHeight: 280, overflow: 'auto', py: 0.5 }}>
-          {loadingMembers ? (
+        <List sx={{ maxHeight: 300, overflow: 'auto', py: 0.5 }}>
+          {loadingMembers || loadingUsers ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}><CircularProgress size={24} /></Box>
           ) : filteredUsers.length === 0 ? (
             <Typography sx={{ color: colors.textMuted, textAlign: 'center', py: 2, fontSize: '0.875rem' }}>No users found</Typography>
@@ -3158,15 +3210,40 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               const userName = user.full_name || user.first_name || user.name || user.email || 'Unknown';
               const userEmail = user.email || '';
               const userUuid = user.user_uuid || user.uuid || user.id;
+              const isCurrentMember = projectMembers.some(m => m.user_uuid === userUuid);
               return (
                 <ListItemButton
                   key={userUuid}
-                  onClick={() => handleAddCollaborator(user)}
-                  sx={{ py: 1, '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
+                  onClick={() => handleToggleCollaborator(user, isCurrentMember)}
+                  sx={{ 
+                    py: 0.75, 
+                    px: 1.5,
+                    '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' },
+                    bgcolor: isCurrentMember ? (isDark ? 'rgba(0,200,117,0.1)' : 'rgba(0,200,117,0.08)') : 'transparent',
+                  }}
                 >
+                  <Box
+                    sx={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: '4px',
+                      border: isCurrentMember ? '2px solid #00c875' : `2px solid ${colors.textMuted}`,
+                      bgcolor: isCurrentMember ? '#00c875' : 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mr: 1.5,
+                      flexShrink: 0,
+                      transition: 'all 0.15s',
+                    }}
+                  >
+                    {isCurrentMember && (
+                      <CheckIcon sx={{ color: '#fff', fontSize: 14 }} />
+                    )}
+                  </Box>
                   <Avatar
                     src={user.photo || getEmployeePhoto(userName)}
-                    sx={{ width: 28, height: 28, mr: 1.5, bgcolor: stringToColor(userName) }}
+                    sx={{ width: 28, height: 28, mr: 1.5, bgcolor: stringToColor(userName), flexShrink: 0 }}
                   >
                     {userName.charAt(0).toUpperCase()}
                   </Avatar>
@@ -3175,13 +3252,19 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                     primaryTypographyProps={{ 
                       sx: { 
                         color: colors.text, 
-                        fontSize: '0.875rem',
-                        fontWeight: 500,
+                        fontSize: '0.85rem',
+                        fontWeight: isCurrentMember ? 600 : 500,
                       } 
                     }}
                     secondary={userEmail}
                     secondaryTypographyProps={{
-                      sx: { color: colors.textSecondary, fontSize: '0.75rem' }
+                      sx: { 
+                        color: colors.textSecondary, 
+                        fontSize: '0.7rem',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }
                     }}
                   />
                 </ListItemButton>

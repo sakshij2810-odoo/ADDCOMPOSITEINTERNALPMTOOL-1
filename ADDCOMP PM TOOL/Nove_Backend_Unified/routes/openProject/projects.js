@@ -86,7 +86,22 @@ router.get('/', authenticateToken, async (req, res) => {
         CONCAT(u_assigned.first_name, ' ', u_assigned.last_name) as assigned_to_name,
         (SELECT COUNT(*) FROM op_members m WHERE m.project_id = p.id) as members_count,
         (SELECT COUNT(*) FROM op_work_packages wp WHERE wp.project_id = p.id) as work_packages_count,
-        EXISTS (SELECT 1 FROM op_project_favourites f WHERE f.project_id = p.id AND f.user_uuid = $1) as is_favourite
+        EXISTS (SELECT 1 FROM op_project_favourites f WHERE f.project_id = p.id AND f.user_uuid = $1) as is_favourite,
+        (SELECT COALESCE(json_agg(member_data), '[]'::json)
+         FROM (
+           SELECT json_build_object(
+             'user_uuid', u_mem.user_uuid,
+             'full_name', u_mem.full_name,
+             'email', u_mem.email,
+             'photo', u_mem.photo
+           ) as member_data
+           FROM op_members mem
+           LEFT JOIN users u_mem ON mem.user_uuid = u_mem.user_uuid
+           WHERE mem.project_id = p.id
+           ORDER BY mem.created_at ASC
+           LIMIT 5
+         ) subq
+        ) as members_preview
       FROM op_projects p
       LEFT JOIN op_projects parent ON p.parent_id = parent.id
       LEFT JOIN users u_created ON p.created_by_uuid = u_created.user_uuid
