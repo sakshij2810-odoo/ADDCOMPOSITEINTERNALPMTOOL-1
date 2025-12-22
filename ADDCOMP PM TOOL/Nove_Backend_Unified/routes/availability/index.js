@@ -132,36 +132,53 @@ router.get("/fetch-working-hours/:userUuid", async (req, res) => {
     const user = userResult.rows[0];
     const rawWorkingHours = user.working_hours;
     
+    const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const defaultPeriod = { start: '09:00', end: '17:00', location: 'home' };
+    
     const defaultWorkingHours = {
-      monday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
-      tuesday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
-      wednesday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
-      thursday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
-      friday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
-      saturday: { start: '09:00', end: '17:00', enabled: false, location: 'office' },
-      sunday: { start: '09:00', end: '17:00', enabled: false, location: 'office' },
+      monday: { enabled: true, periods: [{ ...defaultPeriod }] },
+      tuesday: { enabled: true, periods: [{ ...defaultPeriod }] },
+      wednesday: { enabled: true, periods: [{ ...defaultPeriod }] },
+      thursday: { enabled: true, periods: [{ ...defaultPeriod }] },
+      friday: { enabled: true, periods: [{ ...defaultPeriod }] },
+      saturday: { enabled: false, periods: [{ ...defaultPeriod }] },
+      sunday: { enabled: false, periods: [{ ...defaultPeriod }] },
       timezone: 'Europe/Helsinki'
     };
 
-    let workingHours = defaultWorkingHours;
+    let workingHours = { ...defaultWorkingHours };
     
     if (rawWorkingHours && typeof rawWorkingHours === 'object') {
-      const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
       workingHours = { timezone: rawWorkingHours.timezone || 'Europe/Helsinki' };
       
       for (const day of days) {
         const dayData = rawWorkingHours[day];
         if (dayData && typeof dayData === 'object') {
-          workingHours[day] = {
-            start: dayData.start || '09:00',
-            end: dayData.end || '17:00',
-            enabled: dayData.enabled !== undefined ? dayData.enabled : (dayData.start !== null),
-            location: dayData.location || 'office'
-          };
+          if ('periods' in dayData && Array.isArray(dayData.periods)) {
+            workingHours[day] = {
+              enabled: dayData.enabled !== false,
+              periods: dayData.periods.map(p => ({
+                start: p.start || '09:00',
+                end: p.end || '17:00',
+                location: p.location || 'home'
+              }))
+            };
+          } else if ('start' in dayData) {
+            workingHours[day] = {
+              enabled: dayData.enabled !== false && dayData.enabled !== undefined ? dayData.enabled : true,
+              periods: [{
+                start: dayData.start || '09:00',
+                end: dayData.end || '17:00',
+                location: dayData.location || 'home'
+              }]
+            };
+          } else {
+            workingHours[day] = { ...defaultWorkingHours[day] };
+          }
         } else if (dayData === null) {
-          workingHours[day] = { start: '09:00', end: '17:00', enabled: false, location: 'office' };
+          workingHours[day] = { enabled: false, periods: [{ ...defaultPeriod }] };
         } else {
-          workingHours[day] = { ...defaultWorkingHours[day], location: 'office' };
+          workingHours[day] = { ...defaultWorkingHours[day] };
         }
       }
     }
