@@ -793,37 +793,165 @@ class AvailabilitySyncService {
       const settingsResponse = await calendar.settings.list();
       const settings = settingsResponse.data.items || [];
       
-      // Working hours are typically stored in user's calendar preferences
-      // The Google Calendar API doesn't directly expose working hours,
-      // but we can derive them from the user's typical event patterns
-      // or use the default from calendar settings
+      console.log(`📋 [WORKING HOURS] Found ${settings.length} calendar settings for user: ${userUuid}`);
       
-      // For now, we'll try to get timezone and derive working hours
+      // Get timezone
       const timezoneSetting = settings.find(s => s.id === 'timezone');
       const timezone = timezoneSetting?.value || 'Europe/Helsinki';
       
-      // Default working hours structure (can be updated by user or admin)
-      const defaultWorkingHours = {
-        monday: { start: '09:00', end: '17:00', location: 'office' },
-        tuesday: { start: '09:00', end: '17:00', location: 'office' },
-        wednesday: { start: '09:00', end: '17:00', location: 'office' },
-        thursday: { start: '09:00', end: '17:00', location: 'office' },
-        friday: { start: '09:00', end: '17:00', location: 'office' },
-        saturday: null,
-        sunday: null,
-        timezone
-      };
+      // Parse working hours settings - format: workingHours#monday#start, workingHours#monday#end
+      const workingHoursMap = {};
+      const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+      
+      // Initialize with defaults (disabled)
+      for (const day of dayNames) {
+        workingHoursMap[day] = null;
+      }
+      
+      // Parse working hours settings from Google Calendar
+      for (const setting of settings) {
+        // Check for workingHours settings pattern
+        const match = setting.id.match(/^workingHours#(\w+)#(start|end)$/i);
+        if (match) {
+          const [, day, timeType] = match;
+          const dayLower = day.toLowerCase();
+          
+          if (dayNames.includes(dayLower)) {
+            if (!workingHoursMap[dayLower]) {
+              workingHoursMap[dayLower] = { start: null, end: null, location: 'office' };
+            }
+            workingHoursMap[dayLower][timeType] = setting.value;
+            console.log(`📅 [WORKING HOURS] Found ${dayLower} ${timeType}: ${setting.value}`);
+          }
+        }
+      }
+      
+      // Fetch working location events - these contain actual working hours and location data
+      // Google Calendar doesn't expose working hours via Settings API, but creates 
+      // workingLocation events with the configured schedule
+      try {
+        const now = new Date();
+        const startOfWeek = new Date(now);
+        startOfWeek.setHours(0, 0, 0, 0);
+        // Look back 7 days and forward 7 days to capture recurring patterns
+        startOfWeek.setDate(startOfWeek.getDate() - 7);
+        
+        const endOfWeek = new Date(now);
+        endOfWeek.setDate(endOfWeek.getDate() + 14);
+        
+        const workingLocationEvents = await calendar.events.list({
+          calendarId: 'primary',
+          eventTypes: ['workingLocation'],
+          timeMin: startOfWeek.toISOString(),
+          timeMax: endOfWeek.toISOString(),
+          singleEvents: true,
+          orderBy: 'startTime'
+        });
+        
+        const locationEvents = workingLocationEvents.data.items || [];
+        console.log(`📍 [WORKING HOURS] Found ${locationEvents.length} working location events`);
+        
+        // Group events by day of week to build working hours pattern
+        const dayPatterns = {};
+        
+        for (const event of locationEvents) {
+          const eventStart = event.start.date || event.start.dateTime;
+          const eventDate = new Date(eventStart);
+          const dayIndex = eventDate.getDay();
+          const dayName = dayNames[dayIndex];
+          
+          const props = event.workingLocationProperties;
+          let location = 'office';
+          
+          if (props) {
+            if (props.type === 'homeOffice') {
+              location = 'home';
+            } else if (props.type === 'officeLocation') {
+              location = 'office';
+            } else if (props.type === 'customLocation') {
+              location = props.customLocation?.label || 'custom';
+            }
+          }
+          
+          // Parse times from the event
+          let startTime = '09:00';
+          let endTime = '17:00';
+          
+          if (event.start.dateTime) {
+            // Has specific time
+            const startDate = new Date(event.start.dateTime);
+            startTime = `${startDate.getHours().toString().padStart(2, '0')}:${startDate.getMinutes().toString().padStart(2, '0')}`;
+          }
+          
+          if (event.end?.dateTime) {
+            const endDate = new Date(event.end.dateTime);
+            endTime = `${endDate.getHours().toString().padStart(2, '0')}:${endDate.getMinutes().toString().padStart(2, '0')}`;
+          }
+          
+          // Store this pattern for the day
+          if (!dayPatterns[dayName]) {
+            dayPatterns[dayName] = [];
+          }
+          dayPatterns[dayName].push({ startTime, endTime, location });
+        }
+        
+        // Apply patterns to working hours map
+        for (const [dayName, patterns] of Object.entries(dayPatterns)) {
+          if (patterns.length > 0) {
+            // Use the most recent pattern for each day
+            const pattern = patterns[patterns.length - 1];
+            workingHoursMap[dayName] = {
+              start: pattern.startTime,
+              end: pattern.endTime,
+              location: pattern.location
+            };
+            console.log(`📅 [WORKING HOURS] Set ${dayName}: ${pattern.startTime}-${pattern.endTime} @ ${pattern.location}`);
+          }
+        }
+      } catch (locationError) {
+        // Working location events might not be available in all Workspace editions
+        console.log(`⚠️ [WORKING HOURS] Could not fetch working location events: ${locationError.message}`);
+      }
+      
+      // Clean up null entries and ensure valid structure
+      const finalWorkingHours = { timezone };
+      
+      for (const day of dayNames) {
+        const dayData = workingHoursMap[day];
+        if (dayData && dayData.start && dayData.end) {
+          finalWorkingHours[day] = {
+            start: dayData.start,
+            end: dayData.end,
+            location: dayData.location || 'office'
+          };
+        } else {
+          finalWorkingHours[day] = null;
+        }
+      }
+      
+      // Log what we found
+      const enabledDays = dayNames.filter(d => finalWorkingHours[d] !== null);
+      console.log(`📋 [WORKING HOURS] Enabled days: ${enabledDays.join(', ') || 'none (using defaults)'}`);
+      
+      // If no working hours found in settings, keep existing or use null
+      const hasAnyWorkingHours = enabledDays.length > 0;
+      
+      if (!hasAnyWorkingHours) {
+        console.log(`⚠️ [WORKING HOURS] No working hours settings found in Google Calendar for user: ${userUuid}`);
+        // Don't overwrite with defaults - preserve any manually set data
+        // or leave as null to indicate no sync data available
+      }
       
       // Update user's working hours in the database
       await pool.query(`
         UPDATE users 
         SET working_hours = $1, work_location = $2
         WHERE user_uuid = $3
-      `, [JSON.stringify(defaultWorkingHours), 'office', userUuid]);
+      `, [JSON.stringify(finalWorkingHours), 'office', userUuid]);
       
       console.log(`✅ [WORKING HOURS] Updated working hours for user: ${userUuid}`);
       
-      return defaultWorkingHours;
+      return finalWorkingHours;
     } catch (error) {
       console.error(`❌ [WORKING HOURS] Error fetching working hours:`, error.message);
       throw error;

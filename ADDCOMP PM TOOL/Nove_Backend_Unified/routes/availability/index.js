@@ -180,12 +180,36 @@ router.post("/fetch-working-hours/:userUuid", async (req, res) => {
   try {
     const { userUuid } = req.params;
     const { tokens } = req.body;
+    const pool = getPool();
 
-    if (!tokens || !tokens.access_token) {
-      return res.status(400).json(createApiError("BAD_REQUEST", "OAuth tokens are required"));
+    let userTokens = tokens;
+    
+    // If no tokens provided, fetch from database
+    if (!userTokens || !userTokens.access_token) {
+      const userResult = await pool.query(`
+        SELECT google_access_token, google_refresh_token
+        FROM users 
+        WHERE user_uuid = $1 AND status = 'ACTIVE'
+      `, [userUuid]);
+      
+      if (userResult.rows.length === 0) {
+        return res.status(404).json(createApiError("NOT_FOUND", "User not found"));
+      }
+      
+      const user = userResult.rows[0];
+      
+      if (!user.google_access_token || !user.google_refresh_token) {
+        return res.status(400).json(createApiError("BAD_REQUEST", "User has no Google credentials"));
+      }
+      
+      userTokens = {
+        access_token: user.google_access_token,
+        refresh_token: user.google_refresh_token
+      };
     }
 
-    const workingHours = await availabilitySyncService.fetchAndStoreWorkingHours(userUuid, tokens);
+    console.log(`🔄 [AVAILABILITY] Force syncing working hours for user: ${userUuid}`);
+    const workingHours = await availabilitySyncService.fetchAndStoreWorkingHours(userUuid, userTokens);
 
     res.json(createApiResponse(true, { workingHours }));
   } catch (error) {

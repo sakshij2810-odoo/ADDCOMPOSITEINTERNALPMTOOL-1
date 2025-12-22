@@ -89,6 +89,44 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
     }
   };
 
+  const syncWorkingHours = async () => {
+    if (!userUuid) return;
+    
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const response = await openProjectService.syncUserWorkingHours(userUuid);
+      if (response.success && response.data) {
+        const syncedData = response.data.workingHours;
+        if (syncedData) {
+          const converted: WorkingHoursData = {};
+          for (const [key, value] of Object.entries(syncedData)) {
+            if (key === 'timezone') continue;
+            if (value && typeof value === 'object' && 'start' in value) {
+              converted[key] = {
+                start: value.start,
+                end: value.end,
+                enabled: true,
+                location: value.location,
+              };
+            }
+          }
+          setWorkingHours(converted);
+        }
+        setSyncedAt(new Date().toISOString());
+      } else {
+        setError('Failed to sync working hours from Google Calendar');
+      }
+    } catch (err: any) {
+      console.error('Error syncing working hours:', err);
+      const message = err.response?.data?.message || 'Unable to sync working hours from Google Calendar';
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchWorkingHours();
   }, [userUuid]);
@@ -114,8 +152,8 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
       title="Working Hours & Location" 
       sx={{ mt: 2 }}
       action={
-        <Tooltip title="Refresh from Google Calendar">
-          <IconButton size="small" onClick={fetchWorkingHours} disabled={loading}>
+        <Tooltip title="Sync from Google Calendar">
+          <IconButton size="small" onClick={syncWorkingHours} disabled={loading}>
             <RefreshIcon sx={{ fontSize: 20 }} />
           </IconButton>
         </Tooltip>
@@ -138,9 +176,16 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             <ScheduleIcon sx={{ fontSize: 20, color: 'primary.main', mr: 1 }} />
             <Typography variant="body2" color="text.secondary">
-              Synced from Google Calendar
+              Location synced from Google Calendar
             </Typography>
           </Box>
+          
+          <Alert severity="info" sx={{ mb: 2, py: 0.5 }}>
+            <Typography variant="caption">
+              Note: Google Calendar API only provides working location (Home/Office). 
+              Working hours times must be configured manually below.
+            </Typography>
+          </Alert>
 
           <Box sx={{ display: 'flex', gap: 0.5, mb: 3 }}>
             {DAYS_ORDER.map((day) => {
