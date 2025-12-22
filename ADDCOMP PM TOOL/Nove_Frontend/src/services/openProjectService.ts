@@ -994,6 +994,14 @@ class OpenProjectService {
     const response = await this.availabilityApi.post(`/fetch-working-hours/${userUuid}`, {});
     return response.data;
   }
+
+  async saveUserWorkingHours(userUuid: string, workingHours: {
+    [key: string]: { start: string; end: string; location?: string; enabled?: boolean } | null;
+    timezone?: string;
+  }): Promise<ApiResponse<{ workingHours: any }>> {
+    const response = await this.availabilityApi.put(`/working-hours/${userUuid}`, { workingHours });
+    return response.data;
+  }
 }
 
 export const openProjectService = new OpenProjectService();

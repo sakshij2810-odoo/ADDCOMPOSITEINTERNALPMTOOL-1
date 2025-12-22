@@ -7,15 +7,18 @@ import {
   Alert,
   IconButton,
   Tooltip,
+  Button,
 } from '@mui/material';
 import {
   Home as HomeIcon,
   Business as OfficeIcon,
   Refresh as RefreshIcon,
   Schedule as ScheduleIcon,
+  Edit as EditIcon,
 } from '@mui/icons-material';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import openProjectService from 'src/services/openProjectService';
+import { WorkingHoursEditor } from './WorkingHoursEditor';
 
 interface WorkingHoursData {
   [key: string]: {
@@ -23,7 +26,8 @@ interface WorkingHoursData {
     end: string;
     enabled: boolean;
     location?: string;
-  };
+  } | null | string;
+  timezone?: string;
 }
 
 interface WorkingHoursSectionProps {
@@ -65,6 +69,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   const fetchWorkingHours = async () => {
     if (!userUuid) return;
@@ -83,7 +88,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
       }
     } catch (err) {
       console.error('Error fetching working hours:', err);
-      setError('Unable to load working hours from Google Calendar');
+      setError('Unable to load working hours');
     } finally {
       setLoading(false);
     }
@@ -100,15 +105,15 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
       if (response.success && response.data) {
         const syncedData = response.data.workingHours;
         if (syncedData) {
-          const converted: WorkingHoursData = {};
+          const converted: WorkingHoursData = { timezone: (syncedData as any).timezone };
           for (const [key, value] of Object.entries(syncedData)) {
             if (key === 'timezone') continue;
             if (value && typeof value === 'object' && 'start' in value) {
               converted[key] = {
-                start: value.start,
-                end: value.end,
+                start: (value as any).start,
+                end: (value as any).end,
                 enabled: true,
-                location: value.location,
+                location: (value as any).location,
               };
             }
           }
@@ -116,11 +121,11 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
         }
         setSyncedAt(new Date().toISOString());
       } else {
-        setError('Failed to sync working hours from Google Calendar');
+        setError('Failed to sync working location from Google Calendar');
       }
     } catch (err: any) {
       console.error('Error syncing working hours:', err);
-      const message = err.response?.data?.message || 'Unable to sync working hours from Google Calendar';
+      const message = err.response?.data?.message || 'Unable to sync from Google Calendar';
       setError(message);
     } finally {
       setLoading(false);
@@ -131,8 +136,19 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
     fetchWorkingHours();
   }, [userUuid]);
 
+  const getDayData = (day: string) => {
+    const data = workingHours?.[day];
+    if (data && typeof data === 'object' && 'start' in data) {
+      return data;
+    }
+    return null;
+  };
+
   const enabledDays = workingHours
-    ? DAYS_ORDER.filter((day) => workingHours[day]?.enabled)
+    ? DAYS_ORDER.filter((day) => {
+        const data = getDayData(day);
+        return data?.enabled;
+      })
     : [];
 
   const getLocationIcon = (location?: string) => {
@@ -147,49 +163,109 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
     return location.charAt(0).toUpperCase() + location.slice(1);
   };
 
+  const handleSave = (savedData: WorkingHoursData) => {
+    const converted: WorkingHoursData = { timezone: savedData.timezone };
+    for (const [key, value] of Object.entries(savedData)) {
+      if (key === 'timezone') continue;
+      if (value && typeof value === 'object' && 'start' in value) {
+        converted[key] = {
+          start: value.start,
+          end: value.end,
+          enabled: true,
+          location: value.location,
+        };
+      } else {
+        converted[key] = null;
+      }
+    }
+    setWorkingHours(converted);
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+  };
+
+  const convertToEditorFormat = (): any => {
+    if (!workingHours) return null;
+    const result: any = { timezone: workingHours.timezone };
+    for (const day of DAYS_ORDER) {
+      const data = getDayData(day);
+      if (data) {
+        result[day] = {
+          start: data.start,
+          end: data.end,
+          enabled: data.enabled,
+          location: data.location,
+        };
+      }
+    }
+    return result;
+  };
+
   return (
     <MuiStandardCard 
       title="Working Hours & Location" 
       sx={{ mt: 2 }}
       action={
-        <Tooltip title="Sync from Google Calendar">
-          <IconButton size="small" onClick={syncWorkingHours} disabled={loading}>
-            <RefreshIcon sx={{ fontSize: 20 }} />
-          </IconButton>
-        </Tooltip>
+        !isEditing && (
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            <Tooltip title="Sync location from Google Calendar">
+              <IconButton size="small" onClick={syncWorkingHours} disabled={loading}>
+                <RefreshIcon sx={{ fontSize: 20 }} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Edit working hours">
+              <IconButton size="small" onClick={() => setIsEditing(true)} disabled={loading}>
+                <EditIcon sx={{ fontSize: 20 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        )
       }
     >
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
           <CircularProgress size={32} />
         </Box>
+      ) : isEditing ? (
+        <WorkingHoursEditor
+          userUuid={userUuid}
+          initialData={convertToEditorFormat()}
+          onSave={handleSave}
+          onCancel={handleCancel}
+        />
       ) : error ? (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      ) : !workingHours ? (
-        <Alert severity="info">
-          No working hours data available. Working hours will be synced from Google Calendar.
-        </Alert>
+        <Box>
+          <Alert severity="info" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+          <Button variant="outlined" size="small" onClick={() => setIsEditing(true)}>
+            Configure Working Hours
+          </Button>
+        </Box>
+      ) : !workingHours || enabledDays.length === 0 ? (
+        <Box>
+          <Alert severity="info" sx={{ mb: 2 }}>
+            No working hours configured. Click below to set up your schedule.
+          </Alert>
+          <Button variant="contained" size="small" onClick={() => setIsEditing(true)} startIcon={<EditIcon />}>
+            Configure Working Hours
+          </Button>
+        </Box>
       ) : (
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             <ScheduleIcon sx={{ fontSize: 20, color: 'primary.main', mr: 1 }} />
             <Typography variant="body2" color="text.secondary">
-              Location synced from Google Calendar
+              Your working schedule
             </Typography>
           </Box>
-          
-          <Alert severity="info" sx={{ mb: 2, py: 0.5 }}>
-            <Typography variant="caption">
-              Note: Google Calendar API only provides working location (Home/Office). 
-              Working hours times must be configured manually below.
-            </Typography>
-          </Alert>
 
           <Box sx={{ display: 'flex', gap: 0.5, mb: 3 }}>
             {DAYS_ORDER.map((day) => {
-              const isEnabled = workingHours[day]?.enabled;
+              const data = getDayData(day);
+              const isEnabled = data?.enabled;
               return (
                 <Chip
                   key={day}
@@ -224,7 +300,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
           </Box>
 
           {DAYS_ORDER.map((day) => {
-            const dayData = workingHours[day];
+            const dayData = getDayData(day);
             if (!dayData?.enabled) return null;
 
             return (
@@ -296,12 +372,6 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
               </Box>
             );
           })}
-
-          {enabledDays.length === 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
-              No working days configured
-            </Typography>
-          )}
 
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
             Only people who can view your free/busy availability can see your working hours and location.

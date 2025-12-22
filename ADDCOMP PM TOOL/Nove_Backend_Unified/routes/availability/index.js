@@ -133,13 +133,13 @@ router.get("/fetch-working-hours/:userUuid", async (req, res) => {
     const rawWorkingHours = user.working_hours;
     
     const defaultWorkingHours = {
-      monday: { start: '09:00', end: '17:00', enabled: true },
-      tuesday: { start: '09:00', end: '17:00', enabled: true },
-      wednesday: { start: '09:00', end: '17:00', enabled: true },
-      thursday: { start: '09:00', end: '17:00', enabled: true },
-      friday: { start: '09:00', end: '17:00', enabled: true },
-      saturday: { start: '09:00', end: '17:00', enabled: false },
-      sunday: { start: '09:00', end: '17:00', enabled: false },
+      monday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
+      tuesday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
+      wednesday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
+      thursday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
+      friday: { start: '09:00', end: '17:00', enabled: true, location: 'office' },
+      saturday: { start: '09:00', end: '17:00', enabled: false, location: 'office' },
+      sunday: { start: '09:00', end: '17:00', enabled: false, location: 'office' },
       timezone: 'Europe/Helsinki'
     };
 
@@ -155,12 +155,13 @@ router.get("/fetch-working-hours/:userUuid", async (req, res) => {
           workingHours[day] = {
             start: dayData.start || '09:00',
             end: dayData.end || '17:00',
-            enabled: dayData.enabled !== undefined ? dayData.enabled : (dayData.start !== null)
+            enabled: dayData.enabled !== undefined ? dayData.enabled : (dayData.start !== null),
+            location: dayData.location || 'office'
           };
         } else if (dayData === null) {
-          workingHours[day] = { start: '09:00', end: '17:00', enabled: false };
+          workingHours[day] = { start: '09:00', end: '17:00', enabled: false, location: 'office' };
         } else {
-          workingHours[day] = defaultWorkingHours[day];
+          workingHours[day] = { ...defaultWorkingHours[day], location: 'office' };
         }
       }
     }
@@ -214,6 +215,33 @@ router.post("/fetch-working-hours/:userUuid", async (req, res) => {
     res.json(createApiResponse(true, { workingHours }));
   } catch (error) {
     console.error("❌ [AVAILABILITY] Error fetching working hours:", error);
+    res.status(500).json(createApiError("INTERNAL_ERROR", error.message));
+  }
+});
+
+router.put("/working-hours/:userUuid", async (req, res) => {
+  try {
+    const { userUuid } = req.params;
+    const { workingHours } = req.body;
+    const pool = getPool();
+
+    if (!workingHours) {
+      return res.status(400).json(createApiError("BAD_REQUEST", "workingHours data is required"));
+    }
+
+    console.log(`📝 [AVAILABILITY] Saving working hours for user: ${userUuid}`);
+    
+    await pool.query(`
+      UPDATE users 
+      SET working_hours = $1
+      WHERE user_uuid = $2
+    `, [JSON.stringify(workingHours), userUuid]);
+
+    console.log(`✅ [AVAILABILITY] Working hours saved for user: ${userUuid}`);
+
+    res.json(createApiResponse(true, { workingHours }));
+  } catch (error) {
+    console.error("❌ [AVAILABILITY] Error saving working hours:", error);
     res.status(500).json(createApiError("INTERNAL_ERROR", error.message));
   }
 });
