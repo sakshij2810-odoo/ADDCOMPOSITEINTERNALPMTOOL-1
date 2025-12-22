@@ -73,11 +73,17 @@ router.get('/', authenticateToken, async (req, res) => {
         p.progress,
         p.color,
         p.parent_id,
+        p.assigned_to_uuid,
         parent.name as parent_name,
         p.create_ts,
         p.update_ts,
         u_created.full_name as created_by_name,
         u_modified.full_name as modified_by_name,
+        u_assigned.first_name as assigned_to_first_name,
+        u_assigned.last_name as assigned_to_last_name,
+        u_assigned.email as assigned_to_email,
+        u_assigned.photo as assigned_to_photo,
+        CONCAT(u_assigned.first_name, ' ', u_assigned.last_name) as assigned_to_name,
         (SELECT COUNT(*) FROM op_members m WHERE m.project_id = p.id) as members_count,
         (SELECT COUNT(*) FROM op_work_packages wp WHERE wp.project_id = p.id) as work_packages_count,
         EXISTS (SELECT 1 FROM op_project_favourites f WHERE f.project_id = p.id AND f.user_uuid = $1) as is_favourite
@@ -85,6 +91,7 @@ router.get('/', authenticateToken, async (req, res) => {
       LEFT JOIN op_projects parent ON p.parent_id = parent.id
       LEFT JOIN users u_created ON p.created_by_uuid = u_created.user_uuid
       LEFT JOIN users u_modified ON p.modified_by_uuid = u_modified.user_uuid
+      LEFT JOIN users u_assigned ON p.assigned_to_uuid = u_assigned.user_uuid
       WHERE 1=1
     `;
     
@@ -187,11 +194,17 @@ router.get('/:uuid', authenticateToken, async (req, res) => {
         p.*,
         parent.name as parent_name,
         u_created.full_name as created_by_name,
-        u_modified.full_name as modified_by_name
+        u_modified.full_name as modified_by_name,
+        u_assigned.first_name as assigned_to_first_name,
+        u_assigned.last_name as assigned_to_last_name,
+        u_assigned.email as assigned_to_email,
+        u_assigned.photo as assigned_to_photo,
+        CONCAT(u_assigned.first_name, ' ', u_assigned.last_name) as assigned_to_name
       FROM op_projects p
       LEFT JOIN op_projects parent ON p.parent_id = parent.id
       LEFT JOIN users u_created ON p.created_by_uuid = u_created.user_uuid
       LEFT JOIN users u_modified ON p.modified_by_uuid = u_modified.user_uuid
+      LEFT JOIN users u_assigned ON p.assigned_to_uuid = u_assigned.user_uuid
       WHERE p.project_uuid = $1
     `, [uuid]);
     
@@ -335,7 +348,7 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
   
   const pool = getPool();
   const { uuid } = req.params;
-  const { name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color } = req.body;
+  const { name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
   
@@ -363,11 +376,12 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
         parent_id = COALESCE($9, parent_id),
         progress = COALESCE($10, progress),
         color = COALESCE($11, color),
-        modified_by_uuid = $12,
-        modified_by_name = $13
-      WHERE project_uuid = $14
+        assigned_to_uuid = COALESCE($12, assigned_to_uuid),
+        modified_by_uuid = $13,
+        modified_by_name = $14
+      WHERE project_uuid = $15
       RETURNING *
-    `, [name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, user_uuid, user_name, uuid]);
+    `, [name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid, user_uuid, user_name, uuid]);
     
     if (result.rows.length === 0) {
       console.log('❌ [OPENPROJECT] Project not found');

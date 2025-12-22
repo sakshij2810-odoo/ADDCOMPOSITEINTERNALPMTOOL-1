@@ -700,15 +700,29 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     setDatePickerAnchor(event.currentTarget);
   };
 
-  // Update owner - handles both Work Package Groups and Tasks
+  // Update owner - handles Projects, Work Package Groups, and Tasks
   const handleUpdateOwner = async (member: ProjectMember) => {
     if (!selectedTask) return;
     try {
-      // Detect if this is a Work Package Group (has group_uuid) or a Task (has wp_uuid)
+      // Detect entity type: Project (has project_uuid, no wp_uuid/group_uuid), Work Package Group (has group_uuid), or Task (has wp_uuid)
+      const projectUuid = (selectedTask as any).project_uuid;
       const groupUuid = (selectedTask as any).group_uuid;
-      const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
+      const wpUuid = (selectedTask as any).wp_uuid;
       
-      if (groupUuid) {
+      // Check if this is a Project (has project_uuid but no group_uuid or wp_uuid that would make it a task)
+      const isProject = projectUuid && !groupUuid && !wpUuid;
+      
+      if (isProject) {
+        // This is a Project - use updateProject API
+        await openProjectService.updateProject(projectUuid, {
+          assigned_to_uuid: member.user_uuid,
+        });
+        // Refresh projects
+        const projectsResponse = await openProjectService.getProjects({ limit: 500, offset: 0 });
+        if (projectsResponse.success && projectsResponse.data) {
+          setProjects(projectsResponse.data);
+        }
+      } else if (groupUuid) {
         // This is a Work Package Group - use updateWorkPackageGroup API
         await openProjectService.updateWorkPackageGroup(groupUuid, {
           assigned_to_uuid: member.user_uuid,
@@ -720,7 +734,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         }
       } else {
         // This is a Task - use updateWorkPackage API
-        await openProjectService.updateWorkPackage(wpUuid, {
+        const taskUuid = wpUuid || (selectedTask as any).uuid;
+        await openProjectService.updateWorkPackage(taskUuid, {
           assigned_to_uuid: member.user_uuid,
         });
         // Refresh work packages
@@ -1128,10 +1143,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             </IconButton>
           </Box>
 
-          {/* Owner Column - Clickable */}
+          {/* Owner Column - Clickable for all levels */}
           <Box 
             sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
-            onClick={(e) => level !== 'project' && handleOwnerClick(e, data)}
+            onClick={(e) => handleOwnerClick(e, data)}
           >
             {ownerName ? (
               <Tooltip title={`${ownerName} (click to change)`} arrow>
@@ -1170,7 +1185,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           {level !== 'task' && (
             <Box 
               sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
-              onClick={(e) => level !== 'project' && handleCollaboratorClick(e, data)}
+              onClick={(e) => handleCollaboratorClick(e, data)}
             >
               <Tooltip title="Add collaborators" arrow>
                 <Avatar sx={{ 
