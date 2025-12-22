@@ -70,21 +70,34 @@ type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
 type EntityLevel = 'project' | 'workpackage' | 'task';
 
 const STATUS_COLORS: Record<string, string> = {
+  // Project statuses
+  'active': '#00c875',
+  'inactive': '#fdab3d',
+  'archived': '#c4c4c4',
+  // Work Package statuses
+  'on track': '#00c875',
+  'at risk': '#fdab3d',
+  'off track': '#e2445c',
+  'on hold': '#a25ddc',
+  'on_hold': '#a25ddc',
+  // Task statuses
+  'not assigned': '#c4c4c4',
+  'assigned': '#579bfc',
+  'working on it': '#fdab3d',
+  'done': '#00c875',
+  'cancelled': '#e2445c',
+  'stuck': '#e2445c',
+  // Legacy statuses for compatibility
   'to do': '#579bfc',
   'not started': '#c4c4c4',
   new: '#c4c4c4',
   open: '#0086c0',
   'in progress': '#fdab3d',
-  'working on it': '#fdab3d',
   in_progress: '#fdab3d',
-  done: '#00c875',
   closed: '#00c875',
   completed: '#00c875',
-  stuck: '#e2445c',
   blocked: '#e2445c',
-  assigned: '#a25ddc',
   'in approval': '#ffc875',
-  'not assigned': '#c4c4c4',
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -148,6 +161,41 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [loadingMembers, setLoadingMembers] = useState(false);
   const [statuses, setStatuses] = useState<{ id: number; name: string; color?: string }[]>([]);
   const [priorities, setPriorities] = useState<{ id: number; name: string; color?: string }[]>([]);
+  const [selectedEntityType, setSelectedEntityType] = useState<'project' | 'workpackage' | 'task'>('task');
+  
+  // Layer-specific status configurations
+  const projectStatuses = [
+    { id: 1, name: 'Active', color: '#00c875' },
+    { id: 2, name: 'Inactive', color: '#fdab3d' },
+    { id: 3, name: 'Archived', color: '#c4c4c4' },
+  ];
+  
+  const workPackageStatuses = [
+    { id: 1, name: 'On Track', color: '#00c875' },
+    { id: 2, name: 'At Risk', color: '#fdab3d' },
+    { id: 3, name: 'Off Track', color: '#e2445c' },
+    { id: 4, name: 'On Hold', color: '#a25ddc' },
+    { id: 5, name: 'Done', color: '#00c875' },
+  ];
+  
+  const taskStatuses = [
+    { id: 1, name: 'Not Assigned', color: '#c4c4c4' },
+    { id: 2, name: 'Assigned', color: '#579bfc' },
+    { id: 3, name: 'Working on It', color: '#fdab3d' },
+    { id: 4, name: 'Done', color: '#00c875' },
+    { id: 5, name: 'Cancelled', color: '#e2445c' },
+    { id: 6, name: 'Stuck', color: '#e2445c' },
+  ];
+  
+  // Get statuses based on entity type
+  const getStatusesForEntityType = (entityType: 'project' | 'workpackage' | 'task') => {
+    switch (entityType) {
+      case 'project': return projectStatuses;
+      case 'workpackage': return workPackageStatuses;
+      case 'task': return taskStatuses;
+      default: return taskStatuses;
+    }
+  };
   const [datePickerType, setDatePickerType] = useState<'start' | 'due'>('start');
   const [selectedStartDate, setSelectedStartDate] = useState<Dayjs | null>(null);
   const [selectedDueDate, setSelectedDueDate] = useState<Dayjs | null>(null);
@@ -708,12 +756,30 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
-  // Handle status click
+  // Handle status click - detect entity type for layer-specific statuses
   const handleStatusClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
     event.stopPropagation();
     setSelectedTask(task);
+    
+    // Detect entity type: Project, Work Package Group, or Task
+    const projectUuid = (task as any).project_uuid;
+    const groupUuid = (task as any).group_uuid;
+    const wpUuid = (task as any).wp_uuid;
+    
+    // Check if this is a Project (has project_uuid but no group_uuid or wp_uuid)
+    const isProject = projectUuid && !groupUuid && !wpUuid;
+    // Check if this is a Work Package Group (has group_uuid)
+    const isWorkPackageGroup = Boolean(groupUuid);
+    
+    if (isProject) {
+      setSelectedEntityType('project');
+    } else if (isWorkPackageGroup) {
+      setSelectedEntityType('workpackage');
+    } else {
+      setSelectedEntityType('task');
+    }
+    
     setStatusPopoverAnchor(event.currentTarget);
-    if (statuses.length === 0) fetchStatuses();
   };
 
   // Handle priority click
@@ -827,26 +893,18 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
-  // Update status - handles Projects, Work Package Groups, and Tasks
+  // Update status - handles Projects, Work Package Groups, and Tasks with layer-specific statuses
   const handleUpdateStatus = async (statusId: number, statusName: string) => {
     if (!selectedTask) return;
     try {
-      // Detect entity type similar to handleUpdateOwner
-      const projectUuid = (selectedTask as any).project_uuid;
-      const groupUuid = (selectedTask as any).group_uuid;
-      const wpUuid = (selectedTask as any).wp_uuid;
-      
-      // Check if this is a Project (has project_uuid but no group_uuid or wp_uuid)
-      const isProject = projectUuid && !groupUuid && !wpUuid;
-      
-      if (isProject) {
+      // Use the already-detected entity type
+      if (selectedEntityType === 'project') {
         // This is a Project - use updateProject API (projects use status string not status_id)
+        const projectUuid = (selectedTask as any).project_uuid;
         const statusMap: Record<string, string> = {
-          'Not Started': 'on_hold',
-          'In Progress': 'active',
-          'On Hold': 'on_hold',
-          'Completed': 'archived',
-          'Cancelled': 'archived',
+          'Active': 'active',
+          'Inactive': 'on_hold',
+          'Archived': 'archived',
         };
         await openProjectService.updateProject(projectUuid, {
           status: statusMap[statusName] || 'active',
@@ -856,10 +914,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         if (projectsResponse.success && projectsResponse.data) {
           setProjects(projectsResponse.data);
         }
-      } else if (groupUuid) {
-        // This is a Work Package Group - use updateWorkPackageGroup API
+      } else if (selectedEntityType === 'workpackage') {
+        // This is a Work Package Group - store status name directly
+        const groupUuid = (selectedTask as any).group_uuid;
         await openProjectService.updateWorkPackageGroup(groupUuid, {
-          status_id: statusId,
+          status: statusName,
         });
         // Refresh work package groups
         const wpGroupsResponse = await openProjectService.getWorkPackageGroups();
@@ -867,10 +926,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           setWorkPackageGroups(wpGroupsResponse.data);
         }
       } else {
-        // This is a Task - use updateWorkPackage API
-        const taskUuid = wpUuid || (selectedTask as any).uuid;
-        await openProjectService.updateWorkPackage(taskUuid, {
-          status_id: statusId,
+        // This is a Task - store status name directly
+        const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
+        await openProjectService.updateWorkPackage(wpUuid, {
+          status: statusName,
         });
         // Refresh work packages
         const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
@@ -3404,7 +3463,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         </List>
       </Popover>
 
-      {/* Status Popover */}
+      {/* Status Popover - Layer-specific statuses */}
       <Popover
         open={Boolean(statusPopoverAnchor)}
         anchorEl={statusPopoverAnchor}
@@ -3422,32 +3481,44 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         }}
       >
         <Box sx={{ p: 1 }}>
-          <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', fontWeight: 500, px: 1, py: 0.5 }}>Change Status</Typography>
+          <Typography sx={{ color: colors.textSecondary, fontSize: '0.75rem', fontWeight: 500, px: 1, py: 0.5 }}>
+            Change {selectedEntityType === 'project' ? 'Project' : selectedEntityType === 'workpackage' ? 'Work Package' : 'Task'} Status
+          </Typography>
           <List sx={{ py: 0.5 }}>
-            {statuses.map((status) => (
-              <ListItemButton
-                key={status.id}
-                onClick={() => handleUpdateStatus(status.id, status.name)}
-                sx={{ py: 0.75, borderRadius: '4px', '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
-              >
-                <Box
-                  sx={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: '50%',
-                    bgcolor: getStatusColor(status.name),
-                    mr: 1.5,
-                  }}
-                />
-                <ListItemText
-                  primary={status.name}
-                  primaryTypographyProps={{ sx: { color: colors.text, fontSize: '0.875rem' } }}
-                />
-                {selectedTask?.status_id === status.id && (
-                  <CheckIcon sx={{ color: '#00c875', fontSize: 16 }} />
-                )}
-              </ListItemButton>
-            ))}
+            {getStatusesForEntityType(selectedEntityType).map((status) => {
+              // Check if current status matches (by name comparison since we use custom statuses)
+              const currentStatusName = (selectedTask as any)?.status_name || (selectedTask as any)?.status || '';
+              const isSelected = currentStatusName.toLowerCase() === status.name.toLowerCase() || 
+                (selectedEntityType === 'project' && 
+                  ((status.name === 'Active' && currentStatusName === 'active') ||
+                   (status.name === 'Inactive' && currentStatusName === 'on_hold') ||
+                   (status.name === 'Archived' && currentStatusName === 'archived')));
+              
+              return (
+                <ListItemButton
+                  key={status.id}
+                  onClick={() => handleUpdateStatus(status.id, status.name)}
+                  sx={{ py: 0.75, borderRadius: '4px', '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
+                >
+                  <Box
+                    sx={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      bgcolor: status.color || getStatusColor(status.name),
+                      mr: 1.5,
+                    }}
+                  />
+                  <ListItemText
+                    primary={status.name}
+                    primaryTypographyProps={{ sx: { color: colors.text, fontSize: '0.875rem' } }}
+                  />
+                  {isSelected && (
+                    <CheckIcon sx={{ color: '#00c875', fontSize: 16 }} />
+                  )}
+                </ListItemButton>
+              );
+            })}
           </List>
         </Box>
       </Popover>

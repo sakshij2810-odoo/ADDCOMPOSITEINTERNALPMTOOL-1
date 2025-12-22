@@ -782,6 +782,7 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     description,
     type_id,
     status_id,
+    status,  // Status by name (e.g., "Assigned", "Working on It", "Done")
     priority_id,
     assigned_to_uuid,
     parent_id,
@@ -822,13 +823,26 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
       paramIndex++;
     }
     
-    if (status_id !== undefined) {
+    // Handle status update - either by status_id or by status name
+    let effectiveStatusId = status_id;
+    if (status !== undefined && status_id === undefined) {
+      // Look up status_id from status name
+      const statusLookup = await pool.query('SELECT id, is_closed FROM op_statuses WHERE LOWER(name) = LOWER($1)', [status]);
+      if (statusLookup.rows.length > 0) {
+        effectiveStatusId = statusLookup.rows[0].id;
+        console.log(`📋 [WORK PACKAGES] Resolved status name "${status}" to id ${effectiveStatusId}`);
+      } else {
+        console.warn(`⚠️ [WORK PACKAGES] Status name "${status}" not found in op_statuses`);
+      }
+    }
+    
+    if (effectiveStatusId !== undefined) {
       updates.push(`status_id = $${paramIndex}`);
-      params.push(status_id);
+      params.push(effectiveStatusId);
       paramIndex++;
       
       // Check if status is closed and set closed_on
-      const statusResult = await pool.query('SELECT is_closed FROM op_statuses WHERE id = $1', [status_id]);
+      const statusResult = await pool.query('SELECT is_closed FROM op_statuses WHERE id = $1', [effectiveStatusId]);
       if (statusResult.rows.length > 0 && statusResult.rows[0].is_closed) {
         updates.push(`closed_on = NOW()`);
       }
