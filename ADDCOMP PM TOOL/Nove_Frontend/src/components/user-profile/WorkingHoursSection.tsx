@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
 import {
   Box,
   Typography,
@@ -11,7 +12,6 @@ import {
   Select,
   MenuItem,
   FormControl,
-  TextField,
 } from '@mui/material';
 import {
   Home as HomeIcon,
@@ -23,9 +23,11 @@ import {
   LocationOn as LocationIcon,
   QuestionMark as UnspecifiedIcon,
   Place as PlaceIcon,
+  Save as SaveIcon,
 } from '@mui/icons-material';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import openProjectService from 'src/services/openProjectService';
+import { CustomTimePicker } from 'src/components/formsComponents/CustomDatePicker';
 
 interface WorkingPeriod {
   start: string;
@@ -327,12 +329,22 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
       title="Working Hours & Location"
       sx={{ mt: 2 }}
       action={
-        <Box sx={{ display: 'flex', gap: 0.5 }}>
+        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <Tooltip title="Sync location from Google Calendar">
             <IconButton size="small" onClick={syncWorkingHours} disabled={loading || saving}>
               <RefreshIcon sx={{ fontSize: 20 }} />
             </IconButton>
           </Tooltip>
+          <Button
+            variant="contained"
+            size="small"
+            onClick={handleSave}
+            disabled={saving || !hasChanges}
+            startIcon={saving ? <CircularProgress size={14} sx={{ color: 'white' }} /> : <SaveIcon sx={{ fontSize: 16 }} />}
+            sx={{ minWidth: 100 }}
+          >
+            {saving ? 'Saving...' : 'Save'}
+          </Button>
         </Box>
       }
     >
@@ -378,7 +390,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
                 <Typography variant="caption" color="text.secondary" sx={{ width: 90 }}>
                   
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ width: 200, textAlign: 'center' }}>
+                <Typography variant="caption" color="text.secondary" sx={{ width: 240, textAlign: 'center' }}>
                   WORKING HOURS
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ width: 150 }}>
@@ -414,37 +426,27 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
                           {periodIndex === 0 ? DAY_LABELS[day] : ''}
                         </Typography>
 
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: 200 }}>
-                          <TextField
-                            type="time"
-                            size="small"
-                            value={period.start}
-                            onChange={(e) => updatePeriod(day, periodIndex, 'start', e.target.value)}
-                            sx={{
-                              width: 90,
-                              '& .MuiInputBase-input': {
-                                py: 0.75,
-                                px: 1,
-                                fontSize: '0.875rem',
-                              },
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: 240 }}>
+                          <CustomTimePicker
+                            value={period.start ? `${period.start}:00` : null}
+                            onChange={(newValue) => {
+                              if (newValue && dayjs(newValue).isValid()) {
+                                updatePeriod(day, periodIndex, 'start', dayjs(newValue).format('HH:mm'));
+                              }
                             }}
+                            sx={{ width: 100 }}
                           />
                           <Typography variant="body2" color="text.secondary">
                             to
                           </Typography>
-                          <TextField
-                            type="time"
-                            size="small"
-                            value={period.end}
-                            onChange={(e) => updatePeriod(day, periodIndex, 'end', e.target.value)}
-                            sx={{
-                              width: 90,
-                              '& .MuiInputBase-input': {
-                                py: 0.75,
-                                px: 1,
-                                fontSize: '0.875rem',
-                              },
+                          <CustomTimePicker
+                            value={period.end ? `${period.end}:00` : null}
+                            onChange={(newValue) => {
+                              if (newValue && dayjs(newValue).isValid()) {
+                                updatePeriod(day, periodIndex, 'end', dayjs(newValue).format('HH:mm'));
+                              }
                             }}
+                            sx={{ width: 100 }}
                           />
                         </Box>
 
@@ -530,20 +532,9 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
             </Alert>
           )}
 
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2, mb: 2 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
             Only people who can view your free/busy availability can see your working hours and location.
           </Typography>
-
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button
-              variant="contained"
-              onClick={handleSave}
-              disabled={saving || !hasChanges}
-              sx={{ minWidth: 120 }}
-            >
-              {saving ? <CircularProgress size={20} sx={{ color: 'white' }} /> : 'Save changes'}
-            </Button>
-          </Box>
         </Box>
       )}
     </MuiStandardCard>
