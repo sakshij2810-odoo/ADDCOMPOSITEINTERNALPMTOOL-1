@@ -22,7 +22,11 @@ import {
   ListItemText,
   ClickAwayListener,
   Divider,
+  Card,
+  Stack,
 } from '@mui/material';
+import { DashboardContent } from 'src/layouts/dashboard';
+import { Iconify } from 'src/components/iconify';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
 import {
@@ -3065,22 +3069,24 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', bgcolor: colors.background }}>
-        <CircularProgress />
-      </Box>
+      <DashboardContent metaTitle="Main Table">
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+          <CircularProgress />
+        </Box>
+      </DashboardContent>
     );
   }
 
   if (error) {
     return (
-      <Box sx={{ p: 3, bgcolor: colors.background }}>
-        <Alert severity="error">{error}</Alert>
-      </Box>
+      <DashboardContent metaTitle="Main Table">
+        <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>
+      </DashboardContent>
     );
   }
 
   return (
-    <Box sx={{ p: 3, bgcolor: colors.background, minHeight: '100vh' }}>
+    <DashboardContent metaTitle="Main Table">
       <CustomBreadcrumbs
         heading="Main Table"
         links={[
@@ -3088,195 +3094,128 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           { name: 'OpenProjects', href: main_app_routes.app.openProjects.projects.root },
           { name: 'Main Table' },
         ]}
-        sx={{
-          mb: 3,
-          '& .MuiBreadcrumbs-root': { color: colors.textSecondary },
-          '& .MuiTypography-h4': { color: colors.text },
-        }}
+        action={
+          <Button
+            variant="contained"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => setTaskDialogOpen(true)}
+          >
+            New Task
+          </Button>
+        }
+        sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3, flexWrap: 'wrap' }}>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setTaskDialogOpen(true)}
-          sx={{
-            bgcolor: colors.buttonBg,
-            '&:hover': { bgcolor: colors.buttonHover },
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 2,
-            py: 0.75,
-            fontSize: '0.875rem',
-            borderRadius: '4px',
-          }}
+      <Card>
+        {/* Action Bar */}
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1.5}
+          sx={{ p: 2, flexWrap: 'wrap', borderBottom: `1px solid ${colors.border}` }}
         >
-          New Task
-        </Button>
-
-        <Button
-          variant="outlined"
-          startIcon={<AddIcon />}
-          onClick={() => setWorkPackageGroupDialogOpen(true)}
-          sx={{
-            borderColor: colors.border,
-            color: colors.textSecondary,
-            '&:hover': { borderColor: colors.buttonBg, bgcolor: 'transparent' },
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 2,
-            py: 0.75,
-            fontSize: '0.875rem',
-            borderRadius: '4px',
-          }}
-        >
-          New Work Package
-        </Button>
-
-        <Button
-          variant="outlined"
-          startIcon={<AddIcon />}
-          onClick={() => setProjectDialogOpen(true)}
-          sx={{
-            borderColor: colors.border,
-            color: colors.textSecondary,
-            '&:hover': { borderColor: colors.buttonBg, bgcolor: 'transparent' },
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 2,
-            py: 0.75,
-            fontSize: '0.875rem',
-            borderRadius: '4px',
-          }}
-        >
-          New Project
-        </Button>
-
-        <TextField
-          size="small"
-          placeholder="Search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: colors.textMuted, fontSize: 20 }} />
-              </InputAdornment>
-            ),
-          }}
-          sx={{
-            minWidth: 200,
-            '& .MuiOutlinedInput-root': {
-              bgcolor: colors.searchBg,
-              color: colors.text,
-              fontSize: '0.875rem',
-              '& fieldset': { borderColor: colors.border },
-              '&:hover fieldset': { borderColor: colors.buttonBg },
-              '&.Mui-focused fieldset': { borderColor: colors.buttonBg },
-            },
-            '& input::placeholder': { color: colors.textMuted, opacity: 1 },
-          }}
-        />
-
-        <Button startIcon={<PersonIcon sx={{ fontSize: 18 }} />} sx={{ color: colors.textSecondary, textTransform: 'none', fontSize: '0.875rem' }}>
-          Person
-        </Button>
-
-        <Button
-          startIcon={<FilterIcon sx={{ fontSize: 18 }} />}
-          endIcon={<ArrowDownIcon sx={{ fontSize: 16 }} />}
-          sx={{ color: colors.textSecondary, textTransform: 'none', fontSize: '0.875rem' }}
-        >
-          Filter
-        </Button>
-
-        <Button startIcon={<SortIcon sx={{ fontSize: 18 }} />} sx={{ color: colors.textSecondary, textTransform: 'none', fontSize: '0.875rem' }}>
-          Sort
-        </Button>
-
-        <Button
-          onClick={(e) => setGroupByAnchor(e.currentTarget)}
-          startIcon={<GroupByIcon sx={{ fontSize: 18 }} />}
-          endIcon={<ArrowDownIcon sx={{ fontSize: 16 }} />}
-          sx={{
-            color: colors.textSecondary,
-            textTransform: 'none',
-            fontSize: '0.875rem',
-            bgcolor: groupByAnchor ? (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)') : 'transparent',
-          }}
-        >
-          Group by
-        </Button>
-
-        <Menu
-          anchorEl={groupByAnchor}
-          open={Boolean(groupByAnchor)}
-          onClose={() => setGroupByAnchor(null)}
-          PaperProps={{
-            sx: {
-              bgcolor: colors.surface,
-              border: `1px solid ${colors.border}`,
-              boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.1)',
-              minWidth: 180,
-            },
-          }}
-        >
-          <MenuItem
-            onClick={() => { setGroupingMode('project'); setGroupByAnchor(null); }}
-            selected={groupingMode === 'project'}
-            sx={{ color: colors.text, fontSize: '0.875rem' }}
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => setWorkPackageGroupDialogOpen(true)}
           >
-            <FolderIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
-            Project
-          </MenuItem>
-          <MenuItem
-            onClick={() => { setGroupingMode('work_package'); setGroupByAnchor(null); }}
-            selected={groupingMode === 'work_package'}
-            sx={{ color: colors.text, fontSize: '0.875rem' }}
-          >
-            <AssignmentIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
-            Work Package
-          </MenuItem>
-          <MenuItem
-            onClick={() => { setGroupingMode('task'); setGroupByAnchor(null); }}
-            selected={groupingMode === 'task'}
-            sx={{ color: colors.text, fontSize: '0.875rem' }}
-          >
-            <CheckIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
-            Task
-          </MenuItem>
-          <Divider sx={{ my: 0.5, borderColor: colors.border }} />
-          <MenuItem
-            onClick={() => { setGroupingMode('status'); setGroupByAnchor(null); }}
-            selected={groupingMode === 'status'}
-            sx={{ color: colors.text, fontSize: '0.875rem' }}
-          >
-            <StatusIcon sx={{ mr: 1.5, fontSize: 18, color: colors.textSecondary }} />
-            Status
-          </MenuItem>
-        </Menu>
-      </Box>
+            New Work Package
+          </Button>
 
-      <Box
-        sx={{
-          bgcolor: colors.surface,
-          borderRadius: '8px',
-          overflow: 'hidden',
-          border: `1px solid ${colors.border}`,
-        }}
-      >
-        {groupingMode === 'status' && renderStatusGroupView()}
-        {groupingMode === 'work_package' && renderHierarchyView('workpackage')}
-        {groupingMode === 'task' && renderHierarchyView('task')}
-        {groupingMode === 'project' && renderHierarchyView('project')}
-      </Box>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => setProjectDialogOpen(true)}
+          >
+            New Project
+          </Button>
 
-      {filteredWorkPackages.length === 0 && (
-        <Box sx={{ textAlign: 'center', py: 8, color: colors.textSecondary }}>
-          <Typography variant="h6">No tasks found</Typography>
-          <Typography variant="body2">{searchQuery ? 'Try adjusting your search' : 'Create your first task to get started'}</Typography>
+          <TextField
+            size="small"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon sx={{ fontSize: 20 }} />
+                </InputAdornment>
+              ),
+            }}
+            sx={{ minWidth: 220 }}
+          />
+
+          <Box sx={{ flexGrow: 1 }} />
+
+          <Button
+            size="small"
+            onClick={(e) => setGroupByAnchor(e.currentTarget)}
+            startIcon={<GroupByIcon sx={{ fontSize: 18 }} />}
+            endIcon={<ArrowDownIcon sx={{ fontSize: 16 }} />}
+            sx={{
+              textTransform: 'none',
+              bgcolor: groupByAnchor ? 'action.selected' : 'transparent',
+            }}
+          >
+            Group by
+          </Button>
+
+          <Menu
+            anchorEl={groupByAnchor}
+            open={Boolean(groupByAnchor)}
+            onClose={() => setGroupByAnchor(null)}
+          >
+            <MenuItem
+              onClick={() => { setGroupingMode('project'); setGroupByAnchor(null); }}
+              selected={groupingMode === 'project'}
+            >
+              <FolderIcon sx={{ mr: 1.5, fontSize: 18 }} />
+              Project
+            </MenuItem>
+            <MenuItem
+              onClick={() => { setGroupingMode('work_package'); setGroupByAnchor(null); }}
+              selected={groupingMode === 'work_package'}
+            >
+              <AssignmentIcon sx={{ mr: 1.5, fontSize: 18 }} />
+              Work Package
+            </MenuItem>
+            <MenuItem
+              onClick={() => { setGroupingMode('task'); setGroupByAnchor(null); }}
+              selected={groupingMode === 'task'}
+            >
+              <CheckIcon sx={{ mr: 1.5, fontSize: 18 }} />
+              Task
+            </MenuItem>
+            <Divider sx={{ my: 0.5 }} />
+            <MenuItem
+              onClick={() => { setGroupingMode('status'); setGroupByAnchor(null); }}
+              selected={groupingMode === 'status'}
+            >
+              <StatusIcon sx={{ mr: 1.5, fontSize: 18 }} />
+              Status
+            </MenuItem>
+          </Menu>
+        </Stack>
+
+        {/* Table Content */}
+        <Box sx={{ overflow: 'auto' }}>
+          {groupingMode === 'status' && renderStatusGroupView()}
+          {groupingMode === 'work_package' && renderHierarchyView('workpackage')}
+          {groupingMode === 'task' && renderHierarchyView('task')}
+          {groupingMode === 'project' && renderHierarchyView('project')}
+
+          {filteredWorkPackages.length === 0 && (
+            <Box sx={{ textAlign: 'center', py: 8 }}>
+              <Typography variant="h6" color="text.secondary">No tasks found</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {searchQuery ? 'Try adjusting your search' : 'Create your first task to get started'}
+              </Typography>
+            </Box>
+          )}
         </Box>
-      )}
+      </Card>
 
       {/* Owner Popover - shows project members if available, otherwise all users */}
       <Popover
@@ -3851,7 +3790,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         isGlobalView={true}
         availableProjects={projects}
       />
-    </Box>
+    </DashboardContent>
   );
 };
 
