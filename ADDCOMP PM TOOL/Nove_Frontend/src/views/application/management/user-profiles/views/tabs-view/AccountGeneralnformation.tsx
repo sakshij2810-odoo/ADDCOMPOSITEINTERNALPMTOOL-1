@@ -22,6 +22,7 @@ import { UserBranchAutoSearch } from '../auto-search/UserBranchAutoSearch';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { SecurityRoleAutoSearch, DepartmentAutoSearch } from '../auto-search';
 import { ButtonWithWriteAccess } from 'src/security/components/ButtonWithWriteAccess';
+import { WorkingHoursSection } from 'src/components/user-profile/WorkingHoursSection';
 
 export const AccountGeneralnformation = () => {
   const { uuid } = useParams() as { uuid?: string };
@@ -346,6 +347,8 @@ export const AccountGeneralnformation = () => {
             </Grid>
           </Grid>
         </MuiStandardCard>
+
+        {uuid && <WorkingHoursSection userUuid={uuid} />}
 
         <Stack spacing={3} alignItems="flex-end" sx={{ mt: 3 }}>
           <ButtonWithWriteAccess

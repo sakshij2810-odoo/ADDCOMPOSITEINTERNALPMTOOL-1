@@ -120,7 +120,7 @@ router.get("/fetch-working-hours/:userUuid", async (req, res) => {
     const pool = getPool();
 
     const userResult = await pool.query(`
-      SELECT working_hours, work_location, update_ts
+      SELECT working_hours, work_location, create_ts
       FROM users 
       WHERE user_uuid = $1
     `, [userUuid]);
@@ -168,7 +168,7 @@ router.get("/fetch-working-hours/:userUuid", async (req, res) => {
     res.json(createApiResponse(true, {
       workingHours,
       workLocation: user.work_location,
-      syncedAt: user.update_ts
+      syncedAt: user.create_ts
     }));
   } catch (error) {
     console.error("❌ [AVAILABILITY] Error fetching working hours:", error);
