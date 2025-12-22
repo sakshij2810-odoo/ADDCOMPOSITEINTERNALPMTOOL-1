@@ -520,6 +520,315 @@ class AvailabilitySyncService {
     );
     return result.rows[0];
   }
+
+  /**
+   * Check for time-based task conflicts
+   * Detects overlapping time slots on the same date for a given assignee
+   * @param {string} assigneeUuid - The user to check
+   * @param {string} taskDate - The date of the task (YYYY-MM-DD)
+   * @param {string} startTime - Start time (HH:MM format)
+   * @param {string} endTime - End time (HH:MM format)
+   * @param {string} excludeWpUuid - Optional work package to exclude (for editing)
+   * @returns {object} - Conflict info including overlapping tasks and free slots
+   */
+  async checkTimeSlotConflicts(assigneeUuid, taskDate, startTime, endTime, excludeWpUuid = null) {
+    const pool = this.getPool();
+    const conflicts = [];
+    
+    // Get user's working hours settings
+    const settings = await this.getUserCalendarSettings(assigneeUuid);
+    const workingHoursStart = settings?.working_hours_start || '09:00';
+    const workingHoursEnd = settings?.working_hours_end || '17:00';
+    
+    // Also try to get working hours from the users table (synced from Google)
+    const userResult = await pool.query(
+      'SELECT working_hours, work_location FROM users WHERE user_uuid = $1',
+      [assigneeUuid]
+    );
+    const userWorkingHours = userResult.rows[0]?.working_hours;
+    
+    // Determine effective working hours for the day of the week
+    const checkDate = new Date(taskDate);
+    const dayOfWeek = checkDate.getDay(); // 0 = Sunday, 1 = Monday, etc.
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const dayName = dayNames[dayOfWeek];
+    
+    let effectiveWorkStart = workingHoursStart;
+    let effectiveWorkEnd = workingHoursEnd;
+    
+    if (userWorkingHours && userWorkingHours[dayName]) {
+      effectiveWorkStart = userWorkingHours[dayName].start || workingHoursStart;
+      effectiveWorkEnd = userWorkingHours[dayName].end || workingHoursEnd;
+    }
+    
+    // Check if requested time is outside working hours
+    if (startTime < effectiveWorkStart || endTime > effectiveWorkEnd) {
+      conflicts.push({
+        type: 'outside_working_hours',
+        message: `Requested time (${startTime} - ${endTime}) is outside working hours (${effectiveWorkStart} - ${effectiveWorkEnd})`,
+        workingHours: { start: effectiveWorkStart, end: effectiveWorkEnd }
+      });
+    }
+    
+    // Find all tasks assigned to this user on this specific date with time slots
+    let overlappingQuery = `
+      SELECT wp.wp_uuid, wp.subject, wp.start_date, wp.due_date, 
+             wp.start_time, wp.end_time, wp.estimated_hours,
+             p.name as project_name, s.name as status_name
+      FROM op_work_packages wp
+      LEFT JOIN op_projects p ON wp.project_id = p.id
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
+      WHERE wp.assigned_to_uuid = $1
+        AND (
+          (wp.start_date = $2::date)
+          OR (wp.start_date <= $2::date AND wp.due_date >= $2::date)
+        )
+        AND s.is_closed = false
+    `;
+    const queryParams = [assigneeUuid, taskDate];
+    
+    if (excludeWpUuid) {
+      overlappingQuery += ` AND wp.wp_uuid != $3`;
+      queryParams.push(excludeWpUuid);
+    }
+    
+    overlappingQuery += ` ORDER BY wp.start_time ASC NULLS LAST`;
+    
+    const overlappingResult = await pool.query(overlappingQuery, queryParams);
+    const existingTasks = overlappingResult.rows;
+    
+    // Check for time overlaps
+    for (const task of existingTasks) {
+      if (task.start_time && task.end_time) {
+        const taskStart = task.start_time.substring(0, 5); // HH:MM
+        const taskEnd = task.end_time.substring(0, 5);
+        
+        // Check if times overlap: (startA < endB) AND (endA > startB)
+        if (startTime < taskEnd && endTime > taskStart) {
+          conflicts.push({
+            type: 'time_overlap',
+            wpUuid: task.wp_uuid,
+            subject: task.subject,
+            startTime: taskStart,
+            endTime: taskEnd,
+            projectName: task.project_name,
+            statusName: task.status_name,
+            message: `Time overlaps with "${task.subject}" (${taskStart} - ${taskEnd})`
+          });
+        }
+      } else {
+        // Task has no time slot - treat as full-day busy period (blocking)
+        // This prevents double-booking when existing tasks don't have specific times
+        // Include date span info for multi-day tasks so clients know which days are blocked
+        // Handle both Date objects and string dates from PostgreSQL
+        const formatTaskDate = (date) => {
+          if (!date) return null;
+          if (date instanceof Date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+          }
+          // If it's already a string, extract just the date part
+          if (typeof date === 'string') {
+            return date.split('T')[0];
+          }
+          return null;
+        };
+        
+        const taskStartDate = formatTaskDate(task.start_date) || taskDate;
+        const taskDueDate = formatTaskDate(task.due_date) || taskStartDate;
+        const isMultiDay = taskStartDate !== taskDueDate;
+        
+        conflicts.push({
+          type: 'full_day_task',
+          wpUuid: task.wp_uuid,
+          subject: task.subject,
+          projectName: task.project_name,
+          statusName: task.status_name,
+          estimatedHours: task.estimated_hours,
+          startTime: effectiveWorkStart,
+          endTime: effectiveWorkEnd,
+          blockedDate: taskDate,
+          dateSpan: { start: taskStartDate, end: taskDueDate },
+          isMultiDay,
+          message: isMultiDay 
+            ? `Task "${task.subject}" spans ${taskStartDate} to ${taskDueDate} (blocking full day)`
+            : `Task "${task.subject}" is scheduled for the entire day (${effectiveWorkStart} - ${effectiveWorkEnd})`
+        });
+      }
+    }
+    
+    // Check if any full-day tasks exist (day is fully blocked)
+    const hasFullDayTasks = conflicts.some(c => c.type === 'full_day_task');
+    const isDayBlocked = hasFullDayTasks;
+    
+    // Calculate free time slots (empty if day is fully blocked)
+    let freeSlots = [];
+    if (!isDayBlocked) {
+      freeSlots = this.calculateFreeSlots(
+        existingTasks.filter(t => t.start_time && t.end_time),
+        effectiveWorkStart,
+        effectiveWorkEnd
+      );
+    }
+    
+    // Calculate total hours already scheduled for this day
+    let totalScheduledHours = 0;
+    for (const task of existingTasks) {
+      if (task.start_time && task.end_time) {
+        const [sh, sm] = task.start_time.split(':').map(Number);
+        const [eh, em] = task.end_time.split(':').map(Number);
+        totalScheduledHours += (eh + em/60) - (sh + sm/60);
+      } else {
+        // Full-day tasks without time slots consume the entire working day
+        const [workStartH, workStartM] = effectiveWorkStart.split(':').map(Number);
+        const [workEndH, workEndM] = effectiveWorkEnd.split(':').map(Number);
+        totalScheduledHours += (workEndH + workEndM/60) - (workStartH + workStartM/60);
+      }
+    }
+    
+    // Calculate requested duration
+    const [startH, startM] = startTime.split(':').map(Number);
+    const [endH, endM] = endTime.split(':').map(Number);
+    const requestedDuration = (endH + endM/60) - (startH + startM/60);
+    
+    // Calculate available hours in working day
+    const [workStartH, workStartM] = effectiveWorkStart.split(':').map(Number);
+    const [workEndH, workEndM] = effectiveWorkEnd.split(':').map(Number);
+    const totalWorkingHours = (workEndH + workEndM/60) - (workStartH + workStartM/60);
+    const availableHours = isDayBlocked ? 0 : Math.max(0, totalWorkingHours - totalScheduledHours);
+    
+    return {
+      hasConflicts: conflicts.some(c => c.type === 'time_overlap' || c.type === 'full_day_task'),
+      isDayBlocked,
+      conflicts,
+      freeSlots,
+      summary: {
+        taskDate,
+        requestedTime: { start: startTime, end: endTime },
+        requestedDuration: requestedDuration.toFixed(2),
+        workingHours: { start: effectiveWorkStart, end: effectiveWorkEnd },
+        totalWorkingHours: totalWorkingHours.toFixed(2),
+        scheduledHours: totalScheduledHours.toFixed(2),
+        availableHours: availableHours.toFixed(2),
+        existingTaskCount: existingTasks.length
+      }
+    };
+  }
+  
+  /**
+   * Calculate free time slots between existing tasks
+   */
+  calculateFreeSlots(tasks, workStart, workEnd) {
+    const freeSlots = [];
+    
+    // Sort tasks by start time
+    const sortedTasks = tasks.slice().sort((a, b) => {
+      return a.start_time.localeCompare(b.start_time);
+    });
+    
+    let currentTime = workStart;
+    
+    for (const task of sortedTasks) {
+      const taskStart = task.start_time.substring(0, 5);
+      const taskEnd = task.end_time.substring(0, 5);
+      
+      // If there's a gap before this task
+      if (taskStart > currentTime) {
+        const [ch, cm] = currentTime.split(':').map(Number);
+        const [sh, sm] = taskStart.split(':').map(Number);
+        const duration = (sh + sm/60) - (ch + cm/60);
+        
+        if (duration >= 0.25) { // At least 15 minutes
+          freeSlots.push({
+            start: currentTime,
+            end: taskStart,
+            durationHours: duration.toFixed(2)
+          });
+        }
+      }
+      
+      // Move current time to end of this task
+      if (taskEnd > currentTime) {
+        currentTime = taskEnd;
+      }
+    }
+    
+    // Check for free time after last task until end of work day
+    if (currentTime < workEnd) {
+      const [ch, cm] = currentTime.split(':').map(Number);
+      const [eh, em] = workEnd.split(':').map(Number);
+      const duration = (eh + em/60) - (ch + cm/60);
+      
+      if (duration >= 0.25) {
+        freeSlots.push({
+          start: currentTime,
+          end: workEnd,
+          durationHours: duration.toFixed(2)
+        });
+      }
+    }
+    
+    return freeSlots;
+  }
+
+  /**
+   * Fetch and store working hours from Google Calendar for a user
+   */
+  async fetchAndStoreWorkingHours(userUuid, tokens) {
+    const pool = this.getPool();
+    
+    try {
+      let currentTokens = tokens;
+      if (tokens.expiry_date && tokens.expiry_date < Date.now()) {
+        console.log('🔄 [WORKING HOURS] Refreshing expired access token');
+        currentTokens = await refreshAccessToken(tokens.refresh_token);
+      }
+
+      const auth = createOAuth2ClientWithTokens(currentTokens);
+      const calendar = google.calendar({ version: 'v3', auth });
+      
+      // Fetch calendar settings (contains working hours if set)
+      const settingsResponse = await calendar.settings.list();
+      const settings = settingsResponse.data.items || [];
+      
+      // Working hours are typically stored in user's calendar preferences
+      // The Google Calendar API doesn't directly expose working hours,
+      // but we can derive them from the user's typical event patterns
+      // or use the default from calendar settings
+      
+      // For now, we'll try to get timezone and derive working hours
+      const timezoneSetting = settings.find(s => s.id === 'timezone');
+      const timezone = timezoneSetting?.value || 'Europe/Helsinki';
+      
+      // Default working hours structure (can be updated by user or admin)
+      const defaultWorkingHours = {
+        monday: { start: '09:00', end: '17:00', location: 'office' },
+        tuesday: { start: '09:00', end: '17:00', location: 'office' },
+        wednesday: { start: '09:00', end: '17:00', location: 'office' },
+        thursday: { start: '09:00', end: '17:00', location: 'office' },
+        friday: { start: '09:00', end: '17:00', location: 'office' },
+        saturday: null,
+        sunday: null,
+        timezone
+      };
+      
+      // Update user's working hours in the database
+      await pool.query(`
+        UPDATE users 
+        SET working_hours = $1, work_location = $2
+        WHERE user_uuid = $3
+      `, [JSON.stringify(defaultWorkingHours), 'office', userUuid]);
+      
+      console.log(`✅ [WORKING HOURS] Updated working hours for user: ${userUuid}`);
+      
+      return defaultWorkingHours;
+    } catch (error) {
+      console.error(`❌ [WORKING HOURS] Error fetching working hours:`, error.message);
+      throw error;
+    }
+  }
 }
 
 module.exports = new AvailabilitySyncService();

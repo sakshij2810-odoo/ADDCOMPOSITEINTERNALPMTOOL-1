@@ -87,6 +87,8 @@ export interface WorkPackage {
   work_package_group_color?: string;
   start_date?: string;
   due_date?: string;
+  start_time?: string;  // Time-based scheduling (HH:MM format)
+  end_time?: string;    // Time-based scheduling (HH:MM format)
   estimated_hours?: number;
   remaining_hours?: number;
   spent_hours?: number;

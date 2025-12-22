@@ -62,14 +62,30 @@ const formatDateForResponse = (date) => {
 };
 
 /**
+ * Format TIME string to HH:MM format (strips seconds if present)
+ * PostgreSQL TIME comes back as HH:MM:SS but UI expects HH:MM
+ */
+const formatTimeForResponse = (time) => {
+  if (!time) return null;
+  if (typeof time === 'string') {
+    // Handle HH:MM:SS format from PostgreSQL
+    return time.substring(0, 5);
+  }
+  return null;
+};
+
+/**
  * Format work package dates before sending in API response
  * This ensures all dates are returned as clean YYYY-MM-DD strings
+ * and times are returned as HH:MM format
  */
 const formatWorkPackageDates = (wp) => {
   return {
     ...wp,
     start_date: formatDateForResponse(wp.start_date),
     due_date: formatDateForResponse(wp.due_date),
+    start_time: formatTimeForResponse(wp.start_time),
+    end_time: formatTimeForResponse(wp.end_time),
     closed_on: formatDateForResponse(wp.closed_on),
     create_ts: wp.create_ts, // Keep timestamps as-is
     update_ts: wp.update_ts
@@ -204,6 +220,8 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
         wp.description,
         wp.start_date,
         wp.due_date,
+        wp.start_time,
+        wp.end_time,
         wp.estimated_hours,
         wp.remaining_hours,
         wp.done_ratio,
@@ -390,6 +408,8 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
         wp.description,
         wp.start_date,
         wp.due_date,
+        wp.start_time,
+        wp.end_time,
         wp.estimated_hours,
         wp.remaining_hours,
         wp.done_ratio,
@@ -492,6 +512,8 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.description,
         wp.start_date,
         wp.due_date,
+        wp.start_time,
+        wp.end_time,
         wp.estimated_hours,
         wp.remaining_hours,
         wp.done_ratio,
@@ -543,6 +565,8 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.description,
         wp.start_date,
         wp.due_date,
+        wp.start_time,
+        wp.end_time,
         wp.estimated_hours,
         wp.remaining_hours,
         wp.done_ratio,
@@ -628,6 +652,8 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     work_package_group_uuid, // Also accept UUID and convert to ID
     start_date,
     due_date,
+    start_time,  // Time-based scheduling (HH:MM format)
+    end_time,    // Time-based scheduling (HH:MM format)
     estimated_hours,
     remaining_hours,
     done_ratio = 0
@@ -703,13 +729,15 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
         work_package_group_id,
         start_date,
         due_date,
+        start_time,
+        end_time,
         estimated_hours,
         remaining_hours,
         done_ratio,
         author_uuid,
         created_by_uuid,
         created_by_name
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
       RETURNING *
     `, [
       project_id,
@@ -723,6 +751,8 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       finalWorkPackageGroupId,
       normalizedStartDate,
       normalizedDueDate,
+      start_time || null,
+      end_time || null,
       estimated_hours || null,
       remaining_hours || null,
       done_ratio,
@@ -789,6 +819,8 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     work_package_group_id,
     start_date,
     due_date,
+    start_time,  // Time-based scheduling (HH:MM format)
+    end_time,    // Time-based scheduling (HH:MM format)
     estimated_hours,
     remaining_hours,
     done_ratio
@@ -900,6 +932,18 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     if (due_date !== undefined) {
       updates.push(`due_date = $${paramIndex}`);
       params.push(normalizeDateToISO(due_date));
+      paramIndex++;
+    }
+    
+    if (start_time !== undefined) {
+      updates.push(`start_time = $${paramIndex}`);
+      params.push(start_time);
+      paramIndex++;
+    }
+    
+    if (end_time !== undefined) {
+      updates.push(`end_time = $${paramIndex}`);
+      params.push(end_time);
       paramIndex++;
     }
     

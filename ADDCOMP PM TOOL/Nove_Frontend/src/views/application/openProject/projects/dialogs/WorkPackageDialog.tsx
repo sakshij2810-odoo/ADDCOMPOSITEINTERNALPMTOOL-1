@@ -64,6 +64,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     assigned_to_uuid: '',
     start_date: '',
     due_date: '',
+    start_time: '',  // Time-based scheduling (HH:MM format)
+    end_time: '',    // Time-based scheduling (HH:MM format)
     estimated_hours: '',
     remaining_hours: '',
     done_ratio: 0,
@@ -217,6 +219,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         assigned_to_uuid: workPackage.assigned_to_uuid || '',
         start_date: workPackage.start_date ? workPackage.start_date.split('T')[0] : '',
         due_date: workPackage.due_date ? workPackage.due_date.split('T')[0] : '',
+        start_time: workPackage.start_time || '',
+        end_time: workPackage.end_time || '',
         estimated_hours: workPackage.estimated_hours?.toString() || '',
         remaining_hours: workPackage.remaining_hours?.toString() || '',
         done_ratio: workPackage.done_ratio || 0,
@@ -237,6 +241,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         assigned_to_uuid: '',
         start_date: '',
         due_date: '',
+        start_time: '',
+        end_time: '',
         estimated_hours: '',
         remaining_hours: '',
         done_ratio: 0,
@@ -376,6 +382,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       work_package_group_id: selectedWorkPackageGroup?.id || undefined,
       start_date: formData.start_date || undefined,
       due_date: formData.due_date || undefined,
+      start_time: formData.start_time || undefined,
+      end_time: formData.end_time || undefined,
       estimated_hours: formData.estimated_hours ? parseFloat(formData.estimated_hours) : undefined,
       remaining_hours: formData.remaining_hours ? parseFloat(formData.remaining_hours) : undefined,
       done_ratio: formData.done_ratio,
@@ -657,6 +665,32 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                   value={formData.due_date || null}
                   onChange={(newValue) => handleChange('due_date', newValue)}
                   formattedOutput={true}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <MuiFormFields.MuiTextField
+                  name="start_time"
+                  label="Start Time"
+                  value={formData.start_time}
+                  onChange={(e) => handleChange('start_time', e.target.value)}
+                  type="time"
+                  InputLabelProps={{ shrink: true }}
+                  inputProps={{ step: 900 }}
+                  helperText="Time slot start (optional)"
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <MuiFormFields.MuiTextField
+                  name="end_time"
+                  label="End Time"
+                  value={formData.end_time}
+                  onChange={(e) => handleChange('end_time', e.target.value)}
+                  type="time"
+                  InputLabelProps={{ shrink: true }}
+                  inputProps={{ step: 900 }}
+                  helperText="Time slot end (optional)"
                 />
               </Grid>
 

@@ -82,6 +82,55 @@ router.post("/check-assignment-conflicts", async (req, res) => {
   }
 });
 
+router.post("/check-time-slot-conflicts", async (req, res) => {
+  try {
+    const { assigneeUuid, taskDate, startTime, endTime, excludeWpUuid } = req.body;
+
+    if (!assigneeUuid) {
+      return res.status(400).json(createApiError("BAD_REQUEST", "assigneeUuid is required"));
+    }
+
+    if (!taskDate) {
+      return res.status(400).json(createApiError("BAD_REQUEST", "taskDate is required"));
+    }
+
+    if (!startTime || !endTime) {
+      return res.status(400).json(createApiError("BAD_REQUEST", "startTime and endTime are required"));
+    }
+
+    const result = await availabilitySyncService.checkTimeSlotConflicts(
+      assigneeUuid,
+      taskDate,
+      startTime,
+      endTime,
+      excludeWpUuid || null
+    );
+
+    res.json(createApiResponse(true, result));
+  } catch (error) {
+    console.error("❌ [AVAILABILITY] Error checking time slot conflicts:", error);
+    res.status(500).json(createApiError("INTERNAL_ERROR", "Internal server error"));
+  }
+});
+
+router.post("/fetch-working-hours/:userUuid", async (req, res) => {
+  try {
+    const { userUuid } = req.params;
+    const { tokens } = req.body;
+
+    if (!tokens || !tokens.access_token) {
+      return res.status(400).json(createApiError("BAD_REQUEST", "OAuth tokens are required"));
+    }
+
+    const workingHours = await availabilitySyncService.fetchAndStoreWorkingHours(userUuid, tokens);
+
+    res.json(createApiResponse(true, { workingHours }));
+  } catch (error) {
+    console.error("❌ [AVAILABILITY] Error fetching working hours:", error);
+    res.status(500).json(createApiError("INTERNAL_ERROR", error.message));
+  }
+});
+
 router.post("/manual", async (req, res) => {
   try {
     const { userUuid, startAt, endAt, eventType, title, description, isAllDay } = req.body;
