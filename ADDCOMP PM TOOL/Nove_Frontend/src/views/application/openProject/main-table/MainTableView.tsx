@@ -752,6 +752,56 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     setProjectMembers([]);
   };
 
+  // Add collaborator - handles Projects and Work Package Groups
+  const handleAddCollaborator = async (user: any) => {
+    if (!selectedTask) return;
+    try {
+      // Get the project_uuid from the selected entity
+      const projectUuid = (selectedTask as any).project_uuid;
+      const groupUuid = (selectedTask as any).group_uuid;
+      const wpUuid = (selectedTask as any).wp_uuid;
+      
+      // Determine which project to add the member to
+      let targetProjectUuid = projectUuid;
+      
+      // For Work Package Groups, get the project_uuid from the group data
+      if (groupUuid && !wpUuid) {
+        // This is a Work Package Group - it should have project_uuid in the data
+        targetProjectUuid = projectUuid;
+      }
+      
+      if (!targetProjectUuid) {
+        console.error('No project UUID found for adding collaborator');
+        return;
+      }
+      
+      const userUuid = user.user_uuid || user.uuid || user.id;
+      
+      // Add user as project member (collaborator)
+      await openProjectService.addProjectMember(targetProjectUuid, {
+        user_uuid: userUuid,
+      });
+      
+      // Refresh projects to show updated member count
+      const projectsResponse = await openProjectService.getProjects({ limit: 500, offset: 0 });
+      if (projectsResponse.success && projectsResponse.data) {
+        setProjects(projectsResponse.data);
+      }
+      
+      console.log(`Added collaborator ${user.first_name || user.name || user.email} to project ${targetProjectUuid}`);
+    } catch (err: any) {
+      // Check if user is already a member
+      if (err?.response?.data?.error?.code === 'MEMBER_EXISTS') {
+        console.log('User is already a member of this project');
+      } else {
+        console.error('Error adding collaborator:', err);
+      }
+    }
+    setCollaboratorPopoverAnchor(null);
+    setSelectedTask(null);
+    setUserSearchQuery('');
+  };
+
   // Update task status
   const handleUpdateStatus = async (statusId: number, statusName: string) => {
     if (!selectedTask) return;
@@ -3111,12 +3161,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               return (
                 <ListItemButton
                   key={userUuid}
-                  onClick={() => {
-                    console.log('Add collaborator:', user);
-                    setCollaboratorPopoverAnchor(null);
-                    setSelectedTask(null);
-                    setUserSearchQuery('');
-                  }}
+                  onClick={() => handleAddCollaborator(user)}
                   sx={{ py: 1, '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' } }}
                 >
                   <Avatar
