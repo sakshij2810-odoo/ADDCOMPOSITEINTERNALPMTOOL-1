@@ -756,27 +756,32 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
-  // Handle status click - detect entity type for layer-specific statuses
-  const handleStatusClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
+  // Handle status click - accepts explicit entity type for layer-specific statuses
+  const handleStatusClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage, entityType?: 'project' | 'workpackage' | 'task') => {
     event.stopPropagation();
     setSelectedTask(task);
     
-    // Detect entity type: Project, Work Package Group, or Task
-    const projectUuid = (task as any).project_uuid;
-    const groupUuid = (task as any).group_uuid;
-    const wpUuid = (task as any).wp_uuid;
-    
-    // Check if this is a Project (has project_uuid but no group_uuid or wp_uuid)
-    const isProject = projectUuid && !groupUuid && !wpUuid;
-    // Check if this is a Work Package Group (has group_uuid)
-    const isWorkPackageGroup = Boolean(groupUuid);
-    
-    if (isProject) {
-      setSelectedEntityType('project');
-    } else if (isWorkPackageGroup) {
-      setSelectedEntityType('workpackage');
+    // Use explicit entity type if provided, otherwise auto-detect
+    if (entityType) {
+      setSelectedEntityType(entityType);
     } else {
-      setSelectedEntityType('task');
+      // Auto-detect entity type: Project, Work Package Group, or Task
+      const projectUuid = (task as any).project_uuid;
+      const groupUuid = (task as any).group_uuid;
+      const wpUuid = (task as any).wp_uuid;
+      
+      // Check if this is a Project (has project_uuid but no group_uuid or wp_uuid)
+      const isProject = projectUuid && !groupUuid && !wpUuid;
+      // Check if this is a Work Package Group (has group_uuid)
+      const isWorkPackageGroup = Boolean(groupUuid);
+      
+      if (isProject) {
+        setSelectedEntityType('project');
+      } else if (isWorkPackageGroup) {
+        setSelectedEntityType('workpackage');
+      } else {
+        setSelectedEntityType('task');
+      }
     }
     
     setStatusPopoverAnchor(event.currentTarget);
@@ -1496,7 +1501,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           {/* Status Column - Clickable for all levels */}
           <Box 
             sx={{ display: 'flex', justifyContent: 'center', px: 0.5, cursor: 'pointer' }} 
-            onClick={(e) => handleStatusClick(e, data)}
+            onClick={(e) => handleStatusClick(e, data, level)}
           >
             <Box
               sx={{
@@ -1983,7 +1988,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         {/* No Collaborators Column for Tasks - Tasks only have Owner */}
 
         {/* Status Column - Clickable */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }} onClick={(e) => handleStatusClick(e, task)}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }} onClick={(e) => handleStatusClick(e, task, 'task')}>
           <Box
             sx={{
               bgcolor: getStatusColor(task.status_name || ''),
