@@ -718,48 +718,38 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiTextField
+                <MuiFormFields.MuiTimePicker
                   name="start_time"
                   label="Start Time"
-                  value={formData.start_time}
-                  onChange={(e) => handleChange('start_time', e.target.value)}
-                  type="time"
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{ step: 900 }}
-                  helperText="Time slot start (optional)"
+                  value={formData.start_time ? `2000-01-01T${formData.start_time}:00` : null}
+                  onChange={(value) => {
+                    if (value) {
+                      const timePart = value.split('T')[1]?.substring(0, 5) || '';
+                      handleChange('start_time', timePart);
+                    } else {
+                      handleChange('start_time', '');
+                    }
+                  }}
+                  format="HH:mm"
+                  formattedOutput={false}
                 />
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiTextField
+                <MuiFormFields.MuiTimePicker
                   name="end_time"
                   label="End Time"
-                  value={formData.end_time}
-                  onChange={(e) => handleChange('end_time', e.target.value)}
-                  type="time"
-                  InputLabelProps={{ shrink: true }}
-                  inputProps={{ step: 900 }}
-                  helperText="Time slot end (optional)"
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiTextField
-                  name="estimated_hours"
-                  label="Estimated Hours"
-                  value={formData.estimated_hours}
-                  onChange={(e) => handleChange('estimated_hours', e.target.value)}
-                  type="number"
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <MuiFormFields.MuiTextField
-                  name="remaining_hours"
-                  label="Remaining Hours"
-                  value={formData.remaining_hours}
-                  onChange={(e) => handleChange('remaining_hours', e.target.value)}
-                  type="number"
+                  value={formData.end_time ? `2000-01-01T${formData.end_time}:00` : null}
+                  onChange={(value) => {
+                    if (value) {
+                      const timePart = value.split('T')[1]?.substring(0, 5) || '';
+                      handleChange('end_time', timePart);
+                    } else {
+                      handleChange('end_time', '');
+                    }
+                  }}
+                  format="HH:mm"
+                  formattedOutput={false}
                 />
               </Grid>
 
