@@ -3201,7 +3201,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           />
         </Box>
         <List sx={{ maxHeight: 300, overflow: 'auto', py: 0.5 }}>
-          {loadingMembers || loadingUsers ? (
+          {loadingMembers ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}><CircularProgress size={24} /></Box>
           ) : filteredUsers.length === 0 ? (
             <Typography sx={{ color: colors.textMuted, textAlign: 'center', py: 2, fontSize: '0.875rem' }}>No users found</Typography>
