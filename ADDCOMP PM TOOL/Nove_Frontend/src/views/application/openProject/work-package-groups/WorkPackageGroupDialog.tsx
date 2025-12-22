@@ -260,20 +260,21 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
             <Grid container spacing={2}>
               {isGlobalView && !isEditMode && (
                 <Grid item xs={12}>
-                  <MuiFormFields.MuiAutocomplete
+                  <MuiFormFields.MuiAutocomplete<Project>
+                    name="project_select"
                     label="Project"
                     options={projectOptions}
                     value={selectedProject}
                     onChange={handleProjectChange}
                     onInputChange={handleProjectSearchChange}
-                    getOptionLabel={(option: Project) => option.name || ''}
-                    isOptionEqualToValue={(option: Project, value: Project) =>
+                    getOptionLabel={(option) => option.name || ''}
+                    isOptionEqualToValue={(option, value) =>
                       option.project_uuid === value.project_uuid
                     }
                     loading={projectLoading}
                     required
                     placeholder="Search for a project..."
-                    width="100%"
+                    fullWidth
                   />
                 </Grid>
               )}
@@ -287,6 +288,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
 
               <Grid item xs={12}>
                 <MuiFormFields.MuiTextField
+                  name="group_name"
                   label="Name"
                   value={formData.name}
                   onChange={(e) => handleChange('name', e.target.value)}
@@ -298,6 +300,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
 
               <Grid item xs={12}>
                 <MuiFormFields.MuiTextField
+                  name="group_description"
                   label="Description"
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}

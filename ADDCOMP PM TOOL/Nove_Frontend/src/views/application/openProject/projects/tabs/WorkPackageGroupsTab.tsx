@@ -105,7 +105,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
       const response = await openProjectService.getWorkPackageGroups(params);
       if (response.success) {
         setGroups(response.data || []);
-        setTotalRecords(response.pagination?.total_records || response.data?.length || 0);
+        setTotalRecords(response.pagination?.total || response.data?.length || 0);
       } else {
         setError('Failed to fetch work package groups');
       }

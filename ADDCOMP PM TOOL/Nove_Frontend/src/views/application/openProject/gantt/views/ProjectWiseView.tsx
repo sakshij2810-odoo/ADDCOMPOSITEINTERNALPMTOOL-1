@@ -233,7 +233,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
         projectsList.map(async (proj, index) => {
           const [groupsRes, wpRes] = await Promise.all([
             openProjectService.getWorkPackageGroups({ project_uuid: proj.project_uuid }),
-            openProjectService.getWorkPackages(proj.project_uuid, { limit: 200, offset: 0 }),
+            openProjectService.getWorkPackages(proj.project_uuid!, { limit: 200, offset: 0 }),
           ]);
 
           let projectWithColor = proj;
@@ -259,7 +259,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
 
       setProjectsData(projectsWithData);
       
-      if (projectsWithData.length > 0) {
+      if (projectsWithData.length > 0 && projectsWithData[0].project.project_uuid) {
         setExpandedProjects(new Set([projectsWithData[0].project.project_uuid]));
       }
     } catch (err) {
@@ -642,7 +642,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
     };
 
     try {
-      await openProjectService.updateWorkPackage(wp.project_id.toString(), wp.wp_uuid, {
+      await openProjectService.updateWorkPackage(wp.wp_uuid, {
         start_date: formatDate(newStartDate),
         due_date: formatDate(newDueDate),
       });
@@ -863,15 +863,16 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
 
           <Box sx={{ overflowY: 'auto', maxHeight: 600 }}>
             {projectsData.map((projectData) => {
-              const isProjectExpanded = expandedProjects.has(projectData.project.project_uuid);
+              const projectUuid = projectData.project.project_uuid || '';
+              const isProjectExpanded = expandedProjects.has(projectUuid);
               const colorFamily = getColorFamily(projectData.project.color || stringToColor(projectData.project.name || 'Project'));
               const wpCount = projectData.workPackageGroups.length;
               const taskCount = projectData.workPackages.length;
               
               return (
-                <Box key={projectData.project.project_uuid}>
+                <Box key={projectUuid}>
                   <Box
-                    onClick={() => toggleProject(projectData.project.project_uuid)}
+                    onClick={() => toggleProject(projectUuid)}
                     sx={{
                       height: ROW_HEIGHTS.project,
                       display: 'flex',
@@ -1153,11 +1154,12 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
 
             <Box sx={{ maxHeight: 600, overflowY: 'auto' }}>
               {projectsData.map((projectData) => {
-                const isProjectExpanded = expandedProjects.has(projectData.project.project_uuid);
+                const projectUuid = projectData.project.project_uuid || '';
+                const isProjectExpanded = expandedProjects.has(projectUuid);
                 const colorFamily = getColorFamily(projectData.project.color || stringToColor(projectData.project.name || 'Project'));
                 
                 return (
-                  <Box key={projectData.project.project_uuid}>
+                  <Box key={projectUuid}>
                     {(() => {
                       const projectDates = getProjectDateRange(projectData);
                       const projectBarPosition = getAggregateBarPosition(projectDates.startDate, projectDates.endDate);
@@ -1623,7 +1625,8 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
             setSelectedWP(null);
           }}
           workPackage={selectedWP}
-          onUpdate={fetchData}
+          projectId={selectedWP.project_uuid || ''}
+          onRefresh={fetchData}
         />
       )}
     </Box>

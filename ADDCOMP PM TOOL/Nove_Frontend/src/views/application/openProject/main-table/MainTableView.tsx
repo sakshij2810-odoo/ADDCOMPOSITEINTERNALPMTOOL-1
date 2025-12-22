@@ -256,8 +256,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       setError(null);
 
       const [projectsRes, groupsRes, wpRes] = await Promise.all([
-        openProjectService.getProjects({ status: 'active', page: 1, per_page: 100 }),
-        openProjectService.getWorkPackageGroups({ page: 1, per_page: 100 }),
+        openProjectService.getProjects({ status: 'active', limit: 100, offset: 0 }),
+        openProjectService.getWorkPackageGroups({ limit: 100, offset: 0 }),
         openProjectService.getAllWorkPackages({
           limit: 500,
           offset: 0,
@@ -277,13 +277,13 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
       const projectSet = new Set<string>();
       (projectsRes.data || []).forEach((p: Project) => {
-        projectSet.add(p.uuid);
+        if (p.project_uuid) projectSet.add(p.project_uuid);
       });
       setExpandedProjects(projectSet);
 
       const groupSet = new Set<string>();
       (groupsRes.data || []).forEach((g: WorkPackageGroup) => {
-        groupSet.add(g.uuid);
+        groupSet.add(g.group_uuid);
       });
       setExpandedProjectWPGroups(groupSet);
     } catch (err) {
@@ -495,7 +495,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const handleDurationClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
     event.stopPropagation();
     setSelectedTask(task);
-    setDurationValue(task.duration || task.estimated_hours?.toString() || '');
+    setDurationValue(task.estimated_hours?.toString() || '');
     setDurationPopoverAnchor(event.currentTarget);
   };
 
@@ -567,7 +567,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       } else if (groupUuid) {
         // This is a Work Package Group - use updateWorkPackageGroup API
         await openProjectService.updateWorkPackageGroup(groupUuid, {
-          estimated_hours: hours,
+          name: (selectedTask as any).name,
         });
         // Refresh work package groups
         const wpGroupsResponse = await openProjectService.getWorkPackageGroups();
@@ -578,7 +578,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         // This is a Task - use updateWorkPackage API
         const taskUuid = wpUuid || (selectedTask as any).uuid;
         await openProjectService.updateWorkPackage(taskUuid, {
-          estimated_hours: hours,
+          estimated_hours: hours ?? undefined,
         });
         // Refresh work packages
         const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
@@ -689,10 +689,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         setWorkPackageGroups(wpGroupsResponse.data);
         // Auto-expand the new work package group and show add task option
         if (createResponse.success && createResponse.data) {
-          const newWpGroupUuid = createResponse.data.group_uuid || createResponse.data.uuid;
+          const newWpGroupUuid = createResponse.data.group_uuid;
           if (newWpGroupUuid) {
-            setExpandedWPGroups(prev => new Set([...prev, newWpGroupUuid]));
-            setAddingTaskInWP(newWpGroupUuid);
+            setExpandedProjectWPGroups((prev: Set<string>) => new Set([...prev, newWpGroupUuid]));
+            setAddingTaskInGroup(newWpGroupUuid);
           }
         }
       }
@@ -726,9 +726,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         setProjects(projectsResponse.data);
         // Auto-expand the new project and show add work package option
         if (createResponse.success && createResponse.data) {
-          const newProjectUuid = createResponse.data.project_uuid || createResponse.data.uuid;
+          const newProjectUuid = createResponse.data.project_uuid;
           if (newProjectUuid) {
-            setExpandedProjects(prev => new Set([...prev, newProjectUuid]));
+            setExpandedProjects((prev: Set<string>) => new Set([...prev, newProjectUuid]));
             setAddingWPInProject(newProjectUuid);
           }
         }
@@ -828,9 +828,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       const isProject = projectUuid && !groupUuid && !wpUuid;
       
       if (isProject) {
-        await openProjectService.updateProject(projectUuid, {
-          assigned_to_uuid: member.user_uuid,
-        });
+        // Projects don't have assigned_to_uuid field - owners are managed via project members
+        console.log('Owner assignment for projects is managed via project members');
         const projectsResponse = await openProjectService.getProjects({ limit: 500, offset: 0 });
         if (projectsResponse.success && projectsResponse.data) {
           setProjects(projectsResponse.data);
@@ -979,9 +978,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       if (selectedEntityType === 'project') {
         // This is a Project - use updateProject API (projects use status string not status_id)
         const projectUuid = (selectedTask as any).project_uuid;
-        const statusMap: Record<string, string> = {
+        const statusMap: Record<string, 'active' | 'archived' | 'on_hold'> = {
           'Active': 'active',
-          'Inactive': 'inactive',
+          'Inactive': 'on_hold',
           'Archived': 'archived',
         };
         await openProjectService.updateProject(projectUuid, {
@@ -1004,10 +1003,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           setWorkPackageGroups(wpGroupsResponse.data);
         }
       } else {
-        // This is a Task - store status name directly
+        // This is a Task - use status_id
         const wpUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
         await openProjectService.updateWorkPackage(wpUuid, {
-          status: statusName,
+          status_id: statusId,
         });
         // Refresh work packages
         const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });

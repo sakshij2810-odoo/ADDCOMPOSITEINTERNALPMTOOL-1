@@ -311,7 +311,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
         }
 
         // Fetch work package groups for this project
-        const groupsResponse = await openProjectService.getWorkPackageGroups(project.project_uuid);
+        const groupsResponse = await openProjectService.getWorkPackageGroups({ project_uuid: project.project_uuid });
         if (groupsResponse?.success) {
           groupsData = groupsResponse.data || [];
         }

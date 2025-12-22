@@ -13,7 +13,7 @@ import { GanttViewSelector } from './components/GanttViewSelector';
 import { GanttViewMode } from './types';
 
 export const GanttView: React.FC = () => {
-  const [viewMode, setViewMode] = useState<GanttViewMode>('assignee');
+  const [viewMode, setViewMode] = useState<GanttViewMode>('project');
 
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>

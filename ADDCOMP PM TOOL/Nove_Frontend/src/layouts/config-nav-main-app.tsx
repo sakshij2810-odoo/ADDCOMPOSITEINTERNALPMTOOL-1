@@ -396,21 +396,4 @@ export const appNavbarMenuData: INavbarMenu[] = [
       },
     ],
   },
-  {
-    subheader: 'Administration',
-    items: [
-      {
-        title: 'Admin Panel',
-        path: main_app_routes.app.admin.root,
-        icon: ICONS.admin,
-        modules: [MODULE_KEYS.ADMIN_PANEL],
-      },
-      {
-        title: 'Mobile SDK',
-        path: main_app_routes.app.mobile.root,
-        icon: ICONS.mobile,
-        modules: [MODULE_KEYS.MOBILE_SDK],
-      },
-    ],
-  },
 ];

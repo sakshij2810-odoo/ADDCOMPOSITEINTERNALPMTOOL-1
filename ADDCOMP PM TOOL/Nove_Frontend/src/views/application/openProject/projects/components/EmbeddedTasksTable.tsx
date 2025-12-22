@@ -246,6 +246,8 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
       onRowClick={handleRowClick}
       paginationList={[10, 25, 50]}
       tableCommandBarProps={{
+        leftItems: {},
+        rightItems: {},
         preDefinedPlugins: {
           refresh: onRefresh ? { onClick: onRefresh } : undefined,
         },

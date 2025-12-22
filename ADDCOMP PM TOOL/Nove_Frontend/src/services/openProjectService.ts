@@ -370,7 +370,7 @@ class OpenProjectService {
       sort_by?: string;
       sort_order?: 'asc' | 'desc';
       // View-based filters
-      view_type?: 'all_open' | 'overdue' | 'recently_created' | 'created_by_me' | 'assigned_to_me';
+      view_type?: 'all_open' | 'overdue' | 'recently_created' | 'created_by_me' | 'assigned_to_me' | 'my_tasks';
       created_by_me?: string;
       assigned_to_me?: string;
       overdue?: string;
@@ -506,6 +506,7 @@ class OpenProjectService {
       progress: number;
       color: string;
       assigned_to_uuid: string;
+      priority_id: number;
     }>
   ): Promise<ApiResponse<WorkPackageGroup>> {
     const response = await this.api.put(`/work-package-groups/${groupUuid}`, data);
@@ -976,9 +977,7 @@ class OpenProjectService {
   }
 
   async fetchUserWorkingHours(userUuid: string): Promise<ApiResponse<{
-    workingHours: {
-      [key: string]: { start: string; end: string; enabled: boolean };
-    };
+    workingHours: any;
     workLocation?: string;
     syncedAt?: string;
   }>> {
@@ -987,18 +986,13 @@ class OpenProjectService {
   }
 
   async syncUserWorkingHours(userUuid: string): Promise<ApiResponse<{
-    workingHours: {
-      [key: string]: { start: string; end: string; location?: string };
-    };
+    workingHours: any;
   }>> {
     const response = await this.availabilityApi.post(`/fetch-working-hours/${userUuid}`, {});
     return response.data;
   }
 
-  async saveUserWorkingHours(userUuid: string, workingHours: {
-    [key: string]: { start: string; end: string; location?: string; enabled?: boolean } | null;
-    timezone?: string;
-  }): Promise<ApiResponse<{ workingHours: any }>> {
+  async saveUserWorkingHours(userUuid: string, workingHours: any): Promise<ApiResponse<{ workingHours: any }>> {
     const response = await this.availabilityApi.put(`/working-hours/${userUuid}`, { workingHours });
     return response.data;
   }
