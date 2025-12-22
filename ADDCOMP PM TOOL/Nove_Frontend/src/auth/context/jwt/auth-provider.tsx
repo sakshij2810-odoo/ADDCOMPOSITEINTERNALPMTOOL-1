@@ -7,7 +7,7 @@ import { setSession, isValidToken, getAuthUserFromStorage, getAccessTokenFromSto
 
 import type { AuthState } from '../../types';
 import { defaultUserProfile, ILoadState } from 'src/redux';
-import { getAuthUserInfo } from './action';
+import { getAuthUserInfo, refreshPermissions } from './action';
 
 // ----------------------------------------------------------------------
 
@@ -81,6 +81,31 @@ export function AuthProvider({ children }: Props) {
     }
   }, [setState]);
 
+  const refreshUserPermissions = useCallback(async () => {
+    console.log('🔄 [AUTH-PROVIDER] refreshUserPermissions called');
+    try {
+      const accessToken = getAccessTokenFromStorage();
+      if (!accessToken || !isValidToken(accessToken)) {
+        console.warn('⚠️ [AUTH-PROVIDER] No valid token, cannot refresh permissions');
+        return false;
+      }
+      
+      const newModuleSecurity = await refreshPermissions();
+      
+      if (state.user) {
+        const updatedUser = { ...state.user, module_security: newModuleSecurity };
+        saveAuthUserIntoStorage(updatedUser);
+        setState({ user: updatedUser });
+        console.log('✅ [AUTH-PROVIDER] Permissions updated in state and storage');
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('❌ [AUTH-PROVIDER] Failed to refresh permissions:', error);
+      return false;
+    }
+  }, [state.user, setState]);
+
   useEffect(() => {
     checkUserSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,11 +136,12 @@ export function AuthProvider({ children }: Props) {
     user_fullname: state.user ? (`${state.user.first_name} ${state.user.last_name ?? ""}`).trim() : "",
     accessibleModules: state.user?.module_security || [],
     checkUserSession,
+    refreshUserPermissions,
     loading: status === 'loading',
     authenticated: status === 'authenticated',
     unauthenticated: status === 'unauthenticated',
   }),
-    [checkUserSession, state.user, status]
+    [checkUserSession, refreshUserPermissions, state.user, status]
   );
 
   return <AuthContext.Provider value={memoizedValue}>{children}</AuthContext.Provider>;

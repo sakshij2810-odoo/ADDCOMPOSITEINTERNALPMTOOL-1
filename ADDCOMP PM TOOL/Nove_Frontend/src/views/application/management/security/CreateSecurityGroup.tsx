@@ -44,12 +44,14 @@ import { main_app_routes, paths } from "src/routes/paths";
 import { RoleBasedCustomButton } from "src/security/RoleBasedComponents/RoleBasedCustomButton/RoleBasedCustomButton";
 import { RecordPremissionsRightPanel } from "./RecordPremissions/RecordPremissionsRightPanel";
 import { SecurityRoleGroupAutoSearch } from "./auto-search/SecurityRoleGroupAutoSearch";
+import { useAuthContext } from "src/auth/hooks";
 
 const CreateSecurityGroup: React.FC<{ isDuplicate?: boolean }> = (
   props,
 ) => {
   const { roleId } = useParams() as { roleId?: string };
   const { isDuplicate } = props;
+  const { refreshUserPermissions } = useAuthContext();
 
   const { group, roleName, role_group, status, loading, error } = useAppSelector(
     (storeState: IStoreState) => storeState.management.security.groups,
@@ -89,8 +91,11 @@ const CreateSecurityGroup: React.FC<{ isDuplicate?: boolean }> = (
           role_group: values.role_group,
           roleName: values.roleName,
           status: values.status,
-          onCallback(isSuccess) {
+          onCallback: async (isSuccess) => {
             if (isSuccess) {
+              if (refreshUserPermissions) {
+                await refreshUserPermissions();
+              }
               navigate(main_app_routes.app.security.securityGroups);
             }
           },

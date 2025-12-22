@@ -188,6 +188,28 @@ export const signOut = async (): Promise<void> => {
   }
 };
 
+/** **************************************
+ * Refresh Permissions
+ * Fetches latest module_security from backend without re-login
+ *************************************** */
+export const refreshPermissions = async (): Promise<any[]> => {
+  try {
+    console.log('🔄 [REFRESH] Fetching latest permissions from server...');
+    const res = await axios_base_api.get(server_base_endpoints.auth.refresh_permissions);
+    
+    if (res.data?.success && res.data?.data?.module_security) {
+      console.log('✅ [REFRESH] Permissions refreshed successfully, count:', res.data.data.module_security.length);
+      return res.data.data.module_security;
+    }
+    
+    console.warn('⚠️ [REFRESH] No module_security in response');
+    return [];
+  } catch (error) {
+    console.error('❌ [REFRESH] Failed to refresh permissions:', error);
+    throw error;
+  }
+};
+
 export const getAuthUserInfo = (user_uuid: string) =>
   new Promise<IUserProfile>((resolve, reject) => {
     // Defensive check: ensure user_uuid is defined and not empty

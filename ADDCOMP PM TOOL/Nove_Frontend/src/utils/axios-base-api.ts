@@ -66,6 +66,7 @@ export const server_base_endpoints = {
     validate_otp: '/api/v1/authentication/validate-otp-get-token',
     forget_password: '/api/v1/authentication/forgot-password',
     reset_password: '/api/v1/authentication/reset-password',
+    refresh_permissions: '/api/v1/authentication/refresh-permissions',
   },
   users: {
     get_users: '/api/v1/user/get-user',

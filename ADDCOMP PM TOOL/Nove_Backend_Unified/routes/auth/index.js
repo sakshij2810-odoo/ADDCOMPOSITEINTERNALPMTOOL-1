@@ -512,6 +512,65 @@ router.post("/signup", async (req, res) => {
   }
 });
 
+router.get("/refresh-permissions", async (req, res) => {
+  try {
+    const pool = getPool();
+    const authHeader = req.headers.authorization;
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json(
+        createApiResponse(false, null, createApiError("UNAUTHORIZED", "No token provided"))
+      );
+    }
+    
+    const token = authHeader.split(' ')[1];
+    let decoded;
+    
+    try {
+      decoded = jwt.verify(token, config.jwt.secret);
+    } catch (error) {
+      return res.status(401).json(
+        createApiResponse(false, null, createApiError("INVALID_TOKEN", "Invalid or expired token"))
+      );
+    }
+    
+    const userResult = await pool.query(
+      `SELECT user_uuid, email, role_uuid, role_value FROM users WHERE user_uuid = $1`,
+      [decoded.user_uuid]
+    );
+    
+    if (userResult.rows.length === 0) {
+      return res.status(404).json(
+        createApiResponse(false, null, createApiError("USER_NOT_FOUND", "User not found"))
+      );
+    }
+    
+    const user = userResult.rows[0];
+    let moduleSecurity = [];
+    
+    if (user.role_uuid) {
+      const moduleSecurityResult = await pool.query(
+        `SELECT role_module_id, role_module_unique_id, role_module_uuid, module_uuid, role_uuid,
+                show_module, view_access, edit_access, send_sms, send_mail, send_whatsapp, send_call,
+                filter_values, status, created_by_uuid, created_by_name, modified_by_uuid, modified_by_name,
+                create_ts, insert_ts, module_name, submodule_name, table_name, module_key
+         FROM module_security
+         WHERE role_uuid = $1 AND status = $2`,
+        [user.role_uuid, 'ACTIVE']
+      );
+      moduleSecurity = moduleSecurityResult.rows;
+      console.log(`🔄 [REFRESH] Refreshed ${moduleSecurity.length} module permissions for user ${user.email}`);
+    }
+    
+    res.json(createApiResponse(true, { module_security: moduleSecurity }));
+  } catch (error) {
+    console.error("Refresh permissions error:", error);
+    res.status(500).json(
+      createApiResponse(false, null, createApiError("INTERNAL_ERROR", "Internal server error"))
+    );
+  }
+});
+
 router.post("/forgot-password", async (req, res) => {
   try {
     const pool = getPool();

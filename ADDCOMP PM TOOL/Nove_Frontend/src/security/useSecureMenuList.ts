@@ -9,9 +9,16 @@ export const useSecureMenuList = () => {
   const accessibleModuleIds = React.useMemo(() => {
     console.log('🔐 [SECURE MENU] accessibleModules:', accessibleModules);
     console.log('🔐 [SECURE MENU] accessibleModules count:', accessibleModules?.length);
+    
+    // Debug: Check for Main Table specifically
+    const mainTableModule = accessibleModules.find((mod) => 
+      mod.module_key?.includes('Main Table') || mod.submodule_name?.includes('Main Table')
+    );
+    console.log('🔐 [SECURE MENU] Main Table module found:', mainTableModule);
+    
     const filtered = accessibleModules.filter((mod) => {
       const showModule = mod.show_module;
-      const passes = showModule === 1 || String(showModule) === '1' || showModule === (true as unknown);
+      const passes = showModule === 1 || String(showModule) === '1' || showModule === true;
       if (!passes) {
         console.log('🔐 [SECURE MENU] Module filtered out (show_module):', mod.module_key, 'show_module:', mod.show_module, 'type:', typeof mod.show_module);
       }
@@ -19,6 +26,11 @@ export const useSecureMenuList = () => {
     });
     const keys = filtered.map((mod) => mod.module_key);
     console.log('🔐 [SECURE MENU] accessibleModuleIds:', keys);
+    
+    // Debug: Check if Main Table key is in the final list
+    const hasMainTable = keys.some((k) => k?.includes('Main Table'));
+    console.log('🔐 [SECURE MENU] Has Main Table in keys:', hasMainTable);
+    
     return keys;
   }, [accessibleModules]);
 
