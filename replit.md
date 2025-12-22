@@ -70,13 +70,34 @@ Work packages now support hourly time-based scheduling with conflict detection:
 - **WorkPackageDialog**: Time picker fields (type="time") for selecting task time slots in HH:MM format
 - **Backend APIs**: 
   - POST `/api/v1/availability/check-time-slot-conflicts` - Detects hourly overlaps for assignee on specific date
-  - GET `/api/v1/availability/fetch-working-hours/:userUuid` - Fetches/syncs working hours from Google Calendar
+  - POST `/api/v1/availability/fetch-working-hours/:userUuid` - Fetches/syncs working hours from Google Calendar
 - **Conflict Types**:
   - `time_overlap`: Direct time slot overlap with existing task
   - `full_day_task`: Date-only task blocking entire working day
   - `outside_working_hours`: Requested time outside employee's working hours
 - **API Response**: Includes `hasConflicts`, `isDayBlocked`, `freeSlots` (empty if day blocked), `summary` with available hours
 - **Multi-day support**: Conflicts include `dateSpan` for tasks spanning multiple days
+
+#### Google Calendar Sync Integration (NEW)
+
+Tasks are synced to Google Calendar when created/updated:
+- **GoogleSyncService**: `googleSyncService.syncWorkPackageToGoogle()` called after WP creation/update
+- **Time-based events**: If `start_time` and `end_time` are set, creates timed Calendar events (not all-day)
+- **All-day events**: For tasks with only dates (no time), creates all-day Calendar events
+- **Google Tasks**: Creates task in assignee's Google Tasks list (via `op_member_task_lists` table)
+- **Timezone**: Uses `Europe/Helsinki` timezone for all calendar events
+- **Event updates**: Updates existing Calendar events when work packages are modified
+- **Event deletion**: Removes Calendar events when work packages are deleted
+
+#### Working Hours Periodic Sync (NEW)
+
+The backend automatically syncs employee working hours from Google Calendar:
+- **Scheduler Service**: `workingHoursSyncScheduler.js` runs every 4 hours
+- **Initial sync**: On server startup, syncs working hours for users without working hours data
+- **Database storage**: Stored in `users.working_hours` (JSONB) with per-day schedules (start/end times, location)
+- **Default structure**: Mon-Fri 09:00-17:00 (office), Sat-Sun null (not working)
+- **Timezone detection**: Fetches user's timezone from Google Calendar settings
+- **Graceful handling**: Errors logged but don't stop the scheduler or other users' sync
 
 #### Time Tracking Timer Pattern (CRITICAL)
 

@@ -84,14 +84,15 @@ router.post("/check-assignment-conflicts", async (req, res) => {
 
 router.post("/check-time-slot-conflicts", async (req, res) => {
   try {
-    const { assigneeUuid, taskDate, startTime, endTime, excludeWpUuid } = req.body;
+    const { assigneeUuid, taskDate, date, startTime, endTime, excludeWpUuid } = req.body;
+    const effectiveDate = taskDate || date;
 
     if (!assigneeUuid) {
       return res.status(400).json(createApiError("BAD_REQUEST", "assigneeUuid is required"));
     }
 
-    if (!taskDate) {
-      return res.status(400).json(createApiError("BAD_REQUEST", "taskDate is required"));
+    if (!effectiveDate) {
+      return res.status(400).json(createApiError("BAD_REQUEST", "taskDate or date is required"));
     }
 
     if (!startTime || !endTime) {
@@ -100,7 +101,7 @@ router.post("/check-time-slot-conflicts", async (req, res) => {
 
     const result = await availabilitySyncService.checkTimeSlotConflicts(
       assigneeUuid,
-      taskDate,
+      effectiveDate,
       startTime,
       endTime,
       excludeWpUuid || null
@@ -110,6 +111,68 @@ router.post("/check-time-slot-conflicts", async (req, res) => {
   } catch (error) {
     console.error("❌ [AVAILABILITY] Error checking time slot conflicts:", error);
     res.status(500).json(createApiError("INTERNAL_ERROR", "Internal server error"));
+  }
+});
+
+router.get("/fetch-working-hours/:userUuid", async (req, res) => {
+  try {
+    const { userUuid } = req.params;
+    const pool = getPool();
+
+    const userResult = await pool.query(`
+      SELECT working_hours, work_location, update_ts
+      FROM users 
+      WHERE user_uuid = $1
+    `, [userUuid]);
+
+    if (userResult.rows.length === 0) {
+      return res.status(404).json(createApiError("NOT_FOUND", "User not found"));
+    }
+
+    const user = userResult.rows[0];
+    const rawWorkingHours = user.working_hours;
+    
+    const defaultWorkingHours = {
+      monday: { start: '09:00', end: '17:00', enabled: true },
+      tuesday: { start: '09:00', end: '17:00', enabled: true },
+      wednesday: { start: '09:00', end: '17:00', enabled: true },
+      thursday: { start: '09:00', end: '17:00', enabled: true },
+      friday: { start: '09:00', end: '17:00', enabled: true },
+      saturday: { start: '09:00', end: '17:00', enabled: false },
+      sunday: { start: '09:00', end: '17:00', enabled: false },
+      timezone: 'Europe/Helsinki'
+    };
+
+    let workingHours = defaultWorkingHours;
+    
+    if (rawWorkingHours && typeof rawWorkingHours === 'object') {
+      const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+      workingHours = { timezone: rawWorkingHours.timezone || 'Europe/Helsinki' };
+      
+      for (const day of days) {
+        const dayData = rawWorkingHours[day];
+        if (dayData && typeof dayData === 'object') {
+          workingHours[day] = {
+            start: dayData.start || '09:00',
+            end: dayData.end || '17:00',
+            enabled: dayData.enabled !== undefined ? dayData.enabled : (dayData.start !== null)
+          };
+        } else if (dayData === null) {
+          workingHours[day] = { start: '09:00', end: '17:00', enabled: false };
+        } else {
+          workingHours[day] = defaultWorkingHours[day];
+        }
+      }
+    }
+
+    res.json(createApiResponse(true, {
+      workingHours,
+      workLocation: user.work_location,
+      syncedAt: user.update_ts
+    }));
+  } catch (error) {
+    console.error("❌ [AVAILABILITY] Error fetching working hours:", error);
+    res.status(500).json(createApiError("INTERNAL_ERROR", error.message));
   }
 });
 

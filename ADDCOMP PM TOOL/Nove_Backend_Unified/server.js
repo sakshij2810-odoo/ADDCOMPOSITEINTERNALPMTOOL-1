@@ -9,6 +9,7 @@ const errorHandler = require("./middleware/errorHandler");
 const { createApiResponse } = require("./utils/apiResponse");
 const { initializeOpenProjectDatabase } = require("./utils/openProject/initDatabase");
 const socketEmitter = require("./utils/socketEmitter");
+const workingHoursSyncScheduler = require("./services/workingHoursSyncScheduler");
 
 const app = express();
 const server = http.createServer(app);
@@ -112,6 +113,8 @@ socketEmitter.setSocketIO(io);
 const shutdown = async (signal) => {
   console.log(`\n🛑 [NOVE] Received ${signal}, shutting down gracefully...`);
   
+  workingHoursSyncScheduler.stop();
+  
   server.close(async () => {
     console.log("🛑 [NOVE] HTTP server closed");
     try {
@@ -140,6 +143,10 @@ server.listen(PORT, "0.0.0.0", async () => {
   console.log(`📊 [NOVE] Health check: http://localhost:${PORT}/health\n`);
   
   await initializeOpenProjectDatabase();
+  
+  workingHoursSyncScheduler.start().catch(err => {
+    console.error('❌ [NOVE] Failed to start working hours sync scheduler:', err.message);
+  });
 });
 
 module.exports = { app, server, io, pool };

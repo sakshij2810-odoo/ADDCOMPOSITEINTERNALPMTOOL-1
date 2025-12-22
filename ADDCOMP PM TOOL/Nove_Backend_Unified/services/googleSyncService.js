@@ -404,29 +404,69 @@ class GoogleSyncService {
     try {
       const calendarService = new GoogleCalendarService(auth);
       
-      const startDate = workPackage.start_date 
-        ? new Date(workPackage.start_date)
-        : new Date(workPackage.due_date);
-      const endDate = new Date(workPackage.due_date);
-      endDate.setDate(endDate.getDate() + 1);
+      const hasTimeSlot = workPackage.start_time && workPackage.end_time;
+      let event;
 
-      const event = {
-        summary: workPackage.subject,
-        description: this.formatCalendarDescription(workPackage),
-        start: {
-          date: startDate.toISOString().split('T')[0],
-        },
-        end: {
-          date: endDate.toISOString().split('T')[0],
-        },
-        reminders: {
-          useDefault: false,
-          overrides: [
-            { method: 'popup', minutes: 1440 },
-            { method: 'popup', minutes: 60 },
-          ],
-        },
-      };
+      if (hasTimeSlot) {
+        const taskDate = workPackage.start_date || workPackage.due_date;
+        const dateStr = typeof taskDate === 'string' 
+          ? taskDate.split('T')[0] 
+          : new Date(taskDate).toISOString().split('T')[0];
+        
+        const startTimeStr = workPackage.start_time.substring(0, 5);
+        const endTimeStr = workPackage.end_time.substring(0, 5);
+        
+        const startDateTime = `${dateStr}T${startTimeStr}:00`;
+        const endDateTime = `${dateStr}T${endTimeStr}:00`;
+
+        console.log(`📅 [GOOGLE SYNC] Creating timed event: ${startDateTime} to ${endDateTime}`);
+
+        event = {
+          summary: workPackage.subject,
+          description: this.formatCalendarDescription(workPackage),
+          start: {
+            dateTime: startDateTime,
+            timeZone: 'Europe/Helsinki',
+          },
+          end: {
+            dateTime: endDateTime,
+            timeZone: 'Europe/Helsinki',
+          },
+          reminders: {
+            useDefault: false,
+            overrides: [
+              { method: 'popup', minutes: 60 },
+              { method: 'popup', minutes: 15 },
+            ],
+          },
+        };
+      } else {
+        const startDate = workPackage.start_date 
+          ? new Date(workPackage.start_date)
+          : new Date(workPackage.due_date);
+        const endDate = new Date(workPackage.due_date);
+        endDate.setDate(endDate.getDate() + 1);
+
+        console.log(`📅 [GOOGLE SYNC] Creating all-day event: ${startDate.toISOString().split('T')[0]}`);
+
+        event = {
+          summary: workPackage.subject,
+          description: this.formatCalendarDescription(workPackage),
+          start: {
+            date: startDate.toISOString().split('T')[0],
+          },
+          end: {
+            date: endDate.toISOString().split('T')[0],
+          },
+          reminders: {
+            useDefault: false,
+            overrides: [
+              { method: 'popup', minutes: 1440 },
+              { method: 'popup', minutes: 60 },
+            ],
+          },
+        };
+      }
 
       const calendarEvent = await calendarService.createEvent('primary', event);
 
@@ -452,22 +492,55 @@ class GoogleSyncService {
 
       const calendarService = new GoogleCalendarService(auth);
       
-      const startDate = workPackage.start_date 
-        ? new Date(workPackage.start_date)
-        : new Date(workPackage.due_date);
-      const endDate = new Date(workPackage.due_date);
-      endDate.setDate(endDate.getDate() + 1);
-      
-      const event = {
-        summary: workPackage.subject,
-        description: this.formatCalendarDescription(workPackage),
-        start: {
-          date: startDate.toISOString().split('T')[0],
-        },
-        end: {
-          date: endDate.toISOString().split('T')[0],
-        },
-      };
+      const hasTimeSlot = workPackage.start_time && workPackage.end_time;
+      let event;
+
+      if (hasTimeSlot) {
+        const taskDate = workPackage.start_date || workPackage.due_date;
+        const dateStr = typeof taskDate === 'string' 
+          ? taskDate.split('T')[0] 
+          : new Date(taskDate).toISOString().split('T')[0];
+        
+        const startTimeStr = workPackage.start_time.substring(0, 5);
+        const endTimeStr = workPackage.end_time.substring(0, 5);
+        
+        const startDateTime = `${dateStr}T${startTimeStr}:00`;
+        const endDateTime = `${dateStr}T${endTimeStr}:00`;
+
+        console.log(`📅 [GOOGLE SYNC] Updating to timed event: ${startDateTime} to ${endDateTime}`);
+
+        event = {
+          summary: workPackage.subject,
+          description: this.formatCalendarDescription(workPackage),
+          start: {
+            dateTime: startDateTime,
+            timeZone: 'Europe/Helsinki',
+          },
+          end: {
+            dateTime: endDateTime,
+            timeZone: 'Europe/Helsinki',
+          },
+        };
+      } else {
+        const startDate = workPackage.start_date 
+          ? new Date(workPackage.start_date)
+          : new Date(workPackage.due_date);
+        const endDate = new Date(workPackage.due_date);
+        endDate.setDate(endDate.getDate() + 1);
+
+        console.log(`📅 [GOOGLE SYNC] Updating to all-day event: ${startDate.toISOString().split('T')[0]}`);
+
+        event = {
+          summary: workPackage.subject,
+          description: this.formatCalendarDescription(workPackage),
+          start: {
+            date: startDate.toISOString().split('T')[0],
+          },
+          end: {
+            date: endDate.toISOString().split('T')[0],
+          },
+        };
+      }
 
       const calendarEvent = await calendarService.updateEvent('primary', workPackage.google_calendar_event_id, event);
 

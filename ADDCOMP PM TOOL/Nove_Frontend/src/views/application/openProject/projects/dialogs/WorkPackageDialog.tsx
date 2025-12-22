@@ -18,7 +18,7 @@ import { CheckCircle as CheckCircleIcon, Error as ErrorIcon } from '@mui/icons-m
 import openProjectService, { Project, WorkPackage, ProjectMember, WorkPackageGroup } from 'src/services/openProjectService';
 import { MuiFormFields } from 'src/mui-components';
 import debounce from 'lodash/debounce';
-import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
+import { AssignmentConflictModal, ConflictItem, TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
 import { useAuthContext } from 'src/auth/hooks';
 import { WorkPackageGroupAutocomplete } from 'src/components/openproject/WorkPackageGroupAutocomplete';
 
@@ -97,6 +97,14 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
   const [pendingPayload, setPendingPayload] = useState<any>(null);
+
+  // Time Slot Conflict Modal State
+  const [timeSlotConflictModalOpen, setTimeSlotConflictModalOpen] = useState(false);
+  const [timeSlotConflicts, setTimeSlotConflicts] = useState<TimeSlotConflict[]>([]);
+  const [timeSlotFreeSlots, setTimeSlotFreeSlots] = useState<FreeSlot[]>([]);
+  const [timeSlotSummary, setTimeSlotSummary] = useState<WorkingHoursSummary | null>(null);
+  const [timeSlotIsDayBlocked, setTimeSlotIsDayBlocked] = useState(false);
+  const [timeSlotConflictDate, setTimeSlotConflictDate] = useState('');
 
   const stringToColor = (string: string) => {
     let hash = 0;
@@ -389,8 +397,33 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       done_ratio: formData.done_ratio,
     };
 
-    // Check availability if assignee selected with dates
-    if (formData.assigned_to_uuid && (formData.start_date || formData.due_date)) {
+    // Check time slot conflicts if assignee selected with dates and times
+    if (formData.assigned_to_uuid && formData.start_date) {
+      try {
+        const timeSlotResponse = await openProjectService.checkTimeSlotConflicts({
+          assigneeUuid: formData.assigned_to_uuid,
+          date: formData.start_date,
+          startTime: formData.start_time || undefined,
+          endTime: formData.end_time || undefined,
+          excludeWpUuid: workPackage?.wp_uuid,
+        });
+        if (timeSlotResponse.success && timeSlotResponse.data?.hasConflicts) {
+          setTimeSlotConflicts(timeSlotResponse.data.conflicts || []);
+          setTimeSlotFreeSlots(timeSlotResponse.data.freeSlots || []);
+          setTimeSlotSummary(timeSlotResponse.data.summary || null);
+          setTimeSlotIsDayBlocked(timeSlotResponse.data.isDayBlocked || false);
+          setTimeSlotConflictDate(formData.start_date);
+          setPendingPayload(payload);
+          setTimeSlotConflictModalOpen(true);
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error('Error checking time slot conflicts:', err);
+        // Continue with save if check fails
+      }
+
+      // Also check day-level availability (weekends, holidays, leave)
       try {
         const conflictResponse = await openProjectService.checkAssignmentConflicts(
           formData.assigned_to_uuid,
@@ -419,6 +452,22 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     setConflictModalOpen(false);
     await performSave(pendingPayload);
     setPendingPayload(null);
+  };
+
+  const handleTimeSlotAssignAnyway = async () => {
+    if (!pendingPayload) return;
+    setTimeSlotConflictModalOpen(false);
+    await performSave(pendingPayload);
+    setPendingPayload(null);
+  };
+
+  const handleTimeSlotConflictCancel = () => {
+    setTimeSlotConflictModalOpen(false);
+    setPendingPayload(null);
+    setTimeSlotConflicts([]);
+    setTimeSlotFreeSlots([]);
+    setTimeSlotSummary(null);
+    setLoading(false);
   };
 
   const handleConflictRequestApproval = async () => {
@@ -745,6 +794,21 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         workPackageSubject={formData.subject}
         onAssignAnyway={handleAssignAnyway}
         onRequestApproval={handleConflictRequestApproval}
+      />
+
+      {/* Time Slot Conflict Modal */}
+      <TimeSlotConflictModal
+        open={timeSlotConflictModalOpen}
+        onClose={handleTimeSlotConflictCancel}
+        conflicts={timeSlotConflicts}
+        freeSlots={timeSlotFreeSlots}
+        summary={timeSlotSummary}
+        isDayBlocked={timeSlotIsDayBlocked}
+        assigneeName={selectedAssignee?.full_name || 'Unknown'}
+        date={timeSlotConflictDate}
+        workPackageSubject={formData.subject}
+        onAssignAnyway={handleTimeSlotAssignAnyway}
+        onCancel={handleTimeSlotConflictCancel}
       />
 
       <Snackbar

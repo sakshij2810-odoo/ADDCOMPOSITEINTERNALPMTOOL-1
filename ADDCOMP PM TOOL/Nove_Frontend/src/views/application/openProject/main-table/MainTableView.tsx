@@ -68,6 +68,7 @@ import { stringToColor, getColorFamily, GROUP_COLORS, getNextUniqueColor } from 
 import { ProjectFormDialog } from 'src/views/application/openProject/projects/ProjectFormDialog';
 import { WorkPackageGroupDialog } from 'src/views/application/openProject/work-package-groups/WorkPackageGroupDialog';
 import { WorkPackageDialog } from 'src/views/application/openProject/projects/dialogs/WorkPackageDialog';
+import { TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
 import '@vibe/core/tokens';
 
 type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
@@ -214,6 +215,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   // Duration popover state  
   const [durationPopoverAnchor, setDurationPopoverAnchor] = useState<HTMLElement | null>(null);
   const [durationValue, setDurationValue] = useState('');
+
+  // Time slot conflict modal state
+  const [timeSlotConflictModalOpen, setTimeSlotConflictModalOpen] = useState(false);
+  const [timeSlotConflicts, setTimeSlotConflicts] = useState<TimeSlotConflict[]>([]);
+  const [timeSlotFreeSlots, setTimeSlotFreeSlots] = useState<FreeSlot[]>([]);
+  const [timeSlotSummary, setTimeSlotSummary] = useState<WorkingHoursSummary | null>(null);
+  const [timeSlotIsDayBlocked, setTimeSlotIsDayBlocked] = useState(false);
+  const [pendingAssignment, setPendingAssignment] = useState<{ member: ProjectMember; task: any } | null>(null);
+  const [conflictCheckDate, setConflictCheckDate] = useState('');
 
   const colors = useMemo(() => ({
     background: isDark ? '#1a1d21' : '#f6f7fb',
@@ -809,45 +819,35 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     setDatePickerAnchor(event.currentTarget);
   };
 
-  // Update owner - handles Projects, Work Package Groups, and Tasks
-  const handleUpdateOwner = async (member: ProjectMember) => {
-    if (!selectedTask) return;
+  // Perform the actual owner update (called after conflict check or directly)
+  const performOwnerUpdate = async (member: ProjectMember, task: any) => {
     try {
-      // Detect entity type: Project (has project_uuid, no wp_uuid/group_uuid), Work Package Group (has group_uuid), or Task (has wp_uuid)
-      const projectUuid = (selectedTask as any).project_uuid;
-      const groupUuid = (selectedTask as any).group_uuid;
-      const wpUuid = (selectedTask as any).wp_uuid;
-      
-      // Check if this is a Project (has project_uuid but no group_uuid or wp_uuid that would make it a task)
+      const projectUuid = task.project_uuid;
+      const groupUuid = task.group_uuid;
+      const wpUuid = task.wp_uuid;
       const isProject = projectUuid && !groupUuid && !wpUuid;
       
       if (isProject) {
-        // This is a Project - use updateProject API
         await openProjectService.updateProject(projectUuid, {
           assigned_to_uuid: member.user_uuid,
         });
-        // Refresh projects
         const projectsResponse = await openProjectService.getProjects({ limit: 500, offset: 0 });
         if (projectsResponse.success && projectsResponse.data) {
           setProjects(projectsResponse.data);
         }
       } else if (groupUuid) {
-        // This is a Work Package Group - use updateWorkPackageGroup API
         await openProjectService.updateWorkPackageGroup(groupUuid, {
           assigned_to_uuid: member.user_uuid,
         });
-        // Refresh work package groups
         const wpGroupsResponse = await openProjectService.getWorkPackageGroups();
         if (wpGroupsResponse.success && wpGroupsResponse.data) {
           setWorkPackageGroups(wpGroupsResponse.data);
         }
       } else {
-        // This is a Task - use updateWorkPackage API
-        const taskUuid = wpUuid || (selectedTask as any).uuid;
+        const taskUuid = wpUuid || task.uuid;
         await openProjectService.updateWorkPackage(taskUuid, {
           assigned_to_uuid: member.user_uuid,
         });
-        // Refresh work packages
         const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
         if (wpResponse.success && wpResponse.data) {
           setWorkPackages(wpResponse.data);
@@ -856,7 +856,76 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     } catch (err) {
       console.error('Error updating owner:', err);
     }
+  };
+
+  // Update owner - handles Projects, Work Package Groups, and Tasks with time slot conflict checking
+  const handleUpdateOwner = async (member: ProjectMember) => {
+    if (!selectedTask) return;
+    
+    const projectUuid = (selectedTask as any).project_uuid;
+    const groupUuid = (selectedTask as any).group_uuid;
+    const wpUuid = (selectedTask as any).wp_uuid;
+    const isProject = projectUuid && !groupUuid && !wpUuid;
+    const isTask = !isProject && !groupUuid && wpUuid;
+    
+    // Only check time slot conflicts for tasks (work packages) that have dates
+    if (isTask && (selectedTask as any).start_date) {
+      try {
+        const checkDate = (selectedTask as any).start_date?.split('T')[0] || (selectedTask as any).due_date?.split('T')[0];
+        const startTime = (selectedTask as any).start_time;
+        const endTime = (selectedTask as any).end_time;
+        const taskUuid = wpUuid || (selectedTask as any).uuid;
+        
+        if (checkDate && member.user_uuid) {
+          const conflictResponse = await openProjectService.checkTimeSlotConflicts({
+            assigneeUuid: member.user_uuid,
+            date: checkDate,
+            startTime,
+            endTime,
+            excludeWpUuid: taskUuid,
+          });
+          
+          if (conflictResponse.success && conflictResponse.data?.hasConflicts) {
+            // Store pending assignment and show conflict modal
+            setPendingAssignment({ member, task: selectedTask });
+            setConflictCheckDate(checkDate);
+            setTimeSlotConflicts(conflictResponse.data.conflicts || []);
+            setTimeSlotFreeSlots(conflictResponse.data.freeSlots || []);
+            setTimeSlotSummary(conflictResponse.data.summary || null);
+            setTimeSlotIsDayBlocked(conflictResponse.data.isDayBlocked || false);
+            setTimeSlotConflictModalOpen(true);
+            setOwnerPopoverAnchor(null);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Error checking time slot conflicts:', err);
+        // Continue with assignment if conflict check fails
+      }
+    }
+    
+    // No conflicts or not a task - proceed with assignment
+    await performOwnerUpdate(member, selectedTask);
     setOwnerPopoverAnchor(null);
+    setSelectedTask(null);
+    setProjectMembers([]);
+  };
+
+  // Handle assign anyway from conflict modal
+  const handleAssignAnyway = async () => {
+    if (pendingAssignment) {
+      await performOwnerUpdate(pendingAssignment.member, pendingAssignment.task);
+    }
+    setTimeSlotConflictModalOpen(false);
+    setPendingAssignment(null);
+    setSelectedTask(null);
+    setProjectMembers([]);
+  };
+
+  // Handle cancel from conflict modal
+  const handleCancelAssignment = () => {
+    setTimeSlotConflictModalOpen(false);
+    setPendingAssignment(null);
     setSelectedTask(null);
     setProjectMembers([]);
   };
@@ -3790,6 +3859,21 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         }}
         isGlobalView={true}
         availableProjects={projects}
+      />
+
+      {/* Time Slot Conflict Modal */}
+      <TimeSlotConflictModal
+        open={timeSlotConflictModalOpen}
+        onClose={handleCancelAssignment}
+        conflicts={timeSlotConflicts}
+        freeSlots={timeSlotFreeSlots}
+        summary={timeSlotSummary}
+        isDayBlocked={timeSlotIsDayBlocked}
+        assigneeName={pendingAssignment?.member?.full_name || pendingAssignment?.member?.email || 'User'}
+        date={conflictCheckDate}
+        workPackageSubject={pendingAssignment?.task?.subject}
+        onAssignAnyway={handleAssignAnyway}
+        onCancel={handleCancelAssignment}
       />
     </DashboardContent>
   );

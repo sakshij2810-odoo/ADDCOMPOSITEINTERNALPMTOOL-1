@@ -934,6 +934,57 @@ class OpenProjectService {
     const response = await this.notificationApi.post('/mark-read', { userUuid, notificationIds });
     return response.data;
   }
+
+  // Time-based availability API
+  async checkTimeSlotConflicts(data: {
+    assigneeUuid: string;
+    date: string;
+    startTime?: string;
+    endTime?: string;
+    excludeWpUuid?: string;
+  }): Promise<ApiResponse<{
+    hasConflicts: boolean;
+    isDayBlocked: boolean;
+    conflicts: Array<{
+      type: 'time_overlap' | 'full_day_task' | 'outside_working_hours';
+      wpUuid?: string;
+      wpSubject?: string;
+      statusName?: string;
+      message: string;
+      startTime?: string;
+      endTime?: string;
+      dateSpan?: {
+        startDate: string;
+        endDate: string;
+        isMultiDay: boolean;
+      };
+    }>;
+    freeSlots: Array<{
+      start: string;
+      end: string;
+    }>;
+    summary: {
+      workingHoursStart: string;
+      workingHoursEnd: string;
+      totalWorkingHours: number;
+      bookedHours: number;
+      availableHours: number;
+    };
+  }>> {
+    const response = await this.availabilityApi.post('/check-time-slot-conflicts', data);
+    return response.data;
+  }
+
+  async fetchUserWorkingHours(userUuid: string): Promise<ApiResponse<{
+    workingHours: {
+      [key: string]: { start: string; end: string; enabled: boolean };
+    };
+    workLocation?: string;
+    syncedAt?: string;
+  }>> {
+    const response = await this.availabilityApi.get(`/fetch-working-hours/${userUuid}`);
+    return response.data;
+  }
 }
 
 export const openProjectService = new OpenProjectService();
