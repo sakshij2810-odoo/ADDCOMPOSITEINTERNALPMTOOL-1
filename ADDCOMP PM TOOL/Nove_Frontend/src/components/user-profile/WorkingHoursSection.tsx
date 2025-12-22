@@ -328,7 +328,7 @@ export const WorkingHoursSection: React.FC<WorkingHoursSectionProps> = ({ userUu
     <MuiStandardCard
       title="Working Hours & Location"
       sx={{ mt: 2 }}
-      action={
+      rightHeading={
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <Tooltip title="Sync location from Google Calendar">
             <IconButton size="small" onClick={syncWorkingHours} disabled={loading || saving}>
