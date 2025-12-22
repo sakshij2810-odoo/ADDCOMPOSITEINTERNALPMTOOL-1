@@ -246,7 +246,7 @@ export const WorkPackageGroupDialog: React.FC<WorkPackageGroupDialogProps> = ({
 
   return (
     <>
-      <Dialog open={open} onClose={() => onClose()} maxWidth="md" fullWidth>
+      <Dialog open={open} onClose={() => onClose()} maxWidth="sm" fullWidth>
         <DialogTitle>
           {isEditMode ? 'Edit Work Package Group' : 'Create Work Package Group'}
         </DialogTitle>

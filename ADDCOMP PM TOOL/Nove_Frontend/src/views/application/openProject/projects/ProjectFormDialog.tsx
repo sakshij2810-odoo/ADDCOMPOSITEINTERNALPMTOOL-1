@@ -173,7 +173,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
         {project ? 'Edit Project' : 'Create New Project'}
       </DialogTitle>
