@@ -48,33 +48,7 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import { formatDate } from 'src/helpers';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
 import { ProjectStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
-import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues } from 'src/components/openproject';
-
-const PROJECTS_FILTERS: FilterGroup[] = [
-  {
-    id: 'status',
-    label: 'Status',
-    type: 'select',
-    quickFilter: true,
-    options: [
-      { value: 'all', label: 'All Status' },
-      { value: 'active', label: 'Active' },
-      { value: 'on_hold', label: 'On Hold' },
-      { value: 'archived', label: 'Archived' },
-    ],
-    defaultValue: 'all',
-  },
-  {
-    id: 'createdDate',
-    label: 'Created Date',
-    type: 'daterange',
-  },
-  {
-    id: 'dueDate',
-    label: 'Due Date',
-    type: 'daterange',
-  },
-];
+import { ViewSwitcher, FilterValues } from 'src/components/openproject';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Status' },
@@ -424,22 +398,35 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
             ),
           },
           {
-            key: 'sort-filter',
+            key: 'status-filter',
             onRender: () => (
-              <FormControl size="small" sx={{ minWidth: 180 }}>
-                <InputLabel>Sort By</InputLabel>
+              <FormControl size="small" sx={{ minWidth: 140 }}>
+                <InputLabel>Status</InputLabel>
                 <Select
-                  value={otherCustomStateProperties.sort_by}
-                  label="Sort By"
-                  onChange={(e) => setOtherCustomStateProperties('sort_by', e.target.value)}
+                  value={filterValues.status || 'all'}
+                  label="Status"
+                  onChange={(e) => setFilterValues(prev => ({ ...prev, status: e.target.value }))}
                 >
-                  {SORT_OPTIONS.map((option) => (
+                  {STATUS_OPTIONS.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
                   ))}
                 </Select>
               </FormControl>
+            ),
+          },
+          {
+            key: 'filters-button',
+            onRender: () => (
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<Iconify icon="mingcute:filter-line" />}
+                sx={{ height: 40 }}
+              >
+                Filters
+              </Button>
             ),
           },
         ],
@@ -669,18 +656,6 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
           </Stack>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
-      />
-
-      <FilterPanel
-        filters={PROJECTS_FILTERS}
-        values={filterValues}
-        onChange={setFilterValues}
-        showSearch={true}
-        searchPlaceholder="Search projects..."
-        searchValue={otherCustomStateProperties.search}
-        onSearchChange={(value) => setOtherCustomStateProperties('search', value)}
-        onRefresh={fetchProjects}
-        loading={loading}
       />
 
       {error && (
