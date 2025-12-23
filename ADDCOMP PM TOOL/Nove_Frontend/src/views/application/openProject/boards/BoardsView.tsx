@@ -4,6 +4,9 @@ import { ViewKanban as BoardsIcon } from '@mui/icons-material';
 import { Board } from './Board/Board';
 import { Project } from 'src/services/openProjectService';
 import { OpenProjectAutoSearch } from 'src/components/AutoCompleteSearches';
+import { ViewSwitcher } from 'src/components/openproject';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { main_app_routes } from 'src/routes/paths';
 
 export const BoardsView: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -18,21 +21,20 @@ export const BoardsView: React.FC = () => {
   }, []);
 
   return (
-    <Container maxWidth="xl">
+    <Container maxWidth="xl" sx={{ py: 3 }}>
       <Stack spacing={3}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <BoardsIcon sx={{ fontSize: 40, color: 'primary.main' }} />
-          <Box>
-            <Typography variant="h4" sx={{ fontWeight: 600 }}>
-              Boards
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Kanban-style boards for agile project management
-            </Typography>
-          </Box>
-        </Box>
+        <CustomBreadcrumbs
+          heading="Kanban"
+          links={[
+            { name: 'Dashboard', href: main_app_routes.root },
+            { name: 'OpenProjects', href: main_app_routes.app.openProjects.projects.root },
+            { name: 'Kanban' },
+          ]}
+          action={<ViewSwitcher currentView="kanban" />}
+          sx={{ mb: 0 }}
+        />
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
           <OpenProjectAutoSearch
             label="Filter by Project"
             placeholder="Search projects..."

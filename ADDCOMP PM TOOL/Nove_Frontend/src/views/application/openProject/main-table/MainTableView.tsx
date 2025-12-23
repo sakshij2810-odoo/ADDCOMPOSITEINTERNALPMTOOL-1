@@ -72,6 +72,7 @@ import { TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary,
 import { DeleteProjectConfirmation } from 'src/views/application/openProject/projects/components/DeleteProjectConfirmation';
 import { DeleteWorkPackageGroupConfirmation } from 'src/views/application/openProject/projects/components/DeleteWorkPackageGroupConfirmation';
 import { DeleteTaskConfirmation } from 'src/views/application/openProject/projects/components/DeleteTaskConfirmation';
+import { ViewSwitcher } from 'src/components/openproject';
 import '@vibe/core/tokens';
 
 type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
@@ -3214,22 +3215,25 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   }
 
   return (
-    <DashboardContent metaTitle="Main Table">
+    <DashboardContent metaTitle="Tree View">
       <CustomBreadcrumbs
-        heading="Main Table"
+        heading="Tree View"
         links={[
           { name: 'Dashboard', href: main_app_routes.root },
           { name: 'OpenProjects', href: main_app_routes.app.openProjects.projects.root },
-          { name: 'Main Table' },
+          { name: 'Tree View' },
         ]}
         action={
-          <Button
-            variant="contained"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={() => setTaskDialogOpen(true)}
-          >
-            New Task
-          </Button>
+          <Stack direction="row" spacing={2} alignItems="center">
+            <ViewSwitcher currentView="tree" />
+            <Button
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+              onClick={() => setTaskDialogOpen(true)}
+            >
+              New Task
+            </Button>
+          </Stack>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
       />
