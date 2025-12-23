@@ -444,6 +444,46 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     setSelectedItems(new Set());
   }, [workPackages]);
 
+  // Categorize selected items into projects, work package groups, and tasks
+  const categorizeSelectedItems = () => {
+    const selectedProjectUuids: string[] = [];
+    const selectedWpGroupUuids: string[] = [];
+    const selectedTaskUuids: string[] = [];
+    
+    Array.from(selectedItems).forEach((id) => {
+      // Check if it's a project
+      const project = projects.find((p: any) => {
+        const projectId = p.project_uuid || p.uuid;
+        return projectId === id;
+      });
+      if (project) {
+        selectedProjectUuids.push(id);
+        return;
+      }
+      
+      // Check if it's a work package group
+      const wpGroup = workPackageGroups.find((g: any) => {
+        const groupId = g.group_uuid || g.uuid;
+        return groupId === id;
+      });
+      if (wpGroup) {
+        selectedWpGroupUuids.push(id);
+        return;
+      }
+      
+      // Check if it's a task/work package
+      const task = workPackages.find((wp: any) => {
+        const wpId = wp.wp_uuid || wp.uuid;
+        return wpId === id;
+      });
+      if (task) {
+        selectedTaskUuids.push(id);
+      }
+    });
+    
+    return { selectedProjectUuids, selectedWpGroupUuids, selectedTaskUuids };
+  };
+
   // Get selected work package subjects for confirmation dialog
   const getSelectedItemNames = () => {
     return Array.from(selectedItems).map((id) => {
@@ -469,27 +509,51 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   };
 
   const handleBulkDelete = async () => {
-    const itemNames = getSelectedItemNames();
+    const { selectedProjectUuids, selectedWpGroupUuids, selectedTaskUuids } = categorizeSelectedItems();
     
-    // Only delete valid work package UUIDs
-    const validUuids = Array.from(selectedItems).filter((id) => {
-      // Validate it's a real work package UUID by checking if it exists in workPackages
-      return workPackages.some((wp) => {
-        const wpId = (wp as any).wp_uuid || (wp as any).uuid;
-        return wpId === id;
+    console.log('Delete categorization:', { selectedProjectUuids, selectedWpGroupUuids, selectedTaskUuids });
+    
+    // Handle project deletion (only one at a time for now)
+    if (selectedProjectUuids.length > 0) {
+      const projectUuid = selectedProjectUuids[0];
+      const project = projects.find((p: any) => (p.project_uuid || p.uuid) === projectUuid);
+      if (project) {
+        setProjectToDelete(project);
+        setDeleteProjectDialogOpen(true);
+        return;
+      }
+    }
+    
+    // Handle work package group deletion (only one at a time for now)
+    if (selectedWpGroupUuids.length > 0) {
+      const groupUuid = selectedWpGroupUuids[0];
+      const wpGroup = workPackageGroups.find((g: any) => (g.group_uuid || g.uuid) === groupUuid);
+      if (wpGroup) {
+        setWPGroupToDelete(wpGroup);
+        setDeleteWPGroupDialogOpen(true);
+        return;
+      }
+    }
+    
+    // Handle task deletion
+    if (selectedTaskUuids.length > 0) {
+      const taskNames = selectedTaskUuids.map((id) => {
+        const wp = workPackages.find((w) => {
+          const wpId = (w as any).wp_uuid || (w as any).uuid;
+          return wpId === id;
+        });
+        return wp?.subject || id;
       });
-    });
-    
-    if (validUuids.length === 0) {
-      console.warn('No valid work package UUIDs to delete');
-      handleClearSelection();
+      
+      setTaskIdsToDelete(selectedTaskUuids);
+      setTaskNamesToDelete(taskNames);
+      setDeleteTaskDialogOpen(true);
       return;
     }
     
-    // Set up delete confirmation dialog
-    setTaskIdsToDelete(validUuids);
-    setTaskNamesToDelete(itemNames);
-    setDeleteTaskDialogOpen(true);
+    // No valid items to delete
+    console.warn('No valid items to delete');
+    handleClearSelection();
   };
   
   const handleBulkDeleteSuccess = async () => {
