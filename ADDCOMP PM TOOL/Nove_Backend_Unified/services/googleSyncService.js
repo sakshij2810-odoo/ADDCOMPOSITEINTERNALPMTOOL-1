@@ -107,55 +107,90 @@ class GoogleSyncService {
         chatNotification: null,
       };
 
-      if (operation === 'create') {
-        // Create Google Task only (not Calendar Event - tasks should appear in Google Tasks, not as Calendar events)
-        try {
-          const taskResult = await this.createGoogleTask(auth, workPackage, user);
-          results.googleTask = taskResult;
-        } catch (taskError) {
-          console.error('⚠️ [GOOGLE SYNC] Failed to create Google Task:', taskError.message);
-          results.googleTask = { error: taskError.message };
-        }
+      // Determine if task has time slot (start_time AND end_time)
+      const hasTimeSlot = workPackage.start_time && workPackage.end_time;
 
-        // Note: Calendar events are NOT created for work packages/tasks
-        // Tasks sync to Google Tasks which shows in Calendar's "Tasks" view
+      if (operation === 'create') {
+        if (hasTimeSlot) {
+          // Tasks WITH time slots → Create Calendar Event (for proper time blocking)
+          console.log('📅 [GOOGLE SYNC] Task has time slot, creating Calendar Event instead of Google Task');
+          try {
+            const calendarResult = await this.createCalendarEventForAssignee(auth, workPackage);
+            results.calendarEvent = calendarResult;
+          } catch (calError) {
+            console.error('⚠️ [GOOGLE SYNC] Failed to create Calendar Event:', calError.message);
+            results.calendarEvent = { error: calError.message };
+          }
+        } else {
+          // Tasks WITHOUT time slots → Create Google Task
+          try {
+            const taskResult = await this.createGoogleTask(auth, workPackage, user);
+            results.googleTask = taskResult;
+          } catch (taskError) {
+            console.error('⚠️ [GOOGLE SYNC] Failed to create Google Task:', taskError.message);
+            results.googleTask = { error: taskError.message };
+          }
+        }
 
         if (workPackage.google_chat_space_id) {
           const chatResult = await this.notifyGoogleChat(workPackage, 'created', user, auth);
           results.chatNotification = chatResult;
         }
 
-        await this.logSync('work_package', workPackageId, 'task', results.googleTask?.id, 'push', 'success', results);
+        await this.logSync('work_package', workPackageId, hasTimeSlot ? 'calendar_event' : 'task', 
+          hasTimeSlot ? results.calendarEvent?.id : results.googleTask?.id, 'push', 'success', results);
       } else if (operation === 'update') {
-        if (workPackage.google_task_id) {
-          try {
-            const taskResult = await this.updateGoogleTask(auth, workPackage);
-            results.googleTask = taskResult;
-          } catch (taskError) {
-            console.error('⚠️ [GOOGLE SYNC] Failed to update Google Task:', taskError.message);
-            results.googleTask = { error: taskError.message };
+        if (hasTimeSlot) {
+          // Tasks WITH time slots → Use Calendar Event
+          if (workPackage.google_calendar_event_id) {
+            try {
+              const calendarResult = await this.updateCalendarEventForAssignee(auth, workPackage);
+              results.calendarEvent = calendarResult;
+            } catch (calError) {
+              console.error('⚠️ [GOOGLE SYNC] Failed to update Calendar Event:', calError.message);
+              results.calendarEvent = { error: calError.message };
+            }
+          } else if (workPackage.assigned_to_uuid) {
+            // No Calendar Event exists yet - create one
+            console.log('📅 [GOOGLE SYNC] Task has time slot but no Calendar Event, creating one');
+            try {
+              const calendarResult = await this.createCalendarEventForAssignee(auth, workPackage);
+              results.calendarEvent = calendarResult;
+            } catch (calError) {
+              console.error('⚠️ [GOOGLE SYNC] Failed to create Calendar Event on update:', calError.message);
+              results.calendarEvent = { error: calError.message };
+            }
           }
-        } else if (workPackage.assigned_to_uuid) {
-          // No Google Task exists yet but task now has an assignee - create new Google Task
-          console.log('📋 [GOOGLE SYNC] Task has assignee but no Google Task ID, creating new Google Task');
-          try {
-            const taskResult = await this.createGoogleTask(auth, workPackage, user);
-            results.googleTask = taskResult;
-          } catch (taskError) {
-            console.error('⚠️ [GOOGLE SYNC] Failed to create Google Task on update:', taskError.message);
-            results.googleTask = { error: taskError.message };
+        } else {
+          // Tasks WITHOUT time slots → Use Google Task
+          if (workPackage.google_task_id) {
+            try {
+              const taskResult = await this.updateGoogleTask(auth, workPackage);
+              results.googleTask = taskResult;
+            } catch (taskError) {
+              console.error('⚠️ [GOOGLE SYNC] Failed to update Google Task:', taskError.message);
+              results.googleTask = { error: taskError.message };
+            }
+          } else if (workPackage.assigned_to_uuid) {
+            // No Google Task exists yet but task now has an assignee - create new Google Task
+            console.log('📋 [GOOGLE SYNC] Task has assignee but no Google Task ID, creating new Google Task');
+            try {
+              const taskResult = await this.createGoogleTask(auth, workPackage, user);
+              results.googleTask = taskResult;
+            } catch (taskError) {
+              console.error('⚠️ [GOOGLE SYNC] Failed to create Google Task on update:', taskError.message);
+              results.googleTask = { error: taskError.message };
+            }
           }
         }
-
-        // Note: Calendar events are NOT created/updated for work packages/tasks
-        // Tasks sync to Google Tasks which shows in Calendar's "Tasks" view
 
         if (workPackage.google_chat_space_id) {
           const chatResult = await this.notifyGoogleChat(workPackage, 'updated', user, auth);
           results.chatNotification = chatResult;
         }
 
-        await this.logSync('work_package', workPackageId, 'task', workPackage.google_task_id, 'push', 'success', results);
+        await this.logSync('work_package', workPackageId, hasTimeSlot ? 'calendar_event' : 'task', 
+          hasTimeSlot ? workPackage.google_calendar_event_id : workPackage.google_task_id, 'push', 'success', results);
       } else if (operation === 'delete') {
         try {
           if (workPackage.google_task_id) {
@@ -574,6 +609,162 @@ class GoogleSyncService {
 
     } catch (error) {
       console.error('❌ [GOOGLE SYNC] Failed to delete Calendar Event:', error.message);
+      throw error;
+    }
+  }
+
+  // Create calendar event in the ASSIGNEE's calendar (for timed tasks)
+  async createCalendarEventForAssignee(auth, workPackage) {
+    try {
+      if (!workPackage.assigned_to_uuid) {
+        console.log('📅 [GOOGLE SYNC] No assignee for work package, skipping Calendar Event creation');
+        return { skipped: true, reason: 'No assignee' };
+      }
+
+      // Get assignee's Google credentials
+      const assigneeResult = await this.pool.query(
+        `SELECT u.user_uuid, u.google_access_token, u.google_refresh_token, u.email, u.first_name, u.last_name
+         FROM users u
+         WHERE u.user_uuid = $1
+           AND u.google_access_token IS NOT NULL
+           AND u.status = 'ACTIVE'`,
+        [workPackage.assigned_to_uuid]
+      );
+
+      if (assigneeResult.rows.length === 0) {
+        console.log('📅 [GOOGLE SYNC] Assignee has no Google credentials, skipping Calendar Event');
+        return { skipped: true, reason: 'Assignee has no Google credentials' };
+      }
+
+      const assignee = assigneeResult.rows[0];
+      console.log(`📅 [GOOGLE SYNC] Creating calendar event in assignee's calendar: ${assignee.email}`);
+
+      const assigneeAuth = this.createOAuthClient(assignee);
+      const calendarService = new GoogleCalendarService(assigneeAuth);
+
+      // Build event with start_time and end_time
+      const taskDate = workPackage.start_date || workPackage.due_date;
+      const dateStr = typeof taskDate === 'string' 
+        ? taskDate.split('T')[0] 
+        : new Date(taskDate).toISOString().split('T')[0];
+      
+      const startTimeStr = workPackage.start_time.substring(0, 5);
+      const endTimeStr = workPackage.end_time.substring(0, 5);
+      
+      const startDateTime = `${dateStr}T${startTimeStr}:00`;
+      const endDateTime = `${dateStr}T${endTimeStr}:00`;
+
+      console.log(`📅 [GOOGLE SYNC] Creating timed event for assignee: ${startDateTime} to ${endDateTime}`);
+
+      const event = {
+        summary: `[NOVE] ${workPackage.subject}`,
+        description: this.formatCalendarDescription(workPackage),
+        start: {
+          dateTime: startDateTime,
+          timeZone: 'Europe/Helsinki',
+        },
+        end: {
+          dateTime: endDateTime,
+          timeZone: 'Europe/Helsinki',
+        },
+        reminders: {
+          useDefault: false,
+          overrides: [
+            { method: 'popup', minutes: 60 },
+            { method: 'popup', minutes: 15 },
+          ],
+        },
+      };
+
+      const calendarEvent = await calendarService.createEvent('primary', event);
+
+      await this.pool.query(
+        `UPDATE op_work_packages SET google_calendar_event_id = $1, last_google_sync_at = NOW() WHERE id = $2`,
+        [calendarEvent.id, workPackage.id]
+      );
+
+      console.log(`✅ [GOOGLE SYNC] Created Calendar Event for assignee ${assignee.email}:`, calendarEvent.id);
+      return calendarEvent;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to create Calendar Event for assignee:', error.message);
+      throw error;
+    }
+  }
+
+  // Update calendar event in the ASSIGNEE's calendar
+  async updateCalendarEventForAssignee(auth, workPackage) {
+    try {
+      if (!workPackage.google_calendar_event_id) {
+        console.log('📅 [GOOGLE SYNC] No Calendar Event ID to update');
+        return { skipped: true, reason: 'No Calendar Event ID' };
+      }
+
+      if (!workPackage.assigned_to_uuid) {
+        console.log('📅 [GOOGLE SYNC] No assignee for work package, cannot update Calendar Event');
+        return { skipped: true, reason: 'No assignee' };
+      }
+
+      // Get assignee's Google credentials
+      const assigneeResult = await this.pool.query(
+        `SELECT u.user_uuid, u.google_access_token, u.google_refresh_token, u.email
+         FROM users u
+         WHERE u.user_uuid = $1
+           AND u.google_access_token IS NOT NULL
+           AND u.status = 'ACTIVE'`,
+        [workPackage.assigned_to_uuid]
+      );
+
+      if (assigneeResult.rows.length === 0) {
+        console.log('📅 [GOOGLE SYNC] Assignee has no Google credentials, skipping Calendar Event update');
+        return { skipped: true, reason: 'Assignee has no Google credentials' };
+      }
+
+      const assignee = assigneeResult.rows[0];
+      console.log(`📅 [GOOGLE SYNC] Updating calendar event in assignee's calendar: ${assignee.email}`);
+
+      const assigneeAuth = this.createOAuthClient(assignee);
+      const calendarService = new GoogleCalendarService(assigneeAuth);
+
+      // Build event with start_time and end_time
+      const taskDate = workPackage.start_date || workPackage.due_date;
+      const dateStr = typeof taskDate === 'string' 
+        ? taskDate.split('T')[0] 
+        : new Date(taskDate).toISOString().split('T')[0];
+      
+      const startTimeStr = workPackage.start_time.substring(0, 5);
+      const endTimeStr = workPackage.end_time.substring(0, 5);
+      
+      const startDateTime = `${dateStr}T${startTimeStr}:00`;
+      const endDateTime = `${dateStr}T${endTimeStr}:00`;
+
+      console.log(`📅 [GOOGLE SYNC] Updating timed event for assignee: ${startDateTime} to ${endDateTime}`);
+
+      const event = {
+        summary: `[NOVE] ${workPackage.subject}`,
+        description: this.formatCalendarDescription(workPackage),
+        start: {
+          dateTime: startDateTime,
+          timeZone: 'Europe/Helsinki',
+        },
+        end: {
+          dateTime: endDateTime,
+          timeZone: 'Europe/Helsinki',
+        },
+      };
+
+      const calendarEvent = await calendarService.updateEvent('primary', workPackage.google_calendar_event_id, event);
+
+      await this.pool.query(
+        `UPDATE op_work_packages SET last_google_sync_at = NOW() WHERE id = $1`,
+        [workPackage.id]
+      );
+
+      console.log(`✅ [GOOGLE SYNC] Updated Calendar Event for assignee ${assignee.email}:`, calendarEvent.id);
+      return calendarEvent;
+
+    } catch (error) {
+      console.error('❌ [GOOGLE SYNC] Failed to update Calendar Event for assignee:', error.message);
       throw error;
     }
   }
