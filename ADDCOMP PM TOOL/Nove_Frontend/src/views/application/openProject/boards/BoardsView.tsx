@@ -74,6 +74,7 @@ export const BoardsView: React.FC = () => {
           searchPlaceholder="Search tasks..."
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          loading={false}
         />
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>

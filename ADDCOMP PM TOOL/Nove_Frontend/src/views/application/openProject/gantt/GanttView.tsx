@@ -77,6 +77,7 @@ export const GanttView: React.FC = () => {
           searchPlaceholder="Search work packages..."
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          loading={false}
         />
 
         {viewMode === 'assignee' ? (
