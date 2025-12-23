@@ -9,7 +9,7 @@ import {
   Alert,
 } from '@mui/material';
 import { TimePicker, renderTimeViewClock } from '@mui/x-date-pickers';
-import { useTheme } from 'src/theme/hooks';
+import { useTheme } from '@mui/material/styles';
 import openProjectService from 'src/services/openProjectService';
 
 interface TimeSlotConflict {

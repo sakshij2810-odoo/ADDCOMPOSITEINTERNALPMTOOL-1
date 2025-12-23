@@ -1,0 +1,19 @@
+[plugin:vite:import-analysis] Failed to resolve import "src/theme/hooks" from "src/components/availability/DurationTimeRangePopover.tsx". Does the file exist?
+/home/runner/workspace/ADDCOMP PM TOOL/Nove_Frontend/src/components/availability/DurationTimeRangePopover.tsx:12:25
+13 |  import { Box, Button, Popover, Typography, CircularProgress, Alert } from '@mui/material';
+14 |  import { TimePicker, renderTimeViewClock } from '@mui/x-date-pickers';
+15 |  import { useTheme } from 'src/theme/hooks';
+   |                            ^
+16 |  import openProjectService from 'src/services/openProjectService';
+17 |  export const DurationTimeRangePopover = ({ anchorEl, onClose, taskUuid, taskSubject, assigneeUuid, startDate, dueDate, currentStartTime, currentEndTime, currentEstimatedHours, projectUuid, onSave, onConflictsDetected })=>{
+    at TransformPluginContext._formatError (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49258:41)
+    at TransformPluginContext.error (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49253:16)
+    at normalizeUrl (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64306:23)
+    at async file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64438:39
+    at async Promise.all (index 6)
+    at async TransformPluginContext.transform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:64365:7)
+    at async PluginContainer.transform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49099:18)
+    at async loadAndTransform (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:51977:27)
+    at async viteTransformMiddleware (file:///home/runner/workspace/ADDCOMP%20PM%20TOOL/Nove_Frontend/node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:62105:24
+Click outside, press Esc key, or fix the code to dismiss.
+You can also disable this overlay by setting server.hmr.overlay to false in vite.config.ts.
