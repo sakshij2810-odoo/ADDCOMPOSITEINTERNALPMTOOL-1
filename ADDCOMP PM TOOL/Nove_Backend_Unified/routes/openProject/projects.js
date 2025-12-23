@@ -544,6 +544,56 @@ router.get('/:uuid/google-sync-info', authenticateToken, async (req, res) => {
   }
 });
 
+router.get('/:uuid/deletion-preview', authenticateToken, async (req, res) => {
+  console.log('📁 [OPENPROJECT] Get project deletion preview request');
+  console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
+  
+  const pool = getPool();
+  const { uuid } = req.params;
+  
+  try {
+    const projectResult = await pool.query(
+      'SELECT id, name FROM op_projects WHERE project_uuid = $1',
+      [uuid]
+    );
+    
+    if (projectResult.rows.length === 0) {
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
+    }
+    
+    const projectId = projectResult.rows[0].id;
+    const projectName = projectResult.rows[0].name;
+
+    // Count work package groups that will be deleted
+    const groupCountResult = await pool.query(
+      'SELECT COUNT(*) as count FROM op_work_package_groups WHERE project_id = $1',
+      [projectId]
+    );
+
+    // Count tasks that will be deleted
+    const taskCountResult = await pool.query(
+      'SELECT COUNT(*) as count FROM op_work_packages WHERE project_id = $1',
+      [projectId]
+    );
+
+    const groupsCount = parseInt(groupCountResult.rows[0].count, 10);
+    const tasksCount = parseInt(taskCountResult.rows[0].count, 10);
+
+    res.json({
+      success: true,
+      data: {
+        project_uuid: uuid,
+        project_name: projectName,
+        work_package_groups_count: groupsCount,
+        tasks_count: tasksCount
+      }
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error getting deletion preview:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('PREVIEW_ERROR', error.message)));
+  }
+});
+
 router.delete('/:uuid', authenticateToken, async (req, res) => {
   console.log('📁 [OPENPROJECT] Delete project request received');
   console.log('📁 [OPENPROJECT] Project UUID:', req.params.uuid);
@@ -554,6 +604,20 @@ router.delete('/:uuid', authenticateToken, async (req, res) => {
   const { deleteGoogleResources } = req.query; // Optional: "true" to delete Google resources
   
   try {
+    // Check if project exists and get its ID
+    const projectResult = await pool.query(
+      'SELECT id, name FROM op_projects WHERE project_uuid = $1',
+      [uuid]
+    );
+    
+    if (projectResult.rows.length === 0) {
+      console.log('❌ [OPENPROJECT] Project not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
+    }
+    
+    const projectId = projectResult.rows[0].id;
+    const projectName = projectResult.rows[0].name;
+
     // First, delete Google resources if requested
     if (deleteGoogleResources === 'true') {
       try {
@@ -566,22 +630,36 @@ router.delete('/:uuid', authenticateToken, async (req, res) => {
       }
     }
 
+    // Cascade delete: Delete all tasks (work packages) belonging to this project
+    const deleteTasksResult = await pool.query(
+      'DELETE FROM op_work_packages WHERE project_id = $1 RETURNING wp_uuid',
+      [projectId]
+    );
+    console.log(`🗑️ [OPENPROJECT] Deleted ${deleteTasksResult.rowCount} tasks`);
+
+    // Cascade delete: Delete all work package groups belonging to this project
+    const deleteGroupsResult = await pool.query(
+      'DELETE FROM op_work_package_groups WHERE project_id = $1 RETURNING group_uuid',
+      [projectId]
+    );
+    console.log(`🗑️ [OPENPROJECT] Deleted ${deleteGroupsResult.rowCount} work package groups`);
+
+    // Finally, delete the project itself
     const result = await pool.query(`
       DELETE FROM op_projects
       WHERE project_uuid = $1
       RETURNING *
     `, [uuid]);
     
-    if (result.rows.length === 0) {
-      console.log('❌ [OPENPROJECT] Project not found');
-      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Project not found')));
-    }
-    
-    console.log(`✅ [OPENPROJECT] Project deleted successfully: ${result.rows[0].name}`);
+    console.log(`✅ [OPENPROJECT] Project deleted successfully: ${projectName}`);
     res.json({
       success: true,
-      message: 'Project deleted successfully',
-      data: result.rows[0]
+      message: 'Project and all related items deleted successfully',
+      data: {
+        ...result.rows[0],
+        deleted_tasks_count: deleteTasksResult.rowCount,
+        deleted_groups_count: deleteGroupsResult.rowCount
+      }
     });
   } catch (error) {
     console.error('❌ [OPENPROJECT] Error deleting project:', error);

@@ -323,6 +323,42 @@ router.put('/:group_uuid', authenticateToken, async (req, res) => {
   }
 });
 
+router.get('/:group_uuid/deletion-preview', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { group_uuid } = req.params;
+
+  try {
+    const groupResult = await pool.query(
+      'SELECT id, name FROM op_work_package_groups WHERE group_uuid = $1',
+      [group_uuid]
+    );
+
+    if (groupResult.rows.length === 0) {
+      return res.status(404).json(createApiError('Work package group not found', 404));
+    }
+
+    const groupId = groupResult.rows[0].id;
+    const groupName = groupResult.rows[0].name;
+
+    // Count tasks that will be deleted
+    const taskCountResult = await pool.query(
+      'SELECT COUNT(*) as count FROM op_work_packages WHERE work_package_group_id = $1',
+      [groupId]
+    );
+
+    const taskCount = parseInt(taskCountResult.rows[0].count, 10);
+
+    res.json(createApiResponse({
+      group_uuid,
+      group_name: groupName,
+      tasks_count: taskCount
+    }, 'Deletion preview retrieved successfully'));
+  } catch (error) {
+    console.error('Error getting deletion preview:', error);
+    res.status(500).json(createApiError('Failed to get deletion preview', 500, error.message));
+  }
+});
+
 router.delete('/:group_uuid', authenticateToken, async (req, res) => {
   const pool = getPool();
   const { group_uuid } = req.params;
@@ -337,14 +373,21 @@ router.delete('/:group_uuid', authenticateToken, async (req, res) => {
       return res.status(404).json(createApiError('Work package group not found', 404));
     }
 
-    await pool.query(
-      'UPDATE op_work_packages SET work_package_group_id = NULL WHERE work_package_group_id = $1',
-      [existingResult.rows[0].id]
+    const groupId = existingResult.rows[0].id;
+
+    // Cascade delete: Delete all tasks belonging to this work package group
+    const deleteTasksResult = await pool.query(
+      'DELETE FROM op_work_packages WHERE work_package_group_id = $1 RETURNING wp_uuid',
+      [groupId]
     );
 
+    // Delete the work package group itself
     await pool.query('DELETE FROM op_work_package_groups WHERE group_uuid = $1', [group_uuid]);
 
-    res.json(createApiResponse(null, 'Work package group deleted successfully'));
+    res.json(createApiResponse({
+      deleted_tasks_count: deleteTasksResult.rowCount,
+      deleted_task_uuids: deleteTasksResult.rows.map(r => r.wp_uuid)
+    }, 'Work package group and its tasks deleted successfully'));
   } catch (error) {
     console.error('Error deleting work package group:', error);
     res.status(500).json(createApiError('Failed to delete work package group', 500, error.message));
