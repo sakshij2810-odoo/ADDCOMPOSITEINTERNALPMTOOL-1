@@ -27,25 +27,25 @@ const VIEW_CONFIG: Record<ViewType, {
     icon: <ListIcon fontSize="small" />,
     label: 'List',
     globalPath: main_app_routes.app.openProjects.projects.AllProjects,
-    projectPath: (uuid) => `/openProjects/${uuid}/work-packages`,
+    projectPath: (uuid) => main_app_routes.app.openProjects.projectDetail.workPackages.replace(':uuid', uuid),
   },
   gantt: {
     icon: <GanttIcon fontSize="small" />,
     label: 'Gantt',
     globalPath: main_app_routes.app.openProjects.gantt.AllOpen,
-    projectPath: (uuid) => `/openProjects/${uuid}/gantt`,
+    projectPath: (uuid) => main_app_routes.app.openProjects.projectDetail.gantt.replace(':uuid', uuid),
   },
   tree: {
     icon: <TreeIcon fontSize="small" />,
     label: 'Tree',
     globalPath: main_app_routes.app.openProjects.mainTable.AllOpen,
-    projectPath: (uuid) => `/openProjects/${uuid}/tree`,
+    projectPath: (uuid) => main_app_routes.app.openProjects.projectDetail.workPackages.replace(':uuid', uuid),
   },
   kanban: {
     icon: <KanbanIcon fontSize="small" />,
     label: 'Kanban',
     globalPath: main_app_routes.app.openProjects.board,
-    projectPath: (uuid) => `/openProjects/${uuid}/board`,
+    projectPath: (uuid) => main_app_routes.app.openProjects.projectDetail.board.replace(':uuid', uuid),
   },
 };
 

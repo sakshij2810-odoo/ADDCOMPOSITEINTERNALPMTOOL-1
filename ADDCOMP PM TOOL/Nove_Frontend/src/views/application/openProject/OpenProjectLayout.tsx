@@ -42,7 +42,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'tasks', label: 'Tasks', icon: <WorkPackagesIcon />, path: '/openproject/work-packages' },
   { id: 'gantt', label: 'Gantt Charts', icon: <GanttIcon />, path: '/openproject/gantt' },
   { id: 'teams', label: 'Team Planner', icon: <TeamIcon />, path: '/openproject/teams' },
-  { id: 'boards', label: 'Boards', icon: <BoardsIcon />, path: '/openproject/boards' },
+  { id: 'kanban', label: 'Kanban', icon: <BoardsIcon />, path: '/openproject/boards' },
   { id: 'meetings', label: 'Meetings', icon: <MeetingsIcon />, path: '/openproject/meetings' },
   { id: 'news', label: 'News', icon: <NewsIcon />, path: '/openproject/news' },
   { id: 'costs', label: 'Time & Costs', icon: <CostsIcon />, path: '/openproject/costs' },

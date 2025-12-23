@@ -167,7 +167,7 @@ export const appNavbarMenuData: INavbarMenu[] = [
       },
 
       {
-        title: 'Main Table',
+        title: 'Tree View',
         icon: ICONS.kanban,
         path: main_app_routes.app.openProjects.mainTable.root,
         modules: [MODULE_KEYS.OPENPROJECT_MAIN_TABLE],
@@ -182,7 +182,7 @@ export const appNavbarMenuData: INavbarMenu[] = [
       },
 
       {
-        title: 'Boards',
+        title: 'Kanban',
         icon: ICONS.projects,
         path: main_app_routes.app.openProjects.board,
         modules: [MODULE_KEYS.OPENPROJECT_BOARDS],
