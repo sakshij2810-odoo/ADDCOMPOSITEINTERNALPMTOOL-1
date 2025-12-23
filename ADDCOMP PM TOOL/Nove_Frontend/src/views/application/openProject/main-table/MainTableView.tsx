@@ -68,7 +68,7 @@ import { stringToColor, getColorFamily, GROUP_COLORS, getNextUniqueColor } from 
 import { ProjectFormDialog } from 'src/views/application/openProject/projects/ProjectFormDialog';
 import { WorkPackageGroupDialog } from 'src/views/application/openProject/work-package-groups/WorkPackageGroupDialog';
 import { WorkPackageDialog } from 'src/views/application/openProject/projects/dialogs/WorkPackageDialog';
-import { TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
+import { TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary, DurationTimeRangePopover, ConflictMode } from 'src/components/availability';
 import '@vibe/core/tokens';
 
 type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
@@ -214,7 +214,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   
   // Duration popover state  
   const [durationPopoverAnchor, setDurationPopoverAnchor] = useState<HTMLElement | null>(null);
-  const [durationValue, setDurationValue] = useState('');
+  const [pendingDurationUpdate, setPendingDurationUpdate] = useState<{ startTime: string; endTime: string; estimatedHours: number; taskUuid?: string; taskSubject?: string; assigneeName?: string } | null>(null);
 
   // Time slot conflict modal state
   const [timeSlotConflictModalOpen, setTimeSlotConflictModalOpen] = useState(false);
@@ -224,6 +224,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [timeSlotIsDayBlocked, setTimeSlotIsDayBlocked] = useState(false);
   const [pendingAssignment, setPendingAssignment] = useState<{ member: ProjectMember; task: any } | null>(null);
   const [conflictCheckDate, setConflictCheckDate] = useState('');
+  const [conflictMode, setConflictMode] = useState<ConflictMode>('assignment');
 
   const colors = useMemo(() => ({
     background: isDark ? '#1a1d21' : '#f6f7fb',
@@ -495,7 +496,6 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const handleDurationClick = (event: React.MouseEvent<HTMLElement>, task: WorkPackage) => {
     event.stopPropagation();
     setSelectedTask(task);
-    setDurationValue(task.estimated_hours?.toString() || '');
     setDurationPopoverAnchor(event.currentTarget);
   };
 
@@ -892,6 +892,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             setTimeSlotFreeSlots(conflictResponse.data.freeSlots || []);
             setTimeSlotSummary(conflictResponse.data.summary || null);
             setTimeSlotIsDayBlocked(conflictResponse.data.isDayBlocked || false);
+            setConflictMode('assignment');
             setTimeSlotConflictModalOpen(true);
             setOwnerPopoverAnchor(null);
             return;
@@ -914,17 +915,31 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const handleAssignAnyway = async () => {
     if (pendingAssignment) {
       await performOwnerUpdate(pendingAssignment.member, pendingAssignment.task);
+      setPendingAssignment(null);
+      setSelectedTask(null);
+      setProjectMembers([]);
+    } else if (pendingDurationUpdate && pendingDurationUpdate.taskUuid) {
+      await openProjectService.updateWorkPackage(pendingDurationUpdate.taskUuid, {
+        start_time: pendingDurationUpdate.startTime,
+        end_time: pendingDurationUpdate.endTime,
+        estimated_hours: pendingDurationUpdate.estimatedHours,
+      });
+      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+      if (wpResponse.success && wpResponse.data) {
+        setWorkPackages(wpResponse.data);
+      }
+      setPendingDurationUpdate(null);
+      setDurationPopoverAnchor(null);
+      setSelectedTask(null);
     }
     setTimeSlotConflictModalOpen(false);
-    setPendingAssignment(null);
-    setSelectedTask(null);
-    setProjectMembers([]);
   };
 
   // Handle cancel from conflict modal
   const handleCancelAssignment = () => {
     setTimeSlotConflictModalOpen(false);
     setPendingAssignment(null);
+    setPendingDurationUpdate(null);
     setSelectedTask(null);
     setProjectMembers([]);
   };
@@ -3691,55 +3706,50 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         </Box>
       </Popover>
 
-      {/* Duration Popover */}
-      <Popover
-        open={Boolean(durationPopoverAnchor)}
+      {/* Duration Time Range Popover */}
+      <DurationTimeRangePopover
         anchorEl={durationPopoverAnchor}
         onClose={() => { setDurationPopoverAnchor(null); setSelectedTask(null); }}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-        PaperProps={{
-          sx: {
-            bgcolor: colors.surface,
-            border: `1px solid ${colors.border}`,
-            borderRadius: '8px',
-            width: 220,
-            p: 2,
-            boxShadow: isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.15)',
-          },
+        taskUuid={(selectedTask as any)?.wp_uuid || (selectedTask as any)?.uuid || ''}
+        taskSubject={(selectedTask as any)?.subject || ''}
+        assigneeUuid={(selectedTask as any)?.assigned_to_uuid || ''}
+        startDate={(selectedTask as any)?.start_date}
+        dueDate={(selectedTask as any)?.due_date}
+        currentStartTime={(selectedTask as any)?.start_time}
+        currentEndTime={(selectedTask as any)?.end_time}
+        currentEstimatedHours={(selectedTask as any)?.estimated_hours}
+        projectUuid={(selectedTask as any)?.project_uuid}
+        onSave={async (data) => {
+          if (!selectedTask) return;
+          const taskUuid = (selectedTask as any).wp_uuid || (selectedTask as any).uuid;
+          await openProjectService.updateWorkPackage(taskUuid, {
+            start_time: data.startTime,
+            end_time: data.endTime,
+            estimated_hours: data.estimatedHours,
+          });
+          const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+          if (wpResponse.success && wpResponse.data) {
+            setWorkPackages(wpResponse.data);
+          }
         }}
-      >
-        <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.9rem', mb: 1.5 }}>Set Duration</Typography>
-        <TextField
-          size="small"
-          placeholder="e.g., 3 days, 5 hours"
-          fullWidth
-          value={durationValue}
-          onChange={(e) => setDurationValue(e.target.value)}
-          sx={{
-            mb: 1.5,
-            '& .MuiInputBase-root': { bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)', fontSize: '0.875rem' },
-            '& .MuiInputBase-input': { color: colors.text, py: 0.75 },
-          }}
-        />
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-          <Button
-            size="small"
-            onClick={() => { setDurationPopoverAnchor(null); setSelectedTask(null); }}
-            sx={{ color: colors.textSecondary, textTransform: 'none' }}
-          >
-            Cancel
-          </Button>
-          <Button
-            size="small"
-            variant="contained"
-            onClick={handleUpdateDuration}
-            sx={{ bgcolor: '#0073ea', textTransform: 'none', '&:hover': { bgcolor: '#0060b9' } }}
-          >
-            Apply
-          </Button>
-        </Box>
-      </Popover>
+        onConflictsDetected={(conflicts, freeSlots, summary, pendingData) => {
+          setTimeSlotConflicts(conflicts);
+          setTimeSlotFreeSlots(freeSlots);
+          setTimeSlotSummary(summary);
+          setTimeSlotIsDayBlocked(freeSlots.length === 0 && conflicts.length > 0);
+          setConflictCheckDate((selectedTask as any)?.start_date || new Date().toISOString().split('T')[0]);
+          if (pendingData) {
+            setPendingDurationUpdate({
+              ...pendingData,
+              taskUuid: (selectedTask as any)?.wp_uuid || (selectedTask as any)?.uuid,
+              taskSubject: (selectedTask as any)?.subject,
+              assigneeName: (selectedTask as any)?.assigned_to_name || (selectedTask as any)?.assigned_to_email || 'Assignee',
+            });
+          }
+          setConflictMode('duration');
+          setTimeSlotConflictModalOpen(true);
+        }}
+      />
 
       {/* Bulk Actions Bar - Monday.com style bottom bar */}
       {selectedItems.size > 0 && (
@@ -3874,11 +3884,16 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         freeSlots={timeSlotFreeSlots}
         summary={timeSlotSummary}
         isDayBlocked={timeSlotIsDayBlocked}
-        assigneeName={pendingAssignment?.member?.full_name || pendingAssignment?.member?.email || 'User'}
+        assigneeName={conflictMode === 'assignment' 
+          ? (pendingAssignment?.member?.full_name || pendingAssignment?.member?.email || 'User')
+          : (pendingDurationUpdate?.assigneeName || 'Assignee')}
         date={conflictCheckDate}
-        workPackageSubject={pendingAssignment?.task?.subject}
+        workPackageSubject={conflictMode === 'assignment'
+          ? pendingAssignment?.task?.subject
+          : pendingDurationUpdate?.taskSubject}
         onAssignAnyway={handleAssignAnyway}
         onCancel={handleCancelAssignment}
+        mode={conflictMode}
       />
     </DashboardContent>
   );

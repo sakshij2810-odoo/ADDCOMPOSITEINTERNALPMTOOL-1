@@ -52,6 +52,8 @@ export interface WorkingHoursSummary {
   availableHours: number;
 }
 
+export type ConflictMode = 'assignment' | 'duration';
+
 interface TimeSlotConflictModalProps {
   open: boolean;
   onClose: () => void;
@@ -65,6 +67,7 @@ interface TimeSlotConflictModalProps {
   onAssignAnyway: () => Promise<void>;
   onCancel: () => void;
   loading?: boolean;
+  mode?: ConflictMode;
 }
 
 const conflictIcons: Record<string, React.ReactNode> = {
@@ -98,8 +101,13 @@ export const TimeSlotConflictModal: React.FC<TimeSlotConflictModalProps> = ({
   onAssignAnyway,
   onCancel,
   loading = false,
+  mode = 'assignment',
 }) => {
   const [actionLoading, setActionLoading] = useState(false);
+
+  const isAssignment = mode === 'assignment';
+  const actionLabel = isAssignment ? 'Assign Anyway' : 'Save Anyway';
+  const dialogTitle = isAssignment ? 'Assignment Conflict' : 'Time Slot Conflict';
 
   const handleAssignAnyway = async () => {
     setActionLoading(true);
@@ -107,7 +115,7 @@ export const TimeSlotConflictModal: React.FC<TimeSlotConflictModalProps> = ({
       await onAssignAnyway();
       onClose();
     } catch (error) {
-      console.error('Failed to assign:', error);
+      console.error('Failed to proceed:', error);
     } finally {
       setActionLoading(false);
     }
@@ -142,7 +150,7 @@ export const TimeSlotConflictModal: React.FC<TimeSlotConflictModalProps> = ({
       <DialogTitle>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <WarningIcon color="warning" />
-          <Typography variant="h6">Time Slot Conflict Detected</Typography>
+          <Typography variant="h6">{dialogTitle}</Typography>
         </Box>
       </DialogTitle>
 
@@ -265,7 +273,7 @@ export const TimeSlotConflictModal: React.FC<TimeSlotConflictModalProps> = ({
           color="warning"
           startIcon={actionLoading ? <CircularProgress size={16} /> : null}
         >
-          Assign Anyway
+          {actionLabel}
         </Button>
       </DialogActions>
     </Dialog>

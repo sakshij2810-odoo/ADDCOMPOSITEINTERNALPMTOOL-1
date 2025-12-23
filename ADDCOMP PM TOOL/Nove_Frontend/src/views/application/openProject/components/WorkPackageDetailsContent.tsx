@@ -10,22 +10,67 @@ import {
   Avatar,
   Tab,
   Tabs,
+  IconButton,
+  Tooltip,
 } from '@mui/material';
-import { WorkPackage } from 'src/services/openProjectService';
+import EditIcon from '@mui/icons-material/Edit';
+import { WorkPackage, openProjectService } from 'src/services/openProjectService';
 import PersonIcon from '@mui/icons-material/Person';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import { sanitizeRichText } from 'src/utils/sanitizeHtml';
+import { DurationTimeRangePopover, TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
 
 export interface WorkPackageDetailsContentProps {
   workPackage: WorkPackage;
   projectId?: string;
   onClose?: () => void;
+  onWorkPackageUpdated?: (updatedWp: WorkPackage) => void;
 }
 
-export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps> = ({ workPackage, projectId, onClose }) => {
+export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps> = ({ workPackage, projectId, onClose, onWorkPackageUpdated }) => {
   const [currentTab, setCurrentTab] = useState('overview');
+  
+  const [durationPopoverAnchor, setDurationPopoverAnchor] = useState<HTMLElement | null>(null);
+  const [timeSlotConflictModalOpen, setTimeSlotConflictModalOpen] = useState(false);
+  const [timeSlotConflicts, setTimeSlotConflicts] = useState<TimeSlotConflict[]>([]);
+  const [timeSlotFreeSlots, setTimeSlotFreeSlots] = useState<FreeSlot[]>([]);
+  const [timeSlotSummary, setTimeSlotSummary] = useState<WorkingHoursSummary | null>(null);
+  const [timeSlotIsDayBlocked, setTimeSlotIsDayBlocked] = useState(false);
+  const [pendingDurationUpdate, setPendingDurationUpdate] = useState<{ startTime: string; endTime: string; estimatedHours: number } | null>(null);
+  
+  const formatTimeDisplay = (startTime?: string, endTime?: string): string => {
+    if (startTime && endTime) {
+      return `${startTime} - ${endTime}`;
+    }
+    return '';
+  };
+
+  const handleSaveDuration = async (data: { startTime: string; endTime: string; estimatedHours: number }) => {
+    await openProjectService.updateWorkPackage(workPackage.wp_uuid || '', {
+      start_time: data.startTime,
+      end_time: data.endTime,
+      estimated_hours: data.estimatedHours,
+    });
+    if (onWorkPackageUpdated) {
+      onWorkPackageUpdated({
+        ...workPackage,
+        start_time: data.startTime,
+        end_time: data.endTime,
+        estimated_hours: data.estimatedHours,
+      } as WorkPackage);
+    }
+    setDurationPopoverAnchor(null);
+  };
+
+  const handleProceedAnyway = async () => {
+    if (pendingDurationUpdate) {
+      await handleSaveDuration(pendingDurationUpdate);
+      setPendingDurationUpdate(null);
+    }
+    setTimeSlotConflictModalOpen(false);
+  };
 
   const renderOverviewTab = () => (
     <Box>
@@ -96,20 +141,40 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
           Estimates and Progress
         </Typography>
         <Stack spacing={2.5}>
-          {/* Estimated Hours */}
-          {workPackage.estimated_hours !== null && workPackage.estimated_hours !== undefined && (
-            <Stack direction="row" alignItems="center" spacing={2}>
-              <AccessTimeIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="caption" color="text.secondary">
-                  Estimated Hours
+          {/* Estimated Hours / Time Range - Editable */}
+          <Stack 
+            direction="row" 
+            alignItems="center" 
+            spacing={2}
+            sx={{ 
+              cursor: 'pointer',
+              p: 1,
+              mx: -1,
+              borderRadius: 1,
+              '&:hover': { bgcolor: 'action.hover' },
+            }}
+            onClick={(e) => setDurationPopoverAnchor(e.currentTarget)}
+          >
+            <AccessTimeIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="caption" color="text.secondary">
+                Estimated Hours
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                <Typography variant="body2">
+                  {workPackage.estimated_hours ? `${workPackage.estimated_hours}h` : '-'}
                 </Typography>
-                <Typography variant="body2" sx={{ mt: 0.5 }}>
-                  {workPackage.estimated_hours}h
-                </Typography>
+                {(workPackage as any).start_time && (workPackage as any).end_time && (
+                  <Typography variant="caption" color="text.secondary">
+                    ({formatTimeDisplay((workPackage as any).start_time, (workPackage as any).end_time)})
+                  </Typography>
+                )}
+                <Tooltip title="Edit time range">
+                  <EditIcon sx={{ fontSize: 14, color: 'text.secondary', ml: 'auto' }} />
+                </Tooltip>
               </Box>
-            </Stack>
-          )}
+            </Box>
+          </Stack>
 
           {/* Remaining Hours */}
           {workPackage.remaining_hours !== null && workPackage.remaining_hours !== undefined && (
@@ -335,6 +400,54 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
         {currentTab === 'watchers' && renderWatchersTab()}
         {currentTab === 'files' && renderFilesTab()}
       </Box>
+
+      {/* Duration Time Range Popover */}
+      <DurationTimeRangePopover
+        anchorEl={durationPopoverAnchor}
+        onClose={() => setDurationPopoverAnchor(null)}
+        taskUuid={workPackage.wp_uuid || ''}
+        taskSubject={workPackage.subject}
+        assigneeUuid={workPackage.assigned_to_uuid}
+        startDate={workPackage.start_date}
+        dueDate={workPackage.due_date}
+        currentStartTime={(workPackage as any).start_time}
+        currentEndTime={(workPackage as any).end_time}
+        currentEstimatedHours={workPackage.estimated_hours}
+        projectUuid={workPackage.project_uuid}
+        onSave={handleSaveDuration}
+        onConflictsDetected={(conflicts, freeSlots, summary, pendingData) => {
+          setTimeSlotConflicts(conflicts);
+          setTimeSlotFreeSlots(freeSlots);
+          setTimeSlotSummary(summary);
+          setTimeSlotIsDayBlocked(freeSlots.length === 0 && conflicts.length > 0);
+          if (pendingData) {
+            setPendingDurationUpdate(pendingData);
+          }
+          setTimeSlotConflictModalOpen(true);
+        }}
+      />
+
+      {/* Time Slot Conflict Modal */}
+      <TimeSlotConflictModal
+        open={timeSlotConflictModalOpen}
+        onClose={() => {
+          setTimeSlotConflictModalOpen(false);
+          setPendingDurationUpdate(null);
+        }}
+        conflicts={timeSlotConflicts}
+        freeSlots={timeSlotFreeSlots}
+        summary={timeSlotSummary}
+        isDayBlocked={timeSlotIsDayBlocked}
+        date={workPackage.start_date || new Date().toISOString().split('T')[0]}
+        assigneeName={workPackage.assigned_to_name || 'Assignee'}
+        workPackageSubject={workPackage.subject}
+        onAssignAnyway={handleProceedAnyway}
+        onCancel={() => {
+          setTimeSlotConflictModalOpen(false);
+          setPendingDurationUpdate(null);
+        }}
+        mode="duration"
+      />
     </Box>
   );
 };
