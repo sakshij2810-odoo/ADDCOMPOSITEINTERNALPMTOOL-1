@@ -22,6 +22,11 @@ interface DeleteSyncInfo {
   taskListCount: number;
 }
 
+interface DeletionPreview {
+  work_package_groups_count: number;
+  tasks_count: number;
+}
+
 interface DeleteProjectConfirmationProps {
   open: boolean;
   onClose: () => void;
@@ -39,29 +44,41 @@ export const DeleteProjectConfirmation: React.FC<DeleteProjectConfirmationProps>
 }) => {
   const navigate = useNavigate();
   const [deleteSyncInfo, setDeleteSyncInfo] = useState<DeleteSyncInfo | null>(null);
+  const [deletionPreview, setDeletionPreview] = useState<DeletionPreview | null>(null);
   const [loadingDeleteInfo, setLoadingDeleteInfo] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open && project?.project_uuid) {
-      fetchSyncInfo();
+      fetchDeleteInfo();
     }
   }, [open, project?.project_uuid]);
 
-  const fetchSyncInfo = async () => {
+  const fetchDeleteInfo = async () => {
     if (!project?.project_uuid) return;
     
     setLoadingDeleteInfo(true);
     setError(null);
     try {
-      const response = await openProjectService.getProjectGoogleSyncInfo(project.project_uuid);
-      if (response.success) {
-        setDeleteSyncInfo(response.data);
+      const [syncResponse, previewResponse] = await Promise.all([
+        openProjectService.getProjectGoogleSyncInfo(project.project_uuid).catch(() => ({ success: false, data: null })),
+        openProjectService.getProjectDeletionPreview(project.project_uuid).catch(() => ({ success: false, data: null })),
+      ]);
+      
+      if (syncResponse.success) {
+        setDeleteSyncInfo(syncResponse.data);
+      }
+      if (previewResponse.success && previewResponse.data) {
+        setDeletionPreview({
+          work_package_groups_count: previewResponse.data.work_package_groups_count || 0,
+          tasks_count: previewResponse.data.tasks_count || 0,
+        });
       }
     } catch (err) {
-      console.error('Error fetching sync info:', err);
+      console.error('Error fetching delete info:', err);
       setDeleteSyncInfo(null);
+      setDeletionPreview(null);
     } finally {
       setLoadingDeleteInfo(false);
     }
@@ -70,6 +87,7 @@ export const DeleteProjectConfirmation: React.FC<DeleteProjectConfirmationProps>
   const handleClose = () => {
     if (!deleting) {
       setDeleteSyncInfo(null);
+      setDeletionPreview(null);
       setError(null);
       onClose();
     }
@@ -102,6 +120,9 @@ export const DeleteProjectConfirmation: React.FC<DeleteProjectConfirmationProps>
 
   if (!project) return null;
 
+  const hasItemsToDelete = deletionPreview && (deletionPreview.work_package_groups_count > 0 || deletionPreview.tasks_count > 0);
+  const hasGoogleResources = deleteSyncInfo && (deleteSyncInfo.hasChatSpace || deleteSyncInfo.taskListCount > 0);
+
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ color: 'error.main' }}>
@@ -122,32 +143,60 @@ export const DeleteProjectConfirmation: React.FC<DeleteProjectConfirmationProps>
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
             <CircularProgress size={24} />
           </Box>
-        ) : deleteSyncInfo && (deleteSyncInfo.hasChatSpace || deleteSyncInfo.taskListCount > 0) ? (
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-              This will also delete the following Google resources:
-            </Typography>
-            <Box component="ul" sx={{ m: 0, pl: 2 }}>
-              {deleteSyncInfo.hasChatSpace && (
-                <li>
-                  <Typography variant="body2">
-                    Google Chat Space: <strong>{deleteSyncInfo.chatSpaceName || 'Linked Space'}</strong>
-                  </Typography>
-                </li>
-              )}
-              {deleteSyncInfo.taskListCount > 0 && (
-                <li>
-                  <Typography variant="body2">
-                    <strong>{deleteSyncInfo.taskListCount}</strong> Google Task List{deleteSyncInfo.taskListCount > 1 ? 's' : ''} (one per member)
-                  </Typography>
-                </li>
-              )}
-            </Box>
-          </Alert>
-        ) : null}
+        ) : (
+          <>
+            {hasItemsToDelete && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+                  The following items will also be deleted:
+                </Typography>
+                <Box component="ul" sx={{ m: 0, pl: 2 }}>
+                  {deletionPreview.work_package_groups_count > 0 && (
+                    <li>
+                      <Typography variant="body2">
+                        <strong>{deletionPreview.work_package_groups_count}</strong> work package{deletionPreview.work_package_groups_count > 1 ? 's' : ''}
+                      </Typography>
+                    </li>
+                  )}
+                  {deletionPreview.tasks_count > 0 && (
+                    <li>
+                      <Typography variant="body2">
+                        <strong>{deletionPreview.tasks_count}</strong> task{deletionPreview.tasks_count > 1 ? 's' : ''}
+                      </Typography>
+                    </li>
+                  )}
+                </Box>
+              </Alert>
+            )}
+
+            {hasGoogleResources && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
+                  The following Google resources will also be deleted:
+                </Typography>
+                <Box component="ul" sx={{ m: 0, pl: 2 }}>
+                  {deleteSyncInfo.hasChatSpace && (
+                    <li>
+                      <Typography variant="body2">
+                        Google Chat Space: <strong>{deleteSyncInfo.chatSpaceName || 'Linked Space'}</strong>
+                      </Typography>
+                    </li>
+                  )}
+                  {deleteSyncInfo.taskListCount > 0 && (
+                    <li>
+                      <Typography variant="body2">
+                        <strong>{deleteSyncInfo.taskListCount}</strong> Google Task List{deleteSyncInfo.taskListCount > 1 ? 's' : ''} (one per member)
+                      </Typography>
+                    </li>
+                  )}
+                </Box>
+              </Alert>
+            )}
+          </>
+        )}
 
         <Typography variant="body2" color="text.secondary">
-          All work packages, members, budgets, and associated data will be permanently removed.
+          All work packages, tasks, members, budgets, time entries, and associated data will be permanently removed.
         </Typography>
       </DialogContent>
       <DialogActions>
@@ -158,7 +207,7 @@ export const DeleteProjectConfirmation: React.FC<DeleteProjectConfirmationProps>
           variant="contained"
           color="error"
           onClick={handleConfirmDelete}
-          disabled={deleting}
+          disabled={deleting || loadingDeleteInfo}
           startIcon={deleting ? <CircularProgress size={16} /> : <DeleteIcon />}
         >
           {deleting ? 'Deleting...' : 'Yes, Delete Project'}

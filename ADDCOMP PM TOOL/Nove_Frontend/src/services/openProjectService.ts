@@ -524,6 +524,25 @@ class OpenProjectService {
     return response.data;
   }
 
+  async getWorkPackageGroupDeletionPreview(groupUuid: string): Promise<ApiResponse<{
+    group_uuid: string;
+    group_name: string;
+    tasks_count: number;
+  }>> {
+    const response = await this.api.get(`/work-package-groups/${groupUuid}/deletion-preview`);
+    return response.data;
+  }
+
+  async getProjectDeletionPreview(projectUuid: string): Promise<ApiResponse<{
+    project_uuid: string;
+    project_name: string;
+    work_package_groups_count: number;
+    tasks_count: number;
+  }>> {
+    const response = await this.api.get(`/projects/${projectUuid}/deletion-preview`);
+    return response.data;
+  }
+
   async getWorkPackageGroupTasks(groupUuid: string): Promise<ApiResponse<WorkPackage[]>> {
     const response = await this.api.get(`/work-package-groups/${groupUuid}/tasks`);
     return response.data;
