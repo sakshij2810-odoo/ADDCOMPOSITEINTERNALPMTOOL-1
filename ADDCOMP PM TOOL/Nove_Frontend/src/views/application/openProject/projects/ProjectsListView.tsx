@@ -48,6 +48,7 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import { formatDate } from 'src/helpers';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
 import { ProjectStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
+import { ViewSwitcher } from 'src/components/openproject';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Status' },
@@ -625,13 +626,16 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
           { name: config.breadcrumb },
         ]}
         action={
-          <Button
-            variant="contained"
-            startIcon={<Iconify icon="mingcute:add-line" />}
-            onClick={handleCreateProject}
-          >
-            New Project
-          </Button>
+          <Stack direction="row" spacing={2} alignItems="center">
+            <ViewSwitcher currentView="list" />
+            <Button
+              variant="contained"
+              startIcon={<Iconify icon="mingcute:add-line" />}
+              onClick={handleCreateProject}
+            >
+              New Project
+            </Button>
+          </Stack>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
       />
