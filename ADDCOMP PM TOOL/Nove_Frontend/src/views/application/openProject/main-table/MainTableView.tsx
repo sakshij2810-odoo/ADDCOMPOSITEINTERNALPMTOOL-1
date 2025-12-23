@@ -542,53 +542,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     return `${hours}h`;
   };
 
-  // Handle duration update - handles Projects, Work Package Groups, and Tasks
+  // Legacy duration update function - now replaced by DurationTimeRangePopover
+  // Kept for backward compatibility, but the popover handles duration updates with time range
   const handleUpdateDuration = async () => {
-    if (!selectedTask) return;
-    try {
-      // Detect entity type similar to handleUpdateOwner
-      const projectUuid = (selectedTask as any).project_uuid;
-      const groupUuid = (selectedTask as any).group_uuid;
-      const wpUuid = (selectedTask as any).wp_uuid;
-      
-      // Check if this is a Project (has project_uuid but no group_uuid or wp_uuid)
-      const isProject = projectUuid && !groupUuid && !wpUuid;
-      
-      const hours = parseDurationToHours(durationValue);
-      
-      if (isProject) {
-        // Projects don't typically have estimated_hours, but we can store duration
-        // For now, log and refresh - the timeline/dates are more relevant for projects
-        console.log('Duration update for project - using timeline dates instead');
-        const projectsResponse = await openProjectService.getProjects({ limit: 500, offset: 0 });
-        if (projectsResponse.success && projectsResponse.data) {
-          setProjects(projectsResponse.data);
-        }
-      } else if (groupUuid) {
-        // This is a Work Package Group - use updateWorkPackageGroup API
-        await openProjectService.updateWorkPackageGroup(groupUuid, {
-          name: (selectedTask as any).name,
-        });
-        // Refresh work package groups
-        const wpGroupsResponse = await openProjectService.getWorkPackageGroups();
-        if (wpGroupsResponse.success && wpGroupsResponse.data) {
-          setWorkPackageGroups(wpGroupsResponse.data);
-        }
-      } else {
-        // This is a Task - use updateWorkPackage API
-        const taskUuid = wpUuid || (selectedTask as any).uuid;
-        await openProjectService.updateWorkPackage(taskUuid, {
-          estimated_hours: hours ?? undefined,
-        });
-        // Refresh work packages
-        const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
-        if (wpResponse.success && wpResponse.data) {
-          setWorkPackages(wpResponse.data);
-        }
-      }
-    } catch (err) {
-      console.error('Error updating duration:', err);
-    }
+    // Duration updates are now handled by DurationTimeRangePopover with time range support
+    // This function is kept for backward compatibility
     setDurationPopoverAnchor(null);
     setSelectedTask(null);
   };

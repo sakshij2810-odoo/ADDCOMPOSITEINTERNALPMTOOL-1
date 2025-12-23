@@ -443,6 +443,8 @@ class OpenProjectService {
       parent_id: number;
       start_date: string;
       due_date: string;
+      start_time: string;
+      end_time: string;
       estimated_hours: number;
       remaining_hours: number;
       done_ratio: number;

@@ -68,8 +68,8 @@ export const DurationTimeRangePopover: React.FC<DurationTimeRangePopoverProps> =
   onSave,
   onConflictsDetected,
 }) => {
-  const { mode } = useTheme();
-  const isDark = mode === 'dark';
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   const [startTime, setStartTime] = useState<dayjs.Dayjs | null>(null);
   const [endTime, setEndTime] = useState<dayjs.Dayjs | null>(null);
