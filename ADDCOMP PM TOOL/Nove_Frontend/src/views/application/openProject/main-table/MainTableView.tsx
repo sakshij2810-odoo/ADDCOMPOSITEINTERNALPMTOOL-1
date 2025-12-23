@@ -1077,9 +1077,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       if (selectedEntityType === 'project') {
         // This is a Project - use updateProject API (projects use status string not status_id)
         const projectUuid = (selectedTask as any).project_uuid;
-        const statusMap: Record<string, 'active' | 'inactive' | 'archived'> = {
+        const statusMap: Record<string, 'active' | 'on_hold' | 'archived'> = {
           'Active': 'active',
-          'Inactive': 'inactive',
+          'On Hold': 'on_hold',
           'Archived': 'archived',
         };
         await openProjectService.updateProject(projectUuid, {
