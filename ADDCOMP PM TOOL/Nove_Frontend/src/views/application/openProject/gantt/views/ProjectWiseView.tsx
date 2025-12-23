@@ -141,6 +141,10 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
   
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+
+  const leftPanelScrollRef = useRef<HTMLDivElement>(null);
+  const rightPanelScrollRef = useRef<HTMLDivElement>(null);
+  const isScrollingSyncedRef = useRef(false);
   
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('month');
   const [baseDate, setBaseDate] = useState<Date>(() => new Date());
@@ -726,6 +730,28 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
     });
   };
 
+  const handleLeftPanelScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    if (isScrollingSyncedRef.current) return;
+    isScrollingSyncedRef.current = true;
+    if (rightPanelScrollRef.current) {
+      rightPanelScrollRef.current.scrollTop = e.currentTarget.scrollTop;
+    }
+    requestAnimationFrame(() => {
+      isScrollingSyncedRef.current = false;
+    });
+  }, []);
+
+  const handleRightPanelScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    if (isScrollingSyncedRef.current) return;
+    isScrollingSyncedRef.current = true;
+    if (leftPanelScrollRef.current) {
+      leftPanelScrollRef.current.scrollTop = e.currentTarget.scrollTop;
+    }
+    requestAnimationFrame(() => {
+      isScrollingSyncedRef.current = false;
+    });
+  }, []);
+
   const handleBarClick = (wp: WorkPackage) => {
     setSelectedWP(wp);
     setDetailsDrawerOpen(true);
@@ -861,7 +887,11 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
             </Typography>
           </Box>
 
-          <Box sx={{ overflowY: 'auto', maxHeight: 600 }}>
+          <Box 
+            ref={leftPanelScrollRef}
+            onScroll={handleLeftPanelScroll}
+            sx={{ overflowY: 'auto', maxHeight: 600 }}
+          >
             {projectsData.map((projectData) => {
               const projectUuid = projectData.project.project_uuid || '';
               const isProjectExpanded = expandedProjects.has(projectUuid);
@@ -1152,7 +1182,11 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
               ))}
             </Box>
 
-            <Box sx={{ maxHeight: 600, overflowY: 'auto' }}>
+            <Box 
+              ref={rightPanelScrollRef}
+              onScroll={handleRightPanelScroll}
+              sx={{ maxHeight: 600, overflowY: 'auto' }}
+            >
               {projectsData.map((projectData) => {
                 const projectUuid = projectData.project.project_uuid || '';
                 const isProjectExpanded = expandedProjects.has(projectUuid);
