@@ -220,9 +220,10 @@ router.post('/', authenticateToken, async (req, res) => {
     const insertQuery = `
       INSERT INTO op_work_package_groups (
         project_id, name, description, status, start_date, due_date,
-        position, color, created_by_uuid, modified_by_uuid, created_by_name, modified_by_name
+        position, color, created_by_uuid, modified_by_uuid, created_by_name, modified_by_name,
+        assigned_to_uuid
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
       RETURNING *
     `;
 
@@ -238,7 +239,8 @@ router.post('/', authenticateToken, async (req, res) => {
       user_uuid,
       user_uuid,
       user_name,
-      user_name
+      user_name,
+      user_uuid  // Default assigned_to_uuid to current user
     ]);
 
     const group = formatGroupDates(result.rows[0]);
