@@ -703,11 +703,10 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     });
     
     // Auto-determine status based on assignee if no status provided
-    // Since owner defaults to creator, we always have an assignee
+    // Only set "Assigned" if an explicit assignee is provided, otherwise default to "Not Assigned"
     let finalStatusId = status_id;
-    const effectiveAssignee = assigned_to_uuid || user_uuid;
     if (!status_id) {
-      const statusName = effectiveAssignee ? 'Assigned' : 'Not Assigned';
+      const statusName = assigned_to_uuid ? 'Assigned' : 'Not Assigned';
       const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', [statusName]);
       if (statusResult.rows.length > 0) {
         finalStatusId = statusResult.rows[0].id;
@@ -746,7 +745,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       type_id || null,
       finalStatusId || null,
       priority_id || null,
-      assigned_to_uuid || user_uuid,  // Default to creator if no assignee specified
+      assigned_to_uuid || null,  // Only set owner if explicitly provided
       parent_id || null,
       finalWorkPackageGroupId,
       normalizedStartDate,
