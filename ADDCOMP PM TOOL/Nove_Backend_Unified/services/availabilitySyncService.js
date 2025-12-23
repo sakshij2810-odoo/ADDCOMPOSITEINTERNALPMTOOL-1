@@ -555,10 +555,26 @@ class AvailabilitySyncService {
     
     let effectiveWorkStart = workingHoursStart;
     let effectiveWorkEnd = workingHoursEnd;
+    let isDayEnabled = true;
     
     if (userWorkingHours && userWorkingHours[dayName]) {
-      effectiveWorkStart = userWorkingHours[dayName].start || workingHoursStart;
-      effectiveWorkEnd = userWorkingHours[dayName].end || workingHoursEnd;
+      const dayConfig = userWorkingHours[dayName];
+      // Handle periods-based structure: {enabled: true, periods: [{start, end, location}]}
+      if (dayConfig.periods && Array.isArray(dayConfig.periods) && dayConfig.periods.length > 0) {
+        isDayEnabled = dayConfig.enabled !== false;
+        if (isDayEnabled) {
+          // Use first period's start and last period's end for overall working hours
+          effectiveWorkStart = dayConfig.periods[0].start || workingHoursStart;
+          effectiveWorkEnd = dayConfig.periods[dayConfig.periods.length - 1].end || workingHoursEnd;
+        }
+      } else if (dayConfig.start && dayConfig.end) {
+        // Fallback for simple {start, end} structure
+        effectiveWorkStart = dayConfig.start || workingHoursStart;
+        effectiveWorkEnd = dayConfig.end || workingHoursEnd;
+      } else {
+        // Day has no periods or is disabled
+        isDayEnabled = dayConfig.enabled !== false;
+      }
     }
     
     // Check if requested time is outside working hours
@@ -697,7 +713,15 @@ class AvailabilitySyncService {
     const [workStartH, workStartM] = effectiveWorkStart.split(':').map(Number);
     const [workEndH, workEndM] = effectiveWorkEnd.split(':').map(Number);
     const totalWorkingHours = (workEndH + workEndM/60) - (workStartH + workStartM/60);
-    const availableHours = isDayBlocked ? 0 : Math.max(0, totalWorkingHours - totalScheduledHours);
+    
+    // Calculate available hours from free slots (more accurate than simple subtraction)
+    let availableHoursFromSlots = 0;
+    if (!isDayBlocked && freeSlots.length > 0) {
+      for (const slot of freeSlots) {
+        availableHoursFromSlots += parseFloat(slot.durationHours || 0);
+      }
+    }
+    const availableHours = isDayBlocked ? 0 : availableHoursFromSlots;
     
     return {
       hasConflicts: conflicts.some(c => c.type === 'time_overlap' || c.type === 'full_day_task'),

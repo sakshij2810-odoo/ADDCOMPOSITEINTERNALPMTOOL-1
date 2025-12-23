@@ -268,15 +268,17 @@ export const TimeSlotConflictModal: React.FC<TimeSlotConflictModalProps> = ({
         <Button onClick={onCancel} disabled={actionLoading} color="inherit">
           Cancel
         </Button>
-        <Button
-          onClick={handleAssignAnyway}
-          disabled={actionLoading}
-          variant="outlined"
-          color="warning"
-          startIcon={actionLoading ? <CircularProgress size={16} /> : null}
-        >
-          {actionLabel}
-        </Button>
+        {mode === 'assignment' && (
+          <Button
+            onClick={handleAssignAnyway}
+            disabled={actionLoading}
+            variant="outlined"
+            color="warning"
+            startIcon={actionLoading ? <CircularProgress size={16} /> : null}
+          >
+            {actionLabel}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );
