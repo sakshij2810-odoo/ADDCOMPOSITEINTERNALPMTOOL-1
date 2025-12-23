@@ -185,7 +185,7 @@ router.post('/', authenticateToken, async (req, res) => {
     project_uuid,
     name,
     description,
-    status = 'open',
+    status = 'On Track',
     start_date,
     due_date,
     position,
