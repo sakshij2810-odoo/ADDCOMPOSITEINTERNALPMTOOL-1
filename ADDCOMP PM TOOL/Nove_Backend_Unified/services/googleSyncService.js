@@ -141,6 +141,16 @@ class GoogleSyncService {
             console.error('⚠️ [GOOGLE SYNC] Failed to update Google Task:', taskError.message);
             results.googleTask = { error: taskError.message };
           }
+        } else if (workPackage.assigned_to_uuid) {
+          // No Google Task exists yet but task now has an assignee - create new Google Task
+          console.log('📋 [GOOGLE SYNC] Task has assignee but no Google Task ID, creating new Google Task');
+          try {
+            const taskResult = await this.createGoogleTask(auth, workPackage, user);
+            results.googleTask = taskResult;
+          } catch (taskError) {
+            console.error('⚠️ [GOOGLE SYNC] Failed to create Google Task on update:', taskError.message);
+            results.googleTask = { error: taskError.message };
+          }
         }
 
         if (workPackage.google_calendar_event_id && workPackage.due_date) {

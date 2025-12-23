@@ -892,9 +892,11 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
       
       // Auto-add assignee to project members if not already a member
       if (assigned_to_uuid) {
-        const wpResult = await pool.query('SELECT project_id FROM op_work_packages WHERE wp_uuid = $1', [wp_uuid]);
+        const wpResult = await pool.query('SELECT project_id, status_id FROM op_work_packages WHERE wp_uuid = $1', [wp_uuid]);
         if (wpResult.rows.length > 0) {
           const project_id = wpResult.rows[0].project_id;
+          const currentStatusId = wpResult.rows[0].status_id;
+          
           const existingMember = await pool.query(
             'SELECT id FROM op_members WHERE project_id = $1 AND user_uuid = $2',
             [project_id, assigned_to_uuid]
@@ -905,6 +907,21 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
               [project_id, assigned_to_uuid]
             );
             console.log(`✅ [WORK PACKAGES] Auto-added assignee ${assigned_to_uuid} to project members`);
+          }
+          
+          // Auto-change status to "Assigned" if no status was explicitly provided in the update
+          // and the current status is "Not Assigned"
+          if (effectiveStatusId === undefined) {
+            const notAssignedStatus = await pool.query('SELECT id FROM op_statuses WHERE LOWER(name) = $1', ['not assigned']);
+            if (notAssignedStatus.rows.length > 0 && currentStatusId === notAssignedStatus.rows[0].id) {
+              const assignedStatus = await pool.query('SELECT id FROM op_statuses WHERE LOWER(name) = $1', ['assigned']);
+              if (assignedStatus.rows.length > 0) {
+                updates.push(`status_id = $${paramIndex}`);
+                params.push(assignedStatus.rows[0].id);
+                paramIndex++;
+                console.log(`📋 [WORK PACKAGES] Auto-changed status from "Not Assigned" to "Assigned"`);
+              }
+            }
           }
         }
       }
