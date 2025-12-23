@@ -108,6 +108,7 @@ class GoogleSyncService {
       };
 
       if (operation === 'create') {
+        // Create Google Task only (not Calendar Event - tasks should appear in Google Tasks, not as Calendar events)
         try {
           const taskResult = await this.createGoogleTask(auth, workPackage, user);
           results.googleTask = taskResult;
@@ -116,15 +117,8 @@ class GoogleSyncService {
           results.googleTask = { error: taskError.message };
         }
 
-        if (workPackage.due_date) {
-          try {
-            const calendarResult = await this.createCalendarEvent(auth, workPackage);
-            results.calendarEvent = calendarResult;
-          } catch (calError) {
-            console.error('⚠️ [GOOGLE SYNC] Failed to create Calendar Event:', calError.message);
-            results.calendarEvent = { error: calError.message };
-          }
-        }
+        // Note: Calendar events are NOT created for work packages/tasks
+        // Tasks sync to Google Tasks which shows in Calendar's "Tasks" view
 
         if (workPackage.google_chat_space_id) {
           const chatResult = await this.notifyGoogleChat(workPackage, 'created', user, auth);
@@ -153,23 +147,8 @@ class GoogleSyncService {
           }
         }
 
-        if (workPackage.google_calendar_event_id && workPackage.due_date) {
-          try {
-            const calendarResult = await this.updateCalendarEvent(auth, workPackage);
-            results.calendarEvent = calendarResult;
-          } catch (calError) {
-            console.error('⚠️ [GOOGLE SYNC] Failed to update Calendar Event:', calError.message);
-            results.calendarEvent = { error: calError.message };
-          }
-        } else if (!workPackage.google_calendar_event_id && workPackage.due_date) {
-          try {
-            const calendarResult = await this.createCalendarEvent(auth, workPackage);
-            results.calendarEvent = calendarResult;
-          } catch (calError) {
-            console.error('⚠️ [GOOGLE SYNC] Failed to create Calendar Event:', calError.message);
-            results.calendarEvent = { error: calError.message };
-          }
-        }
+        // Note: Calendar events are NOT created/updated for work packages/tasks
+        // Tasks sync to Google Tasks which shows in Calendar's "Tasks" view
 
         if (workPackage.google_chat_space_id) {
           const chatResult = await this.notifyGoogleChat(workPackage, 'updated', user, auth);
