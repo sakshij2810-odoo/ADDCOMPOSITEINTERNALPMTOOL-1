@@ -2779,9 +2779,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         wpColor: colorFamily.workPackage,
         taskColor: colorFamily.task,
         taskTextColor: colorFamily.taskText,
-        wpGroups: Array.from(wpGroupMap.entries()).map(([id, data]) => ({
-          id,
+        wpGroups: Array.from(wpGroupMap.entries()).map(([groupUuidKey, data]) => ({
           ...data.group, // Spread all group fields (group_uuid, status, priority, etc.)
+          groupUuidKey, // Store the map key (group_uuid) explicitly to avoid being overwritten by numeric id
           name: data.group?.name || 'Ungrouped',
           tasks: data.tasks,
           projectName: (project as any).name,
@@ -2845,8 +2845,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           wpColor: p.wpColor, 
           taskColor: p.taskColor, 
           projectName: p.name,
-          uniqueId: `${p.uuid}:${g.id}`,
-          originalGroupId: g.id,
+          uniqueId: `${p.uuid}:${g.groupUuidKey || g.group_uuid}`,
+          originalGroupId: g.groupUuidKey || g.group_uuid,
         }))
       );
 
@@ -2855,14 +2855,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           {renderUniversalColumnHeader('workpackage', '#0073ea')}
           {allWpGroups.map((wpGroup: any, wpGroupIdx: number) => {
             const uniqueWpGroupId = wpGroup.uniqueId;
-            const originalGroupId = wpGroup.originalGroupId || wpGroup.id;
+            const originalGroupId = wpGroup.originalGroupId || wpGroup.groupUuidKey || wpGroup.group_uuid;
             const isGroupExpanded = expandedWorkPackages.has(uniqueWpGroupId);
             const taskCount = wpGroup.tasks.length;
             const isLastGroup = wpGroupIdx === allWpGroups.length - 1;
             
             const groupData = {
               uuid: uniqueWpGroupId,
-              group_uuid: wpGroup.group_uuid || wpGroup.uuid || originalGroupId,
+              group_uuid: wpGroup.groupUuidKey || wpGroup.group_uuid || wpGroup.uuid || originalGroupId,
               project_uuid: wpGroup.projectUuid,
               name: wpGroup.name || 'Ungrouped',
               subject: wpGroup.name || 'Ungrouped',
@@ -2967,14 +2967,14 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 {renderUniversalColumnHeader('workpackage', project.wpColor)}
                 
                 {project.wpGroups.map((wpGroup: any, wpGroupIdx: number) => {
-                  const wpGroupId = wpGroup.id || `group-${wpGroupIdx}`;
+                  const wpGroupId = wpGroup.groupUuidKey || wpGroup.group_uuid || `group-${wpGroupIdx}`;
                   const isGroupExpanded = expandedWorkPackages.has(wpGroupId);
                   const taskCount = wpGroup.tasks.length;
                   const isLastGroup = wpGroupIdx === project.wpGroups.length - 1;
                   
                   const groupData = {
                     uuid: wpGroupId,
-                    group_uuid: wpGroup.group_uuid || wpGroup.uuid || wpGroupId,
+                    group_uuid: wpGroup.groupUuidKey || wpGroup.group_uuid || wpGroup.uuid || wpGroupId,
                     project_uuid: project.uuid,
                     name: wpGroup.name || 'Ungrouped',
                     subject: wpGroup.name || 'Ungrouped',

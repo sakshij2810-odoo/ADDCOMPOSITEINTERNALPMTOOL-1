@@ -420,13 +420,17 @@ class OpenProjectService {
       priority_id?: number;
       assigned_to_uuid?: string;
       parent_id?: number;
+      work_package_group_uuid?: string;
       start_date?: string;
       due_date?: string;
+      start_time?: string;
+      end_time?: string;
       estimated_hours?: number;
       remaining_hours?: number;
       done_ratio?: number;
     }
   ): Promise<ApiResponse<WorkPackage>> {
+    console.log('[openProjectService] Creating work package with data:', data);
     const response = await this.api.post(`/projects/${projectUuid}/work-packages`, data);
     return response.data;
   }
