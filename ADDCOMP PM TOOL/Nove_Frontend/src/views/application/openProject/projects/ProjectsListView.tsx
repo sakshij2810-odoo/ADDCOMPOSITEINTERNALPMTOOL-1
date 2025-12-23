@@ -48,7 +48,33 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import { formatDate } from 'src/helpers';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
 import { ProjectStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
-import { ViewSwitcher } from 'src/components/openproject';
+import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues } from 'src/components/openproject';
+
+const PROJECTS_FILTERS: FilterGroup[] = [
+  {
+    id: 'status',
+    label: 'Status',
+    type: 'select',
+    quickFilter: true,
+    options: [
+      { value: 'all', label: 'All Status' },
+      { value: 'active', label: 'Active' },
+      { value: 'on_hold', label: 'On Hold' },
+      { value: 'archived', label: 'Archived' },
+    ],
+    defaultValue: 'all',
+  },
+  {
+    id: 'createdDate',
+    label: 'Created Date',
+    type: 'daterange',
+  },
+  {
+    id: 'dueDate',
+    label: 'Due Date',
+    type: 'daterange',
+  },
+];
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Status' },
@@ -100,6 +126,11 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
   const [togglingFavourite, setTogglingFavourite] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
+  const [filterValues, setFilterValues] = useState<FilterValues>({
+    status: 'all',
+    createdDate: { start: null, end: null },
+    dueDate: { start: null, end: null },
+  });
   const isInitialMount = useRef(true);
   const hasCompletedInitialFetch = useRef(false);
 
@@ -638,6 +669,18 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
           </Stack>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
+      />
+
+      <FilterPanel
+        filters={PROJECTS_FILTERS}
+        values={filterValues}
+        onChange={setFilterValues}
+        showSearch={true}
+        searchPlaceholder="Search projects..."
+        searchValue={otherCustomStateProperties.search}
+        onSearchChange={(value) => setOtherCustomStateProperties('search', value)}
+        onRefresh={fetchProjects}
+        loading={loading}
       />
 
       {error && (

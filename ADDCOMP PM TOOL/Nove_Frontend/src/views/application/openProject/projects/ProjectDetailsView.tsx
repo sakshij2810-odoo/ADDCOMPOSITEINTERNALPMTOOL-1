@@ -259,37 +259,7 @@ export const ProjectDetailsView: React.FC = () => {
             active={activeTab === 'tasks'}
             onClick={() => navigate(`/openProjects/${uuid}/tasks`)}
           />
-          <NavTab
-            icon={<GanttIcon />}
-            label="Gantt"
-            active={activeTab === 'gantt'}
-            onClick={() => navigate(`/openProjects/${uuid}/gantt`)}
-          />
-          <NavTab
-            icon={<BoardIcon />}
-            label="Board"
-            active={activeTab === 'board'}
-            onClick={() => navigate(`/openProjects/${uuid}/board`)}
-          />
 
-          <NavTab
-            icon={<MeetingsIcon />}
-            label="Meetings"
-            active={activeTab === 'meetings'}
-            onClick={() => navigate(`/openProjects/${uuid}/meetings`)}
-          />
-          <NavTab
-            icon={<NewsIcon />}
-            label="News"
-            active={activeTab === 'news'}
-            onClick={() => navigate(`/openProjects/${uuid}/news`)}
-          />
-          <NavTab
-            icon={<WikiIcon />}
-            label="Wiki"
-            active={activeTab === 'wiki'}
-            onClick={() => navigate(`/openProjects/${uuid}/wiki`)}
-          />
           <NavTab
             icon={<MembersIcon />}
             label="Members"
@@ -311,12 +281,7 @@ export const ProjectDetailsView: React.FC = () => {
       )}
       {activeTab === 'workpackagegroups' && <WorkPackageGroupsTab project={project} />}
       {activeTab === 'tasks' && <WorkPackagesTab project={project} />}
-      {activeTab === 'gantt' && <GanttTab project={project} />}
-      {activeTab === 'board' && <BoardTab project={project} />}
 
-      {activeTab === 'meetings' && <MeetingsTab project={project} />}
-      {activeTab === 'news' && <NewsTab project={project} />}
-      {activeTab === 'wiki' && <WikiTab project={project} />}
       {activeTab === 'members' && <ProjectMembersTab project={project} onRefresh={fetchProject} />}
       {activeTab === 'settings' && (
         <ProjectSettingsTab project={project} onRefresh={fetchProject} />

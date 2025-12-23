@@ -72,8 +72,47 @@ import { TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary,
 import { DeleteProjectConfirmation } from 'src/views/application/openProject/projects/components/DeleteProjectConfirmation';
 import { DeleteWorkPackageGroupConfirmation } from 'src/views/application/openProject/projects/components/DeleteWorkPackageGroupConfirmation';
 import { DeleteTaskConfirmation } from 'src/views/application/openProject/projects/components/DeleteTaskConfirmation';
-import { ViewSwitcher } from 'src/components/openproject';
+import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues } from 'src/components/openproject';
 import '@vibe/core/tokens';
+
+const TREE_FILTERS: FilterGroup[] = [
+  {
+    id: 'status',
+    label: 'Status',
+    type: 'select',
+    quickFilter: true,
+    options: [
+      { value: 'all', label: 'All Status' },
+      { value: 'active', label: 'Active' },
+      { value: 'on_hold', label: 'On Hold' },
+      { value: 'archived', label: 'Archived' },
+    ],
+    defaultValue: 'all',
+  },
+  {
+    id: 'priority',
+    label: 'Priority',
+    type: 'multiselect',
+    quickFilter: true,
+    options: [
+      { value: 'low', label: 'Low' },
+      { value: 'normal', label: 'Normal' },
+      { value: 'high', label: 'High' },
+      { value: 'urgent', label: 'Urgent' },
+    ],
+  },
+  {
+    id: 'assignee',
+    label: 'Assignee',
+    type: 'multiselect',
+    options: [],
+  },
+  {
+    id: 'dateRange',
+    label: 'Date Range',
+    type: 'daterange',
+  },
+];
 
 type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
 type EntityLevel = 'project' | 'workpackage' | 'task';
@@ -141,6 +180,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [searchQuery, setSearchQuery] = useState('');
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('project');
   const [groupByAnchor, setGroupByAnchor] = useState<null | HTMLElement>(null);
+  const [filterValues, setFilterValues] = useState<FilterValues>({
+    status: 'all',
+    priority: [],
+    assignee: [],
+    dateRange: { start: null, end: null },
+  });
   
   // Inline add task/work package/project state
   const [addingTaskInGroup, setAddingTaskInGroup] = useState<string | null>(null);
@@ -3236,6 +3281,18 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Stack>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
+      />
+
+      <FilterPanel
+        filters={TREE_FILTERS}
+        values={filterValues}
+        onChange={setFilterValues}
+        showSearch={true}
+        searchPlaceholder="Search projects, work packages, tasks..."
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        onRefresh={fetchData}
+        loading={loading}
       />
 
       <Card>
