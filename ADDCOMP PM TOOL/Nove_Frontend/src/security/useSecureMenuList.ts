@@ -18,7 +18,7 @@ export const useSecureMenuList = () => {
     
     const filtered = accessibleModules.filter((mod) => {
       const showModule = mod.show_module;
-      const passes = showModule === 1 || String(showModule) === '1' || showModule === true;
+      const passes = showModule === 1 || String(showModule) === '1' || Boolean(showModule) === true;
       if (!passes) {
         console.log('🔐 [SECURE MENU] Module filtered out (show_module):', mod.module_key, 'show_module:', mod.show_module, 'type:', typeof mod.show_module);
       }

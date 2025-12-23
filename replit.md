@@ -52,16 +52,32 @@ Assignee dropdowns in work packages **must show only project members**, not all 
 - Popovers (WorkpackageAssigneePopover) require `projectUuid` prop for correct filtering
 - Cache is invalidated after successful assignment to reflect newly added members
 
-#### Availability-Aware Task Assignment (NEW)
+#### Availability-Aware Task Assignment (CRITICAL)
 
-The system now includes availability checking before task assignment:
-- **WorkpackageAssigneePopover** checks conflicts before assignment via `checkAvailability` prop
-- Pass `startDate`, `dueDate`, `wpId`, `projectId`, `wpSubject` for full conflict detection
-- Shows `AssignmentConflictModal` when conflicts are detected (weekends, holidays, leave)
-- Users can "Assign Anyway" (force), "Request Approval", or "Cancel"
-- Backend APIs: `/api/v1/availability`, `/api/v1/approval-workflow`, `/api/v1/notification-events`
-- Frontend components: `AvailabilityBadge`, `AssignmentConflictModal` in `src/components/availability/`
-- Database tables: `op_availability_windows`, `op_public_holidays`, `op_assignment_rules`, `op_assignment_approval_requests`, `op_notification_events`, `op_calendar_sync_tokens`, `op_user_calendar_settings`
+The system includes dual-level availability checking before task assignment. **IMPORTANT**: Availability checking applies ONLY to Tasks (not Projects or Work Packages).
+
+**Props for WorkpackageAssigneePopover**:
+- `startDate`, `dueDate` - Date range for conflict detection
+- `startTime`, `endTime` - Time slots for hourly conflict detection (optional)
+- `wpId`, `projectId`, `wpSubject` - Context for approval workflow
+- `isTask={true}` - MUST be set for Tasks; defaults to true but explicitly pass for clarity
+- `checkAvailability` - Enable/disable checking (default: true)
+
+**Dual-Level Conflict Checking Order**:
+1. **Time Slot Conflicts (checked first)**: Hourly overlaps, full day blocks, outside working hours
+   - Shows `TimeSlotConflictModal` with free slots and working hours summary
+2. **Day-Level Conflicts (checked second)**: Weekends, holidays, leave
+   - Shows `AssignmentConflictModal` with conflict reasons
+
+**Views with Consistent Availability Checking**:
+- `EmbeddedTasksTable.tsx` - Inline task table with assignee popover (isTask=true)
+- `WorkPackagesTab.tsx` - Work packages list (isTask=true for tasks)
+- `GanttTab.tsx` - Gantt chart with bulk assignment dialog (time slot + day-level checking)
+- `MainTableView.tsx` - Main hierarchical view (isTask prop based on hierarchy level)
+
+**Backend APIs**: `/api/v1/availability/check-time-slot-conflicts`, `/api/v1/availability`, `/api/v1/approval-workflow`
+**Frontend components**: `TimeSlotConflictModal`, `AssignmentConflictModal`, `AvailabilityBadge` in `src/components/availability/`
+**Database tables**: `op_availability_windows`, `op_public_holidays`, `op_assignment_rules`, `op_assignment_approval_requests`, `op_notification_events`
 
 #### Time-Based Task Scheduling (NEW)
 

@@ -862,8 +862,12 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
             projectUuid={row.project_uuid || project?.project_uuid || ''}
             startDate={row.start_date}
             dueDate={row.due_date}
+            startTime={(row as any).start_time}
+            endTime={(row as any).end_time}
+            wpSubject={row.subject}
             size="medium"
             onSuccess={fetchWorkPackages}
+            isTask={true}
           />
         ),
       },

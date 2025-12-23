@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { Check as CheckIcon, Person as PersonIcon } from '@mui/icons-material';
 import { openProjectService, ProjectMember } from 'src/services/openProjectService';
-import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
+import { AssignmentConflictModal, ConflictItem, TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
 
 interface WorkpackageAssigneePopoverProps {
   assignedToUuid: string | undefined;
@@ -29,12 +29,15 @@ interface WorkpackageAssigneePopoverProps {
   projectUuid: string;
   startDate?: string;
   dueDate?: string;
+  startTime?: string;
+  endTime?: string;
   wpSubject?: string;
   size?: 'small' | 'medium' | 'large';
   onChange?: (userUuid: string, userName: string) => void;
   onSuccess?: () => void;
   disabled?: boolean;
   checkAvailability?: boolean;
+  isTask?: boolean;
 }
 
 const membersCache: Record<string, ProjectMember[]> = {};
@@ -50,12 +53,15 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
   projectUuid,
   startDate,
   dueDate,
+  startTime,
+  endTime,
   wpSubject,
   size = 'medium',
   onChange,
   onSuccess,
   disabled = false,
   checkAvailability = true,
+  isTask = true,
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [search, setSearch] = useState('');
@@ -64,9 +70,19 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
   const [updating, setUpdating] = useState(false);
   const fetchedRef = useRef(false);
 
+  // Day-level conflict modal state (weekends, holidays, leave)
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
   const [pendingMember, setPendingMember] = useState<ProjectMember | null>(null);
+  
+  // Time slot conflict modal state (hourly overlaps)
+  const [timeSlotConflictModalOpen, setTimeSlotConflictModalOpen] = useState(false);
+  const [timeSlotConflicts, setTimeSlotConflicts] = useState<TimeSlotConflict[]>([]);
+  const [timeSlotFreeSlots, setTimeSlotFreeSlots] = useState<FreeSlot[]>([]);
+  const [timeSlotSummary, setTimeSlotSummary] = useState<WorkingHoursSummary | null>(null);
+  const [timeSlotIsDayBlocked, setTimeSlotIsDayBlocked] = useState(false);
+  const [timeSlotConflictDate, setTimeSlotConflictDate] = useState<string>('');
+  
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'info' | 'warning' | 'error' }>({
     open: false,
     message: '',
@@ -176,13 +192,47 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
     const currentUuid = assignedToUuid || null;
     if (newUuid === currentUuid || updating) return;
 
+    // Skip availability checking if disabled or no dates
     if (!selectedMember || !checkAvailability || (!startDate && !dueDate)) {
+      await performAssignment(selectedMember);
+      return;
+    }
+
+    // Availability checking only applies to Tasks (not Projects or Work Packages)
+    if (!isTask) {
       await performAssignment(selectedMember);
       return;
     }
 
     setUpdating(true);
     try {
+      // First, check time slot conflicts (hourly overlaps) if we have time information
+      const checkDate = startDate?.split('T')[0] || dueDate?.split('T')[0];
+      if (checkDate && selectedMember.user_uuid) {
+        const timeSlotResponse = await openProjectService.checkTimeSlotConflicts({
+          assigneeUuid: selectedMember.user_uuid,
+          date: checkDate,
+          startTime,
+          endTime,
+          excludeWpUuid: wpUuid,
+        });
+
+        if (timeSlotResponse.success && timeSlotResponse.data?.hasConflicts) {
+          // Store pending member and show time slot conflict modal
+          setPendingMember(selectedMember);
+          setTimeSlotConflicts(timeSlotResponse.data.conflicts || []);
+          setTimeSlotFreeSlots(timeSlotResponse.data.freeSlots || []);
+          setTimeSlotSummary(timeSlotResponse.data.summary || null);
+          setTimeSlotIsDayBlocked(timeSlotResponse.data.isDayBlocked || false);
+          setTimeSlotConflictDate(checkDate);
+          setTimeSlotConflictModalOpen(true);
+          handleClose();
+          setUpdating(false);
+          return;
+        }
+      }
+
+      // Then, check day-level conflicts (weekends, holidays, leave)
       const conflictResponse = await openProjectService.checkAssignmentConflicts(
         selectedMember.user_uuid,
         startDate,
@@ -262,6 +312,24 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
         setSnackbar({ open: true, message: 'Task assigned successfully', severity: 'success' });
       }
     }
+  };
+
+  // Handler for time slot conflict modal - assign anyway
+  const handleTimeSlotAssignAnyway = async () => {
+    if (pendingMember) {
+      await performAssignment(pendingMember);
+      setSnackbar({ open: true, message: 'Task assigned despite time conflicts', severity: 'warning' });
+    }
+    setTimeSlotConflictModalOpen(false);
+    setTimeSlotConflictDate('');
+    setPendingMember(null);
+  };
+
+  // Handler for time slot conflict modal - cancel
+  const handleTimeSlotCancel = () => {
+    setTimeSlotConflictModalOpen(false);
+    setTimeSlotConflictDate('');
+    setPendingMember(null);
   };
 
   const filteredMembers = members.filter((member) => {
@@ -451,6 +519,20 @@ export const WorkpackageAssigneePopover: React.FC<WorkpackageAssigneePopoverProp
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      <TimeSlotConflictModal
+        open={timeSlotConflictModalOpen}
+        onClose={handleTimeSlotCancel}
+        conflicts={timeSlotConflicts}
+        freeSlots={timeSlotFreeSlots}
+        summary={timeSlotSummary}
+        isDayBlocked={timeSlotIsDayBlocked}
+        assigneeName={pendingMember?.full_name || 'Unknown'}
+        date={timeSlotConflictDate}
+        workPackageSubject={wpSubject}
+        onAssignAnyway={handleTimeSlotAssignAnyway}
+        onCancel={handleTimeSlotCancel}
+      />
     </>
   );
 };

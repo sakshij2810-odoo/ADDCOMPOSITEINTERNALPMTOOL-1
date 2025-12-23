@@ -1239,13 +1239,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
   // Universal column header for all levels (Project, Work Package, Task)
   // Note: Task level does NOT have Collaborators column (tasks only have Owner)
+  // Note: Duration column only appears for Task level (not Project or Work Package)
   const renderUniversalColumnHeader = (level: 'project' | 'workpackage' | 'task', groupColor: string) => {
     const levelLabels = { project: 'Project', workpackage: 'Work Package', task: 'Task' };
     const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : 80;
-    // Task level has 9 columns (no Collaborators), others have 10
+    // Task level has 9 columns (no Collaborators, has Duration)
+    // Project/WorkPackage levels have 9 columns (has Collaborators, no Duration)
     const gridColumns = level === 'task' 
       ? '32px 32px 1fr 90px 110px 90px 140px 90px 40px'
-      : '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px';
+      : '32px 32px 1fr 90px 100px 110px 140px 90px 40px';
     
     return (
       <Box
@@ -1278,9 +1280,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Status
         </Typography>
-        <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
-          Duration
-        </Typography>
+        {/* Duration column only for Task level */}
+        {level === 'task' && (
+          <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
+            Duration
+          </Typography>
+        )}
         <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Timeline
         </Typography>
@@ -1293,7 +1298,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   };
 
   // Universal row renderer for all 3 levels (Project, Work Package, Task)
-  // All levels have identical columns: Checkbox, Expand, Name, Owner, Collaborators, Status, Duration, Timeline, Priority, More
+  // Columns per level:
+  // - Task: Checkbox, Expand, Name, Owner, Status, Duration, Timeline, Priority, More (9 columns)
+  // - Project/WorkPackage: Checkbox, Expand, Name, Owner, Collaborators, Status, Timeline, Priority, More (9 columns, no Duration)
   const renderUniversalRow = (
     data: any,
     level: 'project' | 'workpackage' | 'task',
@@ -1370,10 +1377,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Box
           sx={{
             display: 'grid',
-            // Task level has 9 columns (no Collaborators), others have 10
+            // Task level has 9 columns (no Collaborators, has Duration)
+            // Project/WorkPackage levels have 9 columns (has Collaborators, no Duration)
             gridTemplateColumns: level === 'task' 
               ? '32px 32px 1fr 90px 110px 90px 140px 90px 40px'
-              : '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+              : '32px 32px 1fr 90px 100px 110px 140px 90px 40px',
             alignItems: 'center',
             bgcolor: rowBgColor,
             borderBottom: `1px solid ${colors.border}`,
@@ -1596,15 +1604,17 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             </Box>
           </Box>
 
-          {/* Duration Column - Clickable for all levels */}
-          <Box 
-            sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
-            onClick={(e) => handleDurationClick(e, data)}
-          >
-            <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center', '&:hover': { color: '#0073ea' } }}>
-              {estimatedHours ? formatDurationDisplay(estimatedHours) : calculateDuration(startDate, dueDate)}
-            </Typography>
-          </Box>
+          {/* Duration Column - Only for Task level (not Project or Work Package) */}
+          {level === 'task' && (
+            <Box 
+              sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} 
+              onClick={(e) => handleDurationClick(e, data)}
+            >
+              <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center', '&:hover': { color: '#0073ea' } }}>
+                {estimatedHours ? formatDurationDisplay(estimatedHours) : calculateDuration(startDate, dueDate)}
+              </Typography>
+            </Box>
+          )}
 
           {/* Timeline Column - Clickable for all levels */}
           <Box 
@@ -1794,7 +1804,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         key={wpId}
         sx={{
           display: 'grid',
-          gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+          // Work Package level: no Duration column (9 columns: Checkbox, Expand, Name, Owner, Collaborators, Status, Timeline, Priority, More)
+          gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 140px 90px 40px',
           alignItems: 'center',
           bgcolor: colors.rowBg,
           borderBottom: `1px solid ${colors.border}`,
@@ -1908,12 +1919,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </Box>
         </Box>
 
-        {/* Duration Column */}
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center' }}>
-            {wpDuration ? formatDurationDisplay(wpDuration) : '-'}
-          </Typography>
-        </Box>
+        {/* Duration Column - REMOVED: Duration only appears for Tasks, not Work Packages */}
 
         {/* Timeline Column */}
         <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>

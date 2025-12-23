@@ -56,7 +56,7 @@ import { Edit as EditIcon } from '@mui/icons-material';
 import { Drawer } from '@mui/material';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { WorkPackageDrawer } from '../drawer/WorkPackageDrawer';
-import { AssignmentConflictModal, ConflictItem } from 'src/components/availability';
+import { AssignmentConflictModal, ConflictItem, TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
 import { Iconify } from 'src/components/iconify';
 
 const stringToColor = (string: string) => {
@@ -146,10 +146,18 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
   const [assignLoading, setAssignLoading] = useState(false);
   const [createWpFromAssignDialogOpen, setCreateWpFromAssignDialogOpen] = useState(false);
   
-  // Availability Conflict Modal State
+  // Availability Conflict Modal State (day-level: weekends, holidays, leave)
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
   const [pendingAssignments, setPendingAssignments] = useState<{ wpUuids: string[]; member: ProjectMember } | null>(null);
+
+  // Time Slot Conflict Modal State (hourly overlaps)
+  const [timeSlotConflictModalOpen, setTimeSlotConflictModalOpen] = useState(false);
+  const [timeSlotConflicts, setTimeSlotConflicts] = useState<TimeSlotConflict[]>([]);
+  const [timeSlotFreeSlots, setTimeSlotFreeSlots] = useState<FreeSlot[]>([]);
+  const [timeSlotSummary, setTimeSlotSummary] = useState<WorkingHoursSummary | null>(null);
+  const [timeSlotIsDayBlocked, setTimeSlotIsDayBlocked] = useState(false);
+  const [timeSlotConflictDate, setTimeSlotConflictDate] = useState<string>('');
 
   // Drag State
   const [dragState, setDragState] = useState<{
@@ -859,7 +867,52 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       // Get selected work packages from unassignedTasks (the dialog's data source)
       const selectedWPs = unassignedTasks.filter(wp => selectedTasksForAssign.includes(wp.wp_uuid));
       
-      // Check for conflicts on work packages that have dates
+      // First, check time slot conflicts (hourly overlaps) for tasks with time info
+      let allTimeSlotConflicts: TimeSlotConflict[] = [];
+      for (const wp of selectedWPs) {
+        const checkDate = wp.start_date?.split('T')[0] || wp.due_date?.split('T')[0];
+        if (checkDate) {
+          try {
+            const timeSlotResponse = await openProjectService.checkTimeSlotConflicts({
+              assigneeUuid: assignTargetMember.user_uuid,
+              date: checkDate,
+              startTime: (wp as any).start_time,
+              endTime: (wp as any).end_time,
+              excludeWpUuid: wp.wp_uuid,
+            });
+            if (timeSlotResponse.success && timeSlotResponse.data?.hasConflicts) {
+              allTimeSlotConflicts = [...allTimeSlotConflicts, ...(timeSlotResponse.data.conflicts || [])];
+              // Store free slots and summary from first check
+              if (timeSlotResponse.data.freeSlots && timeSlotFreeSlots.length === 0) {
+                setTimeSlotFreeSlots(timeSlotResponse.data.freeSlots);
+              }
+              if (timeSlotResponse.data.summary && !timeSlotSummary) {
+                setTimeSlotSummary(timeSlotResponse.data.summary);
+              }
+              if (timeSlotResponse.data.isDayBlocked) {
+                setTimeSlotIsDayBlocked(true);
+              }
+            }
+          } catch (checkErr) {
+            console.warn('Time slot conflict check failed for WP:', wp.wp_uuid, checkErr);
+          }
+        }
+      }
+
+      // Show time slot conflicts if any
+      if (allTimeSlotConflicts.length > 0) {
+        // Get date from first selected WP with dates
+        const firstWpWithDate = selectedWPs.find(wp => wp.start_date || wp.due_date);
+        const conflictDate = firstWpWithDate?.start_date?.split('T')[0] || firstWpWithDate?.due_date?.split('T')[0] || '';
+        setTimeSlotConflictDate(conflictDate);
+        setTimeSlotConflicts(allTimeSlotConflicts);
+        setPendingAssignments({ wpUuids: selectedTasksForAssign, member: assignTargetMember });
+        setTimeSlotConflictModalOpen(true);
+        setAssignLoading(false);
+        return;
+      }
+      
+      // Then check day-level conflicts (weekends, holidays, leave)
       let allConflicts: ConflictItem[] = [];
       for (const wp of selectedWPs) {
         if (wp.start_date || wp.due_date) {
@@ -922,6 +975,28 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
     console.log('Approval request for bulk assignment - proceeding with assignment');
     setConflictModalOpen(false);
     await performAssignments(pendingAssignments.wpUuids, pendingAssignments.member);
+  };
+
+  const handleTimeSlotAssignAnyway = async () => {
+    if (!pendingAssignments) return;
+    setTimeSlotConflictModalOpen(false);
+    setTimeSlotConflicts([]);
+    setTimeSlotFreeSlots([]);
+    setTimeSlotSummary(null);
+    setTimeSlotIsDayBlocked(false);
+    setTimeSlotConflictDate('');
+    await performAssignments(pendingAssignments.wpUuids, pendingAssignments.member);
+  };
+
+  const handleTimeSlotCancel = () => {
+    setTimeSlotConflictModalOpen(false);
+    setTimeSlotConflicts([]);
+    setTimeSlotFreeSlots([]);
+    setTimeSlotSummary(null);
+    setTimeSlotIsDayBlocked(false);
+    setTimeSlotConflictDate('');
+    setPendingAssignments(null);
+    setAssignLoading(false);
   };
 
   // Toggle task selection for assignment
@@ -2192,6 +2267,20 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       />
 
       {/* Availability Conflict Modal */}
+      <TimeSlotConflictModal
+        open={timeSlotConflictModalOpen}
+        onClose={handleTimeSlotCancel}
+        conflicts={timeSlotConflicts}
+        freeSlots={timeSlotFreeSlots}
+        summary={timeSlotSummary}
+        isDayBlocked={timeSlotIsDayBlocked}
+        assigneeName={pendingAssignments?.member.full_name || 'Unknown'}
+        date={timeSlotConflictDate}
+        workPackageSubject={`${pendingAssignments?.wpUuids.length || 0} task(s)`}
+        onAssignAnyway={handleTimeSlotAssignAnyway}
+        onCancel={handleTimeSlotCancel}
+      />
+
       <AssignmentConflictModal
         open={conflictModalOpen}
         onClose={() => {

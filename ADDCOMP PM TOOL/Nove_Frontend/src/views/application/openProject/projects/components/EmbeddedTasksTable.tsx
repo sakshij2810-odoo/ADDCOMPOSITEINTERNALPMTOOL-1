@@ -185,7 +185,11 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
           projectUuid={row.project_uuid || projectUuid}
           startDate={row.start_date}
           dueDate={row.due_date}
+          startTime={(row as any).start_time}
+          endTime={(row as any).end_time}
+          wpSubject={row.subject}
           onSuccess={onRefresh}
+          isTask={true}
         />
       ),
     },
