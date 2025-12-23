@@ -80,7 +80,7 @@ type EntityLevel = 'project' | 'workpackage' | 'task';
 const STATUS_COLORS: Record<string, string> = {
   // Project statuses
   'active': '#00c875',
-  'inactive': '#fdab3d',
+  'inactive': '#e2445c',
   'archived': '#c4c4c4',
   // Work Package statuses
   'on track': '#00c875',
@@ -184,7 +184,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   // Layer-specific status configurations
   const projectStatuses = [
     { id: 1, name: 'Active', color: '#00c875' },
-    { id: 2, name: 'Inactive', color: '#fdab3d' },
+    { id: 2, name: 'Inactive', color: '#e2445c' },
     { id: 3, name: 'Archived', color: '#c4c4c4' },
   ];
   
@@ -1031,9 +1031,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       if (selectedEntityType === 'project') {
         // This is a Project - use updateProject API (projects use status string not status_id)
         const projectUuid = (selectedTask as any).project_uuid;
-        const statusMap: Record<string, 'active' | 'archived' | 'on_hold'> = {
+        const statusMap: Record<string, 'active' | 'inactive' | 'archived'> = {
           'Active': 'active',
-          'Inactive': 'on_hold',
+          'Inactive': 'inactive',
           'Archived': 'archived',
         };
         await openProjectService.updateProject(projectUuid, {
