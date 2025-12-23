@@ -241,10 +241,22 @@ class GoogleSyncService {
       const taskTitle = workPackage.subject;
       const taskNotes = this.formatTaskNotes(workPackage);
 
+      // Build due datetime with time if available
+      let dueDateTime = null;
+      if (workPackage.due_date) {
+        const dueDate = new Date(workPackage.due_date);
+        // If end_time is set, use it as the due time (e.g., "11:00:00" -> 11:00)
+        if (workPackage.end_time) {
+          const [hours, minutes] = workPackage.end_time.split(':');
+          dueDate.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0);
+        }
+        dueDateTime = dueDate.toISOString();
+      }
+
       const googleTask = await tasksService.createTask(assignee.google_task_list_id, {
         title: taskTitle,
         notes: taskNotes,
-        dueDate: workPackage.due_date ? new Date(workPackage.due_date).toISOString() : null,
+        dueDate: dueDateTime,
       });
 
       await this.pool.query(
@@ -320,7 +332,13 @@ class GoogleSyncService {
       };
 
       if (workPackage.due_date) {
-        updates.due = new Date(workPackage.due_date).toISOString();
+        const dueDate = new Date(workPackage.due_date);
+        // If end_time is set, use it as the due time
+        if (workPackage.end_time) {
+          const [hours, minutes] = workPackage.end_time.split(':');
+          dueDate.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0);
+        }
+        updates.due = dueDate.toISOString();
       }
 
       if (isClosed) {
@@ -1468,6 +1486,14 @@ class GoogleSyncService {
 
   formatTaskNotes(workPackage) {
     let notes = workPackage.description || '';
+    
+    // Add time slot info if available
+    if (workPackage.start_time && workPackage.end_time) {
+      const startTime = workPackage.start_time.substring(0, 5); // HH:MM
+      const endTime = workPackage.end_time.substring(0, 5); // HH:MM
+      notes += `\n\n⏰ Scheduled: ${startTime} - ${endTime}`;
+    }
+    
     notes += `\n\n---\nNOVE Work Package: ${workPackage.wp_uuid}`;
     if (workPackage.assigned_to_uuid) {
       notes += `\nAssigned to: ${workPackage.assigned_to_name || 'Someone'}`;
