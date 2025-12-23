@@ -137,53 +137,32 @@ export const appNavbarMenuData: INavbarMenu[] = [
       //   allowFullAccess: true,
       // },
       {
-        title: 'Projects',
-        path: main_app_routes.app.openProjects.projects.root,
-        icon: ICONS.projects,
+        title: 'List View',
+        path: main_app_routes.app.openProjects.projects.AllProjects,
+        icon: ICONS.order,
         modules: [MODULE_KEYS.OPENPROJECT_PROJECTS],
-        children: [
-          {
-            title: 'All Projects',
-            path: main_app_routes.app.openProjects.projects.AllProjects,
-            modules: [MODULE_KEYS.OPENPROJECT_PROJECTS],
-          },
-        ],
         allowFullAccess: true,
       },
 
       {
-        title: 'Gantt Charts',
-        icon: ICONS.projects,
-        path: main_app_routes.app.openProjects.gantt.root,
+        title: 'Gantt View',
+        icon: ICONS.analytics,
+        path: main_app_routes.app.openProjects.gantt.AllOpen,
         modules: [MODULE_KEYS.OPENPROJECT_GANTT],
-        children: [
-          {
-            title: 'All Open',
-            path: main_app_routes.app.openProjects.gantt.AllOpen,
-            modules: [MODULE_KEYS.OPENPROJECT_GANTT],
-          },
-        ],
         allowFullAccess: true,
       },
 
       {
         title: 'Tree View',
-        icon: ICONS.kanban,
-        path: main_app_routes.app.openProjects.mainTable.root,
+        icon: ICONS.course,
+        path: main_app_routes.app.openProjects.mainTable.AllOpen,
         modules: [MODULE_KEYS.OPENPROJECT_MAIN_TABLE],
-        children: [
-          {
-            title: 'All Open',
-            path: main_app_routes.app.openProjects.mainTable.AllOpen,
-            modules: [MODULE_KEYS.OPENPROJECT_MAIN_TABLE],
-          },
-        ],
         allowFullAccess: true,
       },
 
       {
-        title: 'Kanban',
-        icon: ICONS.projects,
+        title: 'Kanban View',
+        icon: ICONS.kanban,
         path: main_app_routes.app.openProjects.board,
         modules: [MODULE_KEYS.OPENPROJECT_BOARDS],
         allowFullAccess: true,
@@ -199,46 +178,46 @@ export const appNavbarMenuData: INavbarMenu[] = [
     ],
   },
 
-  // {
-  //   subheader: 'Company Information',
-  //   items: [
-  //     {
-  //       title: 'Company Info',
-  //       path: main_app_routes.app.company,
-  //       icon: ICONS.banking,
-  //       modules: [MODULE_KEYS.COMPANY_INFORMATION],
-  //     },
-  //     {
-  //       title: 'Branch Office',
-  //       path: main_app_routes.app.management.branch,
-  //       icon: ICONS.course,
-  //       modules: [MODULE_KEYS.BRANCH],
-  //     },
-  //     {
-  //       title: 'Users and staff',
-  //       path: main_app_routes.app.users.root,
-  //       icon: ICONS.user,
-  //       modules: [MODULE_KEYS.USERS],
-  //     },
+  {
+    subheader: 'Company Information',
+    items: [
+      // {
+      //   title: 'Company Info',
+      //   path: main_app_routes.app.company,
+      //   icon: ICONS.banking,
+      //   modules: [MODULE_KEYS.COMPANY_INFORMATION],
+      // },
+      // {
+      //   title: 'Branch Office',
+      //   path: main_app_routes.app.management.branch,
+      //   icon: ICONS.course,
+      //   modules: [MODULE_KEYS.BRANCH],
+      // },
+      {
+        title: 'Users and staff',
+        path: main_app_routes.app.users.root,
+        icon: ICONS.user,
+        modules: [MODULE_KEYS.USERS],
+      },
 
-  //     {
-  //       title: 'Security',
-  //       path: main_app_routes.app.security.root,
-  //       icon: ICONS.lock,
-  //       modules: [MODULE_KEYS.SECURITY, MODULE_KEYS.ROLE_GROUP],
-  //       children: [
-  //         {
-  //           title: 'Security',
-  //           path: main_app_routes.app.security.securityGroups,
-  //           modules: [MODULE_KEYS.SECURITY],
-  //         },
-  //         {
-  //           title: 'Role Groups',
-  //           path: main_app_routes.app.security.roleGroups,
-  //           modules: [MODULE_KEYS.ROLE_GROUP],
-  //         },
-  //       ],
-  //     },
-  //   ],
-  // },
+      // {
+      //   title: 'Security',
+      //   path: main_app_routes.app.security.root,
+      //   icon: ICONS.lock,
+      //   modules: [MODULE_KEYS.SECURITY, MODULE_KEYS.ROLE_GROUP],
+      //   children: [
+      //     {
+      //       title: 'Security',
+      //       path: main_app_routes.app.security.securityGroups,
+      //       modules: [MODULE_KEYS.SECURITY],
+      //     },
+      //     {
+      //       title: 'Role Groups',
+      //       path: main_app_routes.app.security.roleGroups,
+      //       modules: [MODULE_KEYS.ROLE_GROUP],
+      //     },
+      //   ],
+      // },
+    ],
+  },
 ];
