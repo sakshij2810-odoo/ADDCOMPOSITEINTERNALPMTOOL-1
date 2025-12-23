@@ -69,6 +69,9 @@ import { ProjectFormDialog } from 'src/views/application/openProject/projects/Pr
 import { WorkPackageGroupDialog } from 'src/views/application/openProject/work-package-groups/WorkPackageGroupDialog';
 import { WorkPackageDialog } from 'src/views/application/openProject/projects/dialogs/WorkPackageDialog';
 import { TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary, DurationTimeRangePopover, ConflictMode } from 'src/components/availability';
+import { DeleteProjectConfirmation } from 'src/views/application/openProject/projects/components/DeleteProjectConfirmation';
+import { DeleteWorkPackageGroupConfirmation } from 'src/views/application/openProject/projects/components/DeleteWorkPackageGroupConfirmation';
+import { DeleteTaskConfirmation } from 'src/views/application/openProject/projects/components/DeleteTaskConfirmation';
 import '@vibe/core/tokens';
 
 type GroupingMode = 'status' | 'work_package' | 'project' | 'task';
@@ -153,6 +156,16 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
   const [workPackageGroupDialogOpen, setWorkPackageGroupDialogOpen] = useState(false);
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
+  
+  // Delete confirmation dialog states
+  const [deleteProjectDialogOpen, setDeleteProjectDialogOpen] = useState(false);
+  const [deleteWPGroupDialogOpen, setDeleteWPGroupDialogOpen] = useState(false);
+  const [deleteTaskDialogOpen, setDeleteTaskDialogOpen] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
+  const [wpGroupToDelete, setWPGroupToDelete] = useState<WorkPackageGroup | null>(null);
+  const [tasksToDelete, setTasksToDelete] = useState<WorkPackage[]>([]);
+  const [taskIdsToDelete, setTaskIdsToDelete] = useState<string[]>([]);
+  const [taskNamesToDelete, setTaskNamesToDelete] = useState<string[]>([]);
   
   // Popover state for editable columns
   const [ownerPopoverAnchor, setOwnerPopoverAnchor] = useState<HTMLElement | null>(null);
@@ -457,38 +470,41 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
   const handleBulkDelete = async () => {
     const itemNames = getSelectedItemNames();
-    const confirmMsg = `Are you sure you want to delete ${selectedItems.size} item(s)?\n\n${itemNames.slice(0, 5).join('\n')}${itemNames.length > 5 ? `\n...and ${itemNames.length - 5} more` : ''}`;
     
-    if (!window.confirm(confirmMsg)) return;
-    
-    try {
-      // Only delete valid work package UUIDs
-      const validUuids = Array.from(selectedItems).filter((id) => {
-        // Validate it's a real work package UUID by checking if it exists in workPackages
-        return workPackages.some((wp) => {
-          const wpId = (wp as any).wp_uuid || (wp as any).uuid;
-          return wpId === id;
-        });
+    // Only delete valid work package UUIDs
+    const validUuids = Array.from(selectedItems).filter((id) => {
+      // Validate it's a real work package UUID by checking if it exists in workPackages
+      return workPackages.some((wp) => {
+        const wpId = (wp as any).wp_uuid || (wp as any).uuid;
+        return wpId === id;
       });
-      
-      if (validUuids.length === 0) {
-        console.warn('No valid work package UUIDs to delete');
-        handleClearSelection();
-        return;
-      }
-      
-      const deletePromises = validUuids.map((uuid) => 
-        openProjectService.deleteWorkPackage(uuid)
-      );
-      await Promise.all(deletePromises);
-      // Refresh data
+    });
+    
+    if (validUuids.length === 0) {
+      console.warn('No valid work package UUIDs to delete');
+      handleClearSelection();
+      return;
+    }
+    
+    // Set up delete confirmation dialog
+    setTaskIdsToDelete(validUuids);
+    setTaskNamesToDelete(itemNames);
+    setDeleteTaskDialogOpen(true);
+  };
+  
+  const handleBulkDeleteSuccess = async () => {
+    // Refresh data after bulk delete
+    try {
       const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
       if (wpResponse.success && wpResponse.data) {
         setWorkPackages(wpResponse.data);
       }
     } catch (err) {
-      console.error('Error deleting items:', err);
+      console.error('Error refreshing after delete:', err);
     }
+    // Clear delete state
+    setTaskIdsToDelete([]);
+    setTaskNamesToDelete([]);
     handleClearSelection();
   };
 
@@ -3852,6 +3868,53 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         onAssignAnyway={handleAssignAnyway}
         onCancel={handleCancelAssignment}
         mode={conflictMode}
+      />
+
+      {/* Delete Project Confirmation Dialog */}
+      <DeleteProjectConfirmation
+        open={deleteProjectDialogOpen}
+        onClose={() => {
+          setDeleteProjectDialogOpen(false);
+          setProjectToDelete(null);
+        }}
+        project={projectToDelete}
+        onSuccess={() => {
+          setDeleteProjectDialogOpen(false);
+          setProjectToDelete(null);
+          fetchData();
+          handleClearSelection();
+        }}
+      />
+
+      {/* Delete Work Package Group Confirmation Dialog */}
+      <DeleteWorkPackageGroupConfirmation
+        open={deleteWPGroupDialogOpen}
+        onClose={() => {
+          setDeleteWPGroupDialogOpen(false);
+          setWPGroupToDelete(null);
+        }}
+        group={wpGroupToDelete}
+        onSuccess={() => {
+          setDeleteWPGroupDialogOpen(false);
+          setWPGroupToDelete(null);
+          fetchData();
+          handleClearSelection();
+        }}
+      />
+
+      {/* Delete Task(s) Confirmation Dialog */}
+      <DeleteTaskConfirmation
+        open={deleteTaskDialogOpen}
+        onClose={() => {
+          setDeleteTaskDialogOpen(false);
+          setTasksToDelete([]);
+          setTaskIdsToDelete([]);
+          setTaskNamesToDelete([]);
+        }}
+        tasks={tasksToDelete.length > 0 ? tasksToDelete : undefined}
+        taskIds={taskIdsToDelete.length > 0 ? taskIdsToDelete : undefined}
+        taskNames={taskNamesToDelete.length > 0 ? taskNamesToDelete : undefined}
+        onSuccess={handleBulkDeleteSuccess}
       />
     </DashboardContent>
   );

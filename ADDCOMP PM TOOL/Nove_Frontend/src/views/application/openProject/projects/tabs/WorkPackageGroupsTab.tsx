@@ -7,12 +7,6 @@ import {
   LinearProgress,
   Typography,
   Stack,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-  CircularProgress,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -31,6 +25,7 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from 'src/helpers';
 import { EmbeddedTasksTable } from '../components/EmbeddedTasksTable';
+import { DeleteWorkPackageGroupConfirmation } from '../components/DeleteWorkPackageGroupConfirmation';
 
 interface WorkPackageGroupsTabProps {
   project?: Project;
@@ -61,7 +56,6 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<WorkPackageGroup | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [groupToDelete, setGroupToDelete] = useState<WorkPackageGroup | null>(null);
 
   const [expandedRowIds, setExpandedRowIds] = useState<string[]>([]);
@@ -172,25 +166,10 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     setDeleteConfirmOpen(true);
   };
 
-  const handleConfirmDelete = async () => {
-    if (!groupToDelete) return;
-
-    setDeleting(true);
-    try {
-      const response = await openProjectService.deleteWorkPackageGroup(groupToDelete.group_uuid);
-      if (response.success) {
-        fetchGroups();
-      } else {
-        throw new Error(response.message || 'Failed to delete work package group');
-      }
-    } catch (err: any) {
-      console.error('Error deleting work package group:', err);
-      setError(err.response?.data?.message || 'Failed to delete work package group');
-    } finally {
-      setDeleting(false);
-      setDeleteConfirmOpen(false);
-      setGroupToDelete(null);
-    }
+  const handleDeleteSuccess = () => {
+    setDeleteConfirmOpen(false);
+    setGroupToDelete(null);
+    fetchGroups();
   };
 
   const handleDialogClose = () => {
@@ -481,29 +460,15 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
         />
       )}
 
-      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
-        <DialogTitle>Delete Work Package Group</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Are you sure you want to delete the work package group "{groupToDelete?.name}"?
-            This action cannot be undone. Tasks assigned to this group will be unassigned.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDeleteConfirmOpen(false)} disabled={deleting}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleConfirmDelete}
-            color="error"
-            variant="contained"
-            disabled={deleting}
-            startIcon={deleting ? <CircularProgress size={20} /> : null}
-          >
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DeleteWorkPackageGroupConfirmation
+        open={deleteConfirmOpen}
+        onClose={() => {
+          setDeleteConfirmOpen(false);
+          setGroupToDelete(null);
+        }}
+        group={groupToDelete}
+        onSuccess={handleDeleteSuccess}
+      />
     </Box>
   );
 };
