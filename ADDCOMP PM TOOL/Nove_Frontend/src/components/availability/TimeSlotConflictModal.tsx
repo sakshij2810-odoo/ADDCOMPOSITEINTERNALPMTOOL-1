@@ -45,11 +45,13 @@ export interface FreeSlot {
 }
 
 export interface WorkingHoursSummary {
-  workingHoursStart: string;
-  workingHoursEnd: string;
-  totalWorkingHours: number;
-  bookedHours: number;
-  availableHours: number;
+  workingHours?: { start: string; end: string };
+  workingHoursStart?: string;
+  workingHoursEnd?: string;
+  totalWorkingHours?: number | string;
+  bookedHours?: number | string;
+  scheduledHours?: number | string;
+  availableHours?: number | string;
 }
 
 export type ConflictMode = 'assignment' | 'duration';
@@ -172,18 +174,18 @@ export const TimeSlotConflictModal: React.FC<TimeSlotConflictModalProps> = ({
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
               <Chip
                 size="small"
-                label={`${formatTime(summary.workingHoursStart)} - ${formatTime(summary.workingHoursEnd)}`}
+                label={`${formatTime(summary.workingHours?.start || summary.workingHoursStart || '')} - ${formatTime(summary.workingHours?.end || summary.workingHoursEnd || '')}`}
                 icon={<AccessTimeIcon />}
               />
               <Chip
                 size="small"
-                label={`${summary.bookedHours}h booked`}
+                label={`${summary.scheduledHours || summary.bookedHours || 0}h booked`}
                 color="warning"
               />
               <Chip
                 size="small"
-                label={`${summary.availableHours}h available`}
-                color={summary.availableHours > 0 ? 'success' : 'error'}
+                label={`${summary.availableHours || 0}h available`}
+                color={parseFloat(String(summary.availableHours || 0)) > 0 ? 'success' : 'error'}
               />
             </Box>
           </Box>

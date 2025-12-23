@@ -111,6 +111,15 @@ export const DurationTimeRangePopover: React.FC<DurationTimeRangePopoverProps> =
     return Math.max(0.25, hours);
   }, [startTime, endTime]);
 
+  const durationWarning = useMemo(() => {
+    if (!startTime || !endTime) return 'Please select both start and end times';
+    if (!startTime.isValid()) return 'Invalid start time';
+    if (!endTime.isValid()) return 'Invalid end time';
+    const diffMinutes = endTime.diff(startTime, 'minute');
+    if (diffMinutes <= 0) return 'End time must be after start time';
+    return null;
+  }, [startTime, endTime]);
+
   const formatDurationDisplay = (hours: number | null): string => {
     if (!hours) return '-';
     if (hours >= 8 && hours % 8 === 0) {
@@ -269,19 +278,33 @@ export const DurationTimeRangePopover: React.FC<DurationTimeRangePopoverProps> =
 
       <Box sx={{ 
         display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'space-between',
+        flexDirection: 'column',
         mb: 2,
         p: 1.5,
-        bgcolor: isDark ? 'rgba(0,115,234,0.1)' : 'rgba(0,115,234,0.05)',
+        bgcolor: durationWarning 
+          ? (isDark ? 'rgba(211,47,47,0.1)' : 'rgba(211,47,47,0.05)') 
+          : (isDark ? 'rgba(0,115,234,0.1)' : 'rgba(0,115,234,0.05)'),
         borderRadius: 1,
+        border: durationWarning ? '1px solid' : 'none',
+        borderColor: durationWarning ? 'error.main' : 'transparent',
       }}>
-        <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem' }}>
-          Duration:
-        </Typography>
-        <Typography sx={{ color: colors.primary, fontWeight: 600, fontSize: '0.9rem' }}>
-          {formatDurationDisplay(calculatedDuration)}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem' }}>
+            Duration:
+          </Typography>
+          <Typography sx={{ 
+            color: durationWarning ? 'error.main' : colors.primary, 
+            fontWeight: 600, 
+            fontSize: '0.9rem' 
+          }}>
+            {formatDurationDisplay(calculatedDuration)}
+          </Typography>
+        </Box>
+        {durationWarning && (
+          <Typography sx={{ color: 'error.main', fontSize: '0.75rem', mt: 0.5 }}>
+            {durationWarning}
+          </Typography>
+        )}
       </Box>
 
       {assigneeUuid && (
