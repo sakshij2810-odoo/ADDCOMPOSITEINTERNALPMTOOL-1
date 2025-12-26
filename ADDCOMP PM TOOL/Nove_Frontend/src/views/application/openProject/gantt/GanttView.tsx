@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Container,
   Stack,
@@ -9,44 +9,59 @@ import { GanttTab } from '../projects/tabs/GanttTab';
 import { ProjectWiseView } from './views/ProjectWiseView';
 import { GanttViewSelector } from './components/GanttViewSelector';
 import { GanttViewMode } from './types';
-import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues } from 'src/components/openproject';
+import { ViewSwitcher, HierarchySearchFilters } from 'src/components/openproject';
 import { main_app_routes } from 'src/routes/paths';
+import axiosInstance from 'src/utils/axios';
 
-const GANTT_FILTERS: FilterGroup[] = [
-  {
-    id: 'status',
-    label: 'Status',
-    type: 'select',
-    quickFilter: true,
-    options: [
-      { value: 'all', label: 'All Status' },
-      { value: 'active', label: 'Active' },
-      { value: 'on_hold', label: 'On Hold' },
-      { value: 'archived', label: 'Archived' },
-    ],
-    defaultValue: 'all',
-  },
-  {
-    id: 'assignee',
-    label: 'Assignee',
-    type: 'multiselect',
-    options: [],
-  },
-  {
-    id: 'dateRange',
-    label: 'Date Range',
-    type: 'daterange',
-  },
-];
+interface User {
+  user_uuid: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+}
 
 export const GanttView: React.FC = () => {
   const [viewMode, setViewMode] = useState<GanttViewMode>('project');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterValues, setFilterValues] = useState<FilterValues>({
-    status: 'all',
-    assignee: [],
-    dateRange: { start: null, end: null },
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  
+  const [searchByProject, setSearchByProject] = useState('');
+  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
+  const [searchByTask, setSearchByTask] = useState('');
+  const [searchBySubTask, setSearchBySubTask] = useState('');
+  const [filterValues, setFilterValues] = useState<{
+    status?: string[];
+    priority?: string[];
+    owner?: string[];
+    collaborator?: string[];
+    dateRange?: { startDate?: string; endDate?: string };
+    showAdvanced?: boolean;
+  }>({
+    status: [],
+    priority: [],
+    owner: [],
+    collaborator: [],
+    dateRange: {},
   });
+  
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await axiosInstance.get('/api/v1/user/get-user');
+        if (response.data?.data) {
+          setAllUsers(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      }
+    };
+    fetchUsers();
+  }, []);
+  
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1);
+  };
 
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
@@ -69,21 +84,42 @@ export const GanttView: React.FC = () => {
           />
         </Box>
 
-        <FilterPanel
-          filters={GANTT_FILTERS}
-          values={filterValues}
-          onChange={setFilterValues}
-          showSearch={true}
-          searchPlaceholder="Search work packages..."
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          loading={false}
+        <HierarchySearchFilters
+          searchByProject={searchByProject}
+          setSearchByProject={setSearchByProject}
+          searchByWorkPackage={searchByWorkPackage}
+          setSearchByWorkPackage={setSearchByWorkPackage}
+          searchByTask={searchByTask}
+          setSearchByTask={setSearchByTask}
+          searchBySubTask={searchBySubTask}
+          setSearchBySubTask={setSearchBySubTask}
+          filterValues={filterValues}
+          setFilterValues={setFilterValues}
+          allUsers={allUsers}
+          onRefresh={handleRefresh}
+          loading={loading}
         />
 
         {viewMode === 'assignee' ? (
-          <GanttTab isGlobalView={true} />
+          <GanttTab 
+            key={`assignee-${refreshKey}`}
+            isGlobalView={true}
+            searchByProject={searchByProject}
+            searchByWorkPackage={searchByWorkPackage}
+            searchByTask={searchByTask}
+            searchBySubTask={searchBySubTask}
+            filterValues={filterValues}
+          />
         ) : (
-          <ProjectWiseView isGlobalView={true} />
+          <ProjectWiseView 
+            key={`project-${refreshKey}`}
+            isGlobalView={true}
+            searchByProject={searchByProject}
+            searchByWorkPackage={searchByWorkPackage}
+            searchByTask={searchByTask}
+            searchBySubTask={searchBySubTask}
+            filterValues={filterValues}
+          />
         )}
       </Stack>
     </Container>
