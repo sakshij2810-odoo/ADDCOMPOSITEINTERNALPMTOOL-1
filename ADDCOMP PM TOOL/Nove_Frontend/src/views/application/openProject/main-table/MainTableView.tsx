@@ -76,41 +76,63 @@ import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues } from 'src/compon
 import '@vibe/core/tokens';
 
 const TREE_FILTERS: FilterGroup[] = [
+  // Quick filters (shown in main UI bar)
   {
     id: 'status',
     label: 'Status',
-    type: 'select',
+    type: 'multiselect',
     quickFilter: true,
     options: [
-      { value: 'all', label: 'All Status' },
       { value: 'active', label: 'Active' },
-      { value: 'on_hold', label: 'On Hold' },
+      { value: 'on track', label: 'On Track' },
+      { value: 'at risk', label: 'At Risk' },
+      { value: 'off track', label: 'Off Track' },
+      { value: 'on hold', label: 'On Hold' },
+      { value: 'not assigned', label: 'Not Assigned' },
+      { value: 'assigned', label: 'Assigned' },
+      { value: 'working on it', label: 'Working On It' },
+      { value: 'done', label: 'Done' },
+      { value: 'cancelled', label: 'Cancelled' },
       { value: 'archived', label: 'Archived' },
     ],
-    defaultValue: 'all',
+    defaultValue: [],
   },
+  // Advanced filters (shown in right panel drawer)
   {
     id: 'priority',
     label: 'Priority',
     type: 'multiselect',
-    quickFilter: true,
+    quickFilter: false,
     options: [
       { value: 'low', label: 'Low' },
       { value: 'normal', label: 'Normal' },
       { value: 'high', label: 'High' },
       { value: 'urgent', label: 'Urgent' },
     ],
+    defaultValue: [],
   },
   {
-    id: 'assignee',
-    label: 'Assignee',
+    id: 'owner',
+    label: 'Owner',
     type: 'multiselect',
+    quickFilter: false,
     options: [],
+    defaultValue: [],
+  },
+  {
+    id: 'collaborator',
+    label: 'Collaborator',
+    type: 'multiselect',
+    quickFilter: false,
+    options: [],
+    defaultValue: [],
   },
   {
     id: 'dateRange',
-    label: 'Date Range',
+    label: 'Timeline',
     type: 'daterange',
+    quickFilter: false,
+    defaultValue: { start: null, end: null },
   },
 ];
 
@@ -181,9 +203,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('project');
   const [groupByAnchor, setGroupByAnchor] = useState<null | HTMLElement>(null);
   const [filterValues, setFilterValues] = useState<FilterValues>({
-    status: 'all',
+    status: [],
     priority: [],
-    assignee: [],
+    owner: [],
+    collaborator: [],
     dateRange: { start: null, end: null },
   });
   
@@ -363,14 +386,204 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
+  // Filtered work packages based on search query and all filter values
   const filteredWorkPackages = useMemo(() => {
-    if (!searchQuery) return workPackages;
-    return workPackages.filter(
-      (wp) =>
-        wp.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        wp.assigned_to_name?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [workPackages, searchQuery]);
+    let filtered = workPackages;
+    
+    // Apply search query filter (searches project name, WP group name, task/subtask subject)
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter((wp) => {
+        // Search in task/subtask subject
+        if (wp.subject?.toLowerCase().includes(query)) return true;
+        // Search in assignee name
+        if (wp.assigned_to_name?.toLowerCase().includes(query)) return true;
+        // Search in project name (need to find project)
+        const project = projects.find(p => p.project_uuid === wp.project_uuid);
+        if (project?.name?.toLowerCase().includes(query)) return true;
+        // Search in work package group name
+        const wpGroup = workPackageGroups.find(g => g.group_uuid === wp.work_package_group_uuid);
+        if (wpGroup?.name?.toLowerCase().includes(query)) return true;
+        return false;
+      });
+    }
+    
+    // Apply status filter (multiselect)
+    if (filterValues.status && filterValues.status.length > 0) {
+      filtered = filtered.filter((wp) => {
+        const wpStatus = wp.status_name?.toLowerCase() || '';
+        return filterValues.status.some((s: string) => wpStatus.includes(s.toLowerCase()));
+      });
+    }
+    
+    // Apply priority filter (multiselect)
+    if (filterValues.priority && filterValues.priority.length > 0) {
+      filtered = filtered.filter((wp) => {
+        const wpPriority = wp.priority_name?.toLowerCase() || wp.priority?.toString().toLowerCase() || 'normal';
+        return filterValues.priority.some((p: string) => wpPriority.includes(p.toLowerCase()));
+      });
+    }
+    
+    // Apply owner filter (multiselect by user UUID)
+    if (filterValues.owner && filterValues.owner.length > 0) {
+      filtered = filtered.filter((wp) => {
+        const ownerUuid = wp.assigned_to?.toString() || wp.assigned_to_uuid || '';
+        const ownerName = wp.assigned_to_name?.toLowerCase() || '';
+        return filterValues.owner.some((o: string) => 
+          ownerUuid === o || ownerName.includes(o.toLowerCase())
+        );
+      });
+    }
+    
+    // Apply collaborator filter (multiselect) - for project/WP level items with members
+    if (filterValues.collaborator && filterValues.collaborator.length > 0) {
+      filtered = filtered.filter((wp) => {
+        const membersPreview = (wp as any).members_preview || [];
+        return membersPreview.some((m: any) => 
+          filterValues.collaborator.includes(m.user_uuid) ||
+          filterValues.collaborator.some((c: string) => m.full_name?.toLowerCase().includes(c.toLowerCase()))
+        );
+      });
+    }
+    
+    // Apply date range filter (timeline)
+    if (filterValues.dateRange?.start || filterValues.dateRange?.end) {
+      filtered = filtered.filter((wp) => {
+        const wpStart = wp.start_date ? new Date(wp.start_date) : null;
+        const wpEnd = wp.due_date ? new Date(wp.due_date) : null;
+        const filterStart = filterValues.dateRange.start ? new Date(filterValues.dateRange.start) : null;
+        const filterEnd = filterValues.dateRange.end ? new Date(filterValues.dateRange.end) : null;
+        
+        // Check if work package overlaps with filter date range
+        if (filterStart && filterEnd) {
+          // WP must overlap with the filter range
+          if (wpStart && wpEnd) {
+            return wpStart <= filterEnd && wpEnd >= filterStart;
+          } else if (wpStart) {
+            return wpStart <= filterEnd && wpStart >= filterStart;
+          } else if (wpEnd) {
+            return wpEnd >= filterStart && wpEnd <= filterEnd;
+          }
+          return false;
+        } else if (filterStart) {
+          // WP must be on or after filter start
+          if (wpStart) return wpStart >= filterStart;
+          if (wpEnd) return wpEnd >= filterStart;
+          return false;
+        } else if (filterEnd) {
+          // WP must be on or before filter end
+          if (wpEnd) return wpEnd <= filterEnd;
+          if (wpStart) return wpStart <= filterEnd;
+          return false;
+        }
+        return true;
+      });
+    }
+    
+    return filtered;
+  }, [workPackages, projects, workPackageGroups, searchQuery, filterValues]);
+
+  // Filtered projects based on search query and status filter
+  const filteredProjects = useMemo(() => {
+    let filtered = projects;
+    
+    // Apply search query filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter((project) => {
+        // Search in project name
+        if (project.name?.toLowerCase().includes(query)) return true;
+        // Search in project description
+        if (project.description?.toLowerCase().includes(query)) return true;
+        return false;
+      });
+    }
+    
+    // Apply status filter
+    if (filterValues.status && filterValues.status.length > 0) {
+      filtered = filtered.filter((project) => {
+        const projectStatus = project.status?.toLowerCase() || 'active';
+        return filterValues.status.some((s: string) => projectStatus.includes(s.toLowerCase()));
+      });
+    }
+    
+    // Apply owner filter (project owner/manager)
+    if (filterValues.owner && filterValues.owner.length > 0) {
+      filtered = filtered.filter((project) => {
+        const ownerUuid = project.manager_uuid || project.owner_uuid || '';
+        const ownerName = project.manager_name?.toLowerCase() || project.owner_name?.toLowerCase() || '';
+        return filterValues.owner.some((o: string) => 
+          ownerUuid === o || ownerName.includes(o.toLowerCase())
+        );
+      });
+    }
+    
+    // Apply collaborator filter (project members)
+    if (filterValues.collaborator && filterValues.collaborator.length > 0) {
+      filtered = filtered.filter((project) => {
+        const membersPreview = (project as any).members_preview || [];
+        return membersPreview.some((m: any) => 
+          filterValues.collaborator.includes(m.user_uuid) ||
+          filterValues.collaborator.some((c: string) => m.full_name?.toLowerCase().includes(c.toLowerCase()))
+        );
+      });
+    }
+    
+    // Apply date range filter (timeline)
+    if (filterValues.dateRange?.start || filterValues.dateRange?.end) {
+      filtered = filtered.filter((project) => {
+        const projStart = project.start_date ? new Date(project.start_date) : null;
+        const projEnd = project.end_date ? new Date(project.end_date) : null;
+        const filterStart = filterValues.dateRange.start ? new Date(filterValues.dateRange.start) : null;
+        const filterEnd = filterValues.dateRange.end ? new Date(filterValues.dateRange.end) : null;
+        
+        if (filterStart && filterEnd) {
+          if (projStart && projEnd) {
+            return projStart <= filterEnd && projEnd >= filterStart;
+          } else if (projStart) {
+            return projStart <= filterEnd && projStart >= filterStart;
+          } else if (projEnd) {
+            return projEnd >= filterStart && projEnd <= filterEnd;
+          }
+          return false;
+        } else if (filterStart) {
+          if (projStart) return projStart >= filterStart;
+          if (projEnd) return projEnd >= filterStart;
+          return false;
+        } else if (filterEnd) {
+          if (projEnd) return projEnd <= filterEnd;
+          if (projStart) return projStart <= filterEnd;
+          return false;
+        }
+        return true;
+      });
+    }
+    
+    return filtered;
+  }, [projects, searchQuery, filterValues]);
+
+  // Dynamic filter options for owner and collaborator
+  const dynamicFilters = useMemo(() => {
+    const ownerOptions = allUsers.map((user) => ({
+      value: user.user_uuid || user.email,
+      label: user.full_name || user.email || 'Unknown User',
+    }));
+    
+    const collaboratorOptions = allUsers.map((user) => ({
+      value: user.user_uuid || user.email,
+      label: user.full_name || user.email || 'Unknown User',
+    }));
+    
+    return TREE_FILTERS.map((filter) => {
+      if (filter.id === 'owner') {
+        return { ...filter, options: ownerOptions };
+      }
+      if (filter.id === 'collaborator') {
+        return { ...filter, options: collaboratorOptions };
+      }
+      return filter;
+    });
+  }, [allUsers]);
 
   const getStatusColor = (status: string) => {
     return STATUS_COLORS[status?.toLowerCase()] || '#c4c4c4';
@@ -2768,7 +2981,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     });
 
     const getProjectDataForTasks = () => {
-      return projects.map((project, projectIndex) => {
+      return filteredProjects.map((project, projectIndex) => {
         const projectUuid = (project as any).project_uuid || (project as any).uuid;
         const baseColor = (project as any).color || stringToColor((project as any).name || `Project ${projectIndex}`);
         const colorFamily = getColorFamily(baseColor);
@@ -3030,7 +3243,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   };
 
   const renderHierarchyView = (startLevel: EntityLevel) => {
-    const projectsWithData = projects.map((project, projectIndex) => {
+    const projectsWithData = filteredProjects.map((project, projectIndex) => {
       const projectUuid = (project as any).project_uuid || (project as any).uuid;
       const projectTasks = filteredWorkPackages.filter((wp) => wp.project_uuid === projectUuid);
       const baseColor = (project as any).color || stringToColor((project as any).name || `Project ${projectIndex}`);
@@ -3496,7 +3709,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       />
 
       <FilterPanel
-        filters={TREE_FILTERS}
+        filters={dynamicFilters}
         values={filterValues}
         onChange={setFilterValues}
         showSearch={true}
