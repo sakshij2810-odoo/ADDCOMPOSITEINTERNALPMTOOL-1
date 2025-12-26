@@ -108,6 +108,17 @@ const parseLocalDate = (dateStr: string | Date): Date => {
 interface ProjectWiseViewProps {
   project?: Project;
   isGlobalView?: boolean;
+  searchByProject?: string;
+  searchByWorkPackage?: string;
+  searchByTask?: string;
+  searchBySubTask?: string;
+  filterValues?: {
+    status?: string[];
+    priority?: string[];
+    owner?: string[];
+    collaborator?: string[];
+    dateRange?: { startDate?: string; endDate?: string };
+  };
 }
 
 interface ProjectData {
@@ -129,7 +140,15 @@ interface DragState {
   currentWidth: number;
 }
 
-export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlobalView = false }) => {
+export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ 
+  project, 
+  isGlobalView = false,
+  searchByProject = '',
+  searchByWorkPackage = '',
+  searchByTask = '',
+  searchBySubTask = '',
+  filterValues = {},
+}) => {
   const theme = useTheme();
   const isDarkMode = theme.palette.mode === 'dark';
   
@@ -140,6 +159,68 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
   
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
+
+  const filteredProjectsData = useMemo(() => {
+    return projectsData
+      .filter(pd => {
+        if (searchByProject && !pd.project.name.toLowerCase().includes(searchByProject.toLowerCase())) {
+          return false;
+        }
+        return true;
+      })
+      .map(pd => ({
+        ...pd,
+        workPackages: pd.workPackages.filter(wp => {
+          const wpName = wp.subject || '';
+          const priority = wp.priority_name || '';
+          const status = wp.status_name || '';
+          const assigneeUuid = wp.assignee_uuid || '';
+          const collaborators = (wp as any).collaborator_uuids || [];
+          const startDate = wp.start_date;
+          const dueDate = wp.due_date;
+
+          if (searchByWorkPackage && !wpName.toLowerCase().includes(searchByWorkPackage.toLowerCase())) {
+            return false;
+          }
+          if (searchByTask && !wpName.toLowerCase().includes(searchByTask.toLowerCase())) {
+            return false;
+          }
+          if (searchBySubTask && !wpName.toLowerCase().includes(searchBySubTask.toLowerCase())) {
+            return false;
+          }
+          if (filterValues.status?.length && !filterValues.status.some(s => 
+            status.toLowerCase().includes(s.toLowerCase())
+          )) {
+            return false;
+          }
+          if (filterValues.priority?.length && !filterValues.priority.some(p => 
+            priority.toLowerCase().includes(p.toLowerCase())
+          )) {
+            return false;
+          }
+          if (filterValues.owner?.length && !filterValues.owner.includes(assigneeUuid)) {
+            return false;
+          }
+          if (filterValues.collaborator?.length && !filterValues.collaborator.some(c => 
+            collaborators.includes(c) || assigneeUuid === c
+          )) {
+            return false;
+          }
+          if (filterValues.dateRange?.startDate && dueDate) {
+            const filterStart = new Date(filterValues.dateRange.startDate);
+            const wpDue = new Date(dueDate);
+            if (wpDue < filterStart) return false;
+          }
+          if (filterValues.dateRange?.endDate && startDate) {
+            const filterEnd = new Date(filterValues.dateRange.endDate);
+            const wpStart = new Date(startDate);
+            if (wpStart > filterEnd) return false;
+          }
+          return true;
+        }),
+      }))
+      .filter(pd => pd.workPackages.length > 0 || !searchByProject);
+  }, [projectsData, searchByProject, searchByWorkPackage, searchByTask, searchBySubTask, filterValues]);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
   const leftPanelScrollRef = useRef<HTMLDivElement>(null);
@@ -892,7 +973,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
             onScroll={handleLeftPanelScroll}
             sx={{ overflowY: 'auto', maxHeight: 600 }}
           >
-            {projectsData.map((projectData) => {
+            {filteredProjectsData.map((projectData) => {
               const projectUuid = projectData.project.project_uuid || '';
               const isProjectExpanded = expandedProjects.has(projectUuid);
               const colorFamily = getColorFamily(projectData.project.color || stringToColor(projectData.project.name || 'Project'));
@@ -1187,7 +1268,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ project, isGlo
               onScroll={handleRightPanelScroll}
               sx={{ maxHeight: 600, overflowY: 'auto' }}
             >
-              {projectsData.map((projectData) => {
+              {filteredProjectsData.map((projectData) => {
                 const projectUuid = projectData.project.project_uuid || '';
                 const isProjectExpanded = expandedProjects.has(projectUuid);
                 const colorFamily = getColorFamily(projectData.project.color || stringToColor(projectData.project.name || 'Project'));

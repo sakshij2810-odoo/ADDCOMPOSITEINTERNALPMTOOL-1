@@ -75,6 +75,17 @@ const stringToColor = (string: string) => {
 interface GanttTabProps {
   project?: Project;
   isGlobalView?: boolean;
+  searchByProject?: string;
+  searchByWorkPackage?: string;
+  searchByTask?: string;
+  searchBySubTask?: string;
+  filterValues?: {
+    status?: string[];
+    priority?: string[];
+    owner?: string[];
+    collaborator?: string[];
+    dateRange?: { startDate?: string; endDate?: string };
+  };
 }
 
 type TimePeriod = 'today' | 'week' | 'month' | 'quarter' | 'year';
@@ -126,12 +137,75 @@ const parseLocalDate = (dateStr: string | Date): Date => {
   return date;
 };
 
-export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = false }) => {
+export const GanttTab: React.FC<GanttTabProps> = ({ 
+  project, 
+  isGlobalView = false,
+  searchByProject = '',
+  searchByWorkPackage = '',
+  searchByTask = '',
+  searchBySubTask = '',
+  filterValues = {},
+}) => {
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [workPackages, setWorkPackages] = useState<WorkPackage[]>([]);
   const [workPackageGroups, setWorkPackageGroups] = useState<WorkPackageGroup[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const filteredWorkPackages = useMemo(() => {
+    return workPackages.filter(wp => {
+      const projectName = wp.project_name || '';
+      const wpName = wp.subject || '';
+      const priority = wp.priority_name || '';
+      const status = wp.status_name || '';
+      const assigneeUuid = wp.assignee_uuid || wp.assigned_to_uuid || '';
+      const collaborators = (wp as any).collaborator_uuids || [];
+      const startDate = wp.start_date;
+      const dueDate = wp.due_date;
+
+      if (searchByProject && !projectName.toLowerCase().includes(searchByProject.toLowerCase())) {
+        return false;
+      }
+      if (searchByWorkPackage && !wpName.toLowerCase().includes(searchByWorkPackage.toLowerCase())) {
+        return false;
+      }
+      if (searchByTask && !wpName.toLowerCase().includes(searchByTask.toLowerCase())) {
+        return false;
+      }
+      if (searchBySubTask && !wpName.toLowerCase().includes(searchBySubTask.toLowerCase())) {
+        return false;
+      }
+      if (filterValues.status?.length && !filterValues.status.some(s => 
+        status.toLowerCase().includes(s.toLowerCase())
+      )) {
+        return false;
+      }
+      if (filterValues.priority?.length && !filterValues.priority.some(p => 
+        priority.toLowerCase().includes(p.toLowerCase())
+      )) {
+        return false;
+      }
+      if (filterValues.owner?.length && !filterValues.owner.includes(assigneeUuid)) {
+        return false;
+      }
+      if (filterValues.collaborator?.length && !filterValues.collaborator.some(c => 
+        collaborators.includes(c) || assigneeUuid === c
+      )) {
+        return false;
+      }
+      if (filterValues.dateRange?.startDate && dueDate) {
+        const filterStart = new Date(filterValues.dateRange.startDate);
+        const wpDue = new Date(dueDate);
+        if (wpDue < filterStart) return false;
+      }
+      if (filterValues.dateRange?.endDate && startDate) {
+        const filterEnd = new Date(filterValues.dateRange.endDate);
+        const wpStart = new Date(startDate);
+        if (wpStart > filterEnd) return false;
+      }
+      return true;
+    });
+  }, [workPackages, searchByProject, searchByWorkPackage, searchByTask, searchBySubTask, filterValues]);
   const [selectedWP, setSelectedWP] = useState<WorkPackage | null>(null);
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackage | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -504,7 +578,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
 
   // Get tasks assigned to a specific member
   const getTasksForMember = (memberUuid: string): WorkPackage[] => {
-    return workPackages.filter((wp) => {
+    return filteredWorkPackages.filter((wp) => {
       if (wp.assigned_to_uuid !== memberUuid) return false;
       if (!wp.start_date || !wp.due_date) return false;
       const wpStart = parseLocalDate(wp.start_date);
@@ -1374,7 +1448,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
               <CircularProgress />
             </Box>
           ) : members.length > 0 &&
-            workPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
+            filteredWorkPackages.filter((wp) => wp.start_date || wp.due_date).length > 0 ? (
             <Box
               sx={{
                 bgcolor: 'white',
@@ -1980,7 +2054,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
       </Card>
 
       {/* Summary Section - Team Planner Style */}
-      {!loading && workPackages.filter(wp => wp.start_date || wp.due_date).length > 0 && (
+      {!loading && filteredWorkPackages.filter(wp => wp.start_date || wp.due_date).length > 0 && (
         <Card sx={{ mt: 2 }}>
           <CardContent>
             <Typography variant="h6" gutterBottom>
@@ -2000,7 +2074,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   Total Work Packages
                 </Typography>
                 <Typography variant="h4">
-                  {workPackages.filter(wp => wp.start_date || wp.due_date).length}
+                  {filteredWorkPackages.filter(wp => wp.start_date || wp.due_date).length}
                 </Typography>
               </Grid>
               <Grid item xs={6} md={3}>
@@ -2008,7 +2082,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   Total Estimated Hours
                 </Typography>
                 <Typography variant="h4">
-                  {(Array.isArray(workPackages) ? workPackages.reduce((sum, wp) => sum + (Number(wp.estimated_hours) || 0), 0) : 0).toFixed(1)}h
+                  {(Array.isArray(filteredWorkPackages) ? filteredWorkPackages.reduce((sum, wp) => sum + (Number(wp.estimated_hours) || 0), 0) : 0).toFixed(1)}h
                 </Typography>
               </Grid>
               <Grid item xs={6} md={3}>
@@ -2016,7 +2090,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({ project, isGlobalView = fals
                   Total Spent Hours
                 </Typography>
                 <Typography variant="h4">
-                  {(Array.isArray(workPackages) ? workPackages.reduce((sum, wp) => sum + (Number(wp.spent_hours) || 0), 0) : 0).toFixed(1)}h
+                  {(Array.isArray(filteredWorkPackages) ? filteredWorkPackages.reduce((sum, wp) => sum + (Number(wp.spent_hours) || 0), 0) : 0).toFixed(1)}h
                 </Typography>
               </Grid>
             </Grid>

@@ -25,6 +25,17 @@ export interface BoardProps {
   selectedProjectUuid?: string;
   selectedProject?: Project | null;
   allProjects?: Project[];
+  searchByProject?: string;
+  searchByWorkPackage?: string;
+  searchByTask?: string;
+  searchBySubTask?: string;
+  filterValues?: {
+    status?: string[];
+    priority?: string[];
+    owner?: string[];
+    collaborator?: string[];
+    dateRange?: { startDate?: string; endDate?: string };
+  };
 }
 
 export const Board: React.FC<BoardProps> = ({ 
@@ -33,6 +44,11 @@ export const Board: React.FC<BoardProps> = ({
   selectedProjectUuid,
   selectedProject: propSelectedProject,
   allProjects = [],
+  searchByProject = '',
+  searchByWorkPackage = '',
+  searchByTask = '',
+  searchBySubTask = '',
+  filterValues = {},
 }) => {
   const params = useParams<{ projectUuid: string }>();
   const dispatch = useDispatchWrapper();
@@ -53,6 +69,67 @@ export const Board: React.FC<BoardProps> = ({
     isGlobalView,
     filterProjectUuid: selectedProjectUuid,
   });
+
+  const applyFiltersToColumns = (cols: BoardColumn[]): BoardColumn[] => {
+    return cols.map(column => ({
+      ...column,
+      workPackages: column.workPackages.filter(wp => {
+        const projectName = wp.project_name || '';
+        const wpName = wp.subject || '';
+        const wpType = (wp.type_name || '').toLowerCase();
+        const priority = wp.priority_name || '';
+        const status = wp.status_name || '';
+        const assigneeUuid = wp.assignee_uuid || '';
+        const collaborators = wp.collaborator_uuids || [];
+        const startDate = wp.start_date;
+        const dueDate = wp.due_date;
+
+        if (searchByProject && !projectName.toLowerCase().includes(searchByProject.toLowerCase())) {
+          return false;
+        }
+        if (searchByWorkPackage && !wpName.toLowerCase().includes(searchByWorkPackage.toLowerCase())) {
+          return false;
+        }
+        if (searchByTask && !wpName.toLowerCase().includes(searchByTask.toLowerCase())) {
+          return false;
+        }
+        if (searchBySubTask && !wpName.toLowerCase().includes(searchBySubTask.toLowerCase())) {
+          return false;
+        }
+        if (filterValues.status?.length && !filterValues.status.some(s => 
+          status.toLowerCase().includes(s.toLowerCase())
+        )) {
+          return false;
+        }
+        if (filterValues.priority?.length && !filterValues.priority.some(p => 
+          priority.toLowerCase().includes(p.toLowerCase())
+        )) {
+          return false;
+        }
+        if (filterValues.owner?.length && !filterValues.owner.includes(assigneeUuid)) {
+          return false;
+        }
+        if (filterValues.collaborator?.length && !filterValues.collaborator.some(c => 
+          collaborators.includes(c) || assigneeUuid === c
+        )) {
+          return false;
+        }
+        if (filterValues.dateRange?.startDate && dueDate) {
+          const filterStart = new Date(filterValues.dateRange.startDate);
+          const wpDue = new Date(dueDate);
+          if (wpDue < filterStart) return false;
+        }
+        if (filterValues.dateRange?.endDate && startDate) {
+          const filterEnd = new Date(filterValues.dateRange.endDate);
+          const wpStart = new Date(startDate);
+          if (wpStart > filterEnd) return false;
+        }
+        return true;
+      }),
+    }));
+  };
+
+  const filteredColumns = applyFiltersToColumns(columns);
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editWorkPackage, setEditWorkPackage] = useState<WorkPackage | null>(null);
@@ -157,8 +234,8 @@ export const Board: React.FC<BoardProps> = ({
         
         <MuiStandardCard sx={{ minHeight: '80vh', overflowX: 'auto' }}>
           <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-            <Grid container sx={{ flexWrap: 'nowrap', minWidth: columns.length * 310, gap: 2 }}>
-              {columns.map((column) => (
+            <Grid container sx={{ flexWrap: 'nowrap', minWidth: filteredColumns.length * 310, gap: 2 }}>
+              {filteredColumns.map((column) => (
                 <Grid
                   key={column.id}
                   item
