@@ -835,17 +835,17 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
-  // Create new sub-task (inline)
+  // Create new sub-task (inline) - uses dedicated sub-tasks API
   const handleCreateSubtask = async () => {
-    if (!newSubtaskName.trim() || !addingSubtaskInTask || !addingSubtaskProjectUuid) return;
+    if (!newSubtaskName.trim() || !addingSubtaskInTask) return;
     setIsCreatingSubtask(true);
     try {
-      const payload: any = {
+      const payload = {
         subject: newSubtaskName.trim(),
         type_id: 1,
-        parent_task_uuid: addingSubtaskInTask,
       };
-      await openProjectService.createWorkPackage(addingSubtaskProjectUuid, payload);
+      // Use dedicated sub-tasks API endpoint: POST /tasks/:parent_task_uuid/sub-tasks
+      await openProjectService.createSubTask(addingSubtaskInTask, payload);
       // Refresh data
       const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
       if (wpResponse.success && wpResponse.data) {

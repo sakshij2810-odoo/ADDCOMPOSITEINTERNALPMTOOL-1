@@ -466,7 +466,10 @@ class OpenProjectService {
     return response.data;
   }
 
-  // Sub-Tasks API
+  // ===========================================
+  // SUB-TASKS API (4th tier hierarchy)
+  // ===========================================
+  
   async getSubTasks(
     parentTaskUuid: string,
     params?: { limit?: number; offset?: number }
@@ -475,7 +478,59 @@ class OpenProjectService {
     return response.data;
   }
 
-  // Work Package Groups API
+  async createSubTask(
+    parentTaskUuid: string,
+    data: {
+      subject: string;
+      description?: string;
+      type_id?: number;
+      status_id?: number;
+      priority_id?: number;
+      assigned_to_uuid?: string;
+      start_date?: string;
+      due_date?: string;
+      start_time?: string;
+      end_time?: string;
+      estimated_hours?: number;
+      remaining_hours?: number;
+      done_ratio?: number;
+    }
+  ): Promise<ApiResponse<WorkPackage>> {
+    console.log('[openProjectService] Creating sub-task with data:', { parentTaskUuid, ...data });
+    const response = await this.api.post(`/tasks/${parentTaskUuid}/sub-tasks`, data);
+    return response.data;
+  }
+
+  async updateSubTask(
+    subTaskUuid: string,
+    data: Partial<{
+      subject: string;
+      description: string;
+      type_id: number;
+      status_id: number;
+      priority_id: number;
+      assigned_to_uuid: string;
+      start_date: string;
+      due_date: string;
+      start_time: string;
+      end_time: string;
+      estimated_hours: number;
+      remaining_hours: number;
+      done_ratio: number;
+    }>
+  ): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.put(`/sub-tasks/${subTaskUuid}`, data);
+    return response.data;
+  }
+
+  async deleteSubTask(subTaskUuid: string): Promise<ApiResponse<WorkPackage>> {
+    const response = await this.api.delete(`/sub-tasks/${subTaskUuid}`);
+    return response.data;
+  }
+
+  // ===========================================
+  // WORK PACKAGE GROUPS API
+  // ===========================================
   async getWorkPackageGroups(
     params?: {
       project_uuid?: string;

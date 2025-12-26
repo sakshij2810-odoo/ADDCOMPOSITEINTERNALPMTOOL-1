@@ -707,6 +707,9 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       normalizedDueDate 
     });
     
+    // Debug: Log parent_task_uuid value
+    console.log(`📋 [WORK PACKAGES] parent_task_uuid from request:`, parent_task_uuid, `type:`, typeof parent_task_uuid);
+    
     // Auto-determine status based on assignee if no status provided
     // Only set "Assigned" if an explicit assignee is provided, otherwise default to "Not Assigned"
     let finalStatusId = status_id;
@@ -719,7 +722,36 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       }
     }
     
+    // Prepare parent_task_uuid value - ensure it's properly captured
+    const finalParentTaskUuid = parent_task_uuid || null;
+    console.log(`📋 [WORK PACKAGES] Final parent_task_uuid for INSERT:`, finalParentTaskUuid);
+    
     // Insert work package
+    const insertParams = [
+      project_id,
+      subject,
+      description || null,
+      type_id || null,
+      finalStatusId || null,
+      priority_id || null,
+      assigned_to_uuid || null,  // Only set owner if explicitly provided
+      parent_id || null,
+      finalParentTaskUuid,  // For sub-tasks - position $9
+      finalWorkPackageGroupId,
+      normalizedStartDate,
+      normalizedDueDate,
+      start_time || null,
+      end_time || null,
+      estimated_hours || null,
+      remaining_hours || null,
+      done_ratio,
+      user_uuid,
+      user_uuid,
+      created_by_name
+    ];
+    
+    console.log(`📋 [WORK PACKAGES] INSERT params[8] (parent_task_uuid):`, insertParams[8]);
+    
     const result = await pool.query(`
       INSERT INTO op_work_packages (
         project_id,
@@ -744,28 +776,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
         created_by_name
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
       RETURNING *
-    `, [
-      project_id,
-      subject,
-      description || null,
-      type_id || null,
-      finalStatusId || null,
-      priority_id || null,
-      assigned_to_uuid || null,  // Only set owner if explicitly provided
-      parent_id || null,
-      parent_task_uuid || null,  // For sub-tasks
-      finalWorkPackageGroupId,
-      normalizedStartDate,
-      normalizedDueDate,
-      start_time || null,
-      end_time || null,
-      estimated_hours || null,
-      remaining_hours || null,
-      done_ratio,
-      user_uuid,
-      user_uuid,
-      created_by_name
-    ]);
+    `, insertParams);
     
     // Auto-add assignee to project members if not already a member
     if (assigned_to_uuid) {
@@ -1172,6 +1183,335 @@ router.get('/work-packages/:wp_uuid/sub-tasks', authenticateToken, async (req, r
   } catch (error) {
     console.error('❌ [SUB-TASKS] Error fetching sub-tasks:', error);
     res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
+  }
+});
+
+// ===========================================
+// SUB-TASKS CRUD API (4th tier hierarchy)
+// ===========================================
+
+// Create new sub-task under a parent task
+router.post('/tasks/:parent_task_uuid/sub-tasks', authenticateToken, async (req, res) => {
+  console.log('📋 [SUB-TASKS] Create sub-task request received');
+  console.log('📋 [SUB-TASKS] Parent task UUID:', req.params.parent_task_uuid);
+  console.log('📋 [SUB-TASKS] Request body:', req.body);
+  
+  const pool = getPool();
+  const { parent_task_uuid } = req.params;
+  const {
+    subject,
+    description,
+    type_id,
+    status_id,
+    priority_id,
+    assigned_to_uuid,
+    start_date,
+    due_date,
+    start_time,
+    end_time,
+    estimated_hours,
+    remaining_hours,
+    done_ratio = 0
+  } = req.body;
+  
+  if (!subject) {
+    console.log('❌ [SUB-TASKS] Validation error: subject is required');
+    return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'Subject is required')));
+  }
+  
+  try {
+    // Verify parent task exists and get its project_id
+    const parentResult = await pool.query(
+      'SELECT id, project_id, wp_uuid, subject FROM op_work_packages WHERE wp_uuid = $1',
+      [parent_task_uuid]
+    );
+    
+    if (parentResult.rows.length === 0) {
+      console.log('❌ [SUB-TASKS] Parent task not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Parent task not found')));
+    }
+    
+    const parentTask = parentResult.rows[0];
+    const project_id = parentTask.project_id;
+    
+    console.log(`📋 [SUB-TASKS] Parent task found: ${parentTask.subject} (project_id: ${project_id})`);
+    
+    // Get user info
+    const user_uuid = req.user.user_uuid;
+    const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
+    const created_by_name = userResult.rows[0]?.full_name || 'Unknown';
+    
+    // Normalize dates
+    const normalizedStartDate = normalizeDateToISO(start_date);
+    const normalizedDueDate = normalizeDateToISO(due_date);
+    
+    // Auto-determine status
+    let finalStatusId = status_id;
+    if (!status_id) {
+      const statusName = assigned_to_uuid ? 'Assigned' : 'Not Assigned';
+      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', [statusName]);
+      if (statusResult.rows.length > 0) {
+        finalStatusId = statusResult.rows[0].id;
+        console.log(`📋 [SUB-TASKS] Auto-set status to "${statusName}" (id: ${finalStatusId})`);
+      }
+    }
+    
+    console.log(`📋 [SUB-TASKS] Inserting with parent_task_uuid: ${parent_task_uuid}`);
+    
+    // Insert sub-task with parent_task_uuid explicitly set
+    const result = await pool.query(`
+      INSERT INTO op_work_packages (
+        project_id,
+        subject,
+        description,
+        type_id,
+        status_id,
+        priority_id,
+        assigned_to_uuid,
+        parent_task_uuid,
+        start_date,
+        due_date,
+        start_time,
+        end_time,
+        estimated_hours,
+        remaining_hours,
+        done_ratio,
+        author_uuid,
+        created_by_uuid,
+        created_by_name
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+      RETURNING *
+    `, [
+      project_id,
+      subject,
+      description || null,
+      type_id || null,
+      finalStatusId || null,
+      priority_id || null,
+      assigned_to_uuid || null,
+      parent_task_uuid,  // Explicitly set parent_task_uuid
+      normalizedStartDate,
+      normalizedDueDate,
+      start_time || null,
+      end_time || null,
+      estimated_hours || null,
+      remaining_hours || null,
+      done_ratio,
+      user_uuid,
+      user_uuid,
+      created_by_name
+    ]);
+    
+    console.log(`✅ [SUB-TASKS] Sub-task created: ${result.rows[0].subject} with parent_task_uuid: ${result.rows[0].parent_task_uuid}`);
+    
+    // Google sync for sub-tasks
+    googleSyncService.syncWorkPackageToGoogle(result.rows[0].id, user_uuid, 'create')
+      .then(syncResult => {
+        if (syncResult.success) {
+          console.log(`🔄 [SUB-TASKS] Google sync completed for sub-task ${result.rows[0].id}`);
+        } else if (syncResult.skipped) {
+          console.log(`⏭️ [SUB-TASKS] Google sync skipped: ${syncResult.reason}`);
+        }
+      })
+      .catch(err => console.error(`❌ [SUB-TASKS] Google sync failed:`, err.message));
+    
+    res.status(201).json({
+      success: true,
+      data: result.rows[0],
+      message: 'Sub-task created successfully'
+    });
+  } catch (error) {
+    console.error('❌ [SUB-TASKS] Error creating sub-task:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('CREATE_ERROR', error.message)));
+  }
+});
+
+// Update sub-task
+router.put('/sub-tasks/:sub_task_uuid', authenticateToken, async (req, res) => {
+  console.log('📋 [SUB-TASKS] Update sub-task request received');
+  console.log('📋 [SUB-TASKS] Sub-task UUID:', req.params.sub_task_uuid);
+  
+  const pool = getPool();
+  const { sub_task_uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
+  const {
+    subject,
+    description,
+    type_id,
+    status_id,
+    priority_id,
+    assigned_to_uuid,
+    start_date,
+    due_date,
+    start_time,
+    end_time,
+    estimated_hours,
+    remaining_hours,
+    done_ratio
+  } = req.body;
+  
+  try {
+    // Verify sub-task exists (must have parent_task_uuid)
+    const existingResult = await pool.query(
+      'SELECT * FROM op_work_packages WHERE wp_uuid = $1 AND parent_task_uuid IS NOT NULL',
+      [sub_task_uuid]
+    );
+    
+    if (existingResult.rows.length === 0) {
+      console.log('❌ [SUB-TASKS] Sub-task not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Sub-task not found')));
+    }
+    
+    // Build update query dynamically
+    const updates = [];
+    const params = [];
+    let paramIndex = 1;
+    
+    if (subject !== undefined) {
+      updates.push(`subject = $${paramIndex}`);
+      params.push(subject);
+      paramIndex++;
+    }
+    if (description !== undefined) {
+      updates.push(`description = $${paramIndex}`);
+      params.push(description);
+      paramIndex++;
+    }
+    if (type_id !== undefined) {
+      updates.push(`type_id = $${paramIndex}`);
+      params.push(type_id);
+      paramIndex++;
+    }
+    if (status_id !== undefined) {
+      updates.push(`status_id = $${paramIndex}`);
+      params.push(status_id);
+      paramIndex++;
+    }
+    if (priority_id !== undefined) {
+      updates.push(`priority_id = $${paramIndex}`);
+      params.push(priority_id);
+      paramIndex++;
+    }
+    if (assigned_to_uuid !== undefined) {
+      updates.push(`assigned_to_uuid = $${paramIndex}`);
+      params.push(assigned_to_uuid);
+      paramIndex++;
+    }
+    if (start_date !== undefined) {
+      updates.push(`start_date = $${paramIndex}`);
+      params.push(normalizeDateToISO(start_date));
+      paramIndex++;
+    }
+    if (due_date !== undefined) {
+      updates.push(`due_date = $${paramIndex}`);
+      params.push(normalizeDateToISO(due_date));
+      paramIndex++;
+    }
+    if (start_time !== undefined) {
+      updates.push(`start_time = $${paramIndex}`);
+      params.push(start_time);
+      paramIndex++;
+    }
+    if (end_time !== undefined) {
+      updates.push(`end_time = $${paramIndex}`);
+      params.push(end_time);
+      paramIndex++;
+    }
+    if (estimated_hours !== undefined) {
+      updates.push(`estimated_hours = $${paramIndex}`);
+      params.push(estimated_hours);
+      paramIndex++;
+    }
+    if (remaining_hours !== undefined) {
+      updates.push(`remaining_hours = $${paramIndex}`);
+      params.push(remaining_hours);
+      paramIndex++;
+    }
+    if (done_ratio !== undefined) {
+      updates.push(`done_ratio = $${paramIndex}`);
+      params.push(done_ratio);
+      paramIndex++;
+    }
+    
+    // Get user name for modified_by
+    const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
+    const modified_by_name = userResult.rows[0]?.full_name || 'Unknown';
+    updates.push(`modified_by_uuid = $${paramIndex}`);
+    params.push(user_uuid);
+    paramIndex++;
+    updates.push(`modified_by_name = $${paramIndex}`);
+    params.push(modified_by_name);
+    paramIndex++;
+    updates.push(`update_ts = NOW()`);
+    
+    params.push(sub_task_uuid);
+    
+    const result = await pool.query(`
+      UPDATE op_work_packages 
+      SET ${updates.join(', ')}
+      WHERE wp_uuid = $${paramIndex}
+      RETURNING *
+    `, params);
+    
+    console.log(`✅ [SUB-TASKS] Sub-task updated: ${result.rows[0].subject}`);
+    
+    // Google sync
+    googleSyncService.syncWorkPackageToGoogle(result.rows[0].id, user_uuid, 'update')
+      .catch(err => console.error(`❌ [SUB-TASKS] Google sync failed:`, err.message));
+    
+    res.json({
+      success: true,
+      data: result.rows[0],
+      message: 'Sub-task updated successfully'
+    });
+  } catch (error) {
+    console.error('❌ [SUB-TASKS] Error updating sub-task:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('UPDATE_ERROR', error.message)));
+  }
+});
+
+// Delete sub-task
+router.delete('/sub-tasks/:sub_task_uuid', authenticateToken, async (req, res) => {
+  console.log('📋 [SUB-TASKS] Delete sub-task request received');
+  console.log('📋 [SUB-TASKS] Sub-task UUID:', req.params.sub_task_uuid);
+  
+  const pool = getPool();
+  const { sub_task_uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
+  
+  try {
+    // Verify sub-task exists (must have parent_task_uuid)
+    const existingResult = await pool.query(
+      'SELECT * FROM op_work_packages WHERE wp_uuid = $1 AND parent_task_uuid IS NOT NULL',
+      [sub_task_uuid]
+    );
+    
+    if (existingResult.rows.length === 0) {
+      console.log('❌ [SUB-TASKS] Sub-task not found');
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Sub-task not found')));
+    }
+    
+    const subTask = existingResult.rows[0];
+    
+    // Google sync delete
+    googleSyncService.syncWorkPackageToGoogle(subTask.id, user_uuid, 'delete')
+      .catch(err => console.error(`❌ [SUB-TASKS] Google sync (delete) failed:`, err.message));
+    
+    const result = await pool.query(`
+      DELETE FROM op_work_packages
+      WHERE wp_uuid = $1
+      RETURNING *
+    `, [sub_task_uuid]);
+    
+    console.log(`✅ [SUB-TASKS] Sub-task deleted: ${result.rows[0].subject}`);
+    res.json({
+      success: true,
+      message: 'Sub-task deleted successfully',
+      data: result.rows[0]
+    });
+  } catch (error) {
+    console.error('❌ [SUB-TASKS] Error deleting sub-task:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('DELETE_ERROR', error.message)));
   }
 });
 
