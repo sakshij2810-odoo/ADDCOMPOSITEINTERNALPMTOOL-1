@@ -179,13 +179,14 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
           const startDate = wp.start_date;
           const dueDate = wp.due_date;
 
-          if (searchByWorkPackage && !wpName.toLowerCase().includes(searchByWorkPackage.toLowerCase())) {
+          const wpType = ((wp as any).type_name || '').toLowerCase();
+          if (searchByWorkPackage && wpType !== 'task' && wpType !== 'sub-task' && !wpName.toLowerCase().includes(searchByWorkPackage.toLowerCase())) {
             return false;
           }
-          if (searchByTask && !wpName.toLowerCase().includes(searchByTask.toLowerCase())) {
+          if (searchByTask && wpType === 'task' && !wpName.toLowerCase().includes(searchByTask.toLowerCase())) {
             return false;
           }
-          if (searchBySubTask && !wpName.toLowerCase().includes(searchBySubTask.toLowerCase())) {
+          if (searchBySubTask && wpType === 'sub-task' && !wpName.toLowerCase().includes(searchBySubTask.toLowerCase())) {
             return false;
           }
           if (filterValues.status?.length && !filterValues.status.some(s => 

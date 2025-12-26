@@ -87,13 +87,13 @@ export const Board: React.FC<BoardProps> = ({
         if (searchByProject && !projectName.toLowerCase().includes(searchByProject.toLowerCase())) {
           return false;
         }
-        if (searchByWorkPackage && !wpName.toLowerCase().includes(searchByWorkPackage.toLowerCase())) {
+        if (searchByWorkPackage && wpType !== 'task' && wpType !== 'sub-task' && !wpName.toLowerCase().includes(searchByWorkPackage.toLowerCase())) {
           return false;
         }
-        if (searchByTask && !wpName.toLowerCase().includes(searchByTask.toLowerCase())) {
+        if (searchByTask && wpType === 'task' && !wpName.toLowerCase().includes(searchByTask.toLowerCase())) {
           return false;
         }
-        if (searchBySubTask && !wpName.toLowerCase().includes(searchBySubTask.toLowerCase())) {
+        if (searchBySubTask && wpType === 'sub-task' && !wpName.toLowerCase().includes(searchBySubTask.toLowerCase())) {
           return false;
         }
         if (filterValues.status?.length && !filterValues.status.some(s => 
