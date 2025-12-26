@@ -3746,21 +3746,6 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             New Project
           </Button>
 
-          <TextField
-            size="small"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ fontSize: 20 }} />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ minWidth: 220 }}
-          />
-
           <Box sx={{ flexGrow: 1 }} />
 
           <Button
