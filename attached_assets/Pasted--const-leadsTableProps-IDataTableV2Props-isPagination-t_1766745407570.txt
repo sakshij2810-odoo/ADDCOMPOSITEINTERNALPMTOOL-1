@@ -1,0 +1,1160 @@
+  const leadsTableProps: IDataTableV2Props = {
+    isPagination: true,
+    totalRecords: totalRecords,
+    pageNumber: pagination.pageNumber,
+    rowsPerPageOptions: pagination.rowsInPerPage,
+    isDataLoading: loading !== LoadState.Loaded,
+    extraFetchFactor: pagination.extraFetchFactor,
+
+    tableCommandBarProps: {
+      customCommandBar: (
+        <Stack direction={"column"} spacing={1} width={"100%"}>
+          <Stack direction={"row"} width={"100%"} spacing={1}>
+            <>
+              <Box>
+                <DataTableV2Date state={dateState} onChange={setDateState} />
+              </Box>
+
+              <FormControl fullWidth size="small">
+                <InputLabel>Select Status</InputLabel>
+                <CustomSelect
+                  label="Select Status"
+                  value={tabs.selectedTab}
+                  onChange={(e) => {
+                    const value = e.target.value as string;
+
+                    setSelectedTab(value);
+                  }}
+                  displayEmpty
+                >
+                  <MenuItem value="-1">All</MenuItem>
+                  <MenuItem value="ONGOING">Ongoing</MenuItem>
+                  <MenuItem value="CANCELLED">Cancelled</MenuItem>
+                  <MenuItem value="DEAD">Dead</MenuItem>
+                  <MenuItem value="BOOKED">Booked</MenuItem>
+                  <MenuItem value="POSTPONED">Postponed</MenuItem>
+                </CustomSelect>
+              </FormControl>
+
+              <CustomTextField
+                variant="outlined"
+                fullWidth
+                label="Search by Name"
+                placeholder="Search by Name"
+                value={otherCustomStateProperties.searchByName}
+                onChange={(e) => {
+                  handleCustomFilterChange("searchByName", e.target.value);
+                }}
+                InputProps={{
+                  endAdornment: otherCustomStateProperties.searchByName && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          handleCustomFilterChange("searchByName", "");
+                        }}
+                      >
+                        <Close fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <CustomTextField
+                variant="outlined"
+                type="number"
+                label="Search by Number"
+                fullWidth
+                placeholder="Search by Number"
+                value={otherCustomStateProperties.searchByNo}
+                onChange={(e) => {
+                  handleCustomFilterChange("searchByNo", e.target.value);
+                }}
+                InputProps={{
+                  endAdornment: otherCustomStateProperties.searchByNo && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          handleCustomFilterChange("searchByNo", "");
+                        }}
+                      >
+                        <Close fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+              <VenueAutoSearch
+                label="Search by Venue"
+                ref={venueAutoSearchRef}
+                value={otherCustomStateProperties.searchByVenue || null}
+                onSelect={(venue) => {
+                  handleCustomFilterChange(
+                    "searchByVenue",
+                    venue?.venue_name || ""
+                  );
+                }}
+              />
+
+              <Box position="relative" width="100%">
+                <CustomDatePicker
+                  placeholder="Follow-up Date"
+                  value={otherCustomStateProperties.followupDate}
+                  onChange={(newValue) => {
+                    handleCustomFilterChange("followupDate", newValue);
+                  }}
+                  fullWidth
+                />
+
+                {otherCustomStateProperties.followupDate && (
+                  <IconButton
+                    size="small"
+                    onClick={() =>
+                      handleCustomFilterChange("followupDate", null)
+                    }
+                    sx={{
+                      position: "absolute",
+                      right: 36,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      zIndex: 1,
+                    }}
+                  >
+                    <Close fontSize="small" />
+                  </IconButton>
+                )}
+              </Box>
+              <Box position="relative" minWidth="10%">
+                <ControlledCustomSelect
+                  name="month"
+                  label="Event Month"
+                  value={otherCustomStateProperties.functionDate?.month || ""}
+                  onChange={(e) => {
+                    handleFunctionDateChange({
+                      month: e.target.value as string,
+                    });
+                  }}
+                  displayEmpty
+                  options={monthList}
+                />
+
+                {otherCustomStateProperties.functionDate?.month && (
+                  <IconButton
+                    size="small"
+                    onClick={() => handleFunctionDateChange({ month: null })}
+                    sx={{
+                      position: "absolute",
+                      right: 32,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      zIndex: 1,
+                    }}
+                  >
+                    <Close fontSize="small" />
+                  </IconButton>
+                )}
+              </Box>
+
+              <Box position="relative" minWidth="10%">
+                <ControlledCustomSelect
+                  name="year"
+                  label="Event Year"
+                  value={otherCustomStateProperties.functionDate?.year || ""}
+                  onChange={(e) => {
+                    handleFunctionDateChange({
+                      year: e.target.value as string,
+                    });
+                  }}
+                  displayEmpty
+                  options={[
+                    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => ({
+                      label: `202${x}`,
+                      value: `202${x}`,
+                    })),
+                    { label: "2030", value: "2030" },
+                    {
+                      label: moment().year().toString(),
+                      value: moment().year().toString(),
+                    },
+                  ]}
+                />
+
+                {otherCustomStateProperties.functionDate?.year && (
+                  <IconButton
+                    size="small"
+                    onClick={() => handleFunctionDateChange({ year: null })}
+                    sx={{
+                      position: "absolute",
+                      right: 32,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      zIndex: 1,
+                    }}
+                  >
+                    <Close fontSize="small" />
+                  </IconButton>
+                )}
+              </Box>
+
+              <Box position="relative" minWidth="12%">
+                <EventTypeAutoSearch
+                  ref={eventTypeAutoSearchRef}
+                  label="Event Type"
+                  multiple
+                  value={otherCustomStateProperties.searchByEventType || []}
+                  onSelect={(eventTypes) => {
+                    handleCustomFilterChange("searchByEventType", eventTypes);
+                  }}
+                />
+
+                {otherCustomStateProperties.searchByEventType?.length > 0 && (
+                  <IconButton
+                    size="small"
+                    onClick={() => {
+                      handleCustomFilterChange("searchByEventType", null);
+                      eventTypeAutoSearchRef.current?.clear();
+                    }}
+                    sx={{
+                      position: "absolute",
+                      right: 32,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      zIndex: 1,
+                    }}
+                  >
+                    <Close fontSize="small" />
+                  </IconButton>
+                )}
+              </Box>
+
+              <Tooltip title="Not Replied (WhatsApp)">
+                <IconButton
+                  onClick={() => {
+                    const isAlreadySelected =
+                      otherCustomStateProperties.searchByIsReplied === true;
+                    handleCustomFilterChange(
+                      "searchByIsReplied",
+                      isAlreadySelected ? false : true
+                    );
+                  }}
+                  size="small"
+                  sx={{
+                    height: "36px",
+                    width: "36px",
+                    borderRadius: "10%",
+                    border: "1px solid #e0e0e0",
+                    backgroundColor:
+                      otherCustomStateProperties.searchByIsReplied === true
+                        ? "#25D366"
+                        : "transparent",
+                    color:
+                      otherCustomStateProperties.searchByIsReplied === true
+                        ? "#fff"
+                        : "inherit",
+                    transition: "all 0.3s",
+                    "&:hover": {
+                      backgroundColor:
+                        otherCustomStateProperties.searchByIsReplied === true
+                          ? "#25D366"
+                          : "transparent",
+                      color:
+                        otherCustomStateProperties.searchByIsReplied === true
+                          ? "#fff"
+                          : "inherit",
+                    },
+                  }}
+                >
+                  <WhatsAppIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Clear Filters">
+                <IconButton
+                  onClick={() => {
+                    resetState();
+                    venueAutoSearchRef.current?.clear();
+                    eventTypeAutoSearchRef.current?.clear();
+                    // Clear all filters in one setState call to avoid race conditions
+                    setState((prevState) =>
+                      produce(prevState, (draft) => {
+                        // Clear date filter to "allTimes"
+                        draft.dateState.rangeType = "allTimes";
+                        draft.dateState.dates = {
+                          ...getDataTablev2InitialDate("allTimes"),
+                        };
+                        // Clear status filter
+                        draft.tabs.selectedTab = "-1";
+                        // Clear all custom filters
+                        draft.otherCustomStateProperties.searchByName = "";
+                        draft.otherCustomStateProperties.searchByNo = "";
+                        draft.otherCustomStateProperties.searchByVenue = "";
+                        draft.otherCustomStateProperties.followupDate = null;
+                        draft.otherCustomStateProperties.searchByEventName = "";
+                        draft.otherCustomStateProperties.searchByEventType =
+                          null;
+                        draft.otherCustomStateProperties.functionDate = {
+                          month: null,
+                          year: null,
+                        };
+                        draft.otherCustomStateProperties.searchByIsReplied =
+                          false;
+
+                        // Reset pagination to first page
+                        draft.pagination.pageNumber = 1;
+                      })
+                    );
+                  }}
+                  size="small"
+                  sx={{
+                    height: "90%",
+                    borderRadius: "10%",
+                    border: "1px solid #e0e0e0",
+                    backgroundColor:
+                      otherCustomStateProperties.searchByName ||
+                        otherCustomStateProperties.searchByNo ||
+                        otherCustomStateProperties.searchByVenue ||
+                        otherCustomStateProperties.followupDate ||
+                        otherCustomStateProperties.searchByEventName ||
+                        otherCustomStateProperties.functionDate?.month ||
+                        otherCustomStateProperties.functionDate?.year ||
+                        otherCustomStateProperties.searchByEventType?.length >
+                        0 ||
+                        otherCustomStateProperties.searchByIsReplied ||
+                        tabs.selectedTab !== "-1" ||
+                        dateState.rangeType !== "allTimes"
+                        ? "warning.main"
+                        : "transparent",
+                  }}
+                >
+                  <FilterAltOffIcon />
+                </IconButton>
+              </Tooltip>
+            </>
+          </Stack>
+        </Stack>
+      ),
+      preDefinedPlugins: {
+        // dateFilter: {
+        //   state: dateState,
+        //   onChange: setDateState,
+        // },
+
+        columnVisibility: {
+          columnVisibility: columnsConfig.columnVisibility,
+          initialColumnVisibility,
+          onChange: setColumnVisibility,
+        },
+
+        search: {
+          tableName: "latest_leads",
+          state: searchState,
+          onChange: setSearchState,
+          loadInitialFilterOncePopoverOpened: [
+            {
+              column: ["name_of_guest"],
+              logicalOperator: "AND",
+              operator: "CONTAINS",
+              value: "",
+            },
+          ],
+        },
+
+        refresh: {
+          onClick: () => {
+            fetchList();
+          },
+        },
+      },
+      leftItems: {
+        customPlugins: [...menuItems],
+      },
+      rightItems: {
+        customPlugins: [
+          {
+            key: "csvExport",
+            onRender: (columns, items) => (
+              <CSVNew
+                columns={[
+                  {
+                    columnName: "Name",
+                    fieldName: "name_of_guest",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Contact No",
+                    fieldName: "contact_number_one",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Event Type",
+                    fieldName: "event_type",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Followup Date",
+                    fieldName: "followup_date",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Event Date",
+                    fieldName: "function_date",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Status",
+                    fieldName: "status",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Guests",
+                    fieldName: "number_of_guests",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Preferred Venue",
+                    fieldName: "preferred_venue",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Handled By Employee",
+                    fieldName: "handled_by_employee",
+                    width: 20,
+                  },
+
+                  {
+                    columnName: "Created At",
+                    fieldName: "create_ts",
+                    width: 20,
+                  },
+                  {
+                    columnName: "Remarks",
+                    fieldName: "remark",
+                    width: 40,
+                  },
+                ]}
+                onExportButtonClick={fetchAllData}
+                filePrefixName="Leads Report"
+              />
+            ),
+          },
+          {
+            key: "createLead",
+            onRender: (columns, items) => (
+              <Button
+                sx={{ ml: 1 }}
+                color="success"
+                variant="contained"
+                onClick={handleCreate}
+              >
+                Create Lead
+              </Button>
+            ),
+          },
+        ],
+      },
+    },
+
+    mobileCommandBarProps: {
+      filterComponent: (
+        <DataTableV2MobileFilter
+          state={state}
+          onApply={(newState) => setState(newState)}
+          // enableDateFilter
+          onClear={resetState}
+        >
+          {(filterLocalState, setFilterlocalState) => {
+            return (
+              <Stack direction={"column"} spacing={1}>
+                <Box>
+                  <CustomFormLabel>Search By Name</CustomFormLabel>
+                  <CustomTextField
+                    variant="outlined"
+                    fullWidth
+                    placeholder="Search by Name"
+                    value={
+                      filterLocalState.otherCustomStateProperties.searchByName
+                    }
+                    onChange={(e) => {
+                      setFilterlocalState({
+                        ...filterLocalState,
+                        otherCustomStateProperties: {
+                          ...filterLocalState.otherCustomStateProperties,
+                          searchByName: e.target.value,
+                        },
+                      });
+                    }}
+                  />
+                </Box>
+                <Box>
+                  <CustomFormLabel>Search By Number</CustomFormLabel>
+                  <CustomTextField
+                    variant="outlined"
+                    fullWidth
+                    placeholder="Search by Number"
+                    value={
+                      filterLocalState.otherCustomStateProperties.searchByNo
+                    }
+                    onChange={(e) => {
+                      setFilterlocalState({
+                        ...filterLocalState,
+                        otherCustomStateProperties: {
+                          ...filterLocalState.otherCustomStateProperties,
+                          searchByNo: e.target.value,
+                        },
+                      });
+                    }}
+                  />
+                </Box>
+                <Box>
+                  <CustomFormLabel>Search By Venue</CustomFormLabel>
+                  <CustomTextField
+                    variant="outlined"
+                    fullWidth
+                    placeholder="Search by Venue"
+                    value={
+                      filterLocalState.otherCustomStateProperties.searchByVenue
+                    }
+                    onChange={(e) => {
+                      setFilterlocalState({
+                        ...filterLocalState,
+                        otherCustomStateProperties: {
+                          ...filterLocalState.otherCustomStateProperties,
+                          searchByVenue: e.target.value,
+                        },
+                      });
+                    }}
+                  />
+                </Box>
+                <Box>
+                  <CustomFormLabel>Event Date</CustomFormLabel>
+                  <Stack direction="row" spacing={1}>
+                    <ControlledCustomSelect
+                      name="month"
+                      value={
+                        (
+                          filterLocalState.otherCustomStateProperties
+                            .functionDate || {}
+                        ).month || ""
+                      }
+                      sx={{ minWidth: "10%" }}
+                      onChange={(e) => {
+                        const newMonth = e.target.value as string;
+                        const currentDate =
+                          filterLocalState.otherCustomStateProperties
+                            .functionDate || {};
+                        setFilterlocalState({
+                          ...filterLocalState,
+                          otherCustomStateProperties: {
+                            ...filterLocalState.otherCustomStateProperties,
+                            functionDate: {
+                              month: newMonth,
+                              year:
+                                currentDate.year || moment().year().toString(),
+                            },
+                          },
+                        });
+                      }}
+                      displayEmpty
+                      placeholder="Select month"
+                      options={monthList}
+                    />
+                    <ControlledCustomSelect
+                      name="year"
+                      sx={{ minWidth: "10%", ml: 1 }}
+                      value={
+                        (
+                          filterLocalState.otherCustomStateProperties
+                            .functionDate || {}
+                        ).year || ""
+                      }
+                      onChange={(e) => {
+                        setFilterlocalState({
+                          ...filterLocalState,
+                          otherCustomStateProperties: {
+                            ...filterLocalState.otherCustomStateProperties,
+                            functionDate: {
+                              ...(filterLocalState.otherCustomStateProperties
+                                .functionDate || {}),
+                              year: e.target.value as string,
+                            },
+                          },
+                        });
+                      }}
+                      displayEmpty
+                      placeholder="Select year"
+                      options={[
+                        ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => ({
+                          label: `202${x}`,
+                          value: `202${x}`,
+                        })),
+                        { label: "2030", value: "2030" },
+                        {
+                          label: moment().year().toString(),
+                          value: moment().year().toString(),
+                        },
+                      ]}
+                    />
+                  </Stack>
+                </Box>
+                <Box>
+                  <CustomFormLabel>Event Type</CustomFormLabel>
+                  <EventTypeAutoSearch
+                    fullWidth
+                    label="Select Event Type"
+                    multiple
+                    value={
+                      filterLocalState.otherCustomStateProperties
+                        .searchByEventType || []
+                    }
+                    onSelect={(eventTypes) => {
+                      setFilterlocalState({
+                        ...filterLocalState,
+                        otherCustomStateProperties: {
+                          ...filterLocalState.otherCustomStateProperties,
+                          searchByEventType: eventTypes,
+                        },
+                      });
+                    }}
+                  />
+                </Box>
+
+                {(
+                  filterLocalState.otherCustomStateProperties
+                    .searchByEventType || []
+                ).includes("OTHER SOCIAL" as any) && (
+                    <>
+                      <Box>
+                        <CustomFormLabel>Search By Event Name</CustomFormLabel>
+                        <CustomTextField
+                          variant="outlined"
+                          fullWidth
+                          placeholder="Search by Event Name"
+                          value={
+                            filterLocalState.otherCustomStateProperties
+                              .other_event_name
+                          }
+                          onChange={(e) => {
+                            setFilterlocalState({
+                              ...filterLocalState,
+                              otherCustomStateProperties: {
+                                ...filterLocalState.otherCustomStateProperties,
+                                other_event_name: e.target.value,
+                              },
+                            });
+                          }}
+                        />
+                      </Box>
+                    </>
+                  )}
+
+                <Box>
+                  <CustomFormLabel>Follow-up Date</CustomFormLabel>
+                  <CustomDatePicker
+                    fullWidth
+                    value={
+                      filterLocalState.otherCustomStateProperties.followupDate
+                    }
+                    onChange={(newValue) => {
+                      setFilterlocalState({
+                        ...filterLocalState,
+                        otherCustomStateProperties: {
+                          ...filterLocalState.otherCustomStateProperties,
+                          followupDate: newValue,
+                        },
+                      });
+                    }}
+                  />
+                </Box>
+                <Box>
+                  <CustomFormLabel>Status</CustomFormLabel>
+                  <CustomSelect
+                    label="Select Status"
+                    fullWidth
+                    value={
+                      filterLocalState.otherCustomStateProperties.selectedTab
+                    }
+                    onChange={(e) => {
+                      setFilterlocalState({
+                        ...filterLocalState,
+                        otherCustomStateProperties: {
+                          ...filterLocalState.otherCustomStateProperties,
+                          selectedTab: e.target.value as string,
+                        },
+                      });
+                    }}
+                  >
+                    <MenuItem value="-1">All</MenuItem>
+                    <MenuItem value="ONGOING">Ongoing</MenuItem>
+                    <MenuItem value="CANCELLED">Cancelled</MenuItem>
+                    <MenuItem value="DEAD">Dead</MenuItem>
+                    <MenuItem value="BOOKED">Booked</MenuItem>
+                    <MenuItem value="POSTPONED">Postponed</MenuItem>
+                  </CustomSelect>
+                </Box>
+                <Box
+                  sx={{
+                    display: "flex",
+                    direction: "row",
+                    gap: 2,
+                  }}
+                >
+                  <CustomFormLabel>Not Replied (WhatsApp)</CustomFormLabel>
+                  <IconButton
+                    onClick={() => {
+                      const isAlreadySelected =
+                        filterLocalState.otherCustomStateProperties
+                          .searchByIsReplied === true;
+                      // handleCustomFilterChange(
+
+                      // 	"searchByIsReplied",
+                      // 	isAlreadySelected ? false : true
+                      // );
+
+                      setFilterlocalState({
+                        ...filterLocalState,
+                        otherCustomStateProperties: {
+                          ...filterLocalState.otherCustomStateProperties,
+                          searchByIsReplied: isAlreadySelected ? false : true,
+                        },
+                      });
+                    }}
+                    size="small"
+                    sx={{
+                      height: "36px",
+                      width: "36px",
+                      borderRadius: "10%",
+                      border: "1px solid #e0e0e0",
+                      backgroundColor:
+                        filterLocalState.otherCustomStateProperties
+                          .searchByIsReplied === true
+                          ? "#25D366"
+                          : "transparent",
+                      color:
+                        filterLocalState.otherCustomStateProperties
+                          .searchByIsReplied === true
+                          ? "#fff"
+                          : "inherit",
+                      transition: "all 0.3s",
+                      "&:hover": {
+                        backgroundColor:
+                          filterLocalState.otherCustomStateProperties
+                            .searchByIsReplied === true
+                            ? "#25D366"
+                            : "transparent",
+                        color:
+                          filterLocalState.otherCustomStateProperties
+                            .searchByIsReplied === true
+                            ? "#fff"
+                            : "inherit",
+                      },
+                    }}
+                  >
+                    <WhatsAppIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+              </Stack>
+            );
+          }}
+        </DataTableV2MobileFilter>
+      ),
+    },
+
+    mobileColumns: [
+      {
+        variant: "template1",
+        headingColumn: {
+          key: "name_of_guest",
+          fieldName: "name_of_guest",
+        },
+        rightHeadingColumn: {
+          key: "status",
+          fieldName: "status",
+        },
+        subSectionColumn: [
+          {
+            key: "contact_number_1",
+            fieldName: "contact_number_one",
+            onRowCellRender: (value, row: ILead) => (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <WhatsAppIcon
+                  sx={{ cursor: "pointer", color: "#25D366" }}
+                  onClick={() => setOpenWhatsapp(row)}
+                />
+                <Typography variant="body2">
+                  {row.country_code || "+91"}
+                  {row.contact_number_one}
+                </Typography>
+              </Box>
+            ),
+          },
+        ],
+        otherColumns: [
+          {
+            key: "preferred_venue",
+            fieldName: "preferred_venue",
+            headerName: "Preferred Venue",
+          },
+          {
+            key: "event_type",
+            headerName: "Event Type",
+            fieldName: "event_type",
+          },
+          {
+            key: "function_date",
+            fieldName: "function_date",
+            headerName: "Event Date",
+            onRowCellRender: (value, row: ILead) => {
+              const formattedDate = formatDate(row.function_date);
+              if (row.event_type === "WEDDING") {
+                return (
+                  <CustomChip
+                    content={formattedDate}
+                    sx={{ color: "#ff8c03", bgcolor: "#fff1e0" }}
+                    size="small"
+                  />
+                );
+              }
+              return formattedDate;
+            },
+          },
+          {
+            key: "followup_date",
+            fieldName: "followup_date",
+            headerName: "Follow-up Date",
+            onRowCellRender: (value, row: ILead) => {
+              if (row.followup_date) {
+                const finalDate = formatDate(row.followup_date);
+                const hasMatched =
+                  finalDate === moment().format(STANDARD_APP_DATE_FORMAT);
+                return (
+                  <Typography sx={{ color: hasMatched ? "error.main" : "" }}>
+                    {finalDate}
+                  </Typography>
+                );
+              }
+              return "--";
+            },
+          },
+        ],
+        actions: [
+          // {
+          //   name: "Delete",
+          //   icon: <DeleteIcon />,
+          //   click: (rowData: ILead) => handleDelete(rowData),
+          // },
+          {
+            name: "Quick Edit",
+            icon: <EditIcon />,
+            click: (rowData: ILead) => setOpenEdit(rowData),
+          },
+
+          {
+            name: "Edit",
+            icon: <EditIcon />,
+            click: (rowData: ILead) =>
+              navigate("/leads/manage/" + rowData.leads_uuid),
+          },
+          {
+            name: "History",
+            icon: <HistoryIcon />,
+            click: (rowData: ILead) => setOpenHistory(rowData),
+          },
+          ...(accessibleModuleIds.includes(ALLOWED_MODULES.PAYMENT_TRANSACTION)
+            ? [
+              {
+                name: "Rough Estimation",
+                icon: <AccountBalanceWalletIcon />,
+                click: (rowData: ILead) => handleRoughEstimateClick(rowData),
+              },
+            ]
+            : []),
+
+          {
+            name: "Whatsapp",
+            icon: <WhatsAppIcon />,
+            click: (rowData: ILead) => setOpenWhatsapp(rowData),
+          },
+          {
+            name: "Food Menu",
+            icon: <RestaurantMenuIcon />,
+            click: (rowData: ILead) =>
+              setOpenViewLeadFoodMenuRightPanel(rowData),
+          },
+
+          // ...(row.status !== "BOOKED" )
+          // ? [
+          //   {
+          //     name: "Upsell",
+          //     icon: <TrendingUpIcon />,
+          //     click: (row: ILead) =>
+          //       navigate("/upsell", {
+          //         state: {
+          //           leadData: row,
+          //         },
+          //       }),
+          //   },
+          //   ]
+          // : []),
+        ],
+      },
+    ],
+
+    masterColumns: [
+      {
+        key: "view",
+        headerName: "Actions",
+
+        fieldName: "",
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        isFirstColumnSticky: true,
+        width: "200px",
+        onRowCellRender: (value, row: ILead) => {
+          return (
+            <Box sx={{ display: "flex", gap: 1 }}>
+              <StandardTableActions
+                commentBoxTypeId={row.leads_uuid as string}
+                // onViewClick={() => setOpenView(row)}
+                onQuickEditClick={() => setOpenEdit(row)}
+                // onInfoClick={() => setOpenQuickEdit(row)}
+                // onEditClick={() => {
+                //   navigate("/leads/manage/" + row.leads_uuid);
+                // }}
+                // onDeleteClick={() => handleDelete(row)}
+                onViewHistoryClick={() => {
+                  setOpenHistory(row);
+                }}
+                onWhatsappClick={() => {
+                  setOpenWhatsapp(row);
+                }}
+                // onLeadFoodMenuClick={() => {
+                //   setOpenViewLeadFoodMenuRightPanel(row);
+                // }}
+                // otherActions={[
+                //   {
+                //     icon: TrendingUp,
+                //     tooltip: "Upsell",
+                //     onClick: () => {
+                //       navigate("/upsell", {
+                //         state: {
+                //           leadData: row,
+                //         },
+                //       });
+                //     },
+                //     hide: row.status !== "BOOKED",
+                //   },
+                // ]}
+                {...(accessibleModuleIds.includes(ALLOWED_MODULES.PAYMENT_TRANSACTION)
+                  ? {
+                    onRoughEstimationClick: () => {
+                      handleRoughEstimateClick(row);
+                    },
+                  }
+                  : {})}
+                more={{
+                  menuItems: [
+                    { icon: <EditIcon />, label: "Edit", onClick: () => navigate("/leads/manage/" + row.leads_uuid) },
+                    { icon: <Flatware />, label: "Lead Menu", onClick: () => setOpenViewLeadFoodMenuRightPanel(row) },
+                    ...(accessibleModuleIds.includes(ALLOWED_MODULES.PAYMENT_TRANSACTION) ? [{
+                      icon: <AccountBalanceWallet />, label: "Rough Estimation", onClick: () => handleRoughEstimateClick(row),
+                    }] : []),
+                    ...(row.status === "BOOKED" ? [{
+                      icon: <TrendingUp />, label: "Upsell", onClick: () => navigate("/upsell", { state: { leadData: row, }, }),
+                    }] : [])
+                  ]
+                }}
+              />
+            </Box>
+          );
+        },
+      },
+
+      {
+        key: "status",
+        headerName: "Status",
+        fieldName: "status",
+
+        enableSorting: true,
+
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        width: "120px",
+        onRowCellRender: (value, row: ILead) => {
+          return (
+            <LeadStatusRenderer
+              status={row.status || ""}
+              derivedStatus={row.derived_status || ""}
+            />
+          );
+        },
+      },
+
+      {
+        key: "name_of_guest",
+        headerName: "Guest Name",
+        fieldName: "name_of_guest",
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        width: "120px",
+        enableSorting: true,
+      },
+      {
+        key: "contact_number_1",
+        headerName: "Contact No",
+        fieldName: "contact_number_one",
+        width: "180px",
+        renderType: DataTableV2RowRenderType.TEXT_DARK,
+        // exportCellWidth: 30,
+        enableSorting: true,
+        onRowCellRender: (value, row: ILead) => {
+          return (
+            //   <RoleBasedMessages
+            //   phone={row.contact_number_one}
+            //   moduleId={MODULE_IDS.LEADS}
+            //   countryCode={row.country_code || "+91"}
+            // />
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <WhatsAppIcon
+                sx={{ cursor: "pointer", color: "#25D366" }}
+                onClick={() => setOpenWhatsapp(row)}
+              />
+              <Typography variant="body2">
+                {row.country_code || "+91"}
+                {row.contact_number_one}
+              </Typography>
+            </Box>
+          );
+        },
+      },
+
+      {
+        key: "function_date",
+        headerName: "Event Date",
+        fieldName: "function_date",
+        enableSorting: true,
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        width: "100px",
+        onRowCellRender: (value, row: ILead) => {
+          const formattedDate = formatDate(row.function_date);
+          if (row.event_type === "WEDDING") {
+            return (
+              <CustomChip
+                content={formattedDate}
+                size="small"
+                sx={{ color: "#ff8c03", bgcolor: "#fff1e0" }}
+              />
+            );
+          }
+          return formattedDate;
+        },
+      },
+
+      {
+        key: "date_of_visit",
+        headerName: "Date of Visit",
+        fieldName: "date_of_visit",
+        enableSorting: true,
+        renderType: DataTableV2RowRenderType.DATE_TIME,
+        width: "110px",
+        onRowCellRender: (value, row: ILead) => {
+          return formatDate(row.date_of_visit);
+        },
+      },
+      {
+        key: "event_type",
+        headerName: "Event Type",
+        fieldName: "event_type",
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        width: "100px",
+        onRowCellRender: (value, row: ILead) => {
+          const eventType = row.event_type?.trim().toLowerCase();
+
+          if (eventType === "other social") {
+            return `${row.event_type} ${row.other_event_name ? `(${row.other_event_name})` : ""
+              }`;
+          }
+          return row.event_type;
+        },
+        enableSorting: true,
+      },
+      {
+        key: "followup_date",
+        headerName: "Follow-up Date",
+        fieldName: "followup_date",
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        width: "130px",
+        onRowCellRender: (value, row: ILead) => {
+          if (row.followup_date) {
+            const finalDate = formatDate(row.followup_date);
+            const hasMatched =
+              finalDate === moment().format(STANDARD_APP_DATE_FORMAT);
+            return (
+              <Typography sx={{ color: hasMatched ? "error.main" : "" }}>
+                {finalDate}
+              </Typography>
+            );
+          }
+          return "--";
+        },
+
+        enableSorting: true,
+      },
+
+      {
+        key: "number_of_guests",
+        headerName: "Guests",
+        fieldName: "number_of_guests",
+        renderType: DataTableV2RowRenderType.TEXT,
+        width: "70px",
+        enableSorting: true,
+      },
+      {
+        key: "preferred_venue",
+        headerName: "Preferred Venue",
+        fieldName: "preferred_venue",
+        renderType: DataTableV2RowRenderType.TEXT_DARK,
+        width: "130px",
+        enableSorting: true,
+      },
+      {
+        key: "handled_by_employee",
+        headerName: "Handled By Employee",
+        fieldName: "handled_by_employee",
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        width: "160px",
+        enableSorting: true,
+      },
+
+      {
+        key: "create_ts",
+        headerName: "Created At",
+        fieldName: "create_ts",
+        enableSorting: true,
+        renderType: DataTableV2RowRenderType.DATE_TIME,
+        width: "120px",
+        onRowCellRender: (value, row: ILead) => {
+          return formatDateWithTime(row.date_of_visit);
+        },
+      },
+    ],
+    rows: list,
+
+    tableTabProps: {
+      selectedTab: tabs.selectedTab,
+      tabs: tabs.tabs,
+      loading: recordCountsLoading !== LoadState.Loaded,
+      onTabChange: (newSelectedTab) => {
+        setSelectedTab(newSelectedTab);
+      },
+    },
+
+    onPageChange: onPageChange,
+    onRowsPerPageChange: onRowsPerPageChange,
+    onSelection: (isAllSelected: boolean, rows: ILead[]) => {
+      const uuids = rows.map((row) => row.leads_uuid);
+      setSelectedRowsUuids(uuids as string[]);
+    },
+    masterColumnResize: {
+      values: masterColumnResize,
+      onResize: onResizeMasterColumns,
+    },
+  };

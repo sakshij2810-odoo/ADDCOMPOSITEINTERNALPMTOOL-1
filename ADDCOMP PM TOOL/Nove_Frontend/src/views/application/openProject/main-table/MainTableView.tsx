@@ -24,6 +24,10 @@ import {
   Divider,
   Card,
   Stack,
+  FormControl,
+  InputLabel,
+  Select,
+  Checkbox,
 } from '@mui/material';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { Iconify } from 'src/components/iconify';
@@ -33,6 +37,7 @@ import {
   Add as AddIcon,
   Search as SearchIcon,
   FilterList as FilterIcon,
+  FilterList as FilterListIcon,
   Sort as SortIcon,
   ExpandMore as ExpandMoreIcon,
   ChevronRight as ChevronRightIcon,
@@ -52,6 +57,8 @@ import {
   Delete as DeleteIcon,
   DriveFileMove as MoveIcon,
   SwapHoriz as ConvertIcon,
+  SubdirectoryArrowRight as SubdirectoryArrowRightIcon,
+  Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import axiosInstance from 'src/utils/axios';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -200,6 +207,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
   const [expandedProjectWPGroups, setExpandedProjectWPGroups] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
+  // Separate search fields for each hierarchy level
+  const [searchByProject, setSearchByProject] = useState('');
+  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
+  const [searchByTask, setSearchByTask] = useState('');
+  const [searchBySubTask, setSearchBySubTask] = useState('');
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('project');
   const [groupByAnchor, setGroupByAnchor] = useState<null | HTMLElement>(null);
   const [filterValues, setFilterValues] = useState<FilterValues>({
@@ -386,22 +398,70 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
-  // Filtered work packages based on search query and all filter values
+  // Filtered work packages based on separate search fields and all filter values
   const filteredWorkPackages = useMemo(() => {
     let filtered = workPackages;
     
-    // Apply search query filter (searches project name, WP group name, task/subtask subject)
+    // Apply separate search field filters
+    // Search by Project name
+    if (searchByProject) {
+      const query = searchByProject.toLowerCase();
+      filtered = filtered.filter((wp) => {
+        const project = projects.find(p => p.project_uuid === wp.project_uuid);
+        return project?.name?.toLowerCase().includes(query);
+      });
+    }
+    
+    // Search by Work Package group name
+    if (searchByWorkPackage) {
+      const query = searchByWorkPackage.toLowerCase();
+      filtered = filtered.filter((wp) => {
+        const wpGroup = workPackageGroups.find(g => g.group_uuid === wp.work_package_group_uuid);
+        return wpGroup?.name?.toLowerCase().includes(query);
+      });
+    }
+    
+    // Search by Task subject (only non-subtasks)
+    if (searchByTask) {
+      const query = searchByTask.toLowerCase();
+      filtered = filtered.filter((wp) => {
+        // Include if it's a task (no parent_task_uuid) and matches, OR if it's a subtask of a matching task
+        if (!wp.parent_task_uuid) {
+          return wp.subject?.toLowerCase().includes(query);
+        }
+        // For subtasks, include if their parent task matches
+        const parentTask = workPackages.find(t => t.wp_uuid === wp.parent_task_uuid);
+        return parentTask?.subject?.toLowerCase().includes(query);
+      });
+    }
+    
+    // Search by Sub-Task subject
+    if (searchBySubTask) {
+      const query = searchBySubTask.toLowerCase();
+      // Get all subtasks that match
+      const matchingSubtaskParents = new Set<string>();
+      workPackages.forEach(wp => {
+        if (wp.parent_task_uuid && wp.subject?.toLowerCase().includes(query)) {
+          matchingSubtaskParents.add(wp.parent_task_uuid);
+        }
+      });
+      filtered = filtered.filter((wp) => {
+        // Include if it's a matching subtask
+        if (wp.parent_task_uuid && wp.subject?.toLowerCase().includes(query)) return true;
+        // Include parent tasks that have matching subtasks
+        if (!wp.parent_task_uuid && matchingSubtaskParents.has(wp.wp_uuid)) return true;
+        return false;
+      });
+    }
+    
+    // Apply legacy global search query filter (for backward compatibility)
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter((wp) => {
-        // Search in task/subtask subject
         if (wp.subject?.toLowerCase().includes(query)) return true;
-        // Search in assignee name
         if (wp.assigned_to_name?.toLowerCase().includes(query)) return true;
-        // Search in project name (need to find project)
         const project = projects.find(p => p.project_uuid === wp.project_uuid);
         if (project?.name?.toLowerCase().includes(query)) return true;
-        // Search in work package group name
         const wpGroup = workPackageGroups.find(g => g.group_uuid === wp.work_package_group_uuid);
         if (wpGroup?.name?.toLowerCase().includes(query)) return true;
         return false;
@@ -481,19 +541,27 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
     
     return filtered;
-  }, [workPackages, projects, workPackageGroups, searchQuery, filterValues]);
+  }, [workPackages, projects, workPackageGroups, searchQuery, searchByProject, searchByWorkPackage, searchByTask, searchBySubTask, filterValues]);
 
-  // Filtered projects based on search query and status filter
+  // Filtered projects based on search fields and status filter
   const filteredProjects = useMemo(() => {
     let filtered = projects;
     
-    // Apply search query filter
+    // Apply project-specific search filter
+    if (searchByProject) {
+      const query = searchByProject.toLowerCase();
+      filtered = filtered.filter((project) => {
+        if (project.name?.toLowerCase().includes(query)) return true;
+        if (project.description?.toLowerCase().includes(query)) return true;
+        return false;
+      });
+    }
+    
+    // Apply legacy global search query filter (for backward compatibility)
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter((project) => {
-        // Search in project name
         if (project.name?.toLowerCase().includes(query)) return true;
-        // Search in project description
         if (project.description?.toLowerCase().includes(query)) return true;
         return false;
       });
@@ -560,7 +628,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
     
     return filtered;
-  }, [projects, searchQuery, filterValues]);
+  }, [projects, searchQuery, searchByProject, filterValues]);
 
   // Dynamic filter options for owner and collaborator
   const dynamicFilters = useMemo(() => {
@@ -3708,17 +3776,163 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <FilterPanel
-        filters={dynamicFilters}
-        values={filterValues}
-        onChange={setFilterValues}
-        showSearch={true}
-        searchPlaceholder="Search projects, work packages, tasks..."
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        onRefresh={fetchData}
-        loading={loading}
-      />
+      {/* Separate Search Fields Row */}
+      <Card sx={{ mb: 2, p: 2 }}>
+        <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
+          {/* Search by Project */}
+          <TextField
+            size="small"
+            label="Search by Project"
+            placeholder="Project name..."
+            value={searchByProject}
+            onChange={(e) => setSearchByProject(e.target.value)}
+            sx={{ minWidth: 160, flex: 1 }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <FolderIcon sx={{ fontSize: 18, color: colors.textMuted }} />
+                </InputAdornment>
+              ),
+              endAdornment: searchByProject && (
+                <InputAdornment position="end">
+                  <IconButton size="small" onClick={() => setSearchByProject('')}>
+                    <CloseIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+          
+          {/* Search by Work Package */}
+          <TextField
+            size="small"
+            label="Search by Work Package"
+            placeholder="WP name..."
+            value={searchByWorkPackage}
+            onChange={(e) => setSearchByWorkPackage(e.target.value)}
+            sx={{ minWidth: 180, flex: 1 }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <AssignmentIcon sx={{ fontSize: 18, color: colors.textMuted }} />
+                </InputAdornment>
+              ),
+              endAdornment: searchByWorkPackage && (
+                <InputAdornment position="end">
+                  <IconButton size="small" onClick={() => setSearchByWorkPackage('')}>
+                    <CloseIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+          
+          {/* Search by Task */}
+          <TextField
+            size="small"
+            label="Search by Task"
+            placeholder="Task subject..."
+            value={searchByTask}
+            onChange={(e) => setSearchByTask(e.target.value)}
+            sx={{ minWidth: 160, flex: 1 }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <CheckIcon sx={{ fontSize: 18, color: colors.textMuted }} />
+                </InputAdornment>
+              ),
+              endAdornment: searchByTask && (
+                <InputAdornment position="end">
+                  <IconButton size="small" onClick={() => setSearchByTask('')}>
+                    <CloseIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+          
+          {/* Search by Sub-Task */}
+          <TextField
+            size="small"
+            label="Search by Sub-Task"
+            placeholder="Sub-task subject..."
+            value={searchBySubTask}
+            onChange={(e) => setSearchBySubTask(e.target.value)}
+            sx={{ minWidth: 160, flex: 1 }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SubdirectoryArrowRightIcon sx={{ fontSize: 18, color: colors.textMuted }} />
+                </InputAdornment>
+              ),
+              endAdornment: searchBySubTask && (
+                <InputAdornment position="end">
+                  <IconButton size="small" onClick={() => setSearchBySubTask('')}>
+                    <CloseIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+          
+          {/* Status Filter */}
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Status</InputLabel>
+            <Select
+              label="Status"
+              multiple
+              value={filterValues.status || []}
+              onChange={(e) => setFilterValues({ ...filterValues, status: e.target.value as string[] })}
+              renderValue={(selected) => (selected as string[]).join(', ')}
+            >
+              {['Active', 'On Track', 'At Risk', 'Off Track', 'On Hold', 'Not Assigned', 'Assigned', 'Working On It', 'Done', 'Cancelled'].map((status) => (
+                <MenuItem key={status} value={status}>
+                  <Checkbox checked={(filterValues.status || []).includes(status)} size="small" />
+                  <ListItemText primary={status} />
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          
+          {/* Filters Button for Advanced Filters */}
+          <Button
+            size="small"
+            startIcon={<FilterListIcon />}
+            onClick={() => setFilterValues({ ...filterValues, showAdvanced: !filterValues.showAdvanced })}
+            sx={{ textTransform: 'none' }}
+          >
+            Filters
+          </Button>
+          
+          {/* Refresh Button */}
+          <IconButton size="small" onClick={fetchData} disabled={loading}>
+            <RefreshIcon sx={{ fontSize: 20 }} />
+          </IconButton>
+          
+          {/* Clear All Filters */}
+          {(searchByProject || searchByWorkPackage || searchByTask || searchBySubTask || 
+            (filterValues.status && filterValues.status.length > 0) ||
+            (filterValues.priority && filterValues.priority.length > 0) ||
+            (filterValues.owner && filterValues.owner.length > 0)) && (
+            <Tooltip title="Clear All Filters">
+              <IconButton
+                size="small"
+                onClick={() => {
+                  setSearchByProject('');
+                  setSearchByWorkPackage('');
+                  setSearchByTask('');
+                  setSearchBySubTask('');
+                  setSearchQuery('');
+                  setFilterValues({ status: [], priority: [], owner: [], collaborator: [], dateRange: {} });
+                }}
+                sx={{ border: `1px solid ${colors.border}`, borderRadius: 1 }}
+              >
+                <CloseIcon sx={{ fontSize: 18 }} />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Stack>
+      </Card>
 
       <Card>
         {/* Action Bar */}
