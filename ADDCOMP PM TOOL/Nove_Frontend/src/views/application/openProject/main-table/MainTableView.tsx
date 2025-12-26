@@ -28,6 +28,7 @@ import {
   InputLabel,
   Select,
   Checkbox,
+  Drawer,
 } from '@mui/material';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { Iconify } from 'src/components/iconify';
@@ -4678,6 +4679,132 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         taskNames={taskNamesToDelete.length > 0 ? taskNamesToDelete : undefined}
         onSuccess={handleBulkDeleteSuccess}
       />
+
+      {/* Advanced Filters Right Panel Drawer */}
+      <Drawer
+        anchor="right"
+        open={filterValues.showAdvanced === true}
+        onClose={() => setFilterValues({ ...filterValues, showAdvanced: false })}
+        PaperProps={{
+          sx: { width: 320, p: 3 }
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Typography variant="h6">Advanced Filters</Typography>
+          <IconButton onClick={() => setFilterValues({ ...filterValues, showAdvanced: false })}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
+        
+        <Divider sx={{ mb: 3 }} />
+        
+        {/* Priority Filter */}
+        <FormControl fullWidth size="small" sx={{ mb: 3 }}>
+          <InputLabel>Priority</InputLabel>
+          <Select
+            label="Priority"
+            multiple
+            value={filterValues.priority || []}
+            onChange={(e) => setFilterValues({ ...filterValues, priority: e.target.value as string[] })}
+            renderValue={(selected) => (selected as string[]).join(', ')}
+          >
+            {['Critical', 'High', 'Normal', 'Low'].map((priority) => (
+              <MenuItem key={priority} value={priority}>
+                <Checkbox checked={(filterValues.priority || []).includes(priority)} size="small" />
+                <ListItemText primary={priority} />
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        
+        {/* Owner Filter */}
+        <FormControl fullWidth size="small" sx={{ mb: 3 }}>
+          <InputLabel>Owner</InputLabel>
+          <Select
+            label="Owner"
+            multiple
+            value={filterValues.owner || []}
+            onChange={(e) => setFilterValues({ ...filterValues, owner: e.target.value as string[] })}
+            renderValue={(selected) => (selected as string[]).join(', ')}
+          >
+            {allUsers.map((user) => (
+              <MenuItem key={user.user_uuid} value={user.user_uuid}>
+                <Checkbox checked={(filterValues.owner || []).includes(user.user_uuid)} size="small" />
+                <ListItemText primary={`${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email} />
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        
+        {/* Collaborator Filter */}
+        <FormControl fullWidth size="small" sx={{ mb: 3 }}>
+          <InputLabel>Collaborator</InputLabel>
+          <Select
+            label="Collaborator"
+            multiple
+            value={filterValues.collaborator || []}
+            onChange={(e) => setFilterValues({ ...filterValues, collaborator: e.target.value as string[] })}
+            renderValue={(selected) => (selected as string[]).join(', ')}
+          >
+            {allUsers.map((user) => (
+              <MenuItem key={user.user_uuid} value={user.user_uuid}>
+                <Checkbox checked={(filterValues.collaborator || []).includes(user.user_uuid)} size="small" />
+                <ListItemText primary={`${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email} />
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        
+        {/* Timeline Filter */}
+        <Typography variant="subtitle2" sx={{ mb: 1 }}>Timeline</Typography>
+        <Stack spacing={2} sx={{ mb: 3 }}>
+          <DatePicker
+            label="Start Date"
+            value={filterValues.dateRange?.startDate ? dayjs(filterValues.dateRange.startDate) : null}
+            onChange={(date) => setFilterValues({
+              ...filterValues,
+              dateRange: { ...filterValues.dateRange, startDate: date?.format('YYYY-MM-DD') }
+            })}
+            slotProps={{ textField: { size: 'small', fullWidth: true } }}
+          />
+          <DatePicker
+            label="End Date"
+            value={filterValues.dateRange?.endDate ? dayjs(filterValues.dateRange.endDate) : null}
+            onChange={(date) => setFilterValues({
+              ...filterValues,
+              dateRange: { ...filterValues.dateRange, endDate: date?.format('YYYY-MM-DD') }
+            })}
+            slotProps={{ textField: { size: 'small', fullWidth: true } }}
+          />
+        </Stack>
+        
+        <Divider sx={{ mb: 3 }} />
+        
+        {/* Clear & Apply Buttons */}
+        <Stack direction="row" spacing={2}>
+          <Button
+            variant="outlined"
+            fullWidth
+            onClick={() => setFilterValues({
+              status: [],
+              priority: [],
+              owner: [],
+              collaborator: [],
+              dateRange: {},
+              showAdvanced: true
+            })}
+          >
+            Clear All
+          </Button>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => setFilterValues({ ...filterValues, showAdvanced: false })}
+          >
+            Apply
+          </Button>
+        </Stack>
+      </Drawer>
     </DashboardContent>
   );
 };
