@@ -1,48 +1,64 @@
-import React, { useState, useCallback } from 'react';
-import { Box, Typography, Container, Stack } from '@mui/material';
-import { ViewKanban as BoardsIcon } from '@mui/icons-material';
+import React, { useState, useCallback, useEffect } from 'react';
+import { Box, Typography, Container, Stack, IconButton } from '@mui/material';
+import { ViewKanban as BoardsIcon, Refresh as RefreshIcon } from '@mui/icons-material';
 import { Board } from './Board/Board';
 import { Project } from 'src/services/openProjectService';
 import { OpenProjectAutoSearch } from 'src/components/AutoCompleteSearches';
-import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues } from 'src/components/openproject';
+import { ViewSwitcher, HierarchySearchFilters } from 'src/components/openproject';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { main_app_routes } from 'src/routes/paths';
+import axiosInstance from 'src/utils/axios';
 
-const KANBAN_FILTERS: FilterGroup[] = [
-  {
-    id: 'priority',
-    label: 'Priority',
-    type: 'multiselect',
-    quickFilter: true,
-    options: [
-      { value: 'low', label: 'Low' },
-      { value: 'normal', label: 'Normal' },
-      { value: 'high', label: 'High' },
-      { value: 'urgent', label: 'Urgent' },
-    ],
-  },
-  {
-    id: 'assignee',
-    label: 'Assignee',
-    type: 'multiselect',
-    options: [],
-  },
-  {
-    id: 'dueDate',
-    label: 'Due Date',
-    type: 'daterange',
-  },
-];
+interface User {
+  user_uuid: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+}
 
 export const BoardsView: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [allProjects, setAllProjects] = useState<Project[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterValues, setFilterValues] = useState<FilterValues>({
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  
+  const [searchByProject, setSearchByProject] = useState('');
+  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
+  const [searchByTask, setSearchByTask] = useState('');
+  const [searchBySubTask, setSearchBySubTask] = useState('');
+  const [filterValues, setFilterValues] = useState<{
+    status?: string[];
+    priority?: string[];
+    owner?: string[];
+    collaborator?: string[];
+    dateRange?: { startDate?: string; endDate?: string };
+    showAdvanced?: boolean;
+  }>({
+    status: [],
     priority: [],
-    assignee: [],
-    dueDate: { start: null, end: null },
+    owner: [],
+    collaborator: [],
+    dateRange: {},
   });
+  
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await axiosInstance.get('/api/v1/user/get-user');
+        if (response.data?.data) {
+          setAllUsers(response.data.data);
+        }
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      }
+    };
+    fetchUsers();
+  }, []);
+  
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1);
+  };
 
   const handleProjectChange = useCallback((project: Project | null) => {
     setSelectedProject(project);
@@ -66,15 +82,20 @@ export const BoardsView: React.FC = () => {
           sx={{ mb: 0 }}
         />
 
-        <FilterPanel
-          filters={KANBAN_FILTERS}
-          values={filterValues}
-          onChange={setFilterValues}
-          showSearch={true}
-          searchPlaceholder="Search tasks..."
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          loading={false}
+        <HierarchySearchFilters
+          searchByProject={searchByProject}
+          setSearchByProject={setSearchByProject}
+          searchByWorkPackage={searchByWorkPackage}
+          setSearchByWorkPackage={setSearchByWorkPackage}
+          searchByTask={searchByTask}
+          setSearchByTask={setSearchByTask}
+          searchBySubTask={searchBySubTask}
+          setSearchBySubTask={setSearchBySubTask}
+          filterValues={filterValues}
+          setFilterValues={setFilterValues}
+          allUsers={allUsers}
+          onRefresh={handleRefresh}
+          loading={loading}
         />
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
@@ -101,10 +122,16 @@ export const BoardsView: React.FC = () => {
         </Box>
 
         <Board 
+          key={refreshKey}
           isGlobalView={true} 
           selectedProjectUuid={selectedProject?.project_uuid}
           selectedProject={selectedProject}
           allProjects={allProjects}
+          searchByProject={searchByProject}
+          searchByWorkPackage={searchByWorkPackage}
+          searchByTask={searchByTask}
+          searchBySubTask={searchBySubTask}
+          filterValues={filterValues}
         />
       </Stack>
     </Container>
