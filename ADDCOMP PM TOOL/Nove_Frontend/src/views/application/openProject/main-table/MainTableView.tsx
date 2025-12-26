@@ -203,6 +203,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [workPackageGroupDialogOpen, setWorkPackageGroupDialogOpen] = useState(false);
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   
+  // Sub-task creation dialog states
+  const [newTaskDialogOpen, setNewTaskDialogOpen] = useState(false);
+  const [newTaskProjectUuid, setNewTaskProjectUuid] = useState<string>('');
+  const [newTaskParentTaskUuid, setNewTaskParentTaskUuid] = useState<string | null>(null);
+  
   // Delete confirmation dialog states
   const [deleteProjectDialogOpen, setDeleteProjectDialogOpen] = useState(false);
   const [deleteWPGroupDialogOpen, setDeleteWPGroupDialogOpen] = useState(false);
@@ -2101,7 +2106,20 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         </Box>
 
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <Box sx={{ width: 26, height: 26 }} />
+          <IconButton
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleWorkPackage(taskId);
+            }}
+            sx={{
+              p: 0.25,
+              color: colors.textMuted,
+              '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
+            }}
+          >
+            {isExpanded ? <ExpandMoreIcon sx={{ fontSize: 18 }} /> : <ChevronRightIcon sx={{ fontSize: 18 }} />}
+          </IconButton>
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1, overflow: 'hidden' }}>
@@ -2362,7 +2380,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   );
   };
 
-  const renderAddSubitemRow = (groupColor: string) => (
+  const renderAddSubitemRow = (groupColor: string, parentTaskUuid?: string, projectUuid?: string) => (
     <Box
       sx={{
         display: 'flex',
@@ -2397,6 +2415,13 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         />
       </Box>
       <Box
+        onClick={() => {
+          if (parentTaskUuid && projectUuid) {
+            setNewTaskProjectUuid(projectUuid);
+            setNewTaskParentTaskUuid(parentTaskUuid);
+            setNewTaskDialogOpen(true);
+          }
+        }}
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -2408,7 +2433,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         }}
       >
         <AddIcon sx={{ color: groupColor || colors.textMuted, fontSize: 14 }} />
-        <Typography sx={{ color: colors.textMuted, fontSize: '0.8rem' }}>Add subitem</Typography>
+        <Typography sx={{ color: colors.textMuted, fontSize: '0.8rem' }}>Add sub-task</Typography>
       </Box>
     </Box>
   );
@@ -2790,19 +2815,18 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 {renderColumnHeader()}
                 {group.tasks.map((task) => {
                   const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
-                  const subTasks = filteredWorkPackages.filter((wp) => wp.parent_id === task.id);
+                  // Filter sub-tasks using parent_task_uuid (sub-tasks link to parent task's wp_uuid)
+                  const subTasks = filteredWorkPackages.filter((wp) => wp.parent_task_uuid === taskId);
                   const hasSubitems = subTasks.length > 0;
                   const taskIsExpanded = expandedWorkPackages.has(taskId);
 
                   return (
                     <React.Fragment key={taskId}>
                       {renderTaskRow(task, group.color, hasSubitems, subTasks.length)}
-                      {hasSubitems && (
-                        <Collapse in={taskIsExpanded}>
-                          {subTasks.map((subTask, idx) => renderSubitemRow(subTask, group.color, idx === subTasks.length - 1))}
-                          {renderAddSubitemRow(group.color)}
-                        </Collapse>
-                      )}
+                      <Collapse in={taskIsExpanded}>
+                        {subTasks.map((subTask, idx) => renderSubitemRow(subTask, group.color, idx === subTasks.length - 1))}
+                        {renderAddSubitemRow(group.color, taskId, group.project_uuid || task.project_uuid)}
+                      </Collapse>
                     </React.Fragment>
                   );
                 })}
@@ -2847,7 +2871,22 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
 
             <Collapse in={expandedStatusGroups.has('ungrouped')}>
               {renderColumnHeader()}
-              {ungroupedTasks.map((task) => renderTaskRow(task, '#757575'))}
+              {ungroupedTasks.map((task) => {
+                const taskId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+                const subTasks = filteredWorkPackages.filter((wp) => wp.parent_task_uuid === taskId);
+                const hasSubitems = subTasks.length > 0;
+                const taskIsExpanded = expandedWorkPackages.has(taskId);
+
+                return (
+                  <React.Fragment key={taskId}>
+                    {renderTaskRow(task, '#757575', hasSubitems, subTasks.length)}
+                    <Collapse in={taskIsExpanded}>
+                      {subTasks.map((subTask, idx) => renderSubitemRow(subTask, '#757575', idx === subTasks.length - 1))}
+                      {renderAddSubitemRow('#757575', taskId, task.project_uuid)}
+                    </Collapse>
+                  </React.Fragment>
+                );
+              })}
               {renderAddTaskRow('ungrouped', '#757575', ungroupedTasks[0]?.project_uuid || projects[0]?.project_uuid || '')}
             </Collapse>
           </Box>
@@ -3973,6 +4012,19 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         }}
         isGlobalView={true}
         availableProjects={projects}
+      />
+
+      {/* Sub-Task Creation Dialog */}
+      <WorkPackageDialog
+        open={newTaskDialogOpen}
+        onClose={(success) => {
+          setNewTaskDialogOpen(false);
+          setNewTaskProjectUuid('');
+          setNewTaskParentTaskUuid(null);
+          if (success) fetchData();
+        }}
+        projectUuid={newTaskProjectUuid}
+        parentTaskUuid={newTaskParentTaskUuid || undefined}
       />
 
       {/* Time Slot Conflict Modal */}

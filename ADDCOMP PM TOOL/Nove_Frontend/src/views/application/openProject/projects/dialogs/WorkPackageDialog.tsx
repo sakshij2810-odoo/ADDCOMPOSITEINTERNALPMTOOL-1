@@ -33,6 +33,8 @@ interface WorkPackageDialogProps {
   defaultStatusId?: number;
   isGlobalView?: boolean;
   availableProjects?: Project[];
+  projectUuid?: string; // For creating task in specific project
+  parentTaskUuid?: string; // For creating sub-tasks
 }
 
 const EMPTY_PROJECTS: Project[] = [];
@@ -46,6 +48,8 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   defaultStatusId,
   isGlobalView = false,
   availableProjects,
+  projectUuid,
+  parentTaskUuid,
 }) => {
   const { user } = useAuthContext();
   const isEditMode = Boolean(workPackage);
@@ -257,7 +261,13 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
         remaining_hours: '',
         done_ratio: 0,
       });
-      setSelectedProject(project || null);
+      // If projectUuid is provided (e.g., for sub-tasks), find and select that project
+      if (projectUuid && stableAvailableProjects.length > 0) {
+        const targetProject = stableAvailableProjects.find(p => p.project_uuid === projectUuid);
+        setSelectedProject(targetProject || project || null);
+      } else {
+        setSelectedProject(project || null);
+      }
     }
 
     const mergedOptions = [...stableAvailableProjects];
@@ -289,7 +299,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
     if (isGlobalView && mergedOptions.length === 0) {
       fetchProjects();
     }
-  }, [open, workPackage?.wp_uuid, workPackageGroup, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata, fetchProjects]);
+  }, [open, workPackage?.wp_uuid, workPackageGroup, defaultStatusId, project?.project_uuid, isGlobalView, stableAvailableProjects, fetchMetadata, fetchProjects, projectUuid]);
 
   useEffect(() => {
     const targetProjectUuid = selectedProject?.project_uuid || project?.project_uuid;
@@ -390,6 +400,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
       priority_id: formData.priority_id ? parseInt(formData.priority_id) : undefined,
       assigned_to_uuid: formData.assigned_to_uuid || undefined,
       work_package_group_id: selectedWorkPackageGroup?.id || undefined,
+      parent_task_uuid: parentTaskUuid || undefined, // For sub-tasks
       start_date: formData.start_date || undefined,
       due_date: formData.due_date || undefined,
       start_time: formData.start_time || undefined,
@@ -547,7 +558,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   return (
     <>
       <Dialog open={open} onClose={() => onClose()} maxWidth="sm" fullWidth>
-        <DialogTitle>{isEditMode ? 'Edit Task' : 'Create Task'}</DialogTitle>
+        <DialogTitle>{isEditMode ? 'Edit Task' : (parentTaskUuid ? 'Create Sub-Task' : 'Create Task')}</DialogTitle>
         <DialogContent>
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>

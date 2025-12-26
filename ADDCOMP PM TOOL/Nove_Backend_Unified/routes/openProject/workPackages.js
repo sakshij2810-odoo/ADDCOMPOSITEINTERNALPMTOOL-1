@@ -227,6 +227,7 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
         wp.done_ratio,
         wp.closed_on,
         wp.parent_id,
+        wp.parent_task_uuid,
         wp.create_ts,
         wp.update_ts,
         t.id as type_id,
@@ -415,6 +416,7 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
         wp.done_ratio,
         wp.closed_on,
         wp.parent_id,
+        wp.parent_task_uuid,
         wp.create_ts,
         wp.update_ts,
         t.id as type_id,
@@ -519,6 +521,7 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.done_ratio,
         wp.closed_on,
         wp.parent_id,
+        wp.parent_task_uuid,
         wp.create_ts,
         wp.update_ts,
         t.id as type_id,
@@ -572,6 +575,7 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.done_ratio,
         wp.closed_on,
         wp.parent_id,
+        wp.parent_task_uuid,
         wp.create_ts,
         wp.update_ts,
         t.id as type_id,
@@ -648,6 +652,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     priority_id,
     assigned_to_uuid,
     parent_id,
+    parent_task_uuid, // For sub-tasks: links to parent task's wp_uuid
     work_package_group_id,
     work_package_group_uuid, // Also accept UUID and convert to ID
     start_date,
@@ -725,6 +730,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
         priority_id,
         assigned_to_uuid,
         parent_id,
+        parent_task_uuid,
         work_package_group_id,
         start_date,
         due_date,
@@ -736,7 +742,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
         author_uuid,
         created_by_uuid,
         created_by_name
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
       RETURNING *
     `, [
       project_id,
@@ -747,6 +753,7 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       priority_id || null,
       assigned_to_uuid || null,  // Only set owner if explicitly provided
       parent_id || null,
+      parent_task_uuid || null,  // For sub-tasks
       finalWorkPackageGroupId,
       normalizedStartDate,
       normalizedDueDate,
@@ -815,6 +822,7 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     priority_id,
     assigned_to_uuid,
     parent_id,
+    parent_task_uuid, // For sub-tasks: links to parent task's wp_uuid
     work_package_group_id,
     start_date,
     due_date,
@@ -930,6 +938,12 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     if (parent_id !== undefined) {
       updates.push(`parent_id = $${paramIndex}`);
       params.push(parent_id);
+      paramIndex++;
+    }
+    
+    if (parent_task_uuid !== undefined) {
+      updates.push(`parent_task_uuid = $${paramIndex}`);
+      params.push(parent_task_uuid);
       paramIndex++;
     }
     
@@ -1070,6 +1084,94 @@ router.delete('/work-packages/:wp_uuid', authenticateToken, async (req, res) => 
   } catch (error) {
     console.error('❌ [WORK PACKAGES] Error deleting work package:', error);
     res.status(500).json(createApiResponse(false, null, createApiError('DELETE_ERROR', error.message)));
+  }
+});
+
+// Get sub-tasks for a specific task
+router.get('/work-packages/:wp_uuid/sub-tasks', authenticateToken, async (req, res) => {
+  console.log('📋 [SUB-TASKS] Get sub-tasks request received');
+  console.log('📋 [SUB-TASKS] Parent task UUID:', req.params.wp_uuid);
+  
+  const pool = getPool();
+  const { wp_uuid } = req.params;
+  const { limit = 100, offset = 0 } = req.query;
+  
+  try {
+    // Get sub-tasks for this parent task
+    const result = await pool.query(`
+      SELECT 
+        wp.id,
+        wp.wp_uuid,
+        wp.project_id,
+        wp.subject,
+        wp.description,
+        wp.start_date,
+        wp.due_date,
+        wp.start_time,
+        wp.end_time,
+        wp.estimated_hours,
+        wp.remaining_hours,
+        wp.done_ratio,
+        wp.closed_on,
+        wp.parent_id,
+        wp.parent_task_uuid,
+        wp.create_ts,
+        wp.update_ts,
+        t.id as type_id,
+        t.name as type_name,
+        t.color as type_color,
+        s.id as status_id,
+        s.name as status_name,
+        s.color as status_color,
+        s.is_closed as status_is_closed,
+        p.id as priority_id,
+        p.name as priority_name,
+        p.color as priority_color,
+        wp.assigned_to_uuid,
+        u_assigned.full_name as assigned_to_name,
+        u_assigned.photo as assigned_to_photo,
+        wp.author_uuid,
+        u_author.full_name as author_name,
+        wp.created_by_name,
+        wp.modified_by_name,
+        proj.project_uuid,
+        proj.name as project_name,
+        proj.identifier as project_identifier,
+        wp.work_package_group_id,
+        wpg.group_uuid as work_package_group_uuid,
+        wpg.name as work_package_group_name
+      FROM op_work_packages wp
+      LEFT JOIN op_types t ON wp.type_id = t.id
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
+      LEFT JOIN op_priorities p ON wp.priority_id = p.id
+      LEFT JOIN users u_assigned ON wp.assigned_to_uuid = u_assigned.user_uuid
+      LEFT JOIN users u_author ON wp.author_uuid = u_author.user_uuid
+      LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      LEFT JOIN op_work_package_groups wpg ON wp.work_package_group_id = wpg.id
+      WHERE wp.parent_task_uuid = $1
+      ORDER BY wp.create_ts DESC
+      LIMIT $2 OFFSET $3
+    `, [wp_uuid, parseInt(limit), parseInt(offset)]);
+    
+    const countResult = await pool.query(
+      'SELECT COUNT(*) as total FROM op_work_packages WHERE parent_task_uuid = $1',
+      [wp_uuid]
+    );
+    
+    const subTasks = result.rows.map(formatWorkPackageDates);
+    const total = parseInt(countResult.rows[0].total);
+    
+    console.log(`✅ [SUB-TASKS] Retrieved ${subTasks.length} sub-tasks (total: ${total})`);
+    
+    res.json(formatPaginatedResponse({
+      items: subTasks,
+      total,
+      limit,
+      offset
+    }));
+  } catch (error) {
+    console.error('❌ [SUB-TASKS] Error fetching sub-tasks:', error);
+    res.status(500).json(createApiResponse(false, null, createApiError('FETCH_ERROR', error.message)));
   }
 });
 

@@ -80,6 +80,7 @@ export interface WorkPackage {
   author_uuid?: string;
   author_name?: string;
   parent_id?: number;
+  parent_task_uuid?: string; // For sub-tasks: links to parent task's wp_uuid
   parent_subject?: string;
   work_package_group_id?: number;
   work_package_group_uuid?: string;
@@ -420,6 +421,7 @@ class OpenProjectService {
       priority_id?: number;
       assigned_to_uuid?: string;
       parent_id?: number;
+      parent_task_uuid?: string; // For sub-tasks: links to parent task's wp_uuid
       work_package_group_uuid?: string;
       start_date?: string;
       due_date?: string;
@@ -445,6 +447,7 @@ class OpenProjectService {
       priority_id: number;
       assigned_to_uuid: string;
       parent_id: number;
+      parent_task_uuid: string; // For sub-tasks
       start_date: string;
       due_date: string;
       start_time: string;
@@ -460,6 +463,15 @@ class OpenProjectService {
 
   async deleteWorkPackage(wpUuid: string): Promise<ApiResponse<WorkPackage>> {
     const response = await this.api.delete(`/work-packages/${wpUuid}`);
+    return response.data;
+  }
+
+  // Sub-Tasks API
+  async getSubTasks(
+    parentTaskUuid: string,
+    params?: { limit?: number; offset?: number }
+  ): Promise<ApiResponse<WorkPackage[]>> {
+    const response = await this.api.get(`/work-packages/${parentTaskUuid}/sub-tasks`, { params });
     return response.data;
   }
 
