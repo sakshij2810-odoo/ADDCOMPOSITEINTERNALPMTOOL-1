@@ -1328,8 +1328,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         display: 'grid',
         // Task header has 9 columns (no Collaborators), subitem has 7 columns
         gridTemplateColumns: isSubitem
-          ? '24px 32px 1fr 90px 110px 100px 40px'
-          : '32px 32px 1fr 90px 110px 90px 140px 90px 40px',
+          ? '24px 32px 1fr 100px 120px 100px 40px'
+          : '32px 32px 1fr 100px 120px 100px 160px 100px 40px',
         alignItems: 'center',
         bgcolor: isDark ? '#2c2f33' : '#f5f6f8',
         borderTop: `1px solid ${colors.border}`,
@@ -1380,8 +1380,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     // Task and Sub Task levels have 9 columns (no Collaborators, has Duration)
     // Project/WorkPackage levels have 9 columns (has Collaborators, no Duration)
     const gridColumns = (level === 'task' || level === 'subtask')
-      ? '32px 32px 1fr 90px 110px 90px 140px 90px 40px'
-      : '32px 32px 1fr 90px 100px 110px 140px 90px 40px';
+      ? '32px 32px 1fr 100px 120px 100px 160px 100px 40px'
+      : '32px 32px 1fr 100px 120px 120px 160px 100px 40px';
     
     return (
       <Box
@@ -1514,8 +1514,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             // Task level has 9 columns (no Collaborators, has Duration)
             // Project/WorkPackage levels have 9 columns (has Collaborators, no Duration)
             gridTemplateColumns: level === 'task' 
-              ? '32px 32px 1fr 90px 110px 90px 140px 90px 40px'
-              : '32px 32px 1fr 90px 100px 110px 140px 90px 40px',
+              ? '32px 32px 1fr 100px 120px 100px 160px 100px 40px'
+              : '32px 32px 1fr 100px 120px 120px 160px 100px 40px',
             alignItems: 'center',
             bgcolor: rowBgColor,
             borderBottom: `1px solid ${colors.border}`,
@@ -1939,7 +1939,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         sx={{
           display: 'grid',
           // Work Package level: no Duration column (9 columns: Checkbox, Expand, Name, Owner, Collaborators, Status, Timeline, Priority, More)
-          gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 140px 90px 40px',
+          gridTemplateColumns: '32px 32px 1fr 100px 120px 120px 160px 100px 40px',
           alignItems: 'center',
           bgcolor: colors.rowBg,
           borderBottom: `1px solid ${colors.border}`,
@@ -2113,7 +2113,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         sx={{
           display: 'grid',
           // Task rows have 9 columns (no Collaborators column - tasks only have Owner)
-          gridTemplateColumns: '32px 32px 1fr 90px 110px 90px 140px 90px 40px',
+          gridTemplateColumns: '32px 32px 1fr 100px 120px 100px 160px 100px 40px',
           alignItems: 'center',
           bgcolor: colors.rowBg,
           borderBottom: `1px solid ${colors.border}`,
@@ -2315,7 +2315,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         sx={{
           display: 'grid',
           // Sub-task has same 9 columns as Task (no Collaborators, has Duration)
-          gridTemplateColumns: '32px 32px 1fr 90px 110px 90px 140px 90px 40px',
+          gridTemplateColumns: '32px 32px 1fr 100px 120px 100px 160px 100px 40px',
           alignItems: 'center',
           bgcolor: colors.rowBg,
           borderBottom: `1px solid ${colors.border}`,
@@ -2574,7 +2574,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: '32px 32px 1fr 90px 100px 110px 90px 140px 90px 40px',
+            gridTemplateColumns: '32px 32px 1fr 100px 120px 100px 160px 100px 40px',
             alignItems: 'center',
             bgcolor: colors.rowBg,
             borderBottom: `1px solid ${colors.border}`,
