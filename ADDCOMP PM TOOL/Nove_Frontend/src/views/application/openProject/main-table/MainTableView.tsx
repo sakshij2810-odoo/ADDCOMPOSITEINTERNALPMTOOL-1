@@ -1371,15 +1371,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     </Box>
   );
 
-  // Universal column header for all levels (Project, Work Package, Task)
-  // Note: Task level does NOT have Collaborators column (tasks only have Owner)
-  // Note: Duration column only appears for Task level (not Project or Work Package)
-  const renderUniversalColumnHeader = (level: 'project' | 'workpackage' | 'task', groupColor: string) => {
-    const levelLabels = { project: 'Project', workpackage: 'Work Package', task: 'Task' };
-    const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : 80;
-    // Task level has 9 columns (no Collaborators, has Duration)
+  // Universal column header for all levels (Project, Work Package, Task, Sub Task)
+  // Note: Task and Sub Task levels do NOT have Collaborators column (they only have Owner)
+  // Note: Duration column appears for Task and Sub Task levels (not Project or Work Package)
+  const renderUniversalColumnHeader = (level: 'project' | 'workpackage' | 'task' | 'subtask', groupColor: string) => {
+    const levelLabels = { project: 'Project', workpackage: 'Work Package', task: 'Task', subtask: 'Sub Task' };
+    const indentPx = level === 'project' ? 0 : level === 'workpackage' ? 40 : level === 'task' ? 80 : 120;
+    // Task and Sub Task levels have 9 columns (no Collaborators, has Duration)
     // Project/WorkPackage levels have 9 columns (has Collaborators, no Duration)
-    const gridColumns = level === 'task' 
+    const gridColumns = (level === 'task' || level === 'subtask')
       ? '32px 32px 1fr 90px 110px 90px 140px 90px 40px'
       : '32px 32px 1fr 90px 100px 110px 140px 90px 40px';
     
@@ -1406,7 +1406,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Owner
         </Typography>
-        {level !== 'task' && (
+        {level !== 'task' && level !== 'subtask' && (
           <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
             Collaborators
           </Typography>
@@ -1414,8 +1414,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
           Status
         </Typography>
-        {/* Duration column only for Task level */}
-        {level === 'task' && (
+        {/* Duration column for Task and Sub Task levels */}
+        {(level === 'task' || level === 'subtask') && (
           <Typography sx={{ color: isDark ? '#9fadbc' : '#676879', fontSize: '0.8rem', fontWeight: 600, textAlign: 'center' }}>
             Duration
           </Typography>
@@ -2305,49 +2305,49 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     );
   };
 
+  // Sub-task row with ALL Task fields (Owner, Status, Duration, Timeline, Priority) - all clickable
   const renderSubitemRow = (task: WorkPackage, groupColor: string, isLast: boolean) => {
     const subitemId = (task as any).wp_uuid || (task as any).uuid || String(task.id);
+    
     return (
-    <Box
-      key={subitemId}
-      sx={{
-        display: 'flex',
-        alignItems: 'stretch',
-        bgcolor: colors.subitemBg,
-        borderBottom: `1px solid ${colors.subitemBorder}`,
-        ml: 4,
-        minHeight: 36,
-      }}
-    >
-      <CurvedConnector isLast={isLast} color={groupColor || colors.connectorLine} />
-
       <Box
+        key={subitemId}
         sx={{
           display: 'grid',
-          gridTemplateColumns: '32px 1fr 90px 110px 100px 40px',
+          // Sub-task has same 9 columns as Task (no Collaborators, has Duration)
+          gridTemplateColumns: '32px 32px 1fr 90px 110px 90px 140px 90px 40px',
           alignItems: 'center',
-          flex: 1,
-          py: 0.5,
+          bgcolor: colors.rowBg,
+          borderBottom: `1px solid ${colors.border}`,
+          borderLeft: `3px solid ${groupColor}`,
+          py: 0.75,
           px: 1,
+          minHeight: 38,
+          ml: '120px', // Sub-task indent: task indent (80px) + additional (40px)
           transition: 'background-color 0.15s',
           '&:hover': { bgcolor: colors.rowHover },
         }}
       >
+        {/* Checkbox Column */}
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
           <input 
             type="checkbox"
             checked={selectedItems.has(subitemId)}
             onChange={() => handleCheckboxToggle(subitemId)}
             onClick={(e) => e.stopPropagation()}
-            style={{ width: 14, height: 14, accentColor: '#0073ea', cursor: 'pointer' }}
+            style={{ width: 16, height: 16, accentColor: '#0073ea', cursor: 'pointer' }}
           />
         </Box>
 
+        {/* Empty expand column (sub-tasks don't have children) */}
+        <Box />
+
+        {/* Name Column */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, pl: 1, overflow: 'hidden' }}>
           <Typography
             sx={{
               color: colors.text,
-              fontSize: '0.8rem',
+              fontSize: '0.875rem',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -2357,57 +2357,129 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           >
             {task.subject}
           </Typography>
+          <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
+            <ChatIcon sx={{ fontSize: 14 }} />
+          </IconButton>
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        {/* Owner Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }} onClick={(e) => handleOwnerClick(e, task)}>
           {task.assigned_to_name ? (
-            <Tooltip title={task.assigned_to_name} arrow>
+            <Tooltip title={`${task.assigned_to_name} (click to change)`} arrow>
               <Avatar
                 src={getEmployeePhoto(task.assigned_to_photo || task.assigned_to_name)}
                 sx={{
-                  width: 24,
-                  height: 24,
-                  fontSize: '0.65rem',
+                  width: 28,
+                  height: 28,
+                  fontSize: '0.75rem',
                   bgcolor: stringToColor(task.assigned_to_name),
+                  border: `2px solid ${colors.rowBg}`,
+                  cursor: 'pointer',
+                  '&:hover': { boxShadow: '0 0 0 2px #0073ea' },
                 }}
               >
                 {task.assigned_to_name.charAt(0).toUpperCase()}
               </Avatar>
             </Tooltip>
           ) : (
-            <Avatar sx={{ width: 24, height: 24, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}` }}>
-              <AddIcon sx={{ fontSize: 12, color: colors.textMuted }} />
-            </Avatar>
+            <Tooltip title="Assign owner" arrow>
+              <Avatar sx={{ width: 28, height: 28, bgcolor: 'transparent', border: `1px dashed ${colors.textMuted}`, cursor: 'pointer', '&:hover': { borderColor: '#0073ea', bgcolor: 'rgba(0,115,234,0.1)' } }}>
+                <AddIcon sx={{ fontSize: 14, color: colors.textMuted }} />
+              </Avatar>
+            </Tooltip>
           )}
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }}>
+        {/* Status Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }} onClick={(e) => handleStatusClick(e, task, 'task')}>
           <Box
             sx={{
               bgcolor: getStatusColor(task.status_name || ''),
               color: '#ffffff',
               textAlign: 'center',
-              py: 0.25,
-              px: 0.75,
+              py: 0.5,
+              px: 1,
               borderRadius: '4px',
-              fontSize: '0.65rem',
+              fontSize: '0.7rem',
               fontWeight: 500,
               width: '100%',
+              cursor: 'pointer',
+              transition: 'all 0.15s',
+              '&:hover': { opacity: 0.85, transform: 'scale(1.02)' },
             }}
           >
             {task.status_name || 'New'}
           </Box>
         </Box>
 
-        <Typography sx={{ color: colors.textSecondary, fontSize: '0.7rem', textAlign: 'center' }}>
-          {task.due_date ? formatDate(task.due_date) : '-'}
-        </Typography>
+        {/* Duration Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', cursor: 'pointer' }} onClick={(e) => handleDurationClick(e, task)}>
+          <Typography sx={{ color: colors.textSecondary, fontSize: '0.8rem', textAlign: 'center', '&:hover': { color: '#0073ea' } }}>
+            {task.estimated_hours ? formatDurationDisplay(task.estimated_hours) : calculateDuration(task.start_date, task.due_date)}
+          </Typography>
+        </Box>
 
-        {/* Empty placeholder for grid alignment (removed more actions) */}
+        {/* Timeline Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5, cursor: 'pointer' }} onClick={(e) => handleTimelineClick(e, task, 'due')}>
+          {task.start_date || task.due_date ? (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)',
+                px: 1,
+                py: 0.25,
+                borderRadius: '4px',
+                transition: 'all 0.15s',
+                '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)' },
+              }}
+            >
+              <Box
+                sx={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  bgcolor: task.due_date && new Date(task.due_date) < new Date() ? '#e2445c' : '#579bfc',
+                }}
+              />
+              <Typography sx={{ color: colors.textSecondary, fontSize: '0.65rem' }}>
+                {formatTimeline(task.start_date, task.due_date)}
+              </Typography>
+            </Box>
+          ) : (
+            <Box sx={{ px: 1, py: 0.25, borderRadius: '4px', '&:hover': { bgcolor: 'rgba(0,115,234,0.1)' } }}>
+              <Typography sx={{ color: colors.textMuted, fontSize: '0.75rem' }}>Set dates</Typography>
+            </Box>
+          )}
+        </Box>
+
+        {/* Priority Column - Clickable */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 0.5 }} onClick={(e) => handlePriorityClick(e, task)}>
+          <Box
+            sx={{
+              bgcolor: getPriorityColor(task.priority_name),
+              color: '#ffffff',
+              textAlign: 'center',
+              py: 0.5,
+              px: 1,
+              borderRadius: '4px',
+              fontSize: '0.7rem',
+              fontWeight: 500,
+              width: '100%',
+              cursor: 'pointer',
+              transition: 'all 0.15s',
+              '&:hover': { opacity: 0.85, transform: 'scale(1.02)' },
+            }}
+          >
+            {task.priority_name || 'Normal'}
+          </Box>
+        </Box>
+
+        {/* Empty placeholder for grid alignment */}
         <Box />
       </Box>
-    </Box>
-  );
+    );
   };
 
   const renderAddSubitemRow = (groupColor: string, parentTaskUuid?: string, projectUuid?: string) => {
@@ -2418,89 +2490,78 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'stretch',
-            bgcolor: colors.subitemBg,
-            ml: 4,
-            minHeight: 36,
+            alignItems: 'center',
+            bgcolor: colors.rowBg,
+            borderLeft: `3px solid ${groupColor}`,
+            ml: '120px', // Same indent as sub-task rows
+            minHeight: 38,
+            py: 0.5,
+            px: 1,
+            gap: 1,
           }}
         >
-          <Box sx={{ width: 32, ml: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
-            <Box sx={{ position: 'absolute', left: 8, top: 0, width: 2, height: 'calc(50% + 1px)', bgcolor: groupColor || colors.connectorLine }} />
-            <Box sx={{ position: 'absolute', left: 8, top: 'calc(50% - 1px)', width: 16, height: 2, bgcolor: groupColor || colors.connectorLine, borderBottomLeftRadius: '8px' }} />
-          </Box>
-          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1, py: 0.5, pr: 1 }}>
-            <TextField
-              autoFocus
-              size="small"
-              value={newSubtaskName}
-              onChange={(e) => setNewSubtaskName(e.target.value)}
-              placeholder="Enter sub-task name..."
-              disabled={isCreatingSubtask}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleCreateSubtask();
-                if (e.key === 'Escape') {
-                  setAddingSubtaskInTask(null);
-                  setAddingSubtaskProjectUuid('');
-                  setNewSubtaskName('');
-                }
-              }}
-              sx={{
-                flex: 1,
-                '& .MuiOutlinedInput-root': {
-                  bgcolor: colors.rowBg,
-                  '& fieldset': { borderColor: colors.border },
-                  '&:hover fieldset': { borderColor: '#0073ea' },
-                  '&.Mui-focused fieldset': { borderColor: '#0073ea' },
-                },
-                '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem', py: 0.75 },
-              }}
-            />
-            <IconButton size="small" onClick={handleCreateSubtask} disabled={isCreatingSubtask || !newSubtaskName.trim()} sx={{ color: '#0073ea' }}>
-              <CheckIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-            <IconButton size="small" onClick={() => { setAddingSubtaskInTask(null); setAddingSubtaskProjectUuid(''); setNewSubtaskName(''); }} sx={{ color: colors.textMuted }}>
-              <CloseIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </Box>
+          <TextField
+            autoFocus
+            size="small"
+            value={newSubtaskName}
+            onChange={(e) => setNewSubtaskName(e.target.value)}
+            placeholder="Enter sub-task name..."
+            disabled={isCreatingSubtask}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleCreateSubtask();
+              if (e.key === 'Escape') {
+                setAddingSubtaskInTask(null);
+                setAddingSubtaskProjectUuid('');
+                setNewSubtaskName('');
+              }
+            }}
+            sx={{
+              flex: 1,
+              '& .MuiOutlinedInput-root': {
+                bgcolor: colors.rowBg,
+                '& fieldset': { borderColor: colors.border },
+                '&:hover fieldset': { borderColor: '#0073ea' },
+                '&.Mui-focused fieldset': { borderColor: '#0073ea' },
+              },
+              '& .MuiInputBase-input': { color: colors.text, fontSize: '0.875rem', py: 0.75 },
+            }}
+          />
+          <IconButton size="small" onClick={handleCreateSubtask} disabled={isCreatingSubtask || !newSubtaskName.trim()} sx={{ color: '#0073ea' }}>
+            <CheckIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+          <IconButton size="small" onClick={() => { setAddingSubtaskInTask(null); setAddingSubtaskProjectUuid(''); setNewSubtaskName(''); }} sx={{ color: colors.textMuted }}>
+            <CloseIcon sx={{ fontSize: 18 }} />
+          </IconButton>
         </Box>
       );
     }
 
     return (
       <Box
+        onClick={() => {
+          if (parentTaskUuid && projectUuid) {
+            setAddingSubtaskInTask(parentTaskUuid);
+            setAddingSubtaskProjectUuid(projectUuid);
+            setNewSubtaskName('');
+          }
+        }}
         sx={{
           display: 'flex',
-          alignItems: 'stretch',
-          bgcolor: colors.subitemBg,
-          ml: 4,
+          alignItems: 'center',
+          gap: 1,
+          bgcolor: colors.rowBg,
+          borderLeft: `3px solid ${groupColor}`,
+          ml: '120px', // Same indent as sub-task rows
           minHeight: 32,
+          py: 0.5,
+          px: 2,
+          cursor: 'pointer',
+          transition: 'background-color 0.15s',
+          '&:hover': { bgcolor: colors.rowHover },
         }}
       >
-        <Box sx={{ width: 32, ml: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
-          <Box sx={{ position: 'absolute', left: 8, top: 0, width: 2, height: 'calc(50% + 1px)', bgcolor: groupColor || colors.connectorLine }} />
-          <Box sx={{ position: 'absolute', left: 8, top: 'calc(50% - 1px)', width: 16, height: 2, bgcolor: groupColor || colors.connectorLine, borderBottomLeftRadius: '8px' }} />
-        </Box>
-        <Box
-          onClick={() => {
-            if (parentTaskUuid && projectUuid) {
-              setAddingSubtaskInTask(parentTaskUuid);
-              setAddingSubtaskProjectUuid(projectUuid);
-              setNewSubtaskName('');
-            }
-          }}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            p: 1,
-            cursor: 'pointer',
-            transition: 'background-color 0.15s',
-            '&:hover': { bgcolor: colors.rowHover },
-          }}
-        >
-          <AddIcon sx={{ color: groupColor || colors.textMuted, fontSize: 14 }} />
-          <Typography sx={{ color: colors.textMuted, fontSize: '0.8rem' }}>Add sub-task</Typography>
-        </Box>
+        <AddIcon sx={{ color: groupColor || colors.textMuted, fontSize: 14 }} />
+        <Typography sx={{ color: colors.textMuted, fontSize: '0.8rem' }}>Add sub-task</Typography>
       </Box>
     );
   };
@@ -2893,6 +2954,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                     <React.Fragment key={taskId}>
                       {renderTaskRow(task, group.color, hasSubitems, subTasks.length)}
                       <Collapse in={taskIsExpanded}>
+                        {/* Sub Task header - grey background like other layer headers */}
+                        {renderUniversalColumnHeader('subtask', group.color)}
                         {subTasks.map((subTask, idx) => renderSubitemRow(subTask, group.color, idx === subTasks.length - 1))}
                         {renderAddSubitemRow(group.color, taskId, group.project_uuid || task.project_uuid)}
                       </Collapse>
@@ -2950,6 +3013,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                   <React.Fragment key={taskId}>
                     {renderTaskRow(task, '#757575', hasSubitems, subTasks.length)}
                     <Collapse in={taskIsExpanded}>
+                      {/* Sub Task header - grey background like other layer headers */}
+                      {renderUniversalColumnHeader('subtask', '#757575')}
                       {subTasks.map((subTask, idx) => renderSubitemRow(subTask, '#757575', idx === subTasks.length - 1))}
                       {renderAddSubitemRow('#757575', taskId, task.project_uuid)}
                     </Collapse>
@@ -3057,6 +3122,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                   false
                 )}
                 <Collapse in={isTaskExpanded}>
+                  {/* Sub Task header - grey background like other layer headers */}
+                  {renderUniversalColumnHeader('subtask', taskColor)}
                   {subTasks.map((subTask, subIdx) => 
                     renderSubitemRow(subTask, taskColor, subIdx === subTasks.length - 1)
                   )}
@@ -3163,6 +3230,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                           true
                         )}
                         <Collapse in={isTaskExpanded}>
+                          {/* Sub Task header - grey background like other layer headers */}
+                          {renderUniversalColumnHeader('subtask', wpGroup.taskColor)}
                           {subTasks.map((subTask: WorkPackage, subIdx: number) => 
                             renderSubitemRow(subTask, wpGroup.taskColor, subIdx === subTasks.length - 1)
                           )}
@@ -3283,6 +3352,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                                 true
                               )}
                               <Collapse in={isTaskExpanded}>
+                                {/* Sub Task header - grey background like other layer headers */}
+                                {renderUniversalColumnHeader('subtask', project.taskColor)}
                                 {subTasks.map((subTask: WorkPackage, subIdx: number) => 
                                   renderSubitemRow(subTask, project.taskColor, subIdx === subTasks.length - 1)
                                 )}
