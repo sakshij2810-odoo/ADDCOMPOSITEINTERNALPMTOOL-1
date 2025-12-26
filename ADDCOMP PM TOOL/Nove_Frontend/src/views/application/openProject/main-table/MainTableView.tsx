@@ -3791,6 +3791,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         setFilterValues={setFilterValues}
         allUsers={allUsers}
         onRefresh={fetchData}
+        onClearAll={() => setSearchQuery('')}
         loading={loading}
       />
 

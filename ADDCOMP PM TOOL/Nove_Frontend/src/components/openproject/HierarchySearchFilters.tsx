@@ -50,6 +50,7 @@ export interface HierarchySearchFiltersProps {
   setFilterValues: (values: any) => void;
   allUsers?: Array<{ user_uuid: string; first_name?: string; last_name?: string; email?: string }>;
   onRefresh?: () => void;
+  onClearAll?: () => void;
   loading?: boolean;
   showProjectSearch?: boolean;
   showWorkPackageSearch?: boolean;
@@ -80,6 +81,7 @@ export const HierarchySearchFilters: React.FC<HierarchySearchFiltersProps> = ({
   setFilterValues,
   allUsers = [],
   onRefresh,
+  onClearAll,
   loading = false,
   showProjectSearch = true,
   showWorkPackageSearch = true,
@@ -112,6 +114,9 @@ export const HierarchySearchFilters: React.FC<HierarchySearchFiltersProps> = ({
       dateRange: {},
       showAdvanced: false 
     });
+    if (onClearAll) {
+      onClearAll();
+    }
   };
 
   const textFieldSx = compact 
