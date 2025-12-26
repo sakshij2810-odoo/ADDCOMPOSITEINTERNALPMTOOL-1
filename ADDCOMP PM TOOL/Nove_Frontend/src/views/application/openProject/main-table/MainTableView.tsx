@@ -191,12 +191,16 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [addingTaskInGroup, setAddingTaskInGroup] = useState<string | null>(null);
   const [addingWPInProject, setAddingWPInProject] = useState<string | null>(null);
   const [addingProject, setAddingProject] = useState(false);
+  const [addingSubtaskInTask, setAddingSubtaskInTask] = useState<string | null>(null);
+  const [addingSubtaskProjectUuid, setAddingSubtaskProjectUuid] = useState<string>('');
   const [newTaskName, setNewTaskName] = useState('');
   const [newWPName, setNewWPName] = useState('');
   const [newProjectName, setNewProjectName] = useState('');
+  const [newSubtaskName, setNewSubtaskName] = useState('');
   const [isCreatingTask, setIsCreatingTask] = useState(false);
   const [isCreatingWP, setIsCreatingWP] = useState(false);
   const [isCreatingProject, setIsCreatingProject] = useState(false);
+  const [isCreatingSubtask, setIsCreatingSubtask] = useState(false);
   
   // Dialog states for header buttons
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
@@ -828,6 +832,32 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       console.error('Error creating project:', err);
     } finally {
       setIsCreatingProject(false);
+    }
+  };
+
+  // Create new sub-task (inline)
+  const handleCreateSubtask = async () => {
+    if (!newSubtaskName.trim() || !addingSubtaskInTask || !addingSubtaskProjectUuid) return;
+    setIsCreatingSubtask(true);
+    try {
+      const payload: any = {
+        subject: newSubtaskName.trim(),
+        type_id: 1,
+        parent_task_uuid: addingSubtaskInTask,
+      };
+      await openProjectService.createWorkPackage(addingSubtaskProjectUuid, payload);
+      // Refresh data
+      const wpResponse = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0, view_type: viewType });
+      if (wpResponse.success && wpResponse.data) {
+        setWorkPackages(wpResponse.data);
+      }
+      setAddingSubtaskInTask(null);
+      setAddingSubtaskProjectUuid('');
+      setNewSubtaskName('');
+    } catch (err) {
+      console.error('Error creating sub-task:', err);
+    } finally {
+      setIsCreatingSubtask(false);
     }
   };
 
@@ -2380,63 +2410,100 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   );
   };
 
-  const renderAddSubitemRow = (groupColor: string, parentTaskUuid?: string, projectUuid?: string) => (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'stretch',
-        bgcolor: colors.subitemBg,
-        ml: 4,
-        minHeight: 32,
-      }}
-    >
-      {/* End cap of the connector line */}
-      <Box sx={{ width: 32, ml: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
-        <Box 
-          sx={{ 
-            position: 'absolute',
-            left: 8,
-            top: 0,
-            width: 2, 
-            height: 'calc(50% + 1px)', 
-            bgcolor: groupColor || colors.connectorLine,
-          }} 
-        />
-        <Box 
-          sx={{ 
-            position: 'absolute',
-            left: 8,
-            top: 'calc(50% - 1px)',
-            width: 16,
-            height: 2, 
-            bgcolor: groupColor || colors.connectorLine,
-            borderBottomLeftRadius: '8px',
-          }} 
-        />
-      </Box>
+  const renderAddSubitemRow = (groupColor: string, parentTaskUuid?: string, projectUuid?: string) => {
+    const isAdding = addingSubtaskInTask === parentTaskUuid;
+
+    if (isAdding) {
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'stretch',
+            bgcolor: colors.subitemBg,
+            ml: 4,
+            minHeight: 36,
+          }}
+        >
+          <Box sx={{ width: 32, ml: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
+            <Box sx={{ position: 'absolute', left: 8, top: 0, width: 2, height: 'calc(50% + 1px)', bgcolor: groupColor || colors.connectorLine }} />
+            <Box sx={{ position: 'absolute', left: 8, top: 'calc(50% - 1px)', width: 16, height: 2, bgcolor: groupColor || colors.connectorLine, borderBottomLeftRadius: '8px' }} />
+          </Box>
+          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1, py: 0.5, pr: 1 }}>
+            <TextField
+              autoFocus
+              size="small"
+              value={newSubtaskName}
+              onChange={(e) => setNewSubtaskName(e.target.value)}
+              placeholder="Enter sub-task name..."
+              disabled={isCreatingSubtask}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreateSubtask();
+                if (e.key === 'Escape') {
+                  setAddingSubtaskInTask(null);
+                  setAddingSubtaskProjectUuid('');
+                  setNewSubtaskName('');
+                }
+              }}
+              sx={{
+                flex: 1,
+                '& .MuiOutlinedInput-root': {
+                  bgcolor: colors.rowBg,
+                  '& fieldset': { borderColor: colors.border },
+                  '&:hover fieldset': { borderColor: '#0073ea' },
+                  '&.Mui-focused fieldset': { borderColor: '#0073ea' },
+                },
+                '& .MuiInputBase-input': { color: colors.text, fontSize: '0.8rem', py: 0.75 },
+              }}
+            />
+            <IconButton size="small" onClick={handleCreateSubtask} disabled={isCreatingSubtask || !newSubtaskName.trim()} sx={{ color: '#0073ea' }}>
+              <CheckIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+            <IconButton size="small" onClick={() => { setAddingSubtaskInTask(null); setAddingSubtaskProjectUuid(''); setNewSubtaskName(''); }} sx={{ color: colors.textMuted }}>
+              <CloseIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Box>
+        </Box>
+      );
+    }
+
+    return (
       <Box
-        onClick={() => {
-          if (parentTaskUuid && projectUuid) {
-            setNewTaskProjectUuid(projectUuid);
-            setNewTaskParentTaskUuid(parentTaskUuid);
-            setNewTaskDialogOpen(true);
-          }
-        }}
         sx={{
           display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          p: 1,
-          cursor: 'pointer',
-          transition: 'background-color 0.15s',
-          '&:hover': { bgcolor: colors.rowHover },
+          alignItems: 'stretch',
+          bgcolor: colors.subitemBg,
+          ml: 4,
+          minHeight: 32,
         }}
       >
-        <AddIcon sx={{ color: groupColor || colors.textMuted, fontSize: 14 }} />
-        <Typography sx={{ color: colors.textMuted, fontSize: '0.8rem' }}>Add sub-task</Typography>
+        <Box sx={{ width: 32, ml: 1, display: 'flex', alignItems: 'center', position: 'relative' }}>
+          <Box sx={{ position: 'absolute', left: 8, top: 0, width: 2, height: 'calc(50% + 1px)', bgcolor: groupColor || colors.connectorLine }} />
+          <Box sx={{ position: 'absolute', left: 8, top: 'calc(50% - 1px)', width: 16, height: 2, bgcolor: groupColor || colors.connectorLine, borderBottomLeftRadius: '8px' }} />
+        </Box>
+        <Box
+          onClick={() => {
+            if (parentTaskUuid && projectUuid) {
+              setAddingSubtaskInTask(parentTaskUuid);
+              setAddingSubtaskProjectUuid(projectUuid);
+              setNewSubtaskName('');
+            }
+          }}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            p: 1,
+            cursor: 'pointer',
+            transition: 'background-color 0.15s',
+            '&:hover': { bgcolor: colors.rowHover },
+          }}
+        >
+          <AddIcon sx={{ color: groupColor || colors.textMuted, fontSize: 14 }} />
+          <Typography sx={{ color: colors.textMuted, fontSize: '0.8rem' }}>Add sub-task</Typography>
+        </Box>
       </Box>
-    </Box>
-  );
+    );
+  };
 
   const renderAddTaskRow = (groupId: string, groupColor: string, projectUuid: string) => {
     const isAdding = addingTaskInGroup === groupId;
