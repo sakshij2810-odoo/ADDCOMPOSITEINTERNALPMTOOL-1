@@ -250,7 +250,7 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
   const handleViewFile = async (attachment: Attachment) => {
     if (attachment.attachment_type === 'file') {
       try {
-        const token = localStorage.getItem('accessToken');
+        const token = localStorage.getItem('jwt_access_token');
         const response = await fetch(`/api/v1/openproject/attachments/file/${attachment.attachment_uuid}`, {
           headers: {
             'Authorization': `Bearer ${token}`,
