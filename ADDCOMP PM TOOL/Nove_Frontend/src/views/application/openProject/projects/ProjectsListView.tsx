@@ -49,6 +49,7 @@ import { formatDate } from 'src/helpers';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
 import { ProjectStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
 import { ViewSwitcher, FilterValues } from 'src/components/openproject';
+import { HierarchySearchFilters } from 'src/components/openproject/HierarchySearchFilters';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Status' },
@@ -105,6 +106,18 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
     createdDate: { start: null, end: null },
     dueDate: { start: null, end: null },
   });
+  const [searchByProject, setSearchByProject] = useState('');
+  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
+  const [searchByTask, setSearchByTask] = useState('');
+  const [searchBySubTask, setSearchBySubTask] = useState('');
+  const [hierarchyFilterValues, setHierarchyFilterValues] = useState<{
+    status?: string[];
+    priority?: string[];
+    owner?: string[];
+    collaborator?: string[];
+    dateRange?: { startDate?: string; endDate?: string };
+    showAdvanced?: boolean;
+  }>({ status: [], priority: [], owner: [], collaborator: [], dateRange: {} });
   const isInitialMount = useRef(true);
   const hasCompletedInitialFetch = useRef(false);
 
@@ -378,69 +391,12 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
               </Stack>
             ),
           }] : []),
-          {
-            key: 'search',
-            onRender: () => (
-              <TextField
-                placeholder="Search projects..."
-                value={otherCustomStateProperties.search}
-                onChange={(e) => setOtherCustomStateProperties('search', e.target.value)}
-                size="small"
-                sx={{ minWidth: 220 }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            ),
-          },
-          {
-            key: 'status-filter',
-            onRender: () => (
-              <FormControl size="small" sx={{ minWidth: 140 }}>
-                <InputLabel>Status</InputLabel>
-                <Select
-                  value={filterValues.status || 'all'}
-                  label="Status"
-                  onChange={(e) => setFilterValues(prev => ({ ...prev, status: e.target.value }))}
-                >
-                  {STATUS_OPTIONS.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            ),
-          },
-          {
-            key: 'filters-button',
-            onRender: () => (
-              <Button
-                variant="outlined"
-                size="small"
-                startIcon={<Iconify icon="mingcute:filter-line" />}
-                sx={{ height: 40 }}
-              >
-                Filters
-              </Button>
-            ),
-          },
         ],
       },
       rightItems: {
         customPlugins: [],
       },
-      preDefinedPlugins: {
-        columnVisibility: {
-          columnVisibility: columnsConfig.columnVisibility,
-          onChange: setColumnVisibility,
-        },
-        refresh: { onClick: fetchProjects },
-      },
+      preDefinedPlugins: {},
     },
 
     masterColumns: [
@@ -663,6 +619,30 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
           <Typography color="error">{error}</Typography>
         </Box>
       )}
+
+      <HierarchySearchFilters
+        searchByProject={searchByProject}
+        setSearchByProject={(value) => {
+          setSearchByProject(value);
+          setOtherCustomStateProperties('search', value);
+        }}
+        searchByWorkPackage={searchByWorkPackage}
+        setSearchByWorkPackage={setSearchByWorkPackage}
+        searchByTask={searchByTask}
+        setSearchByTask={setSearchByTask}
+        searchBySubTask={searchBySubTask}
+        setSearchBySubTask={setSearchBySubTask}
+        filterValues={hierarchyFilterValues}
+        setFilterValues={setHierarchyFilterValues}
+        onRefresh={fetchProjects}
+        loading={loading}
+        showProjectSearch={true}
+        showWorkPackageSearch={false}
+        showTaskSearch={false}
+        showSubTaskSearch={false}
+        statusOptions={['Active', 'Archived', 'On Hold']}
+        compact
+      />
 
       <Card>
         {showStatusTabs && (
