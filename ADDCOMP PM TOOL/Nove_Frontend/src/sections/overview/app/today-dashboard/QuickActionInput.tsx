@@ -29,7 +29,7 @@ export function QuickActionInput({ onCreateTask }: QuickActionInputProps) {
       if (onCreateTask) {
         onCreateTask(inputValue.trim());
       } else {
-        router.push('/main/openproject/work-packages/new');
+        router.push('/workpackages/all');
       }
       setInputValue('');
     }

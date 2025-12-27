@@ -39,7 +39,7 @@ export function TodayListCard({ tasks, loading, onMarkComplete }: TodayListCardP
   const router = useRouter();
 
   const handleViewTask = (task: TodayTask) => {
-    router.push(`/main/openproject/projects/${task.project_uuid}/work-packages/${task.id}`);
+    router.push(`/workpackages/${task.id}`);
   };
 
   if (loading) {

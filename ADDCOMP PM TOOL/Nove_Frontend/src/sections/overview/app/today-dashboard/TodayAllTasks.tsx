@@ -64,7 +64,7 @@ export function TodayAllTasks({ tasks, loading }: TodayAllTasksProps) {
   const [filter, setFilter] = useState<FilterType>('top3');
 
   const handleViewTask = (task: TodayTask) => {
-    router.push(`/main/openproject/projects/${task.project_uuid}/work-packages/${task.id}`);
+    router.push(`/workpackages/${task.id}`);
   };
 
   const handleFilterChange = (_: React.MouseEvent<HTMLElement>, newFilter: FilterType | null) => {
