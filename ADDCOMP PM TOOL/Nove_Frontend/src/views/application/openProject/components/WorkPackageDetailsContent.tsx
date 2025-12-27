@@ -358,7 +358,7 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
 
   const renderFilesTab = () => {
     let containerType: 'work_package' | 'task' | 'subtask' = 'work_package';
-    if (workPackage.parent_work_package_uuid || workPackage.parent_work_package_id) {
+    if ((workPackage as any).parent_work_package_uuid || (workPackage as any).parent_work_package_id) {
       containerType = 'subtask';
     } else if (workPackage.work_package_group_uuid || workPackage.work_package_group_id) {
       containerType = 'task';

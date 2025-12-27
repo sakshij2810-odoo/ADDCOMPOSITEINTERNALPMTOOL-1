@@ -79,8 +79,8 @@ export const Board: React.FC<BoardProps> = ({
         const wpType = (wp.type_name || '').toLowerCase();
         const priority = wp.priority_name || '';
         const status = wp.status_name || '';
-        const assigneeUuid = wp.assignee_uuid || '';
-        const collaborators = wp.collaborator_uuids || [];
+        const assigneeUuid = wp.assigned_to_uuid || '';
+        const collaborators = (wp as any).collaborator_uuids || [];
         const startDate = wp.start_date;
         const dueDate = wp.due_date;
 

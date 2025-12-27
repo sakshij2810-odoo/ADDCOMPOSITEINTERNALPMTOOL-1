@@ -489,7 +489,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     // Apply priority filter (multiselect)
     if (filterValues.priority && filterValues.priority.length > 0) {
       filtered = filtered.filter((wp) => {
-        const wpPriority = wp.priority_name?.toLowerCase() || wp.priority?.toString().toLowerCase() || 'normal';
+        const wpPriority = wp.priority_name?.toLowerCase() || (wp as any).priority?.toString().toLowerCase() || 'normal';
         return filterValues.priority.some((p: string) => wpPriority.includes(p.toLowerCase()));
       });
     }
@@ -497,7 +497,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     // Apply owner filter (multiselect by user UUID)
     if (filterValues.owner && filterValues.owner.length > 0) {
       filtered = filtered.filter((wp) => {
-        const ownerUuid = wp.assigned_to?.toString() || wp.assigned_to_uuid || '';
+        const ownerUuid = (wp as any).assigned_to?.toString() || wp.assigned_to_uuid || '';
         const ownerName = wp.assigned_to_name?.toLowerCase() || '';
         return filterValues.owner.some((o: string) => 
           ownerUuid === o || ownerName.includes(o.toLowerCase())
@@ -588,8 +588,8 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     // Apply owner filter (project owner/manager)
     if (filterValues.owner && filterValues.owner.length > 0) {
       filtered = filtered.filter((project) => {
-        const ownerUuid = project.manager_uuid || project.owner_uuid || '';
-        const ownerName = project.manager_name?.toLowerCase() || project.owner_name?.toLowerCase() || '';
+        const ownerUuid = (project as any).manager_uuid || (project as any).owner_uuid || '';
+        const ownerName = (project as any).manager_name?.toLowerCase() || (project as any).owner_name?.toLowerCase() || '';
         return filterValues.owner.some((o: string) => 
           ownerUuid === o || ownerName.includes(o.toLowerCase())
         );
@@ -611,7 +611,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     if (filterValues.dateRange?.start || filterValues.dateRange?.end) {
       filtered = filtered.filter((project) => {
         const projStart = project.start_date ? new Date(project.start_date) : null;
-        const projEnd = project.end_date ? new Date(project.end_date) : null;
+        const projEnd = (project as any).end_date ? new Date((project as any).end_date) : null;
         const filterStart = filterValues.dateRange.start ? new Date(filterValues.dateRange.start) : null;
         const filterEnd = filterValues.dateRange.end ? new Date(filterValues.dateRange.end) : null;
         
