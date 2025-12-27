@@ -5,13 +5,16 @@ const { authenticateToken } = require('../../middleware/auth');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const driveStorageService = require('../../services/googleDriveStorageService');
 
 const UPLOADS_DIR = path.join(__dirname, '../../uploads/attachments');
-if (!fs.existsSync(UPLOADS_DIR)) {
+const isProduction = process.env.NODE_ENV === 'production';
+
+if (!isProduction && !fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-const storage = multer.diskStorage({
+const diskStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, UPLOADS_DIR);
   },
@@ -21,8 +24,15 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({
-  storage,
+const memoryStorage = multer.memoryStorage();
+
+const uploadDisk = multer({
+  storage: diskStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+});
+
+const uploadMemory = multer({
+  storage: memoryStorage,
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
@@ -51,7 +61,7 @@ router.get('/', authenticateToken, async (req, res) => {
         a.storage_path,
         a.description,
         a.created_at,
-        u.first_name || ' ' || COALESCE(u.last_name, '') as author_name
+        COALESCE(u.first_name || ' ' || COALESCE(u.last_name, ''), 'Unknown') as author_name
       FROM op_attachments a
       LEFT JOIN users u ON a.author_uuid = u.user_uuid
       WHERE a.container_type = $1 AND a.container_id = $2
@@ -67,7 +77,7 @@ router.get('/', authenticateToken, async (req, res) => {
     console.error('Error fetching attachments:', error);
     res.status(500).json({
       success: false,
-      error: { message: 'Failed to fetch attachments' },
+      error: { message: 'Failed to fetch attachments', details: error.message },
     });
   }
 });
@@ -125,12 +135,12 @@ router.post('/', authenticateToken, async (req, res) => {
     console.error('Error creating attachment:', error);
     res.status(500).json({
       success: false,
-      error: { message: 'Failed to create attachment' },
+      error: { message: 'Failed to create attachment', details: error.message },
     });
   }
 });
 
-router.post('/upload', authenticateToken, upload.single('file'), async (req, res) => {
+const handleUpload = async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({
@@ -142,7 +152,9 @@ router.post('/upload', authenticateToken, upload.single('file'), async (req, res
     const { container_type, container_id } = req.body;
 
     if (!container_type || !container_id) {
-      fs.unlinkSync(req.file.path);
+      if (req.file.path && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
       return res.status(400).json({
         success: false,
         error: { message: 'container_type and container_id are required' },
@@ -150,6 +162,64 @@ router.post('/upload', authenticateToken, upload.single('file'), async (req, res
     }
 
     const pool = getPool();
+    let fileData;
+
+    if (driveStorageService.isAvailable() || isProduction) {
+      try {
+        await driveStorageService.initialize();
+        
+        if (driveStorageService.isAvailable()) {
+          console.log('📤 [ATTACHMENTS] Uploading to Google Drive...');
+          
+          const driveResult = await driveStorageService.uploadFile(req.file, {
+            containerType: container_type,
+            containerId: container_id,
+          });
+
+          fileData = {
+            filename: driveResult.filename,
+            filesize: driveResult.size,
+            content_type: driveResult.mimeType,
+            drive_file_id: driveResult.driveFileId,
+            storage_path: driveResult.storagePath,
+            external_url: driveResult.webViewLink,
+          };
+        } else {
+          throw new Error('Google Drive not available');
+        }
+      } catch (driveError) {
+        console.error('❌ [ATTACHMENTS] Drive upload failed:', driveError.message);
+        
+        if (isProduction) {
+          return res.status(500).json({
+            success: false,
+            error: { 
+              message: 'File upload not available in production. Please use Google Drive links instead.',
+              details: driveError.message 
+            },
+          });
+        }
+        
+        fileData = {
+          filename: req.file.originalname,
+          filesize: req.file.size,
+          content_type: req.file.mimetype,
+          storage_path: req.file.filename,
+          drive_file_id: null,
+          external_url: null,
+        };
+      }
+    } else {
+      fileData = {
+        filename: req.file.originalname,
+        filesize: req.file.size,
+        content_type: req.file.mimetype,
+        storage_path: req.file.filename,
+        drive_file_id: null,
+        external_url: null,
+      };
+    }
+
     const result = await pool.query(
       `INSERT INTO op_attachments (
         container_type,
@@ -159,20 +229,26 @@ router.post('/upload', authenticateToken, upload.single('file'), async (req, res
         content_type,
         attachment_type,
         storage_path,
+        drive_file_id,
+        external_url,
         author_uuid,
         created_at
-      ) VALUES ($1, $2, $3, $4, $5, 'file', $6, $7, NOW())
+      ) VALUES ($1, $2, $3, $4, $5, 'file', $6, $7, $8, $9, NOW())
       RETURNING *`,
       [
         container_type,
         container_id,
-        req.file.originalname,
-        req.file.size,
-        req.file.mimetype,
-        req.file.filename,
+        fileData.filename,
+        fileData.filesize,
+        fileData.content_type,
+        fileData.storage_path,
+        fileData.drive_file_id,
+        fileData.external_url,
         req.user?.user_uuid || null,
       ]
     );
+
+    console.log(`✅ [ATTACHMENTS] File uploaded: ${fileData.filename}`);
 
     res.status(201).json({
       success: true,
@@ -180,14 +256,30 @@ router.post('/upload', authenticateToken, upload.single('file'), async (req, res
     });
   } catch (error) {
     console.error('Error uploading file:', error);
-    if (req.file?.path) {
-      fs.unlinkSync(req.file.path);
+    if (req.file?.path && fs.existsSync(req.file.path)) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (e) {}
     }
     res.status(500).json({
       success: false,
-      error: { message: 'Failed to upload file' },
+      error: { message: 'Failed to upload file', details: error.message },
     });
   }
+};
+
+router.post('/upload', authenticateToken, (req, res, next) => {
+  const upload = isProduction ? uploadMemory : uploadDisk;
+  upload.single('file')(req, res, (err) => {
+    if (err) {
+      console.error('Multer error:', err);
+      return res.status(400).json({
+        success: false,
+        error: { message: err.message || 'File upload error' },
+      });
+    }
+    handleUpload(req, res);
+  });
 });
 
 router.delete('/:attachmentUuid', authenticateToken, async (req, res) => {
@@ -209,7 +301,15 @@ router.delete('/:attachmentUuid', authenticateToken, async (req, res) => {
 
     const attachment = existing.rows[0];
 
-    if (attachment.storage_path) {
+    if (attachment.drive_file_id && attachment.attachment_type === 'file') {
+      try {
+        await driveStorageService.deleteFile(attachment.drive_file_id);
+      } catch (e) {
+        console.warn('Could not delete from Drive:', e.message);
+      }
+    }
+
+    if (attachment.storage_path && !attachment.drive_file_id) {
       const filePath = path.join(UPLOADS_DIR, attachment.storage_path);
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
@@ -229,7 +329,7 @@ router.delete('/:attachmentUuid', authenticateToken, async (req, res) => {
     console.error('Error deleting attachment:', error);
     res.status(500).json({
       success: false,
-      error: { message: 'Failed to delete attachment' },
+      error: { message: 'Failed to delete attachment', details: error.message },
     });
   }
 });
@@ -252,6 +352,27 @@ router.get('/download/:attachmentUuid', authenticateToken, async (req, res) => {
     }
 
     const attachment = result.rows[0];
+
+    if (attachment.drive_file_id) {
+      try {
+        const stream = await driveStorageService.getFileStream(attachment.drive_file_id);
+        res.setHeader('Content-Type', attachment.content_type || 'application/octet-stream');
+        res.setHeader('Content-Disposition', `attachment; filename="${attachment.filename}"`);
+        stream.pipe(res);
+        
+        await pool.query(
+          'UPDATE op_attachments SET downloads = COALESCE(downloads, 0) + 1 WHERE attachment_uuid = $1',
+          [attachmentUuid]
+        );
+        return;
+      } catch (driveError) {
+        console.error('Drive download error:', driveError.message);
+        return res.status(500).json({
+          success: false,
+          error: { message: 'Failed to download from cloud storage' },
+        });
+      }
+    }
 
     if (!attachment.storage_path) {
       return res.status(400).json({
@@ -279,7 +400,7 @@ router.get('/download/:attachmentUuid', authenticateToken, async (req, res) => {
     console.error('Error downloading file:', error);
     res.status(500).json({
       success: false,
-      error: { message: 'Failed to download file' },
+      error: { message: 'Failed to download file', details: error.message },
     });
   }
 });
@@ -302,6 +423,22 @@ router.get('/file/:attachmentUuid', authenticateToken, async (req, res) => {
     }
 
     const attachment = result.rows[0];
+
+    if (attachment.drive_file_id) {
+      try {
+        const stream = await driveStorageService.getFileStream(attachment.drive_file_id);
+        res.setHeader('Content-Type', attachment.content_type || 'application/octet-stream');
+        res.setHeader('Content-Disposition', `inline; filename="${attachment.filename}"`);
+        stream.pipe(res);
+        return;
+      } catch (driveError) {
+        console.error('Drive file view error:', driveError.message);
+        return res.status(500).json({
+          success: false,
+          error: { message: 'Failed to view file from cloud storage' },
+        });
+      }
+    }
 
     if (!attachment.storage_path) {
       return res.status(400).json({
@@ -326,7 +463,7 @@ router.get('/file/:attachmentUuid', authenticateToken, async (req, res) => {
     console.error('Error viewing file:', error);
     res.status(500).json({
       success: false,
-      error: { message: 'Failed to view file' },
+      error: { message: 'Failed to view file', details: error.message },
     });
   }
 });
