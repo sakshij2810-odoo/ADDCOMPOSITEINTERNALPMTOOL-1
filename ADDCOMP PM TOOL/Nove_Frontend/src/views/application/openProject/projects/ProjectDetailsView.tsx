@@ -46,11 +46,14 @@ import { BoardTab } from './tabs/BoardTab';
 import { MeetingsTab } from './tabs/MeetingsTab';
 import { NewsTab } from './tabs/NewsTab';
 import { WikiTab } from './tabs/WikiTab';
+import { ProjectFilesTab } from './tabs/ProjectFilesTab';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
 
 type TabType =
   | 'overview'
   | 'workpackagegroups'
   | 'tasks'
+  | 'files'
   | 'gantt'
   | 'board'
   | 'meetings'
@@ -90,6 +93,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
     const pathname = location.pathname;
     if (pathname.endsWith('/workpackagegroups')) return 'workpackagegroups';
     if (pathname.endsWith('/tasks')) return 'tasks';
+    if (pathname.endsWith('/files')) return 'files';
     if (pathname.endsWith('/gantt')) return 'gantt';
     if (pathname.endsWith('/board')) return 'board';
     if (pathname.endsWith('/meetings')) return 'meetings';
@@ -291,7 +295,12 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
             active={activeTab === 'tasks'}
             onClick={() => handleTabChange('tasks')}
           />
-
+          <NavTab
+            icon={<AttachFileIcon />}
+            label="Files"
+            active={activeTab === 'files'}
+            onClick={() => handleTabChange('files')}
+          />
           <NavTab
             icon={<MembersIcon />}
             label="Members"
@@ -313,7 +322,16 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
       )}
       {activeTab === 'workpackagegroups' && <WorkPackageGroupsTab project={project} />}
       {activeTab === 'tasks' && <WorkPackagesTab project={project} />}
-
+      {activeTab === 'files' && project.id && (
+        <Card sx={{ p: 3 }}>
+          <ProjectFilesTab
+            containerType="project"
+            containerId={project.id}
+            containerUuid={project.project_uuid}
+            onRefresh={fetchProject}
+          />
+        </Card>
+      )}
       {activeTab === 'members' && <ProjectMembersTab project={project} onRefresh={fetchProject} />}
       {activeTab === 'settings' && (
         <ProjectSettingsTab project={project} onRefresh={fetchProject} />

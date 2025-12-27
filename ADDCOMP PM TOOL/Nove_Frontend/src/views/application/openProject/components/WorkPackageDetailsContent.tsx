@@ -21,6 +21,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import { sanitizeRichText } from 'src/utils/sanitizeHtml';
 import { DurationTimeRangePopover, TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary } from 'src/components/availability';
+import { ProjectFilesTab } from '../projects/tabs/ProjectFilesTab';
 
 export interface WorkPackageDetailsContentProps {
   workPackage: WorkPackage;
@@ -355,13 +356,17 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
     </Box>
   );
 
-  const renderFilesTab = () => (
-    <Box sx={{ p: 3, textAlign: 'center' }}>
-      <Typography variant="body2" color="text.secondary">
-        File attachments will be implemented in a future phase
-      </Typography>
-    </Box>
-  );
+  const renderFilesTab = () => {
+    const containerType = workPackage.parent_task_uuid ? 'subtask' : 
+                          workPackage.work_package_group_uuid ? 'task' : 'work_package';
+    return (
+      <ProjectFilesTab
+        containerType={containerType}
+        containerId={workPackage.id}
+        containerUuid={workPackage.wp_uuid}
+      />
+    );
+  };
 
   return (
     <Box>

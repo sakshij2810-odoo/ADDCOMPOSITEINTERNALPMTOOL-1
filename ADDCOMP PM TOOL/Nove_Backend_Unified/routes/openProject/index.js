@@ -18,6 +18,7 @@ const wikiRouter = require('./wiki');
 const forumsRouter = require('./forums');
 const queriesRouter = require('./queries');
 const activitiesRouter = require('./activities');
+const attachmentsRouter = require('./attachments');
 
 router.use('/projects', projectsRouter);
 router.use('/', workPackagesRouter);
@@ -36,6 +37,7 @@ router.use('/wiki', wikiRouter);
 router.use('/forums', forumsRouter);
 router.use('/queries', queriesRouter);
 router.use('/activities', activitiesRouter);
+router.use('/attachments', attachmentsRouter);
 
 router.get('/health', (req, res) => {
   res.json({
