@@ -42,8 +42,9 @@ import {
   Sort as SortIcon,
   ExpandMore as ExpandMoreIcon,
   ChevronRight as ChevronRightIcon,
-  Chat as ChatIcon,
+  MoreVert as MoreVertIcon,
   MoreHoriz as MoreHorizIcon,
+  Visibility as ViewIcon,
   ViewColumn as GroupByIcon,
   KeyboardArrowDown as ArrowDownIcon,
   Person as PersonIcon,
@@ -81,6 +82,7 @@ import { DeleteProjectConfirmation } from 'src/views/application/openProject/pro
 import { DeleteWorkPackageGroupConfirmation } from 'src/views/application/openProject/projects/components/DeleteWorkPackageGroupConfirmation';
 import { DeleteTaskConfirmation } from 'src/views/application/openProject/projects/components/DeleteTaskConfirmation';
 import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues, HierarchySearchFilters } from 'src/components/openproject';
+import { WorkPackageDetailsContent } from '../components/WorkPackageDetailsContent';
 import '@vibe/core/tokens';
 
 const TREE_FILTERS: FilterGroup[] = [
@@ -329,6 +331,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [pendingAssignment, setPendingAssignment] = useState<{ member: ProjectMember; task: any } | null>(null);
   const [conflictCheckDate, setConflictCheckDate] = useState('');
   const [conflictMode, setConflictMode] = useState<ConflictMode>('assignment');
+  
+  // Row action menu and details drawer states
+  const [rowActionMenuAnchor, setRowActionMenuAnchor] = useState<HTMLElement | null>(null);
+  const [rowActionItem, setRowActionItem] = useState<{ data: any; level: 'project' | 'workpackageGroup' | 'task' | 'subtask' } | null>(null);
+  const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
+  const [detailsDrawerItem, setDetailsDrawerItem] = useState<{ data: any; level: 'project' | 'workpackageGroup' | 'task' | 'subtask' } | null>(null);
 
   const colors = useMemo(() => ({
     background: isDark ? '#1a1d21' : '#f6f7fb',
@@ -1143,6 +1151,51 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
   };
 
+  // Row action menu handlers
+  const handleRowActionClick = (event: React.MouseEvent<HTMLElement>, data: any, level: 'project' | 'workpackageGroup' | 'task' | 'subtask') => {
+    event.stopPropagation();
+    setRowActionItem({ data, level });
+    setRowActionMenuAnchor(event.currentTarget);
+  };
+
+  const handleRowActionClose = () => {
+    setRowActionMenuAnchor(null);
+  };
+
+  const handleViewDetails = () => {
+    if (rowActionItem) {
+      setDetailsDrawerItem({ ...rowActionItem });
+      setDetailsDrawerOpen(true);
+    }
+    setRowActionMenuAnchor(null);
+  };
+
+  const handleDeleteFromMenu = () => {
+    if (!rowActionItem) return;
+    const { data, level } = rowActionItem;
+    
+    if (level === 'project') {
+      setProjectToDelete(data);
+      setDeleteProjectDialogOpen(true);
+    } else if (level === 'workpackageGroup') {
+      setWPGroupToDelete(data);
+      setDeleteWPGroupDialogOpen(true);
+    } else if (level === 'task' || level === 'subtask') {
+      const taskUuid = data.wp_uuid || data.uuid;
+      const taskName = data.subject || 'Task';
+      setTaskIdsToDelete([taskUuid]);
+      setTaskNamesToDelete([taskName]);
+      setDeleteTaskDialogOpen(true);
+    }
+    setRowActionMenuAnchor(null);
+  };
+
+  const handleDetailsDrawerClose = () => {
+    setDetailsDrawerOpen(false);
+    setDetailsDrawerItem(null);
+    setRowActionItem(null);
+  };
+
   // Handle owner click - works for both Work Packages and Tasks
   const handleOwnerClick = (event: React.MouseEvent<HTMLElement>, task: any) => {
     event.stopPropagation();
@@ -1875,8 +1928,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
                 {projectName}
               </Typography>
             )}
-            <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25, flexShrink: 0 }}>
-              <ChatIcon sx={{ fontSize: 14 }} />
+            <IconButton 
+              size="small" 
+              sx={{ color: colors.textMuted, p: 0.25, flexShrink: 0, '&:hover': { color: colors.text } }}
+              onClick={(e) => {
+                const actionLevel = level === 'project' ? 'project' : level === 'workpackage' ? 'workpackageGroup' : level === 'task' ? 'task' : 'subtask';
+                handleRowActionClick(e, data, actionLevel as 'project' | 'workpackageGroup' | 'task' | 'subtask');
+              }}
+            >
+              <MoreVertIcon sx={{ fontSize: 16 }} />
             </IconButton>
           </Box>
 
@@ -2460,8 +2520,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
               }}
             />
           )}
-          <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-            <ChatIcon sx={{ fontSize: 14 }} />
+          <IconButton 
+            size="small" 
+            sx={{ color: colors.textMuted, p: 0.25, '&:hover': { color: colors.text } }}
+            onClick={(e) => handleRowActionClick(e, task, 'task')}
+          >
+            <MoreVertIcon sx={{ fontSize: 16 }} />
           </IconButton>
         </Box>
 
@@ -2639,8 +2703,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           >
             {task.subject}
           </Typography>
-          <IconButton size="small" sx={{ color: colors.textMuted, p: 0.25 }}>
-            <ChatIcon sx={{ fontSize: 14 }} />
+          <IconButton 
+            size="small" 
+            sx={{ color: colors.textMuted, p: 0.25, '&:hover': { color: colors.text } }}
+            onClick={(e) => handleRowActionClick(e, task, 'subtask')}
+          >
+            <MoreVertIcon sx={{ fontSize: 16 }} />
           </IconButton>
         </Box>
 
@@ -4539,6 +4607,104 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         taskNames={taskNamesToDelete.length > 0 ? taskNamesToDelete : undefined}
         onSuccess={handleBulkDeleteSuccess}
       />
+
+      {/* Row Action Menu */}
+      <Menu
+        anchorEl={rowActionMenuAnchor}
+        open={Boolean(rowActionMenuAnchor)}
+        onClose={handleRowActionClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        PaperProps={{
+          sx: {
+            minWidth: 160,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+            borderRadius: '8px',
+          },
+        }}
+      >
+        <MenuItem onClick={handleViewDetails} sx={{ gap: 1.5, fontSize: '0.875rem' }}>
+          <ViewIcon sx={{ fontSize: 18, color: colors.textSecondary }} />
+          View Details
+        </MenuItem>
+        <Divider sx={{ my: 0.5 }} />
+        <MenuItem onClick={handleDeleteFromMenu} sx={{ gap: 1.5, fontSize: '0.875rem', color: '#e2445c' }}>
+          <DeleteIcon sx={{ fontSize: 18 }} />
+          Delete
+        </MenuItem>
+      </Menu>
+
+      {/* Details Drawer */}
+      <Drawer
+        anchor="right"
+        open={detailsDrawerOpen}
+        onClose={handleDetailsDrawerClose}
+        PaperProps={{
+          sx: {
+            width: { xs: '100%', sm: 450, md: 500 },
+            bgcolor: colors.surface,
+          },
+        }}
+      >
+        <Box sx={{ p: 2, borderBottom: `1px solid ${colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: colors.text }}>
+            {detailsDrawerItem?.level === 'project' ? 'Project Details' :
+             detailsDrawerItem?.level === 'workpackageGroup' ? 'Work Package Details' :
+             detailsDrawerItem?.level === 'task' ? 'Task Details' : 'Sub-Task Details'}
+          </Typography>
+          <IconButton onClick={handleDetailsDrawerClose} size="small">
+            <CloseIcon />
+          </IconButton>
+        </Box>
+        <Box sx={{ p: 2, overflowY: 'auto', flex: 1 }}>
+          {detailsDrawerItem && (detailsDrawerItem.level === 'task' || detailsDrawerItem.level === 'subtask') && (
+            <WorkPackageDetailsContent
+              workPackage={detailsDrawerItem.data as WorkPackage}
+              projectId={(detailsDrawerItem.data as any).project_uuid}
+              onClose={handleDetailsDrawerClose}
+              onWorkPackageUpdated={(updatedWp) => {
+                fetchData();
+              }}
+            />
+          )}
+          {detailsDrawerItem && detailsDrawerItem.level === 'workpackageGroup' && (
+            <Box>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: colors.text }}>
+                {(detailsDrawerItem.data as WorkPackageGroup).name}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                <strong>Project:</strong> {(detailsDrawerItem.data as any).project_name || 'N/A'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                <strong>Status:</strong> {(detailsDrawerItem.data as any).status || 'Active'}
+              </Typography>
+              {(detailsDrawerItem.data as WorkPackageGroup).description && (
+                <Typography variant="body2" color="text.secondary">
+                  <strong>Description:</strong> {(detailsDrawerItem.data as WorkPackageGroup).description}
+                </Typography>
+              )}
+            </Box>
+          )}
+          {detailsDrawerItem && detailsDrawerItem.level === 'project' && (
+            <Box>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: colors.text }}>
+                {(detailsDrawerItem.data as Project).name}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                <strong>Status:</strong> {(detailsDrawerItem.data as Project).status}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                <strong>Identifier:</strong> {(detailsDrawerItem.data as Project).identifier}
+              </Typography>
+              {(detailsDrawerItem.data as Project).description && (
+                <Typography variant="body2" color="text.secondary">
+                  <strong>Description:</strong> {(detailsDrawerItem.data as Project).description}
+                </Typography>
+              )}
+            </Box>
+          )}
+        </Box>
+      </Drawer>
     </DashboardContent>
   );
 };
