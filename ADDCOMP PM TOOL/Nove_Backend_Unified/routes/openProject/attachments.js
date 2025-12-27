@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getPool } = require('../../config/database');
+const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
 const multer = require('multer');
 const path = require('path');
