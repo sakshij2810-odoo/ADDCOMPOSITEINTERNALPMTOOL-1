@@ -284,4 +284,51 @@ router.get('/download/:attachmentUuid', authenticateToken, async (req, res) => {
   }
 });
 
+router.get('/file/:attachmentUuid', authenticateToken, async (req, res) => {
+  try {
+    const { attachmentUuid } = req.params;
+
+    const pool = getPool();
+    const result = await pool.query(
+      'SELECT * FROM op_attachments WHERE attachment_uuid = $1',
+      [attachmentUuid]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: { message: 'Attachment not found' },
+      });
+    }
+
+    const attachment = result.rows[0];
+
+    if (!attachment.storage_path) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'This is not a viewable file' },
+      });
+    }
+
+    const filePath = path.join(UPLOADS_DIR, attachment.storage_path);
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({
+        success: false,
+        error: { message: 'File not found on server' },
+      });
+    }
+
+    res.setHeader('Content-Type', attachment.content_type || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="${attachment.filename}"`);
+    res.sendFile(filePath);
+  } catch (error) {
+    console.error('Error viewing file:', error);
+    res.status(500).json({
+      success: false,
+      error: { message: 'Failed to view file' },
+    });
+  }
+});
+
 module.exports = router;

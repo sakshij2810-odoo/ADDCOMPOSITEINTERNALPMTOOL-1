@@ -33,6 +33,7 @@ import {
   Folder as FolderIcon,
   Delete as DeleteIcon,
   OpenInNew as OpenInNewIcon,
+  Visibility as ViewIcon,
   Description as DocIcon,
   Image as ImageIcon,
   PictureAsPdf as PdfIcon,
@@ -246,6 +247,13 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
     }
   };
 
+  const handleViewFile = (attachment: Attachment) => {
+    if (attachment.attachment_type === 'file') {
+      const fileUrl = `/api/v1/openproject/attachments/file/${attachment.attachment_uuid}`;
+      window.open(fileUrl, '_blank');
+    }
+  };
+
   const renderEmbeddedPreview = (attachment: Attachment) => {
     if (attachment.attachment_type === 'drive_folder' && attachment.drive_file_id) {
       return (
@@ -365,6 +373,13 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
                   />
                   <ListItemSecondaryAction>
                     <Stack direction="row" spacing={0.5}>
+                      {attachment.attachment_type === 'file' && (
+                        <Tooltip title="View file">
+                          <IconButton size="small" onClick={() => handleViewFile(attachment)}>
+                            <ViewIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                       {attachment.external_url && (
                         <Tooltip title="Open in new tab">
                           <IconButton size="small" onClick={() => handleOpenLink(attachment)}>
