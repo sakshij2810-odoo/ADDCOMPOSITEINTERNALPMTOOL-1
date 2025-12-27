@@ -83,7 +83,7 @@ import { DeleteWorkPackageGroupConfirmation } from 'src/views/application/openPr
 import { DeleteTaskConfirmation } from 'src/views/application/openProject/projects/components/DeleteTaskConfirmation';
 import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues, HierarchySearchFilters } from 'src/components/openproject';
 import { WorkPackageDetailsContent } from '../components/WorkPackageDetailsContent';
-import { ProjectOverviewTab } from '../projects/tabs/ProjectOverviewTab';
+import { ProjectDetailsView } from '../projects/ProjectDetailsView';
 import '@vibe/core/tokens';
 
 const TREE_FILTERS: FilterGroup[] = [
@@ -4642,57 +4642,76 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         onClose={handleDetailsDrawerClose}
         PaperProps={{
           sx: {
-            width: { xs: '100%', sm: 450, md: 500 },
+            width: detailsDrawerItem?.level === 'project' 
+              ? { xs: '100%', sm: '85vw', md: '85vw' }
+              : { xs: '100%', sm: 450, md: 500 },
+            maxWidth: detailsDrawerItem?.level === 'project' ? '1400px' : undefined,
             bgcolor: colors.surface,
           },
         }}
       >
-        <Box sx={{ p: 2, borderBottom: `1px solid ${colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography variant="h6" sx={{ fontWeight: 600, color: colors.text }}>
-            {detailsDrawerItem?.level === 'project' ? 'Project Details' :
-             detailsDrawerItem?.level === 'workpackageGroup' ? 'Work Package Details' :
-             detailsDrawerItem?.level === 'task' ? 'Task Details' : 'Sub-Task Details'}
-          </Typography>
-          <IconButton onClick={handleDetailsDrawerClose} size="small">
-            <CloseIcon />
-          </IconButton>
-        </Box>
-        <Box sx={{ p: 2, overflowY: 'auto', flex: 1 }}>
-          {detailsDrawerItem && (detailsDrawerItem.level === 'task' || detailsDrawerItem.level === 'subtask') && (
-            <WorkPackageDetailsContent
-              workPackage={detailsDrawerItem.data as WorkPackage}
-              projectId={(detailsDrawerItem.data as any).project_uuid}
-              onClose={handleDetailsDrawerClose}
-              onWorkPackageUpdated={(updatedWp) => {
-                fetchData();
-              }}
-            />
-          )}
-          {detailsDrawerItem && detailsDrawerItem.level === 'workpackageGroup' && (
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: colors.text }}>
-                {(detailsDrawerItem.data as WorkPackageGroup).name}
+        {detailsDrawerItem?.level === 'project' ? (
+          <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ p: 2, borderBottom: `1px solid ${colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, color: colors.text }}>
+                Project Details
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                <strong>Project:</strong> {(detailsDrawerItem.data as any).project_name || 'N/A'}
+              <IconButton onClick={handleDetailsDrawerClose} size="small">
+                <CloseIcon />
+              </IconButton>
+            </Box>
+            <Box sx={{ flex: 1, overflowY: 'auto' }}>
+              <ProjectDetailsView
+                mode="drawer"
+                projectUuid={(detailsDrawerItem.data as Project).project_uuid}
+                onClose={handleDetailsDrawerClose}
+                onRefresh={fetchData}
+              />
+            </Box>
+          </Box>
+        ) : (
+          <>
+            <Box sx={{ p: 2, borderBottom: `1px solid ${colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, color: colors.text }}>
+                {detailsDrawerItem?.level === 'workpackageGroup' ? 'Work Package Details' :
+                 detailsDrawerItem?.level === 'task' ? 'Task Details' : 'Sub-Task Details'}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                <strong>Status:</strong> {(detailsDrawerItem.data as any).status || 'Active'}
-              </Typography>
-              {(detailsDrawerItem.data as WorkPackageGroup).description && (
-                <Typography variant="body2" color="text.secondary">
-                  <strong>Description:</strong> {(detailsDrawerItem.data as WorkPackageGroup).description}
-                </Typography>
+              <IconButton onClick={handleDetailsDrawerClose} size="small">
+                <CloseIcon />
+              </IconButton>
+            </Box>
+            <Box sx={{ p: 2, overflowY: 'auto', flex: 1 }}>
+              {detailsDrawerItem && (detailsDrawerItem.level === 'task' || detailsDrawerItem.level === 'subtask') && (
+                <WorkPackageDetailsContent
+                  workPackage={detailsDrawerItem.data as WorkPackage}
+                  projectId={(detailsDrawerItem.data as any).project_uuid}
+                  onClose={handleDetailsDrawerClose}
+                  onWorkPackageUpdated={(updatedWp) => {
+                    fetchData();
+                  }}
+                />
+              )}
+              {detailsDrawerItem && detailsDrawerItem.level === 'workpackageGroup' && (
+                <Box>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: colors.text }}>
+                    {(detailsDrawerItem.data as WorkPackageGroup).name}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    <strong>Project:</strong> {(detailsDrawerItem.data as any).project_name || 'N/A'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    <strong>Status:</strong> {(detailsDrawerItem.data as any).status || 'Active'}
+                  </Typography>
+                  {(detailsDrawerItem.data as WorkPackageGroup).description && (
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Description:</strong> {(detailsDrawerItem.data as WorkPackageGroup).description}
+                    </Typography>
+                  )}
+                </Box>
               )}
             </Box>
-          )}
-          {detailsDrawerItem && detailsDrawerItem.level === 'project' && (
-            <ProjectOverviewTab
-              project={detailsDrawerItem.data as Project}
-              onRefresh={fetchData}
-            />
-          )}
-        </Box>
+          </>
+        )}
       </Drawer>
     </DashboardContent>
   );

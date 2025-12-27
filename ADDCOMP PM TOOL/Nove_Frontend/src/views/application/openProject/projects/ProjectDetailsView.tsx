@@ -59,17 +59,34 @@ type TabType =
   | 'members'
   | 'settings';
 
-export const ProjectDetailsView: React.FC = () => {
-  const { uuid } = useParams<{ uuid: string }>();
+export interface ProjectDetailsViewProps {
+  mode?: 'page' | 'drawer';
+  projectUuid?: string;
+  onClose?: () => void;
+  onRefresh?: () => void;
+}
+
+export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({ 
+  mode = 'page', 
+  projectUuid: propUuid, 
+  onClose,
+  onRefresh 
+}) => {
+  const { uuid: routeUuid } = useParams<{ uuid: string }>();
+  const uuid = propUuid || routeUuid;
   const navigate = useNavigate();
   const location = useLocation();
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [drawerActiveTab, setDrawerActiveTab] = useState<TabType>('overview');
 
-  // Determine active tab from URL (memoized for stability across renders)
+  // Determine active tab from URL for page mode, or from state for drawer mode
   const activeTab = useMemo((): TabType => {
+    if (mode === 'drawer') {
+      return drawerActiveTab;
+    }
     const pathname = location.pathname;
     if (pathname.endsWith('/workpackagegroups')) return 'workpackagegroups';
     if (pathname.endsWith('/tasks')) return 'tasks';
@@ -81,7 +98,15 @@ export const ProjectDetailsView: React.FC = () => {
     if (pathname.endsWith('/members')) return 'members';
     if (pathname.endsWith('/settings')) return 'settings';
     return 'overview';
-  }, [location.pathname]);
+  }, [mode, drawerActiveTab, location.pathname]);
+
+  const handleTabChange = (tab: TabType) => {
+    if (mode === 'drawer') {
+      setDrawerActiveTab(tab);
+    } else {
+      navigate(`/openProjects/${uuid}/${tab === 'overview' ? 'overview' : tab}`);
+    }
+  };
 
   useEffect(() => {
     if (uuid) {
@@ -117,7 +142,12 @@ export const ProjectDetailsView: React.FC = () => {
 
     try {
       await openProjectService.archiveProject(project.project_uuid!);
-      navigate('/openproject/projects');
+      if (mode === 'drawer') {
+        onRefresh?.();
+        onClose?.();
+      } else {
+        navigate('/openproject/projects');
+      }
     } catch (err: any) {
       console.error('Error archiving project:', err);
       setError(err.response?.data?.error?.message || 'Failed to archive project');
@@ -159,27 +189,29 @@ export const ProjectDetailsView: React.FC = () => {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Breadcrumbs */}
-      <Breadcrumbs sx={{ mb: 2 }}>
-        <Link
-          component={RouterLink}
-          to="/"
-          sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
-        >
-          <HomeIcon sx={{ mr: 0.5, fontSize: 20 }} />
-          Home
-        </Link>
-        <Link
-          component={RouterLink}
-          to="/openproject/projects"
-          sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
-        >
-          <FolderIcon sx={{ mr: 0.5, fontSize: 20 }} />
-          Projects
-        </Link>
-        <Typography color="text.primary">{project.name}</Typography>
-      </Breadcrumbs>
+    <Box sx={{ p: mode === 'drawer' ? 2 : 3 }}>
+      {/* Breadcrumbs - Hidden in drawer mode */}
+      {mode !== 'drawer' && (
+        <Breadcrumbs sx={{ mb: 2 }}>
+          <Link
+            component={RouterLink}
+            to="/"
+            sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
+          >
+            <HomeIcon sx={{ mr: 0.5, fontSize: 20 }} />
+            Home
+          </Link>
+          <Link
+            component={RouterLink}
+            to="/openproject/projects"
+            sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
+          >
+            <FolderIcon sx={{ mr: 0.5, fontSize: 20 }} />
+            Projects
+          </Link>
+          <Typography color="text.primary">{project.name}</Typography>
+        </Breadcrumbs>
+      )}
 
       {/* Header */}
       <Box
@@ -245,32 +277,32 @@ export const ProjectDetailsView: React.FC = () => {
             icon={<OverviewIcon />}
             label="Overview"
             active={activeTab === 'overview'}
-            onClick={() => navigate(`/openProjects/${uuid}/overview`)}
+            onClick={() => handleTabChange('overview')}
           />
           <NavTab
             icon={<WorkPackageIcon />}
             label="Work Package Groups"
             active={activeTab === 'workpackagegroups'}
-            onClick={() => navigate(`/openProjects/${uuid}/workpackagegroups`)}
+            onClick={() => handleTabChange('workpackagegroups')}
           />
           <NavTab
             icon={<TaskIcon />}
             label="Tasks"
             active={activeTab === 'tasks'}
-            onClick={() => navigate(`/openProjects/${uuid}/tasks`)}
+            onClick={() => handleTabChange('tasks')}
           />
 
           <NavTab
             icon={<MembersIcon />}
             label="Members"
             active={activeTab === 'members'}
-            onClick={() => navigate(`/openProjects/${uuid}/members`)}
+            onClick={() => handleTabChange('members')}
           />
           <NavTab
             icon={<SettingsIcon />}
             label="Settings"
             active={activeTab === 'settings'}
-            onClick={() => navigate(`/openProjects/${uuid}/settings`)}
+            onClick={() => handleTabChange('settings')}
           />
         </Stack>
       </Box>
