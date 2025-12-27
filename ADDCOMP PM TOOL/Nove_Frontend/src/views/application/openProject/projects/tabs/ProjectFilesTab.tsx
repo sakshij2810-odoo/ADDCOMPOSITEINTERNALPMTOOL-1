@@ -168,21 +168,26 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
   const handleAddDriveLink = async () => {
     if (!driveUrl.trim()) return;
 
+    let attachmentType: 'drive_link' | 'drive_folder' = 'drive_link';
+    let driveFileId = '';
+
+    if (driveUrl.includes('/folders/')) {
+      attachmentType = 'drive_folder';
+      const match = driveUrl.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (match) driveFileId = match[1];
+    } else if (driveUrl.includes('/file/d/') || driveUrl.includes('/document/d/') || 
+               driveUrl.includes('/spreadsheets/d/') || driveUrl.includes('/presentation/d/')) {
+      const match = driveUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match) driveFileId = match[1];
+    }
+
+    if (!driveFileId && !driveUrl.startsWith('https://drive.google.com')) {
+      setError('Please enter a valid Google Drive URL');
+      return;
+    }
+
     setUploading(true);
     try {
-      let attachmentType: 'drive_link' | 'drive_folder' = 'drive_link';
-      let driveFileId = '';
-
-      if (driveUrl.includes('/folders/')) {
-        attachmentType = 'drive_folder';
-        const match = driveUrl.match(/\/folders\/([a-zA-Z0-9_-]+)/);
-        if (match) driveFileId = match[1];
-      } else if (driveUrl.includes('/file/d/') || driveUrl.includes('/document/d/') || 
-                 driveUrl.includes('/spreadsheets/d/') || driveUrl.includes('/presentation/d/')) {
-        const match = driveUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
-        if (match) driveFileId = match[1];
-      }
-
       await axios.post('/api/v1/openproject/attachments', {
         container_type: containerType,
         container_id: containerId,

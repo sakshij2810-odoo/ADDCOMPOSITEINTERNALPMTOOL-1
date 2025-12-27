@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const pool = require('../../db');
+const { getPool } = require('../../config/database');
 const { authenticateToken } = require('../../middleware/auth');
 const multer = require('multer');
 const path = require('path');
@@ -37,6 +37,7 @@ router.get('/', authenticateToken, async (req, res) => {
       });
     }
 
+    const pool = getPool();
     const result = await pool.query(
       `SELECT 
         a.id,
@@ -90,6 +91,7 @@ router.post('/', authenticateToken, async (req, res) => {
       });
     }
 
+    const pool = getPool();
     const result = await pool.query(
       `INSERT INTO op_attachments (
         container_type,
@@ -147,6 +149,7 @@ router.post('/upload', authenticateToken, upload.single('file'), async (req, res
       });
     }
 
+    const pool = getPool();
     const result = await pool.query(
       `INSERT INTO op_attachments (
         container_type,
@@ -191,6 +194,7 @@ router.delete('/:attachmentUuid', authenticateToken, async (req, res) => {
   try {
     const { attachmentUuid } = req.params;
 
+    const pool = getPool();
     const existing = await pool.query(
       'SELECT * FROM op_attachments WHERE attachment_uuid = $1',
       [attachmentUuid]
@@ -234,6 +238,7 @@ router.get('/download/:attachmentUuid', authenticateToken, async (req, res) => {
   try {
     const { attachmentUuid } = req.params;
 
+    const pool = getPool();
     const result = await pool.query(
       'SELECT * FROM op_attachments WHERE attachment_uuid = $1',
       [attachmentUuid]
