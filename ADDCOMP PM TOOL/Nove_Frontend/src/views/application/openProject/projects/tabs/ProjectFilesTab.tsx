@@ -247,10 +247,27 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
     }
   };
 
-  const handleViewFile = (attachment: Attachment) => {
+  const handleViewFile = async (attachment: Attachment) => {
     if (attachment.attachment_type === 'file') {
-      const fileUrl = `/api/v1/openproject/attachments/file/${attachment.attachment_uuid}`;
-      window.open(fileUrl, '_blank');
+      try {
+        const token = localStorage.getItem('accessToken');
+        const response = await fetch(`/api/v1/openproject/attachments/file/${attachment.attachment_uuid}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch file');
+        }
+        
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+      } catch (err) {
+        console.error('Error viewing file:', err);
+        setError('Failed to view file');
+      }
     }
   };
 
