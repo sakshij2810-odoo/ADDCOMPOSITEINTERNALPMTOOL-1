@@ -1088,6 +1088,39 @@ class OpenProjectService {
     const response = await this.availabilityApi.put(`/working-hours/${userUuid}`, { workingHours });
     return response.data;
   }
+
+  // Attachments API
+  async getAttachments(containerType: string, containerId: number): Promise<ApiResponse<any[]>> {
+    const response = await this.api.get('/attachments', {
+      params: { container_type: containerType, container_id: containerId }
+    });
+    return response.data;
+  }
+
+  async createDriveLink(data: {
+    container_type: string;
+    container_id: number;
+    filename: string;
+    attachment_type: 'drive_link' | 'drive_folder';
+    external_url: string;
+    drive_file_id?: string;
+    description?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/attachments', data);
+    return response.data;
+  }
+
+  async uploadFile(formData: FormData): Promise<ApiResponse<any>> {
+    const response = await this.api.post('/attachments/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
+  }
+
+  async deleteAttachment(attachmentUuid: string): Promise<ApiResponse<any>> {
+    const response = await this.api.delete(`/attachments/${attachmentUuid}`);
+    return response.data;
+  }
 }
 
 export const openProjectService = new OpenProjectService();

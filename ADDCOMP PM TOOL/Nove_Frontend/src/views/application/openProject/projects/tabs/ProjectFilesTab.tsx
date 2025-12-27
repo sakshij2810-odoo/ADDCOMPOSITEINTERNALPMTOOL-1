@@ -43,7 +43,7 @@ import {
   Close as CloseIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
-import axios from 'axios';
+import openProjectService from 'src/services/openProjectService';
 
 interface Attachment {
   id: number;
@@ -142,14 +142,9 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
     try {
       setLoading(true);
       setError(null);
-      const response = await axios.get('/api/v1/openproject/attachments', {
-        params: {
-          container_type: containerType,
-          container_id: containerId,
-        },
-      });
-      if (response.data.success) {
-        setAttachments(response.data.data || []);
+      const response = await openProjectService.getAttachments(containerType, containerId);
+      if (response.success) {
+        setAttachments(response.data || []);
       }
     } catch (err: any) {
       console.error('Error fetching attachments:', err);
@@ -188,14 +183,14 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
 
     setUploading(true);
     try {
-      await axios.post('/api/v1/openproject/attachments', {
+      await openProjectService.createDriveLink({
         container_type: containerType,
         container_id: containerId,
         filename: driveName.trim() || 'Google Drive Link',
         attachment_type: attachmentType,
         external_url: driveUrl.trim(),
         drive_file_id: driveFileId,
-        description: driveDescription.trim() || null,
+        description: driveDescription.trim() || undefined,
       });
 
       setDriveUrl('');
@@ -221,9 +216,7 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
       formData.append('container_type', containerType);
       formData.append('container_id', containerId.toString());
 
-      await axios.post('/api/v1/openproject/attachments/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      await openProjectService.uploadFile(formData);
 
       setSelectedFile(null);
       setAddDialogOpen(false);
@@ -238,7 +231,7 @@ export const ProjectFilesTab: React.FC<ProjectFilesTabProps> = ({
 
   const handleDelete = async (attachmentUuid: string) => {
     try {
-      await axios.delete(`/api/v1/openproject/attachments/${attachmentUuid}`);
+      await openProjectService.deleteAttachment(attachmentUuid);
       setDeleteConfirmId(null);
       fetchAttachments();
     } catch (err: any) {
