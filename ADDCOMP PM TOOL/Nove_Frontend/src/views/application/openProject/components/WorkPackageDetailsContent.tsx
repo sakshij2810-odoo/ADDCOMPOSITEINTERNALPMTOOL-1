@@ -355,22 +355,6 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
     </Box>
   );
 
-  const renderRelationsTab = () => (
-    <Box sx={{ p: 3, textAlign: 'center' }}>
-      <Typography variant="body2" color="text.secondary">
-        Work package relations will be implemented in a future phase
-      </Typography>
-    </Box>
-  );
-
-  const renderWatchersTab = () => (
-    <Box sx={{ p: 3, textAlign: 'center' }}>
-      <Typography variant="body2" color="text.secondary">
-        Watchers list will be implemented in a future phase
-      </Typography>
-    </Box>
-  );
-
   const renderFilesTab = () => (
     <Box sx={{ p: 3, textAlign: 'center' }}>
       <Typography variant="body2" color="text.secondary">
@@ -386,8 +370,6 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
         <Tabs value={currentTab} onChange={(e, newValue) => setCurrentTab(newValue)}>
           <Tab label="Overview" value="overview" />
           <Tab label="Activity" value="activity" />
-          <Tab label="Relations" value="relations" />
-          <Tab label="Watchers" value="watchers" />
           <Tab label="Files" value="files" />
         </Tabs>
       </Box>
@@ -396,8 +378,6 @@ export const WorkPackageDetailsContent: React.FC<WorkPackageDetailsContentProps>
       <Box sx={{ p: 3 }}>
         {currentTab === 'overview' && renderOverviewTab()}
         {currentTab === 'activity' && renderActivityTab()}
-        {currentTab === 'relations' && renderRelationsTab()}
-        {currentTab === 'watchers' && renderWatchersTab()}
         {currentTab === 'files' && renderFilesTab()}
       </Box>
 

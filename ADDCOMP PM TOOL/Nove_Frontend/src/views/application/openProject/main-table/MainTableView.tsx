@@ -83,6 +83,7 @@ import { DeleteWorkPackageGroupConfirmation } from 'src/views/application/openPr
 import { DeleteTaskConfirmation } from 'src/views/application/openProject/projects/components/DeleteTaskConfirmation';
 import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues, HierarchySearchFilters } from 'src/components/openproject';
 import { WorkPackageDetailsContent } from '../components/WorkPackageDetailsContent';
+import { ProjectOverviewTab } from '../projects/tabs/ProjectOverviewTab';
 import '@vibe/core/tokens';
 
 const TREE_FILTERS: FilterGroup[] = [
@@ -4686,22 +4687,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
             </Box>
           )}
           {detailsDrawerItem && detailsDrawerItem.level === 'project' && (
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: colors.text }}>
-                {(detailsDrawerItem.data as Project).name}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                <strong>Status:</strong> {(detailsDrawerItem.data as Project).status}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                <strong>Identifier:</strong> {(detailsDrawerItem.data as Project).identifier}
-              </Typography>
-              {(detailsDrawerItem.data as Project).description && (
-                <Typography variant="body2" color="text.secondary">
-                  <strong>Description:</strong> {(detailsDrawerItem.data as Project).description}
-                </Typography>
-              )}
-            </Box>
+            <ProjectOverviewTab
+              project={detailsDrawerItem.data as Project}
+              onRefresh={fetchData}
+            />
           )}
         </Box>
       </Drawer>
