@@ -1,16 +1,26 @@
-import { openProjectService } from 'src/services/openProjectService';
+import axios from 'axios';
+import { CONFIG } from 'src/config-global';
 
-const API_BASE_URL = '/api/v1/admin/client-portal';
+const API_BASE_URL = `${CONFIG.serverBaseUrl}/api/v1/admin/client-portal`;
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('jwt_access_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 class ClientAdminService {
   async getClients() {
-    const response = await openProjectService.request('get', `${API_BASE_URL}/clients`);
-    return response;
+    const response = await axios.get(`${API_BASE_URL}/clients`, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   }
 
   async getClient(clientUuid: string) {
-    const response = await openProjectService.request('get', `${API_BASE_URL}/clients/${clientUuid}`);
-    return response;
+    const response = await axios.get(`${API_BASE_URL}/clients/${clientUuid}`, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   }
 
   async createClient(data: {
@@ -20,8 +30,10 @@ class ClientAdminService {
     contact_name?: string;
     phone?: string;
   }) {
-    const response = await openProjectService.request('post', `${API_BASE_URL}/clients`, data);
-    return response;
+    const response = await axios.post(`${API_BASE_URL}/clients`, data, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   }
 
   async updateClient(clientUuid: string, data: {
@@ -32,13 +44,17 @@ class ClientAdminService {
     phone?: string;
     is_active?: boolean;
   }) {
-    const response = await openProjectService.request('put', `${API_BASE_URL}/clients/${clientUuid}`, data);
-    return response;
+    const response = await axios.put(`${API_BASE_URL}/clients/${clientUuid}`, data, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   }
 
   async deleteClient(clientUuid: string) {
-    const response = await openProjectService.request('delete', `${API_BASE_URL}/clients/${clientUuid}`);
-    return response;
+    const response = await axios.delete(`${API_BASE_URL}/clients/${clientUuid}`, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   }
 
   async shareResource(clientUuid: string, data: {
@@ -55,13 +71,17 @@ class ClientAdminService {
     display_name?: string;
     expires_at?: string;
   }) {
-    const response = await openProjectService.request('post', `${API_BASE_URL}/clients/${clientUuid}/share`, data);
-    return response;
+    const response = await axios.post(`${API_BASE_URL}/clients/${clientUuid}/share`, data, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   }
 
   async removeShare(shareUuid: string) {
-    const response = await openProjectService.request('delete', `${API_BASE_URL}/shares/${shareUuid}`);
-    return response;
+    const response = await axios.delete(`${API_BASE_URL}/shares/${shareUuid}`, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
   }
 }
 

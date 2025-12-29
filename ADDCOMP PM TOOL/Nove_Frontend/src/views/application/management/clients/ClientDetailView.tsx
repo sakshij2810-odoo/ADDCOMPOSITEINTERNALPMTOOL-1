@@ -20,12 +20,17 @@ import {
   Switch,
   Autocomplete,
   CircularProgress,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
 } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { clientAdminService } from 'src/services/clientAdminService';
-import { openProjectService } from 'src/services/openProjectService';
+import { openProjectService, Project } from 'src/services/openProjectService';
 
 interface ClientDetail {
   client_uuid: string;
@@ -53,12 +58,6 @@ interface SharedResource {
   shared_at: string;
   shared_by_name: string;
   is_active: boolean;
-}
-
-interface Project {
-  id: number;
-  project_uuid: string;
-  name: string;
 }
 
 export default function ClientDetailView() {
@@ -126,7 +125,7 @@ export default function ClientDetailView() {
       
       const result = await clientAdminService.shareResource(clientUuid, {
         resource_type: 'project',
-        resource_id: selectedProject.id,
+        resource_id: selectedProject.id || 0,
         resource_uuid: selectedProject.project_uuid,
         view_type: 'gantt',
         ...shareSettings,
@@ -164,61 +163,6 @@ export default function ClientDetailView() {
       console.error('Failed to remove share:', err);
     }
   };
-
-  const columns = [
-    {
-      id: 'resource_name',
-      label: 'Resource',
-      render: (row: SharedResource) => (
-        <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-            {row.display_name || row.resource_name}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {row.resource_type.replace(/_/g, ' ')}
-          </Typography>
-        </Box>
-      ),
-    },
-    {
-      id: 'visibility',
-      label: 'Visibility Settings',
-      render: (row: SharedResource) => (
-        <Stack direction="row" spacing={0.5} flexWrap="wrap">
-          {row.show_progress && <Chip label="Progress" size="small" variant="outlined" />}
-          {row.show_dates && <Chip label="Dates" size="small" variant="outlined" />}
-          {row.show_task_names && <Chip label="Names" size="small" variant="outlined" />}
-          {row.show_assignees && <Chip label="Assignees" size="small" variant="outlined" />}
-          {row.show_subtasks && <Chip label="Subtasks" size="small" variant="outlined" />}
-        </Stack>
-      ),
-    },
-    {
-      id: 'shared_at',
-      label: 'Shared',
-      render: (row: SharedResource) => (
-        <Box>
-          <Typography variant="body2">
-            {new Date(row.shared_at).toLocaleDateString()}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            by {row.shared_by_name || 'Unknown'}
-          </Typography>
-        </Box>
-      ),
-    },
-    {
-      id: 'actions',
-      label: 'Actions',
-      render: (row: SharedResource) => (
-        <Tooltip title="Remove Share">
-          <IconButton size="small" onClick={() => handleRemoveShare(row.share_uuid)} color="error">
-            <Icon icon="eva:trash-2-outline" width={18} />
-          </IconButton>
-        </Tooltip>
-      ),
-    },
-  ];
 
   if (loading) {
     return (
@@ -326,11 +270,70 @@ export default function ClientDetailView() {
                 Share Project
               </Button>
             </Box>
-            <DataTableV2
-              data={sharedResources}
-              columns={columns}
-              emptyMessage="No resources shared with this client yet."
-            />
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Resource</TableCell>
+                    <TableCell>Visibility Settings</TableCell>
+                    <TableCell>Shared</TableCell>
+                    <TableCell align="right">Actions</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {sharedResources.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
+                        <Typography color="text.secondary">
+                          No resources shared with this client yet.
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    sharedResources.map((resource) => (
+                      <TableRow key={resource.share_uuid} hover>
+                        <TableCell>
+                          <Box>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                              {resource.display_name || resource.resource_name}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {resource.resource_type.replace(/_/g, ' ')}
+                            </Typography>
+                          </Box>
+                        </TableCell>
+                        <TableCell>
+                          <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                            {resource.show_progress && <Chip label="Progress" size="small" variant="outlined" />}
+                            {resource.show_dates && <Chip label="Dates" size="small" variant="outlined" />}
+                            {resource.show_task_names && <Chip label="Names" size="small" variant="outlined" />}
+                            {resource.show_assignees && <Chip label="Assignees" size="small" variant="outlined" />}
+                            {resource.show_subtasks && <Chip label="Subtasks" size="small" variant="outlined" />}
+                          </Stack>
+                        </TableCell>
+                        <TableCell>
+                          <Box>
+                            <Typography variant="body2">
+                              {new Date(resource.shared_at).toLocaleDateString()}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              by {resource.shared_by_name || 'Unknown'}
+                            </Typography>
+                          </Box>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Tooltip title="Remove Share">
+                            <IconButton size="small" onClick={() => handleRemoveShare(resource.share_uuid)} color="error">
+                              <Icon icon="eva:trash-2-outline" width={18} />
+                            </IconButton>
+                          </Tooltip>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </Card>
         </Grid>
       </Grid>

@@ -16,10 +16,16 @@ import {
   TextField,
   Alert,
   InputAdornment,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  CircularProgress,
 } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useNavigate } from 'react-router-dom';
-import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { clientAdminService } from 'src/services/clientAdminService';
 
 interface Client {
@@ -118,86 +124,6 @@ export default function ClientsListView() {
     }
   };
 
-  const columns = [
-    {
-      id: 'company_name',
-      label: 'Company',
-      render: (row: Client) => (
-        <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-            {row.company_name || '-'}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {row.email}
-          </Typography>
-        </Box>
-      ),
-    },
-    {
-      id: 'contact_name',
-      label: 'Contact',
-      render: (row: Client) => row.contact_name || '-',
-    },
-    {
-      id: 'shared_resources_count',
-      label: 'Shared Resources',
-      render: (row: Client) => (
-        <Chip
-          label={row.shared_resources_count || 0}
-          size="small"
-          color={row.shared_resources_count > 0 ? 'primary' : 'default'}
-        />
-      ),
-    },
-    {
-      id: 'is_active',
-      label: 'Status',
-      render: (row: Client) => (
-        <Chip
-          label={row.is_active ? 'Active' : 'Inactive'}
-          size="small"
-          color={row.is_active ? 'success' : 'default'}
-        />
-      ),
-    },
-    {
-      id: 'last_login',
-      label: 'Last Login',
-      render: (row: Client) =>
-        row.last_login ? new Date(row.last_login).toLocaleDateString() : 'Never',
-    },
-    {
-      id: 'actions',
-      label: 'Actions',
-      render: (row: Client) => (
-        <Stack direction="row" spacing={0.5}>
-          <Tooltip title="View Details">
-            <IconButton
-              size="small"
-              onClick={() => navigate(`/management/clients/${row.client_uuid}`)}
-            >
-              <Icon icon="eva:eye-outline" width={18} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={row.is_active ? 'Deactivate' : 'Activate'}>
-            <IconButton size="small" onClick={() => handleToggleActive(row)}>
-              <Icon
-                icon={row.is_active ? 'eva:toggle-right-fill' : 'eva:toggle-left-outline'}
-                width={18}
-                color={row.is_active ? '#36B37E' : '#ccc'}
-              />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Delete">
-            <IconButton size="small" onClick={() => handleDeleteClient(row)} color="error">
-              <Icon icon="eva:trash-2-outline" width={18} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      ),
-    },
-  ];
-
   return (
     <Container maxWidth="xl">
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
@@ -225,12 +151,96 @@ export default function ClientsListView() {
       )}
 
       <Card>
-        <DataTableV2
-          data={clients}
-          columns={columns}
-          loading={loading}
-          emptyMessage="No clients found. Add a client to share project information externally."
-        />
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Company</TableCell>
+                <TableCell>Contact</TableCell>
+                <TableCell>Shared Resources</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Last Login</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                    <CircularProgress size={32} />
+                  </TableCell>
+                </TableRow>
+              ) : clients.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                    <Typography color="text.secondary">
+                      No clients found. Add a client to share project information externally.
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                clients.map((client) => (
+                  <TableRow key={client.client_uuid} hover>
+                    <TableCell>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                          {client.company_name || '-'}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {client.email}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                    <TableCell>{client.contact_name || '-'}</TableCell>
+                    <TableCell>
+                      <Chip
+                        label={client.shared_resources_count || 0}
+                        size="small"
+                        color={client.shared_resources_count > 0 ? 'primary' : 'default'}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Chip
+                        label={client.is_active ? 'Active' : 'Inactive'}
+                        size="small"
+                        color={client.is_active ? 'success' : 'default'}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      {client.last_login ? new Date(client.last_login).toLocaleDateString() : 'Never'}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                        <Tooltip title="View Details">
+                          <IconButton
+                            size="small"
+                            onClick={() => navigate(`/management/clients/${client.client_uuid}`)}
+                          >
+                            <Icon icon="eva:eye-outline" width={18} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={client.is_active ? 'Deactivate' : 'Activate'}>
+                          <IconButton size="small" onClick={() => handleToggleActive(client)}>
+                            <Icon
+                              icon={client.is_active ? 'eva:toggle-right-fill' : 'eva:toggle-left-outline'}
+                              width={18}
+                              color={client.is_active ? '#36B37E' : '#ccc'}
+                            />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Delete">
+                          <IconButton size="small" onClick={() => handleDeleteClient(client)} color="error">
+                            <Icon icon="eva:trash-2-outline" width={18} />
+                          </IconButton>
+                        </Tooltip>
+                      </Stack>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
       </Card>
 
       <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
