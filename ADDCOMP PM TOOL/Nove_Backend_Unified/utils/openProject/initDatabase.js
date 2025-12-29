@@ -40,6 +40,22 @@ async function initializeOpenProjectDatabase() {
         console.error('⚠️  [AVAILABILITY] Schema initialization warning:', availErr.message);
       }
     }
+
+    try {
+      const clientPortalSchemaPath = path.join(__dirname, '../../db/client_portal_schema.sql');
+      const clientPortalSQL = await fs.readFile(clientPortalSchemaPath, 'utf-8');
+      console.log('✅ [CLIENT PORTAL] Schema SQL loaded');
+      await pool.query(clientPortalSQL);
+      console.log('✅ [CLIENT PORTAL] Schema created successfully');
+    } catch (clientErr) {
+      if (clientErr.code === 'ENOENT') {
+        console.log('ℹ️  [CLIENT PORTAL] Schema file not found, skipping');
+      } else if (clientErr.message && clientErr.message.includes('already exists')) {
+        console.log('ℹ️  [CLIENT PORTAL] Schema already initialized');
+      } else {
+        console.error('⚠️  [CLIENT PORTAL] Schema initialization warning:', clientErr.message);
+      }
+    }
     
     const result = await pool.query(`
       SELECT 
