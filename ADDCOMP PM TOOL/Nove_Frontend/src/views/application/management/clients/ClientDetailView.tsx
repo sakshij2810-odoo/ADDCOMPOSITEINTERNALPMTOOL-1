@@ -23,7 +23,7 @@ import {
 } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { DataTableV2 } from 'src/mui-components/TableV2';
+import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { clientAdminService } from 'src/services/clientAdminService';
 import { openProjectService } from 'src/views/application/openProject/services/openProjectService';
 
