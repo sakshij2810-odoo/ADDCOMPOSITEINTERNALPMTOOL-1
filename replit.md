@@ -55,6 +55,18 @@ The time tracking timer persists state in `localStorage` across navigation, stor
 
 The system supports real-time notifications via Socket.IO and notistack toast messages. The backend emits `notification:new` events, and the frontend listens, merging socket and fetched notifications.
 
+#### Client Portal
+
+A separate client portal allows external clients read-only access to shared project information:
+
+-   **Architecture**: Completely separate authentication system from internal app using email/password (not Google OAuth)
+-   **Database Tables**: `client_accounts`, `client_shared_resources`, `client_activity_log` with `client_portal_schema.sql`
+-   **Backend Routes**: `/api/v1/client-portal/auth/*` for authentication, `/api/v1/client-portal/shared/*` for read-only data, `/api/v1/client-portal/admin/*` for admin management
+-   **Frontend Routes**: `/portal` landing page, `/client-portal/login` for client login, `/client-portal/dashboard` and `/client-portal/gantt/:shareUuid` for viewing shared resources
+-   **Security**: Separate JWT tokens with `type:'client'` discriminator, passwords hashed with bcrypt (10 rounds), `authenticateClient` middleware for protected routes
+-   **Admin Management**: Internal admins can create/manage client accounts and configure per-share visibility (progress, dates, assignees, subtasks) via `/management/clients`
+-   **Storage Token**: `client_portal_token` in localStorage (separate from main app's `accessToken`)
+
 ### Security Implementation
 
 Authentication uses JWT tokens with Google OAuth 2.0, and authorization is handled via Role-Based Access Control (RBAC). Security features include CORS protection, rate limiting, and request validation. A `module_security` table stores module access permissions per role for 32 default modules.
