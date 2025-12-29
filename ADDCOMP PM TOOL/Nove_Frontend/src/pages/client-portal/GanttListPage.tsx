@@ -18,18 +18,16 @@ import clientPortalService from 'src/services/clientPortalService';
 interface SharedResource {
   share_uuid: string;
   display_name: string | null;
-  project_name: string;
-  project_uuid: string;
+  resource_name: string;
+  resource_type: string;
   shared_at: string;
   is_active: boolean;
-  visibility_config: {
-    show_progress: boolean;
-    show_dates: boolean;
-    show_milestones: boolean;
-    show_task_names: boolean;
-    show_assignees: boolean;
-    show_subtasks: boolean;
-  };
+  show_progress: boolean;
+  show_dates: boolean;
+  show_milestones: boolean;
+  show_task_names: boolean;
+  show_assignees: boolean;
+  show_subtasks: boolean;
 }
 
 export default function ClientPortalGanttListPage() {
@@ -136,22 +134,22 @@ export default function ClientPortalGanttListPage() {
                       </Box>
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography variant="subtitle1" noWrap>
-                          {resource.display_name || resource.project_name}
+                          {resource.display_name || resource.resource_name}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" noWrap>
-                          {resource.project_name}
+                          {resource.resource_type}
                         </Typography>
                       </Box>
                     </Box>
 
                     <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                      {resource.visibility_config.show_progress && (
+                      {resource.show_progress && (
                         <Chip label="Progress" size="small" variant="outlined" />
                       )}
-                      {resource.visibility_config.show_dates && (
+                      {resource.show_dates && (
                         <Chip label="Dates" size="small" variant="outlined" />
                       )}
-                      {resource.visibility_config.show_subtasks && (
+                      {resource.show_subtasks && (
                         <Chip label="Subtasks" size="small" variant="outlined" />
                       )}
                     </Box>
