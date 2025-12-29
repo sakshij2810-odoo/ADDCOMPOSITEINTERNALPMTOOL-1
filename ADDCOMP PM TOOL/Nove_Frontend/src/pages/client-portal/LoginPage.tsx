@@ -14,8 +14,6 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
-import eyeFill from '@iconify/icons-eva/eye-fill';
-import eyeOffFill from '@iconify/icons-eva/eye-off-fill';
 import clientPortalService from 'src/services/clientPortalService';
 
 export default function ClientPortalLoginPage() {
@@ -131,7 +129,7 @@ export default function ClientPortalLoginPage() {
                           onClick={() => setShowPassword(!showPassword)}
                           edge="end"
                         >
-                          <Icon icon={showPassword ? eyeFill : eyeOffFill} />
+                          <Icon icon={showPassword ? 'eva:eye-fill' : 'eva:eye-off-fill'} />
                         </IconButton>
                       </InputAdornment>
                     ),

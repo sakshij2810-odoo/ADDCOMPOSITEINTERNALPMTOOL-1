@@ -1,8 +1,6 @@
 import { Box, Container, Typography, Card, CardContent, CardActionArea, Stack, Link as MuiLink } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
-import shieldOutline from '@iconify/icons-eva/shield-outline';
-import peopleOutline from '@iconify/icons-eva/people-outline';
 
 export default function ClientPortalLandingPage() {
   const navigate = useNavigate();
@@ -129,7 +127,7 @@ export default function ClientPortalLandingPage() {
                       mb: 2,
                     }}
                   >
-                    <Icon icon={shieldOutline} width={28} color="#3366FF" />
+                    <Icon icon="eva:shield-outline" width={28} color="#3366FF" />
                   </Box>
                   <Typography variant="h6" sx={{ color: 'white', mb: 1 }}>
                     Admin Console
@@ -191,7 +189,7 @@ export default function ClientPortalLandingPage() {
                       mb: 2,
                     }}
                   >
-                    <Icon icon={peopleOutline} width={28} color="#3366FF" />
+                    <Icon icon="eva:people-outline" width={28} color="#3366FF" />
                   </Box>
                   <Typography variant="h6" sx={{ color: 'white', mb: 1 }}>
                     Customer Portal
