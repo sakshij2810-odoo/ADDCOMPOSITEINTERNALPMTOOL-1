@@ -1,21 +1,20 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
-  Container,
-  Typography,
   Card,
   CardContent,
-  Stack,
-  AppBar,
-  Toolbar,
-  Button,
+  Typography,
+  Grid,
+  CircularProgress,
   LinearProgress,
   Chip,
-  CircularProgress,
+  CardActionArea,
   Alert,
+  Button,
 } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { ClientPortalLayout } from 'src/layouts/client-portal/layout';
 import clientPortalService from 'src/services/clientPortalService';
 
 interface SharedResource {
@@ -25,6 +24,8 @@ interface SharedResource {
   display_name: string;
   progress: number;
   status: string;
+  show_progress: boolean;
+  show_dates: boolean;
   shared_at: string;
 }
 
@@ -40,7 +41,6 @@ export default function ClientPortalDashboardPage() {
       navigate('/client-portal/login');
       return;
     }
-
     fetchResources();
   }, [navigate]);
 
@@ -64,212 +64,147 @@ export default function ClientPortalDashboardPage() {
     }
   };
 
-  const handleLogout = () => {
-    clientPortalService.logout();
-    navigate('/portal');
-  };
-
-  const handleViewGantt = (shareUuid: string) => {
-    navigate(`/client-portal/gantt/${shareUuid}`);
+  const getStatusColor = (status?: string) => {
+    const statusLower = status?.toLowerCase() || '';
+    if (statusLower.includes('complete') || statusLower.includes('done')) return 'success';
+    if (statusLower.includes('progress') || statusLower.includes('active')) return 'info';
+    if (statusLower.includes('hold') || statusLower.includes('blocked')) return 'warning';
+    return 'default';
   };
 
   const getResourceIcon = (type: string) => {
     switch (type) {
-      case 'project':
-        return 'eva:folder-outline';
-      case 'work_package_group':
-        return 'eva:layers-outline';
-      case 'work_package':
-        return 'eva:file-text-outline';
-      default:
-        return 'eva:file-outline';
+      case 'project': return 'solar:folder-bold-duotone';
+      case 'work_package': return 'solar:document-bold-duotone';
+      case 'work_package_group': return 'solar:layers-bold-duotone';
+      default: return 'solar:file-bold-duotone';
     }
   };
 
-  const getStatusColor = (status: string) => {
-    const lowerStatus = status?.toLowerCase() || '';
-    if (lowerStatus.includes('complet') || lowerStatus.includes('done') || lowerStatus.includes('closed')) {
-      return 'success';
-    }
-    if (lowerStatus.includes('progress') || lowerStatus.includes('active')) {
-      return 'info';
-    }
-    if (lowerStatus.includes('hold') || lowerStatus.includes('blocked')) {
-      return 'warning';
-    }
-    return 'default';
-  };
+  if (loading) {
+    return (
+      <ClientPortalLayout>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+          <CircularProgress />
+        </Box>
+      </ClientPortalLayout>
+    );
+  }
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f5f5' }}>
-      <AppBar position="static" sx={{ bgcolor: '#1a2332' }}>
-        <Toolbar>
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: 1,
-              background: 'linear-gradient(135deg, #3366FF 0%, #1939B7 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mr: 2,
-            }}
-          >
-            <Icon icon="eva:grid-outline" width={20} color="white" />
-          </Box>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
-            Client Portal
-          </Typography>
-          <Typography variant="body2" sx={{ mr: 2, color: 'rgba(255,255,255,0.7)' }}>
-            {clientInfo?.company_name || clientInfo?.email}
-          </Typography>
-          <Button
-            color="inherit"
-            onClick={handleLogout}
-            startIcon={<Icon icon="eva:log-out-outline" />}
-          >
-            Logout
-          </Button>
-        </Toolbar>
-      </AppBar>
+    <ClientPortalLayout>
+      <Box sx={{ p: 3 }}>
+        <Typography variant="h4" sx={{ mb: 1 }}>
+          Welcome, {clientInfo?.contact_name || clientInfo?.company_name || 'Client'}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+          View your shared project progress and timeline.
+        </Typography>
 
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Stack spacing={3}>
-          <Box>
-            <Typography variant="h4" sx={{ fontWeight: 600, mb: 1 }}>
-              Welcome, {clientInfo?.contact_name || clientInfo?.company_name || 'Client'}
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              View your shared project progress and timeline.
-            </Typography>
-          </Box>
+        {error && (
+          <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>
+            {error}
+          </Alert>
+        )}
 
-          {error && (
-            <Alert severity="error" onClose={() => setError('')}>
-              {error}
-            </Alert>
-          )}
-
-          {loading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress />
-            </Box>
-          ) : resources.length === 0 ? (
-            <Card>
-              <CardContent sx={{ textAlign: 'center', py: 8 }}>
-                <Icon
-                  icon="eva:inbox-outline"
-                  width={64}
-                  style={{ color: '#ccc', marginBottom: 16 }}
-                />
-                <Typography variant="h6" color="text.secondary">
-                  No shared resources yet
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Your project manager will share project updates with you soon.
-                </Typography>
-              </CardContent>
-            </Card>
-          ) : (
-            <Stack spacing={2}>
-              {resources.map((resource) => (
-                <Card
-                  key={resource.share_uuid}
-                  sx={{
-                    transition: 'all 0.2s',
-                    '&:hover': {
-                      boxShadow: 3,
-                      transform: 'translateY(-2px)',
-                    },
-                  }}
-                >
-                  <CardContent>
-                    <Stack
-                      direction={{ xs: 'column', sm: 'row' }}
-                      alignItems={{ xs: 'flex-start', sm: 'center' }}
-                      spacing={2}
-                    >
-                      <Box
-                        sx={{
-                          width: 48,
-                          height: 48,
-                          borderRadius: 1,
-                          bgcolor: 'primary.lighter',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <Icon
-                          icon={getResourceIcon(resource.resource_type)}
-                          width={24}
-                          color="#3366FF"
-                        />
-                      </Box>
-
-                      <Box sx={{ flexGrow: 1 }}>
-                        <Stack
-                          direction="row"
-                          alignItems="center"
-                          spacing={1}
-                          sx={{ mb: 0.5 }}
+        {resources.length === 0 ? (
+          <Card>
+            <CardContent sx={{ textAlign: 'center', py: 8 }}>
+              <Icon icon="solar:folder-open-bold-duotone" width={64} style={{ opacity: 0.3 }} />
+              <Typography variant="h6" sx={{ mt: 2 }} color="text.secondary">
+                No shared resources yet
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Your project manager will share project updates with you soon.
+              </Typography>
+            </CardContent>
+          </Card>
+        ) : (
+          <Grid container spacing={3}>
+            {resources.map((resource) => (
+              <Grid item xs={12} sm={6} md={4} key={resource.share_uuid}>
+                <Card>
+                  <CardActionArea 
+                    onClick={() => navigate(`/client-portal/gantt/${resource.share_uuid}`)}
+                    sx={{ height: '100%' }}
+                  >
+                    <CardContent>
+                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2 }}>
+                        <Box
+                          sx={{
+                            width: 48,
+                            height: 48,
+                            borderRadius: 1.5,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            bgcolor: 'primary.lighter',
+                            color: 'primary.main',
+                          }}
                         >
-                          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                          <Icon icon={getResourceIcon(resource.resource_type)} width={28} />
+                        </Box>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography variant="subtitle1" noWrap fontWeight={600}>
                             {resource.display_name}
                           </Typography>
-                          <Chip
-                            label={resource.resource_type.replace(/_/g, ' ')}
-                            size="small"
-                            variant="outlined"
-                            sx={{ textTransform: 'capitalize' }}
-                          />
-                          {resource.status && (
-                            <Chip
-                              label={resource.status}
-                              size="small"
-                              color={getStatusColor(resource.status) as any}
-                            />
-                          )}
-                        </Stack>
+                          <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
+                            {resource.resource_type.replace(/_/g, ' ')}
+                          </Typography>
+                        </Box>
+                      </Box>
 
-                        {resource.progress !== null && (
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <LinearProgress
-                              variant="determinate"
-                              value={resource.progress || 0}
-                              sx={{ flexGrow: 1, height: 8, borderRadius: 4 }}
-                            />
-                            <Typography
-                              variant="body2"
-                              color="text.secondary"
-                              sx={{ minWidth: 45 }}
-                            >
-                              {resource.progress || 0}%
+                      {resource.status && (
+                        <Chip
+                          label={resource.status}
+                          size="small"
+                          color={getStatusColor(resource.status) as any}
+                          sx={{ mb: 2 }}
+                        />
+                      )}
+
+                      {resource.show_progress && resource.progress !== undefined && (
+                        <Box sx={{ mt: 2 }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                            <Typography variant="caption" color="text.secondary">
+                              Progress
+                            </Typography>
+                            <Typography variant="caption" fontWeight={600}>
+                              {resource.progress}%
                             </Typography>
                           </Box>
-                        )}
+                          <LinearProgress
+                            variant="determinate"
+                            value={resource.progress}
+                            sx={{ height: 6, borderRadius: 1 }}
+                          />
+                        </Box>
+                      )}
+
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 2 }}>
+                        <Icon icon="solar:calendar-bold-duotone" width={16} style={{ opacity: 0.6 }} />
+                        <Typography variant="caption" color="text.secondary">
+                          Shared {new Date(resource.shared_at).toLocaleDateString()}
+                        </Typography>
                       </Box>
 
                       <Button
-                        variant="contained"
-                        onClick={() => handleViewGantt(resource.share_uuid)}
-                        startIcon={<Icon icon="eva:bar-chart-outline" />}
-                        sx={{
-                          bgcolor: '#3366FF',
-                          '&:hover': { bgcolor: '#1939B7' },
-                        }}
+                        fullWidth
+                        variant="outlined"
+                        size="small"
+                        sx={{ mt: 2 }}
+                        startIcon={<Icon icon="solar:diagram-up-bold-duotone" width={18} />}
                       >
                         View Gantt
                       </Button>
-                    </Stack>
-                  </CardContent>
+                    </CardContent>
+                  </CardActionArea>
                 </Card>
-              ))}
-            </Stack>
-          )}
-        </Stack>
-      </Container>
-    </Box>
+              </Grid>
+            ))}
+          </Grid>
+        )}
+      </Box>
+    </ClientPortalLayout>
   );
 }

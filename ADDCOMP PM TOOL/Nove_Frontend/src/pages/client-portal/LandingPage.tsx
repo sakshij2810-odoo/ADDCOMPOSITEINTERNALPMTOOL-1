@@ -1,6 +1,7 @@
 import { Box, Container, Typography, Card, CardContent, CardActionArea, Stack, Link as MuiLink } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { Logo } from 'src/components/logo';
 
 export default function ClientPortalLandingPage() {
   const navigate = useNavigate();
@@ -12,65 +13,20 @@ export default function ClientPortalLandingPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #1a2332 0%, #0d1421 100%)',
+        bgcolor: 'background.default',
       }}
     >
       <Container maxWidth="md">
         <Stack spacing={4} alignItems="center">
           <Box sx={{ textAlign: 'center', mb: 2 }}>
-            <Box
-              sx={{
-                width: 80,
-                height: 80,
-                borderRadius: 2,
-                background: 'linear-gradient(135deg, #3366FF 0%, #1939B7 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                mx: 'auto',
-                mb: 3,
-              }}
-            >
-              <Box
-                component="span"
-                sx={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 1,
-                  border: '3px solid white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Box
-                  component="span"
-                  sx={{
-                    width: 20,
-                    height: 20,
-                    borderRadius: 0.5,
-                    bgcolor: 'white',
-                  }}
-                />
-              </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+              <Logo width={200} height={80} />
             </Box>
-
-            <Typography
-              variant="h3"
-              sx={{
-                color: '#3366FF',
-                fontWeight: 700,
-                letterSpacing: 1,
-                mb: 1,
-              }}
-            >
-              Addcomposites
-            </Typography>
 
             <Typography
               variant="subtitle1"
               sx={{
-                color: 'rgba(255,255,255,0.5)',
+                color: 'text.secondary',
                 letterSpacing: 3,
                 textTransform: 'uppercase',
                 fontSize: 12,
@@ -82,8 +38,8 @@ export default function ClientPortalLandingPage() {
             <Typography
               variant="body1"
               sx={{
-                color: 'rgba(255,255,255,0.7)',
-                mt: 3,
+                color: 'text.secondary',
+                mt: 2,
               }}
             >
               Centralized Technical Command Center
@@ -98,13 +54,10 @@ export default function ClientPortalLandingPage() {
             <Card
               sx={{
                 flex: 1,
-                bgcolor: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: 2,
+                bgcolor: 'background.paper',
                 transition: 'all 0.3s',
                 '&:hover': {
-                  bgcolor: 'rgba(255,255,255,0.05)',
-                  borderColor: 'rgba(51,102,255,0.5)',
+                  boxShadow: 4,
                   transform: 'translateY(-4px)',
                 },
               }}
@@ -119,7 +72,7 @@ export default function ClientPortalLandingPage() {
                       width: 56,
                       height: 56,
                       borderRadius: '50%',
-                      bgcolor: 'rgba(51,102,255,0.1)',
+                      bgcolor: 'primary.lighter',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -127,21 +80,22 @@ export default function ClientPortalLandingPage() {
                       mb: 2,
                     }}
                   >
-                    <Icon icon="eva:shield-outline" width={28} color="#3366FF" />
+                    <Icon icon="solar:shield-bold-duotone" width={28} color="inherit" />
                   </Box>
-                  <Typography variant="h6" sx={{ color: 'white', mb: 1 }}>
+                  <Typography variant="h6" sx={{ mb: 1 }}>
                     Admin Console
                   </Typography>
                   <Typography
                     variant="body2"
-                    sx={{ color: 'rgba(255,255,255,0.5)', mb: 2 }}
+                    color="text.secondary"
+                    sx={{ mb: 2 }}
                   >
                     Addcomposites Team Only. Secure Access.
                   </Typography>
                   <MuiLink
                     component="span"
                     sx={{
-                      color: '#3366FF',
+                      color: 'primary.main',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -160,13 +114,10 @@ export default function ClientPortalLandingPage() {
             <Card
               sx={{
                 flex: 1,
-                bgcolor: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.15)',
-                borderRadius: 2,
+                bgcolor: 'background.paper',
                 transition: 'all 0.3s',
                 '&:hover': {
-                  bgcolor: 'rgba(255,255,255,0.08)',
-                  borderColor: 'rgba(51,102,255,0.5)',
+                  boxShadow: 4,
                   transform: 'translateY(-4px)',
                 },
               }}
@@ -181,7 +132,7 @@ export default function ClientPortalLandingPage() {
                       width: 56,
                       height: 56,
                       borderRadius: '50%',
-                      bgcolor: 'rgba(51,102,255,0.15)',
+                      bgcolor: 'primary.lighter',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -189,21 +140,22 @@ export default function ClientPortalLandingPage() {
                       mb: 2,
                     }}
                   >
-                    <Icon icon="eva:people-outline" width={28} color="#3366FF" />
+                    <Icon icon="solar:users-group-rounded-bold-duotone" width={28} />
                   </Box>
-                  <Typography variant="h6" sx={{ color: 'white', mb: 1 }}>
+                  <Typography variant="h6" sx={{ mb: 1 }}>
                     Customer Portal
                   </Typography>
                   <Typography
                     variant="body2"
-                    sx={{ color: 'rgba(255,255,255,0.5)', mb: 2 }}
+                    color="text.secondary"
+                    sx={{ mb: 2 }}
                   >
                     Access project progress and reports.
                   </Typography>
                   <MuiLink
                     component="span"
                     sx={{
-                      color: '#3366FF',
+                      color: 'primary.main',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -222,7 +174,8 @@ export default function ClientPortalLandingPage() {
 
           <Typography
             variant="body2"
-            sx={{ color: 'rgba(255,255,255,0.3)', mt: 4 }}
+            color="text.secondary"
+            sx={{ mt: 4 }}
           >
             &copy; {new Date().getFullYear()} Addcomposites. Secure System.
           </Typography>

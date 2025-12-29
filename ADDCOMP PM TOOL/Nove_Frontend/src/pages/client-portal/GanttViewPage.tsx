@@ -1,21 +1,17 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   Box,
-  Container,
   Typography,
-  AppBar,
-  Toolbar,
-  Button,
-  IconButton,
   CircularProgress,
   Alert,
   Paper,
-  Stack,
-  LinearProgress,
+  Button,
   Tooltip,
+  useTheme,
 } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { ClientPortalLayout } from 'src/layouts/client-portal/layout';
 import clientPortalService from 'src/services/clientPortalService';
 
 interface GanttItem {
@@ -41,13 +37,13 @@ interface ShareConfig {
 }
 
 export default function ClientPortalGanttViewPage() {
+  const theme = useTheme();
   const navigate = useNavigate();
   const { shareUuid } = useParams<{ shareUuid: string }>();
   const [ganttData, setGanttData] = useState<GanttItem[]>([]);
   const [shareConfig, setShareConfig] = useState<ShareConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const clientInfo = clientPortalService.getClientInfo();
 
   useEffect(() => {
     if (!clientPortalService.isAuthenticated()) {
@@ -85,11 +81,6 @@ export default function ClientPortalGanttViewPage() {
 
   const handleBack = () => {
     navigate('/client-portal/dashboard');
-  };
-
-  const handleLogout = () => {
-    clientPortalService.logout();
-    navigate('/portal');
   };
 
   const { minDate, maxDate, dateRange } = useMemo(() => {
@@ -148,13 +139,13 @@ export default function ClientPortalGanttViewPage() {
   const getItemColor = (type: string) => {
     switch (type) {
       case 'project':
-        return '#3366FF';
+        return theme.palette.primary.main;
       case 'work_package_group':
-        return '#00B8D9';
+        return theme.palette.info.main;
       case 'task':
-        return '#36B37E';
+        return theme.palette.success.main;
       default:
-        return '#6554C0';
+        return theme.palette.secondary.main;
     }
   };
 
@@ -167,9 +158,10 @@ export default function ClientPortalGanttViewPage() {
         <Box
           sx={{
             display: 'flex',
-            borderBottom: '1px solid #eee',
+            borderBottom: 1,
+            borderColor: 'divider',
             minHeight: 48,
-            '&:hover': { bgcolor: 'rgba(0,0,0,0.02)' },
+            '&:hover': { bgcolor: 'action.hover' },
           }}
         >
           <Box
@@ -180,16 +172,17 @@ export default function ClientPortalGanttViewPage() {
               pl: 2 + level * 2,
               display: 'flex',
               alignItems: 'center',
-              borderRight: '1px solid #eee',
+              borderRight: 1,
+              borderColor: 'divider',
             }}
           >
             <Icon
               icon={
                 item.type === 'project'
-                  ? 'eva:folder-outline'
+                  ? 'solar:folder-bold-duotone'
                   : item.type === 'work_package_group'
-                    ? 'eva:layers-outline'
-                    : 'eva:file-text-outline'
+                    ? 'solar:layers-bold-duotone'
+                    : 'solar:document-bold-duotone'
               }
               width={18}
               style={{ marginRight: 8, color }}
@@ -217,7 +210,8 @@ export default function ClientPortalGanttViewPage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderRight: '1px solid #eee',
+                  borderRight: 1,
+                  borderColor: 'divider',
                 }}
               >
                 <Typography variant="caption" color="text.secondary">
@@ -232,7 +226,8 @@ export default function ClientPortalGanttViewPage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderRight: '1px solid #eee',
+                  borderRight: 1,
+                  borderColor: 'divider',
                 }}
               >
                 <Typography variant="caption" color="text.secondary">
@@ -251,7 +246,8 @@ export default function ClientPortalGanttViewPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRight: '1px solid #eee',
+                borderRight: 1,
+                borderColor: 'divider',
               }}
             >
               <Typography variant="caption" fontWeight={500}>
@@ -313,44 +309,32 @@ export default function ClientPortalGanttViewPage() {
     );
   };
 
+  if (loading) {
+    return (
+      <ClientPortalLayout>
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+          <CircularProgress />
+        </Box>
+      </ClientPortalLayout>
+    );
+  }
+
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f5f5' }}>
-      <AppBar position="static" sx={{ bgcolor: '#1a2332' }}>
-        <Toolbar>
-          <IconButton color="inherit" onClick={handleBack} sx={{ mr: 2 }}>
-            <Icon icon="eva:arrow-back-outline" />
-          </IconButton>
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: 1,
-              background: 'linear-gradient(135deg, #3366FF 0%, #1939B7 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mr: 2,
-            }}
+    <ClientPortalLayout>
+      <Box sx={{ p: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+          <Button
+            variant="outlined"
+            startIcon={<Icon icon="eva:arrow-back-outline" />}
+            onClick={handleBack}
           >
-            <Icon icon="eva:bar-chart-outline" width={20} color="white" />
-          </Box>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
+            Back
+          </Button>
+          <Typography variant="h4">
             {shareConfig?.display_name || 'Project Timeline'}
           </Typography>
-          <Typography variant="body2" sx={{ mr: 2, color: 'rgba(255,255,255,0.7)' }}>
-            {clientInfo?.company_name || clientInfo?.email}
-          </Typography>
-          <Button
-            color="inherit"
-            onClick={handleLogout}
-            startIcon={<Icon icon="eva:log-out-outline" />}
-          >
-            Logout
-          </Button>
-        </Toolbar>
-      </AppBar>
+        </Box>
 
-      <Container maxWidth="xl" sx={{ py: 4 }}>
         {error && (
           <Alert severity="error" sx={{ mb: 3 }} action={
             <Button color="inherit" size="small" onClick={handleBack}>
@@ -361,18 +345,14 @@ export default function ClientPortalGanttViewPage() {
           </Alert>
         )}
 
-        {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-            <CircularProgress />
-          </Box>
-        ) : ganttData.length === 0 ? (
+        {ganttData.length === 0 ? (
           <Paper sx={{ p: 4, textAlign: 'center' }}>
             <Icon
-              icon="eva:calendar-outline"
+              icon="solar:calendar-bold-duotone"
               width={64}
-              style={{ color: '#ccc', marginBottom: 16 }}
+              style={{ opacity: 0.3 }}
             />
-            <Typography variant="h6" color="text.secondary">
+            <Typography variant="h6" color="text.secondary" sx={{ mt: 2 }}>
               No timeline data available
             </Typography>
           </Paper>
@@ -383,8 +363,9 @@ export default function ClientPortalGanttViewPage() {
                 <Box
                   sx={{
                     display: 'flex',
-                    bgcolor: '#f9fafb',
-                    borderBottom: '2px solid #eee',
+                    bgcolor: 'background.neutral',
+                    borderBottom: 2,
+                    borderColor: 'divider',
                     fontWeight: 600,
                   }}
                 >
@@ -393,7 +374,8 @@ export default function ClientPortalGanttViewPage() {
                       width: 300,
                       minWidth: 300,
                       p: 1.5,
-                      borderRight: '1px solid #eee',
+                      borderRight: 1,
+                      borderColor: 'divider',
                     }}
                   >
                     <Typography variant="subtitle2">Task Name</Typography>
@@ -406,7 +388,8 @@ export default function ClientPortalGanttViewPage() {
                           minWidth: 100,
                           p: 1.5,
                           textAlign: 'center',
-                          borderRight: '1px solid #eee',
+                          borderRight: 1,
+                          borderColor: 'divider',
                         }}
                       >
                         <Typography variant="subtitle2">Start</Typography>
@@ -417,7 +400,8 @@ export default function ClientPortalGanttViewPage() {
                           minWidth: 100,
                           p: 1.5,
                           textAlign: 'center',
-                          borderRight: '1px solid #eee',
+                          borderRight: 1,
+                          borderColor: 'divider',
                         }}
                       >
                         <Typography variant="subtitle2">End</Typography>
@@ -431,7 +415,8 @@ export default function ClientPortalGanttViewPage() {
                         minWidth: 80,
                         p: 1.5,
                         textAlign: 'center',
-                        borderRight: '1px solid #eee',
+                        borderRight: 1,
+                        borderColor: 'divider',
                       }}
                     >
                       <Typography variant="subtitle2">Progress</Typography>
@@ -447,7 +432,7 @@ export default function ClientPortalGanttViewPage() {
             </Box>
           </Paper>
         )}
-      </Container>
-    </Box>
+      </Box>
+    </ClientPortalLayout>
   );
 }

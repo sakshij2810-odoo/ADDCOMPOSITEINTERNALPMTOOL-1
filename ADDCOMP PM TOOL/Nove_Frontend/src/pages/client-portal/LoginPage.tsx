@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
+import { Logo } from 'src/components/logo';
 import clientPortalService from 'src/services/clientPortalService';
 
 export default function ClientPortalLoginPage() {
@@ -54,27 +55,15 @@ export default function ClientPortalLoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #1a2332 0%, #0d1421 100%)',
+        bgcolor: 'background.default',
       }}
     >
       <Container maxWidth="xs">
         <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Box
-            sx={{
-              width: 60,
-              height: 60,
-              borderRadius: 2,
-              background: 'linear-gradient(135deg, #3366FF 0%, #1939B7 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mx: 'auto',
-              mb: 2,
-              opacity: 0.7,
-            }}
-          >
-            <Icon icon="eva:people-outline" width={30} color="white" />
-          </Box>
+          <Logo isSingle width={60} height={60} />
+          <Typography variant="h6" color="text.secondary" sx={{ mt: 2 }}>
+            Client Portal
+          </Typography>
         </Box>
 
         <Paper
@@ -82,7 +71,9 @@ export default function ClientPortalLoginPage() {
           sx={{
             p: 4,
             borderRadius: 2,
-            bgcolor: 'white',
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
           }}
         >
           <Stack spacing={3}>
@@ -142,10 +133,6 @@ export default function ClientPortalLoginPage() {
                   type="submit"
                   variant="contained"
                   disabled={loading}
-                  sx={{
-                    bgcolor: '#3366FF',
-                    '&:hover': { bgcolor: '#1939B7' },
-                  }}
                 >
                   {loading ? 'Signing in...' : 'Access Portal'}
                 </Button>
