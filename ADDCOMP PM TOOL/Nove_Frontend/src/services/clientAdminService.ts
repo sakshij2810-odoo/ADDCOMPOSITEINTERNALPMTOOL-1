@@ -1,4 +1,4 @@
-import { openProjectService } from 'src/views/application/openProject/services/openProjectService';
+import { openProjectService } from 'src/services/openProjectService';
 
 const API_BASE_URL = '/api/v1/admin/client-portal';
 
