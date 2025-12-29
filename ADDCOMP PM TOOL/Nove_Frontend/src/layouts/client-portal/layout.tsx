@@ -8,8 +8,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 import { varAlpha } from 'src/theme/styles';
 import { Logo } from 'src/components/logo';
-import { Main } from 'src/layouts/dashboard/main';
-import { LayoutSection } from 'src/layouts/core/layout-section';
 import { useBoolean } from 'src/hooks/use-boolean';
 import clientPortalService from 'src/services/clientPortalService';
 
@@ -115,8 +113,51 @@ export function ClientPortalLayout({ sx, children }: ClientPortalLayoutProps) {
   );
 
   return (
-    <LayoutSection
-      headerSection={
+    <Box sx={{ display: 'flex', minHeight: '100vh', ...sx }}>
+      <Box
+        sx={{
+          top: 0,
+          left: 0,
+          height: '100vh',
+          display: 'none',
+          position: 'fixed',
+          flexDirection: 'column',
+          bgcolor: 'background.paper',
+          zIndex: 1200,
+          width: NAV_WIDTH,
+          borderRight: `1px solid ${varAlpha(theme.vars.palette.grey['500Channel'], 0.12)}`,
+          [theme.breakpoints.up(layoutQuery)]: {
+            display: 'flex',
+          },
+        }}
+      >
+        {renderNavContent}
+      </Box>
+
+      <Drawer
+        open={mobileNavOpen.value}
+        onClose={mobileNavOpen.onFalse}
+        PaperProps={{
+          sx: {
+            width: NAV_WIDTH,
+            bgcolor: 'background.paper',
+          },
+        }}
+      >
+        {renderNavContent}
+      </Drawer>
+
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flex: 1,
+          minWidth: 0,
+          [theme.breakpoints.up(layoutQuery)]: {
+            ml: `${NAV_WIDTH}px`,
+          },
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -137,56 +178,20 @@ export function ClientPortalLayout({ sx, children }: ClientPortalLayoutProps) {
           <Logo isSingle />
           <Box sx={{ width: 40 }} />
         </Box>
-      }
-      sidebarSection={
-        <>
-          <Box
-            sx={{
-              top: 0,
-              left: 0,
-              height: 1,
-              display: 'none',
-              position: 'fixed',
-              flexDirection: 'column',
-              bgcolor: 'var(--layout-nav-bg)',
-              zIndex: 'var(--layout-nav-zIndex)',
-              width: NAV_WIDTH,
-              borderRight: `1px solid var(--layout-nav-border-color, ${varAlpha(theme.vars.palette.grey['500Channel'], 0.12)})`,
-              [theme.breakpoints.up(layoutQuery)]: {
-                display: 'flex',
-              },
-            }}
-          >
-            {renderNavContent}
-          </Box>
 
-          <Drawer
-            open={mobileNavOpen.value}
-            onClose={mobileNavOpen.onFalse}
-            PaperProps={{
-              sx: {
-                width: NAV_WIDTH,
-                bgcolor: 'var(--layout-nav-bg)',
-              },
-            }}
-          >
-            {renderNavContent}
-          </Drawer>
-        </>
-      }
-      sx={{
-        minHeight: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        [`& .layout__main__hasSidebar`]: {
-          [theme.breakpoints.up(layoutQuery)]: {
-            pl: `${NAV_WIDTH}px`,
-          },
-        },
-        ...sx,
-      }}
-    >
-      <Main>{children}</Main>
-    </LayoutSection>
+        <Box
+          component="main"
+          sx={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            p: 3,
+            bgcolor: 'background.default',
+          }}
+        >
+          {children}
+        </Box>
+      </Box>
+    </Box>
   );
 }
