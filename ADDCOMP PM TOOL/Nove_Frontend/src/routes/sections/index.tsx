@@ -21,6 +21,7 @@ import { main_app_routes } from '../paths';
 import { openProjectRoutes } from 'src/views/application/openProject';
 import { googleCallbackRoutes } from 'src/views/application/google-callback/GoogleCallback.router';
 import { googleLoginCallbackRoutes } from 'src/views/application/google-login-callback';
+import { clientPortalRoutes } from './client-portal';
 
 // Dashboard Management Pages
 const CombineDashboardPage = lazy(() => import('src/pages/dashboard/combine-dashboard'));
@@ -126,6 +127,9 @@ export function Router() {
 
     // Google OAuth Login Callback (accessible without auth)
     ...googleLoginCallbackRoutes,
+
+    // Client Portal (public, no auth required)
+    ...clientPortalRoutes,
 
     // Public
     ...publicNavRoutes,
