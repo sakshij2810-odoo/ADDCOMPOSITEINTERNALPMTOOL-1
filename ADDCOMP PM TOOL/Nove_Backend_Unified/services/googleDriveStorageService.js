@@ -5,6 +5,7 @@ class GoogleDriveStorageService {
   constructor() {
     this.drive = null;
     this.folderId = null;
+    this.sharedDriveId = null;
     this.initialized = false;
   }
 
@@ -14,9 +15,15 @@ class GoogleDriveStorageService {
     try {
       const serviceAccountKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
       const serviceAccountEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+      this.sharedDriveId = process.env.GOOGLE_DRIVE_SHARED_DRIVE_ID;
 
       if (!serviceAccountKey || !serviceAccountEmail) {
         console.warn('⚠️ [DRIVE STORAGE] Missing service account credentials, file uploads will use local storage');
+        return;
+      }
+
+      if (!this.sharedDriveId) {
+        console.warn('⚠️ [DRIVE STORAGE] GOOGLE_DRIVE_SHARED_DRIVE_ID not set - file uploads require a Shared Drive');
         return;
       }
 
@@ -31,14 +38,14 @@ class GoogleDriveStorageService {
           client_email: serviceAccountEmail,
           private_key: privateKey.replace(/\\n/g, '\n'),
         },
-        scopes: ['https://www.googleapis.com/auth/drive.file'],
+        scopes: ['https://www.googleapis.com/auth/drive'],
       });
 
       this.drive = google.drive({ version: 'v3', auth });
       
       await this.ensureAttachmentsFolder();
       this.initialized = true;
-      console.log('✅ [DRIVE STORAGE] Google Drive storage initialized');
+      console.log('✅ [DRIVE STORAGE] Google Drive storage initialized with Shared Drive');
     } catch (error) {
       console.error('❌ [DRIVE STORAGE] Failed to initialize:', error.message);
     }
@@ -50,6 +57,10 @@ class GoogleDriveStorageService {
       
       const response = await this.drive.files.list({
         q: `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`,
+        corpora: 'drive',
+        driveId: this.sharedDriveId,
+        includeItemsFromAllDrives: true,
+        supportsAllDrives: true,
         fields: 'files(id, name)',
       });
 
@@ -61,7 +72,9 @@ class GoogleDriveStorageService {
           requestBody: {
             name: folderName,
             mimeType: 'application/vnd.google-apps.folder',
+            parents: [this.sharedDriveId],
           },
+          supportsAllDrives: true,
           fields: 'id',
         });
         this.folderId = folder.data.id;
@@ -77,7 +90,7 @@ class GoogleDriveStorageService {
     await this.initialize();
     
     if (!this.drive) {
-      throw new Error('Google Drive not initialized');
+      throw new Error('Google Drive not initialized. Please configure GOOGLE_DRIVE_SHARED_DRIVE_ID.');
     }
 
     try {
@@ -96,6 +109,7 @@ class GoogleDriveStorageService {
           mimeType: file.mimetype,
           body: bufferStream,
         },
+        supportsAllDrives: true,
         fields: 'id, name, webViewLink, webContentLink, size, mimeType',
       });
 
@@ -125,7 +139,7 @@ class GoogleDriveStorageService {
 
     try {
       const response = await this.drive.files.get(
-        { fileId: driveFileId, alt: 'media' },
+        { fileId: driveFileId, alt: 'media', supportsAllDrives: true },
         { responseType: 'stream' }
       );
       return response.data;
@@ -145,6 +159,7 @@ class GoogleDriveStorageService {
     try {
       const response = await this.drive.files.get({
         fileId: driveFileId,
+        supportsAllDrives: true,
         fields: 'id, name, size, mimeType, webViewLink, webContentLink',
       });
       return response.data;
@@ -163,7 +178,7 @@ class GoogleDriveStorageService {
     }
 
     try {
-      await this.drive.files.delete({ fileId: driveFileId });
+      await this.drive.files.delete({ fileId: driveFileId, supportsAllDrives: true });
       console.log(`✅ [DRIVE STORAGE] File deleted: ${driveFileId}`);
     } catch (error) {
       console.error('❌ [DRIVE STORAGE] Delete error:', error.message);
