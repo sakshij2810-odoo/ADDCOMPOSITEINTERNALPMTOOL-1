@@ -6,7 +6,7 @@ const ClientDetailView = lazy(() => import('./ClientDetailView'));
 
 export const clientManagementRoutes = [
   {
-    path: 'clients',
+    path: 'management/clients',
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ClientsListView />
@@ -14,7 +14,7 @@ export const clientManagementRoutes = [
     ),
   },
   {
-    path: 'clients/:clientUuid',
+    path: 'management/clients/:clientUuid',
     element: (
       <Suspense fallback={<LoadingScreen />}>
         <ClientDetailView />

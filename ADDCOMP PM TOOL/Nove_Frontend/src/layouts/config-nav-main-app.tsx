@@ -199,6 +199,13 @@ export const appNavbarMenuData: INavbarMenu[] = [
         icon: ICONS.user,
         modules: [MODULE_KEYS.USERS],
       },
+      {
+        title: 'Client Portal',
+        path: main_app_routes.app.management.clients,
+        icon: ICONS.external,
+        allowFullAccess: true,
+        modules: [],
+      },
 
       // {
       //   title: 'Security',

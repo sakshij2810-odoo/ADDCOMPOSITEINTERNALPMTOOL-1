@@ -235,6 +235,7 @@ export const main_app_routes = {
 
     management: {
       branch: `${ROOTS.MAIN}/management/branch-management`,
+      clients: `${ROOTS.MAIN}/management/clients`,
     },
   },
   public: {},
