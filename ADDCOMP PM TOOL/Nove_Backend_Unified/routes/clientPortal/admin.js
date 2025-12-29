@@ -269,14 +269,38 @@ router.post('/clients/:clientUuid/share', authenticateToken, async (req, res) =>
       expires_at
     } = req.body;
 
-    if (!resource_type || !resource_id) {
+    if (!resource_type || (!resource_id && !resource_uuid)) {
       return res.status(400).json({
         success: false,
-        error: { message: 'resource_type and resource_id are required' }
+        error: { message: 'resource_type and either resource_id or resource_uuid are required' }
       });
     }
 
     const pool = getPool();
+
+    let actualResourceId = resource_id;
+    if (!actualResourceId && resource_uuid) {
+      let lookupQuery;
+      if (resource_type === 'project') {
+        lookupQuery = `SELECT id FROM op_projects WHERE project_uuid = $1`;
+      } else if (resource_type === 'work_package_group') {
+        lookupQuery = `SELECT id FROM op_work_package_groups WHERE group_uuid = $1`;
+      } else if (resource_type === 'work_package') {
+        lookupQuery = `SELECT id FROM op_work_packages WHERE wp_uuid = $1`;
+      }
+      
+      if (lookupQuery) {
+        const lookupResult = await pool.query(lookupQuery, [resource_uuid]);
+        if (lookupResult.rows.length > 0) {
+          actualResourceId = lookupResult.rows[0].id;
+        } else {
+          return res.status(404).json({
+            success: false,
+            error: { message: 'Resource not found' }
+          });
+        }
+      }
+    }
 
     const clientResult = await pool.query(
       `SELECT id FROM client_accounts WHERE client_uuid = $1`,
@@ -312,7 +336,7 @@ router.post('/clients/:clientUuid/share', authenticateToken, async (req, res) =>
         is_active = true
       RETURNING *`,
       [
-        clientId, resource_type, resource_id, resource_uuid, view_type,
+        clientId, resource_type, actualResourceId, resource_uuid, view_type,
         show_progress, show_dates, show_milestones, show_task_names,
         show_assignees, show_subtasks, display_name, expires_at, req.user?.user_uuid
       ]
