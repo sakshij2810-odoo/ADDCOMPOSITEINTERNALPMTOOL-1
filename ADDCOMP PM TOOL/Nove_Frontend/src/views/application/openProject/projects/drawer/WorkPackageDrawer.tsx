@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Drawer,
   Box,
@@ -6,13 +6,16 @@ import {
   Typography,
   Chip,
   IconButton,
+  Tooltip,
 } from '@mui/material';
 import {
   Close as CloseIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
+  Share as ShareIcon,
 } from '@mui/icons-material';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
+import { ShareResourceDialog } from 'src/components/client-portal';
 import type { WorkPackage } from 'src/services/openProjectService';
 import { openProjectService } from 'src/services/openProjectService';
 
@@ -35,6 +38,8 @@ export const WorkPackageDrawer: React.FC<WorkPackageDrawerProps> = ({
   onDelete,
   onRefresh,
 }) => {
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  
   const handleDelete = async () => {
     if (!workPackage) return;
     if (window.confirm('Are you sure you want to delete this work package?')) {
@@ -81,25 +86,27 @@ export const WorkPackageDrawer: React.FC<WorkPackageDrawerProps> = ({
             </Stack>
             <Stack direction="row" spacing={1}>
               {onEdit && (
-                <IconButton
-                  onClick={onEdit}
-                  size="small"
-                  title="Edit"
-                >
-                  <EditIcon fontSize="small" />
-                </IconButton>
+                <Tooltip title="Edit">
+                  <IconButton onClick={onEdit} size="small">
+                    <EditIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
               )}
-              <IconButton
-                onClick={handleDelete}
-                size="small"
-                title="Delete"
-                color="error"
-              >
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-              <IconButton onClick={onClose} size="small" title="Close">
-                <CloseIcon fontSize="small" />
-              </IconButton>
+              <Tooltip title="Share with Client">
+                <IconButton onClick={() => setShareDialogOpen(true)} size="small">
+                  <ShareIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete">
+                <IconButton onClick={handleDelete} size="small" color="error">
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Close">
+                <IconButton onClick={onClose} size="small">
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
             </Stack>
           </Box>
           <Box sx={{ flex: 1, overflowY: 'auto' }}>
@@ -111,6 +118,15 @@ export const WorkPackageDrawer: React.FC<WorkPackageDrawerProps> = ({
           </Box>
         </Box>
       )}
+      
+      {/* Share Resource Dialog */}
+      <ShareResourceDialog
+        open={shareDialogOpen}
+        onClose={() => setShareDialogOpen(false)}
+        resourceType={workPackage?.parent_task_uuid ? 'sub_task' : 'task'}
+        resourceUuid={workPackage?.wp_uuid || ''}
+        resourceName={workPackage?.subject || ''}
+      />
     </Drawer>
   );
 };
