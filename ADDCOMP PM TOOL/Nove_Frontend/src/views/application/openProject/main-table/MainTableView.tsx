@@ -84,6 +84,8 @@ import { DeleteTaskConfirmation } from 'src/views/application/openProject/projec
 import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues, HierarchySearchFilters } from 'src/components/openproject';
 import { WorkPackageDetailsContent } from '../components/WorkPackageDetailsContent';
 import { ProjectDetailsView } from '../projects/ProjectDetailsView';
+import { ShareResourceDialog } from 'src/components/client-portal';
+import ShareIcon from '@mui/icons-material/Share';
 import '@vibe/core/tokens';
 
 const TREE_FILTERS: FilterGroup[] = [
@@ -260,6 +262,12 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [tasksToDelete, setTasksToDelete] = useState<WorkPackage[]>([]);
   const [taskIdsToDelete, setTaskIdsToDelete] = useState<string[]>([]);
   const [taskNamesToDelete, setTaskNamesToDelete] = useState<string[]>([]);
+  
+  // Share dialog state
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareResourceType, setShareResourceType] = useState<'project' | 'work_package' | 'task' | 'sub_task'>('project');
+  const [shareResourceUuid, setShareResourceUuid] = useState<string>('');
+  const [shareResourceName, setShareResourceName] = useState<string>('');
   
   // Popover state for editable columns
   const [ownerPopoverAnchor, setOwnerPopoverAnchor] = useState<HTMLElement | null>(null);
@@ -1188,6 +1196,39 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       setTaskNamesToDelete([taskName]);
       setDeleteTaskDialogOpen(true);
     }
+    setRowActionMenuAnchor(null);
+  };
+  
+  const handleShareFromMenu = () => {
+    if (!rowActionItem) return;
+    const { data, level } = rowActionItem;
+    
+    let resourceType: 'project' | 'work_package' | 'task' | 'sub_task' = 'project';
+    let resourceUuid = '';
+    let resourceName = '';
+    
+    if (level === 'project') {
+      resourceType = 'project';
+      resourceUuid = data.project_uuid || '';
+      resourceName = data.name || '';
+    } else if (level === 'workpackageGroup') {
+      resourceType = 'work_package';
+      resourceUuid = data.group_uuid || '';
+      resourceName = data.name || data.subject || '';
+    } else if (level === 'task') {
+      resourceType = 'task';
+      resourceUuid = data.wp_uuid || '';
+      resourceName = data.subject || '';
+    } else if (level === 'subtask') {
+      resourceType = 'sub_task';
+      resourceUuid = data.wp_uuid || '';
+      resourceName = data.subject || '';
+    }
+    
+    setShareResourceType(resourceType);
+    setShareResourceUuid(resourceUuid);
+    setShareResourceName(resourceName);
+    setShareDialogOpen(true);
     setRowActionMenuAnchor(null);
   };
 
@@ -4628,6 +4669,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           <ViewIcon sx={{ fontSize: 18, color: colors.textSecondary }} />
           View Details
         </MenuItem>
+        <MenuItem onClick={handleShareFromMenu} sx={{ gap: 1.5, fontSize: '0.875rem' }}>
+          <ShareIcon sx={{ fontSize: 18, color: colors.textSecondary }} />
+          Share with Client
+        </MenuItem>
         <Divider sx={{ my: 0.5 }} />
         <MenuItem onClick={handleDeleteFromMenu} sx={{ gap: 1.5, fontSize: '0.875rem', color: '#e2445c' }}>
           <DeleteIcon sx={{ fontSize: 18 }} />
@@ -4713,6 +4758,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           </>
         )}
       </Drawer>
+      
+      {/* Share Resource Dialog */}
+      <ShareResourceDialog
+        open={shareDialogOpen}
+        onClose={() => setShareDialogOpen(false)}
+        resourceType={shareResourceType}
+        resourceUuid={shareResourceUuid}
+        resourceName={shareResourceName}
+      />
     </DashboardContent>
   );
 };
