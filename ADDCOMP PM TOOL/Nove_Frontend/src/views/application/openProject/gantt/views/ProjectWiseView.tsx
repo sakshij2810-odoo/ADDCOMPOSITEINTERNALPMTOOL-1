@@ -13,6 +13,15 @@ import {
   ToggleButtonGroup,
   Chip,
   useTheme,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
 } from '@mui/material';
 import {
   ChevronLeft as ChevronLeftIcon,
@@ -24,6 +33,10 @@ import {
   Add as AddIcon,
   Folder as FolderIcon,
   FolderOpen as FolderOpenIcon,
+  MoreVert as MoreVertIcon,
+  Visibility as VisibilityIcon,
+  Delete as DeleteIcon,
+  Share as ShareIcon,
 } from '@mui/icons-material';
 import {
   openProjectService,
@@ -35,6 +48,8 @@ import { WorkPackageDrawer } from '../../projects/drawer/WorkPackageDrawer';
 import { TimePeriod, DateRange } from '../types';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { stringToColor, getColorFamily } from 'src/utils/projectColors';
+import { ShareResourceDialog } from 'src/components/client-portal';
+import { useSnackbar } from 'notistack';
 
 const getContrastTextColor = (bgColor: string, isDarkMode: boolean): string => {
   if (!bgColor) return isDarkMode ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.87)';
@@ -140,6 +155,14 @@ interface DragState {
   currentWidth: number;
 }
 
+type MenuItemType = 'project' | 'work_package' | 'task' | 'sub_task';
+
+interface ContextMenuItem {
+  type: MenuItemType;
+  data: Project | WorkPackageGroup | WorkPackage;
+  projectUuid?: string;
+}
+
 export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({ 
   project, 
   isGlobalView = false,
@@ -151,6 +174,7 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
 }) => {
   const theme = useTheme();
   const isDarkMode = theme.palette.mode === 'dark';
+  const { enqueueSnackbar } = useSnackbar();
   
   const [projectsData, setProjectsData] = useState<ProjectData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -159,6 +183,19 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
   
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
+  const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
+  const [subTasksMap, setSubTasksMap] = useState<Record<string, WorkPackage[]>>({});
+  const [loadingSubTasks, setLoadingSubTasks] = useState<Set<string>>(new Set());
+  
+  const [contextMenuAnchor, setContextMenuAnchor] = useState<null | HTMLElement>(null);
+  const [contextMenuItem, setContextMenuItem] = useState<ContextMenuItem | null>(null);
+  
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteItem, setDeleteItem] = useState<ContextMenuItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareItem, setShareItem] = useState<{ type: MenuItemType; uuid: string; name: string } | null>(null);
 
   const filteredProjectsData = useMemo(() => {
     return projectsData
@@ -839,6 +876,129 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
     setDetailsDrawerOpen(true);
   };
 
+  const handleContextMenuOpen = (event: React.MouseEvent<HTMLElement>, item: ContextMenuItem) => {
+    event.stopPropagation();
+    setContextMenuAnchor(event.currentTarget);
+    setContextMenuItem(item);
+  };
+
+  const handleContextMenuClose = () => {
+    setContextMenuAnchor(null);
+    setContextMenuItem(null);
+  };
+
+  const handleShowDetails = () => {
+    if (!contextMenuItem) return;
+    if (contextMenuItem.type === 'task' || contextMenuItem.type === 'sub_task') {
+      setSelectedWP(contextMenuItem.data as WorkPackage);
+      setDetailsDrawerOpen(true);
+    } else if (contextMenuItem.type === 'work_package') {
+      const group = contextMenuItem.data as WorkPackageGroup;
+      const projectData = filteredProjectsData.find(pd => pd.project.project_uuid === contextMenuItem.projectUuid);
+      const firstTask = projectData?.workPackages.find(wp => wp.work_package_group_id === group.id);
+      if (firstTask) {
+        setSelectedWP(firstTask);
+        setDetailsDrawerOpen(true);
+      }
+    }
+    handleContextMenuClose();
+  };
+
+  const handleDeleteClick = () => {
+    if (!contextMenuItem) return;
+    setDeleteItem(contextMenuItem);
+    setDeleteDialogOpen(true);
+    handleContextMenuClose();
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteItem) return;
+    setDeleting(true);
+    try {
+      if (deleteItem.type === 'project') {
+        const proj = deleteItem.data as Project;
+        await openProjectService.deleteProject(proj.project_uuid || '');
+        enqueueSnackbar('Project deleted successfully', { variant: 'success' });
+      } else if (deleteItem.type === 'work_package') {
+        const group = deleteItem.data as WorkPackageGroup;
+        await openProjectService.deleteWorkPackageGroup(group.group_uuid);
+        enqueueSnackbar('Work package deleted successfully', { variant: 'success' });
+      } else if (deleteItem.type === 'task') {
+        const wp = deleteItem.data as WorkPackage;
+        await openProjectService.deleteWorkPackage(wp.wp_uuid || '');
+        enqueueSnackbar('Task deleted successfully', { variant: 'success' });
+      } else if (deleteItem.type === 'sub_task') {
+        const wp = deleteItem.data as WorkPackage;
+        await openProjectService.deleteSubTask(wp.wp_uuid || '');
+        enqueueSnackbar('Sub-task deleted successfully', { variant: 'success' });
+      }
+      fetchData();
+    } catch (err) {
+      console.error('Delete error:', err);
+      enqueueSnackbar('Failed to delete item', { variant: 'error' });
+    } finally {
+      setDeleting(false);
+      setDeleteDialogOpen(false);
+      setDeleteItem(null);
+    }
+  };
+
+  const handleShareClick = () => {
+    if (!contextMenuItem) return;
+    let uuid = '';
+    let name = '';
+    if (contextMenuItem.type === 'project') {
+      const proj = contextMenuItem.data as Project;
+      uuid = proj.project_uuid || '';
+      name = proj.name || '';
+    } else if (contextMenuItem.type === 'work_package') {
+      const group = contextMenuItem.data as WorkPackageGroup;
+      uuid = group.group_uuid;
+      name = group.name;
+    } else {
+      const wp = contextMenuItem.data as WorkPackage;
+      uuid = wp.wp_uuid || '';
+      name = wp.subject || '';
+    }
+    setShareItem({ type: contextMenuItem.type, uuid, name });
+    setShareDialogOpen(true);
+    handleContextMenuClose();
+  };
+
+  const toggleTask = async (taskUuid: string) => {
+    const isExpanded = expandedTasks.has(taskUuid);
+    if (isExpanded) {
+      setExpandedTasks(prev => {
+        const next = new Set(prev);
+        next.delete(taskUuid);
+        return next;
+      });
+    } else {
+      setExpandedTasks(prev => {
+        const next = new Set(prev);
+        next.add(taskUuid);
+        return next;
+      });
+      if (!subTasksMap[taskUuid]) {
+        setLoadingSubTasks(prev => new Set(prev).add(taskUuid));
+        try {
+          const response = await openProjectService.getSubTasks(taskUuid);
+          if (response.success && response.data) {
+            setSubTasksMap(prev => ({ ...prev, [taskUuid]: response.data || [] }));
+          }
+        } catch (err) {
+          console.error('Failed to fetch sub-tasks:', err);
+        } finally {
+          setLoadingSubTasks(prev => {
+            const next = new Set(prev);
+            next.delete(taskUuid);
+            return next;
+          });
+        }
+      }
+    }
+  };
+
   const getTasksForGroup = (projectData: ProjectData, groupId: number | null): WorkPackage[] => {
     return projectData.workPackages.filter((wp) => {
       if (groupId === null) {
@@ -1000,12 +1160,19 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
                     <IconButton 
                       size="small" 
                       sx={{ 
-                        mr: 1,
+                        mr: 0.5,
                         transform: isProjectExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
                         transition: 'transform 0.15s ease',
                       }}
                     >
                       <ChevronRightSmallIcon sx={{ fontSize: 16 }} />
+                    </IconButton>
+                    <IconButton
+                      size="small"
+                      onClick={(e) => handleContextMenuOpen(e, { type: 'project', data: projectData.project })}
+                      sx={{ mr: 0.5, p: 0.25 }}
+                    >
+                      <MoreVertIcon sx={{ fontSize: 16 }} />
                     </IconButton>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -1059,12 +1226,19 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
                             <IconButton 
                               size="small" 
                               sx={{ 
-                                mr: 1,
+                                mr: 0.5,
                                 transform: isGroupExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
                                 transition: 'transform 0.15s ease',
                               }}
                             >
                               <ChevronRightSmallIcon sx={{ fontSize: 14 }} />
+                            </IconButton>
+                            <IconButton
+                              size="small"
+                              onClick={(e) => handleContextMenuOpen(e, { type: 'work_package', data: group, projectUuid })}
+                              sx={{ mr: 0.5, p: 0.25 }}
+                            >
+                              <MoreVertIcon sx={{ fontSize: 14 }} />
                             </IconButton>
                             <Typography variant="body2" fontWeight={600} noWrap sx={{ fontSize: '0.8rem', flex: 1 }}>
                               {group.name}
@@ -1099,40 +1273,127 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
                             {groupTasks.map((wp) => {
                               const assigneeName = wp.assigned_to_name || 'Unassigned';
                               const assigneeInitial = assigneeName.charAt(0).toUpperCase();
+                              const taskUuid = wp.wp_uuid || '';
+                              const isTaskExpanded = expandedTasks.has(taskUuid);
+                              const taskSubTasks = subTasksMap[taskUuid] || [];
+                              const isLoadingSubTasks = loadingSubTasks.has(taskUuid);
                               return (
-                                <Box
-                                  key={wp.wp_uuid}
-                                  onClick={() => handleBarClick(wp)}
-                                  sx={{
-                                    height: ROW_HEIGHTS.task,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    pl: 7,
-                                    pr: 1,
-                                    cursor: 'pointer',
-                                    borderBottom: '1px solid',
-                                    borderColor: 'divider',
-                                    bgcolor: 'rgba(0,0,0,0.03)',
-                                    '&:hover': { bgcolor: 'action.hover' },
-                                  }}
-                                >
-                                  <Tooltip title={assigneeName}>
-                                    <Avatar
-                                      src={getEmployeePhoto(wp.assigned_to_photo || assigneeName)}
-                                      sx={{
-                                        width: 22,
-                                        height: 22,
-                                        fontSize: '0.7rem',
-                                        mr: 1,
-                                        bgcolor: stringToColor(assigneeName),
+                                <Box key={taskUuid}>
+                                  <Box
+                                    sx={{
+                                      height: ROW_HEIGHTS.task,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      pl: 7,
+                                      pr: 1,
+                                      cursor: 'pointer',
+                                      borderBottom: '1px solid',
+                                      borderColor: 'divider',
+                                      bgcolor: 'rgba(0,0,0,0.03)',
+                                      '&:hover': { bgcolor: 'action.hover' },
+                                    }}
+                                  >
+                                    <IconButton 
+                                      size="small" 
+                                      onClick={(e) => { e.stopPropagation(); toggleTask(taskUuid); }}
+                                      sx={{ 
+                                        mr: 0.5, 
+                                        p: 0.25,
+                                        transform: isTaskExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                        transition: 'transform 0.15s ease',
                                       }}
                                     >
-                                      {assigneeInitial}
-                                    </Avatar>
-                                  </Tooltip>
-                                  <Typography variant="body2" noWrap sx={{ fontSize: '0.75rem', flex: 1 }}>
-                                    {assigneeName}
-                                  </Typography>
+                                      {isLoadingSubTasks ? (
+                                        <CircularProgress size={12} />
+                                      ) : (
+                                        <ChevronRightSmallIcon sx={{ fontSize: 12 }} />
+                                      )}
+                                    </IconButton>
+                                    <IconButton
+                                      size="small"
+                                      onClick={(e) => handleContextMenuOpen(e, { type: 'task', data: wp, projectUuid })}
+                                      sx={{ mr: 0.5, p: 0.25 }}
+                                    >
+                                      <MoreVertIcon sx={{ fontSize: 12 }} />
+                                    </IconButton>
+                                    <Tooltip title={assigneeName}>
+                                      <Avatar
+                                        src={getEmployeePhoto(wp.assigned_to_photo || assigneeName)}
+                                        sx={{
+                                          width: 22,
+                                          height: 22,
+                                          fontSize: '0.7rem',
+                                          mr: 1,
+                                          bgcolor: stringToColor(assigneeName),
+                                        }}
+                                        onClick={() => handleBarClick(wp)}
+                                      >
+                                        {assigneeInitial}
+                                      </Avatar>
+                                    </Tooltip>
+                                    <Typography 
+                                      variant="body2" 
+                                      noWrap 
+                                      sx={{ fontSize: '0.75rem', flex: 1, cursor: 'pointer' }}
+                                      onClick={() => handleBarClick(wp)}
+                                    >
+                                      {assigneeName}
+                                    </Typography>
+                                  </Box>
+                                  <Collapse in={isTaskExpanded}>
+                                    {taskSubTasks.map((subTask) => {
+                                      const subAssigneeName = subTask.assigned_to_name || 'Unassigned';
+                                      const subAssigneeInitial = subAssigneeName.charAt(0).toUpperCase();
+                                      return (
+                                        <Box
+                                          key={subTask.wp_uuid}
+                                          sx={{
+                                            height: ROW_HEIGHTS.task - 4,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            pl: 9,
+                                            pr: 1,
+                                            cursor: 'pointer',
+                                            borderBottom: '1px solid',
+                                            borderColor: 'divider',
+                                            bgcolor: 'rgba(0,0,0,0.04)',
+                                            '&:hover': { bgcolor: 'action.hover' },
+                                          }}
+                                        >
+                                          <IconButton
+                                            size="small"
+                                            onClick={(e) => handleContextMenuOpen(e, { type: 'sub_task', data: subTask, projectUuid })}
+                                            sx={{ mr: 0.5, p: 0.25 }}
+                                          >
+                                            <MoreVertIcon sx={{ fontSize: 12 }} />
+                                          </IconButton>
+                                          <Tooltip title={subAssigneeName}>
+                                            <Avatar
+                                              src={getEmployeePhoto(subTask.assigned_to_photo || subAssigneeName)}
+                                              sx={{
+                                                width: 18,
+                                                height: 18,
+                                                fontSize: '0.6rem',
+                                                mr: 1,
+                                                bgcolor: stringToColor(subAssigneeName),
+                                              }}
+                                              onClick={() => handleBarClick(subTask)}
+                                            >
+                                              {subAssigneeInitial}
+                                            </Avatar>
+                                          </Tooltip>
+                                          <Typography 
+                                            variant="body2" 
+                                            noWrap 
+                                            sx={{ fontSize: '0.7rem', flex: 1, color: 'text.secondary', cursor: 'pointer' }}
+                                            onClick={() => handleBarClick(subTask)}
+                                          >
+                                            {subTask.subject || subAssigneeName}
+                                          </Typography>
+                                        </Box>
+                                      );
+                                    })}
+                                  </Collapse>
                                 </Box>
                               );
                             })}
@@ -1183,40 +1444,127 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
                             {ungroupedTasks.map((wp) => {
                               const assigneeName = wp.assigned_to_name || 'Unassigned';
                               const assigneeInitial = assigneeName.charAt(0).toUpperCase();
+                              const taskUuid = wp.wp_uuid || '';
+                              const isTaskExpanded = expandedTasks.has(taskUuid);
+                              const taskSubTasks = subTasksMap[taskUuid] || [];
+                              const isLoadingSubTasks = loadingSubTasks.has(taskUuid);
                               return (
-                                <Box
-                                  key={wp.wp_uuid}
-                                  onClick={() => handleBarClick(wp)}
-                                  sx={{
-                                    height: ROW_HEIGHTS.task,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    pl: 7,
-                                    pr: 1,
-                                    cursor: 'pointer',
-                                    borderBottom: '1px solid',
-                                    borderColor: 'divider',
-                                    bgcolor: 'rgba(0,0,0,0.03)',
-                                    '&:hover': { bgcolor: 'action.hover' },
-                                  }}
-                                >
-                                  <Tooltip title={assigneeName}>
-                                    <Avatar
-                                      src={getEmployeePhoto(wp.assigned_to_photo || assigneeName)}
-                                      sx={{
-                                        width: 22,
-                                        height: 22,
-                                        fontSize: '0.7rem',
-                                        mr: 1,
-                                        bgcolor: stringToColor(assigneeName),
+                                <Box key={taskUuid}>
+                                  <Box
+                                    sx={{
+                                      height: ROW_HEIGHTS.task,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      pl: 7,
+                                      pr: 1,
+                                      cursor: 'pointer',
+                                      borderBottom: '1px solid',
+                                      borderColor: 'divider',
+                                      bgcolor: 'rgba(0,0,0,0.03)',
+                                      '&:hover': { bgcolor: 'action.hover' },
+                                    }}
+                                  >
+                                    <IconButton 
+                                      size="small" 
+                                      onClick={(e) => { e.stopPropagation(); toggleTask(taskUuid); }}
+                                      sx={{ 
+                                        mr: 0.5, 
+                                        p: 0.25,
+                                        transform: isTaskExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                        transition: 'transform 0.15s ease',
                                       }}
                                     >
-                                      {assigneeInitial}
-                                    </Avatar>
-                                  </Tooltip>
-                                  <Typography variant="body2" noWrap sx={{ fontSize: '0.75rem', flex: 1 }}>
-                                    {assigneeName}
-                                  </Typography>
+                                      {isLoadingSubTasks ? (
+                                        <CircularProgress size={12} />
+                                      ) : (
+                                        <ChevronRightSmallIcon sx={{ fontSize: 12 }} />
+                                      )}
+                                    </IconButton>
+                                    <IconButton
+                                      size="small"
+                                      onClick={(e) => handleContextMenuOpen(e, { type: 'task', data: wp, projectUuid })}
+                                      sx={{ mr: 0.5, p: 0.25 }}
+                                    >
+                                      <MoreVertIcon sx={{ fontSize: 12 }} />
+                                    </IconButton>
+                                    <Tooltip title={assigneeName}>
+                                      <Avatar
+                                        src={getEmployeePhoto(wp.assigned_to_photo || assigneeName)}
+                                        sx={{
+                                          width: 22,
+                                          height: 22,
+                                          fontSize: '0.7rem',
+                                          mr: 1,
+                                          bgcolor: stringToColor(assigneeName),
+                                        }}
+                                        onClick={() => handleBarClick(wp)}
+                                      >
+                                        {assigneeInitial}
+                                      </Avatar>
+                                    </Tooltip>
+                                    <Typography 
+                                      variant="body2" 
+                                      noWrap 
+                                      sx={{ fontSize: '0.75rem', flex: 1, cursor: 'pointer' }}
+                                      onClick={() => handleBarClick(wp)}
+                                    >
+                                      {assigneeName}
+                                    </Typography>
+                                  </Box>
+                                  <Collapse in={isTaskExpanded}>
+                                    {taskSubTasks.map((subTask) => {
+                                      const subAssigneeName = subTask.assigned_to_name || 'Unassigned';
+                                      const subAssigneeInitial = subAssigneeName.charAt(0).toUpperCase();
+                                      return (
+                                        <Box
+                                          key={subTask.wp_uuid}
+                                          sx={{
+                                            height: ROW_HEIGHTS.task - 4,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            pl: 9,
+                                            pr: 1,
+                                            cursor: 'pointer',
+                                            borderBottom: '1px solid',
+                                            borderColor: 'divider',
+                                            bgcolor: 'rgba(0,0,0,0.04)',
+                                            '&:hover': { bgcolor: 'action.hover' },
+                                          }}
+                                        >
+                                          <IconButton
+                                            size="small"
+                                            onClick={(e) => handleContextMenuOpen(e, { type: 'sub_task', data: subTask, projectUuid })}
+                                            sx={{ mr: 0.5, p: 0.25 }}
+                                          >
+                                            <MoreVertIcon sx={{ fontSize: 12 }} />
+                                          </IconButton>
+                                          <Tooltip title={subAssigneeName}>
+                                            <Avatar
+                                              src={getEmployeePhoto(subTask.assigned_to_photo || subAssigneeName)}
+                                              sx={{
+                                                width: 18,
+                                                height: 18,
+                                                fontSize: '0.6rem',
+                                                mr: 1,
+                                                bgcolor: stringToColor(subAssigneeName),
+                                              }}
+                                              onClick={() => handleBarClick(subTask)}
+                                            >
+                                              {subAssigneeInitial}
+                                            </Avatar>
+                                          </Tooltip>
+                                          <Typography 
+                                            variant="body2" 
+                                            noWrap 
+                                            sx={{ fontSize: '0.7rem', flex: 1, color: 'text.secondary', cursor: 'pointer' }}
+                                            onClick={() => handleBarClick(subTask)}
+                                          >
+                                            {subTask.subject || subAssigneeName}
+                                          </Typography>
+                                        </Box>
+                                      );
+                                    })}
+                                  </Collapse>
                                 </Box>
                               );
                             })}
@@ -1743,6 +2091,64 @@ export const ProjectWiseView: React.FC<ProjectWiseViewProps> = ({
           workPackage={selectedWP}
           projectId={selectedWP.project_uuid || ''}
           onRefresh={fetchData}
+        />
+      )}
+
+      <Menu
+        anchorEl={contextMenuAnchor}
+        open={Boolean(contextMenuAnchor)}
+        onClose={handleContextMenuClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      >
+        <MenuItem onClick={handleShowDetails}>
+          <ListItemIcon>
+            <VisibilityIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Show Details</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleDeleteClick}>
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText sx={{ color: 'error.main' }}>Delete</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleShareClick}>
+          <ListItemIcon>
+            <ShareIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Share</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => { setDeleteDialogOpen(false); setDeleteItem(null); }}
+      >
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to delete this {deleteItem?.type.replace('_', ' ')}? This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setDeleteDialogOpen(false); setDeleteItem(null); }}>Cancel</Button>
+          <Button onClick={handleDeleteConfirm} color="error" disabled={deleting}>
+            {deleting ? 'Deleting...' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {shareItem && (
+        <ShareResourceDialog
+          open={shareDialogOpen}
+          onClose={() => { setShareDialogOpen(false); setShareItem(null); }}
+          resourceType={shareItem.type}
+          resourceUuid={shareItem.uuid}
+          resourceName={shareItem.name}
+          onSuccess={() => {
+            enqueueSnackbar('Resource shared successfully', { variant: 'success' });
+          }}
         />
       )}
     </Box>
