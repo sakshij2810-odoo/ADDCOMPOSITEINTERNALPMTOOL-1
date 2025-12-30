@@ -196,7 +196,9 @@ export default function ClientPortalGanttViewPage() {
                 whiteSpace: 'nowrap',
               }}
             >
-              {item.name}
+              {shareConfig?.show_task_names || item.type === 'project' || item.type === 'work_package_group' 
+                ? item.name 
+                : 'Task Item'}
             </Typography>
           </Box>
 
@@ -286,7 +288,15 @@ export default function ClientPortalGanttViewPage() {
           >
             {item.start && item.end && (
               <Tooltip
-                title={`${item.name}: ${formatDate(item.start)} - ${formatDate(item.end)}${item.progress !== null ? ` (${item.progress}%)` : ''}`}
+                title={(() => {
+                  const showName = shareConfig?.show_task_names || item.type === 'project' || item.type === 'work_package_group';
+                  const parts = [];
+                  if (showName) parts.push(item.name);
+                  else parts.push('Timeline Item');
+                  if (shareConfig?.show_dates) parts.push(`${formatDate(item.start)} - ${formatDate(item.end)}`);
+                  if (shareConfig?.show_progress && item.progress !== null) parts.push(`${item.progress}%`);
+                  return parts.join(' | ');
+                })()}
               >
                 <Box
                   sx={{

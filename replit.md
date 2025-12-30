@@ -67,6 +67,21 @@ A separate client portal allows external clients read-only access to shared proj
 -   **Admin Management**: Internal admins can create/manage client accounts and configure per-share visibility (progress, dates, assignees, subtasks) via `/management/clients`
 -   **Storage Token**: `client_portal_token` in localStorage (separate from main app's `accessToken`)
 
+#### Share Functionality Pattern
+
+Sharing resources with clients is available across all view types:
+
+-   **ShareResourceDialog Component**: Reusable dialog at `src/components/client-portal/ShareResourceDialog.tsx` supports sharing any hierarchy level (Project, Work Package, Task, Sub-Task) with visibility controls
+-   **getShareResourceType Helper**: Centralized function at `src/components/client-portal/shareResourceUtils.ts` for consistent resource type mapping based on type_id and parent_task_uuid
+-   **View Integration Points**:
+    -   Tree View (MainTableView): 3-dots menu → Share option for all levels
+    -   List View (ProjectsListView): StandardTableActions share button for projects
+    -   Kanban View (Board): Card context menu → Share with Client
+    -   WorkPackageDrawer: Share button in header (accessible from Gantt and all views)
+    -   ClientDetailView: Dropdown menu to share any hierarchy level
+-   **Visibility Settings**: show_progress, show_dates, show_milestones, show_task_names, show_assignees, show_subtasks
+-   **Client Portal Gantt Filtering**: Respects visibility settings for columns, task names, assignees, subtasks, and tooltips
+
 ### Security Implementation
 
 Authentication uses JWT tokens with Google OAuth 2.0, and authorization is handled via Role-Based Access Control (RBAC). Security features include CORS protection, rate limiting, and request validation. A `module_security` table stores module access permissions per role for 32 default modules.

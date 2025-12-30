@@ -14,8 +14,9 @@ import {
   Delete as DeleteIcon,
   Share as ShareIcon,
 } from '@mui/icons-material';
+import { useSnackbar } from 'notistack';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
-import { ShareResourceDialog } from 'src/components/client-portal';
+import { ShareResourceDialog, getShareResourceType } from 'src/components/client-portal';
 import type { WorkPackage } from 'src/services/openProjectService';
 import { openProjectService } from 'src/services/openProjectService';
 
@@ -39,6 +40,11 @@ export const WorkPackageDrawer: React.FC<WorkPackageDrawerProps> = ({
   onRefresh,
 }) => {
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const { enqueueSnackbar } = useSnackbar();
+  
+  const handleShareSuccess = () => {
+    enqueueSnackbar('Resource shared successfully with client', { variant: 'success' });
+  };
   
   const handleDelete = async () => {
     if (!workPackage) return;
@@ -123,9 +129,10 @@ export const WorkPackageDrawer: React.FC<WorkPackageDrawerProps> = ({
       <ShareResourceDialog
         open={shareDialogOpen}
         onClose={() => setShareDialogOpen(false)}
-        resourceType={workPackage?.parent_task_uuid ? 'sub_task' : 'task'}
+        resourceType={getShareResourceType(workPackage)}
         resourceUuid={workPackage?.wp_uuid || ''}
         resourceName={workPackage?.subject || ''}
+        onSuccess={handleShareSuccess}
       />
     </Drawer>
   );

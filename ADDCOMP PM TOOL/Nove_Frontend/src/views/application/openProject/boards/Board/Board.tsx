@@ -9,7 +9,7 @@ import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import { RefreshPlugin } from 'src/mui-components/TableV1/plugins';
-import { ShareResourceDialog } from 'src/components/client-portal';
+import { ShareResourceDialog, getShareResourceType } from 'src/components/client-portal';
 
 import { useWorkPackageBoard, BoardColumn } from '../hooks/useWorkPackageBoard';
 import { WorkPackageCard } from '../components/WorkPackageCard/WorkPackageCard';
@@ -397,9 +397,16 @@ export const Board: React.FC<BoardProps> = ({
             setShareDialogOpen(false);
             setShareWorkPackage(null);
           }}
-          resourceType={shareWorkPackage?.parent_task_uuid ? 'sub_task' : 'task'}
+          resourceType={getShareResourceType(shareWorkPackage)}
           resourceUuid={shareWorkPackage?.wp_uuid || ''}
           resourceName={shareWorkPackage?.subject || ''}
+          onSuccess={() => {
+            dispatch(showMessage({
+              type: 'success',
+              message: 'Resource shared successfully with client',
+              displayAs: 'snackbar',
+            }));
+          }}
         />
       </PageContainer>
     </PageLoader>
