@@ -26,6 +26,7 @@ import {
   Search as SearchIcon,
   Star as StarIcon,
   StarBorder as StarBorderIcon,
+  Share as ShareIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import openProjectService, { Project } from 'src/services/openProjectService';
@@ -38,6 +39,7 @@ import { varAlpha } from 'src/theme/styles';
 import { paths } from 'src/routes/paths';
 import { ProjectFormDialog } from './ProjectFormDialog';
 import { DeleteProjectConfirmation } from './components/DeleteProjectConfirmation';
+import { ShareResourceDialog } from 'src/components/client-portal';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import {
   DataTableV2RowRenderType,
@@ -101,6 +103,10 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
   const [togglingFavourite, setTogglingFavourite] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
+  
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareProject, setShareProject] = useState<Project | null>(null);
+  
   const [filterValues, setFilterValues] = useState<FilterValues>({
     status: 'all',
     createdDate: { start: null, end: null },
@@ -320,6 +326,11 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
     setDeletingProject(project);
     setDeleteDialogOpen(true);
   };
+  
+  const handleShareProject = (project: Project) => {
+    setShareProject(project);
+    setShareDialogOpen(true);
+  };
 
   const handleCloseDeleteDialog = () => {
     setDeleteDialogOpen(false);
@@ -433,6 +444,11 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
                 onEditClick={() => handleEditProject(row)}
                 onDeleteClick={() => handleDeleteProject(row)}
                 otherActions={[
+                  {
+                    icon: ShareIcon,
+                    onClick: () => handleShareProject(row),
+                    tooltip: 'Share with Client',
+                  },
                   {
                     icon: ArchiveIcon,
                     onClick: () => handleArchiveProject(row),
@@ -715,6 +731,18 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         onClose={handleCloseDeleteDialog}
         project={deletingProject}
         onSuccess={handleDeleteSuccess}
+      />
+      
+      {/* Share Resource Dialog */}
+      <ShareResourceDialog
+        open={shareDialogOpen}
+        onClose={() => {
+          setShareDialogOpen(false);
+          setShareProject(null);
+        }}
+        resourceType="project"
+        resourceUuid={shareProject?.project_uuid || ''}
+        resourceName={shareProject?.name || ''}
       />
     </DashboardContent>
   );

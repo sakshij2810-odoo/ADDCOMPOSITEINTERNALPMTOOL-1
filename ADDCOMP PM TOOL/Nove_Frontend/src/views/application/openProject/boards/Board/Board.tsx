@@ -1,4 +1,5 @@
-import { Box, Grid, Stack, Typography, Menu, MenuItem as MuiMenuItem } from '@mui/material';
+import { Box, Grid, Stack, Typography, Menu, MenuItem as MuiMenuItem, ListItemIcon, ListItemText, Divider } from '@mui/material';
+import { Visibility as ViewIcon, Edit as EditIcon, Delete as DeleteIcon, Share as ShareIcon } from '@mui/icons-material';
 import React, { useState, useCallback } from 'react';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { useParams } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { Dialog } from 'src/mui-components/Dialogs/Dialog';
 import { PageLoader } from 'src/mui-components/PageLoader/PageLoader';
 import { MuiStandardCard } from 'src/mui-components/MuiStandardCard';
 import { RefreshPlugin } from 'src/mui-components/TableV1/plugins';
+import { ShareResourceDialog } from 'src/components/client-portal';
 
 import { useWorkPackageBoard, BoardColumn } from '../hooks/useWorkPackageBoard';
 import { WorkPackageCard } from '../components/WorkPackageCard/WorkPackageCard';
@@ -141,6 +143,9 @@ export const Board: React.FC<BoardProps> = ({
     anchorEl: HTMLElement | null;
     workPackage: WorkPackage | null;
   }>({ anchorEl: null, workPackage: null });
+  
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareWorkPackage, setShareWorkPackage] = useState<WorkPackage | null>(null);
 
   const handleAddClick = useCallback((column: BoardColumn) => {
     setEditWorkPackage(null);
@@ -181,6 +186,14 @@ export const Board: React.FC<BoardProps> = ({
     if (contextMenu.workPackage) {
       setSelectedWP(contextMenu.workPackage);
       setDetailsDrawerOpen(true);
+    }
+    handleMenuClose();
+  }, [contextMenu.workPackage, handleMenuClose]);
+  
+  const handleShareClick = useCallback(() => {
+    if (contextMenu.workPackage) {
+      setShareWorkPackage(contextMenu.workPackage);
+      setShareDialogOpen(true);
     }
     handleMenuClose();
   }, [contextMenu.workPackage, handleMenuClose]);
@@ -301,10 +314,22 @@ export const Board: React.FC<BoardProps> = ({
           open={Boolean(contextMenu.anchorEl)}
           onClose={handleMenuClose}
         >
-          <MuiMenuItem onClick={handleViewDetails}>View Details</MuiMenuItem>
-          <MuiMenuItem onClick={handleEditClick}>Edit</MuiMenuItem>
+          <MuiMenuItem onClick={handleViewDetails}>
+            <ListItemIcon><ViewIcon fontSize="small" /></ListItemIcon>
+            <ListItemText>View Details</ListItemText>
+          </MuiMenuItem>
+          <MuiMenuItem onClick={handleEditClick}>
+            <ListItemIcon><EditIcon fontSize="small" /></ListItemIcon>
+            <ListItemText>Edit</ListItemText>
+          </MuiMenuItem>
+          <MuiMenuItem onClick={handleShareClick}>
+            <ListItemIcon><ShareIcon fontSize="small" /></ListItemIcon>
+            <ListItemText>Share with Client</ListItemText>
+          </MuiMenuItem>
+          <Divider />
           <MuiMenuItem onClick={handleDeleteClick} sx={{ color: 'error.main' }}>
-            Delete
+            <ListItemIcon><DeleteIcon fontSize="small" color="error" /></ListItemIcon>
+            <ListItemText>Delete</ListItemText>
           </MuiMenuItem>
         </Menu>
 
@@ -363,6 +388,18 @@ export const Board: React.FC<BoardProps> = ({
               setCreateDialogOpen(true);
             }
           }}
+        />
+        
+        {/* Share Resource Dialog */}
+        <ShareResourceDialog
+          open={shareDialogOpen}
+          onClose={() => {
+            setShareDialogOpen(false);
+            setShareWorkPackage(null);
+          }}
+          resourceType={shareWorkPackage?.parent_task_uuid ? 'sub_task' : 'task'}
+          resourceUuid={shareWorkPackage?.wp_uuid || ''}
+          resourceName={shareWorkPackage?.subject || ''}
         />
       </PageContainer>
     </PageLoader>
