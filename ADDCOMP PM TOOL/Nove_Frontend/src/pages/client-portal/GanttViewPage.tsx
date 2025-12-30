@@ -256,6 +256,25 @@ export default function ClientPortalGanttViewPage() {
             </Box>
           )}
 
+          {shareConfig?.show_assignees && (
+            <Box
+              sx={{
+                width: 120,
+                minWidth: 120,
+                p: 1.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRight: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <Typography variant="caption" color="text.secondary" noWrap>
+                {item.assignee || '-'}
+              </Typography>
+            </Box>
+          )}
+
           <Box
             sx={{
               flexGrow: 1,
@@ -304,7 +323,7 @@ export default function ClientPortalGanttViewPage() {
           </Box>
         </Box>
 
-        {item.children?.map((child) => renderGanttRow(child, level + 1))}
+        {shareConfig?.show_subtasks && item.children?.map((child) => renderGanttRow(child, level + 1))}
       </Box>
     );
   };
@@ -420,6 +439,20 @@ export default function ClientPortalGanttViewPage() {
                       }}
                     >
                       <Typography variant="subtitle2">Progress</Typography>
+                    </Box>
+                  )}
+                  {shareConfig?.show_assignees && (
+                    <Box
+                      sx={{
+                        width: 120,
+                        minWidth: 120,
+                        p: 1.5,
+                        textAlign: 'center',
+                        borderRight: 1,
+                        borderColor: 'divider',
+                      }}
+                    >
+                      <Typography variant="subtitle2">Assignee</Typography>
                     </Box>
                   )}
                   <Box sx={{ flexGrow: 1, p: 1.5 }}>
