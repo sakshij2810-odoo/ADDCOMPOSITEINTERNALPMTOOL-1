@@ -26,6 +26,10 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
 } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -69,8 +73,17 @@ export default function ClientDetailView() {
   const [error, setError] = useState('');
   
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareMenuAnchor, setShareMenuAnchor] = useState<null | HTMLElement>(null);
+  const [shareResourceType, setShareResourceType] = useState<'project' | 'work_package' | 'task' | 'sub_task'>('project');
   const [projects, setProjects] = useState<Project[]>([]);
+  const [workPackages, setWorkPackages] = useState<any[]>([]);
+  const [tasks, setTasks] = useState<any[]>([]);
+  const [subTasks, setSubTasks] = useState<any[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedWorkPackage, setSelectedWorkPackage] = useState<any | null>(null);
+  const [selectedTask, setSelectedTask] = useState<any | null>(null);
+  const [selectedSubTask, setSelectedSubTask] = useState<any | null>(null);
+  const [loadingResources, setLoadingResources] = useState(false);
   const [shareSettings, setShareSettings] = useState({
     display_name: '',
     show_progress: true,
@@ -81,6 +94,47 @@ export default function ClientDetailView() {
   });
   const [shareLoading, setShareLoading] = useState(false);
   const [shareError, setShareError] = useState('');
+  
+  const handleShareMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setShareMenuAnchor(event.currentTarget);
+  };
+  
+  const handleShareMenuClose = () => {
+    setShareMenuAnchor(null);
+  };
+  
+  const handleShareResourceType = async (type: 'project' | 'work_package' | 'task' | 'sub_task') => {
+    setShareResourceType(type);
+    setShareDialogOpen(true);
+    handleShareMenuClose();
+    
+    if (type !== 'project') {
+      await fetchResourcesForType(type);
+    }
+  };
+  
+  const fetchResourcesForType = async (type: 'work_package' | 'task' | 'sub_task') => {
+    try {
+      setLoadingResources(true);
+      const allWPs = await openProjectService.getAllWorkPackages({ limit: 500, offset: 0 });
+      if (allWPs.success && allWPs.data) {
+        if (type === 'work_package') {
+          const wps = allWPs.data.filter((wp: any) => !wp.parent_task_uuid && wp.work_package_group_uuid);
+          setWorkPackages(wps);
+        } else if (type === 'task') {
+          const taskItems = allWPs.data.filter((wp: any) => !wp.parent_task_uuid);
+          setTasks(taskItems);
+        } else if (type === 'sub_task') {
+          const subTaskItems = allWPs.data.filter((wp: any) => wp.parent_task_uuid);
+          setSubTasks(subTaskItems);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch resources:', err);
+    } finally {
+      setLoadingResources(false);
+    }
+  };
 
   const fetchClientData = useCallback(async () => {
     if (!clientUuid) return;
@@ -116,17 +170,36 @@ export default function ClientDetailView() {
     fetchProjects();
   }, [fetchClientData, fetchProjects]);
 
-  const handleShareProject = async () => {
-    if (!selectedProject || !clientUuid) return;
+  const handleShareResource = async () => {
+    if (!clientUuid) return;
+    
+    let resourceId = 0;
+    let resourceUuid = '';
+    
+    if (shareResourceType === 'project' && selectedProject) {
+      resourceId = selectedProject.id || 0;
+      resourceUuid = selectedProject.project_uuid || '';
+    } else if (shareResourceType === 'work_package' && selectedWorkPackage) {
+      resourceId = selectedWorkPackage.id || 0;
+      resourceUuid = selectedWorkPackage.group_uuid || selectedWorkPackage.wp_uuid || '';
+    } else if (shareResourceType === 'task' && selectedTask) {
+      resourceId = selectedTask.id || 0;
+      resourceUuid = selectedTask.wp_uuid || '';
+    } else if (shareResourceType === 'sub_task' && selectedSubTask) {
+      resourceId = selectedSubTask.id || 0;
+      resourceUuid = selectedSubTask.wp_uuid || '';
+    } else {
+      return;
+    }
     
     try {
       setShareLoading(true);
       setShareError('');
       
       const result = await clientAdminService.shareResource(clientUuid, {
-        resource_type: 'project',
-        resource_id: selectedProject.id || 0,
-        resource_uuid: selectedProject.project_uuid,
+        resource_type: shareResourceType,
+        resource_id: resourceId,
+        resource_uuid: resourceUuid,
         view_type: 'gantt',
         ...shareSettings,
       });
@@ -134,6 +207,9 @@ export default function ClientDetailView() {
       if (result.success) {
         setShareDialogOpen(false);
         setSelectedProject(null);
+        setSelectedWorkPackage(null);
+        setSelectedTask(null);
+        setSelectedSubTask(null);
         setShareSettings({
           display_name: '',
           show_progress: true,
@@ -144,12 +220,32 @@ export default function ClientDetailView() {
         });
         fetchClientData();
       } else {
-        setShareError(result.error?.message || 'Failed to share project');
+        setShareError(result.error?.message || 'Failed to share resource');
       }
     } catch (err: any) {
-      setShareError(err.response?.data?.error?.message || 'Failed to share project');
+      setShareError(err.response?.data?.error?.message || 'Failed to share resource');
     } finally {
       setShareLoading(false);
+    }
+  };
+  
+  const getResourceTypeLabel = () => {
+    switch (shareResourceType) {
+      case 'project': return 'Project';
+      case 'work_package': return 'Work Package';
+      case 'task': return 'Task';
+      case 'sub_task': return 'Sub-Task';
+      default: return 'Resource';
+    }
+  };
+  
+  const getSelectedResource = () => {
+    switch (shareResourceType) {
+      case 'project': return selectedProject;
+      case 'work_package': return selectedWorkPackage;
+      case 'task': return selectedTask;
+      case 'sub_task': return selectedSubTask;
+      default: return null;
     }
   };
 
@@ -265,10 +361,41 @@ export default function ClientDetailView() {
                 variant="contained"
                 size="small"
                 startIcon={<Icon icon="eva:share-outline" />}
-                onClick={() => setShareDialogOpen(true)}
+                endIcon={<Icon icon="eva:chevron-down-outline" width={16} />}
+                onClick={handleShareMenuOpen}
               >
-                Share Project
+                Share
               </Button>
+              <Menu
+                anchorEl={shareMenuAnchor}
+                open={Boolean(shareMenuAnchor)}
+                onClose={handleShareMenuClose}
+              >
+                <MenuItem onClick={() => handleShareResourceType('project')}>
+                  <ListItemIcon>
+                    <Icon icon="eva:folder-outline" width={20} />
+                  </ListItemIcon>
+                  <ListItemText>Share Project</ListItemText>
+                </MenuItem>
+                <MenuItem onClick={() => handleShareResourceType('work_package')}>
+                  <ListItemIcon>
+                    <Icon icon="eva:briefcase-outline" width={20} />
+                  </ListItemIcon>
+                  <ListItemText>Share Work Package</ListItemText>
+                </MenuItem>
+                <MenuItem onClick={() => handleShareResourceType('task')}>
+                  <ListItemIcon>
+                    <Icon icon="eva:checkmark-square-outline" width={20} />
+                  </ListItemIcon>
+                  <ListItemText>Share Task</ListItemText>
+                </MenuItem>
+                <MenuItem onClick={() => handleShareResourceType('sub_task')}>
+                  <ListItemIcon>
+                    <Icon icon="eva:corner-down-right-outline" width={20} />
+                  </ListItemIcon>
+                  <ListItemText>Share Sub-Task</ListItemText>
+                </MenuItem>
+              </Menu>
             </Box>
             <TableContainer>
               <Table>
@@ -339,7 +466,7 @@ export default function ClientDetailView() {
       </Grid>
 
       <Dialog open={shareDialogOpen} onClose={() => setShareDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Share Project with Client</DialogTitle>
+        <DialogTitle>Share {getResourceTypeLabel()} with Client</DialogTitle>
         <DialogContent>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             {shareError && (
@@ -348,22 +475,102 @@ export default function ClientDetailView() {
               </Alert>
             )}
             
-            <Autocomplete
-              options={projects}
-              getOptionLabel={(option) => option.name}
-              value={selectedProject}
-              onChange={(_, value) => setSelectedProject(value)}
-              renderInput={(params) => (
-                <TextField {...params} label="Select Project" required />
-              )}
-            />
+            {shareResourceType === 'project' && (
+              <Autocomplete
+                options={projects}
+                getOptionLabel={(option) => option.name}
+                value={selectedProject}
+                onChange={(_, value) => setSelectedProject(value)}
+                renderInput={(params) => (
+                  <TextField {...params} label="Select Project" required />
+                )}
+              />
+            )}
+            
+            {shareResourceType === 'work_package' && (
+              <Autocomplete
+                options={workPackages}
+                getOptionLabel={(option) => `${option.subject} (${option.project_name || 'Unknown Project'})`}
+                value={selectedWorkPackage}
+                loading={loadingResources}
+                onChange={(_, value) => setSelectedWorkPackage(value)}
+                renderInput={(params) => (
+                  <TextField 
+                    {...params} 
+                    label="Select Work Package" 
+                    required
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {loadingResources ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+              />
+            )}
+            
+            {shareResourceType === 'task' && (
+              <Autocomplete
+                options={tasks}
+                getOptionLabel={(option) => `${option.subject} (${option.project_name || 'Unknown Project'})`}
+                value={selectedTask}
+                loading={loadingResources}
+                onChange={(_, value) => setSelectedTask(value)}
+                renderInput={(params) => (
+                  <TextField 
+                    {...params} 
+                    label="Select Task" 
+                    required
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {loadingResources ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+              />
+            )}
+            
+            {shareResourceType === 'sub_task' && (
+              <Autocomplete
+                options={subTasks}
+                getOptionLabel={(option) => `${option.subject} (${option.project_name || 'Unknown Project'})`}
+                value={selectedSubTask}
+                loading={loadingResources}
+                onChange={(_, value) => setSelectedSubTask(value)}
+                renderInput={(params) => (
+                  <TextField 
+                    {...params} 
+                    label="Select Sub-Task" 
+                    required
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {loadingResources ? <CircularProgress color="inherit" size={20} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+              />
+            )}
             
             <TextField
               fullWidth
               label="Display Name (optional)"
               value={shareSettings.display_name}
               onChange={(e) => setShareSettings({ ...shareSettings, display_name: e.target.value })}
-              helperText="Custom name shown to client instead of actual project name"
+              helperText={`Custom name shown to client instead of actual ${getResourceTypeLabel().toLowerCase()} name`}
             />
             
             <Typography variant="subtitle2" sx={{ mt: 2 }}>
@@ -425,10 +632,10 @@ export default function ClientDetailView() {
           <Button onClick={() => setShareDialogOpen(false)}>Cancel</Button>
           <Button
             variant="contained"
-            onClick={handleShareProject}
-            disabled={shareLoading || !selectedProject}
+            onClick={handleShareResource}
+            disabled={shareLoading || !getSelectedResource()}
           >
-            {shareLoading ? 'Sharing...' : 'Share Project'}
+            {shareLoading ? 'Sharing...' : `Share ${getResourceTypeLabel()}`}
           </Button>
         </DialogActions>
       </Dialog>
