@@ -213,11 +213,11 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
   const [expandedProjectWPGroups, setExpandedProjectWPGroups] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
-  // Separate search fields for each hierarchy level
-  const [searchByProject, setSearchByProject] = useState('');
-  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
-  const [searchByTask, setSearchByTask] = useState('');
-  const [searchBySubTask, setSearchBySubTask] = useState('');
+  // Separate search fields for each hierarchy level (using objects for autocomplete)
+  const [selectedSearchProject, setSelectedSearchProject] = useState<Project | null>(null);
+  const [selectedSearchWorkPackage, setSelectedSearchWorkPackage] = useState<WorkPackageGroup | null>(null);
+  const [selectedSearchTask, setSelectedSearchTask] = useState<WorkPackage | null>(null);
+  const [selectedSearchSubTask, setSelectedSearchSubTask] = useState<WorkPackage | null>(null);
   const [groupingMode, setGroupingMode] = useState<GroupingMode>('project');
   const [groupByAnchor, setGroupByAnchor] = useState<null | HTMLElement>(null);
   const [filterValues, setFilterValues] = useState<FilterValues>({
@@ -420,56 +420,31 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
   const filteredWorkPackages = useMemo(() => {
     let filtered = workPackages;
     
-    // Apply separate search field filters
-    // Search by Project name
-    if (searchByProject) {
-      const query = searchByProject.toLowerCase();
-      filtered = filtered.filter((wp) => {
-        const project = projects.find(p => p.project_uuid === wp.project_uuid);
-        return project?.name?.toLowerCase().includes(query);
-      });
+    // Apply separate search field filters (using autocomplete object values)
+    // Search by Project - filter to exact project match
+    if (selectedSearchProject?.project_uuid) {
+      filtered = filtered.filter((wp) => wp.project_uuid === selectedSearchProject.project_uuid);
     }
     
-    // Search by Work Package group name
-    if (searchByWorkPackage) {
-      const query = searchByWorkPackage.toLowerCase();
-      filtered = filtered.filter((wp) => {
-        const wpGroup = workPackageGroups.find(g => g.group_uuid === wp.work_package_group_uuid);
-        return wpGroup?.name?.toLowerCase().includes(query);
-      });
+    // Search by Work Package group - filter to exact WP group match
+    if (selectedSearchWorkPackage?.group_uuid) {
+      filtered = filtered.filter((wp) => wp.work_package_group_uuid === selectedSearchWorkPackage.group_uuid);
     }
     
-    // Search by Task subject (only non-subtasks)
-    if (searchByTask) {
-      const query = searchByTask.toLowerCase();
+    // Search by Task - filter to exact task match or its subtasks
+    if (selectedSearchTask?.wp_uuid) {
       filtered = filtered.filter((wp) => {
-        // Include if it's a task (no parent_task_uuid) and matches, OR if it's a subtask of a matching task
-        if (!wp.parent_task_uuid) {
-          return wp.subject?.toLowerCase().includes(query);
-        }
-        // For subtasks, include if their parent task matches
-        const parentTask = workPackages.find(t => t.wp_uuid === wp.parent_task_uuid);
-        return parentTask?.subject?.toLowerCase().includes(query);
-      });
-    }
-    
-    // Search by Sub-Task subject
-    if (searchBySubTask) {
-      const query = searchBySubTask.toLowerCase();
-      // Get all subtasks that match
-      const matchingSubtaskParents = new Set<string>();
-      workPackages.forEach(wp => {
-        if (wp.parent_task_uuid && wp.subject?.toLowerCase().includes(query)) {
-          matchingSubtaskParents.add(wp.parent_task_uuid);
-        }
-      });
-      filtered = filtered.filter((wp) => {
-        // Include if it's a matching subtask
-        if (wp.parent_task_uuid && wp.subject?.toLowerCase().includes(query)) return true;
-        // Include parent tasks that have matching subtasks
-        if (!wp.parent_task_uuid && matchingSubtaskParents.has(wp.wp_uuid)) return true;
+        // Include if it's the exact task
+        if (wp.wp_uuid === selectedSearchTask.wp_uuid) return true;
+        // Include subtasks of the selected task
+        if (wp.parent_task_uuid === selectedSearchTask.wp_uuid) return true;
         return false;
       });
+    }
+    
+    // Search by Sub-Task - filter to exact subtask match
+    if (selectedSearchSubTask?.wp_uuid) {
+      filtered = filtered.filter((wp) => wp.wp_uuid === selectedSearchSubTask.wp_uuid);
     }
     
     // Apply legacy global search query filter (for backward compatibility)
@@ -559,20 +534,15 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
     
     return filtered;
-  }, [workPackages, projects, workPackageGroups, searchQuery, searchByProject, searchByWorkPackage, searchByTask, searchBySubTask, filterValues]);
+  }, [workPackages, projects, workPackageGroups, searchQuery, selectedSearchProject, selectedSearchWorkPackage, selectedSearchTask, selectedSearchSubTask, filterValues]);
 
   // Filtered projects based on search fields and status filter
   const filteredProjects = useMemo(() => {
     let filtered = projects;
     
-    // Apply project-specific search filter
-    if (searchByProject) {
-      const query = searchByProject.toLowerCase();
-      filtered = filtered.filter((project) => {
-        if (project.name?.toLowerCase().includes(query)) return true;
-        if (project.description?.toLowerCase().includes(query)) return true;
-        return false;
-      });
+    // Apply project-specific search filter (exact match using autocomplete selection)
+    if (selectedSearchProject?.project_uuid) {
+      filtered = filtered.filter((project) => project.project_uuid === selectedSearchProject.project_uuid);
     }
     
     // Apply legacy global search query filter (for backward compatibility)
@@ -646,7 +616,7 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
     }
     
     return filtered;
-  }, [projects, searchQuery, searchByProject, filterValues]);
+  }, [projects, searchQuery, selectedSearchProject, filterValues]);
 
   // Dynamic filter options for owner and collaborator
   const dynamicFilters = useMemo(() => {
@@ -3887,16 +3857,16 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      {/* Hierarchy Search Filters - Reusable Component */}
+      {/* Hierarchy Search Filters - Reusable Component with Autocomplete */}
       <HierarchySearchFilters
-        searchByProject={searchByProject}
-        setSearchByProject={setSearchByProject}
-        searchByWorkPackage={searchByWorkPackage}
-        setSearchByWorkPackage={setSearchByWorkPackage}
-        searchByTask={searchByTask}
-        setSearchByTask={setSearchByTask}
-        searchBySubTask={searchBySubTask}
-        setSearchBySubTask={setSearchBySubTask}
+        selectedProject={selectedSearchProject}
+        setSelectedProject={setSelectedSearchProject}
+        selectedWorkPackage={selectedSearchWorkPackage}
+        setSelectedWorkPackage={setSelectedSearchWorkPackage}
+        selectedTask={selectedSearchTask}
+        setSelectedTask={setSelectedSearchTask}
+        selectedSubTask={selectedSearchSubTask}
+        setSelectedSubTask={setSelectedSearchSubTask}
         filterValues={filterValues}
         setFilterValues={setFilterValues}
         allUsers={allUsers}

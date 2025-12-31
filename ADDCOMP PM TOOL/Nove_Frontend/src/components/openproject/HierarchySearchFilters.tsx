@@ -4,8 +4,6 @@ import {
   Typography,
   Button,
   IconButton,
-  TextField,
-  InputAdornment,
   FormControl,
   InputLabel,
   Select,
@@ -19,26 +17,27 @@ import {
   Drawer,
 } from '@mui/material';
 import {
-  Folder as FolderIcon,
-  Assignment as AssignmentIcon,
-  Check as CheckIcon,
-  Close as CloseIcon,
-  SubdirectoryArrowRight as SubdirectoryArrowRightIcon,
   Refresh as RefreshIcon,
   FilterList as FilterListIcon,
+  Close as CloseIcon,
 } from '@mui/icons-material';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs from 'dayjs';
+import { ProjectAutoSearch } from 'src/components/AutoCompleteSearches/ProjectAutoSearch';
+import { WorkPackageAutoSearch } from 'src/components/AutoCompleteSearches/WorkPackageAutoSearch';
+import { TaskAutoSearch } from 'src/components/AutoCompleteSearches/TaskAutoSearch';
+import { SubTaskAutoSearch } from 'src/components/AutoCompleteSearches/SubTaskAutoSearch';
+import { Project, WorkPackageGroup, WorkPackage } from 'src/services/openProjectService';
 
 export interface HierarchySearchFiltersProps {
-  searchByProject: string;
-  setSearchByProject: (value: string) => void;
-  searchByWorkPackage: string;
-  setSearchByWorkPackage: (value: string) => void;
-  searchByTask: string;
-  setSearchByTask: (value: string) => void;
-  searchBySubTask: string;
-  setSearchBySubTask: (value: string) => void;
+  selectedProject: Project | null;
+  setSelectedProject: (value: Project | null) => void;
+  selectedWorkPackage: WorkPackageGroup | null;
+  setSelectedWorkPackage: (value: WorkPackageGroup | null) => void;
+  selectedTask: WorkPackage | null;
+  setSelectedTask: (value: WorkPackage | null) => void;
+  selectedSubTask: WorkPackage | null;
+  setSelectedSubTask: (value: WorkPackage | null) => void;
   filterValues: {
     status?: string[];
     priority?: string[];
@@ -69,14 +68,14 @@ const DEFAULT_STATUS_OPTIONS = [
 const DEFAULT_PRIORITY_OPTIONS = ['Critical', 'High', 'Normal', 'Low'];
 
 export const HierarchySearchFilters: React.FC<HierarchySearchFiltersProps> = ({
-  searchByProject,
-  setSearchByProject,
-  searchByWorkPackage,
-  setSearchByWorkPackage,
-  searchByTask,
-  setSearchByTask,
-  searchBySubTask,
-  setSearchBySubTask,
+  selectedProject,
+  setSelectedProject,
+  selectedWorkPackage,
+  setSelectedWorkPackage,
+  selectedTask,
+  setSelectedTask,
+  selectedSubTask,
+  setSelectedSubTask,
   filterValues,
   setFilterValues,
   allUsers = [],
@@ -92,20 +91,20 @@ export const HierarchySearchFilters: React.FC<HierarchySearchFiltersProps> = ({
   compact = false,
 }) => {
   const hasActiveFilters = 
-    searchByProject || 
-    searchByWorkPackage || 
-    searchByTask || 
-    searchBySubTask || 
+    selectedProject || 
+    selectedWorkPackage || 
+    selectedTask || 
+    selectedSubTask || 
     (filterValues.status && filterValues.status.length > 0) ||
     (filterValues.priority && filterValues.priority.length > 0) ||
     (filterValues.owner && filterValues.owner.length > 0) ||
     (filterValues.collaborator && filterValues.collaborator.length > 0);
 
   const handleClearAllFilters = () => {
-    setSearchByProject('');
-    setSearchByWorkPackage('');
-    setSearchByTask('');
-    setSearchBySubTask('');
+    setSelectedProject(null);
+    setSelectedWorkPackage(null);
+    setSelectedTask(null);
+    setSelectedSubTask(null);
     setFilterValues({ 
       status: [], 
       priority: [], 
@@ -119,111 +118,52 @@ export const HierarchySearchFilters: React.FC<HierarchySearchFiltersProps> = ({
     }
   };
 
-  const textFieldSx = compact 
-    ? { minWidth: 120, flex: 1 }
-    : { minWidth: 160, flex: 1 };
-
   return (
     <>
       <Card sx={{ mb: 2, p: 2 }}>
         <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
           {showProjectSearch && (
-            <TextField
+            <ProjectAutoSearch
+              value={selectedProject}
+              onChange={setSelectedProject}
+              disabled={loading}
               size="small"
-              label="Search by Project"
-              placeholder="Project name..."
-              value={searchByProject}
-              onChange={(e) => setSearchByProject(e.target.value)}
-              sx={textFieldSx}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <FolderIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
-                  </InputAdornment>
-                ),
-                endAdornment: searchByProject && (
-                  <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchByProject('')}>
-                      <CloseIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
+              sx={{ minWidth: compact ? 160 : 200, flex: 1 }}
             />
           )}
           
           {showWorkPackageSearch && (
-            <TextField
+            <WorkPackageAutoSearch
+              value={selectedWorkPackage}
+              onChange={setSelectedWorkPackage}
+              projectUuid={selectedProject?.project_uuid}
+              disabled={loading}
               size="small"
-              label="Search by Work Package"
-              placeholder="WP name..."
-              value={searchByWorkPackage}
-              onChange={(e) => setSearchByWorkPackage(e.target.value)}
               sx={{ minWidth: compact ? 140 : 180, flex: 1 }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <AssignmentIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
-                  </InputAdornment>
-                ),
-                endAdornment: searchByWorkPackage && (
-                  <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchByWorkPackage('')}>
-                      <CloseIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
             />
           )}
           
           {showTaskSearch && (
-            <TextField
+            <TaskAutoSearch
+              value={selectedTask}
+              onChange={setSelectedTask}
+              projectUuid={selectedProject?.project_uuid}
+              workPackageGroupUuid={selectedWorkPackage?.group_uuid}
+              disabled={loading}
               size="small"
-              label="Search by Task"
-              placeholder="Task subject..."
-              value={searchByTask}
-              onChange={(e) => setSearchByTask(e.target.value)}
-              sx={textFieldSx}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <CheckIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
-                  </InputAdornment>
-                ),
-                endAdornment: searchByTask && (
-                  <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchByTask('')}>
-                      <CloseIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
+              sx={{ minWidth: compact ? 160 : 200, flex: 1 }}
             />
           )}
           
           {showSubTaskSearch && (
-            <TextField
+            <SubTaskAutoSearch
+              value={selectedSubTask}
+              onChange={setSelectedSubTask}
+              projectUuid={selectedProject?.project_uuid}
+              parentTaskUuid={selectedTask?.wp_uuid}
+              disabled={loading}
               size="small"
-              label="Search by Sub-Task"
-              placeholder="Sub-task subject..."
-              value={searchBySubTask}
-              onChange={(e) => setSearchBySubTask(e.target.value)}
-              sx={textFieldSx}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SubdirectoryArrowRightIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
-                  </InputAdornment>
-                ),
-                endAdornment: searchBySubTask && (
-                  <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchBySubTask('')}>
-                      <CloseIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
+              sx={{ minWidth: compact ? 160 : 200, flex: 1 }}
             />
           )}
           
