@@ -135,13 +135,22 @@ export default function ClientsListView() {
             Manage external client accounts and their access to project information
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<Icon icon="eva:plus-fill" />}
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          Add Client
-        </Button>
+        <Stack direction="row" spacing={2}>
+          <Button
+            variant="outlined"
+            startIcon={<Icon icon="eva:external-link-fill" />}
+            onClick={() => window.open('/portal', '_blank')}
+          >
+            Open Client Portal
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<Icon icon="eva:plus-fill" />}
+            onClick={() => setCreateDialogOpen(true)}
+          >
+            Add Client
+          </Button>
+        </Stack>
       </Stack>
 
       {error && (
