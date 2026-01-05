@@ -105,7 +105,18 @@ app.use("/api/v1/conversation", require(path.join(backendPath, "routes/conversat
 app.use("/api/v1/google", require(path.join(backendPath, "routes/google")));
 app.use("/api/v1/google-chat", require(path.join(backendPath, "routes/googleChat")));
 app.use("/api/v1/user-google-chat", require(path.join(backendPath, "routes/userGoogleChat")));
+app.use("/api/v1/google-tasks", require(path.join(backendPath, "routes/googleTasks")));
+app.use("/api/v1/google-calendar", require(path.join(backendPath, "routes/googleCalendar")));
+app.use("/api/v1/google-sync", require(path.join(backendPath, "routes/googleSync")));
+app.use("/api/v1/openproject/google-sync", require(path.join(backendPath, "routes/googleSync")));
 app.use("/api/v1/openproject", require(path.join(backendPath, "routes/openProject")));
+app.use("/api/v1/availability", require(path.join(backendPath, "routes/availability")));
+app.use("/api/v1/approval-workflow", require(path.join(backendPath, "routes/approvalWorkflow")));
+app.use("/api/v1/notification-events", require(path.join(backendPath, "routes/notifications")));
+app.use("/api/v1/dashboard", require(path.join(backendPath, "routes/dashboard")));
+app.use("/api/v1/client-portal/auth", require(path.join(backendPath, "routes/clientPortal/auth")));
+app.use("/api/v1/client-portal", require(path.join(backendPath, "routes/clientPortal/shared")));
+app.use("/api/v1/admin/client-portal", require(path.join(backendPath, "routes/clientPortal/admin")));
 
 app.use(express.static(frontendDistPath, {
   maxAge: "1d",
