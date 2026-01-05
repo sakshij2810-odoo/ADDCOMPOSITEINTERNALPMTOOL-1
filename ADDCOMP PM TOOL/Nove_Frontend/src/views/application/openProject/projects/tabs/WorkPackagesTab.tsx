@@ -20,7 +20,12 @@ import {
   Edit as EditIcon,
   Delete as DeleteIcon,
   Visibility as ViewIcon,
+  MoreVert as MoreVertIcon,
 } from '@mui/icons-material';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
 import { IconButton } from '@mui/material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
@@ -45,7 +50,6 @@ import { TABLE_CACHING_KEYS } from 'src/constants/constants';
 import { getBothInitials } from 'src/helpers/formatText';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
-import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
 import { 
   WorkpackageStatusPopover,
   WorkpackagePriorityPopover,
@@ -157,6 +161,9 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
   const [detailedWorkPackage, setDetailedWorkPackage] = useState<WorkPackage | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
+
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [menuRow, setMenuRow] = useState<WorkPackage | null>(null);
 
   const isMountedRef = useRef(true);
   const activeRequestIdRef = useRef<number | null>(null);
@@ -475,6 +482,48 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     });
   };
 
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, row: WorkPackage) => {
+    event.stopPropagation();
+    setMenuAnchor(event.currentTarget);
+    setMenuRow(row);
+  };
+
+  const handleMenuClose = () => {
+    setMenuAnchor(null);
+    setMenuRow(null);
+  };
+
+  const handleViewWorkPackage = () => {
+    if (menuRow) {
+      setViewState({
+        selectedId: menuRow.id,
+        viewMode: 'split',
+      });
+    }
+    handleMenuClose();
+  };
+
+  const handleEditWorkPackage = () => {
+    if (menuRow) {
+      setSelectedWorkPackage(menuRow);
+      setDialogOpen(true);
+    }
+    handleMenuClose();
+  };
+
+  const handleDeleteWorkPackage = async () => {
+    if (menuRow && window.confirm('Are you sure you want to delete this work package?')) {
+      try {
+        await openProjectService.deleteWorkPackage(menuRow.id.toString());
+        fetchWorkPackages();
+      } catch (err: any) {
+        console.error('Error deleting work package:', err);
+        alert('Failed to delete work package');
+      }
+    }
+    handleMenuClose();
+  };
+
   const workPackagesTableProps: IDataTableV2Props = {
     isPagination: true,
     totalRecords: totalCount,
@@ -631,98 +680,18 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         key: 'actions',
         headerName: 'Actions',
         fieldName: '',
-        width: '140px',
+        width: '60px',
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           return (
-            <Stack direction="row" spacing={0.5} alignItems="center">
-              <Tooltip title="View Details">
-                <IconButton
-                  size="small"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setViewState({
-                      selectedId: row.id,
-                      viewMode: 'split',
-                    });
-                  }}
-                  sx={{ color: 'primary.main' }}
-                >
-                  <ViewIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-              <StandardTableActions
-                onEditClick={
-                  isGlobalView
-                    ? undefined
-                    : () => {
-                        setSelectedWorkPackage(row);
-                        setDialogOpen(true);
-                      }
-                }
-                more={{
-                  menuItems: [
-                    {
-                      icon: 'mdi:link-variant',
-                      label: 'Copy link to clipboard',
-                      onClick: () => {
-                        const projectUuid = isGlobalView ? row.project_uuid : project?.project_uuid;
-                        if (!projectUuid) {
-                          alert('Cannot copy link: Project UUID is missing');
-                          return;
-                        }
-                        const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                          projectUuid,
-                          row.id.toString()
-                        )}`;
-                        navigator.clipboard.writeText(url);
-                      },
-                    },
-                    ...(!isGlobalView
-                      ? [
-                          {
-                            icon: 'mdi:content-copy',
-                            label: 'Duplicate',
-                            onClick: async () => {
-                              const projectUuid = project?.project_uuid;
-                              if (!projectUuid) return;
-                              try {
-                                await openProjectService.createWorkPackage(projectUuid, {
-                                  subject: `${row.subject} (Copy)`,
-                                  description: row.description,
-                                  type_id: row.type_id,
-                                  status_id: row.status_id,
-                                  priority_id: row.priority_id,
-                                  assigned_to_uuid: row.assigned_to_uuid,
-                                  start_date: row.start_date,
-                                  due_date: row.due_date,
-                                  estimated_hours: row.estimated_hours,
-                                  done_ratio: 0,
-                                });
-                                fetchWorkPackages();
-                              } catch (err: any) {
-                                console.error('Error duplicating work package:', err);
-                                alert('Failed to duplicate task');
-                              }
-                            },
-                          },
-                        ]
-                      : []),
-                  ],
-                }}
-                onDeleteClick={async () => {
-                  if (window.confirm('Are you sure you want to delete this task?')) {
-                    try {
-                      await openProjectService.deleteWorkPackage(row.id.toString());
-                      fetchWorkPackages();
-                    } catch (err: any) {
-                      console.error('Error deleting work package:', err);
-                      alert('Failed to delete task');
-                    }
-                  }
-                }}
-              />
-            </Stack>
+            <Tooltip title="Actions">
+              <IconButton
+                size="small"
+                onClick={(e) => handleMenuOpen(e, row)}
+              >
+                <MoreVertIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
           );
         },
       },
@@ -949,6 +918,35 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
           }
         }}
       />
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem onClick={handleViewWorkPackage}>
+          <ListItemIcon>
+            <ViewIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>View</ListItemText>
+        </MenuItem>
+        {!isGlobalView && (
+          <MenuItem onClick={handleEditWorkPackage}>
+            <ListItemIcon>
+              <EditIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Edit</ListItemText>
+          </MenuItem>
+        )}
+        <MenuItem onClick={handleDeleteWorkPackage} sx={{ color: 'error.main' }}>
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
     </>
   );
 };
