@@ -36,6 +36,7 @@ import { useNavigate } from 'react-router-dom';
 import { formatDate } from 'src/helpers';
 import { EmbeddedTasksTable } from '../components/EmbeddedTasksTable';
 import { DeleteWorkPackageGroupConfirmation } from '../components/DeleteWorkPackageGroupConfirmation';
+import { WorkPackageGroupDrawer } from '../drawer/WorkPackageGroupDrawer';
 
 interface WorkPackageGroupsTabProps {
   project?: Project;
@@ -78,6 +79,8 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
 
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [menuRow, setMenuRow] = useState<WorkPackageGroup | null>(null);
+  const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
+  const [selectedGroupForDetails, setSelectedGroupForDetails] = useState<WorkPackageGroup | null>(null);
 
   const {
     state,
@@ -211,6 +214,14 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const handleMenuDelete = () => {
     if (menuRow) {
       handleDeleteClick(menuRow);
+    }
+    handleMenuClose();
+  };
+
+  const handleMenuViewDetails = () => {
+    if (menuRow) {
+      setSelectedGroupForDetails(menuRow);
+      setDetailsDrawerOpen(true);
     }
     handleMenuClose();
   };
@@ -511,6 +522,12 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
+        <MenuItem onClick={handleMenuViewDetails}>
+          <ListItemIcon>
+            <ViewIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>View Details</ListItemText>
+        </MenuItem>
         <MenuItem onClick={handleMenuEdit}>
           <ListItemIcon>
             <EditIcon fontSize="small" />
@@ -524,6 +541,29 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           <ListItemText>Delete</ListItemText>
         </MenuItem>
       </Menu>
+
+      <WorkPackageGroupDrawer
+        open={detailsDrawerOpen}
+        onClose={() => {
+          setDetailsDrawerOpen(false);
+          setSelectedGroupForDetails(null);
+        }}
+        group={selectedGroupForDetails}
+        onEdit={() => {
+          if (selectedGroupForDetails) {
+            setSelectedGroup(selectedGroupForDetails);
+            setDialogOpen(true);
+            setDetailsDrawerOpen(false);
+          }
+        }}
+        onDelete={() => {
+          if (selectedGroupForDetails) {
+            setGroupToDelete(selectedGroupForDetails);
+            setDeleteConfirmOpen(true);
+            setDetailsDrawerOpen(false);
+          }
+        }}
+      />
     </Box>
   );
 };
