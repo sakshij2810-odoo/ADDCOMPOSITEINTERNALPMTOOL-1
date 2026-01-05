@@ -8,10 +8,20 @@ import {
   LinearProgress,
   Typography,
   Stack,
+  IconButton,
+  Tooltip,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
 } from '@mui/material';
 import {
   Add as AddIcon,
   FolderOpen as GroupIcon,
+  MoreVert as MoreVertIcon,
+  Edit as EditIcon,
+  Delete as DeleteIcon,
+  Visibility as ViewIcon,
 } from '@mui/icons-material';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
@@ -22,7 +32,6 @@ import {
 import { openProjectService, Project, WorkPackageGroup, WorkPackage } from 'src/services/openProjectService';
 import { WorkPackageGroupDialog } from '../../work-package-groups/WorkPackageGroupDialog';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
-import { StandardTableActions } from 'src/mui-components/StandardTableActions/StandardTableActions';
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from 'src/helpers';
 import { EmbeddedTasksTable } from '../components/EmbeddedTasksTable';
@@ -66,6 +75,9 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [selectedGroupForTask, setSelectedGroupForTask] = useState<WorkPackageGroup | null>(null);
   const [totalRecords, setTotalRecords] = useState(0);
+
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [menuRow, setMenuRow] = useState<WorkPackageGroup | null>(null);
 
   const {
     state,
@@ -176,6 +188,31 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const handleDialogClose = () => {
     setDialogOpen(false);
     setSelectedGroup(null);
+  };
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, row: WorkPackageGroup) => {
+    event.stopPropagation();
+    setMenuAnchor(event.currentTarget);
+    setMenuRow(row);
+  };
+
+  const handleMenuClose = () => {
+    setMenuAnchor(null);
+    setMenuRow(null);
+  };
+
+  const handleMenuEdit = () => {
+    if (menuRow) {
+      handleEdit(menuRow);
+    }
+    handleMenuClose();
+  };
+
+  const handleMenuDelete = () => {
+    if (menuRow) {
+      handleDeleteClick(menuRow);
+    }
+    handleMenuClose();
   };
 
   const handleDialogSuccess = () => {
@@ -327,14 +364,18 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
               key: 'actions',
               headerName: 'Actions',
               fieldName: '',
-              width: '100px',
+              width: '60px',
               isFirstColumnSticky: true,
               renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
               onRowCellRender: (value, row: WorkPackageGroup) => (
-                <StandardTableActions
-                  onEditClick={() => handleEdit(row)}
-                  onDeleteClick={() => handleDeleteClick(row)}
-                />
+                <Tooltip title="Actions">
+                  <IconButton
+                    size="small"
+                    onClick={(e) => handleMenuOpen(e, row)}
+                  >
+                    <MoreVertIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
               ),
             },
             {
@@ -462,6 +503,27 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
         group={groupToDelete}
         onSuccess={handleDeleteSuccess}
       />
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem onClick={handleMenuEdit}>
+          <ListItemIcon>
+            <EditIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleMenuDelete} sx={{ color: 'error.main' }}>
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
     </Box>
   );
 };
