@@ -81,6 +81,8 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const [menuRow, setMenuRow] = useState<WorkPackageGroup | null>(null);
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
   const [selectedGroupForDetails, setSelectedGroupForDetails] = useState<WorkPackageGroup | null>(null);
+  const [subTaskDialogOpen, setSubTaskDialogOpen] = useState(false);
+  const [parentTaskForSubTask, setParentTaskForSubTask] = useState<WorkPackage | null>(null);
 
   const {
     state,
@@ -289,6 +291,10 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
             onRefresh={() => fetchTasksForGroup(group.group_uuid, group.project_uuid)}
             showActions={true}
             compact={true}
+            onAddSubTask={(parentTask) => {
+              setParentTaskForSubTask(parentTask);
+              setSubTaskDialogOpen(true);
+            }}
           />
         )}
       </Box>
@@ -564,6 +570,21 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           }
         }}
       />
+
+      {subTaskDialogOpen && parentTaskForSubTask && (
+        <WorkPackageDialog
+          open={subTaskDialogOpen}
+          onClose={(success) => {
+            setSubTaskDialogOpen(false);
+            if (success) {
+              fetchGroups();
+            }
+            setParentTaskForSubTask(null);
+          }}
+          project={project || { project_uuid: parentTaskForSubTask.project_uuid } as Project}
+          parentTaskUuid={parentTaskForSubTask.wp_uuid}
+        />
+      )}
     </Box>
   );
 };

@@ -8,12 +8,22 @@ import {
   IconButton,
   CircularProgress,
   Stack,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Button,
+  Tooltip,
 } from '@mui/material';
 import {
   Visibility as ViewIcon,
   Close as CloseIcon,
   KeyboardArrowDown as ExpandIcon,
   KeyboardArrowRight as CollapseIcon,
+  MoreVert as MoreVertIcon,
+  Edit as EditIcon,
+  Delete as DeleteIcon,
+  Add as AddIcon,
 } from '@mui/icons-material';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import {
@@ -74,6 +84,7 @@ interface EmbeddedTasksTableProps {
   onEditTask?: (task: WorkPackage) => void;
   onDeleteTask?: (task: WorkPackage) => void;
   onViewDetails?: (task: WorkPackage) => void;
+  onAddSubTask?: (parentTask: WorkPackage) => void;
   showActions?: boolean;
   compact?: boolean;
   showSubtaskExpansion?: boolean;
@@ -91,6 +102,7 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
   onEditTask,
   onDeleteTask,
   onViewDetails,
+  onAddSubTask,
   showActions = true,
   compact = true,
   showSubtaskExpansion = true,
@@ -100,6 +112,8 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
   const [expandedRowIds, setExpandedRowIds] = useState<string[]>([]);
   const [subtasks, setSubtasks] = useState<Record<string, WorkPackage[]>>({});
   const [loadingSubtasks, setLoadingSubtasks] = useState<Record<string, boolean>>({});
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [menuRow, setMenuRow] = useState<WorkPackage | null>(null);
 
   const normalizedTasks = tasks.map(task => ({
     ...task,
@@ -133,6 +147,50 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
         alert('Failed to delete task');
       }
     }
+  };
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, row: WorkPackage) => {
+    event.stopPropagation();
+    setMenuAnchor(event.currentTarget);
+    setMenuRow(row);
+  };
+
+  const handleMenuClose = () => {
+    setMenuAnchor(null);
+    setMenuRow(null);
+  };
+
+  const handleMenuViewDetails = () => {
+    if (menuRow) {
+      if (onViewDetails) {
+        onViewDetails(menuRow);
+      } else {
+        setSelectedTask(menuRow);
+        setDetailsDrawerOpen(true);
+      }
+    }
+    handleMenuClose();
+  };
+
+  const handleMenuEdit = () => {
+    if (menuRow && onEditTask) {
+      onEditTask(menuRow);
+    }
+    handleMenuClose();
+  };
+
+  const handleMenuDelete = () => {
+    if (menuRow) {
+      handleDelete(menuRow);
+    }
+    handleMenuClose();
+  };
+
+  const handleMenuAddSubTask = () => {
+    if (menuRow && onAddSubTask) {
+      onAddSubTask(menuRow);
+    }
+    handleMenuClose();
   };
 
   const fetchSubtasks = useCallback(async (cacheKey: string, wpUuid: string) => {
@@ -188,19 +246,43 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
 
     if (taskSubtasks.length === 0) {
       return (
-        <Box sx={{ textAlign: 'center', py: 2, pl: 4 }}>
-          <Typography variant="body2" color="text.secondary">
-            No sub-tasks found
-          </Typography>
+        <Box sx={{ pl: 4, py: 2 }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Typography variant="body2" color="text.secondary">
+              No sub-tasks found
+            </Typography>
+            {onAddSubTask && (
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<AddIcon />}
+                onClick={() => onAddSubTask(task)}
+              >
+                Add Sub-Task
+              </Button>
+            )}
+          </Stack>
         </Box>
       );
     }
 
     return (
       <Box sx={{ pl: 4, py: 1 }}>
-        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-          Sub-Tasks in "{task.subject}"
-        </Typography>
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Sub-Tasks in "{task.subject}"
+          </Typography>
+          {onAddSubTask && (
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<AddIcon />}
+              onClick={() => onAddSubTask(task)}
+            >
+              Add Sub-Task
+            </Button>
+          )}
+        </Stack>
         <EmbeddedSubtasksTable
           subtasks={taskSubtasks}
           projectUuid={task.project_uuid || projectUuid}
@@ -230,24 +312,18 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
             key: 'actions',
             headerName: 'Actions',
             fieldName: '',
-            width: '100px',
+            width: '60px',
             isFirstColumnSticky: true,
             renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
             onRowCellRender: (value: any, row: WorkPackage) => (
-              <Stack direction="row" spacing={0.5} alignItems="center">
+              <Tooltip title="Actions">
                 <IconButton
                   size="small"
-                  onClick={(e) => handleViewDetails(row, e)}
-                  sx={{ color: 'primary.main' }}
-                  title="View Details"
+                  onClick={(e) => handleMenuOpen(e, row)}
                 >
-                  <ViewIcon fontSize="small" />
+                  <MoreVertIcon fontSize="small" />
                 </IconButton>
-                <StandardTableActions
-                  onEditClick={() => onEditTask?.(row)}
-                  onDeleteClick={() => handleDelete(row)}
-                />
-              </Stack>
+              </Tooltip>
             ),
           },
         ]
@@ -448,6 +524,43 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
           </Box>
         )}
       </Drawer>
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem onClick={handleMenuViewDetails}>
+          <ListItemIcon>
+            <ViewIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>View Details</ListItemText>
+        </MenuItem>
+        {onEditTask && (
+          <MenuItem onClick={handleMenuEdit}>
+            <ListItemIcon>
+              <EditIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Edit</ListItemText>
+          </MenuItem>
+        )}
+        {onAddSubTask && (
+          <MenuItem onClick={handleMenuAddSubTask}>
+            <ListItemIcon>
+              <AddIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Add Sub-Task</ListItemText>
+          </MenuItem>
+        )}
+        <MenuItem onClick={handleMenuDelete} sx={{ color: 'error.main' }}>
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
     </>
   );
 };
@@ -465,6 +578,9 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
   onRefresh,
   onViewDetails,
 }) => {
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [menuRow, setMenuRow] = useState<WorkPackage | null>(null);
+
   const normalizedSubtasks = subtasks.map(subtask => ({
     ...subtask,
     _rowId: getRowId(subtask),
@@ -482,32 +598,47 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
     }
   };
 
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, row: WorkPackage) => {
+    event.stopPropagation();
+    setMenuAnchor(event.currentTarget);
+    setMenuRow(row);
+  };
+
+  const handleMenuClose = () => {
+    setMenuAnchor(null);
+    setMenuRow(null);
+  };
+
+  const handleMenuViewDetails = (event: React.MouseEvent) => {
+    if (menuRow) {
+      onViewDetails(menuRow, event);
+    }
+    handleMenuClose();
+  };
+
+  const handleMenuDelete = () => {
+    if (menuRow) {
+      handleDelete(menuRow);
+    }
+    handleMenuClose();
+  };
+
   const masterColumns: IDataTableV2MasterColumn[] = [
     {
       key: 'actions',
       headerName: 'Actions',
       fieldName: '',
-      width: '80px',
+      width: '60px',
       renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
       onRowCellRender: (value: any, row: WorkPackage) => (
-        <Stack direction="row" spacing={0.5} alignItems="center">
+        <Tooltip title="Actions">
           <IconButton
             size="small"
-            onClick={(e) => onViewDetails(row, e)}
-            sx={{ color: 'primary.main' }}
-            title="View Details"
+            onClick={(e) => handleMenuOpen(e, row)}
           >
-            <ViewIcon fontSize="small" />
+            <MoreVertIcon fontSize="small" />
           </IconButton>
-          <IconButton
-            size="small"
-            onClick={() => handleDelete(row)}
-            sx={{ color: 'error.main' }}
-            title="Delete"
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
+        </Tooltip>
       ),
     },
     {
@@ -567,12 +698,35 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
   ];
 
   return (
-    <DataTableV2
-      rows={normalizedSubtasks}
-      masterColumns={masterColumns}
-      uniqueRowKeyName="_rowId"
-      paginationList={[10, 25]}
-    />
+    <>
+      <DataTableV2
+        rows={normalizedSubtasks}
+        masterColumns={masterColumns}
+        uniqueRowKeyName="_rowId"
+        paginationList={[10, 25]}
+      />
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <MenuItem onClick={handleMenuViewDetails}>
+          <ListItemIcon>
+            <ViewIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>View Details</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={handleMenuDelete} sx={{ color: 'error.main' }}>
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+    </>
   );
 };
 
