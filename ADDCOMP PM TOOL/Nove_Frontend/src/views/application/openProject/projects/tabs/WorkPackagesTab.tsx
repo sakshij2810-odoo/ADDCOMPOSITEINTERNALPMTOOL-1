@@ -925,12 +925,17 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         onClose={handleMenuClose}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        slotProps={{
+          paper: {
+            sx: { minWidth: 160 }
+          }
+        }}
       >
         <MenuItem onClick={handleViewWorkPackage}>
           <ListItemIcon>
             <ViewIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>View</ListItemText>
+          <ListItemText>View Details</ListItemText>
         </MenuItem>
         {!isGlobalView && (
           <MenuItem onClick={handleEditWorkPackage}>
