@@ -183,13 +183,6 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     fetchGroups();
   };
 
-  const handleRowClick = (group: WorkPackageGroup) => {
-    const projectUuid = project?.project_uuid || group.project_uuid;
-    if (projectUuid) {
-      navigate(`/openProjects/${projectUuid}/workpackagegroups`);
-    }
-  };
-
   const handleAddTaskToGroup = (group: WorkPackageGroup) => {
     setSelectedGroupForTask(group);
     setTaskDialogOpen(true);
@@ -300,7 +293,6 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           onRowsPerPageChange={onRowsPerPageChange}
           paginationList={[10, 25, 50]}
           uniqueRowKeyName="group_uuid"
-          onRowClick={handleRowClick}
           expandableRows
           expandedRowIds={expandedRowIds}
           onExpandToggle={handleExpandToggle}

@@ -1,6 +1,20 @@
-import React from 'react';
-import { Box, Chip, Typography, LinearProgress } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useCallback } from 'react';
+import {
+  Box,
+  Chip,
+  Typography,
+  LinearProgress,
+  Drawer,
+  IconButton,
+  CircularProgress,
+  Stack,
+} from '@mui/material';
+import {
+  Visibility as ViewIcon,
+  Close as CloseIcon,
+  KeyboardArrowDown as ExpandIcon,
+  KeyboardArrowRight as CollapseIcon,
+} from '@mui/icons-material';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import {
   DataTableV2RowRenderType,
@@ -10,6 +24,7 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import { WorkpackageStatusPopover } from 'src/mui-components/ActiveInActiveStatus/WorkpackageStatusPopover';
 import { WorkpackagePriorityPopover } from 'src/mui-components/ActiveInActiveStatus/WorkpackagePriorityPopover';
 import { WorkpackageAssigneePopover } from 'src/mui-components/ActiveInActiveStatus/WorkpackageAssigneePopover';
+import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
 import { varAlpha } from 'src/theme/styles';
@@ -38,6 +53,7 @@ interface WorkPackage {
   spent_hours?: number;
   project_uuid?: string;
   project_name?: string;
+  parent_task_uuid?: string;
 }
 
 const TYPE_COLORS: Record<string, 'primary' | 'secondary' | 'success' | 'error' | 'info' | 'warning' | 'default'> = {
@@ -47,6 +63,7 @@ const TYPE_COLORS: Record<string, 'primary' | 'secondary' | 'success' | 'error' 
   Milestone: 'info',
   Phase: 'secondary',
   Epic: 'warning',
+  'Sub-Task': 'default',
 };
 
 interface EmbeddedTasksTableProps {
@@ -56,9 +73,15 @@ interface EmbeddedTasksTableProps {
   onRefresh?: () => void;
   onEditTask?: (task: WorkPackage) => void;
   onDeleteTask?: (task: WorkPackage) => void;
+  onViewDetails?: (task: WorkPackage) => void;
   showActions?: boolean;
   compact?: boolean;
+  showSubtaskExpansion?: boolean;
 }
+
+const getRowId = (task: WorkPackage): string => {
+  return task.wp_uuid || task.id?.toString() || `task-${Math.random()}`;
+};
 
 export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
   tasks,
@@ -67,13 +90,35 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
   onRefresh,
   onEditTask,
   onDeleteTask,
+  onViewDetails,
   showActions = true,
   compact = true,
+  showSubtaskExpansion = true,
 }) => {
-  const navigate = useNavigate();
+  const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<WorkPackage | null>(null);
+  const [expandedRowIds, setExpandedRowIds] = useState<string[]>([]);
+  const [subtasks, setSubtasks] = useState<Record<string, WorkPackage[]>>({});
+  const [loadingSubtasks, setLoadingSubtasks] = useState<Record<string, boolean>>({});
 
-  const handleRowClick = (task: WorkPackage) => {
-    navigate(`/openProjects/tasks/${task.wp_uuid}`);
+  const normalizedTasks = tasks.map(task => ({
+    ...task,
+    _rowId: getRowId(task),
+  }));
+
+  const handleViewDetails = (task: WorkPackage, event: React.MouseEvent) => {
+    event.stopPropagation();
+    if (onViewDetails) {
+      onViewDetails(task);
+    } else {
+      setSelectedTask(task);
+      setDetailsDrawerOpen(true);
+    }
+  };
+
+  const handleCloseDrawer = () => {
+    setDetailsDrawerOpen(false);
+    setSelectedTask(null);
   };
 
   const handleDelete = async (task: WorkPackage) => {
@@ -90,6 +135,94 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
     }
   };
 
+  const fetchSubtasks = useCallback(async (cacheKey: string, wpUuid: string) => {
+    setLoadingSubtasks(prev => ({ ...prev, [cacheKey]: true }));
+    try {
+      const response = await openProjectService.getSubTasks(wpUuid, { limit: 50 });
+      if (response.success) {
+        setSubtasks(prev => ({ ...prev, [cacheKey]: response.data || [] }));
+      }
+    } catch (err) {
+      console.error('Error fetching subtasks:', err);
+      setSubtasks(prev => ({ ...prev, [cacheKey]: [] }));
+    } finally {
+      setLoadingSubtasks(prev => ({ ...prev, [cacheKey]: false }));
+    }
+  }, []);
+
+  const handleExpandToggle = useCallback((rowId: string, row: any) => {
+    const task = row as WorkPackage & { _rowId: string };
+    const taskKey = task._rowId || rowId;
+    setExpandedRowIds(prev => {
+      const isExpanding = !prev.includes(taskKey);
+      if (isExpanding && !subtasks[taskKey] && task.wp_uuid) {
+        fetchSubtasks(taskKey, task.wp_uuid);
+      }
+      return isExpanding ? [...prev, taskKey] : prev.filter(id => id !== taskKey);
+    });
+  }, [fetchSubtasks, subtasks]);
+
+  const renderExpandedContent = (row: any) => {
+    const task = row as WorkPackage & { _rowId: string };
+    const taskKey = task._rowId || getRowId(task);
+    const taskSubtasks = subtasks[taskKey] || [];
+    const isLoadingSubtasks = loadingSubtasks[taskKey];
+
+    if (!task.wp_uuid) {
+      return (
+        <Box sx={{ textAlign: 'center', py: 2, pl: 4 }}>
+          <Typography variant="body2" color="text.secondary">
+            Unable to load sub-tasks for this item
+          </Typography>
+        </Box>
+      );
+    }
+
+    if (isLoadingSubtasks) {
+      return (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+          <CircularProgress size={24} />
+        </Box>
+      );
+    }
+
+    if (taskSubtasks.length === 0) {
+      return (
+        <Box sx={{ textAlign: 'center', py: 2, pl: 4 }}>
+          <Typography variant="body2" color="text.secondary">
+            No sub-tasks found
+          </Typography>
+        </Box>
+      );
+    }
+
+    return (
+      <Box sx={{ pl: 4, py: 1 }}>
+        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+          Sub-Tasks in "{task.subject}"
+        </Typography>
+        <EmbeddedSubtasksTable
+          subtasks={taskSubtasks}
+          projectUuid={task.project_uuid || projectUuid}
+          onRefresh={() => {
+            if (task.wp_uuid) {
+              fetchSubtasks(taskKey, task.wp_uuid);
+            }
+          }}
+          onViewDetails={(subtask: WorkPackage, event: React.MouseEvent) => {
+            event.stopPropagation();
+            if (onViewDetails) {
+              onViewDetails(subtask);
+            } else {
+              setSelectedTask(subtask);
+              setDetailsDrawerOpen(true);
+            }
+          }}
+        />
+      </Box>
+    );
+  };
+
   const masterColumns: IDataTableV2MasterColumn[] = [
     ...(showActions
       ? [
@@ -97,14 +230,24 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
             key: 'actions',
             headerName: 'Actions',
             fieldName: '',
-            width: '80px',
+            width: '100px',
             isFirstColumnSticky: true,
             renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
             onRowCellRender: (value: any, row: WorkPackage) => (
-              <StandardTableActions
-                onEditClick={() => onEditTask?.(row)}
-                onDeleteClick={() => handleDelete(row)}
-              />
+              <Stack direction="row" spacing={0.5} alignItems="center">
+                <IconButton
+                  size="small"
+                  onClick={(e) => handleViewDetails(row, e)}
+                  sx={{ color: 'primary.main' }}
+                  title="View Details"
+                >
+                  <ViewIcon fontSize="small" />
+                </IconButton>
+                <StandardTableActions
+                  onEditClick={() => onEditTask?.(row)}
+                  onDeleteClick={() => handleDelete(row)}
+                />
+              </Stack>
             ),
           },
         ]
@@ -134,6 +277,7 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
         <Chip
           label={row.type_name || '-'}
           color={TYPE_COLORS[row.type_name || ''] || 'default'}
+          size="small"
         />
       ),
     },
@@ -242,20 +386,192 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
   ];
 
   return (
+    <>
+      <DataTableV2
+        rows={normalizedTasks}
+        masterColumns={masterColumns}
+        uniqueRowKeyName="_rowId"
+        isDataLoading={isLoading}
+        paginationList={[10, 25, 50]}
+        expandableRows={showSubtaskExpansion}
+        expandedRowIds={expandedRowIds}
+        onExpandToggle={handleExpandToggle}
+        renderExpandedContent={showSubtaskExpansion ? renderExpandedContent : undefined}
+        tableCommandBarProps={{
+          leftItems: {},
+          rightItems: {},
+          preDefinedPlugins: {
+            refresh: onRefresh ? { onClick: onRefresh } : undefined,
+          },
+        }}
+      />
+
+      <Drawer
+        anchor="right"
+        open={detailsDrawerOpen}
+        onClose={handleCloseDrawer}
+        PaperProps={{
+          sx: {
+            width: { xs: '100%', sm: 450, md: 500 },
+          },
+        }}
+      >
+        {selectedTask && (
+          <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Box
+              sx={{
+                p: 2,
+                borderBottom: 1,
+                borderColor: 'divider',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                {selectedTask.parent_task_uuid ? 'Sub-Task Details' : 'Task Details'}
+              </Typography>
+              <IconButton onClick={handleCloseDrawer} size="small">
+                <CloseIcon />
+              </IconButton>
+            </Box>
+            <Box sx={{ p: 2, overflowY: 'auto', flex: 1 }}>
+              <WorkPackageDetailsContent
+                workPackage={selectedTask}
+                projectId={selectedTask.project_uuid || projectUuid}
+                onClose={handleCloseDrawer}
+                onWorkPackageUpdated={() => {
+                  onRefresh?.();
+                }}
+              />
+            </Box>
+          </Box>
+        )}
+      </Drawer>
+    </>
+  );
+};
+
+interface EmbeddedSubtasksTableProps {
+  subtasks: WorkPackage[];
+  projectUuid: string;
+  onRefresh?: () => void;
+  onViewDetails: (subtask: WorkPackage, event: React.MouseEvent) => void;
+}
+
+const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
+  subtasks,
+  projectUuid,
+  onRefresh,
+  onViewDetails,
+}) => {
+  const normalizedSubtasks = subtasks.map(subtask => ({
+    ...subtask,
+    _rowId: getRowId(subtask),
+  }));
+
+  const handleDelete = async (subtask: WorkPackage) => {
+    if (window.confirm('Are you sure you want to delete this sub-task?')) {
+      try {
+        await openProjectService.deleteWorkPackage(subtask.id.toString());
+        onRefresh?.();
+      } catch (err) {
+        console.error('Error deleting subtask:', err);
+        alert('Failed to delete sub-task');
+      }
+    }
+  };
+
+  const masterColumns: IDataTableV2MasterColumn[] = [
+    {
+      key: 'actions',
+      headerName: 'Actions',
+      fieldName: '',
+      width: '80px',
+      renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+      onRowCellRender: (value: any, row: WorkPackage) => (
+        <Stack direction="row" spacing={0.5} alignItems="center">
+          <IconButton
+            size="small"
+            onClick={(e) => onViewDetails(row, e)}
+            sx={{ color: 'primary.main' }}
+            title="View Details"
+          >
+            <ViewIcon fontSize="small" />
+          </IconButton>
+          <IconButton
+            size="small"
+            onClick={() => handleDelete(row)}
+            sx={{ color: 'error.main' }}
+            title="Delete"
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Stack>
+      ),
+    },
+    {
+      key: 'id',
+      headerName: 'ID',
+      fieldName: 'id',
+      width: '60px',
+      renderType: DataTableV2RowRenderType.TEXT,
+      onRowCellRender: (value, row: WorkPackage) => `#${row.id}`,
+    },
+    {
+      key: 'subject',
+      headerName: 'Subject',
+      fieldName: 'subject',
+      renderType: DataTableV2RowRenderType.TEXT,
+    },
+    {
+      key: 'status_name',
+      headerName: 'Status',
+      fieldName: 'status_name',
+      width: '100px',
+      renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+      onRowCellRender: (value, row: WorkPackage) => (
+        <WorkpackageStatusPopover
+          statusId={row.status_id}
+          statusName={row.status_name || 'Unknown'}
+          wpIdentifier={row.wp_uuid || row.id}
+          onSuccess={onRefresh}
+        />
+      ),
+    },
+    {
+      key: 'priority_name',
+      headerName: 'Priority',
+      fieldName: 'priority_name',
+      width: '90px',
+      renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+      onRowCellRender: (value, row: WorkPackage) => (
+        <WorkpackagePriorityPopover
+          priorityId={row.priority_id}
+          priorityName={row.priority_name || 'Normal'}
+          priorityColor={row.priority_color}
+          wpIdentifier={row.wp_uuid || row.id}
+          onSuccess={onRefresh}
+        />
+      ),
+    },
+    {
+      key: 'due_date',
+      headerName: 'Due Date',
+      fieldName: 'due_date',
+      width: '90px',
+      renderType: DataTableV2RowRenderType.TEXT,
+      onRowCellRender: (value, row: WorkPackage) =>
+        row.due_date ? formatDate(row.due_date) : '-',
+    },
+  ];
+
+  return (
     <DataTableV2
-      rows={tasks}
+      rows={normalizedSubtasks}
       masterColumns={masterColumns}
-      uniqueRowKeyName="wp_uuid"
-      isDataLoading={isLoading}
-      onRowClick={handleRowClick}
-      paginationList={[10, 25, 50]}
-      tableCommandBarProps={{
-        leftItems: {},
-        rightItems: {},
-        preDefinedPlugins: {
-          refresh: onRefresh ? { onClick: onRefresh } : undefined,
-        },
-      }}
+      uniqueRowKeyName="_rowId"
+      paginationList={[10, 25]}
     />
   );
 };

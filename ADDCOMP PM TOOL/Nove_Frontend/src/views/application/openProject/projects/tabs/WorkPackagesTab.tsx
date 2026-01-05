@@ -19,6 +19,7 @@ import {
   FilterAltOff as FilterAltOffIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
+  Visibility as ViewIcon,
 } from '@mui/icons-material';
 import { IconButton } from '@mui/material';
 import { WorkPackageDialog } from '../dialogs/WorkPackageDialog';
@@ -450,20 +451,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
     setOtherCustomStateProperties(key, value);
   };
 
-  const handleRowClick = (row: any) => {
-    const workPackage = workPackages.find((wp) => wp.id === row.id);
-    if (workPackage) {
-      const projectUuid = isGlobalView ? workPackage.project_uuid : project?.project_uuid;
-      if (!projectUuid) return;
-      navigate(
-        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-          projectUuid,
-          workPackage.id.toString()
-        )
-      );
-    }
-  };
-
   const handleCreateClick = () => {
     setSelectedWorkPackage(null);
     setDialogOpen(true);
@@ -639,7 +626,6 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       },
     },
     rows: workPackages,
-    onRowClick: handleRowClick,
     masterColumns: [
       {
         key: 'actions',
@@ -649,125 +635,94 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
         onRowCellRender: (value, row: WorkPackage) => {
           return (
-            <StandardTableActions
-              onEditClick={
-                isGlobalView
-                  ? undefined
-                  : () => {
-                      setSelectedWorkPackage(row);
-                      setDialogOpen(true);
-                    }
-              }
-              more={{
-                menuItems: [
-                  {
-                    icon: 'mdi:eye-outline',
-                    label: 'Open details view',
-                    onClick: () => {
-                      console.log('👁️ [DETAILS VIEW] Opening split view for work package:', {
-                        wpId: row.id,
-                        subject: row.subject,
-                        currentViewState: viewState,
-                      });
-
-                      setViewState({
-                        selectedId: row.id,
-                        viewMode: 'split',
-                      });
-
-                      console.log('✅ [DETAILS VIEW] View state updated');
-                    },
-                  },
-                  {
-                    icon: 'mdi:fullscreen',
-                    label: 'Open fullscreen view',
-                    onClick: () => {
-                      const projectUuid = project?.project_uuid;
-                      const wpId = row.id.toString();
-                      console.log('🚀 [FULLSCREEN] Attempting navigation:', {
-                        projectUuid,
-                        wpId,
-                        hasProjectUuid: !!projectUuid,
-                      });
-
-                      if (!projectUuid) {
-                        console.error('❌ [FULLSCREEN] Missing project UUID!');
-                        alert('Cannot navigate: Project UUID is missing');
-                        return;
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <Tooltip title="View Details">
+                <IconButton
+                  size="small"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setViewState({
+                      selectedId: row.id,
+                      viewMode: 'split',
+                    });
+                  }}
+                  sx={{ color: 'primary.main' }}
+                >
+                  <ViewIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <StandardTableActions
+                onEditClick={
+                  isGlobalView
+                    ? undefined
+                    : () => {
+                        setSelectedWorkPackage(row);
+                        setDialogOpen(true);
                       }
-
-                      const targetRoute =
-                        main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                          projectUuid,
-                          wpId
-                        );
-
-                      console.log('🎯 [FULLSCREEN] Generated route:', targetRoute);
-                      console.log('🧭 [FULLSCREEN] Navigating to:', targetRoute);
-
-                      navigate(targetRoute);
-                    },
-                  },
-                  {
-                    icon: 'mdi:link-variant',
-                    label: 'Copy link to clipboard',
-                    onClick: () => {
-                      const projectUuid = isGlobalView ? row.project_uuid : project?.project_uuid;
-                      if (!projectUuid) {
-                        alert('Cannot copy link: Project UUID is missing');
-                        return;
-                      }
-                      const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
-                        projectUuid,
-                        row.id.toString()
-                      )}`;
-                      navigator.clipboard.writeText(url);
-                    },
-                  },
-                  ...(!isGlobalView
-                    ? [
-                        {
-                          icon: 'mdi:content-copy',
-                          label: 'Duplicate',
-                          onClick: async () => {
-                            const projectUuid = project?.project_uuid;
-                            if (!projectUuid) return;
-                            try {
-                              await openProjectService.createWorkPackage(projectUuid, {
-                                subject: `${row.subject} (Copy)`,
-                                description: row.description,
-                                type_id: row.type_id,
-                                status_id: row.status_id,
-                                priority_id: row.priority_id,
-                                assigned_to_uuid: row.assigned_to_uuid,
-                                start_date: row.start_date,
-                                due_date: row.due_date,
-                                estimated_hours: row.estimated_hours,
-                                done_ratio: 0,
-                              });
-                              fetchWorkPackages();
-                            } catch (err: any) {
-                              console.error('Error duplicating work package:', err);
-                              alert('Failed to duplicate task');
-                            }
-                          },
-                        },
-                      ]
-                    : []),
-                ],
-              }}
-              onDeleteClick={async () => {
-                if (window.confirm('Are you sure you want to delete this task?')) {
-                  try {
-                    await openProjectService.deleteWorkPackage(row.id.toString());
-                    fetchWorkPackages();
-                  } catch (err: any) {
-                    console.error('Error deleting work package:', err);
-                    alert('Failed to delete task');
-                  }
                 }
-              }}
-            />
+                more={{
+                  menuItems: [
+                    {
+                      icon: 'mdi:link-variant',
+                      label: 'Copy link to clipboard',
+                      onClick: () => {
+                        const projectUuid = isGlobalView ? row.project_uuid : project?.project_uuid;
+                        if (!projectUuid) {
+                          alert('Cannot copy link: Project UUID is missing');
+                          return;
+                        }
+                        const url = `${window.location.origin}${main_app_routes.app.openProjects.projectDetail.workPackageDetail(
+                          projectUuid,
+                          row.id.toString()
+                        )}`;
+                        navigator.clipboard.writeText(url);
+                      },
+                    },
+                    ...(!isGlobalView
+                      ? [
+                          {
+                            icon: 'mdi:content-copy',
+                            label: 'Duplicate',
+                            onClick: async () => {
+                              const projectUuid = project?.project_uuid;
+                              if (!projectUuid) return;
+                              try {
+                                await openProjectService.createWorkPackage(projectUuid, {
+                                  subject: `${row.subject} (Copy)`,
+                                  description: row.description,
+                                  type_id: row.type_id,
+                                  status_id: row.status_id,
+                                  priority_id: row.priority_id,
+                                  assigned_to_uuid: row.assigned_to_uuid,
+                                  start_date: row.start_date,
+                                  due_date: row.due_date,
+                                  estimated_hours: row.estimated_hours,
+                                  done_ratio: 0,
+                                });
+                                fetchWorkPackages();
+                              } catch (err: any) {
+                                console.error('Error duplicating work package:', err);
+                                alert('Failed to duplicate task');
+                              }
+                            },
+                          },
+                        ]
+                      : []),
+                  ],
+                }}
+                onDeleteClick={async () => {
+                  if (window.confirm('Are you sure you want to delete this task?')) {
+                    try {
+                      await openProjectService.deleteWorkPackage(row.id.toString());
+                      fetchWorkPackages();
+                    } catch (err: any) {
+                      console.error('Error deleting work package:', err);
+                      alert('Failed to delete task');
+                    }
+                  }
+                }}
+              />
+            </Stack>
           );
         },
       },
