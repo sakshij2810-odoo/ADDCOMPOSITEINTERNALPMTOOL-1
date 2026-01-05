@@ -162,7 +162,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
 
-  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
   const [menuRow, setMenuRow] = useState<WorkPackage | null>(null);
 
   const isMountedRef = useRef(true);
@@ -484,12 +484,16 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, row: WorkPackage) => {
     event.stopPropagation();
-    setMenuAnchor(event.currentTarget);
+    event.preventDefault();
+    setMenuPosition({
+      top: event.clientY,
+      left: event.clientX,
+    });
     setMenuRow(row);
   };
 
   const handleMenuClose = () => {
-    setMenuAnchor(null);
+    setMenuPosition(null);
     setMenuRow(null);
   };
 
@@ -920,11 +924,10 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
       />
 
       <Menu
-        anchorEl={menuAnchor}
-        open={Boolean(menuAnchor)}
+        open={Boolean(menuPosition)}
         onClose={handleMenuClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        anchorReference="anchorPosition"
+        anchorPosition={menuPosition ? { top: menuPosition.top, left: menuPosition.left } : undefined}
         slotProps={{
           paper: {
             sx: { minWidth: 160 }
