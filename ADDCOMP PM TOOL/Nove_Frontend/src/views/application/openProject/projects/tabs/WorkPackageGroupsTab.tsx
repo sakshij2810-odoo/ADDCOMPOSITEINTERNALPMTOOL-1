@@ -22,6 +22,7 @@ import {
   Edit as EditIcon,
   Delete as DeleteIcon,
   Visibility as ViewIcon,
+  Share as ShareIcon,
 } from '@mui/icons-material';
 import { DataTableV2 } from 'src/mui-components/TableV2/DataTableV2';
 import { useTableV2State } from 'src/mui-components/TableV2/hooks/useTableV2State';
@@ -37,6 +38,7 @@ import { formatDate } from 'src/helpers';
 import { EmbeddedTasksTable } from '../components/EmbeddedTasksTable';
 import { DeleteWorkPackageGroupConfirmation } from '../components/DeleteWorkPackageGroupConfirmation';
 import { WorkPackageGroupDrawer } from '../drawer/WorkPackageGroupDrawer';
+import { ShareResourceDialog } from 'src/components/client-portal';
 
 interface WorkPackageGroupsTabProps {
   project?: Project;
@@ -83,6 +85,11 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const [selectedGroupForDetails, setSelectedGroupForDetails] = useState<WorkPackageGroup | null>(null);
   const [subTaskDialogOpen, setSubTaskDialogOpen] = useState(false);
   const [parentTaskForSubTask, setParentTaskForSubTask] = useState<WorkPackage | null>(null);
+
+  // Share dialog state
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareResourceUuid, setShareResourceUuid] = useState<string>('');
+  const [shareResourceName, setShareResourceName] = useState<string>('');
 
   const {
     state,
@@ -224,6 +231,15 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
     if (menuRow) {
       setSelectedGroupForDetails(menuRow);
       setDetailsDrawerOpen(true);
+    }
+    handleMenuClose();
+  };
+
+  const handleMenuShare = () => {
+    if (menuRow) {
+      setShareResourceUuid(menuRow.work_package_group_uuid);
+      setShareResourceName(menuRow.name);
+      setShareDialogOpen(true);
     }
     handleMenuClose();
   };
@@ -534,6 +550,12 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           </ListItemIcon>
           <ListItemText>View Details</ListItemText>
         </MenuItem>
+        <MenuItem onClick={handleMenuShare}>
+          <ListItemIcon>
+            <ShareIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Share with Client</ListItemText>
+        </MenuItem>
         <MenuItem onClick={handleMenuEdit}>
           <ListItemIcon>
             <EditIcon fontSize="small" />
@@ -585,6 +607,14 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           parentTaskUuid={parentTaskForSubTask.wp_uuid}
         />
       )}
+
+      <ShareResourceDialog
+        open={shareDialogOpen}
+        onClose={() => setShareDialogOpen(false)}
+        resourceType="work_package"
+        resourceUuid={shareResourceUuid}
+        resourceName={shareResourceName}
+      />
     </Box>
   );
 };
