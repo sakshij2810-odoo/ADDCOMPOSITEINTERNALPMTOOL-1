@@ -603,29 +603,65 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                 </Grid>
               )}
 
-              {!isGlobalView && project && (
+              {(!isGlobalView && project) || (parentTaskUuid && parentTaskName) || parentWorkPackageName ? (
                 <Grid item xs={12}>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                    Project: <strong>{project.name}</strong>
-                  </Typography>
+                  <Box sx={{ 
+                    display: 'flex', 
+                    flexWrap: 'wrap', 
+                    gap: 1, 
+                    mb: 0.5,
+                    p: 1,
+                    bgcolor: 'action.hover',
+                    borderRadius: 1,
+                  }}>
+                    {!isGlobalView && project && (
+                      <Typography variant="caption" sx={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center',
+                        bgcolor: 'background.paper',
+                        px: 1,
+                        py: 0.5,
+                        borderRadius: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                      }}>
+                        <Box component="span" sx={{ color: 'text.secondary', mr: 0.5 }}>Project:</Box>
+                        <Box component="span" sx={{ fontWeight: 600 }}>{project.name}</Box>
+                      </Typography>
+                    )}
+                    {parentWorkPackageName && (
+                      <Typography variant="caption" sx={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center',
+                        bgcolor: 'background.paper',
+                        px: 1,
+                        py: 0.5,
+                        borderRadius: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                      }}>
+                        <Box component="span" sx={{ color: 'text.secondary', mr: 0.5 }}>WP:</Box>
+                        <Box component="span" sx={{ fontWeight: 600 }}>{parentWorkPackageName}</Box>
+                      </Typography>
+                    )}
+                    {parentTaskUuid && parentTaskName && (
+                      <Typography variant="caption" sx={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center',
+                        bgcolor: 'background.paper',
+                        px: 1,
+                        py: 0.5,
+                        borderRadius: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                      }}>
+                        <Box component="span" sx={{ color: 'text.secondary', mr: 0.5 }}>Task:</Box>
+                        <Box component="span" sx={{ fontWeight: 600 }}>{parentTaskName}</Box>
+                      </Typography>
+                    )}
+                  </Box>
                 </Grid>
-              )}
-
-              {parentTaskUuid && parentTaskName && (
-                <Grid item xs={12}>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                    Task: <strong>{parentTaskName}</strong>
-                  </Typography>
-                </Grid>
-              )}
-
-              {parentWorkPackageName && (
-                <Grid item xs={12}>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                    Work Package: <strong>{parentWorkPackageName}</strong>
-                  </Typography>
-                </Grid>
-              )}
+              ) : null}
 
               {workPackageGroup ? (
                 <Grid item xs={12}>
@@ -647,7 +683,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                     </Typography>
                   </Box>
                 </Grid>
-              ) : (selectedProject?.project_uuid || project?.project_uuid) && (
+              ) : !parentWorkPackageName && (selectedProject?.project_uuid || project?.project_uuid) && (
                 <Grid item xs={12}>
                   <WorkPackageGroupAutocomplete
                     projectUuid={selectedProject?.project_uuid || project?.project_uuid || ''}
