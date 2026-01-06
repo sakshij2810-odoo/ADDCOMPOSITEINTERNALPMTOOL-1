@@ -605,6 +605,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           }}
           project={project || { project_uuid: parentTaskForSubTask.project_uuid } as Project}
           parentTaskUuid={parentTaskForSubTask.wp_uuid}
+          parentTaskName={parentTaskForSubTask.subject}
         />
       )}
 

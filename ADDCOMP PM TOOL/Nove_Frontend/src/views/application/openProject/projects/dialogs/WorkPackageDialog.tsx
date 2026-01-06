@@ -35,6 +35,7 @@ interface WorkPackageDialogProps {
   availableProjects?: Project[];
   projectUuid?: string; // For creating task in specific project
   parentTaskUuid?: string; // For creating sub-tasks
+  parentTaskName?: string; // Name of the parent task (for sub-task creation display)
 }
 
 const EMPTY_PROJECTS: Project[] = [];
@@ -50,6 +51,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   availableProjects,
   projectUuid,
   parentTaskUuid,
+  parentTaskName,
 }) => {
   const { user } = useAuthContext();
   const isEditMode = Boolean(workPackage);
@@ -603,6 +605,14 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                 <Grid item xs={12}>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                     Project: <strong>{project.name}</strong>
+                  </Typography>
+                </Grid>
+              )}
+
+              {parentTaskUuid && parentTaskName && (
+                <Grid item xs={12}>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    Task: <strong>{parentTaskName}</strong>
                   </Typography>
                 </Grid>
               )}
