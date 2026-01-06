@@ -35,6 +35,7 @@ import { WorkpackageStatusPopover } from 'src/mui-components/ActiveInActiveStatu
 import { WorkpackagePriorityPopover } from 'src/mui-components/ActiveInActiveStatus/WorkpackagePriorityPopover';
 import { WorkpackageAssigneePopover } from 'src/mui-components/ActiveInActiveStatus/WorkpackageAssigneePopover';
 import { WorkPackageDetailsContent } from '../../components/WorkPackageDetailsContent';
+import { DeleteTaskConfirmation } from './DeleteTaskConfirmation';
 import { getEmployeePhoto } from 'src/utils/get-employee-photo';
 import { formatDate } from 'src/helpers';
 import { varAlpha } from 'src/theme/styles';
@@ -114,6 +115,8 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
   const [loadingSubtasks, setLoadingSubtasks] = useState<Record<string, boolean>>({});
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [menuRow, setMenuRow] = useState<WorkPackage | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [taskToDelete, setTaskToDelete] = useState<WorkPackage | null>(null);
 
   const normalizedTasks = tasks.map(task => ({
     ...task,
@@ -135,18 +138,24 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
     setSelectedTask(null);
   };
 
-  const handleDelete = async (task: WorkPackage) => {
+  const handleDelete = (task: WorkPackage) => {
     if (onDeleteTask) {
       onDeleteTask(task);
-    } else if (window.confirm('Are you sure you want to delete this task?')) {
-      try {
-        await openProjectService.deleteWorkPackage(task.id.toString());
-        onRefresh?.();
-      } catch (err) {
-        console.error('Error deleting task:', err);
-        alert('Failed to delete task');
-      }
+    } else {
+      setTaskToDelete(task);
+      setDeleteDialogOpen(true);
     }
+  };
+
+  const handleDeleteDialogClose = () => {
+    setDeleteDialogOpen(false);
+    setTaskToDelete(null);
+  };
+
+  const handleDeleteSuccess = () => {
+    setDeleteDialogOpen(false);
+    setTaskToDelete(null);
+    onRefresh?.();
   };
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, row: WorkPackage) => {
@@ -561,6 +570,13 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
           <ListItemText>Delete</ListItemText>
         </MenuItem>
       </Menu>
+
+      <DeleteTaskConfirmation
+        open={deleteDialogOpen}
+        onClose={handleDeleteDialogClose}
+        task={taskToDelete}
+        onSuccess={handleDeleteSuccess}
+      />
     </>
   );
 };
@@ -580,22 +596,28 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
 }) => {
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [menuRow, setMenuRow] = useState<WorkPackage | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [subtaskToDelete, setSubtaskToDelete] = useState<WorkPackage | null>(null);
 
   const normalizedSubtasks = subtasks.map(subtask => ({
     ...subtask,
     _rowId: getRowId(subtask),
   }));
 
-  const handleDelete = async (subtask: WorkPackage) => {
-    if (window.confirm('Are you sure you want to delete this sub-task?')) {
-      try {
-        await openProjectService.deleteWorkPackage(subtask.id.toString());
-        onRefresh?.();
-      } catch (err) {
-        console.error('Error deleting subtask:', err);
-        alert('Failed to delete sub-task');
-      }
-    }
+  const handleDelete = (subtask: WorkPackage) => {
+    setSubtaskToDelete(subtask);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteDialogClose = () => {
+    setDeleteDialogOpen(false);
+    setSubtaskToDelete(null);
+  };
+
+  const handleDeleteSuccess = () => {
+    setDeleteDialogOpen(false);
+    setSubtaskToDelete(null);
+    onRefresh?.();
   };
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, row: WorkPackage) => {
@@ -726,6 +748,13 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
           <ListItemText>Delete</ListItemText>
         </MenuItem>
       </Menu>
+
+      <DeleteTaskConfirmation
+        open={deleteDialogOpen}
+        onClose={handleDeleteDialogClose}
+        task={subtaskToDelete}
+        onSuccess={handleDeleteSuccess}
+      />
     </>
   );
 };
