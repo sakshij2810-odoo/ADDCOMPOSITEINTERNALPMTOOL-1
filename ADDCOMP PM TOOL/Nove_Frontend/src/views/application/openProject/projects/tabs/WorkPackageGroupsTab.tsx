@@ -85,6 +85,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
   const [selectedGroupForDetails, setSelectedGroupForDetails] = useState<WorkPackageGroup | null>(null);
   const [subTaskDialogOpen, setSubTaskDialogOpen] = useState(false);
   const [parentTaskForSubTask, setParentTaskForSubTask] = useState<WorkPackage | null>(null);
+  const [parentWorkPackageName, setParentWorkPackageName] = useState<string>('');
 
   // Share dialog state
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -309,6 +310,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
             compact={true}
             onAddSubTask={(parentTask) => {
               setParentTaskForSubTask(parentTask);
+              setParentWorkPackageName(group.name);
               setSubTaskDialogOpen(true);
             }}
           />
@@ -606,6 +608,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
           project={project || { project_uuid: parentTaskForSubTask.project_uuid } as Project}
           parentTaskUuid={parentTaskForSubTask.wp_uuid}
           parentTaskName={parentTaskForSubTask.subject}
+          parentWorkPackageName={parentWorkPackageName}
         />
       )}
 

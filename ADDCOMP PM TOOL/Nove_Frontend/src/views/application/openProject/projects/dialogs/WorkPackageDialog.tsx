@@ -36,6 +36,7 @@ interface WorkPackageDialogProps {
   projectUuid?: string; // For creating task in specific project
   parentTaskUuid?: string; // For creating sub-tasks
   parentTaskName?: string; // Name of the parent task (for sub-task creation display)
+  parentWorkPackageName?: string; // Name of the parent work package (for sub-task creation display)
 }
 
 const EMPTY_PROJECTS: Project[] = [];
@@ -52,6 +53,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
   projectUuid,
   parentTaskUuid,
   parentTaskName,
+  parentWorkPackageName,
 }) => {
   const { user } = useAuthContext();
   const isEditMode = Boolean(workPackage);
@@ -617,6 +619,14 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
                 </Grid>
               )}
 
+              {parentWorkPackageName && (
+                <Grid item xs={12}>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                    Work Package: <strong>{parentWorkPackageName}</strong>
+                  </Typography>
+                </Grid>
+              )}
+
               {workPackageGroup ? (
                 <Grid item xs={12}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
@@ -651,7 +661,7 @@ export const WorkPackageDialog: React.FC<WorkPackageDialogProps> = ({
               <Grid item xs={12}>
                 <MuiFormFields.MuiTextField
                   name="subject"
-                  label="Subject *"
+                  label="Name *"
                   value={formData.subject}
                   onChange={(e) => handleChange('subject', e.target.value)}
                   error={!formData.subject && error ? 'Subject is required' : undefined}
