@@ -129,42 +129,11 @@ export const appNavbarMenuData: INavbarMenu[] = [
   {
     subheader: 'Project Management',
     items: [
-      // {
-      //   title: 'My Time Tracking',
-      //   path: main_app_routes.app.openProjects.timeTracking,
-      //   icon: ICONS.projects,
-      //   modules: [MODULE_KEYS.MY_TIME_TRACKING],
-      //   allowFullAccess: true,
-      // },
       {
-        title: 'List View',
+        title: 'Projects',
         path: main_app_routes.app.openProjects.projects.AllProjects,
         icon: ICONS.order,
         modules: [MODULE_KEYS.OPENPROJECT_PROJECTS],
-        allowFullAccess: true,
-      },
-
-      {
-        title: 'Gantt View',
-        icon: ICONS.analytics,
-        path: main_app_routes.app.openProjects.gantt.AllOpen,
-        modules: [MODULE_KEYS.OPENPROJECT_GANTT],
-        allowFullAccess: true,
-      },
-
-      {
-        title: 'Tree View',
-        icon: ICONS.course,
-        path: main_app_routes.app.openProjects.mainTable.AllOpen,
-        modules: [MODULE_KEYS.OPENPROJECT_MAIN_TABLE],
-        allowFullAccess: true,
-      },
-
-      {
-        title: 'Kanban View',
-        icon: ICONS.kanban,
-        path: main_app_routes.app.openProjects.board,
-        modules: [MODULE_KEYS.OPENPROJECT_BOARDS],
         allowFullAccess: true,
       },
 
