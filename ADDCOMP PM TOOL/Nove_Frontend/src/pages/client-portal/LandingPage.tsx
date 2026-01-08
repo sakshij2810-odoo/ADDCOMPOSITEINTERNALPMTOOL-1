@@ -143,7 +143,7 @@ export default function ClientPortalLandingPage() {
                     <Icon icon="solar:users-group-rounded-bold-duotone" width={28} />
                   </Box>
                   <Typography variant="h6" sx={{ mb: 1 }}>
-                    Customer Portal
+                    Client Portal
                   </Typography>
                   <Typography
                     variant="body2"
