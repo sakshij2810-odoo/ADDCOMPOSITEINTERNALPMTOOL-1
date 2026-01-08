@@ -24,8 +24,6 @@ import {
   Archive as ArchiveIcon,
   Visibility as VisibilityIcon,
   Search as SearchIcon,
-  Star as StarIcon,
-  StarBorder as StarBorderIcon,
   Share as ShareIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
@@ -421,23 +419,6 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         onRowCellRender: (value, row: Project) => {
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 0.25 }}>
-              <Tooltip title={row.is_favourite ? 'Remove from favourites' : 'Add to favourites'}>
-                <IconButton
-                  size="small"
-                  disabled={togglingFavourite === row.project_uuid}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggleFavourite(row);
-                  }}
-                  sx={{ 
-                    color: row.is_favourite ? 'warning.main' : 'text.secondary',
-                    opacity: togglingFavourite === row.project_uuid ? 0.5 : 1,
-                    p: 0.5,
-                  }}
-                >
-                  {row.is_favourite ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
-                </IconButton>
-              </Tooltip>
               <StandardTableActions
                 status={'ACTIVE' as any}
                 onViewDetails={() => handleViewProject(row)}
@@ -479,23 +460,6 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
                 </Typography>
               )}
             </Box>
-          );
-        },
-      },
-      {
-        key: 'identifier',
-        headerName: 'Identifier',
-        fieldName: 'identifier',
-
-        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
-        onRowCellRender: (value, row: Project) => {
-          return (
-            <Chip
-              label={row.identifier || row.name}
-              size="small"
-              variant={row.identifier ? 'outlined' : 'filled'}
-              sx={!row.identifier ? { opacity: 0.6, fontStyle: 'italic' } : {}}
-            />
           );
         },
       },
