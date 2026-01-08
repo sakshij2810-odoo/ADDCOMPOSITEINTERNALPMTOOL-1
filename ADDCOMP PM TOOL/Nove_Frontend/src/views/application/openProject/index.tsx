@@ -329,7 +329,14 @@ export const openProjectRoutes = [
       </Suspense>
     ),
   },
-
+  {
+    path: main_app_routes.app.openProjects.projectDetail.files,
+    element: (
+      <Suspense fallback={<LoadingScreen />}>
+        <ProjectDetailsView />
+      </Suspense>
+    ),
+  },
   {
     path: main_app_routes.app.openProjects.projectDetail.meetings,
     element: (

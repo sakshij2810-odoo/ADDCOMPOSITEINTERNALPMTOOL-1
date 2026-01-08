@@ -131,7 +131,7 @@ export const main_app_routes = {
           `${ROOTS.MAIN}/openProjects/${projectUuid}/workpackages/${wpUuid}`,
         gantt: `${ROOTS.MAIN}/openProjects/:uuid/gantt`,
         board: `${ROOTS.MAIN}/openProjects/:uuid/board`,
-
+        files: `${ROOTS.MAIN}/openProjects/:uuid/files`,
         meetings: `${ROOTS.MAIN}/openProjects/:uuid/meetings`,
         news: `${ROOTS.MAIN}/openProjects/:uuid/news`,
         wiki: `${ROOTS.MAIN}/openProjects/:uuid/wiki`,
