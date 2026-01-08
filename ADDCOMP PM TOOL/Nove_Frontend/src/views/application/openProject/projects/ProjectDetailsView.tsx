@@ -285,7 +285,7 @@ export const ProjectDetailsView: React.FC<ProjectDetailsViewProps> = ({
           />
           <NavTab
             icon={<WorkPackageIcon />}
-            label="Work Package Groups"
+            label="Work Package"
             active={activeTab === 'workpackagegroups'}
             onClick={() => handleTabChange('workpackagegroups')}
           />

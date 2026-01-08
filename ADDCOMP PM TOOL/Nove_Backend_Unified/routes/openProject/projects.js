@@ -214,7 +214,9 @@ router.get('/:uuid', authenticateToken, async (req, res) => {
         u_assigned.last_name as assigned_to_last_name,
         u_assigned.email as assigned_to_email,
         u_assigned.photo as assigned_to_photo,
-        CONCAT(u_assigned.first_name, ' ', u_assigned.last_name) as assigned_to_name
+        CONCAT(u_assigned.first_name, ' ', u_assigned.last_name) as assigned_to_name,
+        (SELECT COUNT(*) FROM op_members m WHERE m.project_id = p.id) as members_count,
+        (SELECT COUNT(*) FROM op_work_packages wp WHERE wp.project_id = p.id AND wp.parent_task_uuid IS NULL) as work_packages_count
       FROM op_projects p
       LEFT JOIN op_projects parent ON p.parent_id = parent.id
       LEFT JOIN users u_created ON p.created_by_uuid = u_created.user_uuid
