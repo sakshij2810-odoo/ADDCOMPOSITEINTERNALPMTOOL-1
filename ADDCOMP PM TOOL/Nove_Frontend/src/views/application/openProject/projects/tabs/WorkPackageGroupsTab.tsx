@@ -429,7 +429,22 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
                       flexShrink: 0,
                     }}
                   />
-                  <Typography variant="body1" fontWeight={500}>
+                  <Typography
+                    variant="body1"
+                    fontWeight={500}
+                    sx={{
+                      cursor: 'pointer',
+                      '&:hover': {
+                        color: 'primary.main',
+                        textDecoration: 'underline',
+                      },
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedGroupForDetails(row);
+                      setDetailsDrawerOpen(true);
+                    }}
+                  >
                     {row.name}
                   </Typography>
                 </Box>

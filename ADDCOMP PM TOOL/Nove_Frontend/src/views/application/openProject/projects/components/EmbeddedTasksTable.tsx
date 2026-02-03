@@ -349,8 +349,26 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
       key: 'subject',
       headerName: 'Subject',
       fieldName: 'subject',
-      renderType: DataTableV2RowRenderType.TEXT,
-      onRowCellRender: (value, row: WorkPackage) => row.subject || '-',
+      renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+      onRowCellRender: (value, row: WorkPackage) => (
+        <Typography
+          variant="body2"
+          sx={{
+            cursor: 'pointer',
+            '&:hover': {
+              color: 'primary.main',
+              textDecoration: 'underline',
+            },
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedTask(row);
+            setDetailsDrawerOpen(true);
+          }}
+        >
+          {row.subject || '-'}
+        </Typography>
+      ),
     },
     {
       key: 'type_name',
@@ -675,7 +693,26 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
       key: 'subject',
       headerName: 'Subject',
       fieldName: 'subject',
-      renderType: DataTableV2RowRenderType.TEXT,
+      renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+      onRowCellRender: (value, row: WorkPackage) => (
+        <Typography
+          variant="body2"
+          sx={{
+            cursor: 'pointer',
+            '&:hover': {
+              color: 'primary.main',
+              textDecoration: 'underline',
+            },
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedTask(row);
+            setDetailsDrawerOpen(true);
+          }}
+        >
+          {row.subject || '-'}
+        </Typography>
+      ),
     },
     {
       key: 'status_name',

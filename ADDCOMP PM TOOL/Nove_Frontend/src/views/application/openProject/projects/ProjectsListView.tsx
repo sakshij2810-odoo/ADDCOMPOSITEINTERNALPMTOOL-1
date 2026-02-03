@@ -450,7 +450,21 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         onRowCellRender: (value, row: Project) => {
           return (
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+              <Typography
+                variant="subtitle2"
+                sx={{
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  '&:hover': {
+                    color: 'primary.main',
+                    textDecoration: 'underline',
+                  },
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/openProjects/${row.project_uuid}`);
+                }}
+              >
                 {row.name}
               </Typography>
               {row.description && (

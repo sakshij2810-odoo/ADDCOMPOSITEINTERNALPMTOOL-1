@@ -723,9 +723,28 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         key: 'subject',
         headerName: 'Subject',
         fieldName: 'subject',
-
-        renderType: DataTableV2RowRenderType.TEXT,
-        onRowCellRender: (value, row: WorkPackage) => row.subject || '-',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: WorkPackage) => (
+          <Typography
+            variant="body2"
+            sx={{
+              cursor: 'pointer',
+              '&:hover': {
+                color: 'primary.main',
+                textDecoration: 'underline',
+              },
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setViewState({
+                selectedId: row.id,
+                viewMode: 'split',
+              });
+            }}
+          >
+            {row.subject || '-'}
+          </Typography>
+        ),
       },
       {
         key: 'type_name',
