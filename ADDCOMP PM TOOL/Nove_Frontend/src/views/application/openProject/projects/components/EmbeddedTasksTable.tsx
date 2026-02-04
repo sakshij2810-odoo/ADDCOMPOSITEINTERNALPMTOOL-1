@@ -706,8 +706,7 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
           }}
           onClick={(e) => {
             e.stopPropagation();
-            setSelectedTask(row);
-            setDetailsDrawerOpen(true);
+            onViewDetails(row, e);
           }}
         >
           {row.subject || '-'}
