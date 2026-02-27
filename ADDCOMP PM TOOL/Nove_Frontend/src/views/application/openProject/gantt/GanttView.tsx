@@ -9,7 +9,7 @@ import { GanttTab } from '../projects/tabs/GanttTab';
 import { ProjectWiseView } from './views/ProjectWiseView';
 import { GanttViewSelector } from './components/GanttViewSelector';
 import { GanttViewMode } from './types';
-import { ViewSwitcher, HierarchySearchFilters } from 'src/components/openproject';
+import { ViewSwitcher, HierarchySearchFilters, ImportExportButton } from 'src/components/openproject';
 import { main_app_routes } from 'src/routes/paths';
 import axiosInstance from 'src/utils/axios';
 
@@ -75,8 +75,9 @@ export const GanttView: React.FC = () => {
               { name: 'Gantt Charts' },
             ]}
             action={
-              <Stack direction="row" spacing={2} alignItems="center">
+              <Stack direction="row" spacing={1} alignItems="center">
                 <ViewSwitcher currentView="gantt" />
+                <ImportExportButton />
                 <GanttViewSelector value={viewMode} onChange={setViewMode} />
               </Stack>
             }

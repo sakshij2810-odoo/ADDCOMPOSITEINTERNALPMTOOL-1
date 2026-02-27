@@ -19,9 +19,11 @@ const forumsRouter = require('./forums');
 const queriesRouter = require('./queries');
 const activitiesRouter = require('./activities');
 const attachmentsRouter = require('./attachments');
+const importExportRouter = require('./importExport');
 
 router.use('/projects', projectsRouter);
 router.use('/', workPackagesRouter);
+router.use('/', importExportRouter);
 router.use('/work-package-groups', workPackageGroupsRouter);
 router.use('/types', typesRouter);
 router.use('/statuses', statusesRouter);

@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFP-XS Project Plan Pro v7</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f26;
+            --bg-tertiary: #242b33;
+            --text-primary: #e7e9ea;
+            --text-secondary: #8b98a5;
+            --accent: #1d9bf0;
+            --accent-hover: #1a8cd8;
+            --success: #00ba7c;
+            --warning: #ffad1f;
+            --danger: #f4212e;
+            --border: #2f3336;
+            --baseline: #9333ea;
+            --subtask-bg: #161b22;
+            --dependency: #f59e0b;
+            --critical-path: #ef4444;
+            --selection: rgba(29, 155, 240, 0.2);
+        }
+        
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            min-height: 100vh;
+        }
+        
+        @media (max-width: 1200px) {
+            .layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+            .editor-panel {
+                max-height: 350px;
+            }
+        }
+        
+        /* Editor Panel */
+        .editor-panel {
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            overflow: hidden;
+        }
+        
+        /* Project Tabs */
+        .project-tabs {
+            display: flex;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        
+        .project-tab {
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: all 0.15s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .project-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+        
+        .project-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: var(--bg-secondary);
+        }
+        
+        .project-tab .close-tab {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+        
+        .project-tab:hover .close-tab { opacity: 0.6; }
+        .project-tab .close-tab:hover { opacity: 1; background: var(--danger); color: white; }
+        
+        .add-project-tab {
+            padding: 10px 14px;
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        .add-project-tab:hover { color: var(--success); }
+        
+        .editor-header {
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .editor-header h2 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .editor-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .editor-btn {
+            padding: 5px 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+        
+        .editor-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        .editor-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        .editor-btn.baseline {
+            border-color: var(--baseline);
+            color: var(--baseline);
+        }
+        
+        .editor-btn.baseline:hover, .editor-btn.baseline.active {
+            background: var(--baseline);
+            color: white;
+        }
+        
+        .editor-btn.export {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .editor-btn.export:hover {
+            background: var(--success);
+            color: white;
+        }
+        
+        .editor-btn.import {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+        
+        .editor-btn.import:hover {
+            background: var(--warning);
+            color: var(--bg-primary);
+        }
+        
+        .editor-btn.save-indicator {
+            color: var(--success);
+            border-color: var(--success);
+        }
+        
+        .syntax-help {
+            padding: 8px 12px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            font-size: 10px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        
+        .syntax-help code {
+            background: var(--bg-tertiary);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+        }
+        
+        #dataEditor {
+            flex: 1;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: none;
+            padding: 14px 16px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow: auto;
+            tab-size: 2;
+        }
+        
+        #dataEditor::selection {
+            background: var(--accent);
+            color: white;
+        }
+        
+        /* Preview Panel */
+        .preview-panel {
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--bg-primary);
+        }
+        
+        .error-banner {
+            background: rgba(244, 33, 46, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            display: none;
+        }
+        
+        .error-banner.show { display: block; }
+        
+        header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: translate(30%, -30%);
+        }
+        
+        header h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; position: relative; }
+        header p { opacity: 0.9; font-size: 0.8rem; position: relative; }
+        
+        .meta-info {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+        
+        .meta-item {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        
+        .today-banner {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+        
+        .today-date { color: var(--accent); font-weight: 600; }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+        
+        .stat-card h3 {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        
+        .stat-card .value { font-size: 1.2rem; font-weight: 700; }
+        .stat-card .value.progress { color: var(--accent); }
+        .stat-card .value.overdue { color: var(--danger); }
+        .stat-card .value.completed { color: var(--success); }
+        
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .filter-group label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .filter-select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 6px 10px;
+            color: var(--text-primary);
+            font-size: 11px;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        .filter-select:focus { border-color: var(--accent); }
+        
+        .search-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 6px 10px;
+            color: var(--text-primary);
+            font-size: 11px;
+            font-family: inherit;
+            width: 160px;
+            outline: none;
+        }
+        
+        .search-box:focus { border-color: var(--accent); }
+        .search-box::placeholder { color: var(--text-secondary); }
+        
+        /* Quick Add Button */
+        .quick-add-btn {
+            padding: 6px 12px;
+            background: var(--success);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+        
+        .quick-add-btn:hover {
+            background: #00a36c;
+            transform: translateY(-1px);
+        }
+        
+        /* Gantt Container */
+        .gantt-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        
+        .gantt-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-tertiary);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .gantt-toolbar h2 { 
+            font-size: 0.85rem; 
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .toolbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+        }
+        
+        .btn:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .btn-group {
+            display: flex;
+            background: var(--bg-primary);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        
+        .btn-group .btn {
+            border: none;
+            border-radius: 0;
+            padding: 6px 10px;
+        }
+        
+        .btn-group .btn.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-today {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-today:hover { background: #dc1d29; }
+        
+        .btn-collapse {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+        
+        .btn-collapse:hover {
+            background: var(--warning);
+            color: var(--bg-primary);
+        }
+        
+        .legend {
+            display: flex;
+            gap: 12px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-secondary);
+            flex-wrap: wrap;
+            font-size: 0.65rem;
+            align-items: center;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-secondary);
+        }
+        
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+        
+        .legend-line {
+            width: 20px;
+            height: 2px;
+            border-radius: 1px;
+        }
+        
+        .gantt-scroll-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 550px;
+            position: relative;
+        }
+        
+        .gantt-table {
+            border-collapse: collapse;
+            table-layout: fixed;
+            width: max-content;
+            min-width: 100%;
+        }
+        
+        .gantt-table th,
+        .gantt-table td {
+            border: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        
+        .gantt-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        
+        .task-cell {
+            width: 320px;
+            min-width: 320px;
+            padding: 8px 12px;
+            background: var(--bg-secondary);
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+        
+        .task-cell-header {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        
+        .task-row.subtask .task-cell {
+            background: var(--subtask-bg);
+        }
+        
+        .task-row.collapsed {
+            display: none;
+        }
+        
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .task-indent {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .indent-spacer {
+            width: 16px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--border);
+            font-size: 10px;
+        }
+        
+        .expand-btn {
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+        
+        .expand-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .expand-btn.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .task-color {
+            width: 4px;
+            height: 32px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        
+        .task-details { flex: 1; min-width: 0; }
+        
+        .task-name {
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+        }
+        
+        .task-name:hover { color: var(--accent); }
+        .task-name.completed { text-decoration: line-through; opacity: 0.5; }
+        
+        .task-row.subtask .task-name {
+            font-weight: 500;
+            font-size: 0.7rem;
+        }
+        
+        .task-row.parent .task-name {
+            font-weight: 700;
+        }
+        
+        .task-meta {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+        }
+        
+        .subtask-count {
+            background: var(--accent);
+            color: white;
+            padding: 1px 5px;
+            border-radius: 8px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+        
+        .dependency-badge {
+            background: var(--dependency);
+            color: white;
+            padding: 1px 5px;
+            border-radius: 8px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+        
+        .task-note-indicator {
+            font-size: 10px;
+            cursor: pointer;
+        }
+        
+        .task-progress {
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 2px 5px;
+            border-radius: 3px;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        
+        .task-progress:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .task-progress.complete {
+            background: rgba(0, 186, 124, 0.2);
+            color: var(--success);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .status-dot.completed { background: var(--success); }
+        .status-dot.in-progress { background: var(--warning); }
+        .status-dot.pending { background: var(--text-secondary); }
+        .status-dot.overdue { background: var(--danger); animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .week-header {
+            background: var(--bg-tertiary);
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 6px 4px;
+        }
+        
+        .week-header.current {
+            background: rgba(244, 33, 46, 0.1);
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .timeline-cell {
+            padding: 0;
+            height: 44px;
+            position: relative;
+            background: var(--bg-secondary);
+        }
+        
+        .task-row.subtask .timeline-cell {
+            background: var(--subtask-bg);
+            height: 38px;
+        }
+        
+        .task-row.parent .timeline-cell {
+            height: 48px;
+        }
+        
+        .bar-container {
+            position: absolute;
+            top: 6px;
+            bottom: 6px;
+            left: 0;
+            right: 0;
+        }
+        
+        .gantt-bar {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            border-radius: 5px;
+            cursor: grab;
+            transition: filter 0.15s, box-shadow 0.15s;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .gantt-bar:hover {
+            filter: brightness(1.15);
+            z-index: 6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        
+        .gantt-bar.dragging {
+            cursor: grabbing;
+            z-index: 100;
+            opacity: 0.9;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        
+        .gantt-bar.resizing {
+            cursor: ew-resize;
+        }
+        
+        .gantt-bar.completed { opacity: 0.5; }
+        
+        .gantt-bar.parent-bar {
+            height: 60%;
+            top: 20%;
+            border-radius: 3px;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 3px,
+                rgba(255,255,255,0.1) 3px,
+                rgba(255,255,255,0.1) 6px
+            );
+        }
+        
+        .gantt-bar.subtask-bar {
+            height: 70%;
+            top: 15%;
+        }
+        
+        .gantt-bar-progress {
+            height: 100%;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px 0 0 5px;
+            transition: width 0.3s;
+        }
+        
+        .gantt-bar-label {
+            position: absolute;
+            left: 6px;
+            right: 6px;
+            font-size: 0.55rem;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Resize handles */
+        .resize-handle {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            cursor: ew-resize;
+            z-index: 5;
+        }
+        
+        .resize-handle.left { left: 0; }
+        .resize-handle.right { right: 0; }
+        
+        .resize-handle:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        /* Baseline bar */
+        .baseline-bar {
+            position: absolute;
+            height: 4px;
+            bottom: 0;
+            background: var(--baseline);
+            border-radius: 2px;
+            opacity: 0.7;
+        }
+        
+        /* Dependency arrow */
+        .dependency-line {
+            position: absolute;
+            pointer-events: none;
+            z-index: 4;
+        }
+        
+        .today-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--danger);
+            z-index: 15;
+            box-shadow: 0 0 8px rgba(244, 33, 46, 0.5);
+        }
+        
+        .today-marker::before {
+            content: '▼';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--danger);
+            font-size: 9px;
+        }
+        
+        /* Task Details Panel */
+        .task-detail-panel {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .task-detail-panel.open { right: 0; }
+        
+        .task-detail-header {
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .task-detail-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .task-detail-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .task-detail-close:hover { color: var(--danger); }
+        
+        .task-detail-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .task-detail-field {
+            margin-bottom: 16px;
+        }
+        
+        .task-detail-field label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .task-detail-field .value {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        
+        .task-detail-field input,
+        .task-detail-field select,
+        .task-detail-field textarea {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+        
+        .task-detail-field textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .task-detail-field input:focus,
+        .task-detail-field select:focus,
+        .task-detail-field textarea:focus { border-color: var(--accent); }
+        
+        .task-detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .task-detail-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .task-detail-actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+        
+        .task-detail-actions .save-btn {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .task-detail-actions .save-btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .task-detail-actions .cancel-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+        
+        .task-detail-actions .cancel-btn:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+        
+        .subtask-list {
+            margin-top: 8px;
+        }
+        
+        .subtask-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+        
+        .subtask-item .status-dot {
+            width: 6px;
+            height: 6px;
+        }
+        
+        /* Sections */
+        .section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .section h2 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+        }
+        
+        .team-member {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+        
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+        
+        .team-member-info h4 { font-size: 0.8rem; font-weight: 600; }
+        .team-member-info p { font-size: 0.65rem; color: var(--text-secondary); }
+        
+        .milestone-list { display: flex; flex-direction: column; gap: 8px; }
+        
+        .milestone {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+        
+        .milestone.completed { border-color: var(--success); }
+        .milestone.upcoming { border-color: var(--accent); }
+        
+        .milestone-icon { font-size: 1.1rem; }
+        .milestone-info { flex: 1; }
+        .milestone-info h4 { font-size: 0.8rem; font-weight: 600; }
+        .milestone-date { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+
+        /* Tooltip */
+        .tooltip {
+            position: fixed;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            z-index: 1001;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            max-width: 260px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        
+        .tooltip.show { opacity: 1; }
+        .tooltip-title { font-weight: 600; margin-bottom: 6px; font-size: 0.8rem; color: var(--accent); }
+        .tooltip-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; }
+        .tooltip-row span:first-child { color: var(--text-secondary); }
+        .tooltip-note { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-style: italic; color: var(--text-secondary); }
+        
+        /* Drag hint */
+        .drag-hint {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-tertiary);
+            border: 2px solid var(--accent);
+            padding: 16px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 2000;
+            display: none;
+        }
+        
+        .drag-hint.show {
+            display: block;
+            animation: fadeIn 0.2s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        /* Export Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            width: 400px;
+            max-width: 90vw;
+        }
+        
+        .modal h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .modal-option {
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .modal-option:hover {
+            border-color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+        
+        .modal-option-icon {
+            font-size: 20px;
+        }
+        
+        .modal-option-info h4 {
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .modal-option-info p {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .modal-close {
+            margin-top: 16px;
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        .modal-close:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+        
+        /* Quick Add Modal */
+        .quick-add-modal .modal {
+            width: 500px;
+        }
+        
+        .quick-add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .quick-add-form label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            display: block;
+        }
+        
+        .quick-add-form input,
+        .quick-add-form select {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+        
+        .quick-add-form input:focus,
+        .quick-add-form select:focus {
+            border-color: var(--accent);
+        }
+        
+        .quick-add-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .quick-add-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .quick-add-actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        /* Keyboard shortcuts hint */
+        .shortcuts-hint {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            z-index: 100;
+        }
+        
+        .shortcuts-hint kbd {
+            background: var(--bg-primary);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0 2px;
+        }
+        
+        .file-input-hidden {
+            display: none;
+        }
+        
+        /* Print */
+        @media print {
+            .editor-panel, .shortcut-hint, .gantt-toolbar, .toolbar, .editor-actions, .task-detail-panel, .modal-overlay, .shortcuts-hint { display: none !important; }
+            .layout { grid-template-columns: 1fr !important; }
+            .preview-panel { padding: 0 !important; }
+            .gantt-container { page-break-inside: avoid; }
+            header { background: #1e40af !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <div class="editor-panel">
+            <div class="project-tabs" id="projectTabs"></div>
+            <div class="editor-header">
+                <h2>📝 Project Data</h2>
+                <div class="editor-actions">
+                    <button class="editor-btn" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+                    <button class="editor-btn" id="redoBtn" title="Redo (Ctrl+Y)">↷</button>
+                    <button class="editor-btn baseline" id="baselineBtn" title="Save/Show Baseline">📊 Baseline</button>
+                    <button class="editor-btn import" id="importBtn" title="Import">📥 Import</button>
+                    <button class="editor-btn export" id="exportBtn" title="Export">📤 Export</button>
+                    <button class="editor-btn" id="saveBtn">💾</button>
+                </div>
+            </div>
+            <div class="syntax-help">
+                💡 Subtasks: <code>  - </code> (2 spaces + dash) | Dependencies: <code>[taskId]</code> at end
+            </div>
+            <textarea id="dataEditor" spellcheck="false"></textarea>
+        </div>
+        
+        <div class="preview-panel" id="preview">
+            <div id="error" class="error-banner"></div>
+            <div id="content"></div>
+        </div>
+    </div>
+    
+    <div class="tooltip" id="tooltip"></div>
+    
+    <div class="task-detail-panel" id="taskDetailPanel">
+        <div class="task-detail-header">
+            <h3 id="taskDetailTitle">Task Details</h3>
+            <button class="task-detail-close" id="closeTaskDetail">×</button>
+        </div>
+        <div class="task-detail-content" id="taskDetailContent"></div>
+    </div>
+    
+    <div class="drag-hint" id="dragHint">Drop to reschedule</div>
+    
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal">
+            <h3>📤 Export Project</h3>
+            <div class="modal-options">
+                <div class="modal-option" id="exportCSV">
+                    <span class="modal-option-icon">📊</span>
+                    <div class="modal-option-info">
+                        <h4>Export to CSV</h4>
+                        <p>Download tasks as spreadsheet-compatible CSV</p>
+                    </div>
+                </div>
+                <div class="modal-option" id="exportPrint">
+                    <span class="modal-option-icon">🖨️</span>
+                    <div class="modal-option-info">
+                        <h4>Print / PDF</h4>
+                        <p>Open print dialog for PDF export</p>
+                    </div>
+                </div>
+                <div class="modal-option" id="exportJSON">
+                    <span class="modal-option-icon">📋</span>
+                    <div class="modal-option-info">
+                        <h4>Export to JSON</h4>
+                        <p>Download full project data as JSON</p>
+                    </div>
+                </div>
+            </div>
+            <button class="modal-close" id="closeExportModal">Cancel</button>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <h3>📥 Import Project</h3>
+            <div class="modal-options">
+                <div class="modal-option" id="importCSV">
+                    <span class="modal-option-icon">📊</span>
+                    <div class="modal-option-info">
+                        <h4>Import CSV</h4>
+                        <p>Load tasks from CSV file</p>
+                    </div>
+                </div>
+                <div class="modal-option" id="importJSON">
+                    <span class="modal-option-icon">📋</span>
+                    <div class="modal-option-info">
+                        <h4>Import JSON</h4>
+                        <p>Load full project from JSON backup</p>
+                    </div>
+                </div>
+            </div>
+            <button class="modal-close" id="closeImportModal">Cancel</button>
+        </div>
+    </div>
+    <input type="file" id="fileInputCSV" class="file-input-hidden" accept=".csv">
+    <input type="file" id="fileInputJSON" class="file-input-hidden" accept=".json">
+    
+    <div class="modal-overlay quick-add-modal" id="quickAddModal">
+        <div class="modal">
+            <h3>➕ Add New Task</h3>
+            <div class="quick-add-form">
+                <div>
+                    <label>Task Name *</label>
+                    <input type="text" id="qaTaskName" placeholder="Enter task name">
+                </div>
+                <div class="quick-add-row">
+                    <div>
+                        <label>Category</label>
+                        <select id="qaCategory"></select>
+                    </div>
+                    <div>
+                        <label>Assignee</label>
+                        <select id="qaAssignee"></select>
+                    </div>
+                </div>
+                <div class="quick-add-row">
+                    <div>
+                        <label>Start Date *</label>
+                        <input type="date" id="qaStartDate">
+                    </div>
+                    <div>
+                        <label>End Date *</label>
+                        <input type="date" id="qaEndDate">
+                    </div>
+                </div>
+                <div class="quick-add-row">
+                    <div>
+                        <label>Progress (%)</label>
+                        <input type="number" id="qaProgress" min="0" max="100" value="0">
+                    </div>
+                    <div>
+                        <label>Depends On (Task ID)</label>
+                        <input type="text" id="qaDependency" placeholder="e.g., 1,2">
+                    </div>
+                </div>
+                <div>
+                    <label>Notes</label>
+                    <input type="text" id="qaNotes" placeholder="Optional notes">
+                </div>
+                <div class="quick-add-actions">
+                    <button class="cancel-btn" id="qaCancel">Cancel</button>
+                    <button class="save-btn" id="qaSave" style="background: var(--success)">Add Task</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="shortcuts-hint">
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo &nbsp;|&nbsp;
+        <kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo &nbsp;|&nbsp;
+        <kbd>Ctrl</kbd>+<kbd>S</kbd> Save &nbsp;|&nbsp;
+        <kbd>Esc</kbd> Close
+    </div>
+
+<script>
+(function() {
+    const editor = document.getElementById('dataEditor');
+    const content = document.getElementById('content');
+    const errorEl = document.getElementById('error');
+    const tooltip = document.getElementById('tooltip');
+    const saveBtn = document.getElementById('saveBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const redoBtn = document.getElementById('redoBtn');
+    const baselineBtn = document.getElementById('baselineBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const taskDetailPanel = document.getElementById('taskDetailPanel');
+    const taskDetailContent = document.getElementById('taskDetailContent');
+    const taskDetailTitle = document.getElementById('taskDetailTitle');
+    const closeTaskDetail = document.getElementById('closeTaskDetail');
+    const projectTabsContainer = document.getElementById('projectTabs');
+    const dragHint = document.getElementById('dragHint');
+    const exportModal = document.getElementById('exportModal');
+    const importModal = document.getElementById('importModal');
+    const importBtn = document.getElementById('importBtn');
+    const fileInputCSV = document.getElementById('fileInputCSV');
+    const fileInputJSON = document.getElementById('fileInputJSON');
+    const quickAddModal = document.getElementById('quickAddModal');
+    
+    const defaultProjectData = `# Project Info
+Project: New Project
+Description: Project description
+Start: 2025-02-01
+End: 2025-06-30
+
+# Team (Name | Role | Color)
+Project Lead | Manager | #667eea
+
+# Milestones (Name | Date | Icon)
+Project Start | 2025-02-01 | 🚀
+
+# Tasks (Name | Category | Assignee | Start | End | Progress% | Notes | [Dependencies])
+# Use "  - " prefix (2 spaces + dash) for subtasks
+# Dependencies: add [taskId] or [taskId,taskId] at end
+Planning Phase | Planning | Project Lead | 2025-02-01 | 2025-02-28 | 0 |
+  - Requirements gathering | Planning | Project Lead | 2025-02-01 | 2025-02-14 | 0 |
+  - Timeline creation | Planning | Project Lead | 2025-02-15 | 2025-02-28 | 0 | | [1]
+`;
+
+    const afpProjectData = `# Project Info
+Project: AFP-XS System Delivery
+Description: Complete AFP-XS automated fiber placement system delivery including design, manufacturing, integration, and installation
+Start: 2025-02-01
+End: 2025-07-31
+
+# Team (Name | Role | Color)
+Vikram Mallya | Project Manager | #667eea
+Charles Whipp | Lead Design Engineer | #ed8936
+Lalith Priyantha | Senior Automation Engineer | #38a169
+Pravin Luthada | Application Engineer | #e53e3e
+James Kuligoski | Manufacturing Engineer | #9f7aea
+Emir Goletic | Electrical Engineer | #3182ce
+Shubham Jain | Software Engineer | #d53f8c
+Bovas Benny | Electrical Technician | #319795
+Jesse Holm | Installation Lead | #dd6b20
+
+# Milestones (Name | Date | Icon)
+Contract Signed & KOM | 2025-02-07 | 📝
+Design Approval | 2025-03-14 | 🎨
+Head Assembly Complete | 2025-04-25 | 🔧
+Factory Acceptance Test | 2025-05-30 | ✅
+Shipping | 2025-06-13 | 📦
+Installation Complete | 2025-07-11 | 🏭
+Site Acceptance Test | 2025-07-25 | 🎉
+
+# Tasks (Name | Category | Assignee | Start | End | Progress% | Notes | [Dependencies])
+# Use "  - " prefix for subtasks under parent tasks
+
+Project Kickoff | Documentation | Vikram Mallya | 2025-02-01 | 2025-02-21 | 100 |
+  - Purchase Order & Contract | Documentation | Vikram Mallya | 2025-02-01 | 2025-02-07 | 100 | Contract finalized
+  - Internal KOM | Documentation | Vikram Mallya | 2025-02-03 | 2025-02-07 | 100 | Team alignment
+  - External KOM with Customer | Documentation | Vikram Mallya | 2025-02-07 | 2025-02-10 | 100 | Requirements walkthrough | [1]
+  - Customer Requirements Review | Documentation | Pravin Luthada | 2025-02-10 | 2025-02-21 | 100 | Final specs confirmed | [3]
+  - 50% Advance Payment | Payment | Vikram Mallya | 2025-02-07 | 2025-02-14 | 100 |
+
+Design & Engineering | Drawings | Charles Whipp | 2025-02-14 | 2025-03-21 | 100 | | [0]
+  - Block Diagram - Electrical | Drawings | Emir Goletic | 2025-02-14 | 2025-02-28 | 100 |
+  - Cell Layout Drawing - 3D | Drawings | Charles Whipp | 2025-02-14 | 2025-03-07 | 100 | CATIA model complete
+  - 2D Site Drawing | Drawings | Charles Whipp | 2025-03-03 | 2025-03-14 | 100 | | [8]
+  - AFP-XS Head Design | Head | Charles Whipp | 2025-02-17 | 2025-03-21 | 100 | Critical design item
+  - Mounting Flange Design | Head | Charles Whipp | 2025-03-03 | 2025-03-14 | 100 | | [10]
+
+Head Manufacturing | Head | Lalith Priyantha | 2025-03-10 | 2025-04-25 | 100 | | [6]
+  - AFP-XS Head Spares Order | Head | James Kuligoski | 2025-03-10 | 2025-03-21 | 100 | Long lead items
+  - AFP-XS Head Assembly | Head | Lalith Priyantha | 2025-03-24 | 2025-04-25 | 100 | | [13]
+
+Electrical Systems | Electricals | Emir Goletic | 2025-03-03 | 2025-04-25 | 100 | | [7]
+  - Junction Box Build (JB1) | Electricals | Emir Goletic | 2025-03-03 | 2025-03-28 | 100 |
+  - Control Panel Build | Electricals | Emir Goletic | 2025-03-10 | 2025-04-11 | 100 |
+  - Safety Breakout Box (JB2) | Electricals | Bovas Benny | 2025-03-17 | 2025-04-04 | 100 |
+  - Cables and Interfaces | Electricals | Bovas Benny | 2025-03-24 | 2025-04-18 | 100 | | [18]
+  - Addcell Package | Electricals | Emir Goletic | 2025-04-07 | 2025-04-25 | 100 | | [17,19]
+
+Robot Integration | Robot | James Kuligoski | 2025-02-14 | 2025-04-11 | 100 |
+  - Robot & Accessories Order | Robot | James Kuligoski | 2025-02-14 | 2025-02-28 | 100 | KUKA KR60 ordered
+  - Positioner Chuck | Robot | James Kuligoski | 2025-03-17 | 2025-04-04 | 100 |
+  - Robot Base & Rail | Robot | James Kuligoski | 2025-03-03 | 2025-03-28 | 100 |
+  - Dress Pack | Robot | James Kuligoski | 2025-03-24 | 2025-04-11 | 100 |
+
+Auxiliary Systems | Auxiliary | James Kuligoski | 2025-03-10 | 2025-04-18 | 100 |
+  - Laser System | Auxiliary | James Kuligoski | 2025-03-10 | 2025-04-04 | 100 |
+  - Cooling System | Auxiliary | Bovas Benny | 2025-03-17 | 2025-04-11 | 100 |
+  - Compactor System | Auxiliary | James Kuligoski | 2025-03-24 | 2025-04-18 | 100 |
+
+Heater Development | Heater | Lalith Priyantha | 2025-03-03 | 2025-04-18 | 100 |
+  - Heater Element Design | Heater | Lalith Priyantha | 2025-03-03 | 2025-03-21 | 100 |
+  - Heater Manufacturing | Heater | Lalith Priyantha | 2025-03-24 | 2025-04-11 | 100 | | [31]
+  - Heater Testing | Heater | Pravin Luthada | 2025-04-07 | 2025-04-18 | 100 | | [32]
+
+System Assembly | Assembly | Lalith Priyantha | 2025-04-14 | 2025-05-23 | 100 | | [12,15,21,26,30]
+  - Mechanical Integration | Assembly | Lalith Priyantha | 2025-04-14 | 2025-04-30 | 100 |
+  - Electrical Integration | Assembly | Emir Goletic | 2025-04-21 | 2025-05-09 | 100 | | [35]
+  - Software Integration | Assembly | Shubham Jain | 2025-04-28 | 2025-05-16 | 100 | | [36]
+  - System Calibration | Assembly | Pravin Luthada | 2025-05-12 | 2025-05-23 | 100 | | [37]
+
+Factory Acceptance | Assembly | Pravin Luthada | 2025-05-19 | 2025-06-06 | 100 | | [34]
+  - Internal Testing | Assembly | Pravin Luthada | 2025-05-19 | 2025-05-30 | 100 |
+  - Customer FAT | Assembly | Pravin Luthada | 2025-05-26 | 2025-06-06 | 100 | | [40]
+
+Shipping & Logistics | Shipping | Vikram Mallya | 2025-06-02 | 2025-06-27 | 100 | | [39]
+  - Documentation & Packing | Shipping | Vikram Mallya | 2025-06-02 | 2025-06-13 | 100 |
+  - International Shipping | Shipping | Vikram Mallya | 2025-06-09 | 2025-06-27 | 100 | | [43]
+
+Installation & Training | Installation | Jesse Holm | 2025-06-23 | 2025-07-25 | 45 | | [42]
+  - Site Preparation | Installation | Jesse Holm | 2025-06-23 | 2025-07-04 | 100 |
+  - System Installation | Installation | Jesse Holm | 2025-06-30 | 2025-07-11 | 60 | | [46]
+  - Commissioning | Installation | Lalith Priyantha | 2025-07-07 | 2025-07-18 | 20 | | [47]
+  - Operator Training | Training | Pravin Luthada | 2025-07-14 | 2025-07-25 | 0 | | [48]
+  - Site Acceptance Test | Installation | Pravin Luthada | 2025-07-21 | 2025-07-25 | 0 | | [49]
+
+Post-Delivery Support | Support | Vikram Mallya | 2025-07-21 | 2025-07-31 | 0 | | [45]
+  - Final Documentation | Support | Vikram Mallya | 2025-07-21 | 2025-07-31 | 0 |
+  - Warranty Handover | Support | Vikram Mallya | 2025-07-28 | 2025-07-31 | 0 | | [52]
+  - 40% Final Payment | Payment | Vikram Mallya | 2025-07-25 | 2025-07-31 | 0 | | [50]
+`;
+
+    let projects = [];
+    let currentProjectIndex = 0;
+    let showBaseline = false;
+    let taskNotes = {};
+    let collapsedGroups = new Set();
+    let zoomMode = 'fit';
+    let filterStatus = 'all';
+    let filterCategory = 'all';
+    let searchQuery = '';
+    let undoStack = [];
+    let redoStack = [];
+    let isDragging = false;
+    let isResizing = false;
+    let resizeEdge = null;
+    let dragTaskId = null;
+    let dragStartX = 0;
+    let dragOriginalStart = '';
+    let dragOriginalEnd = '';
+    let currentEditingTask = null;
+    let currentUnitWidth = 50; // Track for proper drag scaling
+    let currentTotalDays = 1;
+    
+    const categoryColors = {
+        'documentation': '#667eea', 'payment': '#9f7aea', 'drawings': '#ed8936',
+        'head': '#38a169', 'electricals': '#3182ce', 'robot': '#e53e3e',
+        'auxiliary': '#dd6b20', 'heater': '#d53f8c', 'assembly': '#319795',
+        'software': '#805ad5', 'shipping': '#718096', 'installation': '#2c7a7b',
+        'training': '#b83280', 'support': '#4a5568', 'planning': '#667eea',
+        'general': '#718096'
+    };
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    // ========== XSS PROTECTION ==========
+    function escapeHtml(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+    
+    // ========== PROJECT MANAGEMENT ==========
+    
+    function loadProjects() {
+        const saved = localStorage.getItem('afp-projects-v7');
+        if (saved) {
+            try { projects = JSON.parse(saved); } 
+            catch (e) { projects = [{ name: 'AFP-XS Delivery', data: afpProjectData, baseline: null }]; }
+        } else {
+            projects = [{ name: 'AFP-XS Delivery', data: afpProjectData, baseline: null }];
+        }
+        
+        const savedNotes = localStorage.getItem('afp-task-notes-v7');
+        if (savedNotes) {
+            try { taskNotes = JSON.parse(savedNotes); } catch (e) { taskNotes = {}; }
+        }
+        
+        const savedCollapsed = localStorage.getItem('afp-collapsed-v7');
+        if (savedCollapsed) {
+            try { collapsedGroups = new Set(JSON.parse(savedCollapsed)); } catch (e) { collapsedGroups = new Set(); }
+        }
+        
+        renderProjectTabs();
+        editor.value = projects[currentProjectIndex]?.data || '';
+    }
+    
+    function saveProjects() {
+        projects[currentProjectIndex].data = editor.value;
+        
+        try {
+            localStorage.setItem('afp-projects-v7', JSON.stringify(projects));
+            localStorage.setItem('afp-task-notes-v7', JSON.stringify(taskNotes));
+            localStorage.setItem('afp-collapsed-v7', JSON.stringify([...collapsedGroups]));
+            
+            saveBtn.textContent = '✓';
+            saveBtn.classList.add('save-indicator');
+            setTimeout(() => { saveBtn.textContent = '💾'; saveBtn.classList.remove('save-indicator'); }, 1000);
+        } catch (e) {
+            // BUG FIX: Handle localStorage quota exceeded
+            console.error('Failed to save:', e);
+            if (e.name === 'QuotaExceededError') {
+                alert('Storage quota exceeded! Please export your data and clear some old projects or notes.');
+            }
+        }
+    }
+    
+    function renderProjectTabs() {
+        const tabs = projects.map((p, i) => `
+            <button class="project-tab ${i === currentProjectIndex ? 'active' : ''}" data-project="${i}">
+                <span>📋 ${p.name.slice(0, 18)}${p.name.length > 18 ? '...' : ''}</span>
+                ${projects.length > 1 ? '<span class="close-tab">×</span>' : ''}
+            </button>
+        `).join('');
+        
+        projectTabsContainer.innerHTML = tabs + '<button class="project-tab add-project-tab" id="addProjectBtn">+</button>';
+        
+        projectTabsContainer.querySelectorAll('.project-tab[data-project]').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                if (e.target.classList.contains('close-tab')) {
+                    const idx = parseInt(tab.dataset.project);
+                    if (projects.length > 1) {
+                        projects.splice(idx, 1);
+                        if (currentProjectIndex >= projects.length) currentProjectIndex = projects.length - 1;
+                        saveProjects();
+                        renderProjectTabs();
+                        editor.value = projects[currentProjectIndex].data;
+                        render();
+                    }
+                } else {
+                    currentProjectIndex = parseInt(tab.dataset.project);
+                    editor.value = projects[currentProjectIndex].data;
+                    renderProjectTabs();
+                    render();
+                }
+            });
+        });
+        
+        document.getElementById('addProjectBtn')?.addEventListener('click', () => {
+            const name = prompt('Enter project name:', 'New Project');
+            if (name) {
+                projects.push({ name, data: defaultProjectData.replace('New Project', name), baseline: null });
+                currentProjectIndex = projects.length - 1;
+                saveProjects();
+                renderProjectTabs();
+                editor.value = projects[currentProjectIndex].data;
+                render();
+            }
+        });
+    }
+    
+    // ========== UNDO/REDO ==========
+    
+    function pushUndo() {
+        if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== editor.value) {
+            undoStack.push(editor.value);
+            if (undoStack.length > 50) undoStack.shift();
+            redoStack = []; // Clear redo when new change is made
+        }
+    }
+    
+    function undo() {
+        if (undoStack.length > 1) {
+            redoStack.push(undoStack.pop());
+            editor.value = undoStack[undoStack.length - 1];
+            render();
+            saveProjects();
+        }
+    }
+    
+    function redo() {
+        if (redoStack.length > 0) {
+            const state = redoStack.pop();
+            undoStack.push(state);
+            editor.value = state;
+            render();
+            saveProjects();
+        }
+    }
+    
+    undoBtn.addEventListener('click', undo);
+    redoBtn.addEventListener('click', redo);
+    
+    // ========== BASELINE ==========
+    
+    baselineBtn.addEventListener('click', () => {
+        if (!projects[currentProjectIndex].baseline) {
+            projects[currentProjectIndex].baseline = editor.value;
+            baselineBtn.classList.add('active');
+            baselineBtn.textContent = '📊 Baseline ✓';
+            saveProjects();
+        } else {
+            showBaseline = !showBaseline;
+            baselineBtn.classList.toggle('active', showBaseline);
+            render();
+        }
+    });
+    
+    // ========== EXPORT ==========
+    
+    exportBtn.addEventListener('click', () => {
+        exportModal.classList.add('show');
+    });
+    
+    document.getElementById('closeExportModal').addEventListener('click', () => {
+        exportModal.classList.remove('show');
+    });
+    
+    document.getElementById('exportCSV').addEventListener('click', () => {
+        exportToCSV();
+        exportModal.classList.remove('show');
+    });
+    
+    document.getElementById('exportPrint').addEventListener('click', () => {
+        exportModal.classList.remove('show');
+        window.print();
+    });
+    
+    document.getElementById('exportJSON').addEventListener('click', () => {
+        exportToJSON();
+        exportModal.classList.remove('show');
+    });
+    
+    function exportToCSV() {
+        const data = parseData(editor.value);
+        const headers = ['ID', 'Name', 'Category', 'Assignee', 'Start', 'End', 'Progress', 'Status', 'Dependencies', 'Notes'];
+        const rows = data.tasks.map(t => [
+            t.id,
+            `"${t.name.replace(/"/g, '""')}"`,
+            t.category,
+            t.assignee,
+            t.start,
+            t.end,
+            t.progress,
+            getTaskStatus(t),
+            t.dependencies.join(';'),
+            `"${(t.notes || '').replace(/"/g, '""')}"`
+        ]);
+        
+        const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        downloadFile(csv, `${data.name.replace(/\s+/g, '_')}_tasks.csv`, 'text/csv');
+    }
+    
+    function exportToJSON() {
+        const data = parseData(editor.value);
+        const json = JSON.stringify(data, null, 2);
+        downloadFile(json, `${data.name.replace(/\s+/g, '_')}_project.json`, 'application/json');
+    }
+    
+    function downloadFile(content, filename, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+    
+    // ========== IMPORT (NEW FEATURE) ==========
+    
+    importBtn.addEventListener('click', () => {
+        importModal.classList.add('show');
+    });
+    
+    document.getElementById('closeImportModal').addEventListener('click', () => {
+        importModal.classList.remove('show');
+    });
+    
+    document.getElementById('importCSV').addEventListener('click', () => {
+        fileInputCSV.click();
+    });
+    
+    document.getElementById('importJSON').addEventListener('click', () => {
+        fileInputJSON.click();
+    });
+    
+    fileInputCSV.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    importCSV(evt.target.result);
+                    importModal.classList.remove('show');
+                } catch (err) {
+                    alert('Failed to import CSV: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+        e.target.value = '';
+    });
+    
+    fileInputJSON.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    importJSON(evt.target.result);
+                    importModal.classList.remove('show');
+                } catch (err) {
+                    alert('Failed to import JSON: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+        e.target.value = '';
+    });
+    
+    function importCSV(csvText) {
+        const lines = csvText.split('\n').filter(l => l.trim());
+        if (lines.length < 2) throw new Error('CSV must have header and at least one row');
+        
+        const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/"/g, ''));
+        const nameIdx = headers.indexOf('name');
+        const catIdx = headers.indexOf('category');
+        const assigneeIdx = headers.indexOf('assignee');
+        const startIdx = headers.indexOf('start');
+        const endIdx = headers.indexOf('end');
+        const progressIdx = headers.indexOf('progress');
+        const notesIdx = headers.indexOf('notes');
+        const depsIdx = headers.indexOf('dependencies');
+        
+        if (nameIdx === -1 || startIdx === -1 || endIdx === -1) {
+            throw new Error('CSV must have Name, Start, and End columns');
+        }
+        
+        let taskLines = [];
+        for (let i = 1; i < lines.length; i++) {
+            const values = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+            const clean = values.map(v => v.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
+            
+            const name = clean[nameIdx] || '';
+            const category = clean[catIdx] || 'General';
+            const assignee = clean[assigneeIdx] || '';
+            const start = clean[startIdx] || '';
+            const end = clean[endIdx] || '';
+            const progress = clean[progressIdx] || '0';
+            const notes = clean[notesIdx] || '';
+            const deps = clean[depsIdx] || '';
+            
+            if (name && start && end) {
+                let line = `${name} | ${category} | ${assignee} | ${start} | ${end} | ${progress} | ${notes}`;
+                if (deps) line += ` | [${deps.replace(/;/g, ',')}]`;
+                taskLines.push(line);
+            }
+        }
+        
+        const dates = taskLines.map(l => {
+            const parts = l.split('|');
+            return { start: parseDate(parts[3]?.trim()), end: parseDate(parts[4]?.trim()) };
+        });
+        const minStart = new Date(Math.min(...dates.map(d => d.start.getTime())));
+        const maxEnd = new Date(Math.max(...dates.map(d => d.end.getTime())));
+        
+        const newData = `# Project Info
+Project: Imported Project
+Description: Imported from CSV
+Start: ${formatDateISO(minStart)}
+End: ${formatDateISO(maxEnd)}
+
+# Team (Name | Role | Color)
+Imported | Team Member | #667eea
+
+# Milestones (Name | Date | Icon)
+
+# Tasks
+${taskLines.join('\n')}
+`;
+        
+        if (confirm('Create new project from CSV import?')) {
+            projects.push({ name: 'Imported Project', data: newData, baseline: null });
+            currentProjectIndex = projects.length - 1;
+            editor.value = newData;
+            pushUndo();
+            saveProjects();
+            renderProjectTabs();
+            render();
+        }
+    }
+    
+    function importJSON(jsonText) {
+        const data = JSON.parse(jsonText);
+        
+        // Check if this is our export format with tasks array
+        if (data.tasks && Array.isArray(data.tasks)) {
+            // Reconstruct the text format from JSON
+            let taskLines = data.tasks.map(t => {
+                const prefix = t.isSubtask ? '  - ' : '';
+                const deps = t.dependencies?.length ? ` | [${t.dependencies.join(',')}]` : '';
+                return `${prefix}${t.name} | ${t.category || 'General'} | ${t.assignee || ''} | ${t.start} | ${t.end} | ${t.progress || 0} | ${t.notes || ''}${deps}`;
+            });
+            
+            const teamLines = (data.team || []).map(m => `${m.name} | ${m.role} | ${m.color}`);
+            const milestoneLines = (data.milestones || []).map(m => `${m.name} | ${m.date} | ${m.icon || '📌'}`);
+            
+            const newData = `# Project Info
+Project: ${data.name || 'Imported Project'}
+Description: ${data.description || 'Imported from JSON'}
+Start: ${data.startDate || formatDateISO(new Date())}
+End: ${data.endDate || formatDateISO(new Date())}
+
+# Team (Name | Role | Color)
+${teamLines.join('\n') || 'Team Member | Role | #667eea'}
+
+# Milestones (Name | Date | Icon)
+${milestoneLines.join('\n')}
+
+# Tasks
+${taskLines.join('\n')}
+`;
+            
+            if (confirm('Create new project from JSON import?')) {
+                projects.push({ name: data.name || 'Imported Project', data: newData, baseline: null });
+                currentProjectIndex = projects.length - 1;
+                editor.value = newData;
+                pushUndo();
+                saveProjects();
+                renderProjectTabs();
+                render();
+            }
+        } else {
+            throw new Error('Invalid JSON format. Must contain tasks array.');
+        }
+    }
+    
+    function formatDateISO(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    
+    // ========== KEYBOARD SHORTCUTS ==========
+    
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { 
+            e.preventDefault(); 
+            undo(); 
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { 
+            e.preventDefault(); 
+            redo(); 
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') { 
+            e.preventDefault(); 
+            saveProjects(); 
+        }
+        if (e.key === 'Escape') { 
+            taskDetailPanel.classList.remove('open'); 
+            exportModal.classList.remove('show');
+            importModal.classList.remove('show');
+            quickAddModal.classList.remove('show');
+        }
+    });
+    
+    closeTaskDetail.addEventListener('click', () => taskDetailPanel.classList.remove('open'));
+    
+    // ========== PARSING ==========
+    
+    function parseData(text) {
+        const lines = text.split('\n');
+        const data = { name: 'Project', description: '', startDate: '', endDate: '', team: [], milestones: [], tasks: [] };
+        let section = '';
+        let currentParent = null;
+        let taskIndex = 0;
+        
+        for (let lineNum = 0; lineNum < lines.length; lineNum++) {
+            const line = lines[lineNum];
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith('#')) {
+                if (trimmed.toLowerCase().includes('team')) section = 'team';
+                else if (trimmed.toLowerCase().includes('milestone')) section = 'milestones';
+                else if (trimmed.toLowerCase().includes('task')) section = 'tasks';
+                continue;
+            }
+            
+            if (trimmed.toLowerCase().startsWith('project:')) {
+                data.name = trimmed.split(':').slice(1).join(':').trim();
+            } else if (trimmed.toLowerCase().startsWith('description:')) {
+                data.description = trimmed.split(':').slice(1).join(':').trim();
+            } else if (trimmed.toLowerCase().startsWith('start:')) {
+                data.startDate = trimmed.split(':').slice(1).join(':').trim();
+            } else if (trimmed.toLowerCase().startsWith('end:')) {
+                data.endDate = trimmed.split(':').slice(1).join(':').trim();
+            } else if (section === 'team' && trimmed.includes('|')) {
+                const [name, role, color] = trimmed.split('|').map(s => s.trim());
+                if (name && role) data.team.push({ name, role, color: color || '#718096' });
+            } else if (section === 'milestones' && trimmed.includes('|')) {
+                const [name, date, icon] = trimmed.split('|').map(s => s.trim());
+                if (name && date) data.milestones.push({ name, date, icon: icon || '📌' });
+            } else if (section === 'tasks' && trimmed.includes('|')) {
+                // BUG FIX: Improved subtask detection
+                const isSubtask = (line.startsWith('  -') || line.startsWith('\t-')) && !line.trim().startsWith('#');
+                const cleanLine = trimmed.replace(/^-\s*/, '');
+                const parts = cleanLine.split('|').map(s => s.trim());
+                
+                if (parts.length >= 5) {
+                    const [name, category, assignee, start, end, progress, notes] = parts;
+                    
+                    // Parse dependencies from notes or last field
+                    let dependencies = [];
+                    let cleanNotes = notes || '';
+                    const depMatch = cleanLine.match(/\[(\d+(?:,\d+)*)\]\s*$/);
+                    if (depMatch) {
+                        dependencies = depMatch[1].split(',').map(d => parseInt(d.trim()));
+                        cleanNotes = cleanNotes.replace(/\s*\[[\d,]+\]\s*$/, '').trim();
+                    }
+                    
+                    const task = {
+                        id: taskIndex,
+                        name,
+                        category: category || 'General',
+                        assignee: assignee || '',
+                        start, 
+                        end,
+                        progress: Math.min(100, Math.max(0, parseInt(progress) || 0)),
+                        notes: cleanNotes,
+                        dependencies,
+                        isSubtask,
+                        parentId: isSubtask && currentParent ? currentParent.id : null,
+                        children: [],
+                        lineNumber: lineNum // BUG FIX: Store line number for precise editing
+                    };
+                    
+                    taskIndex++;
+                    
+                    if (!isSubtask) {
+                        currentParent = task;
+                    } else if (currentParent) {
+                        currentParent.children.push(task.id);
+                    }
+                    
+                    data.tasks.push(task);
+                }
+            }
+        }
+        
+        // Calculate parent progress from children
+        data.tasks.forEach(task => {
+            if (task.children.length > 0) {
+                const childTasks = data.tasks.filter(t => task.children.includes(t.id));
+                if (childTasks.length > 0) {
+                    task.calculatedProgress = Math.round(childTasks.reduce((sum, c) => sum + c.progress, 0) / childTasks.length);
+                }
+            }
+        });
+        
+        return data;
+    }
+    
+    // FIX: Improved date parsing with validation
+    function parseDate(str) {
+        if (!str || typeof str !== 'string') {
+            console.warn('Invalid date string:', str);
+            return new Date();
+        }
+        const parts = str.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) {
+            console.warn('Malformed date:', str);
+            return new Date();
+        }
+        const [y, m, d] = parts;
+        const date = new Date(y, m - 1, d);
+        // Validate the date is real
+        if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) {
+            console.warn('Invalid date values:', str);
+            return new Date();
+        }
+        return date;
+    }
+    
+    function formatDate(date) {
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    
+    function formatDateShort(date) {
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+    
+    function formatDateISO(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    
+    function daysBetween(start, end) {
+        return Math.round((end - start) / (1000 * 60 * 60 * 24));
+    }
+    
+    function getInitials(name) {
+        return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    }
+    
+    function getWeekNumber(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+        const yearStart = new Date(d.getFullYear(), 0, 1);
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+    
+    function getTaskStatus(task) {
+        const endDate = parseDate(task.end);
+        const startDate = parseDate(task.start);
+        const progress = task.calculatedProgress !== undefined ? task.calculatedProgress : task.progress;
+        if (progress >= 100) return 'completed';
+        if (endDate < today && progress < 100) return 'overdue';
+        if (startDate <= today && today <= endDate) return 'in-progress';
+        return 'pending';
+    }
+    
+    function getTeamMember(data, name) {
+        return data.team.find(m => m.name.toLowerCase() === name.toLowerCase()) || { name: name || 'Unassigned', role: '', color: '#a0aec0' };
+    }
+    
+    function getCategoryColor(category) {
+        return categoryColors[category.toLowerCase()] || '#718096';
+    }
+    
+    // FIX: Improved filter that keeps parent tasks visible when subtasks match
+    function filterTasks(tasks) {
+        const matchingIds = new Set();
+        const parentIds = new Set();
+        
+        // First pass: find all matching tasks and their parents
+        tasks.forEach(task => {
+            const status = getTaskStatus(task);
+            const statusMatch = filterStatus === 'all' || status === filterStatus;
+            const categoryMatch = filterCategory === 'all' || task.category.toLowerCase() === filterCategory.toLowerCase();
+            const searchMatch = !searchQuery || task.name.toLowerCase().includes(searchQuery.toLowerCase());
+            
+            if (statusMatch && categoryMatch && searchMatch) {
+                matchingIds.add(task.id);
+                // Also include the parent if this is a subtask
+                if (task.parentId !== null) {
+                    parentIds.add(task.parentId);
+                }
+            }
+        });
+        
+        // Second pass: include parent tasks that have matching children
+        tasks.forEach(task => {
+            if (task.children.length > 0) {
+                const hasMatchingChild = task.children.some(childId => matchingIds.has(childId));
+                if (hasMatchingChild) {
+                    matchingIds.add(task.id);
+                }
+            }
+        });
+        
+        // Combine matching tasks and their necessary parents
+        return tasks.filter(task => matchingIds.has(task.id) || parentIds.has(task.id));
+    }
+    
+    function toggleGroup(parentId) {
+        const key = `${currentProjectIndex}-${parentId}`;
+        if (collapsedGroups.has(key)) {
+            collapsedGroups.delete(key);
+        } else {
+            collapsedGroups.add(key);
+        }
+        saveProjects();
+        render();
+    }
+    
+    function collapseAll(data) {
+        data.tasks.filter(t => t.children.length > 0).forEach(t => {
+            collapsedGroups.add(`${currentProjectIndex}-${t.id}`);
+        });
+        saveProjects();
+        render();
+    }
+    
+    function expandAll(data) {
+        data.tasks.filter(t => t.children.length > 0).forEach(t => {
+            collapsedGroups.delete(`${currentProjectIndex}-${t.id}`);
+        });
+        saveProjects();
+        render();
+    }
+    
+    // ========== TASK DETAILS & INLINE EDITING ==========
+    
+    function showTaskDetails(task, data, editMode = false) {
+        currentEditingTask = task;
+        taskDetailTitle.textContent = editMode ? 'Edit Task' : task.name;
+        const member = getTeamMember(data, task.assignee);
+        const status = getTaskStatus(task);
+        const noteKey = `${currentProjectIndex}-${task.id}`;
+        const note = taskNotes[noteKey] || task.notes || '';
+        const displayProgress = task.calculatedProgress !== undefined ? task.calculatedProgress : task.progress;
+        
+        const childTasks = data.tasks.filter(t => task.children.includes(t.id));
+        const categories = [...new Set(data.tasks.map(t => t.category))];
+        
+        if (editMode) {
+            taskDetailContent.innerHTML = `
+                <div class="task-detail-field">
+                    <label>Task Name</label>
+                    <input type="text" id="editTaskName" value="${escapeHtml(task.name)}">
+                </div>
+                <div class="task-detail-row">
+                    <div class="task-detail-field">
+                        <label>Category</label>
+                        <select id="editTaskCategory">
+                            ${categories.map(c => `<option value="${c}" ${c === task.category ? 'selected' : ''}>${c}</option>`).join('')}
+                            <option value="__new__">+ Add New</option>
+                        </select>
+                    </div>
+                    <div class="task-detail-field">
+                        <label>Assignee</label>
+                        <select id="editTaskAssignee">
+                            <option value="">Unassigned</option>
+                            ${data.team.map(m => `<option value="${m.name}" ${m.name === task.assignee ? 'selected' : ''}>${m.name}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div class="task-detail-row">
+                    <div class="task-detail-field">
+                        <label>Start Date</label>
+                        <input type="date" id="editTaskStart" value="${task.start}">
+                    </div>
+                    <div class="task-detail-field">
+                        <label>End Date</label>
+                        <input type="date" id="editTaskEnd" value="${task.end}">
+                    </div>
+                </div>
+                <div class="task-detail-row">
+                    <div class="task-detail-field">
+                        <label>Progress (%)</label>
+                        <input type="number" id="editTaskProgress" min="0" max="100" value="${task.progress}" ${task.children.length > 0 ? 'disabled title="Calculated from subtasks"' : ''}>
+                    </div>
+                    <div class="task-detail-field">
+                        <label>Dependencies (Task IDs)</label>
+                        <input type="text" id="editTaskDeps" value="${task.dependencies.join(',')}" placeholder="e.g., 1,2,3">
+                    </div>
+                </div>
+                <div class="task-detail-field">
+                    <label>Notes</label>
+                    <textarea id="editTaskNotes" placeholder="Add notes...">${note}</textarea>
+                </div>
+                <div class="task-detail-actions">
+                    <button class="cancel-btn" id="cancelEditTask">Cancel</button>
+                    <button class="save-btn" id="saveEditTask">Save Changes</button>
+                </div>
+            `;
+            
+            document.getElementById('cancelEditTask').addEventListener('click', () => {
+                showTaskDetails(task, data, false);
+            });
+            
+            document.getElementById('saveEditTask').addEventListener('click', () => {
+                saveTaskEdit(task, data);
+            });
+            
+            document.getElementById('editTaskCategory').addEventListener('change', (e) => {
+                if (e.target.value === '__new__') {
+                    const newCat = prompt('Enter new category name:');
+                    if (newCat) {
+                        const option = document.createElement('option');
+                        option.value = newCat;
+                        option.textContent = newCat;
+                        option.selected = true;
+                        e.target.insertBefore(option, e.target.lastElementChild);
+                    } else {
+                        e.target.value = task.category;
+                    }
+                }
+            });
+        } else {
+            taskDetailContent.innerHTML = `
+                <div class="task-detail-field">
+                    <label>Status</label>
+                    <div class="value" style="color: var(--${status === 'completed' ? 'success' : status === 'overdue' ? 'danger' : 'accent'})">${status.replace('-', ' ').toUpperCase()}</div>
+                </div>
+                <div class="task-detail-field">
+                    <label>Category</label>
+                    <div class="value" style="color: ${getCategoryColor(task.category)}">${task.category}</div>
+                </div>
+                <div class="task-detail-field">
+                    <label>Assignee</label>
+                    <div class="value">${task.assignee || 'Unassigned'}</div>
+                </div>
+                <div class="task-detail-field">
+                    <label>Duration</label>
+                    <div class="value">${formatDateShort(parseDate(task.start))} → ${formatDateShort(parseDate(task.end))} (${daysBetween(parseDate(task.start), parseDate(task.end)) + 1} days)</div>
+                </div>
+                <div class="task-detail-field">
+                    <label>Progress</label>
+                    <div class="value">${displayProgress}%${task.calculatedProgress !== undefined ? ' (calculated from subtasks)' : ''}</div>
+                </div>
+                ${task.dependencies.length > 0 ? `
+                <div class="task-detail-field">
+                    <label>Dependencies</label>
+                    <div class="value">${task.dependencies.map(d => {
+                        const depTask = data.tasks.find(t => t.id === d);
+                        return depTask ? `#${d}: ${depTask.name}` : `#${d}`;
+                    }).join(', ')}</div>
+                </div>
+                ` : ''}
+                ${childTasks.length > 0 ? `
+                <div class="task-detail-field">
+                    <label>Subtasks (${childTasks.length})</label>
+                    <div class="subtask-list">
+                        ${childTasks.map(ct => `
+                            <div class="subtask-item">
+                                <div class="status-dot ${getTaskStatus(ct)}"></div>
+                                <span style="flex:1">${ct.name}</span>
+                                <span style="color: var(--text-secondary)">${ct.progress}%</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+                <div class="task-detail-field">
+                    <label>Notes</label>
+                    <textarea id="taskNoteInput" placeholder="Add notes...">${note}</textarea>
+                </div>
+                <div class="task-detail-actions">
+                    <button class="cancel-btn" id="closeDetailBtn">Close</button>
+                    <button class="save-btn" id="editTaskBtn">Edit Task</button>
+                </div>
+            `;
+            
+            document.getElementById('taskNoteInput')?.addEventListener('input', (e) => {
+                taskNotes[noteKey] = e.target.value;
+                localStorage.setItem('afp-task-notes-v7', JSON.stringify(taskNotes));
+            });
+            
+            document.getElementById('closeDetailBtn').addEventListener('click', () => {
+                taskDetailPanel.classList.remove('open');
+            });
+            
+            document.getElementById('editTaskBtn').addEventListener('click', () => {
+                showTaskDetails(task, data, true);
+            });
+        }
+        
+        taskDetailPanel.classList.add('open');
+    }
+    
+    // BUG FIX: Improved task editing that uses line number for precision
+    function saveTaskEdit(task, data) {
+        const name = document.getElementById('editTaskName').value.trim();
+        const category = document.getElementById('editTaskCategory').value;
+        const assignee = document.getElementById('editTaskAssignee').value;
+        const start = document.getElementById('editTaskStart').value;
+        const end = document.getElementById('editTaskEnd').value;
+        const progress = document.getElementById('editTaskProgress').value;
+        const deps = document.getElementById('editTaskDeps').value.trim();
+        const notes = document.getElementById('editTaskNotes').value.trim();
+        
+        if (!name || !start || !end) {
+            alert('Please fill in required fields (Name, Start, End)');
+            return;
+        }
+        
+        const lines = editor.value.split('\n');
+        
+        // BUG FIX: Use lineNumber for precise line matching
+        if (task.lineNumber !== undefined && task.lineNumber < lines.length) {
+            const prefix = task.isSubtask ? '  - ' : '';
+            const depsStr = deps ? ` | [${deps}]` : '';
+            const newLine = `${prefix}${name} | ${category} | ${assignee} | ${start} | ${end} | ${progress} | ${notes}${depsStr}`;
+            
+            lines[task.lineNumber] = newLine;
+            
+            pushUndo();
+            editor.value = lines.join('\n');
+            
+            // Save note separately
+            const noteKey = `${currentProjectIndex}-${task.id}`;
+            taskNotes[noteKey] = notes;
+            
+            saveProjects();
+            render();
+            taskDetailPanel.classList.remove('open');
+        } else {
+            alert('Could not find task line to update. Please edit manually in the editor.');
+        }
+    }
+    
+    // ========== QUICK ADD ==========
+    
+    function openQuickAdd() {
+        const data = parseData(editor.value);
+        const categories = [...new Set(data.tasks.map(t => t.category))];
+        
+        document.getElementById('qaCategory').innerHTML = 
+            categories.map(c => `<option value="${c}">${c}</option>`).join('') +
+            '<option value="General">General</option>';
+        
+        document.getElementById('qaAssignee').innerHTML = 
+            '<option value="">Unassigned</option>' +
+            data.team.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+        
+        // Set default dates
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const nextWeek = new Date(today);
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        
+        document.getElementById('qaStartDate').value = formatDateISO(tomorrow);
+        document.getElementById('qaEndDate').value = formatDateISO(nextWeek);
+        document.getElementById('qaTaskName').value = '';
+        document.getElementById('qaProgress').value = '0';
+        document.getElementById('qaDependency').value = '';
+        document.getElementById('qaNotes').value = '';
+        
+        quickAddModal.classList.add('show');
+        document.getElementById('qaTaskName').focus();
+    }
+    
+    document.getElementById('qaCancel').addEventListener('click', () => {
+        quickAddModal.classList.remove('show');
+    });
+    
+    document.getElementById('qaSave').addEventListener('click', () => {
+        const name = document.getElementById('qaTaskName').value.trim();
+        const category = document.getElementById('qaCategory').value;
+        const assignee = document.getElementById('qaAssignee').value;
+        const start = document.getElementById('qaStartDate').value;
+        const end = document.getElementById('qaEndDate').value;
+        const progress = document.getElementById('qaProgress').value || '0';
+        const deps = document.getElementById('qaDependency').value.trim();
+        const notes = document.getElementById('qaNotes').value.trim();
+        
+        if (!name || !start || !end) {
+            alert('Please fill in required fields');
+            return;
+        }
+        
+        const depsStr = deps ? ` | [${deps}]` : '';
+        const newLine = `${name} | ${category} | ${assignee} | ${start} | ${end} | ${progress} | ${notes}${depsStr}`;
+        
+        pushUndo();
+        editor.value = editor.value.trimEnd() + '\n' + newLine;
+        saveProjects();
+        render();
+        quickAddModal.classList.remove('show');
+    });
+    
+    // ========== PROGRESS QUICK UPDATE ==========
+    
+    function quickUpdateProgress(taskId, data) {
+        const task = data.tasks.find(t => t.id === taskId);
+        if (!task || task.children.length > 0) return; // Don't update parent tasks
+        
+        const options = [0, 25, 50, 75, 100];
+        const currentIndex = options.indexOf(task.progress);
+        const newProgress = options[(currentIndex + 1) % options.length];
+        
+        const lines = editor.value.split('\n');
+        
+        // BUG FIX: Use lineNumber for precise matching
+        if (task.lineNumber !== undefined && task.lineNumber < lines.length) {
+            const parts = lines[task.lineNumber].split('|');
+            if (parts.length >= 6) {
+                parts[5] = ` ${newProgress} `;
+                lines[task.lineNumber] = parts.join('|');
+                
+                pushUndo();
+                editor.value = lines.join('\n');
+                saveProjects();
+                render();
+            }
+        }
+    }
+    
+    // ========== DRAG & DROP + RESIZE ==========
+    
+    function initDragDrop() {
+        document.querySelectorAll('.gantt-bar[data-taskid]').forEach(bar => {
+            // Drag to move
+            bar.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('resize-handle')) return;
+                if (e.button !== 0) return;
+                isDragging = true;
+                isResizing = false;
+                dragTaskId = bar.dataset.taskid;
+                dragStartX = e.clientX;
+                dragOriginalStart = bar.dataset.start;
+                dragOriginalEnd = bar.dataset.end;
+                bar.classList.add('dragging');
+                document.body.style.cursor = 'grabbing';
+            });
+        });
+        
+        // Resize handles
+        document.querySelectorAll('.resize-handle').forEach(handle => {
+            handle.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                if (e.button !== 0) return;
+                const bar = handle.closest('.gantt-bar');
+                isResizing = true;
+                isDragging = false;
+                resizeEdge = handle.classList.contains('left') ? 'left' : 'right';
+                dragTaskId = bar.dataset.taskid;
+                dragStartX = e.clientX;
+                dragOriginalStart = bar.dataset.start;
+                dragOriginalEnd = bar.dataset.end;
+                bar.classList.add('resizing');
+                document.body.style.cursor = 'ew-resize';
+            });
+        });
+    }
+    
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging && !isResizing) return;
+        const deltaX = e.clientX - dragStartX;
+        // BUG FIX: Scale with zoom level instead of hardcoded 10px
+        const pixelsPerDay = Math.max(5, currentUnitWidth / 7);
+        const daysDelta = Math.round(deltaX / pixelsPerDay);
+        if (daysDelta !== 0) {
+            // Show preview of new dates
+            const origStart = parseDate(dragOriginalStart);
+            const origEnd = parseDate(dragOriginalEnd);
+            let newStart, newEnd;
+            if (isResizing) {
+                if (resizeEdge === 'left') {
+                    newStart = new Date(origStart);
+                    newStart.setDate(newStart.getDate() + daysDelta);
+                    newEnd = origEnd;
+                } else {
+                    newStart = origStart;
+                    newEnd = new Date(origEnd);
+                    newEnd.setDate(newEnd.getDate() + daysDelta);
+                }
+                dragHint.textContent = `${resizeEdge === 'left' ? 'Start' : 'End'}: ${daysDelta > 0 ? '+' : ''}${daysDelta} days (${formatDateShort(newStart)} → ${formatDateShort(newEnd)})`;
+            } else {
+                newStart = new Date(origStart);
+                newStart.setDate(newStart.getDate() + daysDelta);
+                newEnd = new Date(origEnd);
+                newEnd.setDate(newEnd.getDate() + daysDelta);
+                dragHint.textContent = `${daysDelta > 0 ? '+' : ''}${daysDelta} days (${formatDateShort(newStart)} → ${formatDateShort(newEnd)})`;
+            }
+            dragHint.classList.add('show');
+        }
+    });
+    
+    document.addEventListener('mouseup', (e) => {
+        if (!isDragging && !isResizing) return;
+        
+        const deltaX = e.clientX - dragStartX;
+        // BUG FIX: Scale with zoom level
+        const pixelsPerDay = Math.max(5, currentUnitWidth / 7);
+        const daysDelta = Math.round(deltaX / pixelsPerDay);
+        
+        if (Math.abs(daysDelta) >= 1 && dragOriginalStart && dragOriginalEnd) {
+            const origStart = parseDate(dragOriginalStart);
+            const origEnd = parseDate(dragOriginalEnd);
+            
+            let newStart, newEnd;
+            
+            if (isResizing) {
+                if (resizeEdge === 'left') {
+                    newStart = new Date(origStart);
+                    newStart.setDate(newStart.getDate() + daysDelta);
+                    newEnd = origEnd;
+                    // Don't allow start after end
+                    if (newStart >= newEnd) {
+                        newStart = new Date(newEnd);
+                        newStart.setDate(newStart.getDate() - 1);
+                    }
+                } else {
+                    newStart = origStart;
+                    newEnd = new Date(origEnd);
+                    newEnd.setDate(newEnd.getDate() + daysDelta);
+                    // Don't allow end before start
+                    if (newEnd <= newStart) {
+                        newEnd = new Date(newStart);
+                        newEnd.setDate(newEnd.getDate() + 1);
+                    }
+                }
+            } else {
+                newStart = new Date(origStart);
+                newStart.setDate(newStart.getDate() + daysDelta);
+                newEnd = new Date(origEnd);
+                newEnd.setDate(newEnd.getDate() + daysDelta);
+            }
+            
+            const newStartStr = formatDateISO(newStart);
+            const newEndStr = formatDateISO(newEnd);
+            
+            const lines = editor.value.split('\n');
+            const data = parseData(editor.value);
+            const task = data.tasks.find(t => t.id === parseInt(dragTaskId));
+            
+            // BUG FIX: Use lineNumber for precise line matching
+            if (task && task.lineNumber !== undefined && task.lineNumber < lines.length) {
+                lines[task.lineNumber] = lines[task.lineNumber]
+                    .replace(dragOriginalStart, newStartStr)
+                    .replace(dragOriginalEnd, newEndStr);
+                
+                pushUndo();
+                editor.value = lines.join('\n');
+                saveProjects();
+                render();
+            }
+        }
+        
+        document.querySelectorAll('.gantt-bar.dragging, .gantt-bar.resizing').forEach(b => {
+            b.classList.remove('dragging');
+            b.classList.remove('resizing');
+        });
+        document.body.style.cursor = '';
+        dragHint.classList.remove('show');
+        isDragging = false;
+        isResizing = false;
+        resizeEdge = null;
+        dragTaskId = null;
+    });
+    
+    // ========== RENDER ==========
+    
+    function render() {
+        try {
+            const data = parseData(editor.value);
+            
+            if (!data.startDate || !data.endDate) throw new Error('Please specify Start and End dates');
+            
+            const projectStart = parseDate(data.startDate);
+            const projectEnd = parseDate(data.endDate);
+            const totalDays = daysBetween(projectStart, projectEnd) + 1;
+            
+            if (totalDays <= 0) throw new Error('End date must be after start date');
+            
+            let baselineData = null;
+            if (showBaseline && projects[currentProjectIndex].baseline) {
+                baselineData = parseData(projects[currentProjectIndex].baseline);
+            }
+            
+            // Time units
+            let timeUnits = [];
+            let unitWidth;
+            const containerWidth = document.querySelector('.preview-panel')?.clientWidth - 380 || 800;
+            
+            if (zoomMode === 'fit') {
+                let current = new Date(projectStart);
+                while (current <= projectEnd) {
+                    const monthEnd = new Date(current.getFullYear(), current.getMonth() + 1, 0);
+                    const startDay = Math.max(0, daysBetween(projectStart, new Date(current.getFullYear(), current.getMonth(), 1)));
+                    const endDay = Math.min(totalDays - 1, daysBetween(projectStart, monthEnd));
+                    timeUnits.push({
+                        label: current.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+                        startDay, endDay, days: endDay - startDay + 1,
+                        isCurrent: today.getMonth() === current.getMonth() && today.getFullYear() === current.getFullYear()
+                    });
+                    current.setMonth(current.getMonth() + 1);
+                }
+                unitWidth = Math.max(50, Math.floor(containerWidth / timeUnits.length));
+            } else if (zoomMode === 'month') {
+                let current = new Date(projectStart);
+                while (current <= projectEnd) {
+                    const monthEnd = new Date(current.getFullYear(), current.getMonth() + 1, 0);
+                    const startDay = Math.max(0, daysBetween(projectStart, new Date(current.getFullYear(), current.getMonth(), 1)));
+                    const endDay = Math.min(totalDays - 1, daysBetween(projectStart, monthEnd));
+                    timeUnits.push({
+                        label: current.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+                        startDay, endDay, days: endDay - startDay + 1,
+                        isCurrent: today.getMonth() === current.getMonth() && today.getFullYear() === current.getFullYear()
+                    });
+                    current.setMonth(current.getMonth() + 1);
+                }
+                unitWidth = 100;
+            } else {
+                let current = new Date(projectStart);
+                const dayOfWeek = current.getDay();
+                current.setDate(current.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+                
+                while (current <= projectEnd) {
+                    const weekEnd = new Date(current);
+                    weekEnd.setDate(weekEnd.getDate() + 6);
+                    const startDay = daysBetween(projectStart, current);
+                    const endDay = daysBetween(projectStart, weekEnd);
+                    
+                    if (endDay >= 0 && startDay < totalDays) {
+                        timeUnits.push({
+                            label: `W${getWeekNumber(current)}`,
+                            sublabel: formatDateShort(current),
+                            startDay: Math.max(0, startDay),
+                            endDay: Math.min(totalDays - 1, endDay),
+                            days: Math.min(totalDays - 1, endDay) - Math.max(0, startDay) + 1,
+                            isCurrent: today >= current && today <= weekEnd
+                        });
+                    }
+                    current.setDate(current.getDate() + 7);
+                }
+                unitWidth = 70;
+            }
+            
+            // Store for drag scaling
+            currentUnitWidth = unitWidth;
+            currentTotalDays = totalDays;
+            
+            const totalWidth = timeUnits.length * unitWidth;
+            
+            // Stats
+            const filteredTasks = filterTasks(data.tasks);
+            const totalTasks = data.tasks.length;
+            const parentTasks = data.tasks.filter(t => t.children.length > 0).length;
+            const completedTasks = data.tasks.filter(t => getTaskStatus(t) === 'completed').length;
+            const overdueTasks = data.tasks.filter(t => getTaskStatus(t) === 'overdue').length;
+            const avgProgress = totalTasks ? Math.round(data.tasks.reduce((sum, t) => sum + (t.calculatedProgress !== undefined ? t.calculatedProgress : t.progress), 0) / totalTasks) : 0;
+            const daysLeft = Math.max(0, daysBetween(today, projectEnd));
+            
+            const categories = [...new Set(data.tasks.map(t => t.category))];
+            
+            // Today position
+            const todayDayIndex = daysBetween(projectStart, today);
+            let todayPosition = 0;
+            for (let i = 0; i < timeUnits.length; i++) {
+                const unit = timeUnits[i];
+                if (todayDayIndex >= unit.startDay && todayDayIndex <= unit.endDay) {
+                    todayPosition = i * unitWidth + ((todayDayIndex - unit.startDay) / unit.days) * unitWidth;
+                    break;
+                } else if (todayDayIndex < unit.startDay) {
+                    break;
+                }
+                todayPosition = (i + 1) * unitWidth;
+            }
+            
+            // Calculate bar positions for dependency arrows
+            const barPositions = {};
+            
+            // Build rows
+            let taskRowsHTML = '';
+            
+            filteredTasks.forEach(task => {
+                const status = getTaskStatus(task);
+                const member = getTeamMember(data, task.assignee);
+                const taskStart = parseDate(task.start);
+                const taskEnd = parseDate(task.end);
+                const taskStartDay = daysBetween(projectStart, taskStart);
+                const taskEndDay = daysBetween(projectStart, taskEnd);
+                const noteKey = `${currentProjectIndex}-${task.id}`;
+                const hasNote = taskNotes[noteKey] || task.notes;
+                const displayProgress = task.calculatedProgress !== undefined ? task.calculatedProgress : task.progress;
+                
+                const isParent = task.children.length > 0;
+                const parentKey = `${currentProjectIndex}-${task.parentId}`;
+                const isCollapsed = task.isSubtask && collapsedGroups.has(parentKey);
+                const groupKey = `${currentProjectIndex}-${task.id}`;
+                const isGroupCollapsed = collapsedGroups.has(groupKey);
+                
+                // Bar position
+                let barLeft = 0, barWidth = 0;
+                for (let i = 0; i < timeUnits.length; i++) {
+                    const unit = timeUnits[i];
+                    if (taskEndDay >= unit.startDay && taskStartDay <= unit.endDay) {
+                        const overlapStart = Math.max(taskStartDay, unit.startDay);
+                        const overlapEnd = Math.min(taskEndDay, unit.endDay);
+                        if (barWidth === 0) {
+                            barLeft = i * unitWidth + ((overlapStart - unit.startDay) / unit.days) * unitWidth;
+                        }
+                        barWidth += ((Math.min(1, (overlapEnd - unit.startDay + 1) / unit.days)) - (Math.max(0, (overlapStart - unit.startDay) / unit.days))) * unitWidth;
+                    }
+                }
+                
+                barPositions[task.id] = { left: barLeft, width: barWidth, right: barLeft + barWidth };
+                
+                // Baseline bar
+                let baselineBarHTML = '';
+                if (baselineData) {
+                    // FIX: Match by ID first, then fallback to name
+                    let bTask = baselineData.tasks.find(t => t.id === task.id);
+                    if (!bTask) {
+                        bTask = baselineData.tasks.find(t => t.name === task.name);
+                    }
+                    if (bTask) {
+                        const bStartDay = daysBetween(projectStart, parseDate(bTask.start));
+                        const bEndDay = daysBetween(projectStart, parseDate(bTask.end));
+                        let bLeft = 0, bWidth = 0;
+                        for (let i = 0; i < timeUnits.length; i++) {
+                            const unit = timeUnits[i];
+                            if (bEndDay >= unit.startDay && bStartDay <= unit.endDay) {
+                                const os = Math.max(bStartDay, unit.startDay);
+                                const oe = Math.min(bEndDay, unit.endDay);
+                                if (bWidth === 0) bLeft = i * unitWidth + ((os - unit.startDay) / unit.days) * unitWidth;
+                                bWidth += ((Math.min(1, (oe - unit.startDay + 1) / unit.days)) - (Math.max(0, (os - unit.startDay) / unit.days))) * unitWidth;
+                            }
+                        }
+                        if (bWidth > 0) baselineBarHTML = `<div class="baseline-bar" style="left: ${bLeft}px; width: ${Math.max(bWidth, 4)}px"></div>`;
+                    }
+                }
+                
+                // Dependency indicators
+                const hasDeps = task.dependencies.length > 0;
+                
+                taskRowsHTML += `
+                    <tr class="task-row ${task.isSubtask ? 'subtask' : ''} ${isParent ? 'parent' : ''} ${isCollapsed ? 'collapsed' : ''}" data-taskid="${task.id}" data-parentid="${task.parentId}">
+                        <td class="task-cell">
+                            <div class="task-info">
+                                <div class="task-indent">
+                                    ${task.isSubtask ? '<div class="indent-spacer">└</div>' : ''}
+                                    ${isParent ? `<button class="expand-btn ${isGroupCollapsed ? 'collapsed' : ''}" data-toggle="${task.id}">▼</button>` : (task.isSubtask ? '' : '<div style="width:20px"></div>')}
+                                </div>
+                                <div class="task-color" style="background: ${getCategoryColor(task.category)}"></div>
+                                <div class="task-details">
+                                    <div class="task-name ${status === 'completed' ? 'completed' : ''}" data-taskid="${task.id}">${escapeHtml(task.name)}</div>
+                                    <div class="task-meta">
+                                        ${escapeHtml(task.category)} • ${escapeHtml(member.name.split(' ')[0])}
+                                        ${isParent ? `<span class="subtask-count">${task.children.length} subtasks</span>` : ''}
+                                        ${hasDeps ? `<span class="dependency-badge">⛓️ ${task.dependencies.length}</span>` : ''}
+                                        ${hasNote ? '<span class="task-note-indicator">📝</span>' : ''}
+                                    </div>
+                                </div>
+                                <span class="task-progress ${displayProgress >= 100 ? 'complete' : ''}" data-taskid="${task.id}" title="Click to cycle progress">${displayProgress}%</span>
+                                <div class="status-dot ${status}"></div>
+                            </div>
+                        </td>
+                        <td class="timeline-cell" colspan="${timeUnits.length}">
+                            <div class="bar-container" style="width: ${totalWidth}px">
+                                ${todayDayIndex >= 0 && todayDayIndex <= totalDays ? `<div class="today-marker" style="left: ${todayPosition}px"></div>` : ''}
+                                ${baselineBarHTML}
+                                <div class="gantt-bar ${status === 'completed' ? 'completed' : ''} ${isParent ? 'parent-bar' : ''} ${task.isSubtask ? 'subtask-bar' : ''}"
+                                     style="left: ${barLeft}px; width: ${Math.max(barWidth, 6)}px; background: ${getCategoryColor(task.category)}"
+                                     data-taskid="${task.id}"
+                                     data-task="${escapeHtml(task.name)}"
+                                     data-start="${task.start}"
+                                     data-end="${task.end}"
+                                     data-assignee="${escapeHtml(task.assignee)}"
+                                     data-status="${status}"
+                                     data-progress="${displayProgress}">
+                                    <div class="resize-handle left"></div>
+                                    <div class="gantt-bar-progress" style="width: ${displayProgress}%"></div>
+                                    ${barWidth > 40 ? `<span class="gantt-bar-label">${displayProgress}%</span>` : ''}
+                                    <div class="resize-handle right"></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            let html = `
+                <header>
+                    <h1>${data.name}</h1>
+                    <p>${data.description}</p>
+                    <div class="meta-info">
+                        <div class="meta-item">📅 ${formatDateShort(projectStart)} → ${formatDateShort(projectEnd)}</div>
+                        <div class="meta-item">⏱️ ${Math.ceil(totalDays / 7)} weeks</div>
+                        <div class="meta-item">👥 ${data.team.length} members</div>
+                        <div class="meta-item">📋 ${totalTasks} tasks (${parentTasks} groups)</div>
+                    </div>
+                </header>
+                
+                <div class="today-banner">
+                    <span>📍 Today: <span class="today-date">${formatDate(today)}</span></span>
+                    <span>${daysLeft > 0 ? `${daysLeft} days remaining` : 'Deadline reached'}</span>
+                </div>
+                
+                <div class="stats-bar">
+                    <div class="stat-card"><h3>Progress</h3><div class="value progress">${avgProgress}%</div></div>
+                    <div class="stat-card"><h3>Completed</h3><div class="value completed">${completedTasks}/${totalTasks}</div></div>
+                    <div class="stat-card"><h3>Overdue</h3><div class="value overdue">${overdueTasks}</div></div>
+                    <div class="stat-card"><h3>Groups</h3><div class="value">${parentTasks}</div></div>
+                    <div class="stat-card"><h3>Days Left</h3><div class="value">${daysLeft}</div></div>
+                </div>
+                
+                <div class="toolbar">
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select class="filter-select" id="filterStatus">
+                            <option value="all" ${filterStatus === 'all' ? 'selected' : ''}>All</option>
+                            <option value="completed" ${filterStatus === 'completed' ? 'selected' : ''}>Completed</option>
+                            <option value="in-progress" ${filterStatus === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="pending" ${filterStatus === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="overdue" ${filterStatus === 'overdue' ? 'selected' : ''}>Overdue</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Category:</label>
+                        <select class="filter-select" id="filterCategory">
+                            <option value="all" ${filterCategory === 'all' ? 'selected' : ''}>All</option>
+                            ${categories.map(c => `<option value="${c}" ${filterCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                    </div>
+                    <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search..." value="${searchQuery}">
+                    <button class="quick-add-btn" id="quickAddBtn">➕ Add Task</button>
+                </div>
+                
+                <div class="gantt-container">
+                    <div class="gantt-toolbar">
+                        <h2>📊 Timeline</h2>
+                        <div class="toolbar-controls">
+                            <div class="btn-group">
+                                <button class="btn ${zoomMode === 'fit' ? 'active' : ''}" data-zoom="fit">Fit</button>
+                                <button class="btn ${zoomMode === 'month' ? 'active' : ''}" data-zoom="month">Month</button>
+                                <button class="btn ${zoomMode === 'week' ? 'active' : ''}" data-zoom="week">Week</button>
+                            </div>
+                            <button class="btn btn-collapse" id="collapseAllBtn">⊟ Collapse</button>
+                            <button class="btn btn-collapse" id="expandAllBtn">⊞ Expand</button>
+                            <button class="btn btn-today" id="goToToday">↓ Today</button>
+                        </div>
+                    </div>
+                    <div class="legend">
+                        ${categories.slice(0, 6).map(cat => `<div class="legend-item"><div class="legend-dot" style="background: ${getCategoryColor(cat)}"></div>${cat}</div>`).join('')}
+                        ${showBaseline ? '<div class="legend-item"><div class="legend-line" style="background: var(--baseline)"></div>Baseline</div>' : ''}
+                    </div>
+                    <div class="gantt-scroll-container" id="ganttScroll">
+                        <table class="gantt-table">
+                            <thead>
+                                <tr>
+                                    <th class="task-cell task-cell-header">Tasks (${filteredTasks.length})</th>
+                                    ${timeUnits.map(u => `<th class="week-header ${u.isCurrent ? 'current' : ''}" style="width: ${unitWidth}px; min-width: ${unitWidth}px">${u.label}${u.sublabel ? '<br><span style="font-weight:400;opacity:0.7">' + u.sublabel + '</span>' : ''}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>${taskRowsHTML}</tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                ${data.team.length ? `
+                <div class="section">
+                    <h2>👥 Team</h2>
+                    <div class="team-grid">
+                        ${data.team.map(m => `
+                            <div class="team-member" style="border-color: ${m.color}">
+                                <div class="avatar" style="background: ${m.color}">${getInitials(m.name)}</div>
+                                <div class="team-member-info"><h4>${m.name}</h4><p>${m.role}</p></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+                
+                ${data.milestones.length ? `
+                <div class="section">
+                    <h2>🎯 Milestones</h2>
+                    <div class="milestone-list">
+                        ${data.milestones.map(m => {
+                            const mDate = parseDate(m.date);
+                            return `
+                                <div class="milestone ${mDate < today ? 'completed' : 'upcoming'}">
+                                    <span class="milestone-icon">${m.icon}</span>
+                                    <div class="milestone-info"><h4>${m.name}</h4></div>
+                                    <div class="milestone-date">${formatDate(mDate)}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                ` : ''}
+            `;
+            
+            content.innerHTML = html;
+            errorEl.classList.remove('show');
+            
+            // Event listeners
+            document.querySelectorAll('[data-zoom]').forEach(btn => {
+                btn.addEventListener('click', () => { zoomMode = btn.dataset.zoom; render(); });
+            });
+            
+            document.getElementById('goToToday')?.addEventListener('click', () => {
+                const scroll = document.getElementById('ganttScroll');
+                if (scroll && scroll.clientWidth > 0) {
+                    scroll.scrollLeft = Math.max(0, todayPosition - scroll.clientWidth / 2);
+                }
+            });
+            
+            document.getElementById('collapseAllBtn')?.addEventListener('click', () => collapseAll(data));
+            document.getElementById('expandAllBtn')?.addEventListener('click', () => expandAll(data));
+            
+            document.getElementById('filterStatus')?.addEventListener('change', (e) => { filterStatus = e.target.value; render(); });
+            document.getElementById('filterCategory')?.addEventListener('change', (e) => { filterCategory = e.target.value; render(); });
+            document.getElementById('searchBox')?.addEventListener('input', (e) => { searchQuery = e.target.value; render(); });
+            
+            document.getElementById('quickAddBtn')?.addEventListener('click', openQuickAdd);
+            
+            // Expand/collapse buttons
+            document.querySelectorAll('.expand-btn[data-toggle]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleGroup(parseInt(btn.dataset.toggle));
+                });
+            });
+            
+            // Task name click
+            document.querySelectorAll('.task-name[data-taskid]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const task = data.tasks.find(t => t.id === parseInt(el.dataset.taskid));
+                    if (task) showTaskDetails(task, data);
+                });
+            });
+            
+            // Progress click to cycle
+            document.querySelectorAll('.task-progress[data-taskid]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    quickUpdateProgress(parseInt(el.dataset.taskid), data);
+                });
+            });
+            
+            initDragDrop();
+            
+            if (zoomMode !== 'fit') {
+                setTimeout(() => {
+                    const scroll = document.getElementById('ganttScroll');
+                    if (scroll && todayPosition > 0 && scroll.clientWidth > 0) {
+                        scroll.scrollLeft = Math.max(0, todayPosition - scroll.clientWidth / 3);
+                    }
+                }, 50);
+            }
+            
+        } catch (e) {
+            errorEl.textContent = '⚠️ ' + e.message;
+            errorEl.classList.add('show');
+        }
+    }
+    
+    // ========== TOOLTIP ==========
+    
+    let tooltipTimeout;
+    document.addEventListener('mouseover', (e) => {
+        const bar = e.target.closest('.gantt-bar');
+        if (bar && !e.target.classList.contains('resize-handle')) {
+            clearTimeout(tooltipTimeout);
+            const labels = { completed: '✅ Completed', 'in-progress': '🔄 In Progress', pending: '⏳ Pending', overdue: '⚠️ Overdue' };
+            tooltip.innerHTML = `
+                <div class="tooltip-title">${bar.dataset.task}</div>
+                <div class="tooltip-row"><span>Assignee:</span><span>${bar.dataset.assignee || 'Unassigned'}</span></div>
+                <div class="tooltip-row"><span>Period:</span><span>${formatDateShort(parseDate(bar.dataset.start))} - ${formatDateShort(parseDate(bar.dataset.end))}</span></div>
+                <div class="tooltip-row"><span>Status:</span><span>${labels[bar.dataset.status]}</span></div>
+                <div class="tooltip-row"><span>Progress:</span><span>${bar.dataset.progress}%</span></div>
+                <div style="margin-top:6px;font-size:0.6rem;color:var(--text-secondary)">Drag to move • Drag edges to resize • Click name for details</div>
+            `;
+            tooltip.classList.add('show');
+        }
+    });
+    
+    document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('.gantt-bar')) {
+            tooltipTimeout = setTimeout(() => tooltip.classList.remove('show'), 100);
+        }
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (tooltip.classList.contains('show')) {
+            let left = e.pageX + 12, top = e.pageY + 12;
+            const rect = tooltip.getBoundingClientRect();
+            if (left + rect.width > window.innerWidth - 10) left = e.pageX - rect.width - 12;
+            if (top + rect.height > window.innerHeight - 10) top = e.pageY - rect.height - 12;
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+        }
+    });
+    
+    // ========== INIT ==========
+    
+    loadProjects();
+    pushUndo();
+    render();
+    
+    let renderTimeout;
+    editor.addEventListener('input', () => {
+        clearTimeout(renderTimeout);
+        renderTimeout = setTimeout(() => { pushUndo(); render(); saveProjects(); }, 200);
+    });
+    
+    window.addEventListener('resize', () => {
+        clearTimeout(renderTimeout);
+        renderTimeout = setTimeout(render, 200);
+    });
+    
+    // Close modals on overlay click
+    exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) exportModal.classList.remove('show');
+    });
+    
+    importModal.addEventListener('click', (e) => {
+        if (e.target === importModal) importModal.classList.remove('show');
+    });
+    
+    quickAddModal.addEventListener('click', (e) => {
+        if (e.target === quickAddModal) quickAddModal.classList.remove('show');
+    });
+})();
+</script>
+</body>
+</html>

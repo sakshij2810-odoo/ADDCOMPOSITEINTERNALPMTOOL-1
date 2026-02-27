@@ -48,7 +48,7 @@ import { StandardTableActions } from 'src/mui-components/StandardTableActions/St
 import { formatDate } from 'src/helpers';
 import { useDebounceForObject } from 'src/hooks/use-debounce';
 import { ProjectStatusPopover } from 'src/mui-components/ActiveInActiveStatus';
-import { ViewSwitcher, FilterValues } from 'src/components/openproject';
+import { ViewSwitcher, FilterValues, ImportExportButton } from 'src/components/openproject';
 import { HierarchySearchFilters } from 'src/components/openproject/HierarchySearchFilters';
 
 const STATUS_OPTIONS = [
@@ -594,8 +594,9 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
           { name: config.breadcrumb },
         ]}
         action={
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center">
             <ViewSwitcher currentView="list" />
+            <ImportExportButton onImportSuccess={fetchProjects} />
             <Button
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}

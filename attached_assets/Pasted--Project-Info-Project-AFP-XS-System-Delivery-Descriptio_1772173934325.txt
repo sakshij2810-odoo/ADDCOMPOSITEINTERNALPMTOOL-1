@@ -1,0 +1,95 @@
+# Project Info
+Project: AFP-XS System Delivery
+Description: Complete AFP-XS automated fiber placement system delivery including design, manufacturing, integration, and installation
+Start: 2025-02-01
+End: 2025-07-31
+
+# Team (Name | Role | Color)
+Vikram Mallya | Project Manager | #667eea
+Charles Whipp | Lead Design Engineer | #ed8936
+Lalith Priyantha | Senior Automation Engineer | #38a169
+Pravin Luthada | Application Engineer | #e53e3e
+James Kuligoski | Manufacturing Engineer | #9f7aea
+Emir Goletic | Electrical Engineer | #3182ce
+Shubham Jain | Software Engineer | #d53f8c
+Bovas Benny | Electrical Technician | #319795
+Jesse Holm | Installation Lead | #dd6b20
+
+# Milestones (Name | Date | Icon)
+Contract Signed & KOM | 2025-02-07 | 📝
+Design Approval | 2025-03-14 | 🎨
+Head Assembly Complete | 2025-04-25 | 🔧
+Factory Acceptance Test | 2025-05-30 | ✅
+Shipping | 2025-06-13 | 📦
+Installation Complete | 2025-07-11 | 🏭
+Site Acceptance Test | 2025-07-25 | 🎉
+
+# Tasks (Name | Category | Assignee | Start | End | Progress% | Notes | [Dependencies])
+# Use "  - " prefix for subtasks under parent tasks
+
+Project Kickoff | Documentation | Vikram Mallya | 2025-02-01 | 2025-03-29 | 100 |
+  - Purchase Order & Contract | Documentation | Vikram Mallya | 2025-02-01 | 2025-02-07 | 100 | Contract finalized
+  - Internal KOM | Documentation | Vikram Mallya | 2025-02-03 | 2025-02-07 | 100 | Team alignment
+  - External KOM with Customer | Documentation | Vikram Mallya | 2025-02-07 | 2025-02-10 | 100 | Requirements walkthrough | [1]
+  - Customer Requirements Review | Documentation | Pravin Luthada | 2025-02-10 | 2025-02-21 | 100 | Final specs confirmed | [3]
+  - 50% Advance Payment | Payment | Vikram Mallya | 2025-02-07 | 2025-02-14 | 100 |
+
+Design & Engineering | Drawings | Charles Whipp | 2025-02-14 | 2025-03-21 | 100 | | [0]
+  - Block Diagram - Electrical | Drawings | Emir Goletic | 2025-02-14 | 2025-02-28 | 100 |
+  - Cell Layout Drawing - 3D | Drawings | Charles Whipp | 2025-02-14 | 2025-03-07 | 100 | CATIA model complete
+  - 2D Site Drawing | Drawings | Charles Whipp | 2025-03-03 | 2025-03-14 | 100 | | [8]
+  - AFP-XS Head Design | Head | Charles Whipp | 2025-02-17 | 2025-03-21 | 100 | Critical design item
+  - Mounting Flange Design | Head | Charles Whipp | 2025-03-03 | 2025-03-14 | 100 | | [10]
+
+Head Manufacturing | Head | Lalith Priyantha | 2025-03-10 | 2025-04-25 | 100 | | [6]
+  - AFP-XS Head Spares Order | Head | James Kuligoski | 2025-03-10 | 2025-03-21 | 100 | Long lead items
+  - AFP-XS Head Assembly | Head | Lalith Priyantha | 2025-03-24 | 2025-04-25 | 100 | | [13]
+
+Electrical Systems | Electricals | Emir Goletic | 2025-03-03 | 2025-04-25 | 100 | | [7]
+  - Junction Box Build (JB1) | Electricals | Emir Goletic | 2025-03-03 | 2025-03-28 | 100 |
+  - Control Panel Build | Electricals | Emir Goletic | 2025-03-10 | 2025-04-11 | 100 |
+  - Safety Breakout Box (JB2) | Electricals | Bovas Benny | 2025-03-17 | 2025-04-04 | 100 |
+  - Cables and Interfaces | Electricals | Bovas Benny | 2025-03-24 | 2025-04-18 | 100 | | [18]
+  - Addcell Package | Electricals | Emir Goletic | 2025-04-07 | 2025-04-25 | 100 | | [17,19]
+
+Robot Integration | Robot | James Kuligoski | 2025-02-14 | 2025-04-11 | 100 |
+  - Robot & Accessories Order | Robot | James Kuligoski | 2025-02-14 | 2025-02-28 | 100 | KUKA KR60 ordered
+  - Positioner Chuck | Robot | James Kuligoski | 2025-03-17 | 2025-04-04 | 100 |
+  - Robot Base & Rail | Robot | James Kuligoski | 2025-03-03 | 2025-03-28 | 100 |
+  - Dress Pack | Robot | James Kuligoski | 2025-03-24 | 2025-04-11 | 100 |
+
+Auxiliary Systems | Auxiliary | James Kuligoski | 2025-03-10 | 2025-04-18 | 100 |
+  - Laser System | Auxiliary | James Kuligoski | 2025-03-10 | 2025-04-04 | 100 |
+  - Cooling System | Auxiliary | Bovas Benny | 2025-03-17 | 2025-04-11 | 100 |
+  - Compactor System | Auxiliary | James Kuligoski | 2025-03-24 | 2025-04-18 | 100 |
+
+Heater Development | Heater | Lalith Priyantha | 2025-03-03 | 2025-04-18 | 100 |
+  - Heater Element Design | Heater | Lalith Priyantha | 2025-03-03 | 2025-03-21 | 100 |
+  - Heater Manufacturing | Heater | Lalith Priyantha | 2025-03-24 | 2025-04-11 | 100 | | [31]
+  - Heater Testing | Heater | Pravin Luthada | 2025-04-07 | 2025-04-18 | 100 | | [32]
+
+System Assembly | Assembly | Lalith Priyantha | 2025-04-14 | 2025-05-23 | 100 | | [12,15,21,26,30]
+  - Mechanical Integration | Assembly | Lalith Priyantha | 2025-04-14 | 2025-04-30 | 100 |
+  - Electrical Integration | Assembly | Emir Goletic | 2025-04-21 | 2025-05-09 | 100 | | [35]
+  - Software Integration | Assembly | Shubham Jain | 2025-04-28 | 2025-05-16 | 100 | | [36]
+  - System Calibration | Assembly | Pravin Luthada | 2025-05-12 | 2025-05-23 | 100 | | [37]
+
+Factory Acceptance | Assembly | Pravin Luthada | 2025-05-19 | 2025-06-06 | 100 | | [34]
+  - Internal Testing | Assembly | Pravin Luthada | 2025-05-19 | 2025-05-30 | 100 |
+  - Customer FAT | Assembly | Pravin Luthada | 2025-05-26 | 2025-06-06 | 100 | | [40]
+
+Shipping & Logistics | Shipping | Vikram Mallya | 2025-06-02 | 2025-06-27 | 100 | | [39]
+  - Documentation & Packing | Shipping | Vikram Mallya | 2025-06-02 | 2025-06-13 | 100 |
+  - International Shipping | Shipping | Vikram Mallya | 2025-06-09 | 2025-06-27 | 100 | | [43]
+
+Installation & Training | Installation | Jesse Holm | 2025-06-23 | 2025-07-25 | 45 | | [42]
+  - Site Preparation | Installation | Jesse Holm | 2025-06-23 | 2025-07-04 | 100 |
+  - System Installation | Installation | Jesse Holm | 2025-06-30 | 2025-07-11 | 60 | | [46]
+  - Commissioning | Installation | Lalith Priyantha | 2025-07-07 | 2025-07-18 | 20 | | [47]
+  - Operator Training | Training | Pravin Luthada | 2025-07-14 | 2025-07-25 | 0 | | [48]
+  - Site Acceptance Test | Installation | Pravin Luthada | 2025-07-21 | 2025-07-25 | 0 | | [49]
+
+Post-Delivery Support | Support | Vikram Mallya | 2025-07-21 | 2025-07-31 | 0 | | [45]
+  - Final Documentation | Support | Vikram Mallya | 2025-07-21 | 2025-07-31 | 0 |
+  - Warranty Handover | Support | Vikram Mallya | 2025-07-28 | 2025-07-31 | 0 | | [52]
+  - 40% Final Payment | Payment | Vikram Mallya | 2025-07-25 | 2025-07-31 | 0 | | [50]

@@ -67,6 +67,16 @@ A separate client portal allows external clients read-only access to shared proj
 -   **Admin Management**: Internal admins can create/manage client accounts and configure per-share visibility (progress, dates, assignees, subtasks) via `/management/clients`
 -   **Storage Token**: `client_portal_token` in localStorage (separate from main app's `accessToken`)
 
+#### Import / Export Pattern
+
+The system supports bulk import and export of the full project hierarchy (Project → Work Package → Task → Sub-Task) from all global project views (List, Kanban, Gantt, Tree).
+
+-   **Frontend Components**: `ImportExportButton` (placed next to ViewSwitcher in all views) and `ImportExportDialog` (modal with Import/Export tabs), both in `src/components/openproject/`
+-   **Backend Endpoints**: `POST /api/v1/openproject/import` for bulk creation, `GET /api/v1/openproject/export` for full hierarchy export
+-   **Supported Formats**: Text (.txt with `#/##/###/####` hierarchy markers), CSV (flat table with Type column), Excel (.xlsx with 4 sheets: Projects, Work Packages, Tasks, Sub-Tasks)
+-   **Sample Files**: Downloadable from the Import tab for all 3 formats
+-   **Text Format**: Uses `# PROJECT`, `## WORK PACKAGE`, `### TASK`, `#### SUB-TASK` section markers with `Key: Value` fields
+
 #### Share Functionality Pattern
 
 Sharing resources with clients is available across all view types:

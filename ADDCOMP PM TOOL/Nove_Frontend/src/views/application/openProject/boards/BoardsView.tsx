@@ -4,7 +4,8 @@ import { ViewKanban as BoardsIcon, Refresh as RefreshIcon } from '@mui/icons-mat
 import { Board } from './Board/Board';
 import { Project } from 'src/services/openProjectService';
 import { OpenProjectAutoSearch } from 'src/components/AutoCompleteSearches';
-import { ViewSwitcher, HierarchySearchFilters } from 'src/components/openproject';
+import { ViewSwitcher, HierarchySearchFilters, ImportExportButton } from 'src/components/openproject';
+import { Stack as MuiStack } from '@mui/material';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { main_app_routes } from 'src/routes/paths';
 import axiosInstance from 'src/utils/axios';
@@ -78,7 +79,12 @@ export const BoardsView: React.FC = () => {
             { name: 'OpenProjects', href: main_app_routes.app.openProjects.projects.root },
             { name: 'Kanban' },
           ]}
-          action={<ViewSwitcher currentView="kanban" />}
+          action={
+            <MuiStack direction="row" spacing={1} alignItems="center">
+              <ViewSwitcher currentView="kanban" />
+              <ImportExportButton />
+            </MuiStack>
+          }
           sx={{ mb: 0 }}
         />
 

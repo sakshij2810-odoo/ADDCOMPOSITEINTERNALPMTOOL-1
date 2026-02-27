@@ -81,7 +81,7 @@ import { TimeSlotConflictModal, TimeSlotConflict, FreeSlot, WorkingHoursSummary,
 import { DeleteProjectConfirmation } from 'src/views/application/openProject/projects/components/DeleteProjectConfirmation';
 import { DeleteWorkPackageGroupConfirmation } from 'src/views/application/openProject/projects/components/DeleteWorkPackageGroupConfirmation';
 import { DeleteTaskConfirmation } from 'src/views/application/openProject/projects/components/DeleteTaskConfirmation';
-import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues, HierarchySearchFilters } from 'src/components/openproject';
+import { ViewSwitcher, FilterPanel, FilterGroup, FilterValues, HierarchySearchFilters, ImportExportButton } from 'src/components/openproject';
 import { WorkPackageDetailsContent } from '../components/WorkPackageDetailsContent';
 import { ProjectDetailsView } from '../projects/ProjectDetailsView';
 import { ShareResourceDialog } from 'src/components/client-portal';
@@ -3843,8 +3843,9 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
           { name: 'Tree View' },
         ]}
         action={
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center">
             <ViewSwitcher currentView="tree" />
+            <ImportExportButton onImportSuccess={() => window.location.reload()} />
             <Button
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
