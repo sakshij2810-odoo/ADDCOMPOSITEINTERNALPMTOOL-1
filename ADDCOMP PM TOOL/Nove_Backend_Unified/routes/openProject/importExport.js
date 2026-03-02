@@ -59,7 +59,8 @@ router.post('/import', authenticateToken, async (req, res) => {
     const defaultTypeId = typeRows.rows.find(t => t.name === 'Task')?.id || typeRows.rows[0]?.id;
 
     for (const projectData of projects) {
-      try {
+      console.log(`📦 [IMPORT] Processing project: "${projectData.name}" with ${(projectData.workPackages || []).length} work packages`);
+    try {
         const name = projectData.name?.trim();
         if (!name) { results.errors.push('Skipped project with no name'); continue; }
 
@@ -92,6 +93,7 @@ router.post('/import', authenticateToken, async (req, res) => {
         results.created.projects++;
 
         const workPackages = projectData.workPackages || [];
+        console.log(`   └─ Work packages to create: ${workPackages.length}`, workPackages.map(w => `"${w.name}" (${(w.tasks||[]).length} tasks)`));
         for (let wpIdx = 0; wpIdx < workPackages.length; wpIdx++) {
           const wpData = workPackages[wpIdx];
           try {

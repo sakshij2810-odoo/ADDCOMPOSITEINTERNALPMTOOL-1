@@ -126,87 +126,129 @@ const SAMPLE_CSV_ROWS = [
   ['TASK', 'Head Assembly', '', 'Assemble the AFP-XS head unit', 'New', 'Normal', 'Task', '', '2025-03-24', '2025-04-25', '0', '', 'AFP-XS System Delivery', 'Head Manufacturing', ''],
 ];
 
-function parseTextFormat(content: string): any[] {
-  const lines = content.split('\n');
-  const projects: any[] = [];
-  let currentProject: any = null;
-  let currentWP: any = null;
-  let currentTask: any = null;
-  let currentContext: 'project' | 'workpackage' | 'task' | 'subtask' | null = null;
+function getLineLevel(line: string): { level: number; label: string } | null {
+  const trimmed = line.trim();
+  const m = trimmed.match(/^(#{1,4})\s+(.+)$/);
+  if (!m) return null;
+  return { level: m[1].length, label: m[2].trim() };
+}
 
-  const setField = (obj: any, line: string) => {
-    if (!obj) return;
-    const colonIdx = line.indexOf(':');
-    if (colonIdx < 0) return;
-    const key = line.slice(0, colonIdx).trim().toLowerCase().replace(/\s+/g, '_');
-    const value = line.slice(colonIdx + 1).trim();
-    const fieldMap: Record<string, string> = {
-      'name': 'name', 'identifier': 'identifier', 'description': 'description',
-      'status': 'status', 'start_date': 'start_date', 'due_date': 'due_date',
-      'type': 'type', 'priority': 'priority', 'assignee_email': 'assignee_email',
-      'progress': 'progress', 'estimated_hours': 'estimated_hours',
-    };
-    const mappedKey = fieldMap[key];
-    if (mappedKey) obj[mappedKey] = value;
+function parseFields(lines: string[]): Record<string, string> {
+  const result: Record<string, string> = {};
+  const fieldMap: Record<string, string> = {
+    'name': 'name', 'identifier': 'identifier', 'description': 'description',
+    'status': 'status', 'start_date': 'start_date', 'due_date': 'due_date',
+    'type': 'type', 'priority': 'priority', 'assignee_email': 'assignee_email',
+    'progress': 'progress', 'estimated_hours': 'estimated_hours',
   };
+  for (const line of lines) {
+    const colonIdx = line.indexOf(':');
+    if (colonIdx < 0) continue;
+    const rawKey = line.slice(0, colonIdx).trim().toLowerCase().replace(/\s+/g, '_');
+    const value = line.slice(colonIdx + 1).trim();
+    const key = fieldMap[rawKey];
+    if (key) result[key] = value;
+  }
+  return result;
+}
+
+function parseTextFormat(content: string): any[] {
+  // Strip BOM and normalize line endings
+  const cleaned = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = cleaned.split('\n');
+
+  // Build a flat list of sections: each section has a level (1-4), label, and field lines
+  type Section = { level: number; label: string; fieldLines: string[] };
+  const sections: Section[] = [];
+  let currentSection: Section | null = null;
 
   for (const rawLine of lines) {
     const line = rawLine.trimEnd();
     const trimmed = line.trim();
-    if (!trimmed) continue;
+    const hdr = getLineLevel(line);
 
-    if (trimmed.startsWith('#### ') || trimmed === '#### SUB-TASK') {
-      if (trimmed === '#### SUB-TASK') {
-        currentContext = 'subtask';
-        const newSubTask: any = {};
-        if (currentTask) {
-          if (!currentTask.subTasks) currentTask.subTasks = [];
-          currentTask.subTasks.push(newSubTask);
-          currentTask = { ...currentTask, _lastSubTask: newSubTask };
-        }
-      }
-    } else if (trimmed.startsWith('### ') || trimmed === '### TASK') {
-      if (trimmed === '### TASK') {
-        currentContext = 'task';
-        const newTask: any = { subTasks: [] };
-        if (currentWP) {
-          if (!currentWP.tasks) currentWP.tasks = [];
-          currentWP.tasks.push(newTask);
-          currentTask = newTask;
-        }
-      }
-    } else if (trimmed.startsWith('## ') || trimmed === '## WORK PACKAGE') {
-      if (trimmed === '## WORK PACKAGE') {
-        currentContext = 'workpackage';
-        const newWP: any = { tasks: [] };
-        if (currentProject) {
-          if (!currentProject.workPackages) currentProject.workPackages = [];
-          currentProject.workPackages.push(newWP);
-          currentWP = newWP;
-          currentTask = null;
-        }
-      }
-    } else if (trimmed.startsWith('# ') || trimmed === '# PROJECT') {
-      if (trimmed === '# PROJECT') {
-        currentContext = 'project';
-        currentProject = { workPackages: [] };
-        projects.push(currentProject);
-        currentWP = null;
-        currentTask = null;
-      }
-    } else if (trimmed.includes(':')) {
-      if (currentContext === 'subtask' && currentTask) {
-        const lastSubTask = currentTask.subTasks?.[currentTask.subTasks.length - 1];
-        setField(lastSubTask, trimmed);
-      } else if (currentContext === 'task') {
-        setField(currentTask, trimmed);
-      } else if (currentContext === 'workpackage') {
-        setField(currentWP, trimmed);
-      } else if (currentContext === 'project') {
-        setField(currentProject, trimmed);
-      }
+    if (hdr && hdr.level >= 1 && hdr.level <= 4) {
+      if (currentSection) sections.push(currentSection);
+      currentSection = { level: hdr.level, label: hdr.label.toUpperCase(), fieldLines: [] };
+    } else if (trimmed && currentSection) {
+      currentSection.fieldLines.push(trimmed);
     }
   }
+  if (currentSection) sections.push(currentSection);
+
+  console.log('[IMPORT] Parsed sections:', sections.map(s => `L${s.level}:${s.label}`));
+
+  // Build hierarchy from flat sections
+  const projects: any[] = [];
+  let project: any = null;
+  let wp: any = null;
+  let task: any = null;
+
+  for (const section of sections) {
+    const fields = parseFields(section.fieldLines);
+
+    if (section.level === 1) {
+      project = {
+        name: fields.name || '',
+        identifier: fields.identifier || (fields.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30),
+        description: fields.description || '',
+        status: fields.status || 'active',
+        start_date: fields.start_date || '',
+        due_date: fields.due_date || '',
+        workPackages: [],
+      };
+      projects.push(project);
+      wp = null;
+      task = null;
+    } else if (section.level === 2) {
+      if (!project) { console.warn('[IMPORT] WP found before project'); continue; }
+      wp = {
+        name: fields.name || '',
+        description: fields.description || '',
+        status: fields.status || 'On Track',
+        start_date: fields.start_date || '',
+        due_date: fields.due_date || '',
+        tasks: [],
+      };
+      project.workPackages.push(wp);
+      task = null;
+    } else if (section.level === 3) {
+      if (!wp) { console.warn('[IMPORT] Task found before work package'); continue; }
+      task = {
+        subject: fields.name || '',
+        description: fields.description || '',
+        type: fields.type || 'Task',
+        status: fields.status || 'New',
+        priority: fields.priority || 'Normal',
+        assignee_email: fields.assignee_email || '',
+        start_date: fields.start_date || '',
+        due_date: fields.due_date || '',
+        progress: parseInt(fields.progress || '0') || 0,
+        estimated_hours: fields.estimated_hours ? parseFloat(fields.estimated_hours) : null,
+        subTasks: [],
+      };
+      wp.tasks.push(task);
+    } else if (section.level === 4) {
+      if (!task) { console.warn('[IMPORT] Sub-task found before task'); continue; }
+      task.subTasks.push({
+        subject: fields.name || '',
+        description: fields.description || '',
+        type: fields.type || 'Task',
+        status: fields.status || 'New',
+        priority: fields.priority || 'Normal',
+        assignee_email: fields.assignee_email || '',
+        start_date: fields.start_date || '',
+        due_date: fields.due_date || '',
+        progress: parseInt(fields.progress || '0') || 0,
+        estimated_hours: fields.estimated_hours ? parseFloat(fields.estimated_hours) : null,
+      });
+    }
+  }
+
+  console.log('[IMPORT] Result:', JSON.stringify(projects.map(p => ({
+    name: p.name, wps: p.workPackages.length,
+    tasks: p.workPackages.reduce((a: number, w: any) => a + w.tasks.length, 0),
+  })), null, 2));
 
   return projects;
 }
@@ -511,7 +553,7 @@ async function parseExcelFile(file: File): Promise<any[]> {
       const vals = (row.values as any[]).slice(1);
       const name = String(vals[headers.indexOf('Name')] ?? '').trim();
       const projectName = String(vals[headers.indexOf('Project')] ?? '').trim();
-      if (!name || !projectMap(projectsMap, projectName)) return;
+      if (!name || !projectsMap[projectName]) return;
       const wp: any = {
         name,
         description: String(vals[headers.indexOf('Description')] ?? '').trim(),
