@@ -121,7 +121,7 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
   
   try {
     // Build WHERE clause
-    const conditions = [];
+    const conditions = ['wp.parent_id IS NULL'];
     const params = [];
     let paramIndex = 1;
     
@@ -343,8 +343,11 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
   } = req.query;
   
   try {
-    // Build WHERE clause
-    const conditions = ['wp.project_id = (SELECT id FROM op_projects WHERE project_uuid = $1)'];
+    // Build WHERE clause - exclude sub-tasks (those with parent_id set)
+    const conditions = [
+      'wp.project_id = (SELECT id FROM op_projects WHERE project_uuid = $1)',
+      'wp.parent_id IS NULL'
+    ];
     const params = [project_uuid];
     let paramIndex = 2;
     
