@@ -1,0 +1,7 @@
+Type,Name,Identifier,Description,Status,Priority,Task Type,Assignee Email,Start Date,Due Date,Progress,Estimated Hours,Parent Project,Parent Work Package,Parent Task
+PROJECT,AFP-XS System Delivery,afp-xs-delivery,Complete AFP-XS automated fiber placement system,active,,,,2025-02-01,2025-07-31,,,,,
+WORK_PACKAGE,Design Phase,,Design and engineering work,On Track,,,,2025-02-01,2025-03-31,,,AFP-XS System Delivery,,
+TASK,Create Block Diagram,,Electrical block diagram,New,Normal,Task,,2025-02-01,2025-02-14,0,,AFP-XS System Delivery,Design Phase,
+SUB_TASK,Electrical Schematic,,Draft the electrical schematic,New,Normal,Task,,2025-02-01,2025-02-07,0,,AFP-XS System Delivery,Design Phase,Create Block Diagram
+WORK_PACKAGE,Head Manufacturing,,AFP-XS head assembly,On Track,,,,2025-03-01,2025-04-30,,,AFP-XS System Delivery,,
+TASK,Head Assembly,,Assemble the AFP-XS head unit,New,Normal,Task,,2025-03-24,2025-04-25,0,,AFP-XS System Delivery,Head Manufacturing,

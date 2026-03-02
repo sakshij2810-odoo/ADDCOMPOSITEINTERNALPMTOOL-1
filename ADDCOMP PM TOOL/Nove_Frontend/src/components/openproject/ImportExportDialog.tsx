@@ -443,64 +443,61 @@ function downloadFile(content: string, filename: string, mimeType: string) {
   URL.revokeObjectURL(url);
 }
 
+const EXCEL_HEADERS = [
+  'Type', 'Name', 'Identifier', 'Description', 'Status',
+  'Priority', 'Task Type', 'Assignee Email',
+  'Start Date', 'Due Date', 'Progress', 'Estimated Hours',
+  'Parent Project', 'Parent Work Package', 'Parent Task',
+];
+
 async function downloadExcel(projects: any[], filename: string) {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   wb.creator = 'NOVE PM Tool';
   wb.created = new Date();
 
+  const ws = wb.addWorksheet('Projects');
+
+  ws.columns = EXCEL_HEADERS.map((h) => ({
+    header: h, key: h, width: Math.max(h.length + 4, 18),
+  }));
+
   const headerStyle: Partial<ExcelJS.Style> = {
     font: { bold: true, color: { argb: 'FFFFFFFF' } },
     fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1976D2' } },
     alignment: { horizontal: 'center' },
-    border: {
-      bottom: { style: 'thin', color: { argb: 'FFBBBBBB' } },
-    },
+    border: { bottom: { style: 'thin', color: { argb: 'FFBBBBBB' } } },
+  };
+  ws.getRow(1).eachCell(cell => { Object.assign(cell, headerStyle); });
+
+  const typeColors: Record<string, string> = {
+    PROJECT: 'FFE3F2FD', WORK_PACKAGE: 'FFF3E5F5',
+    TASK: 'FFFFFFFF', SUB_TASK: 'FFFFF9C4',
   };
 
-  const sheets = [
-    { name: 'Projects', type: 'PROJECT', headers: ['Name', 'Identifier', 'Description', 'Status', 'Start Date', 'Due Date'] },
-    { name: 'Work Packages', type: 'WORK_PACKAGE', headers: ['Name', 'Description', 'Status', 'Start Date', 'Due Date', 'Project'] },
-    { name: 'Tasks', type: 'TASK', headers: ['Name', 'Description', 'Type', 'Status', 'Priority', 'Assignee Email', 'Start Date', 'Due Date', 'Progress', 'Estimated Hours', 'Project', 'Work Package'] },
-    { name: 'Sub-Tasks', type: 'SUB_TASK', headers: ['Name', 'Description', 'Type', 'Status', 'Priority', 'Assignee Email', 'Start Date', 'Due Date', 'Progress', 'Estimated Hours', 'Project', 'Work Package', 'Parent Task'] },
-  ];
+  const addRow = (type: string, vals: (string | number)[]) => {
+    const row = ws.addRow(vals);
+    const bg = typeColors[type] || 'FFFFFFFF';
+    row.eachCell(cell => {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+      cell.border = { bottom: { style: 'hair', color: { argb: 'FFDDDDDD' } } };
+    });
+    const typeCell = row.getCell(1);
+    typeCell.font = { bold: true };
+  };
 
-  for (const sheetDef of sheets) {
-    const ws = wb.addWorksheet(sheetDef.name);
-    ws.columns = sheetDef.headers.map((h, i) => ({
-      header: h, key: `col${i}`, width: Math.max(h.length + 4, 18),
-    }));
-    ws.getRow(1).eachCell(cell => { Object.assign(cell, headerStyle); });
-
-    for (const p of projects) {
-      if (sheetDef.type === 'PROJECT') {
-        ws.addRow([p.name, p.identifier, p.description || '', p.status || 'active', p.start_date || '', p.due_date || '']);
-      }
-      for (const wp of p.workPackages || []) {
-        if (sheetDef.type === 'WORK_PACKAGE') {
-          ws.addRow([wp.name, wp.description || '', wp.status || 'On Track', wp.start_date || '', wp.due_date || '', p.name]);
-        }
-        for (const task of wp.tasks || []) {
-          const tName = task.subject || task.name || '';
-          if (sheetDef.type === 'TASK') {
-            ws.addRow([tName, task.description || '', task.type || 'Task', task.status || 'New', task.priority || 'Normal', task.assignee_email || '', task.start_date || '', task.due_date || '', task.progress ?? 0, task.estimated_hours || '', p.name, wp.name]);
-          }
-          for (const st of task.subTasks || []) {
-            if (sheetDef.type === 'SUB_TASK') {
-              ws.addRow([st.subject || st.name || '', st.description || '', st.type || 'Task', st.status || 'New', st.priority || 'Normal', st.assignee_email || '', st.start_date || '', st.due_date || '', st.progress ?? 0, st.estimated_hours || '', p.name, wp.name, tName]);
-            }
-          }
+  for (const p of projects) {
+    addRow('PROJECT', ['PROJECT', p.name, p.identifier || '', p.description || '', p.status || 'active', '', '', '', p.start_date || '', p.due_date || '', '', '', '', '', '']);
+    for (const wp of p.workPackages || []) {
+      addRow('WORK_PACKAGE', ['WORK_PACKAGE', wp.name, '', wp.description || '', wp.status || 'On Track', '', '', '', wp.start_date || '', wp.due_date || '', '', '', p.name, '', '']);
+      for (const task of wp.tasks || []) {
+        const tName = task.subject || task.name || '';
+        addRow('TASK', ['TASK', tName, '', task.description || '', task.status || 'New', task.priority || 'Normal', task.type || 'Task', task.assignee_email || '', task.start_date || '', task.due_date || '', task.progress ?? 0, task.estimated_hours || '', p.name, wp.name, '']);
+        for (const st of task.subTasks || []) {
+          addRow('SUB_TASK', ['SUB_TASK', st.subject || st.name || '', '', st.description || '', st.status || 'New', st.priority || 'Normal', st.type || 'Task', st.assignee_email || '', st.start_date || '', st.due_date || '', st.progress ?? 0, st.estimated_hours || '', p.name, wp.name, tName]);
         }
       }
     }
-
-    ws.eachRow((row, rowNum) => {
-      if (rowNum > 1) {
-        row.eachCell(cell => {
-          cell.border = { bottom: { style: 'hair', color: { argb: 'FFEEEEEE' } } };
-        });
-      }
-    });
   }
 
   const buffer = await wb.xlsx.writeBuffer();
@@ -523,111 +520,44 @@ async function parseExcelFile(file: File): Promise<any[]> {
   const wpMap: Record<string, any> = {};
   const taskMap: Record<string, any> = {};
 
-  const getSheet = (name: string) => wb.getWorksheet(name);
+  const sheet = wb.worksheets[0];
+  if (!sheet) return [];
 
-  const projectSheet = getSheet('Projects');
-  if (projectSheet) {
-    const headers = (projectSheet.getRow(1).values as string[]).slice(1);
-    projectSheet.eachRow((row, rowNum) => {
-      if (rowNum === 1) return;
-      const vals = (row.values as any[]).slice(1);
-      const name = String(vals[headers.indexOf('Name')] ?? '').trim();
-      if (!name) return;
-      const identifier = String(vals[headers.indexOf('Identifier')] ?? name.toLowerCase().replace(/\s+/g, '-')).trim();
-      projectsMap[name] = {
-        name, identifier,
-        description: String(vals[headers.indexOf('Description')] ?? '').trim(),
-        status: String(vals[headers.indexOf('Status')] ?? 'active').trim(),
-        start_date: formatExcelDate(vals[headers.indexOf('Start Date')]),
-        due_date: formatExcelDate(vals[headers.indexOf('Due Date')]),
-        workPackages: [],
-      };
-    });
-  }
+  const headers = (sheet.getRow(1).values as any[]).slice(1).map(h => String(h ?? '').trim());
+  const col = (name: string) => headers.indexOf(name);
 
-  const wpSheet = getSheet('Work Packages');
-  if (wpSheet) {
-    const headers = (wpSheet.getRow(1).values as string[]).slice(1);
-    wpSheet.eachRow((row, rowNum) => {
-      if (rowNum === 1) return;
-      const vals = (row.values as any[]).slice(1);
-      const name = String(vals[headers.indexOf('Name')] ?? '').trim();
-      const projectName = String(vals[headers.indexOf('Project')] ?? '').trim();
-      if (!name || !projectsMap[projectName]) return;
-      const wp: any = {
-        name,
-        description: String(vals[headers.indexOf('Description')] ?? '').trim(),
-        status: String(vals[headers.indexOf('Status')] ?? 'On Track').trim(),
-        start_date: formatExcelDate(vals[headers.indexOf('Start Date')]),
-        due_date: formatExcelDate(vals[headers.indexOf('Due Date')]),
-        tasks: [],
-      };
-      projectsMap[projectName].workPackages.push(wp);
-      wpMap[`${projectName}::${name}`] = wp;
-    });
-  }
+  sheet.eachRow((row, rowNum) => {
+    if (rowNum === 1) return;
+    const vals = (row.values as any[]).slice(1);
+    const get = (name: string) => String(vals[col(name)] ?? '').trim();
+    const getNum = (name: string) => Number(vals[col(name)] ?? 0) || 0;
+    const type = get('Type');
+    const name = get('Name');
+    if (!type || !name) return;
 
-  const taskSheet = getSheet('Tasks');
-  if (taskSheet) {
-    const headers = (taskSheet.getRow(1).values as string[]).slice(1);
-    taskSheet.eachRow((row, rowNum) => {
-      if (rowNum === 1) return;
-      const vals = (row.values as any[]).slice(1);
-      const name = String(vals[headers.indexOf('Name')] ?? '').trim();
-      const projectName = String(vals[headers.indexOf('Project')] ?? '').trim();
-      const wpName = String(vals[headers.indexOf('Work Package')] ?? '').trim();
-      const wp = wpMap[`${projectName}::${wpName}`];
-      if (!name || !wp) return;
-      const task: any = {
-        subject: name,
-        description: String(vals[headers.indexOf('Description')] ?? '').trim(),
-        type: String(vals[headers.indexOf('Type')] ?? 'Task').trim(),
-        status: String(vals[headers.indexOf('Status')] ?? 'New').trim(),
-        priority: String(vals[headers.indexOf('Priority')] ?? 'Normal').trim(),
-        assignee_email: String(vals[headers.indexOf('Assignee Email')] ?? '').trim(),
-        start_date: formatExcelDate(vals[headers.indexOf('Start Date')]),
-        due_date: formatExcelDate(vals[headers.indexOf('Due Date')]),
-        progress: Number(vals[headers.indexOf('Progress')] ?? 0),
-        estimated_hours: vals[headers.indexOf('Estimated Hours')] ? Number(vals[headers.indexOf('Estimated Hours')]) : null,
-        subTasks: [],
-      };
+    if (type === 'PROJECT') {
+      const identifier = get('Identifier') || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
+      projectsMap[name] = { name, identifier, description: get('Description'), status: get('Status') || 'active', start_date: formatExcelDate(vals[col('Start Date')]), due_date: formatExcelDate(vals[col('Due Date')]), workPackages: [] };
+    } else if (type === 'WORK_PACKAGE') {
+      const proj = projectsMap[get('Parent Project')];
+      if (!proj) return;
+      const wp: any = { name, description: get('Description'), status: get('Status') || 'On Track', start_date: formatExcelDate(vals[col('Start Date')]), due_date: formatExcelDate(vals[col('Due Date')]), tasks: [] };
+      proj.workPackages.push(wp);
+      wpMap[`${get('Parent Project')}::${name}`] = wp;
+    } else if (type === 'TASK') {
+      const wp = wpMap[`${get('Parent Project')}::${get('Parent Work Package')}`];
+      if (!wp) return;
+      const task: any = { subject: name, description: get('Description'), type: get('Task Type') || 'Task', status: get('Status') || 'New', priority: get('Priority') || 'Normal', assignee_email: get('Assignee Email'), start_date: formatExcelDate(vals[col('Start Date')]), due_date: formatExcelDate(vals[col('Due Date')]), progress: getNum('Progress'), estimated_hours: vals[col('Estimated Hours')] ? Number(vals[col('Estimated Hours')]) : null, subTasks: [] };
       wp.tasks.push(task);
-      taskMap[`${projectName}::${wpName}::${name}`] = task;
-    });
-  }
-
-  const stSheet = getSheet('Sub-Tasks');
-  if (stSheet) {
-    const headers = (stSheet.getRow(1).values as string[]).slice(1);
-    stSheet.eachRow((row, rowNum) => {
-      if (rowNum === 1) return;
-      const vals = (row.values as any[]).slice(1);
-      const name = String(vals[headers.indexOf('Name')] ?? '').trim();
-      const projectName = String(vals[headers.indexOf('Project')] ?? '').trim();
-      const wpName = String(vals[headers.indexOf('Work Package')] ?? '').trim();
-      const parentTask = String(vals[headers.indexOf('Parent Task')] ?? '').trim();
-      const task = taskMap[`${projectName}::${wpName}::${parentTask}`];
-      if (!name || !task) return;
-      task.subTasks.push({
-        subject: name,
-        description: String(vals[headers.indexOf('Description')] ?? '').trim(),
-        type: String(vals[headers.indexOf('Type')] ?? 'Task').trim(),
-        status: String(vals[headers.indexOf('Status')] ?? 'New').trim(),
-        priority: String(vals[headers.indexOf('Priority')] ?? 'Normal').trim(),
-        assignee_email: String(vals[headers.indexOf('Assignee Email')] ?? '').trim(),
-        start_date: formatExcelDate(vals[headers.indexOf('Start Date')]),
-        due_date: formatExcelDate(vals[headers.indexOf('Due Date')]),
-        progress: Number(vals[headers.indexOf('Progress')] ?? 0),
-        estimated_hours: vals[headers.indexOf('Estimated Hours')] ? Number(vals[headers.indexOf('Estimated Hours')]) : null,
-      });
-    });
-  }
+      taskMap[`${get('Parent Project')}::${get('Parent Work Package')}::${name}`] = task;
+    } else if (type === 'SUB_TASK') {
+      const task = taskMap[`${get('Parent Project')}::${get('Parent Work Package')}::${get('Parent Task')}`];
+      if (!task) return;
+      task.subTasks.push({ subject: name, description: get('Description'), type: get('Task Type') || 'Task', status: get('Status') || 'New', priority: get('Priority') || 'Normal', assignee_email: get('Assignee Email'), start_date: formatExcelDate(vals[col('Start Date')]), due_date: formatExcelDate(vals[col('Due Date')]), progress: getNum('Progress'), estimated_hours: vals[col('Estimated Hours')] ? Number(vals[col('Estimated Hours')]) : null });
+    }
+  });
 
   return Object.values(projectsMap);
-}
-
-function projectMap(map: Record<string, any>, name: string): any {
-  return map[name];
 }
 
 function formatExcelDate(val: any): string {
