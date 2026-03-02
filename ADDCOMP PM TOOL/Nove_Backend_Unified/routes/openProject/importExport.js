@@ -94,35 +94,44 @@ router.post('/import', authenticateToken, async (req, res) => {
 
         const workPackages = projectData.workPackages || [];
         console.log(`   └─ Work packages to create: ${workPackages.length}`, workPackages.map(w => `"${w.name}" (${(w.tasks||[]).length} tasks)`));
+
         for (let wpIdx = 0; wpIdx < workPackages.length; wpIdx++) {
           const wpData = workPackages[wpIdx];
           try {
             const wpName = wpData.name?.trim();
-            if (!wpName) continue;
+            if (!wpName) { console.warn(`   ⚠️ Skipping WP with no name`); continue; }
 
+            console.log(`   📂 Creating WP: "${wpName}"`);
             const wpResult = await pool.query(`
-              INSERT INTO op_work_package_groups (project_id, project_uuid, name, description, status, start_date, due_date, position, created_by_uuid)
-              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-              RETURNING id, wp_group_uuid
+              INSERT INTO op_work_package_groups (
+                project_id, name, description, status, start_date, due_date,
+                position, created_by_uuid, modified_by_uuid, created_by_name, modified_by_name
+              )
+              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8, $9, $9)
+              RETURNING *
             `, [
-              project.id, project.project_uuid,
+              project.id,
               wpName,
               wpData.description || null,
-              wpData.status || 'On Track',
+              wpData.status || 'open',
               normalizeDateToISO(wpData.start_date),
               normalizeDateToISO(wpData.due_date),
               wpIdx + 1,
               user_uuid,
+              user_name || null,
             ]);
 
             const wpGroup = wpResult.rows[0];
             results.created.workPackages++;
+            console.log(`   ✅ WP created: "${wpName}" (id=${wpGroup.id}, group_uuid=${wpGroup.group_uuid})`);
 
             const tasks = wpData.tasks || [];
+            console.log(`      └─ Tasks to create: ${tasks.length}`);
+
             for (const taskData of tasks) {
               try {
-                const subject = taskData.subject || taskData.name;
-                if (!subject?.trim()) continue;
+                const subject = (taskData.subject || taskData.name || '').trim();
+                if (!subject) { console.warn(`      ⚠️ Skipping task with no subject`); continue; }
 
                 const statusId = statusMap[taskData.status?.toLowerCase()] || defaultStatusId;
                 const priorityId = priorityMap[taskData.priority?.toLowerCase()] || defaultPriorityId;
@@ -134,14 +143,20 @@ router.post('/import', authenticateToken, async (req, res) => {
                   if (userRow.rows.length > 0) assignedToUuid = userRow.rows[0].user_uuid;
                 }
 
+                console.log(`      📋 Creating task: "${subject}"`);
                 const taskResult = await pool.query(`
-                  INSERT INTO op_work_packages (project_id, project_uuid, work_package_group_id, work_package_group_uuid, subject, description, type_id, status_id, priority_id, assigned_to_uuid, start_date, due_date, done_ratio, estimated_hours, created_by_uuid)
-                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+                  INSERT INTO op_work_packages (
+                    project_id, work_package_group_id, subject, description,
+                    type_id, status_id, priority_id, assigned_to_uuid,
+                    start_date, due_date, done_ratio, estimated_hours,
+                    author_uuid, created_by_uuid, created_by_name
+                  )
+                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $14)
                   RETURNING id, wp_uuid
                 `, [
-                  project.id, project.project_uuid,
-                  wpGroup.id, wpGroup.wp_group_uuid,
-                  subject.trim(),
+                  project.id,
+                  wpGroup.id,
+                  subject,
                   taskData.description || null,
                   typeId, statusId, priorityId,
                   assignedToUuid,
@@ -150,16 +165,18 @@ router.post('/import', authenticateToken, async (req, res) => {
                   taskData.progress ?? taskData.done_ratio ?? 0,
                   taskData.estimated_hours || null,
                   user_uuid,
+                  user_name || null,
                 ]);
 
                 const task = taskResult.rows[0];
                 results.created.tasks++;
+                console.log(`      ✅ Task created: "${subject}" (id=${task.id})`);
 
                 const subTasks = taskData.subTasks || taskData.sub_tasks || [];
                 for (const stData of subTasks) {
                   try {
-                    const stSubject = stData.subject || stData.name;
-                    if (!stSubject?.trim()) continue;
+                    const stSubject = (stData.subject || stData.name || '').trim();
+                    if (!stSubject) continue;
 
                     const stStatusId = statusMap[stData.status?.toLowerCase()] || defaultStatusId;
                     const stPriorityId = priorityMap[stData.priority?.toLowerCase()] || defaultPriorityId;
@@ -171,14 +188,21 @@ router.post('/import', authenticateToken, async (req, res) => {
                       if (stUserRow.rows.length > 0) stAssignedToUuid = stUserRow.rows[0].user_uuid;
                     }
 
+                    console.log(`         📋 Creating sub-task: "${stSubject}"`);
                     await pool.query(`
-                      INSERT INTO op_work_packages (project_id, project_uuid, work_package_group_id, work_package_group_uuid, parent_task_uuid, subject, description, type_id, status_id, priority_id, assigned_to_uuid, start_date, due_date, done_ratio, estimated_hours, created_by_uuid)
-                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+                      INSERT INTO op_work_packages (
+                        project_id, work_package_group_id, parent_id, parent_task_uuid,
+                        subject, description, type_id, status_id, priority_id, assigned_to_uuid,
+                        start_date, due_date, done_ratio, estimated_hours,
+                        author_uuid, created_by_uuid, created_by_name
+                      )
+                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $15, $16)
                     `, [
-                      project.id, project.project_uuid,
-                      wpGroup.id, wpGroup.wp_group_uuid,
+                      project.id,
+                      wpGroup.id,
+                      task.id,
                       task.wp_uuid,
-                      stSubject.trim(),
+                      stSubject,
                       stData.description || null,
                       stTypeId, stStatusId, stPriorityId,
                       stAssignedToUuid,
@@ -187,19 +211,24 @@ router.post('/import', authenticateToken, async (req, res) => {
                       stData.progress ?? stData.done_ratio ?? 0,
                       stData.estimated_hours || null,
                       user_uuid,
+                      user_name || null,
                     ]);
 
                     results.created.subTasks++;
+                    console.log(`         ✅ Sub-task created: "${stSubject}"`);
                   } catch (stErr) {
-                    results.errors.push(`Sub-task error: ${stErr.message}`);
+                    console.error(`         ❌ Sub-task error:`, stErr.message);
+                    results.errors.push(`Sub-task "${stData.subject || stData.name}" error: ${stErr.message}`);
                   }
                 }
               } catch (taskErr) {
-                results.errors.push(`Task error: ${taskErr.message}`);
+                console.error(`      ❌ Task error:`, taskErr.message);
+                results.errors.push(`Task "${taskData.subject || taskData.name}" error: ${taskErr.message}`);
               }
             }
           } catch (wpErr) {
-            results.errors.push(`Work package error: ${wpErr.message}`);
+            console.error(`   ❌ Work package error:`, wpErr.message);
+            results.errors.push(`Work package "${wpData.name}" error: ${wpErr.message}`);
           }
         }
       } catch (projErr) {

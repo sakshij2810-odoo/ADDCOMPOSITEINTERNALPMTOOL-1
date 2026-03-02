@@ -1,0 +1,76 @@
+# PROJECT
+Name: AFP-XS System Delivery
+Identifier: afp-xs-delivery
+Description: Complete AFP-XS automated fiber placement system delivery
+Status: active
+Start Date: 2025-02-01
+Due Date: 2025-07-31
+
+## WORK PACKAGE
+Name: Design Phase
+Description: Design and engineering work
+Status: On Track
+Start Date: 2025-02-01
+Due Date: 2025-03-31
+
+### TASK
+Name: Create Block Diagram
+Type: Task
+Status: New
+Priority: Normal
+Assignee Email:
+Start Date: 2025-02-01
+Due Date: 2025-02-14
+Progress: 0
+Description: Electrical block diagram for the system
+
+#### SUB-TASK
+Name: Electrical Schematic
+Type: Task
+Status: New
+Priority: Normal
+Assignee Email:
+Start Date: 2025-02-01
+Due Date: 2025-02-07
+Progress: 0
+Description: Draft the electrical schematic
+
+#### SUB-TASK
+Name: Review & Approval
+Type: Task
+Status: New
+Priority: Normal
+Assignee Email:
+Start Date: 2025-02-08
+Due Date: 2025-02-14
+Progress: 0
+Description:
+
+### TASK
+Name: 3D Cell Layout
+Type: Task
+Status: New
+Priority: High
+Assignee Email:
+Start Date: 2025-02-14
+Due Date: 2025-03-07
+Progress: 0
+Description: CATIA 3D model of cell layout
+
+## WORK PACKAGE
+Name: Head Manufacturing
+Description: AFP-XS head assembly and manufacturing
+Status: On Track
+Start Date: 2025-03-01
+Due Date: 2025-04-30
+
+### TASK
+Name: Head Assembly
+Type: Task
+Status: New
+Priority: Normal
+Assignee Email:
+Start Date: 2025-03-24
+Due Date: 2025-04-25
+Progress: 0
+Description: Assemble the AFP-XS head unit
