@@ -83,6 +83,21 @@ class ClientAdminService {
     });
     return response.data;
   }
+
+  async downloadOfflineHtml(clientUuid: string, filename: string) {
+    const response = await axios.get(`${API_BASE_URL}/clients/${clientUuid}/export-html`, {
+      headers: getAuthHeaders(),
+      responseType: 'blob',
+    });
+    const url = URL.createObjectURL(new Blob([response.data], { type: 'text/html' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
 }
 
 export const clientAdminService = new ClientAdminService();

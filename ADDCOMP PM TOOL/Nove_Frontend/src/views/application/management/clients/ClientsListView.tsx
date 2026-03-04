@@ -49,6 +49,7 @@ export default function ClientsListView() {
   const [error, setError] = useState('');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [downloadingUuid, setDownloadingUuid] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -109,6 +110,18 @@ export default function ClientsListView() {
       fetchClients();
     } catch (err) {
       console.error('Failed to toggle client status:', err);
+    }
+  };
+
+  const handleDownloadHtml = async (client: Client) => {
+    try {
+      setDownloadingUuid(client.client_uuid);
+      const safeName = (client.company_name || client.email || 'client').replace(/[^a-zA-Z0-9]/g, '_');
+      await clientAdminService.downloadOfflineHtml(client.client_uuid, `portal_${safeName}.html`);
+    } catch (err) {
+      console.error('Failed to download offline portal:', err);
+    } finally {
+      setDownloadingUuid(null);
     }
   };
 
@@ -226,6 +239,17 @@ export default function ClientsListView() {
                             onClick={() => navigate(`/management/clients/${client.client_uuid}`)}
                           >
                             <Icon icon="eva:eye-outline" width={18} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Download Offline Portal">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleDownloadHtml(client)}
+                            disabled={downloadingUuid === client.client_uuid}
+                          >
+                            {downloadingUuid === client.client_uuid
+                              ? <CircularProgress size={16} />
+                              : <Icon icon="eva:download-outline" width={18} />}
                           </IconButton>
                         </Tooltip>
                         <Tooltip title={client.is_active ? 'Deactivate' : 'Activate'}>
