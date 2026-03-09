@@ -75,6 +75,11 @@ async function syncOdooProjectMembers(pool, projectDbId, projectManagerName, cre
   }
 }
 
+function truncate(str, max = 250) {
+  if (!str) return str;
+  return str.length > max ? str.substring(0, max) + '…' : str;
+}
+
 async function resolveOdooTaskStatus(pool, stageName) {
   if (!stageName) return null;
   const lower = stageName.toLowerCase();
@@ -145,7 +150,7 @@ async function syncOdooTasks(pool, client) {
       : null;
     if (!projectDbId) continue;
 
-    const subject = task.name || `Odoo Task ${task.id}`;
+    const subject = truncate(task.name || `Odoo Task ${task.id}`);
     const description = typeof task.description === "string"
       ? task.description.replace(/<[^>]*>/g, "").trim() || null
       : null;
@@ -156,7 +161,7 @@ async function syncOdooTasks(pool, client) {
     const stageName = extractName(task.stage_id);
     const statusId = await resolveOdooTaskStatus(pool, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
-    const createdByName = extractName(task.create_uid) || null;
+    const createdByName = truncate(extractName(task.create_uid) || null);
 
     const existing = await pool.query(
       `SELECT id, wp_uuid FROM op_work_packages WHERE odoo_task_id = $1`,
@@ -203,7 +208,7 @@ async function syncOdooTasks(pool, client) {
       continue;
     }
 
-    const subject = task.name || `Odoo Sub-task ${task.id}`;
+    const subject = truncate(task.name || `Odoo Sub-task ${task.id}`);
     const description = typeof task.description === "string"
       ? task.description.replace(/<[^>]*>/g, "").trim() || null
       : null;
@@ -214,7 +219,7 @@ async function syncOdooTasks(pool, client) {
     const stageName = extractName(task.stage_id);
     const statusId = await resolveOdooTaskStatus(pool, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
-    const createdByName = extractName(task.create_uid) || null;
+    const createdByName = truncate(extractName(task.create_uid) || null);
 
     const existing = await pool.query(
       `SELECT id FROM op_work_packages WHERE odoo_task_id = $1`,
