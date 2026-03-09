@@ -3,8 +3,27 @@ const OdooClient = require('../utils/odooClient');
 
 const ODOO_PROJECT_FIELDS = [
   'id', 'name', 'description', 'date_start', 'date',
-  'active', 'tag_ids', 'user_id', 'partner_id',
+  'active', 'user_id', 'create_uid', 'last_stage_id',
 ];
+
+function extractName(field) {
+  if (!field || field === false) return null;
+  if (Array.isArray(field) && field.length >= 2) return field[1];
+  return null;
+}
+
+function mapOdooStatus(lastStageId, active) {
+  if (!active) return 'archived';
+  if (!lastStageId || lastStageId === false) return 'active';
+  const stageName = Array.isArray(lastStageId) ? (lastStageId[1] || '').toLowerCase() : '';
+  if (['done', 'completed', 'finished', 'closed', 'cancelled', 'canceled'].some(s => stageName.includes(s))) {
+    return 'archived';
+  }
+  if (['hold', 'paused', 'blocked', 'waiting'].some(s => stageName.includes(s))) {
+    return 'on_hold';
+  }
+  return 'active';
+}
 
 async function getConfig(pool) {
   const result = await pool.query(`SELECT * FROM odoo_sync_config LIMIT 1`);
@@ -28,6 +47,7 @@ async function runSync(syncType = 'manual') {
   let projectsFetched = 0;
   let projectsCreated = 0;
   let projectsSkipped = 0;
+  let projectsUpdated = 0;
   const details = [];
 
   try {
@@ -41,7 +61,7 @@ async function runSync(syncType = 'manual') {
     await client.authenticate();
     console.log(`🔄 [ODOO SYNC] Authenticated as UID ${client.uid}`);
 
-    const domain = [['active', '=', true]];
+    const domain = [['active', 'in', [true, false]]];
     if (config.last_synced_odoo_id > 0) {
       domain.push(['id', '>', config.last_synced_odoo_id]);
     }
@@ -60,29 +80,50 @@ async function runSync(syncType = 'manual') {
     for (const op of odooProjects) {
       if (op.id > maxOdooId) maxOdooId = op.id;
 
+      const name = op.name || `Odoo Project ${op.id}`;
+      const description = typeof op.description === 'string'
+        ? op.description.replace(/<[^>]*>/g, '').trim() || null
+        : null;
+      const startDate = op.date_start && op.date_start !== false ? op.date_start : null;
+      const dueDate = op.date && op.date !== false ? op.date : null;
+      const projectManagerName = extractName(op.user_id);
+      const createdByName = extractName(op.create_uid) || 'Odoo Import';
+      const status = mapOdooStatus(op.last_stage_id, op.active !== false);
+
       const existing = await pool.query(
         `SELECT id FROM op_projects WHERE odoo_id = $1`,
         [op.id]
       );
 
       if (existing.rows.length > 0) {
-        projectsSkipped++;
-        details.push({ odoo_id: op.id, name: op.name, action: 'skipped', reason: 'already exists' });
+        await pool.query(
+          `UPDATE op_projects SET
+             name = $1,
+             description = $2,
+             start_date = $3,
+             due_date = $4,
+             status = $5,
+             project_manager_name = $6,
+             created_by_name = $7,
+             update_ts = NOW()
+           WHERE odoo_id = $8`,
+          [name, description, startDate, dueDate, status, projectManagerName, createdByName, op.id]
+        );
+        projectsUpdated++;
+        details.push({ odoo_id: op.id, name, action: 'updated' });
+        console.log(`  🔄 Updated project: "${name}" (Odoo ID: ${op.id})`);
         continue;
       }
-
-      const name = op.name || `Odoo Project ${op.id}`;
-      const description = typeof op.description === 'string' ? op.description.replace(/<[^>]*>/g, '') : null;
-      const startDate = op.date_start && op.date_start !== false ? op.date_start : null;
-      const dueDate = op.date && op.date !== false ? op.date : null;
 
       const identifier = await buildUniqueIdentifier(pool, name);
 
       await pool.query(
         `INSERT INTO op_projects 
-           (name, identifier, description, start_date, due_date, status, odoo_id, created_by_name)
-         VALUES ($1, $2, $3, $4, $5, 'active', $6, 'Odoo Import')`,
-        [name, identifier, description, startDate, dueDate, op.id]
+           (name, identifier, description, start_date, due_date, status,
+            project_manager_name, created_by_name, odoo_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [name, identifier, description, startDate, dueDate, status,
+         projectManagerName, createdByName, op.id]
       );
 
       projectsCreated++;
@@ -107,8 +148,8 @@ async function runSync(syncType = 'manual') {
       [projectsFetched, projectsCreated, projectsSkipped, JSON.stringify(details), logId]
     );
 
-    console.log(`✅ [ODOO SYNC] Done — created ${projectsCreated}, skipped ${projectsSkipped}`);
-    return { projectsFetched, projectsCreated, projectsSkipped, details };
+    console.log(`✅ [ODOO SYNC] Done — created ${projectsCreated}, updated ${projectsUpdated}, skipped ${projectsSkipped}`);
+    return { projectsFetched, projectsCreated, projectsUpdated, projectsSkipped, details };
 
   } catch (err) {
     await pool.query(

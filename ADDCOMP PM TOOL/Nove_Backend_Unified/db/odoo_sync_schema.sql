@@ -27,4 +27,5 @@ CREATE TABLE IF NOT EXISTS odoo_sync_log (
 );
 
 ALTER TABLE op_projects ADD COLUMN IF NOT EXISTS odoo_id INTEGER;
+ALTER TABLE op_projects ADD COLUMN IF NOT EXISTS project_manager_name VARCHAR(255);
 CREATE INDEX IF NOT EXISTS idx_op_projects_odoo_id ON op_projects(odoo_id) WHERE odoo_id IS NOT NULL;
