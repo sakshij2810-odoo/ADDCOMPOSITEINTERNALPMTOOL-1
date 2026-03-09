@@ -3,7 +3,7 @@ const OdooClient = require('../utils/odooClient');
 
 const ODOO_PROJECT_FIELDS = [
   'id', 'name', 'description', 'date_start', 'date',
-  'active', 'user_id', 'create_uid', 'last_stage_id',
+  'active', 'user_id', 'create_uid', 'stage_id',
 ];
 
 function extractName(field) {
@@ -88,7 +88,7 @@ async function runSync(syncType = 'manual') {
       const dueDate = op.date && op.date !== false ? op.date : null;
       const projectManagerName = extractName(op.user_id);
       const createdByName = extractName(op.create_uid) || 'Odoo Import';
-      const status = mapOdooStatus(op.last_stage_id, op.active !== false);
+      const status = mapOdooStatus(op.stage_id, op.active !== false);
 
       const existing = await pool.query(
         `SELECT id FROM op_projects WHERE odoo_id = $1`,

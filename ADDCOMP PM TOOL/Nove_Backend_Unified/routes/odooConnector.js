@@ -77,8 +77,20 @@ router.post('/sync', authenticateToken, async (req, res) => {
 router.post('/reset-cursor', authenticateToken, async (req, res) => {
   try {
     const pool = getPool();
-    await pool.query(`UPDATE odoo_sync_config SET last_synced_odoo_id = 0, last_sync_at = NULL, updated_at = NOW()`);
-    res.json({ success: true, message: 'Sync cursor reset — next sync will fetch all projects' });
+
+    const deleted = await pool.query(
+      `DELETE FROM op_projects WHERE odoo_id IS NOT NULL RETURNING id, name`
+    );
+
+    await pool.query(
+      `UPDATE odoo_sync_config SET last_synced_odoo_id = 0, last_sync_at = NULL, updated_at = NOW()`
+    );
+
+    res.json({
+      success: true,
+      message: `Sync reset — deleted ${deleted.rowCount} previously synced project(s). Next sync will re-import all projects from Odoo.`,
+      data: { deletedCount: deleted.rowCount },
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: { message: err.message } });
   }

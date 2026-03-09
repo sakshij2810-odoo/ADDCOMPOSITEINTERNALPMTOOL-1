@@ -173,11 +173,12 @@ export default function OdooConnectorView() {
   };
 
   const handleReset = async () => {
-    if (!window.confirm('This will reset the sync cursor. The next sync will re-fetch all Odoo projects (duplicates will be skipped). Continue?')) return;
+    if (!window.confirm('This will DELETE all previously synced Odoo projects and reset the sync cursor. The next sync will re-import all projects fresh from Odoo.\n\nThis cannot be undone. Continue?')) return;
     try {
       setResetting(true);
-      await axios.post(`${API}/reset-cursor`, {}, { headers: getHeaders() });
-      setSyncResult({ success: true, message: 'Sync cursor reset — next sync will fetch all projects from Odoo' });
+      const res = await axios.post(`${API}/reset-cursor`, {}, { headers: getHeaders() });
+      const deleted = res.data?.data?.deletedCount ?? 0;
+      setSyncResult({ success: true, message: `Reset complete — ${deleted} previously synced project(s) deleted. Run sync to re-import from Odoo.` });
       fetchConfig();
     } catch (err: any) {
       setSyncResult({ success: false, message: err.response?.data?.error?.message || 'Reset failed' });
@@ -344,16 +345,16 @@ export default function OdooConnectorView() {
               <Typography variant="h6" fontWeight={700}>Sync Projects</Typography>
             </Stack>
             {config && (
-              <Tooltip title="Reset cursor to re-fetch all Odoo projects (existing ones will be skipped)">
+              <Tooltip title="Deletes all previously synced projects and resets the cursor — next sync will re-import everything fresh from Odoo">
                 <Button
                   size="small"
                   variant="outlined"
-                  color="warning"
+                  color="error"
                   onClick={handleReset}
                   disabled={resetting}
-                  startIcon={<Icon icon="eva:refresh-fill" width={16} />}
+                  startIcon={<Icon icon="eva:trash-2-outline" width={16} />}
                 >
-                  Reset Sync Cursor
+                  {resetting ? 'Resetting...' : 'Reset & Clean Up'}
                 </Button>
               </Tooltip>
             )}
