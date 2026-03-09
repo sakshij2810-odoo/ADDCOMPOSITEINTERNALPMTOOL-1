@@ -67,6 +67,19 @@ A separate client portal allows external clients read-only access to shared proj
 -   **Admin Management**: Internal admins can create/manage client accounts and configure per-share visibility (progress, dates, assignees, subtasks) via `/management/clients`
 -   **Storage Token**: `client_portal_token` in localStorage (separate from main app's `accessToken`)
 
+#### Odoo Connector
+
+The system includes a built-in Odoo Online integration for syncing projects:
+
+-   **Settings Page**: `/management/odoo-connector` — configure Odoo URL, database name, email, and API key; toggle weekly auto-sync
+-   **Connection Test**: Validates credentials against Odoo's JSON-RPC API before saving
+-   **Sync Logic**: `services/odooSyncService.js` — authenticates via Odoo JSON-RPC, fetches `project.project` records, maps fields, creates projects in `op_projects` with `odoo_id` for deduplication
+-   **Incremental Sync**: Tracks `last_synced_odoo_id` so each sync only fetches projects added after the previous run; "Reset Cursor" available to re-fetch all
+-   **Scheduler**: `services/odooSyncScheduler.js` — checks weekly sync flag every 7 days and triggers automatic sync if enabled
+-   **Sync History**: `odoo_sync_log` table stores all sync runs with status, counts, duration, and error messages
+-   **Database Tables**: `odoo_sync_config` (credentials + state), `odoo_sync_log` (history); `op_projects` extended with `odoo_id` column
+-   **API Routes**: `GET/POST /api/v1/odoo/config`, `POST /api/v1/odoo/test-connection`, `POST /api/v1/odoo/sync`, `POST /api/v1/odoo/reset-cursor`, `GET /api/v1/odoo/logs`
+
 #### Import / Export Pattern
 
 The system supports bulk import and export of the full project hierarchy (Project → Work Package → Task → Sub-Task) from all global project views (List, Kanban, Gantt, Tree).

@@ -175,6 +175,13 @@ export const appNavbarMenuData: INavbarMenu[] = [
         allowFullAccess: true,
         modules: [],
       },
+      {
+        title: 'Odoo Connector',
+        path: main_app_routes.app.management.odooConnector,
+        icon: icon('ic-analytics'),
+        allowFullAccess: true,
+        modules: [],
+      },
 
       // {
       //   title: 'Security',
