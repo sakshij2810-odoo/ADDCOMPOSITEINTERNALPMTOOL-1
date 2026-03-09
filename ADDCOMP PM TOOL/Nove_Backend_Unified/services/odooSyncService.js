@@ -23,9 +23,15 @@ const ODOO_TASK_FIELDS = [
   "date_assign",
   "user_ids",
   "stage_id",
+  "state",
+  "kanban_state",
   "priority",
   "create_uid",
   "active",
+  "create_date",
+  "progress_pct",
+  "progress",
+  "effective_hours",
 ];
 
 function extractName(field) {
@@ -80,22 +86,31 @@ function truncate(str, max = 250) {
   return str.length > max ? str.substring(0, max) + '…' : str;
 }
 
-async function resolveOdooTaskStatus(pool, stageName) {
-  if (!stageName) return null;
-  const lower = stageName.toLowerCase();
-  let mapped = stageName;
-  if (["done", "completed", "finished", "closed", "cancelled", "canceled"].some(s => lower.includes(s))) {
-    mapped = "Closed";
-  } else if (["in progress", "in_progress", "doing", "ongoing"].some(s => lower.includes(s))) {
-    mapped = "In Progress";
-  } else if (["hold", "paused", "blocked", "waiting", "on hold"].some(s => lower.includes(s))) {
-    mapped = "On Hold";
-  } else if (["review", "testing"].some(s => lower.includes(s))) {
-    mapped = "In Review";
-  }
-  const r = await pool.query(`SELECT id FROM op_statuses WHERE name ILIKE $1 LIMIT 1`, [mapped]);
+function mapStateToStatusName(state, kanbanState, stageName) {
+  const s = String(state || "").toLowerCase();
+  if (s === "1_done" || s === "done") return "Closed";
+  if (s === "1_canceled" || s === "cancelled" || s === "canceled") return "Rejected";
+  if (s === "01_in_progress" || s === "in_progress") return "In Progress";
+  if (s === "04_waiting_normal" || s === "waiting") return "On Hold";
+  if (s === "03_approved" || s === "approved") return "Resolved";
+  if (s === "02_changes_requested") return "In Review";
+  const ks = String(kanbanState || "").toLowerCase();
+  if (ks === "done") return "Closed";
+  if (ks === "blocked") return "On Hold";
+  if (ks === "normal") return "In Progress";
+  const st = String(stageName || "").toLowerCase();
+  if (["done", "completed", "finished", "closed", "cancelled", "canceled"].some(x => st.includes(x))) return "Closed";
+  if (["in progress", "in_progress", "doing", "ongoing", "development", "assigned"].some(x => st.includes(x))) return "In Progress";
+  if (["hold", "paused", "blocked", "waiting", "stuck"].some(x => st.includes(x))) return "On Hold";
+  if (["review", "testing"].some(x => st.includes(x))) return "In Review";
+  return "New";
+}
+
+async function resolveOdooTaskStatus(pool, state, kanbanState, stageName) {
+  const statusName = mapStateToStatusName(state, kanbanState, stageName);
+  const r = await pool.query(`SELECT id FROM op_statuses WHERE name ILIKE $1 LIMIT 1`, [statusName]);
   if (r.rows.length > 0) return r.rows[0].id;
-  const fallback = await pool.query(`SELECT id FROM op_statuses WHERE is_default = true LIMIT 1`);
+  const fallback = await pool.query(`SELECT id FROM op_statuses WHERE name = 'New' LIMIT 1`);
   return fallback.rows.length > 0 ? fallback.rows[0].id : null;
 }
 
@@ -105,9 +120,48 @@ async function resolveOdooPriority(pool, priority) {
   return r.rows.length > 0 ? r.rows[0].id : null;
 }
 
-async function resolveOdooAssignee(pool, userIds) {
-  if (!userIds || !Array.isArray(userIds) || userIds.length === 0) return null;
-  return null;
+async function resolveOdooAssignee(pool, odooUserIds, odooUserNameMap) {
+  if (!odooUserIds || !Array.isArray(odooUserIds) || odooUserIds.length === 0) return null;
+  const firstId = odooUserIds[0];
+  const fullName = odooUserNameMap[firstId];
+  if (!fullName) return null;
+  const r = await pool.query(
+    `SELECT user_uuid FROM users WHERE full_name ILIKE $1 AND status = 'ACTIVE' LIMIT 1`,
+    [fullName]
+  );
+  return r.rows.length > 0 ? r.rows[0].user_uuid : null;
+}
+
+async function buildOdooUserNameMap(client, allUserIds) {
+  if (!allUserIds || allUserIds.length === 0) return {};
+  const uniqueIds = [...new Set(allUserIds)];
+  try {
+    const users = await client.searchRead("res.users", [["id", "in", uniqueIds]], ["id", "name"], { limit: 500 });
+    const map = {};
+    for (const u of users) map[u.id] = u.name;
+    return map;
+  } catch (e) {
+    console.log(`  ⚠️ Could not fetch Odoo user names: ${e.message}`);
+    return {};
+  }
+}
+
+function extractTaskFields(task) {
+  const subject = truncate(task.name || `Odoo Task ${task.id}`);
+  const description = typeof task.description === "string"
+    ? task.description.replace(/<[^>]*>/g, "").trim() || null
+    : null;
+  const startDate = task.date_assign && task.date_assign !== false
+    ? String(task.date_assign).split(" ")[0]
+    : null;
+  const dueDate = task.date_deadline && task.date_deadline !== false ? task.date_deadline : null;
+  const createdByName = truncate(extractName(task.create_uid) || null);
+  const rawProgress = (task.progress_pct != null && task.progress_pct !== false) ? task.progress_pct
+    : (task.progress != null && task.progress !== false) ? task.progress : 0;
+  const doneRatio = Math.round(Number(rawProgress));
+  const spentHours = (task.effective_hours != null && task.effective_hours !== false)
+    ? Number(task.effective_hours) : 0;
+  return { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours };
 }
 
 async function syncOdooTasks(pool, client) {
@@ -130,16 +184,19 @@ async function syncOdooTasks(pool, client) {
     "project.task",
     [["project_id", "in", odooProjectIds], ["active", "in", [true, false]]],
     ODOO_TASK_FIELDS,
-    { limit: 2000 }
+    { limit: 5000 }
   );
 
   const tasksFetched = allTasks.length;
   let tasksCreated = 0;
   let tasksUpdated = 0;
 
+  const allUserIds = allTasks.flatMap(t => Array.isArray(t.user_ids) ? t.user_ids : []).filter(Boolean);
+  const odooUserNameMap = await buildOdooUserNameMap(client, allUserIds);
+  console.log(`  👤 Fetched ${Object.keys(odooUserNameMap).length} Odoo user names for assignee matching`);
+
   const topLevelTasks = allTasks.filter(t => !t.parent_id || t.parent_id === false);
   const subTasks = allTasks.filter(t => t.parent_id && t.parent_id !== false);
-
   console.log(`  📋 Top-level tasks: ${topLevelTasks.length}, Sub-tasks: ${subTasks.length}`);
 
   const odooTaskIdToWpUuid = {};
@@ -150,18 +207,11 @@ async function syncOdooTasks(pool, client) {
       : null;
     if (!projectDbId) continue;
 
-    const subject = truncate(task.name || `Odoo Task ${task.id}`);
-    const description = typeof task.description === "string"
-      ? task.description.replace(/<[^>]*>/g, "").trim() || null
-      : null;
-    const startDate = task.date_assign && task.date_assign !== false
-      ? task.date_assign.split(" ")[0]
-      : null;
-    const dueDate = task.date_deadline && task.date_deadline !== false ? task.date_deadline : null;
+    const { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
     const stageName = extractName(task.stage_id);
-    const statusId = await resolveOdooTaskStatus(pool, stageName);
+    const statusId = await resolveOdooTaskStatus(pool, task.state, task.kanban_state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
-    const createdByName = truncate(extractName(task.create_uid) || null);
+    const assignedToUuid = await resolveOdooAssignee(pool, task.user_ids, odooUserNameMap);
 
     const existing = await pool.query(
       `SELECT id, wp_uuid FROM op_work_packages WHERE odoo_task_id = $1`,
@@ -174,24 +224,28 @@ async function syncOdooTasks(pool, client) {
       await pool.query(
         `UPDATE op_work_packages SET
            subject = $1, description = $2, start_date = $3, due_date = $4,
-           status_id = $5, priority_id = $6, created_by_name = $7, update_ts = NOW()
-         WHERE odoo_task_id = $8`,
-        [subject, description, startDate, dueDate, statusId, priorityId, createdByName, task.id]
+           status_id = $5, priority_id = $6, created_by_name = $7,
+           assigned_to_uuid = $8, done_ratio = $9, spent_hours = $10,
+           update_ts = NOW()
+         WHERE odoo_task_id = $11`,
+        [subject, description, startDate, dueDate, statusId, priorityId, createdByName,
+         assignedToUuid, doneRatio, spentHours, task.id]
       );
       tasksUpdated++;
     } else {
       const insertResult = await pool.query(
         `INSERT INTO op_work_packages
            (project_id, type_id, status_id, priority_id, subject, description,
-            start_date, due_date, created_by_name, odoo_task_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            start_date, due_date, created_by_name, assigned_to_uuid,
+            done_ratio, spent_hours, odoo_task_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING id, wp_uuid`,
         [projectDbId, taskTypeId, statusId, priorityId, subject, description,
-         startDate, dueDate, createdByName, task.id]
+         startDate, dueDate, createdByName, assignedToUuid,
+         doneRatio, spentHours, task.id]
       );
       odooTaskIdToWpUuid[task.id] = insertResult.rows[0].wp_uuid;
       tasksCreated++;
-      console.log(`  ✅ Task: "${subject}" (Odoo #${task.id})`);
     }
   }
 
@@ -203,23 +257,13 @@ async function syncOdooTasks(pool, client) {
 
     const parentOdooId = Array.isArray(task.parent_id) ? task.parent_id[0] : task.parent_id;
     const parentWpUuid = odooTaskIdToWpUuid[parentOdooId];
-    if (!parentWpUuid) {
-      console.log(`  ⚠️ Skipping sub-task "${task.name}" — parent Odoo task #${parentOdooId} not found in this sync`);
-      continue;
-    }
+    if (!parentWpUuid) continue;
 
-    const subject = truncate(task.name || `Odoo Sub-task ${task.id}`);
-    const description = typeof task.description === "string"
-      ? task.description.replace(/<[^>]*>/g, "").trim() || null
-      : null;
-    const startDate = task.date_assign && task.date_assign !== false
-      ? task.date_assign.split(" ")[0]
-      : null;
-    const dueDate = task.date_deadline && task.date_deadline !== false ? task.date_deadline : null;
+    const { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
     const stageName = extractName(task.stage_id);
-    const statusId = await resolveOdooTaskStatus(pool, stageName);
+    const statusId = await resolveOdooTaskStatus(pool, task.state, task.kanban_state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
-    const createdByName = truncate(extractName(task.create_uid) || null);
+    const assignedToUuid = await resolveOdooAssignee(pool, task.user_ids, odooUserNameMap);
 
     const existing = await pool.query(
       `SELECT id FROM op_work_packages WHERE odoo_task_id = $1`,
@@ -230,22 +274,26 @@ async function syncOdooTasks(pool, client) {
       await pool.query(
         `UPDATE op_work_packages SET
            subject = $1, description = $2, start_date = $3, due_date = $4,
-           status_id = $5, priority_id = $6, parent_task_uuid = $7, created_by_name = $8, update_ts = NOW()
-         WHERE odoo_task_id = $9`,
-        [subject, description, startDate, dueDate, statusId, priorityId, parentWpUuid, createdByName, task.id]
+           status_id = $5, priority_id = $6, parent_task_uuid = $7,
+           created_by_name = $8, assigned_to_uuid = $9,
+           done_ratio = $10, spent_hours = $11, update_ts = NOW()
+         WHERE odoo_task_id = $12`,
+        [subject, description, startDate, dueDate, statusId, priorityId, parentWpUuid,
+         createdByName, assignedToUuid, doneRatio, spentHours, task.id]
       );
       tasksUpdated++;
     } else {
       await pool.query(
         `INSERT INTO op_work_packages
            (project_id, type_id, status_id, priority_id, subject, description,
-            start_date, due_date, parent_task_uuid, created_by_name, odoo_task_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+            start_date, due_date, parent_task_uuid, created_by_name,
+            assigned_to_uuid, done_ratio, spent_hours, odoo_task_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
         [projectDbId, taskTypeId, statusId, priorityId, subject, description,
-         startDate, dueDate, parentWpUuid, createdByName, task.id]
+         startDate, dueDate, parentWpUuid, createdByName,
+         assignedToUuid, doneRatio, spentHours, task.id]
       );
       tasksCreated++;
-      console.log(`  ✅ Sub-task: "${subject}" under "${parentWpUuid.substring(0,8)}..." (Odoo #${task.id})`);
     }
   }
 
@@ -302,12 +350,6 @@ async function runSync(syncType = "manual") {
 
     projectsFetched = odooProjects.length;
     console.log(`🔄 [ODOO SYNC] Fetched ${projectsFetched} project(s) from Odoo`);
-    console.log(`📦 [ODOO SYNC] Raw Odoo data (first project sample):`);
-    if (odooProjects.length > 0) {
-      console.log(JSON.stringify(odooProjects[0], null, 2));
-    }
-    console.log(`📦 [ODOO SYNC] All projects raw data:`);
-    console.log(JSON.stringify(odooProjects, null, 2));
 
     let maxOdooId = config.last_synced_odoo_id || 0;
 
