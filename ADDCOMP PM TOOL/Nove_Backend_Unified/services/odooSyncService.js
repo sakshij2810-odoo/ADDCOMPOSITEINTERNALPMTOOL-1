@@ -1,9 +1,16 @@
-const { getPool } = require('../config/pgPool');
-const OdooClient = require('../utils/odooClient');
+const { getPool } = require("../config/pgPool");
+const OdooClient = require("../utils/odooClient");
 
 const ODOO_PROJECT_FIELDS = [
-  'id', 'name', 'description', 'date_start', 'date',
-  'active', 'user_id', 'create_uid', 'stage_id',
+  "id",
+  "name",
+  "description",
+  "date_start",
+  "date",
+  "active",
+  "user_id",
+  "create_uid",
+  "stage_id",
 ];
 
 function extractName(field) {
@@ -13,16 +20,24 @@ function extractName(field) {
 }
 
 function mapOdooStatus(lastStageId, active) {
-  if (!active) return 'archived';
-  if (!lastStageId || lastStageId === false) return 'active';
-  const stageName = Array.isArray(lastStageId) ? (lastStageId[1] || '').toLowerCase() : '';
-  if (['done', 'completed', 'finished', 'closed', 'cancelled', 'canceled'].some(s => stageName.includes(s))) {
-    return 'archived';
+  if (!active) return "archived";
+  if (!lastStageId || lastStageId === false) return "active";
+  const stageName = Array.isArray(lastStageId)
+    ? (lastStageId[1] || "").toLowerCase()
+    : "";
+  if (
+    ["done", "completed", "finished", "closed", "cancelled", "canceled"].some(
+      (s) => stageName.includes(s),
+    )
+  ) {
+    return "archived";
   }
-  if (['hold', 'paused', 'blocked', 'waiting'].some(s => stageName.includes(s))) {
-    return 'on_hold';
+  if (
+    ["hold", "paused", "blocked", "waiting"].some((s) => stageName.includes(s))
+  ) {
+    return "on_hold";
   }
-  return 'active';
+  return "active";
 }
 
 async function getConfig(pool) {
@@ -30,17 +45,17 @@ async function getConfig(pool) {
   return result.rows[0] || null;
 }
 
-async function runSync(syncType = 'manual') {
+async function runSync(syncType = "manual") {
   const pool = getPool();
   const config = await getConfig(pool);
 
   if (!config) {
-    throw new Error('Odoo connector is not configured yet.');
+    throw new Error("Odoo connector is not configured yet.");
   }
 
   const logResult = await pool.query(
     `INSERT INTO odoo_sync_log (sync_type, status) VALUES ($1, 'running') RETURNING id`,
-    [syncType]
+    [syncType],
   );
   const logId = logResult.rows[0].id;
 
@@ -61,19 +76,25 @@ async function runSync(syncType = 'manual') {
     await client.authenticate();
     console.log(`🔄 [ODOO SYNC] Authenticated as UID ${client.uid}`);
 
-    const domain = [['active', 'in', [true, false]]];
+    const domain = [["active", "in", [true, false]]];
     if (config.last_synced_odoo_id > 0) {
-      domain.push(['id', '>', config.last_synced_odoo_id]);
+      domain.push(["id", ">", config.last_synced_odoo_id]);
     }
 
     const odooProjects = await client.searchRead(
-      'project.project',
+      "project.project",
       domain,
-      ODOO_PROJECT_FIELDS
+      ODOO_PROJECT_FIELDS,
     );
 
     projectsFetched = odooProjects.length;
     console.log(`🔄 [ODOO SYNC] Fetched ${projectsFetched} project(s) from Odoo`);
+    console.log(`📦 [ODOO SYNC] Raw Odoo data (first project sample):`);
+    if (odooProjects.length > 0) {
+      console.log(JSON.stringify(odooProjects[0], null, 2));
+    }
+    console.log(`📦 [ODOO SYNC] All projects raw data:`);
+    console.log(JSON.stringify(odooProjects, null, 2));
 
     let maxOdooId = config.last_synced_odoo_id || 0;
 
@@ -81,18 +102,20 @@ async function runSync(syncType = 'manual') {
       if (op.id > maxOdooId) maxOdooId = op.id;
 
       const name = op.name || `Odoo Project ${op.id}`;
-      const description = typeof op.description === 'string'
-        ? op.description.replace(/<[^>]*>/g, '').trim() || null
-        : null;
-      const startDate = op.date_start && op.date_start !== false ? op.date_start : null;
+      const description =
+        typeof op.description === "string"
+          ? op.description.replace(/<[^>]*>/g, "").trim() || null
+          : null;
+      const startDate =
+        op.date_start && op.date_start !== false ? op.date_start : null;
       const dueDate = op.date && op.date !== false ? op.date : null;
       const projectManagerName = extractName(op.user_id);
-      const createdByName = extractName(op.create_uid) || 'Odoo Import';
+      const createdByName = extractName(op.create_uid) || "Odoo Import";
       const status = mapOdooStatus(op.stage_id, op.active !== false);
 
       const existing = await pool.query(
         `SELECT id FROM op_projects WHERE odoo_id = $1`,
-        [op.id]
+        [op.id],
       );
 
       if (existing.rows.length > 0) {
@@ -107,11 +130,20 @@ async function runSync(syncType = 'manual') {
              created_by_name = $7,
              update_ts = NOW()
            WHERE odoo_id = $8`,
-          [name, description, startDate, dueDate, status, projectManagerName, createdByName, op.id]
+          [
+            name,
+            description,
+            startDate,
+            dueDate,
+            status,
+            projectManagerName,
+            createdByName,
+            op.id,
+          ],
         );
         projectsUpdated++;
-        details.push({ odoo_id: op.id, name, action: 'updated' });
-        console.log(`  🔄 Updated project: "${name}" (Odoo ID: ${op.id})`);
+        details.push({ odoo_id: op.id, name, description, startDate, dueDate, status, projectManagerName, createdByName, action: "updated" });
+        console.log(`  🔄 Updated project: "${name}" | manager: ${projectManagerName} | start: ${startDate} | end: ${dueDate} | status: ${status} (Odoo ID: ${op.id})`);
         continue;
       }
 
@@ -122,18 +154,27 @@ async function runSync(syncType = 'manual') {
            (name, identifier, description, start_date, due_date, status,
             project_manager_name, created_by_name, odoo_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [name, identifier, description, startDate, dueDate, status,
-         projectManagerName, createdByName, op.id]
+        [
+          name,
+          identifier,
+          description,
+          startDate,
+          dueDate,
+          status,
+          projectManagerName,
+          createdByName,
+          op.id,
+        ],
       );
 
       projectsCreated++;
-      details.push({ odoo_id: op.id, name, action: 'created' });
-      console.log(`  ✅ Created project: "${name}" (Odoo ID: ${op.id})`);
+      details.push({ odoo_id: op.id, name, description, startDate, dueDate, status, projectManagerName, createdByName, action: "created" });
+      console.log(`  ✅ Created project: "${name}" | manager: ${projectManagerName} | start: ${startDate} | end: ${dueDate} | status: ${status} (Odoo ID: ${op.id})`);
     }
 
     await pool.query(
       `UPDATE odoo_sync_config SET last_sync_at = NOW(), last_synced_odoo_id = $1, updated_at = NOW() WHERE id = $2`,
-      [maxOdooId, config.id]
+      [maxOdooId, config.id],
     );
 
     await pool.query(
@@ -145,18 +186,31 @@ async function runSync(syncType = 'manual') {
          details = $4,
          completed_at = NOW()
        WHERE id = $5`,
-      [projectsFetched, projectsCreated, projectsSkipped, JSON.stringify(details), logId]
+      [
+        projectsFetched,
+        projectsCreated,
+        projectsSkipped,
+        JSON.stringify(details),
+        logId,
+      ],
     );
 
-    console.log(`✅ [ODOO SYNC] Done — created ${projectsCreated}, updated ${projectsUpdated}, skipped ${projectsSkipped}`);
-    return { projectsFetched, projectsCreated, projectsUpdated, projectsSkipped, details };
-
+    console.log(
+      `✅ [ODOO SYNC] Done — created ${projectsCreated}, updated ${projectsUpdated}, skipped ${projectsSkipped}`,
+    );
+    return {
+      projectsFetched,
+      projectsCreated,
+      projectsUpdated,
+      projectsSkipped,
+      details,
+    };
   } catch (err) {
     await pool.query(
       `UPDATE odoo_sync_log SET status = 'error', error_message = $1, completed_at = NOW() WHERE id = $2`,
-      [err.message, logId]
+      [err.message, logId],
     );
-    console.error('❌ [ODOO SYNC] Error:', err.message);
+    console.error("❌ [ODOO SYNC] Error:", err.message);
     throw err;
   }
 }
@@ -164,11 +218,11 @@ async function runSync(syncType = 'manual') {
 async function buildUniqueIdentifier(pool, name) {
   let base = name
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 
-  if (!base) base = 'project';
+  if (!base) base = "project";
 
   let identifier = base;
   let counter = 1;
@@ -176,7 +230,7 @@ async function buildUniqueIdentifier(pool, name) {
   while (true) {
     const check = await pool.query(
       `SELECT id FROM op_projects WHERE identifier = $1`,
-      [identifier]
+      [identifier],
     );
     if (check.rows.length === 0) break;
     identifier = `${base}-${counter++}`;
