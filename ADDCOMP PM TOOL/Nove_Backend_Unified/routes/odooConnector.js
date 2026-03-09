@@ -100,7 +100,9 @@ router.get('/logs', authenticateToken, async (req, res) => {
   try {
     const pool = getPool();
     const result = await pool.query(
-      `SELECT id, sync_type, status, projects_fetched, projects_created, projects_skipped, error_message, details, started_at, completed_at
+      `SELECT id, sync_type, status, projects_fetched, projects_created, projects_skipped,
+              tasks_fetched, tasks_created, tasks_updated,
+              error_message, details, started_at, completed_at
        FROM odoo_sync_log ORDER BY started_at DESC LIMIT 50`
     );
     res.json({ success: true, data: result.rows });

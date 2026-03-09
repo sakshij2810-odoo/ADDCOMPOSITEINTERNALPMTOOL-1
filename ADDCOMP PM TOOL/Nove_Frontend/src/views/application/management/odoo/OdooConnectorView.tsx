@@ -34,6 +34,9 @@ interface SyncLog {
   projects_fetched: number;
   projects_created: number;
   projects_skipped: number;
+  tasks_fetched: number;
+  tasks_created: number;
+  tasks_updated: number;
   error_message: string | null;
   started_at: string;
   completed_at: string | null;
@@ -161,7 +164,7 @@ export default function OdooConnectorView() {
       const d = res.data.data;
       setSyncResult({
         success: true,
-        message: `Sync complete — fetched ${d.projectsFetched}, created ${d.projectsCreated}, skipped ${d.projectsSkipped}`,
+        message: `Sync complete — Projects: fetched ${d.projectsFetched}, created ${d.projectsCreated}, updated ${d.projectsUpdated} | Tasks & Sub-tasks: fetched ${d.tasksFetched}, created ${d.tasksCreated}, updated ${d.tasksUpdated}`,
       });
       fetchLogs();
     } catch (err: any) {
@@ -446,9 +449,12 @@ export default function OdooConnectorView() {
                   <TableCell>Started</TableCell>
                   <TableCell>Type</TableCell>
                   <TableCell>Status</TableCell>
-                  <TableCell align="center">Fetched</TableCell>
-                  <TableCell align="center">Created</TableCell>
-                  <TableCell align="center">Skipped</TableCell>
+                  <TableCell align="center">Projects Fetched</TableCell>
+                  <TableCell align="center">Projects Created</TableCell>
+                  <TableCell align="center">Projects Skipped</TableCell>
+                  <TableCell align="center">Tasks Fetched</TableCell>
+                  <TableCell align="center">Tasks Created</TableCell>
+                  <TableCell align="center">Tasks Updated</TableCell>
                   <TableCell>Duration</TableCell>
                   <TableCell>Notes</TableCell>
                 </TableRow>
@@ -456,13 +462,13 @@ export default function OdooConnectorView() {
               <TableBody>
                 {loadingLogs ? (
                   <TableRow>
-                    <TableCell colSpan={8} align="center" sx={{ py: 3 }}>
+                    <TableCell colSpan={11} align="center" sx={{ py: 3 }}>
                       <CircularProgress size={24} />
                     </TableCell>
                   </TableRow>
                 ) : logs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={11} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
                         No sync history yet. Run your first sync above.
                       </Typography>
@@ -493,13 +499,20 @@ export default function OdooConnectorView() {
                             color={statusColor(log.status) as any}
                           />
                         </TableCell>
-                        <TableCell align="center">{log.projects_fetched}</TableCell>
+                        <TableCell align="center">{log.projects_fetched ?? '—'}</TableCell>
                         <TableCell align="center">
                           <Typography variant="body2" color={log.projects_created > 0 ? 'success.main' : 'text.secondary'} fontWeight={600}>
-                            {log.projects_created}
+                            {log.projects_created ?? 0}
                           </Typography>
                         </TableCell>
-                        <TableCell align="center">{log.projects_skipped}</TableCell>
+                        <TableCell align="center">{log.projects_skipped ?? 0}</TableCell>
+                        <TableCell align="center">{log.tasks_fetched ?? '—'}</TableCell>
+                        <TableCell align="center">
+                          <Typography variant="body2" color={(log.tasks_created ?? 0) > 0 ? 'success.main' : 'text.secondary'} fontWeight={600}>
+                            {log.tasks_created ?? 0}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="center">{log.tasks_updated ?? 0}</TableCell>
                         <TableCell><Typography variant="caption">{duration}</Typography></TableCell>
                         <TableCell>
                           {log.error_message && (
