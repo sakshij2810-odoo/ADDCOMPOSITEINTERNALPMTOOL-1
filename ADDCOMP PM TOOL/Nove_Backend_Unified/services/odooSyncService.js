@@ -40,6 +40,26 @@ function mapOdooStatus(lastStageId, active) {
   return "active";
 }
 
+async function syncOdooProjectMembers(pool, projectDbId, projectManagerName, createdByName) {
+  const namesToLookup = [projectManagerName, createdByName].filter(Boolean);
+  if (!namesToLookup.length) return;
+
+  for (const fullName of namesToLookup) {
+    const userResult = await pool.query(
+      `SELECT user_uuid FROM users WHERE full_name ILIKE $1 AND status = 'ACTIVE' LIMIT 1`,
+      [fullName],
+    );
+    if (userResult.rows.length > 0) {
+      const userUuid = userResult.rows[0].user_uuid;
+      await pool.query(
+        `INSERT INTO op_members (project_id, user_uuid) VALUES ($1, $2) ON CONFLICT (project_id, user_uuid) DO NOTHING`,
+        [projectDbId, userUuid],
+      );
+      console.log(`  👤 Added member "${fullName}" to project #${projectDbId}`);
+    }
+  }
+}
+
 async function getConfig(pool) {
   const result = await pool.query(`SELECT * FROM odoo_sync_config LIMIT 1`);
   return result.rows[0] || null;
@@ -119,6 +139,7 @@ async function runSync(syncType = "manual") {
       );
 
       if (existing.rows.length > 0) {
+        const projectDbId = existing.rows[0].id;
         await pool.query(
           `UPDATE op_projects SET
              name = $1,
@@ -141,6 +162,7 @@ async function runSync(syncType = "manual") {
             op.id,
           ],
         );
+        await syncOdooProjectMembers(pool, projectDbId, projectManagerName, createdByName);
         projectsUpdated++;
         details.push({ odoo_id: op.id, name, description, startDate, dueDate, status, projectManagerName, createdByName, action: "updated" });
         console.log(`  🔄 Updated project: "${name}" | manager: ${projectManagerName} | start: ${startDate} | end: ${dueDate} | status: ${status} (Odoo ID: ${op.id})`);
@@ -149,11 +171,12 @@ async function runSync(syncType = "manual") {
 
       const identifier = await buildUniqueIdentifier(pool, name);
 
-      await pool.query(
+      const insertResult = await pool.query(
         `INSERT INTO op_projects 
            (name, identifier, description, start_date, due_date, status,
             project_manager_name, created_by_name, odoo_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         RETURNING id`,
         [
           name,
           identifier,
@@ -167,6 +190,8 @@ async function runSync(syncType = "manual") {
         ],
       );
 
+      const newProjectDbId = insertResult.rows[0].id;
+      await syncOdooProjectMembers(pool, newProjectDbId, projectManagerName, createdByName);
       projectsCreated++;
       details.push({ odoo_id: op.id, name, description, startDate, dueDate, status, projectManagerName, createdByName, action: "created" });
       console.log(`  ✅ Created project: "${name}" | manager: ${projectManagerName} | start: ${startDate} | end: ${dueDate} | status: ${status} (Odoo ID: ${op.id})`);

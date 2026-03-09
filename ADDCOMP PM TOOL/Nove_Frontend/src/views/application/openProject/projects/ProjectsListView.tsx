@@ -556,6 +556,44 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         },
       },
       {
+        key: 'start_date',
+        headerName: 'Start Date',
+        fieldName: 'start_date',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2">{row.start_date ? formatDate(row.start_date) : '—'}</Typography>
+        ),
+      },
+      {
+        key: 'due_date',
+        headerName: 'End Date',
+        fieldName: 'due_date',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2">{row.due_date ? formatDate(row.due_date) : '—'}</Typography>
+        ),
+      },
+      {
+        key: 'project_manager_name',
+        headerName: 'Project Manager',
+        fieldName: 'project_manager_name',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2">{row.project_manager_name || '—'}</Typography>
+        ),
+      },
+      {
+        key: 'description',
+        headerName: 'Description',
+        fieldName: 'description',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ maxWidth: 200 }}>
+            {row.description ? (row.description.length > 80 ? row.description.substring(0, 80) + '…' : row.description) : '—'}
+          </Typography>
+        ),
+      },
+      {
         key: 'created_by_name',
         headerName: 'Created By',
         fieldName: 'created_by_name',
@@ -564,7 +602,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         onRowCellRender: (value, row: Project) => {
           return (
             <Box>
-              <Typography variant="body2">{row.created_by_name}</Typography>
+              <Typography variant="body2">{row.created_by_name || '—'}</Typography>
               <Typography variant="caption" color="text.secondary">
                 {formatDate(row.create_ts || '')}
               </Typography>
