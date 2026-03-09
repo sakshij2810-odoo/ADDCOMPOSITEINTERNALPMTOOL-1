@@ -24,12 +24,10 @@ const ODOO_TASK_FIELDS = [
   "user_ids",
   "stage_id",
   "state",
-  "kanban_state",
   "priority",
   "create_uid",
   "active",
   "create_date",
-  "progress_pct",
   "progress",
   "effective_hours",
 ];
@@ -86,31 +84,30 @@ function truncate(str, max = 250) {
   return str.length > max ? str.substring(0, max) + '…' : str;
 }
 
-function mapStateToStatusName(state, kanbanState, stageName) {
+function mapStateToStatusName(state, stageName) {
   const s = String(state || "").toLowerCase();
-  if (s === "1_done" || s === "done") return "Closed";
-  if (s === "1_canceled" || s === "cancelled" || s === "canceled") return "Rejected";
-  if (s === "01_in_progress" || s === "in_progress") return "In Progress";
-  if (s === "04_waiting_normal" || s === "waiting") return "On Hold";
-  if (s === "03_approved" || s === "approved") return "Resolved";
-  if (s === "02_changes_requested") return "In Review";
-  const ks = String(kanbanState || "").toLowerCase();
-  if (ks === "done") return "Closed";
-  if (ks === "blocked") return "On Hold";
-  if (ks === "normal") return "In Progress";
   const st = String(stageName || "").toLowerCase();
-  if (["done", "completed", "finished", "closed", "cancelled", "canceled"].some(x => st.includes(x))) return "Closed";
-  if (["in progress", "in_progress", "doing", "ongoing", "development", "assigned"].some(x => st.includes(x))) return "In Progress";
-  if (["hold", "paused", "blocked", "waiting", "stuck"].some(x => st.includes(x))) return "On Hold";
-  if (["review", "testing"].some(x => st.includes(x))) return "In Review";
-  return "New";
+  if (s === "1_done" || s === "done" || s === "03_approved" || s === "approved") return "Done";
+  if (s === "1_canceled" || s === "cancelled" || s === "canceled") return "Cancelled";
+  if (s === "04_waiting_normal" || s === "waiting") return "Not Assigned";
+  if (st.includes("not assigned") || st === "to do" || st === "todo" || st.includes("backlog") || st.includes("new task") || st === "new") return "Not Assigned";
+  if (st.includes("stuck") || st.includes("blocked") || st.includes("on hold") || st === "hold") return "Stuck";
+  if (st.includes("cancel")) return "Cancelled";
+  if (["done", "completed", "finished", "closed", "complete", "waiting for next step"].some(x => st.includes(x))) return "Done";
+  if (["working on", "doing", "ongoing", "development", "in dev"].some(x => st.includes(x))) return "Working on it";
+  if (s === "01_in_progress" || s === "in_progress" || s === "02_changes_requested") {
+    if (["in progress", "working", "doing", "ongoing", "development"].some(x => st.includes(x))) return "Working on it";
+    return "Assigned";
+  }
+  if (st.includes("assigned")) return "Assigned";
+  return "Not Assigned";
 }
 
-async function resolveOdooTaskStatus(pool, state, kanbanState, stageName) {
-  const statusName = mapStateToStatusName(state, kanbanState, stageName);
+async function resolveOdooTaskStatus(pool, state, stageName) {
+  const statusName = mapStateToStatusName(state, stageName);
   const r = await pool.query(`SELECT id FROM op_statuses WHERE name ILIKE $1 LIMIT 1`, [statusName]);
   if (r.rows.length > 0) return r.rows[0].id;
-  const fallback = await pool.query(`SELECT id FROM op_statuses WHERE name = 'New' LIMIT 1`);
+  const fallback = await pool.query(`SELECT id FROM op_statuses WHERE name = 'Not Assigned' LIMIT 1`);
   return fallback.rows.length > 0 ? fallback.rows[0].id : null;
 }
 
@@ -156,8 +153,7 @@ function extractTaskFields(task) {
     : null;
   const dueDate = task.date_deadline && task.date_deadline !== false ? task.date_deadline : null;
   const createdByName = truncate(extractName(task.create_uid) || null);
-  const rawProgress = (task.progress_pct != null && task.progress_pct !== false) ? task.progress_pct
-    : (task.progress != null && task.progress !== false) ? task.progress : 0;
+  const rawProgress = (task.progress != null && task.progress !== false) ? task.progress : 0;
   const doneRatio = Math.round(Number(rawProgress));
   const spentHours = (task.effective_hours != null && task.effective_hours !== false)
     ? Number(task.effective_hours) : 0;
@@ -209,7 +205,7 @@ async function syncOdooTasks(pool, client) {
 
     const { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
     const stageName = extractName(task.stage_id);
-    const statusId = await resolveOdooTaskStatus(pool, task.state, task.kanban_state, stageName);
+    const statusId = await resolveOdooTaskStatus(pool, task.state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
     const assignedToUuid = await resolveOdooAssignee(pool, task.user_ids, odooUserNameMap);
 
@@ -261,7 +257,7 @@ async function syncOdooTasks(pool, client) {
 
     const { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
     const stageName = extractName(task.stage_id);
-    const statusId = await resolveOdooTaskStatus(pool, task.state, task.kanban_state, stageName);
+    const statusId = await resolveOdooTaskStatus(pool, task.state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
     const assignedToUuid = await resolveOdooAssignee(pool, task.user_ids, odooUserNameMap);
 
