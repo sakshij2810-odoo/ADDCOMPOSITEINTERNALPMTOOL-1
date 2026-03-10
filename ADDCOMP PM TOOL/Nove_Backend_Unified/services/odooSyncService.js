@@ -181,12 +181,47 @@ function extractTaskFields(task) {
   return { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours };
 }
 
+function buildTaskResponseObj(task, { subject, description: rawDesc, startDate, dueDate, createdByName, doneRatio, spentHours }, stageName, assigneeName, action, orphanReason) {
+  return {
+    odoo_task_id: task.id,
+    subject,
+    description: rawDesc,
+    odoo_project_id: Array.isArray(task.project_id) ? task.project_id[0] : (task.project_id || null),
+    project_name: extractName(task.project_id),
+    odoo_parent_task_id: task.parent_id && task.parent_id !== false
+      ? (Array.isArray(task.parent_id) ? task.parent_id[0] : task.parent_id)
+      : null,
+    parent_task_name: task.parent_id && task.parent_id !== false
+      ? extractName(task.parent_id)
+      : null,
+    start_date: startDate,
+    due_date: dueDate,
+    status: mapStateToStatusName(task.state, stageName),
+    odoo_state: task.state || null,
+    stage: stageName,
+    priority: task.priority === "1" ? "Urgent" : "Normal",
+    assignee: assigneeName,
+    assignee_odoo_ids: Array.isArray(task.user_ids) ? task.user_ids : [],
+    created_by: createdByName,
+    progress: doneRatio,
+    spent_hours: spentHours,
+    active: task.active !== false,
+    create_date: task.create_date || null,
+    action,
+    is_orphan: !!orphanReason,
+    orphan_reason: orphanReason || null,
+    sub_tasks: [],
+  };
+}
+
 async function syncOdooTasks(pool, client) {
   const odooProjectsResult = await pool.query(
     `SELECT id, odoo_id FROM op_projects WHERE odoo_id IS NOT NULL`
   );
   const odooProjects = odooProjectsResult.rows;
-  if (odooProjects.length === 0) return { tasksFetched: 0, tasksCreated: 0, tasksUpdated: 0 };
+  if (odooProjects.length === 0) {
+    return { tasksFetched: 0, tasksCreated: 0, tasksUpdated: 0, tasksOrphaned: 0, projectTaskTree: {}, orphanedItems: [] };
+  }
 
   const typeResult = await pool.query(`SELECT id FROM op_types WHERE name = 'Task' LIMIT 1`);
   const taskTypeId = typeResult.rows.length > 0 ? typeResult.rows[0].id : null;
@@ -217,23 +252,28 @@ async function syncOdooTasks(pool, client) {
   console.log(`  📋 Top-level tasks: ${topLevelTasks.length}, Sub-tasks: ${subTasks.length}`);
 
   const odooTaskIdToWpUuid = {};
+  const odooTaskIdToTaskObj = {};
+  const projectTaskTree = {};
+  const orphanedItems = [];
   let orphanProjectId = null;
   let tasksOrphaned = 0;
 
   for (const task of topLevelTasks) {
-    let projectDbId = task.project_id && task.project_id !== false
-      ? projectIdMap[Array.isArray(task.project_id) ? task.project_id[0] : task.project_id]
+    const odooProjectId = task.project_id && task.project_id !== false
+      ? (Array.isArray(task.project_id) ? task.project_id[0] : task.project_id)
       : null;
+    let projectDbId = odooProjectId ? projectIdMap[odooProjectId] : null;
 
     let orphanReason = null;
     if (!projectDbId) {
-      const odooProjectName = extractName(task.project_id) || `Odoo Project #${Array.isArray(task.project_id) ? task.project_id[0] : task.project_id}`;
+      const odooProjectName = extractName(task.project_id) || `Odoo Project #${odooProjectId}`;
       orphanReason = `Orphaned: Odoo project "${odooProjectName}" has not been synced.`;
       if (!orphanProjectId) orphanProjectId = await getOrCreateOrphanProject(pool);
       projectDbId = orphanProjectId;
     }
 
-    let { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
+    const fields = extractTaskFields(task);
+    let description = fields.description;
     if (orphanReason) {
       description = description ? `${orphanReason}\n\n${description}` : orphanReason;
     }
@@ -241,12 +281,16 @@ async function syncOdooTasks(pool, client) {
     const statusId = await resolveOdooTaskStatus(pool, task.state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
     const assignedToUuid = await resolveOdooAssignee(pool, task.user_ids, odooUserNameMap);
+    const assigneeName = Array.isArray(task.user_ids) && task.user_ids.length > 0
+      ? (odooUserNameMap[task.user_ids[0]] || null)
+      : null;
 
     const existing = await pool.query(
       `SELECT id, wp_uuid FROM op_work_packages WHERE odoo_task_id = $1`,
       [task.id]
     );
 
+    let action;
     if (existing.rows.length > 0) {
       const row = existing.rows[0];
       odooTaskIdToWpUuid[task.id] = row.wp_uuid;
@@ -257,10 +301,11 @@ async function syncOdooTasks(pool, client) {
            assigned_to_uuid = $8, done_ratio = $9, spent_hours = $10,
            update_ts = NOW()
          WHERE odoo_task_id = $11`,
-        [subject, description, startDate, dueDate, statusId, priorityId, createdByName,
-         assignedToUuid, doneRatio, spentHours, task.id]
+        [fields.subject, description, fields.startDate, fields.dueDate, statusId, priorityId, fields.createdByName,
+         assignedToUuid, fields.doneRatio, fields.spentHours, task.id]
       );
       tasksUpdated++;
+      action = "updated";
       if (orphanReason) tasksOrphaned++;
     } else {
       const insertResult = await pool.query(
@@ -270,30 +315,42 @@ async function syncOdooTasks(pool, client) {
             done_ratio, spent_hours, odoo_task_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          RETURNING id, wp_uuid`,
-        [projectDbId, taskTypeId, statusId, priorityId, subject, description,
-         startDate, dueDate, createdByName, assignedToUuid,
-         doneRatio, spentHours, task.id]
+        [projectDbId, taskTypeId, statusId, priorityId, fields.subject, description,
+         fields.startDate, fields.dueDate, fields.createdByName, assignedToUuid,
+         fields.doneRatio, fields.spentHours, task.id]
       );
       odooTaskIdToWpUuid[task.id] = insertResult.rows[0].wp_uuid;
       tasksCreated++;
+      action = "created";
       if (orphanReason) {
         tasksOrphaned++;
-        console.log(`  📦 Orphaned task: "${subject}" (Odoo #${task.id}) — ${orphanReason}`);
+        console.log(`  📦 Orphaned task: "${fields.subject}" (Odoo #${task.id}) — ${orphanReason}`);
       }
+    }
+
+    const taskObj = buildTaskResponseObj(task, { ...fields, description }, stageName, assigneeName, action, orphanReason);
+    odooTaskIdToTaskObj[task.id] = taskObj;
+
+    if (orphanReason) {
+      orphanedItems.push(taskObj);
+    } else {
+      if (!projectTaskTree[odooProjectId]) projectTaskTree[odooProjectId] = [];
+      projectTaskTree[odooProjectId].push(taskObj);
     }
   }
 
   for (const task of subTasks) {
-    let projectDbId = task.project_id && task.project_id !== false
-      ? projectIdMap[Array.isArray(task.project_id) ? task.project_id[0] : task.project_id]
+    const odooProjectId = task.project_id && task.project_id !== false
+      ? (Array.isArray(task.project_id) ? task.project_id[0] : task.project_id)
       : null;
+    let projectDbId = odooProjectId ? projectIdMap[odooProjectId] : null;
 
     const parentOdooId = Array.isArray(task.parent_id) ? task.parent_id[0] : task.parent_id;
     let parentWpUuid = odooTaskIdToWpUuid[parentOdooId];
 
     let orphanReason = null;
     if (!projectDbId) {
-      const odooProjectName = extractName(task.project_id) || `Odoo Project #${Array.isArray(task.project_id) ? task.project_id[0] : task.project_id}`;
+      const odooProjectName = extractName(task.project_id) || `Odoo Project #${odooProjectId}`;
       orphanReason = `Orphaned sub-task: Odoo project "${odooProjectName}" has not been synced. Original parent Odoo task #${parentOdooId}.`;
       if (!orphanProjectId) orphanProjectId = await getOrCreateOrphanProject(pool);
       projectDbId = orphanProjectId;
@@ -306,7 +363,8 @@ async function syncOdooTasks(pool, client) {
       parentWpUuid = null;
     }
 
-    let { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
+    const fields = extractTaskFields(task);
+    let description = fields.description;
     if (orphanReason) {
       description = description ? `${orphanReason}\n\n${description}` : orphanReason;
     }
@@ -314,12 +372,16 @@ async function syncOdooTasks(pool, client) {
     const statusId = await resolveOdooTaskStatus(pool, task.state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
     const assignedToUuid = await resolveOdooAssignee(pool, task.user_ids, odooUserNameMap);
+    const assigneeName = Array.isArray(task.user_ids) && task.user_ids.length > 0
+      ? (odooUserNameMap[task.user_ids[0]] || null)
+      : null;
 
     const existing = await pool.query(
       `SELECT id FROM op_work_packages WHERE odoo_task_id = $1`,
       [task.id]
     );
 
+    let action;
     if (existing.rows.length > 0) {
       await pool.query(
         `UPDATE op_work_packages SET
@@ -328,10 +390,11 @@ async function syncOdooTasks(pool, client) {
            created_by_name = $8, assigned_to_uuid = $9,
            done_ratio = $10, spent_hours = $11, update_ts = NOW()
          WHERE odoo_task_id = $12`,
-        [subject, description, startDate, dueDate, statusId, priorityId, parentWpUuid,
-         createdByName, assignedToUuid, doneRatio, spentHours, task.id]
+        [fields.subject, description, fields.startDate, fields.dueDate, statusId, priorityId, parentWpUuid,
+         fields.createdByName, assignedToUuid, fields.doneRatio, fields.spentHours, task.id]
       );
       tasksUpdated++;
+      action = "updated";
       if (orphanReason) tasksOrphaned++;
     } else {
       await pool.query(
@@ -340,14 +403,28 @@ async function syncOdooTasks(pool, client) {
             start_date, due_date, parent_task_uuid, created_by_name,
             assigned_to_uuid, done_ratio, spent_hours, odoo_task_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-        [projectDbId, taskTypeId, statusId, priorityId, subject, description,
-         startDate, dueDate, parentWpUuid, createdByName,
-         assignedToUuid, doneRatio, spentHours, task.id]
+        [projectDbId, taskTypeId, statusId, priorityId, fields.subject, description,
+         fields.startDate, fields.dueDate, parentWpUuid, fields.createdByName,
+         assignedToUuid, fields.doneRatio, fields.spentHours, task.id]
       );
       tasksCreated++;
+      action = "created";
       if (orphanReason) {
         tasksOrphaned++;
-        console.log(`  📦 Orphaned sub-task: "${subject}" (Odoo #${task.id}) — ${orphanReason}`);
+        console.log(`  📦 Orphaned sub-task: "${fields.subject}" (Odoo #${task.id}) — ${orphanReason}`);
+      }
+    }
+
+    const subTaskObj = buildTaskResponseObj(task, { ...fields, description }, stageName, assigneeName, action, orphanReason);
+
+    if (orphanReason) {
+      orphanedItems.push(subTaskObj);
+    } else {
+      const parentTaskObj = odooTaskIdToTaskObj[parentOdooId];
+      if (parentTaskObj) {
+        parentTaskObj.sub_tasks.push(subTaskObj);
+      } else if (odooProjectId && projectTaskTree[odooProjectId]) {
+        projectTaskTree[odooProjectId].push(subTaskObj);
       }
     }
   }
@@ -356,7 +433,7 @@ async function syncOdooTasks(pool, client) {
     console.log(`  ⚠️ [ODOO SYNC] ${tasksOrphaned} orphaned task(s) saved to "Orphaned Odoo Tasks" project`);
   }
   console.log(`✅ [ODOO SYNC] Tasks done — fetched ${tasksFetched}, created ${tasksCreated}, updated ${tasksUpdated}, orphaned ${tasksOrphaned}`);
-  return { tasksFetched, tasksCreated, tasksUpdated, tasksOrphaned };
+  return { tasksFetched, tasksCreated, tasksUpdated, tasksOrphaned, projectTaskTree, orphanedItems };
 }
 
 async function getConfig(pool) {
@@ -526,6 +603,34 @@ async function runSync(syncType = "manual") {
     console.log(
       `✅ [ODOO SYNC] Done — projects: created ${projectsCreated}, updated ${projectsUpdated} | tasks: created ${taskStats.tasksCreated}, updated ${taskStats.tasksUpdated}, orphaned ${taskStats.tasksOrphaned}`,
     );
+
+    const changedProjectMap = {};
+    for (const proj of details) changedProjectMap[proj.odoo_id] = proj.action;
+
+    const allOdooProjectsResult = await pool.query(
+      `SELECT odoo_id, name, description, start_date, due_date, status, project_manager_name, created_by_name
+       FROM op_projects WHERE odoo_id IS NOT NULL ORDER BY odoo_id`
+    );
+
+    const syncedProjects = allOdooProjectsResult.rows.map(proj => {
+      const projTasks = taskStats.projectTaskTree[proj.odoo_id] || [];
+      const subTaskCount = projTasks.reduce((sum, t) => sum + (t.sub_tasks ? t.sub_tasks.length : 0), 0);
+      return {
+        odoo_id: proj.odoo_id,
+        name: proj.name,
+        description: proj.description,
+        start_date: proj.start_date,
+        due_date: proj.due_date,
+        status: proj.status,
+        project_manager: proj.project_manager_name,
+        created_by: proj.created_by_name,
+        action: changedProjectMap[proj.odoo_id] || "unchanged",
+        tasks_count: projTasks.length,
+        sub_tasks_count: subTaskCount,
+        tasks: projTasks,
+      };
+    });
+
     return {
       projectsFetched,
       projectsCreated,
@@ -535,7 +640,10 @@ async function runSync(syncType = "manual") {
       tasksCreated: taskStats.tasksCreated,
       tasksUpdated: taskStats.tasksUpdated,
       tasksOrphaned: taskStats.tasksOrphaned,
-      details,
+      syncedData: {
+        projects: syncedProjects,
+        orphaned_tasks: taskStats.orphanedItems,
+      },
     };
   } catch (err) {
     await pool.query(
