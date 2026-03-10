@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Box, Card, Container, Typography, Button, Stack, Chip, Alert,
   TextField, Switch, FormControlLabel, Divider, CircularProgress,
@@ -55,6 +55,7 @@ export default function OdooConnectorView() {
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [syncResult, setSyncResult] = useState<{ success: boolean; message: string } | null>(null);
   const [saveResult, setSaveResult] = useState<{ success: boolean; message: string } | null>(null);
+  const syncPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [form, setForm] = useState({
     odoo_url: '',
@@ -101,6 +102,9 @@ export default function OdooConnectorView() {
   useEffect(() => {
     fetchConfig();
     fetchLogs();
+    return () => {
+      if (syncPollRef.current) clearInterval(syncPollRef.current);
+    };
   }, [fetchConfig, fetchLogs]);
 
   const handleSave = async () => {
@@ -157,22 +161,49 @@ export default function OdooConnectorView() {
     }
   };
 
+  const stopSyncPoll = () => {
+    if (syncPollRef.current) {
+      clearInterval(syncPollRef.current);
+      syncPollRef.current = null;
+    }
+  };
+
   const handleSync = async () => {
     try {
       setSyncing(true);
       setSyncResult(null);
-      const res = await axios.post(`${API}/sync`, {}, { headers: getHeaders() });
-      const d = res.data.data;
-      setSyncResult({
-        success: true,
-        message: `Sync complete — Projects: fetched ${d.projectsFetched}, created ${d.projectsCreated}, updated ${d.projectsUpdated} | Tasks: fetched ${d.tasksFetched}, created ${d.tasksCreated}, updated ${d.tasksUpdated}${d.tasksOrphaned > 0 ? `, orphaned ${d.tasksOrphaned}` : ''}`,
-      });
-      fetchLogs();
+      stopSyncPoll();
+
+      await axios.post(`${API}/sync`, {}, { headers: getHeaders() });
+
+      syncPollRef.current = setInterval(async () => {
+        try {
+          const res = await axios.get(`${API}/logs`, { headers: getHeaders() });
+          if (res.data.success && res.data.data.length > 0) {
+            const latestLog: SyncLog = res.data.data[0];
+            setLogs(res.data.data);
+            if (latestLog.status === 'success') {
+              stopSyncPoll();
+              setSyncing(false);
+              setSyncResult({
+                success: true,
+                message: `Sync complete — Projects: fetched ${latestLog.projects_fetched}, created ${latestLog.projects_created} | Tasks: fetched ${latestLog.tasks_fetched}, created ${latestLog.tasks_created}, updated ${latestLog.tasks_updated}${(latestLog.tasks_orphaned ?? 0) > 0 ? `, orphaned ${latestLog.tasks_orphaned}` : ''}`,
+              });
+              fetchConfig();
+            } else if (latestLog.status === 'error') {
+              stopSyncPoll();
+              setSyncing(false);
+              setSyncResult({ success: false, message: latestLog.error_message || 'Sync failed' });
+            }
+          }
+        } catch {
+        }
+      }, 4000);
     } catch (err: any) {
-      setSyncResult({ success: false, message: err.response?.data?.error?.message || 'Sync failed' });
-      fetchLogs();
-    } finally {
+      stopSyncPoll();
       setSyncing(false);
+      setSyncResult({ success: false, message: err.response?.data?.error?.message || 'Failed to start sync' });
+      fetchLogs();
     }
   };
 

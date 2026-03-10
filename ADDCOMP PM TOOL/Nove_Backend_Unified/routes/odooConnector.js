@@ -67,10 +67,29 @@ router.post('/test-connection', authenticateToken, async (req, res) => {
 
 router.post('/sync', authenticateToken, async (req, res) => {
   try {
-    const result = await runSync('manual');
-    res.json({ success: true, data: result });
+    const pool = getPool();
+
+    const configCheck = await pool.query(`SELECT id FROM odoo_sync_config LIMIT 1`);
+    if (configCheck.rows.length === 0) {
+      return res.status(400).json({ success: false, error: { message: 'Odoo connector is not configured yet.' } });
+    }
+
+    const running = await pool.query(
+      `SELECT id FROM odoo_sync_log WHERE status = 'running' AND started_at > NOW() - INTERVAL '30 minutes' LIMIT 1`
+    );
+    if (running.rows.length > 0) {
+      return res.status(409).json({ success: false, error: { message: 'A sync is already in progress. Check sync history for status.' } });
+    }
+
+    res.status(202).json({ success: true, data: { message: 'Sync started in background', status: 'running' } });
+
+    runSync('manual').catch(err => {
+      console.error('❌ [ODOO SYNC] Background sync failed:', err.message);
+    });
   } catch (err) {
-    res.status(500).json({ success: false, error: { message: err.message } });
+    if (!res.headersSent) {
+      res.status(500).json({ success: false, error: { message: err.message } });
+    }
   }
 });
 
