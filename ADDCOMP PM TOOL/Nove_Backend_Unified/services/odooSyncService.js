@@ -129,6 +129,27 @@ async function resolveOdooAssignee(pool, odooUserIds, odooUserNameMap) {
   return r.rows.length > 0 ? r.rows[0].user_uuid : null;
 }
 
+async function getOrCreateOrphanProject(pool) {
+  const existing = await pool.query(
+    `SELECT id FROM op_projects WHERE identifier = 'odoo-orphaned-tasks' LIMIT 1`
+  );
+  if (existing.rows.length > 0) return existing.rows[0].id;
+  const result = await pool.query(
+    `INSERT INTO op_projects
+       (name, identifier, description, status, created_by_name)
+     VALUES (
+       'Orphaned Odoo Tasks',
+       'odoo-orphaned-tasks',
+       'Automatically created by Odoo sync. Holds tasks and sub-tasks that could not be linked to their original Odoo project or parent task.',
+       'active',
+       'Odoo Sync'
+     )
+     RETURNING id`
+  );
+  console.log(`  📦 [ODOO SYNC] Created "Orphaned Odoo Tasks" holding project`);
+  return result.rows[0].id;
+}
+
 async function buildOdooUserNameMap(client, allUserIds) {
   if (!allUserIds || allUserIds.length === 0) return {};
   const uniqueIds = [...new Set(allUserIds)];
@@ -196,14 +217,26 @@ async function syncOdooTasks(pool, client) {
   console.log(`  📋 Top-level tasks: ${topLevelTasks.length}, Sub-tasks: ${subTasks.length}`);
 
   const odooTaskIdToWpUuid = {};
+  let orphanProjectId = null;
+  let tasksOrphaned = 0;
 
   for (const task of topLevelTasks) {
-    const projectDbId = task.project_id && task.project_id !== false
+    let projectDbId = task.project_id && task.project_id !== false
       ? projectIdMap[Array.isArray(task.project_id) ? task.project_id[0] : task.project_id]
       : null;
-    if (!projectDbId) continue;
 
-    const { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
+    let orphanReason = null;
+    if (!projectDbId) {
+      const odooProjectName = extractName(task.project_id) || `Odoo Project #${Array.isArray(task.project_id) ? task.project_id[0] : task.project_id}`;
+      orphanReason = `Orphaned: Odoo project "${odooProjectName}" has not been synced.`;
+      if (!orphanProjectId) orphanProjectId = await getOrCreateOrphanProject(pool);
+      projectDbId = orphanProjectId;
+    }
+
+    let { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
+    if (orphanReason) {
+      description = description ? `${orphanReason}\n\n${description}` : orphanReason;
+    }
     const stageName = extractName(task.stage_id);
     const statusId = await resolveOdooTaskStatus(pool, task.state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
@@ -228,6 +261,7 @@ async function syncOdooTasks(pool, client) {
          assignedToUuid, doneRatio, spentHours, task.id]
       );
       tasksUpdated++;
+      if (orphanReason) tasksOrphaned++;
     } else {
       const insertResult = await pool.query(
         `INSERT INTO op_work_packages
@@ -242,20 +276,40 @@ async function syncOdooTasks(pool, client) {
       );
       odooTaskIdToWpUuid[task.id] = insertResult.rows[0].wp_uuid;
       tasksCreated++;
+      if (orphanReason) {
+        tasksOrphaned++;
+        console.log(`  📦 Orphaned task: "${subject}" (Odoo #${task.id}) — ${orphanReason}`);
+      }
     }
   }
 
   for (const task of subTasks) {
-    const projectDbId = task.project_id && task.project_id !== false
+    let projectDbId = task.project_id && task.project_id !== false
       ? projectIdMap[Array.isArray(task.project_id) ? task.project_id[0] : task.project_id]
       : null;
-    if (!projectDbId) continue;
 
     const parentOdooId = Array.isArray(task.parent_id) ? task.parent_id[0] : task.parent_id;
-    const parentWpUuid = odooTaskIdToWpUuid[parentOdooId];
-    if (!parentWpUuid) continue;
+    let parentWpUuid = odooTaskIdToWpUuid[parentOdooId];
 
-    const { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
+    let orphanReason = null;
+    if (!projectDbId) {
+      const odooProjectName = extractName(task.project_id) || `Odoo Project #${Array.isArray(task.project_id) ? task.project_id[0] : task.project_id}`;
+      orphanReason = `Orphaned sub-task: Odoo project "${odooProjectName}" has not been synced. Original parent Odoo task #${parentOdooId}.`;
+      if (!orphanProjectId) orphanProjectId = await getOrCreateOrphanProject(pool);
+      projectDbId = orphanProjectId;
+      parentWpUuid = null;
+    } else if (!parentWpUuid) {
+      const parentName = Array.isArray(task.parent_id) && task.parent_id[1] ? task.parent_id[1] : `#${parentOdooId}`;
+      orphanReason = `Orphaned sub-task: parent task "${parentName}" (Odoo #${parentOdooId}) was not found in this sync batch.`;
+      if (!orphanProjectId) orphanProjectId = await getOrCreateOrphanProject(pool);
+      projectDbId = orphanProjectId;
+      parentWpUuid = null;
+    }
+
+    let { subject, description, startDate, dueDate, createdByName, doneRatio, spentHours } = extractTaskFields(task);
+    if (orphanReason) {
+      description = description ? `${orphanReason}\n\n${description}` : orphanReason;
+    }
     const stageName = extractName(task.stage_id);
     const statusId = await resolveOdooTaskStatus(pool, task.state, stageName);
     const priorityId = await resolveOdooPriority(pool, task.priority || "0");
@@ -278,6 +332,7 @@ async function syncOdooTasks(pool, client) {
          createdByName, assignedToUuid, doneRatio, spentHours, task.id]
       );
       tasksUpdated++;
+      if (orphanReason) tasksOrphaned++;
     } else {
       await pool.query(
         `INSERT INTO op_work_packages
@@ -290,11 +345,18 @@ async function syncOdooTasks(pool, client) {
          assignedToUuid, doneRatio, spentHours, task.id]
       );
       tasksCreated++;
+      if (orphanReason) {
+        tasksOrphaned++;
+        console.log(`  📦 Orphaned sub-task: "${subject}" (Odoo #${task.id}) — ${orphanReason}`);
+      }
     }
   }
 
-  console.log(`✅ [ODOO SYNC] Tasks done — fetched ${tasksFetched}, created ${tasksCreated}, updated ${tasksUpdated}`);
-  return { tasksFetched, tasksCreated, tasksUpdated };
+  if (tasksOrphaned > 0) {
+    console.log(`  ⚠️ [ODOO SYNC] ${tasksOrphaned} orphaned task(s) saved to "Orphaned Odoo Tasks" project`);
+  }
+  console.log(`✅ [ODOO SYNC] Tasks done — fetched ${tasksFetched}, created ${tasksCreated}, updated ${tasksUpdated}, orphaned ${tasksOrphaned}`);
+  return { tasksFetched, tasksCreated, tasksUpdated, tasksOrphaned };
 }
 
 async function getConfig(pool) {
@@ -444,9 +506,10 @@ async function runSync(syncType = "manual") {
          tasks_fetched = $4,
          tasks_created = $5,
          tasks_updated = $6,
-         details = $7,
+         tasks_orphaned = $7,
+         details = $8,
          completed_at = NOW()
-       WHERE id = $8`,
+       WHERE id = $9`,
       [
         projectsFetched,
         projectsCreated,
@@ -454,13 +517,14 @@ async function runSync(syncType = "manual") {
         taskStats.tasksFetched,
         taskStats.tasksCreated,
         taskStats.tasksUpdated,
+        taskStats.tasksOrphaned,
         JSON.stringify(details),
         logId,
       ],
     );
 
     console.log(
-      `✅ [ODOO SYNC] Done — projects: created ${projectsCreated}, updated ${projectsUpdated} | tasks: created ${taskStats.tasksCreated}, updated ${taskStats.tasksUpdated}`,
+      `✅ [ODOO SYNC] Done — projects: created ${projectsCreated}, updated ${projectsUpdated} | tasks: created ${taskStats.tasksCreated}, updated ${taskStats.tasksUpdated}, orphaned ${taskStats.tasksOrphaned}`,
     );
     return {
       projectsFetched,
@@ -470,6 +534,7 @@ async function runSync(syncType = "manual") {
       tasksFetched: taskStats.tasksFetched,
       tasksCreated: taskStats.tasksCreated,
       tasksUpdated: taskStats.tasksUpdated,
+      tasksOrphaned: taskStats.tasksOrphaned,
       details,
     };
   } catch (err) {

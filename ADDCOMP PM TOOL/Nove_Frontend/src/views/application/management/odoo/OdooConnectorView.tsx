@@ -37,6 +37,7 @@ interface SyncLog {
   tasks_fetched: number;
   tasks_created: number;
   tasks_updated: number;
+  tasks_orphaned: number;
   error_message: string | null;
   started_at: string;
   completed_at: string | null;
@@ -164,7 +165,7 @@ export default function OdooConnectorView() {
       const d = res.data.data;
       setSyncResult({
         success: true,
-        message: `Sync complete — Projects: fetched ${d.projectsFetched}, created ${d.projectsCreated}, updated ${d.projectsUpdated} | Tasks & Sub-tasks: fetched ${d.tasksFetched}, created ${d.tasksCreated}, updated ${d.tasksUpdated}`,
+        message: `Sync complete — Projects: fetched ${d.projectsFetched}, created ${d.projectsCreated}, updated ${d.projectsUpdated} | Tasks: fetched ${d.tasksFetched}, created ${d.tasksCreated}, updated ${d.tasksUpdated}${d.tasksOrphaned > 0 ? `, orphaned ${d.tasksOrphaned}` : ''}`,
       });
       fetchLogs();
     } catch (err: any) {
@@ -455,6 +456,7 @@ export default function OdooConnectorView() {
                   <TableCell align="center">Tasks Fetched</TableCell>
                   <TableCell align="center">Tasks Created</TableCell>
                   <TableCell align="center">Tasks Updated</TableCell>
+                  <TableCell align="center">Orphaned</TableCell>
                   <TableCell>Duration</TableCell>
                   <TableCell>Notes</TableCell>
                 </TableRow>
@@ -513,6 +515,12 @@ export default function OdooConnectorView() {
                           </Typography>
                         </TableCell>
                         <TableCell align="center">{log.tasks_updated ?? 0}</TableCell>
+                        <TableCell align="center">
+                          {(log.tasks_orphaned ?? 0) > 0
+                            ? <Typography variant="body2" color="warning.main" fontWeight={600}>{log.tasks_orphaned}</Typography>
+                            : <Typography variant="body2" color="text.secondary">0</Typography>
+                          }
+                        </TableCell>
                         <TableCell><Typography variant="caption">{duration}</Typography></TableCell>
                         <TableCell>
                           {log.error_message && (

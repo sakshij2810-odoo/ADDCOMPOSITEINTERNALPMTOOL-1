@@ -36,3 +36,4 @@ CREATE INDEX IF NOT EXISTS idx_op_work_packages_odoo_task_id ON op_work_packages
 ALTER TABLE odoo_sync_log ADD COLUMN IF NOT EXISTS tasks_fetched INTEGER DEFAULT 0;
 ALTER TABLE odoo_sync_log ADD COLUMN IF NOT EXISTS tasks_created INTEGER DEFAULT 0;
 ALTER TABLE odoo_sync_log ADD COLUMN IF NOT EXISTS tasks_updated INTEGER DEFAULT 0;
+ALTER TABLE odoo_sync_log ADD COLUMN IF NOT EXISTS tasks_orphaned INTEGER DEFAULT 0;
