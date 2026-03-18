@@ -67,9 +67,8 @@ export function isValidToken(accessToken: string) {
     if (!decoded || !('exp' in decoded)) {
       return false;
     }
-    return true
-    // const currentTime = Date.now() / 1000;
-    // return decoded.exp > currentTime;
+    const currentTime = Date.now() / 1000;
+    return decoded.exp > currentTime;
   } catch (error) {
     console.error('Error during token validation:', error);
     return false;
@@ -82,16 +81,20 @@ export function tokenExpired(exp: number) {
   const currentTime = Date.now();
   const timeLeft = exp * 1000 - currentTime;
 
-  // setTimeout(() => {
-  //   try {
-  //     alert('Token expired!');
-  //     localStorage.removeItem(STORAGE_KEY);
-  //     window.location.href = paths.auth.jwt.signIn;
-  //   } catch (error) {
-  //     console.error('Error during token expiration:', error);
-  //     throw error;
-  //   }
-  // }, timeLeft);
+  if (timeLeft <= 0) {
+    clearUserSession();
+    window.location.href = '/auth/jwt/sign-in';
+    return;
+  }
+
+  setTimeout(() => {
+    try {
+      clearUserSession();
+      window.location.href = '/auth/jwt/sign-in';
+    } catch (error) {
+      console.error('Error during token expiration:', error);
+    }
+  }, timeLeft);
 }
 
 // ----------------------------------------------------------------------

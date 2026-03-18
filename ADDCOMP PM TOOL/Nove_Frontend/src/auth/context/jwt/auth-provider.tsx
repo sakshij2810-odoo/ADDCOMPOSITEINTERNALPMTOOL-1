@@ -111,6 +111,17 @@ export function AuthProvider({ children }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const token = getAccessTokenFromStorage();
+      if (token && !isValidToken(token)) {
+        clearUserSession();
+        window.location.href = '/auth/jwt/sign-in';
+      }
+    }, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   // ----------------------------------------------------------------------
 
   const checkAuthenticated = state.user?.user_uuid ? 'authenticated' : 'unauthenticated';
