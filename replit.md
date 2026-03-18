@@ -27,6 +27,11 @@ The frontend is built with React 18, TypeScript, Material-UI (MUI) v5, Redux Too
 #### UI/UX Patterns
 
 -   **DataTableV2 Pattern**: All list views (work packages, tasks, projects) must use the `DataTableV2` component for consistent UI/UX, reusable logic for pagination, filtering, searching, column visibility, and expandable rows.
+-   **Filter Architecture Pattern**: Two-layer filtering is used across all project module views:
+    -   **Backend (server-side)**: `search` (text), `status`, `my_projects`, `favourite`, `sort_by` — sent as query params to API, supports full-dataset pagination.
+    -   **Client-side (post-fetch)**: `owner`, `collaborator`, `dateRange` — applied via `useMemo` on the page of fetched results. These are not yet supported as backend params for the projects endpoint.
+    -   **HierarchySearchFilters Component**: Expects object-based props (`selectedProject: Project | null`, `setSelectedProject`, etc.) — NOT string-based props. Status multiselect is synced to `otherCustomStateProperties.status` (→ backend). Status counts use `openProjectService.getStatusCounts()`, NOT `generalApiService.getRecordCounts()`.
+    -   **Tree View (MainTableView)**: All filters (project/WP/task/subtask search, status, priority, owner, collaborator, dateRange) are client-side on loaded data. Load limit: 2000 WPs, 500 projects. `filteredWorkPackages` and `filteredProjects` useMemos are used in all tree renders.
 -   **StandardTableActions Pattern**: All table row actions must use the `StandardTableActions` component for consistent action handling.
 -   **Assignee Selection Pattern**: Assignee dropdowns in work packages must show only project members, fetched via `openProjectService.getProjectMembers(projectUuid)`.
 -   **OpenProjectAutoSearch Pattern**: For project selection in dialogs, the `OpenProjectAutoSearch` component must be used.
