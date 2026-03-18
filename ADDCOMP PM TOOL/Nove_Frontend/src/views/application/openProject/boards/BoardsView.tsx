@@ -1,8 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { Box, Typography, Container, Stack, IconButton } from '@mui/material';
-import { ViewKanban as BoardsIcon, Refresh as RefreshIcon } from '@mui/icons-material';
+import { Box, Typography, Container, Stack } from '@mui/material';
 import { Board } from './Board/Board';
-import { Project } from 'src/services/openProjectService';
+import { Project, WorkPackageGroup, WorkPackage } from 'src/services/openProjectService';
 import { OpenProjectAutoSearch } from 'src/components/AutoCompleteSearches';
 import { ViewSwitcher, HierarchySearchFilters, ImportExportButton } from 'src/components/openproject';
 import { Stack as MuiStack } from '@mui/material';
@@ -23,11 +22,12 @@ export const BoardsView: React.FC = () => {
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  
-  const [searchByProject, setSearchByProject] = useState('');
-  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
-  const [searchByTask, setSearchByTask] = useState('');
-  const [searchBySubTask, setSearchBySubTask] = useState('');
+
+  const [filterProject, setFilterProject] = useState<Project | null>(null);
+  const [filterWorkPackage, setFilterWorkPackage] = useState<WorkPackageGroup | null>(null);
+  const [filterTask, setFilterTask] = useState<WorkPackage | null>(null);
+  const [filterSubTask, setFilterSubTask] = useState<WorkPackage | null>(null);
+
   const [filterValues, setFilterValues] = useState<{
     status?: string[];
     priority?: string[];
@@ -42,7 +42,7 @@ export const BoardsView: React.FC = () => {
     collaborator: [],
     dateRange: {},
   });
-  
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -56,7 +56,7 @@ export const BoardsView: React.FC = () => {
     };
     fetchUsers();
   }, []);
-  
+
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1);
   };
@@ -68,6 +68,11 @@ export const BoardsView: React.FC = () => {
   const handleProjectsLoaded = useCallback((projects: Project[]) => {
     setAllProjects(projects);
   }, []);
+
+  const searchByProject = filterProject?.name || '';
+  const searchByWorkPackage = filterWorkPackage?.name || '';
+  const searchByTask = filterTask?.subject || '';
+  const searchBySubTask = filterSubTask?.subject || '';
 
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
@@ -89,14 +94,14 @@ export const BoardsView: React.FC = () => {
         />
 
         <HierarchySearchFilters
-          searchByProject={searchByProject}
-          setSearchByProject={setSearchByProject}
-          searchByWorkPackage={searchByWorkPackage}
-          setSearchByWorkPackage={setSearchByWorkPackage}
-          searchByTask={searchByTask}
-          setSearchByTask={setSearchByTask}
-          searchBySubTask={searchBySubTask}
-          setSearchBySubTask={setSearchBySubTask}
+          selectedProject={filterProject}
+          setSelectedProject={setFilterProject}
+          selectedWorkPackage={filterWorkPackage}
+          setSelectedWorkPackage={setFilterWorkPackage}
+          selectedTask={filterTask}
+          setSelectedTask={setFilterTask}
+          selectedSubTask={filterSubTask}
+          setSelectedSubTask={setFilterSubTask}
           filterValues={filterValues}
           setFilterValues={setFilterValues}
           allUsers={allUsers}
@@ -127,9 +132,9 @@ export const BoardsView: React.FC = () => {
           )}
         </Box>
 
-        <Board 
+        <Board
           key={refreshKey}
-          isGlobalView={true} 
+          isGlobalView={true}
           selectedProjectUuid={selectedProject?.project_uuid}
           selectedProject={selectedProject}
           allProjects={allProjects}
