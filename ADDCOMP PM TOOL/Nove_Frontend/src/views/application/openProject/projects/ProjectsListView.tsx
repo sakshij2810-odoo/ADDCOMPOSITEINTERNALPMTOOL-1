@@ -28,6 +28,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import openProjectService, { Project } from 'src/services/openProjectService';
+import axiosInstance from 'src/utils/axios';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
@@ -105,6 +106,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
   const [shareProject, setShareProject] = useState<Project | null>(null);
   
   const [selectedSearchProject, setSelectedSearchProject] = useState<Project | null>(null);
+  const [allUsers, setAllUsers] = useState<any[]>([]);
   const [advancedFilters, setAdvancedFilters] = useState<{
     status?: string[];
     priority?: string[];
@@ -145,6 +147,13 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
   const { columnsConfig, pagination, otherCustomStateProperties } = state;
 
   const debouncedOtherProps = useDebounceForObject(otherCustomStateProperties, 500);
+
+  // Fetch all users for owner/collaborator filter dropdowns
+  useEffect(() => {
+    axiosInstance.get('/api/v1/user/get-user').then((res) => {
+      setAllUsers(res.data?.data || res.data || []);
+    }).catch(() => {});
+  }, []);
 
   // When user selects a project from the autocomplete → use its name as text search
   useEffect(() => {
@@ -735,6 +744,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         showTaskSearch={false}
         showSubTaskSearch={false}
         statusOptions={['Active', 'Archived', 'On Hold']}
+        allUsers={allUsers}
         compact
       />
 

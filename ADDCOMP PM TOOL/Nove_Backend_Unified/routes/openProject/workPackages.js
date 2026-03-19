@@ -254,7 +254,8 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -443,7 +444,8 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -551,7 +553,8 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -605,7 +608,8 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
