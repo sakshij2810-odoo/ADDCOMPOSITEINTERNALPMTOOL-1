@@ -1,0 +1,112 @@
+I need you to add several missing API endpoints to the PM Tool. Please implement all of the following in one go and deploy/publish when done.
+
+---
+
+## 1. User Management (currently read-only — need full CRUD)
+
+### POST /api/v1/openproject/users
+Create/invite a new user. Look them up in Google Workspace by email to get their Google profile, then create a record in op_users.
+
+Request body:
+{
+  "email": "jaakko.laitinen@addcomposites.com",
+  "full_name": "Jaakko Laitinen",
+  "job_title": "Engineer",       // optional
+  "department": "Operations"     // optional
+}
+
+Response: { "success": true, "data": { "uuid": "...", "email": "...", "full_name": "..." } }
+
+---
+
+### DELETE /api/v1/openproject/users/:uuid
+Deactivate/remove a user from the system. Should:
+- Remove or deactivate from op_users
+- Unassign them from any open work packages (set assigned_to_uuid = null)
+
+Response: { "success": true, "message": "User deactivated" }
+
+---
+
+### PATCH /api/v1/openproject/users/:uuid
+Update user details (job_title, department, full_name).
+
+Request body: any subset of { "full_name", "job_title", "department" }
+Response: { "success": true, "data": { updated user } }
+
+---
+
+### POST /api/v1/openproject/projects/:project_uuid/members
+Add an existing user to a project. Currently requires user_uuid but also accept email as fallback lookup.
+
+Request body:
+{
+  "user_uuid": "...",    // preferred
+  "email": "..."         // fallback — look up uuid from op_users by email
+}
+
+Response: { "success": true, "message": "Member added" }
+
+---
+
+## 2. Work Package Updates (currently no update endpoint)
+
+### PUT /api/v1/openproject/projects/:project_uuid/work-packages/:wp_uuid
+Update a work package. Support any subset of these fields:
+
+Request body:
+{
+  "subject": "New title",
+  "status_id": 3,              // or use status_name: "In Progress"
+  "status_name": "In Progress", // alternative to status_id
+  "assigned_to_uuid": "...",
+  "due_date": "2026-04-30",
+  "done_ratio": 50,
+  "description": "Updated description"
+}
+
+The endpoint should accept EITHER status_id OR status_name (look up id from name if needed).
+author is always set from JWT token (req.user.user_uuid), not from body.
+
+Response: { "success": true, "data": { full updated work package object } }
+
+---
+
+### DELETE /api/v1/openproject/projects/:project_uuid/work-packages/:wp_uuid
+Delete a work package permanently.
+
+Response: { "success": true, "message": "Work package deleted" }
+
+---
+
+## 3. Fix: Admin Token Endpoint (was added before but not published)
+
+### POST /api/v1/admin/generate-token
+Protected by ADMIN_SECRET header or body field (value: f4a8b23e71d9c560f89a1b4e3d2c7f5a90b1e4d6c8a3f2e1b5d9c0a7f4e3b2a1).
+
+Request body:
+{
+  "adminSecret": "f4a8b23e71d9c560f89a1b4e3d2c7f5a90b1e4d6c8a3f2e1b5d9c0a7f4e3b2a1",
+  "email": "pravin.luthada@addcomposites.com",
+  "role": "admin",
+  "expiresIn": "365d"
+}
+
+Signs a JWT with the same JWT_SECRET used by the rest of the app. Returns:
+{ "success": true, "token": "eyJ..." }
+
+---
+
+## 4. Fix: Project google_sync_enabled via PUT
+
+The existing PUT /api/v1/openproject/projects/:uuid currently ignores google_sync_enabled. Please make it honour that field so we can disable Chat sync for specific projects.
+
+---
+
+## Authentication for all new endpoints
+
+All new endpoints (except /admin/generate-token) should require the standard Bearer JWT in Authorization header, same as existing endpoints. No new auth mechanism needed.
+
+---
+
+Please implement all of the above, then publish/deploy. Let me know when done and I'll test.

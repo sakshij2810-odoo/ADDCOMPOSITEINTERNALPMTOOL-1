@@ -9,42 +9,61 @@ const ADMIN_SECRET = process.env.ADMIN_SECRET;
 
 router.post('/generate-token', async (req, res) => {
   try {
-    const { secret, user_uuid, expires_in } = req.body;
+    const {
+      secret,
+      adminSecret,
+      user_uuid,
+      email,
+      expires_in,
+      expiresIn: expiresInAlias,
+      role,
+    } = req.body;
 
-    if (!secret) {
-      return res.status(400).json({ success: false, message: 'secret is required' });
+    const providedSecret = adminSecret || secret;
+
+    if (!providedSecret) {
+      return res.status(400).json({ success: false, message: 'adminSecret (or secret) is required' });
     }
 
     if (!ADMIN_SECRET) {
       return res.status(500).json({ success: false, message: 'ADMIN_SECRET is not configured on the server' });
     }
 
-    if (secret !== ADMIN_SECRET) {
+    if (providedSecret !== ADMIN_SECRET) {
       return res.status(401).json({ success: false, message: 'Invalid admin secret' });
     }
 
-    if (!user_uuid) {
-      return res.status(400).json({ success: false, message: 'user_uuid is required' });
+    if (!user_uuid && !email) {
+      return res.status(400).json({ success: false, message: 'user_uuid or email is required' });
     }
 
     const pool = getPool();
-    const userResult = await pool.query(
-      `SELECT user_uuid, email, role_value, first_name, last_name, full_name FROM users WHERE user_uuid = $1`,
-      [user_uuid]
-    );
+    let userResult;
+    if (user_uuid) {
+      userResult = await pool.query(
+        `SELECT user_uuid, email, role_value, first_name, last_name, full_name FROM users WHERE user_uuid = $1`,
+        [user_uuid]
+      );
+    } else {
+      userResult = await pool.query(
+        `SELECT user_uuid, email, role_value, first_name, last_name, full_name FROM users WHERE email = $1`,
+        [email]
+      );
+    }
 
     if (userResult.rows.length === 0) {
-      return res.status(404).json({ success: false, message: `No user found with user_uuid: ${user_uuid}` });
+      const lookup = user_uuid ? `user_uuid: ${user_uuid}` : `email: ${email}`;
+      return res.status(404).json({ success: false, message: `No user found with ${lookup}` });
     }
 
     const user = userResult.rows[0];
-    const expiresIn = expires_in || config.jwt.expiresIn;
+    const expiresIn = expiresInAlias || expires_in || config.jwt.expiresIn;
 
     const token = jwt.sign(
       {
         user_uuid: user.user_uuid,
         email: user.email,
-        role_value: user.role_value,
+        role_value: role || user.role_value,
       },
       config.jwt.secret,
       { expiresIn }

@@ -367,7 +367,7 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
   
   const pool = getPool();
   const { uuid } = req.params;
-  const { name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid } = req.body;
+  const { name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid, google_sync_enabled } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
   
@@ -396,11 +396,12 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
         progress = COALESCE($10, progress),
         color = COALESCE($11, color),
         assigned_to_uuid = COALESCE($12, assigned_to_uuid),
-        modified_by_uuid = $13,
-        modified_by_name = $14
-      WHERE project_uuid = $15
+        google_sync_enabled = COALESCE($13, google_sync_enabled),
+        modified_by_uuid = $14,
+        modified_by_name = $15
+      WHERE project_uuid = $16
       RETURNING *
-    `, [name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid, user_uuid, user_name, uuid]);
+    `, [name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid, google_sync_enabled, user_uuid, user_name, uuid]);
     
     if (result.rows.length === 0) {
       console.log('❌ [OPENPROJECT] Project not found');

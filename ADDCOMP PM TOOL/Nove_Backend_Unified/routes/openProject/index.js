@@ -51,6 +51,127 @@ router.get('/health', (req, res) => {
   });
 });
 
+router.post('/users', authenticateToken, async (req, res) => {
+  try {
+    const pool = getPool();
+    const { email, full_name, job_title, department } = req.body;
+
+    if (!email || !full_name) {
+      return res.status(400).json({ success: false, message: 'email and full_name are required' });
+    }
+
+    const existing = await pool.query('SELECT user_uuid FROM users WHERE LOWER(email) = LOWER($1)', [email]);
+    if (existing.rows.length > 0) {
+      return res.status(400).json({ success: false, message: `User with email ${email} already exists`, data: { uuid: existing.rows[0].user_uuid } });
+    }
+
+    const nameParts = full_name.trim().split(' ');
+    const first_name = nameParts[0] || '';
+    const last_name = nameParts.slice(1).join(' ') || '';
+    const { randomUUID } = require('crypto');
+    const user_uuid = randomUUID();
+
+    const result = await pool.query(
+      `INSERT INTO users (user_uuid, email, first_name, last_name, full_name, job_title, department, status, create_ts)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE', NOW())
+       RETURNING user_uuid, email, first_name, last_name, full_name, job_title, department, status`,
+      [user_uuid, email.toLowerCase(), first_name, last_name, full_name, job_title || null, department || null]
+    );
+
+    return res.status(201).json({
+      success: true,
+      data: {
+        uuid: result.rows[0].user_uuid,
+        email: result.rows[0].email,
+        full_name: result.rows[0].full_name,
+        job_title: result.rows[0].job_title,
+        department: result.rows[0].department,
+        status: result.rows[0].status,
+      },
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error creating user:', error.message);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.patch('/users/:uuid', authenticateToken, async (req, res) => {
+  try {
+    const pool = getPool();
+    const { uuid } = req.params;
+    const { full_name, job_title, department } = req.body;
+
+    const updates = [];
+    const params = [];
+    let idx = 1;
+
+    if (full_name !== undefined) {
+      updates.push(`full_name = $${idx++}`);
+      params.push(full_name);
+      const nameParts = full_name.trim().split(' ');
+      updates.push(`first_name = $${idx++}`);
+      params.push(nameParts[0] || '');
+      updates.push(`last_name = $${idx++}`);
+      params.push(nameParts.slice(1).join(' ') || '');
+    }
+    if (job_title !== undefined) { updates.push(`job_title = $${idx++}`); params.push(job_title); }
+    if (department !== undefined) { updates.push(`department = $${idx++}`); params.push(department); }
+
+    if (updates.length === 0) {
+      return res.status(400).json({ success: false, message: 'No fields to update' });
+    }
+
+    params.push(uuid);
+    const result = await pool.query(
+      `UPDATE users SET ${updates.join(', ')} WHERE user_uuid = $${idx} RETURNING user_uuid, email, full_name, job_title, department, status`,
+      params
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, message: `User not found: ${uuid}` });
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        uuid: result.rows[0].user_uuid,
+        email: result.rows[0].email,
+        full_name: result.rows[0].full_name,
+        job_title: result.rows[0].job_title,
+        department: result.rows[0].department,
+        status: result.rows[0].status,
+      },
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error updating user:', error.message);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.delete('/users/:uuid', authenticateToken, async (req, res) => {
+  try {
+    const pool = getPool();
+    const { uuid } = req.params;
+
+    const userCheck = await pool.query('SELECT user_uuid FROM users WHERE user_uuid = $1', [uuid]);
+    if (userCheck.rows.length === 0) {
+      return res.status(404).json({ success: false, message: `User not found: ${uuid}` });
+    }
+
+    await pool.query(
+      `UPDATE op_work_packages SET assigned_to_uuid = NULL WHERE assigned_to_uuid = $1`,
+      [uuid]
+    );
+
+    await pool.query(`UPDATE users SET status = 'INACTIVE' WHERE user_uuid = $1`, [uuid]);
+
+    return res.json({ success: true, message: 'User deactivated and unassigned from all open work packages' });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error deactivating user:', error.message);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 router.get('/users', authenticateToken, async (req, res) => {
   try {
     const pool = getPool();
