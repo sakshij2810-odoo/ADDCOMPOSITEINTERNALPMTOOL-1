@@ -118,6 +118,7 @@ app.use("/api/v1/dashboard", require(path.join(backendPath, "routes/dashboard"))
 app.use("/api/v1/client-portal/auth", require(path.join(backendPath, "routes/clientPortal/auth")));
 app.use("/api/v1/client-portal", require(path.join(backendPath, "routes/clientPortal/shared")));
 app.use("/api/v1/admin/client-portal", require(path.join(backendPath, "routes/clientPortal/admin")));
+app.use("/api/v1/admin", require(path.join(backendPath, "routes/admin")));
 app.use("/api/v1/odoo", require(path.join(backendPath, "routes/odooConnector")));
 
 app.use(express.static(frontendDistPath, {
