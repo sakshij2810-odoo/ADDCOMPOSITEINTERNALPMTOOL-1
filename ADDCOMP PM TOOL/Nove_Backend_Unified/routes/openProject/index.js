@@ -62,20 +62,50 @@ router.post('/users', authenticateToken, async (req, res) => {
 
     const existing = await pool.query('SELECT user_uuid FROM users WHERE LOWER(email) = LOWER($1)', [email]);
     if (existing.rows.length > 0) {
-      return res.status(400).json({ success: false, message: `User with email ${email} already exists`, data: { uuid: existing.rows[0].user_uuid } });
+      return res.status(400).json({
+        success: false,
+        message: `User with email ${email} already exists`,
+        data: { uuid: existing.rows[0].user_uuid },
+      });
+    }
+
+    // Look up user in Google Workspace Directory to get their Google ID and photo
+    const adminDirectoryService = require('../../services/adminDirectoryService');
+    let googleUser = null;
+    try {
+      googleUser = await adminDirectoryService.getUserByEmail(email);
+      if (googleUser) {
+        console.log(`✅ [OPENPROJECT] Found Google Workspace user for ${email}: ${googleUser.googleId}`);
+      }
+    } catch (dirErr) {
+      console.warn(`⚠️ [OPENPROJECT] Google Directory lookup failed for ${email}:`, dirErr.message);
     }
 
     const nameParts = full_name.trim().split(' ');
-    const first_name = nameParts[0] || '';
-    const last_name = nameParts.slice(1).join(' ') || '';
+    const first_name = nameParts[0] || googleUser?.firstName || '';
+    const last_name = nameParts.slice(1).join(' ') || googleUser?.lastName || '';
+
     const { randomUUID } = require('crypto');
+    const bcrypt = require('bcryptjs');
     const user_uuid = randomUUID();
+    const user_fact_unique_id = Math.floor(Math.random() * 900000) + 100000;
+    const password_hash = await bcrypt.hash(randomUUID(), 12);
+
+    const google_user_id = googleUser?.googleId || null;
+    const photo = googleUser?.photoUrl || null;
 
     const result = await pool.query(
-      `INSERT INTO users (user_uuid, email, first_name, last_name, full_name, job_title, department, status, create_ts)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE', NOW())
-       RETURNING user_uuid, email, first_name, last_name, full_name, job_title, department, status`,
-      [user_uuid, email.toLowerCase(), first_name, last_name, full_name, job_title || null, department || null]
+      `INSERT INTO users (
+         user_uuid, user_fact_unique_id, email, password_hash, status, role_value,
+         first_name, last_name, full_name, job_title, department,
+         google_user_id, google_email, photo, create_ts
+       ) VALUES ($1, $2, $3, $4, 'ACTIVE', 'EMPLOYEE', $5, $6, $7, $8, $9, $10, $11, $12, NOW())
+       RETURNING user_uuid, email, first_name, last_name, full_name, job_title, department, status, photo`,
+      [
+        user_uuid, user_fact_unique_id, email.toLowerCase(), password_hash,
+        first_name, last_name, full_name, job_title || null, department || null,
+        google_user_id, email.toLowerCase(), photo,
+      ]
     );
 
     return res.status(201).json({
@@ -87,6 +117,8 @@ router.post('/users', authenticateToken, async (req, res) => {
         job_title: result.rows[0].job_title,
         department: result.rows[0].department,
         status: result.rows[0].status,
+        photo: result.rows[0].photo,
+        google_workspace_found: !!googleUser,
       },
     });
   } catch (error) {
