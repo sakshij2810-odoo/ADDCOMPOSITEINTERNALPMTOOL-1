@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { getPool } = require('../../config/pgPool');
+const { authenticateToken } = require('../../middleware/auth');
 
 const projectsRouter = require('./projects');
 const workPackagesRouter = require('./workPackages');
@@ -47,6 +49,33 @@ router.get('/health', (req, res) => {
     message: 'OpenProject module is running',
     timestamp: new Date().toISOString()
   });
+});
+
+router.get('/users', authenticateToken, async (req, res) => {
+  try {
+    const pool = getPool();
+    const result = await pool.query(
+      `SELECT user_uuid, first_name, last_name, full_name, email, job_title, department, status, photo
+       FROM users
+       WHERE status = 'ACTIVE'
+       ORDER BY full_name ASC`
+    );
+    return res.json({
+      success: true,
+      data: result.rows.map(u => ({
+        uuid: u.user_uuid,
+        name: u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim(),
+        email: u.email,
+        job_title: u.job_title,
+        department: u.department,
+        photo: u.photo,
+      })),
+      total: result.rows.length,
+    });
+  } catch (error) {
+    console.error('❌ [OPENPROJECT] Error fetching users:', error.message);
+    return res.status(500).json({ success: false, message: error.message });
+  }
 });
 
 module.exports = router;

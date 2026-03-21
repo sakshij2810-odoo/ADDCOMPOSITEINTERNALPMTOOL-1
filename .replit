@@ -106,3 +106,8 @@ externalPort = 3002
 deploymentTarget = "autoscale"
 run = ["node", "production-server.js"]
 build = ["bash", "build-for-production.sh"]
+
+[userenv]
+
+[userenv.shared]
+JWT_EXPIRES_IN = "365d"

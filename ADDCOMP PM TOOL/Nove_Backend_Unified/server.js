@@ -79,6 +79,7 @@ app.use("/api/v1/notification-events", require("./routes/notifications"));
 app.use("/api/v1/dashboard", require("./routes/dashboard"));
 app.use("/api/v1/client-portal/auth", require("./routes/clientPortal/auth"));
 app.use("/api/v1/client-portal", require("./routes/clientPortal/shared"));
+app.use("/api/v1/admin", require("./routes/admin"));
 app.use("/api/v1/admin/client-portal", require("./routes/clientPortal/admin"));
 app.use("/api/v1/odoo", require("./routes/odooConnector"));
 
