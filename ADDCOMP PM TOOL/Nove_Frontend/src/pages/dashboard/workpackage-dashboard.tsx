@@ -96,7 +96,7 @@ export function WorkpackageDashboard() {
           let closedCount = 0;
 
           allWpResponse.data.forEach((wp) => {
-            const statusKey = wp.status_name || 'Unknown';
+            const statusKey = wp.status_name || 'New';
             if (!statusMap.has(statusKey)) {
               statusMap.set(statusKey, {
                 status_name: statusKey,
@@ -343,7 +343,7 @@ export function WorkpackageDashboard() {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={wp.status_name || 'Unknown'}
+                          label={wp.status_name || 'New'}
                           size="small"
                           sx={{
                             backgroundColor: wp.status_color || '#808080',

@@ -27,19 +27,18 @@ export const AppConfigurationProvider: React.FC<{ children: React.ReactNode }> =
   const dispatch = useAppDispatch();
 
   const fetchAppConfig = async () => {
-    // Clear localStorage cache to force fresh data
-    localStorage.removeItem('config');
-    console.log('🔍 [CONFIG] Cleared localStorage cache');
-
+    // Serve from cache immediately, then refresh in background
     const localConfig = localStorage.getItem('config');
-
     if (localConfig) {
-      const { companyName, logo, favIcon } = JSON.parse(localConfig);
-      console.log('#logo1', logo);
-      setCompanyName(companyName);
-      setLogo(logo);
-      setFavIcon(favIcon);
-      setLoading(ILoadState.succeeded);
+      try {
+        const { companyName: cn, logo: lg, favIcon: fi } = JSON.parse(localConfig);
+        setCompanyName(cn);
+        setLogo(lg);
+        setFavIcon(fi);
+        setLoading(ILoadState.succeeded);
+      } catch {
+        localStorage.removeItem('config');
+      }
     }
     try {
       setLoading(ILoadState.pending);

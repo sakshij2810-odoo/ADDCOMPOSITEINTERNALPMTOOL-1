@@ -675,6 +675,8 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     console.log('❌ [WORK PACKAGES] Validation error: subject is required');
     return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'Subject is required')));
   }
+
+  const safeDoneRatio = Math.max(0, Math.min(100, Number(done_ratio) || 0));
   
   try {
     // Get project ID
@@ -717,15 +719,13 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     // Debug: Log parent_task_uuid value
     console.log(`📋 [WORK PACKAGES] parent_task_uuid from request:`, parent_task_uuid, `type:`, typeof parent_task_uuid);
     
-    // Auto-determine status based on assignee if no status provided
-    // Only set "Assigned" if an explicit assignee is provided, otherwise default to "Not Assigned"
+    // Auto-determine status: default to "New" when no status provided
     let finalStatusId = status_id;
     if (!status_id) {
-      const statusName = assigned_to_uuid ? 'Assigned' : 'Not Assigned';
-      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', [statusName]);
+      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['New']);
       if (statusResult.rows.length > 0) {
         finalStatusId = statusResult.rows[0].id;
-        console.log(`📋 [WORK PACKAGES] Auto-set status to "${statusName}" (id: ${finalStatusId})`);
+        console.log(`📋 [WORK PACKAGES] Auto-set status to "New" (id: ${finalStatusId})`);
       }
     }
     
@@ -751,12 +751,12 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       end_time || null,
       estimated_hours || null,
       remaining_hours || null,
-      done_ratio,
+      safeDoneRatio,
       user_uuid,
       user_uuid,
       created_by_name
     ];
-    
+
     console.log(`📋 [WORK PACKAGES] INSERT params[8] (parent_task_uuid):`, insertParams[8]);
     
     const result = await pool.query(`
@@ -936,17 +936,17 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
             console.log(`✅ [WORK PACKAGES] Auto-added assignee ${assigned_to_uuid} to project members`);
           }
           
-          // Auto-change status to "Assigned" if no status was explicitly provided in the update
-          // and the current status is "Not Assigned"
+          // Auto-change status to "In Progress" if no status was explicitly provided in the update
+          // and the current status is "New" (unassigned)
           if (effectiveStatusId === undefined) {
-            const notAssignedStatus = await pool.query('SELECT id FROM op_statuses WHERE LOWER(name) = $1', ['not assigned']);
-            if (notAssignedStatus.rows.length > 0 && currentStatusId === notAssignedStatus.rows[0].id) {
-              const assignedStatus = await pool.query('SELECT id FROM op_statuses WHERE LOWER(name) = $1', ['assigned']);
-              if (assignedStatus.rows.length > 0) {
+            const newStatus = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['New']);
+            if (newStatus.rows.length > 0 && currentStatusId === newStatus.rows[0].id) {
+              const inProgressStatus = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['In Progress']);
+              if (inProgressStatus.rows.length > 0) {
                 updates.push(`status_id = $${paramIndex}`);
-                params.push(assignedStatus.rows[0].id);
+                params.push(inProgressStatus.rows[0].id);
                 paramIndex++;
-                console.log(`📋 [WORK PACKAGES] Auto-changed status from "Not Assigned" to "Assigned"`);
+                console.log(`📋 [WORK PACKAGES] Auto-changed status from "New" to "In Progress" on assignee set`);
               }
             }
           }
@@ -1010,21 +1010,21 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     
     if (done_ratio !== undefined) {
       updates.push(`done_ratio = $${paramIndex}`);
-      params.push(done_ratio);
+      params.push(Math.max(0, Math.min(100, Number(done_ratio) || 0)));
       paramIndex++;
     }
-    
+
     // Always update modified_by fields
     updates.push(`modified_by_uuid = $${paramIndex}`);
     params.push(user_uuid);
     paramIndex++;
-    
+
     updates.push(`modified_by_name = $${paramIndex}`);
     params.push(modified_by_name);
     paramIndex++;
-    
+
     updates.push(`update_ts = NOW()`);
-    
+
     if (updates.length === 3) { // Only modified_by fields
       console.log('⚠️  [WORK PACKAGES] No fields to update');
       return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'No fields to update')));
@@ -1253,17 +1253,18 @@ router.post('/tasks/:parent_task_uuid/sub-tasks', authenticateToken, async (req,
     const normalizedStartDate = normalizeDateToISO(start_date);
     const normalizedDueDate = normalizeDateToISO(due_date);
     
-    // Auto-determine status
+    // Auto-determine status: default to "New"
     let finalStatusId = status_id;
     if (!status_id) {
-      const statusName = assigned_to_uuid ? 'Assigned' : 'Not Assigned';
-      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', [statusName]);
+      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['New']);
       if (statusResult.rows.length > 0) {
         finalStatusId = statusResult.rows[0].id;
-        console.log(`📋 [SUB-TASKS] Auto-set status to "${statusName}" (id: ${finalStatusId})`);
+        console.log(`📋 [SUB-TASKS] Auto-set status to "New" (id: ${finalStatusId})`);
       }
     }
-    
+
+    const safeDoneRatio = Math.max(0, Math.min(100, Number(done_ratio) || 0));
+
     console.log(`📋 [SUB-TASKS] Inserting with parent_task_uuid: ${parent_task_uuid}`);
     
     // Insert sub-task with parent_task_uuid explicitly set
@@ -1304,12 +1305,12 @@ router.post('/tasks/:parent_task_uuid/sub-tasks', authenticateToken, async (req,
       end_time || null,
       estimated_hours || null,
       remaining_hours || null,
-      done_ratio,
+      safeDoneRatio,
       user_uuid,
       user_uuid,
       created_by_name
     ]);
-    
+
     console.log(`✅ [SUB-TASKS] Sub-task created: ${result.rows[0].subject} with parent_task_uuid: ${result.rows[0].parent_task_uuid}`);
     
     // Google sync for sub-tasks
@@ -1437,10 +1438,10 @@ router.put('/sub-tasks/:sub_task_uuid', authenticateToken, async (req, res) => {
     }
     if (done_ratio !== undefined) {
       updates.push(`done_ratio = $${paramIndex}`);
-      params.push(done_ratio);
+      params.push(Math.max(0, Math.min(100, Number(done_ratio) || 0)));
       paramIndex++;
     }
-    
+
     // Get user name for modified_by
     const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
     const modified_by_name = userResult.rows[0]?.full_name || 'Unknown';
@@ -1451,7 +1452,7 @@ router.put('/sub-tasks/:sub_task_uuid', authenticateToken, async (req, res) => {
     params.push(modified_by_name);
     paramIndex++;
     updates.push(`update_ts = NOW()`);
-    
+
     params.push(sub_task_uuid);
     
     const result = await pool.query(`

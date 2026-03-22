@@ -265,7 +265,7 @@ router.post('/', authenticateToken, async (req, res) => {
         created_by_uuid, modified_by_uuid, created_by_name, modified_by_name, color, assigned_to_uuid
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10, $10, $11, $9)
       RETURNING *
-    `, [name, identifier, description, status || 'active', is_public || false, start_date, due_date, parent_id, user_uuid, user_name, color || null]);
+    `, [name, identifier, description, status || 'active', is_public || false, start_date || null, due_date || null, parent_id || null, user_uuid, user_name, color || null]);
     
     const project = result.rows[0];
     console.log(`✅ [OPENPROJECT] Project created successfully: ${project.name} (${project.identifier})`);
@@ -401,7 +401,7 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
         modified_by_name = $15
       WHERE project_uuid = $16
       RETURNING *
-    `, [name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid, google_sync_enabled, user_uuid, user_name, uuid]);
+    `, [name, identifier, description, guidelines, status, is_public, start_date || null, due_date || null, parent_id || null, progress, color, assigned_to_uuid, google_sync_enabled, user_uuid, user_name, uuid]);
     
     if (result.rows.length === 0) {
       console.log('❌ [OPENPROJECT] Project not found');

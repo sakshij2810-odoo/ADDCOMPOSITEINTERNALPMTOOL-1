@@ -28,6 +28,7 @@ import { MuiLoadingDialog } from './rm-components/MuiLoadingDialog/MuiLoadingDia
 import { RMSnackbarDialog } from './rm-components/RMSnackbarDialog/RMSnackbarDialog';
 import { SocketProvider } from './providers/socket-provider';
 import { BillingCompanyProvider } from './providers/billing-company-context';
+import { ErrorBoundary } from './components/error-boundary/ErrorBoundary';
 
 // ----------------------------------------------------------------------
 
@@ -55,7 +56,9 @@ export default function App() {
                         <Snackbar />
                         <ProgressBar />
                         <SettingsDrawer />
-                        <Router />
+                        <ErrorBoundary>
+                          <Router />
+                        </ErrorBoundary>
                       </CheckoutProvider>
                     </MotionLazy>
                   </DataTableV2Provider>

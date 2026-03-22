@@ -218,9 +218,10 @@ export const useChatNotifications = (socket: ISocket) => {
 
     socket.on("conversation:new_message", handleNewMessage);
 
-    // return () => {
-    //   socket.off("conversation:new_message", handleNewMessage);
-    // };
+    return () => {
+      socket.off("conversation:new_message", handleNewMessage);
+      socket.off("user_status", handleParticipiantStatus);
+    };
   }, [socket]);
 
   // Utility functions

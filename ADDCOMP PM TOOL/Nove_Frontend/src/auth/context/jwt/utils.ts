@@ -28,8 +28,6 @@ export function decodeJwtToken(token: string): IDecodedJwt | null {
   } catch (error) {
     console.error('Invalid JWT Token:', error);
     return null;
-  } finally {
-    return null;
   }
 }
 
@@ -77,7 +75,15 @@ export function isValidToken(accessToken: string) {
 
 // ----------------------------------------------------------------------
 
+let _tokenExpiryTimer: ReturnType<typeof setTimeout> | null = null;
+
 export function tokenExpired(exp: number) {
+  // Clear any previous expiry timer to prevent stacking on token refresh
+  if (_tokenExpiryTimer !== null) {
+    clearTimeout(_tokenExpiryTimer);
+    _tokenExpiryTimer = null;
+  }
+
   const currentTime = Date.now();
   const timeLeft = exp * 1000 - currentTime;
 
@@ -87,7 +93,8 @@ export function tokenExpired(exp: number) {
     return;
   }
 
-  setTimeout(() => {
+  _tokenExpiryTimer = setTimeout(() => {
+    _tokenExpiryTimer = null;
     try {
       clearUserSession();
       window.location.href = '/auth/jwt/sign-in';

@@ -84,30 +84,37 @@ function truncate(str, max = 250) {
   return str.length > max ? str.substring(0, max) + '…' : str;
 }
 
+// Maps Odoo state/stage names to NOVE op_statuses names.
+// op_statuses contains: New, In Progress, On Hold, In Review, Testing, Resolved, Closed, Rejected, Reopened
 function mapStateToStatusName(state, stageName) {
   const s = String(state || "").toLowerCase();
   const st = String(stageName || "").toLowerCase();
-  if (s === "1_done" || s === "done" || s === "03_approved" || s === "approved") return "Done";
-  if (s === "1_canceled" || s === "cancelled" || s === "canceled") return "Cancelled";
-  if (s === "04_waiting_normal" || s === "waiting") return "Not Assigned";
-  if (st.includes("not assigned") || st === "to do" || st === "todo" || st.includes("backlog") || st.includes("new task") || st === "new") return "Not Assigned";
-  if (st.includes("stuck") || st.includes("blocked") || st.includes("on hold") || st === "hold") return "Stuck";
-  if (st.includes("cancel")) return "Cancelled";
-  if (["done", "completed", "finished", "closed", "complete", "waiting for next step"].some(x => st.includes(x))) return "Done";
-  if (["working on", "doing", "ongoing", "development", "in dev"].some(x => st.includes(x))) return "Working on it";
-  if (s === "01_in_progress" || s === "in_progress" || s === "02_changes_requested") {
-    if (["in progress", "working", "doing", "ongoing", "development"].some(x => st.includes(x))) return "Working on it";
-    return "Assigned";
-  }
-  if (st.includes("assigned")) return "Assigned";
-  return "Not Assigned";
+  // Closed/done states
+  if (s === "1_done" || s === "done" || s === "03_approved" || s === "approved") return "Closed";
+  if (["done", "completed", "finished", "closed", "complete", "waiting for next step"].some(x => st.includes(x))) return "Closed";
+  // Rejected/cancelled states
+  if (s === "1_canceled" || s === "cancelled" || s === "canceled") return "Rejected";
+  if (st.includes("cancel")) return "Rejected";
+  // On hold / blocked
+  if (st.includes("stuck") || st.includes("blocked") || st.includes("on hold") || st === "hold") return "On Hold";
+  // In review
+  if (s === "02_changes_requested" || st.includes("review") || st.includes("qa") || st.includes("testing")) return "In Review";
+  // In progress
+  if (s === "01_in_progress" || s === "in_progress") return "In Progress";
+  if (["working on", "doing", "ongoing", "development", "in dev", "in progress"].some(x => st.includes(x))) return "In Progress";
+  if (st.includes("assigned")) return "In Progress";
+  // New / unstarted
+  if (s === "04_waiting_normal" || s === "waiting") return "New";
+  if (st.includes("not assigned") || st === "to do" || st === "todo" || st.includes("backlog") || st.includes("new task") || st === "new") return "New";
+  return "New";
 }
 
 async function resolveOdooTaskStatus(pool, state, stageName) {
   const statusName = mapStateToStatusName(state, stageName);
   const r = await pool.query(`SELECT id FROM op_statuses WHERE name ILIKE $1 LIMIT 1`, [statusName]);
   if (r.rows.length > 0) return r.rows[0].id;
-  const fallback = await pool.query(`SELECT id FROM op_statuses WHERE name = 'Not Assigned' LIMIT 1`);
+  // Fallback to "New" which always exists
+  const fallback = await pool.query(`SELECT id FROM op_statuses WHERE name = 'New' LIMIT 1`);
   return fallback.rows.length > 0 ? fallback.rows[0].id : null;
 }
 
@@ -127,6 +134,26 @@ async function resolveOdooAssignee(pool, odooUserIds, odooUserNameMap) {
     [fullName]
   );
   return r.rows.length > 0 ? r.rows[0].user_uuid : null;
+}
+
+// Returns the id of the "Odoo Tasks" work package group for a project,
+// creating it if it doesn't exist yet.
+async function getOrCreateOdooTasksGroup(pool, projectDbId) {
+  const existing = await pool.query(
+    `SELECT id FROM op_work_package_groups
+     WHERE project_id = $1 AND name = 'Odoo Tasks' LIMIT 1`,
+    [projectDbId]
+  );
+  if (existing.rows.length > 0) return existing.rows[0].id;
+  const result = await pool.query(
+    `INSERT INTO op_work_package_groups
+       (project_id, name, description, status, created_by_name)
+     VALUES ($1, 'Odoo Tasks', 'Automatically created by Odoo sync', 'open', 'Odoo Sync')
+     RETURNING id`,
+    [projectDbId]
+  );
+  console.log(`  📁 [ODOO SYNC] Created "Odoo Tasks" work package group for project ${projectDbId}`);
+  return result.rows[0].id;
 }
 
 async function getOrCreateOrphanProject(pool) {
@@ -251,6 +278,12 @@ async function syncOdooTasks(pool, client) {
   const subTasks = allTasks.filter(t => t.parent_id && t.parent_id !== false);
   console.log(`  📋 Top-level tasks: ${topLevelTasks.length}, Sub-tasks: ${subTasks.length}`);
 
+  // Pre-create "Odoo Tasks" work package group for every project being synced
+  const projectGroupIdMap = {};
+  for (const p of odooProjects) {
+    projectGroupIdMap[p.odoo_id] = await getOrCreateOdooTasksGroup(pool, p.id);
+  }
+
   const odooTaskIdToWpUuid = {};
   const odooTaskIdToTaskObj = {};
   const projectTaskTree = {};
@@ -290,6 +323,9 @@ async function syncOdooTasks(pool, client) {
       [task.id]
     );
 
+    // Get the work package group for this project (null for orphans)
+    const groupId = odooProjectId ? (projectGroupIdMap[odooProjectId] || null) : null;
+
     let action;
     if (existing.rows.length > 0) {
       const row = existing.rows[0];
@@ -299,10 +335,11 @@ async function syncOdooTasks(pool, client) {
            subject = $1, description = $2, start_date = $3, due_date = $4,
            status_id = $5, priority_id = $6, created_by_name = $7,
            assigned_to_uuid = $8, done_ratio = $9, spent_hours = $10,
+           work_package_group_id = COALESCE(work_package_group_id, $11),
            update_ts = NOW()
-         WHERE odoo_task_id = $11`,
+         WHERE odoo_task_id = $12`,
         [fields.subject, description, fields.startDate, fields.dueDate, statusId, priorityId, fields.createdByName,
-         assignedToUuid, fields.doneRatio, fields.spentHours, task.id]
+         assignedToUuid, fields.doneRatio, fields.spentHours, groupId, task.id]
       );
       tasksUpdated++;
       action = "updated";
@@ -312,12 +349,12 @@ async function syncOdooTasks(pool, client) {
         `INSERT INTO op_work_packages
            (project_id, type_id, status_id, priority_id, subject, description,
             start_date, due_date, created_by_name, assigned_to_uuid,
-            done_ratio, spent_hours, odoo_task_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+            done_ratio, spent_hours, odoo_task_id, work_package_group_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          RETURNING id, wp_uuid`,
         [projectDbId, taskTypeId, statusId, priorityId, fields.subject, description,
          fields.startDate, fields.dueDate, fields.createdByName, assignedToUuid,
-         fields.doneRatio, fields.spentHours, task.id]
+         fields.doneRatio, fields.spentHours, task.id, groupId]
       );
       odooTaskIdToWpUuid[task.id] = insertResult.rows[0].wp_uuid;
       tasksCreated++;

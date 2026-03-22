@@ -393,7 +393,7 @@ export const EmbeddedTasksTable: React.FC<EmbeddedTasksTableProps> = ({
       onRowCellRender: (value, row: WorkPackage) => (
         <WorkpackageStatusPopover
           statusId={row.status_id}
-          statusName={row.status_name || 'Unknown'}
+          statusName={row.status_name || 'New'}
           wpIdentifier={row.wp_uuid || row.id}
           onSuccess={onRefresh}
         />
@@ -722,7 +722,7 @@ const EmbeddedSubtasksTable: React.FC<EmbeddedSubtasksTableProps> = ({
       onRowCellRender: (value, row: WorkPackage) => (
         <WorkpackageStatusPopover
           statusId={row.status_id}
-          statusName={row.status_name || 'Unknown'}
+          statusName={row.status_name || 'New'}
           wpIdentifier={row.wp_uuid || row.id}
           onSuccess={onRefresh}
         />

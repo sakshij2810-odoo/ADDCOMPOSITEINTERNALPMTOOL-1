@@ -768,7 +768,7 @@ export const WorkPackagesTab: React.FC<WorkPackagesTabProps> = ({
         onRowCellRender: (value, row: WorkPackage) => (
           <WorkpackageStatusPopover
             statusId={row.status_id}
-            statusName={row.status_name || 'Unknown'}
+            statusName={row.status_name || 'New'}
             wpIdentifier={row.wp_uuid || row.id}
             size="medium"
             onSuccess={fetchWorkPackages}

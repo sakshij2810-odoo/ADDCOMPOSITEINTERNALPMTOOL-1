@@ -185,7 +185,7 @@ export function TopPriorityTasks({ tasks, loading, onMarkComplete }: TopPriority
                       }}
                     />
                     <Chip
-                      label={task.status_name}
+                      label={task.status_name || 'New'}
                       size="small"
                       sx={{
                         height: 20,

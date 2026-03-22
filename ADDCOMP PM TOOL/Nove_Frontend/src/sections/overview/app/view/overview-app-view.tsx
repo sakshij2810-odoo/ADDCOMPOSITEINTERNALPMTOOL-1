@@ -95,7 +95,7 @@ export function OverviewAppView() {
                 <UpcomingDeadlinesCard deadlines={data?.upcomingDeadlines || []} loading={loading} />
               </Grid>
               <Grid xs={12} sm={12} md={4}>
-                <OverdueDeadlinesCard tasks={data?.todaysTasks?.filter(t => t.due_date && new Date(t.due_date) < new Date() && !t.status_is_closed) || []} loading={loading} />
+                <OverdueDeadlinesCard tasks={data?.overdueTasks || []} loading={loading} />
               </Grid>
             </Grid>
           </Stack>
