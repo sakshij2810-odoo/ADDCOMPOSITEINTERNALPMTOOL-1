@@ -73,6 +73,7 @@ export interface UpcomingDeadline {
 export interface TodaySummaryData {
   todaysTasks: TodayTask[];
   topPriorityTasks: TodayTask[];
+  overdueTasks: TodayTask[];
   stats: TodayStats;
   todaysActivities: TodayActivity[];
   timeLoggedToday: number;

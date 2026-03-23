@@ -272,11 +272,42 @@ router.get('/today-summary', authenticateToken, async (req, res) => {
       due_date: formatDateForResponse(wp.due_date)
     }));
 
+    // Fetch overdue tasks for the OverdueDeadlinesCard widget
+    const overdueTasksResult = await pool.query(`
+      SELECT
+        wp.id,
+        wp.wp_uuid,
+        wp.subject,
+        wp.due_date,
+        s.name as status_name,
+        s.color as status_color,
+        s.is_closed as status_is_closed,
+        p.name as priority_name,
+        p.color as priority_color,
+        proj.name as project_name,
+        proj.project_uuid
+      FROM op_work_packages wp
+      LEFT JOIN op_statuses s ON wp.status_id = s.id
+      LEFT JOIN op_priorities p ON wp.priority_id = p.id
+      LEFT JOIN op_projects proj ON wp.project_id = proj.id
+      WHERE wp.assigned_to_uuid = $1
+        AND wp.due_date < $2::date
+        AND (s.is_closed = false OR s.is_closed IS NULL)
+      ORDER BY wp.due_date ASC
+      LIMIT 10
+    `, [user_uuid, today]);
+
+    const overdueTasks = overdueTasksResult.rows.map(wp => ({
+      ...wp,
+      due_date: formatDateForResponse(wp.due_date)
+    }));
+
     console.log(`✅ [DASHBOARD] Today summary retrieved for user ${user_uuid}`);
-    
+
     res.json(createApiResponse(true, {
       todaysTasks,
       topPriorityTasks,
+      overdueTasks,
       stats: {
         total,
         completed,

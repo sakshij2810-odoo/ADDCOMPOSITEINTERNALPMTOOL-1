@@ -26,6 +26,8 @@ interface SharedResource {
   status: string;
   show_progress: boolean;
   show_dates: boolean;
+  start_date: string | null;
+  due_date: string | null;
   shared_at: string;
 }
 
@@ -181,9 +183,30 @@ export default function ClientPortalDashboardPage() {
                         </Box>
                       )}
 
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 2 }}>
-                        <Icon icon="solar:calendar-bold-duotone" width={16} style={{ opacity: 0.6 }} />
-                        <Typography variant="caption" color="text.secondary">
+                      {(resource.start_date || resource.due_date) && (
+                        <Box sx={{ mt: 2, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                          {resource.start_date && (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                              <Icon icon="solar:calendar-add-bold-duotone" width={14} style={{ opacity: 0.6 }} />
+                              <Typography variant="caption" color="text.secondary">
+                                Start: <strong>{new Date(resource.start_date).toLocaleDateString()}</strong>
+                              </Typography>
+                            </Box>
+                          )}
+                          {resource.due_date && (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                              <Icon icon="solar:calendar-mark-bold-duotone" width={14} style={{ opacity: 0.6 }} />
+                              <Typography variant="caption" color="text.secondary">
+                                End: <strong>{new Date(resource.due_date).toLocaleDateString()}</strong>
+                              </Typography>
+                            </Box>
+                          )}
+                        </Box>
+                      )}
+
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 1.5 }}>
+                        <Icon icon="solar:calendar-bold-duotone" width={14} style={{ opacity: 0.5 }} />
+                        <Typography variant="caption" color="text.disabled">
                           Shared {new Date(resource.shared_at).toLocaleDateString()}
                         </Typography>
                       </Box>

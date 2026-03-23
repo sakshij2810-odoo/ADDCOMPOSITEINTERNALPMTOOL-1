@@ -1,4 +1,4 @@
-export type ShareResourceType = 'project' | 'work_package' | 'task' | 'sub_task';
+export type ShareResourceType = 'project' | 'work_package_group' | 'work_package' | 'task' | 'sub_task';
 
 interface WorkPackageLike {
   type_id?: number;

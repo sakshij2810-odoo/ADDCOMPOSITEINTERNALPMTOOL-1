@@ -18,6 +18,7 @@ export interface Project {
   parent_name?: string;
   created_by_uuid?: string;
   created_by_name?: string;
+  project_manager_name?: string;
   modified_by_uuid?: string;
   modified_by_name?: string;
   create_ts?: string;

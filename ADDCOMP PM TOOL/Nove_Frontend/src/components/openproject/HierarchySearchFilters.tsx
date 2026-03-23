@@ -258,7 +258,10 @@ export const HierarchySearchFilters: React.FC<HierarchySearchFiltersProps> = ({
                 multiple
                 value={filterValues.owner || []}
                 onChange={(e) => setFilterValues({ ...filterValues, owner: e.target.value as string[] })}
-                renderValue={(selected) => (selected as string[]).join(', ')}
+                renderValue={(selected) => (selected as string[]).map(uuid => {
+                  const u = allUsers.find(x => x.user_uuid === uuid);
+                  return u ? (`${u.first_name || ''} ${u.last_name || ''}`).trim() || u.email || uuid : uuid;
+                }).join(', ')}
               >
                 {allUsers.map((user) => (
                   <MenuItem key={user.user_uuid} value={user.user_uuid}>
@@ -276,7 +279,10 @@ export const HierarchySearchFilters: React.FC<HierarchySearchFiltersProps> = ({
                 multiple
                 value={filterValues.collaborator || []}
                 onChange={(e) => setFilterValues({ ...filterValues, collaborator: e.target.value as string[] })}
-                renderValue={(selected) => (selected as string[]).join(', ')}
+                renderValue={(selected) => (selected as string[]).map(uuid => {
+                  const u = allUsers.find(x => x.user_uuid === uuid);
+                  return u ? (`${u.first_name || ''} ${u.last_name || ''}`).trim() || u.email || uuid : uuid;
+                }).join(', ')}
               >
                 {allUsers.map((user) => (
                   <MenuItem key={user.user_uuid} value={user.user_uuid}>

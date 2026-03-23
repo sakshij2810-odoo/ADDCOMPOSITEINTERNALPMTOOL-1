@@ -378,10 +378,10 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       setError(null);
 
       const [projectsRes, groupsRes, wpRes] = await Promise.all([
-        openProjectService.getProjects({ status: 'active', limit: 100, offset: 0 }),
-        openProjectService.getWorkPackageGroups({ limit: 100, offset: 0 }),
+        openProjectService.getProjects({ limit: 500, offset: 0 }),
+        openProjectService.getWorkPackageGroups({ limit: 500, offset: 0 }),
         openProjectService.getAllWorkPackages({
-          limit: 500,
+          limit: 2000,
           offset: 0,
           view_type: 'all_open',
         }),
@@ -488,43 +488,34 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       });
     }
     
-    // Apply collaborator filter (multiselect) - for project/WP level items with members
+    // Apply collaborator filter — matches any project member UUID
     if (filterValues.collaborator && filterValues.collaborator.length > 0) {
       filtered = filtered.filter((wp) => {
-        const membersPreview = (wp as any).members_preview || [];
-        return membersPreview.some((m: any) => 
-          filterValues.collaborator.includes(m.user_uuid) ||
-          filterValues.collaborator.some((c: string) => m.full_name?.toLowerCase().includes(c.toLowerCase()))
-        );
+        const memberUuids: string[] = (wp as any).member_uuids || [];
+        return filterValues.collaborator.some((c: string) => memberUuids.includes(c));
       });
     }
     
-    // Apply date range filter (timeline)
-    if (filterValues.dateRange?.start || filterValues.dateRange?.end) {
+    // Apply date range filter (timeline) — overlap check using startDate/endDate strings
+    if (filterValues.dateRange?.startDate || filterValues.dateRange?.endDate) {
       filtered = filtered.filter((wp) => {
         const wpStart = wp.start_date ? new Date(wp.start_date) : null;
         const wpEnd = wp.due_date ? new Date(wp.due_date) : null;
-        const filterStart = filterValues.dateRange.start ? new Date(filterValues.dateRange.start) : null;
-        const filterEnd = filterValues.dateRange.end ? new Date(filterValues.dateRange.end) : null;
-        
-        // Check if work package overlaps with filter date range
+        const filterStart = filterValues.dateRange.startDate ? new Date(filterValues.dateRange.startDate) : null;
+        const filterEnd = filterValues.dateRange.endDate ? new Date(filterValues.dateRange.endDate) : null;
+        if (!wpStart && !wpEnd) return false;
         if (filterStart && filterEnd) {
-          // WP must overlap with the filter range
-          if (wpStart && wpEnd) {
-            return wpStart <= filterEnd && wpEnd >= filterStart;
-          } else if (wpStart) {
-            return wpStart <= filterEnd && wpStart >= filterStart;
-          } else if (wpEnd) {
-            return wpEnd >= filterStart && wpEnd <= filterEnd;
-          }
+          if (wpStart && wpEnd) return wpStart <= filterEnd && wpEnd >= filterStart;
+          if (wpStart) return wpStart <= filterEnd && wpStart >= filterStart;
+          if (wpEnd) return wpEnd >= filterStart && wpEnd <= filterEnd;
           return false;
-        } else if (filterStart) {
-          // WP must be on or after filter start
+        }
+        if (filterStart) {
           if (wpStart) return wpStart >= filterStart;
           if (wpEnd) return wpEnd >= filterStart;
           return false;
-        } else if (filterEnd) {
-          // WP must be on or before filter end
+        }
+        if (filterEnd) {
           if (wpEnd) return wpEnd <= filterEnd;
           if (wpStart) return wpStart <= filterEnd;
           return false;
@@ -563,50 +554,45 @@ export const MainTableView: React.FC<MainTableViewProps> = ({ viewType = 'all_op
       });
     }
     
-    // Apply owner filter (project owner/manager)
+    // Apply owner filter — uses assigned_to_uuid (the project's assigned person)
     if (filterValues.owner && filterValues.owner.length > 0) {
       filtered = filtered.filter((project) => {
-        const ownerUuid = (project as any).manager_uuid || (project as any).owner_uuid || '';
-        const ownerName = (project as any).manager_name?.toLowerCase() || (project as any).owner_name?.toLowerCase() || '';
-        return filterValues.owner.some((o: string) => 
+        const ownerUuid = project.assigned_to_uuid || '';
+        const ownerName = (project as any).assigned_to_name?.toLowerCase() || '';
+        return filterValues.owner.some((o: string) =>
           ownerUuid === o || ownerName.includes(o.toLowerCase())
         );
       });
     }
     
-    // Apply collaborator filter (project members)
+    // Apply collaborator filter — uses members_preview (project members from API)
     if (filterValues.collaborator && filterValues.collaborator.length > 0) {
       filtered = filtered.filter((project) => {
-        const membersPreview = (project as any).members_preview || [];
-        return membersPreview.some((m: any) => 
-          filterValues.collaborator.includes(m.user_uuid) ||
-          filterValues.collaborator.some((c: string) => m.full_name?.toLowerCase().includes(c.toLowerCase()))
-        );
+        const membersPreview: any[] = (project as any).members_preview || [];
+        return membersPreview.some((m) => filterValues.collaborator.includes(m.user_uuid));
       });
     }
     
-    // Apply date range filter (timeline)
-    if (filterValues.dateRange?.start || filterValues.dateRange?.end) {
+    // Apply date range filter — overlap check using startDate/endDate strings
+    if (filterValues.dateRange?.startDate || filterValues.dateRange?.endDate) {
       filtered = filtered.filter((project) => {
         const projStart = project.start_date ? new Date(project.start_date) : null;
-        const projEnd = (project as any).end_date ? new Date((project as any).end_date) : null;
-        const filterStart = filterValues.dateRange.start ? new Date(filterValues.dateRange.start) : null;
-        const filterEnd = filterValues.dateRange.end ? new Date(filterValues.dateRange.end) : null;
-        
+        const projEnd = project.due_date ? new Date(project.due_date) : null;
+        const filterStart = filterValues.dateRange.startDate ? new Date(filterValues.dateRange.startDate) : null;
+        const filterEnd = filterValues.dateRange.endDate ? new Date(filterValues.dateRange.endDate) : null;
+        if (!projStart && !projEnd) return false;
         if (filterStart && filterEnd) {
-          if (projStart && projEnd) {
-            return projStart <= filterEnd && projEnd >= filterStart;
-          } else if (projStart) {
-            return projStart <= filterEnd && projStart >= filterStart;
-          } else if (projEnd) {
-            return projEnd >= filterStart && projEnd <= filterEnd;
-          }
+          if (projStart && projEnd) return projStart <= filterEnd && projEnd >= filterStart;
+          if (projStart) return projStart <= filterEnd && projStart >= filterStart;
+          if (projEnd) return projEnd >= filterStart && projEnd <= filterEnd;
           return false;
-        } else if (filterStart) {
+        }
+        if (filterStart) {
           if (projStart) return projStart >= filterStart;
           if (projEnd) return projEnd >= filterStart;
           return false;
-        } else if (filterEnd) {
+        }
+        if (filterEnd) {
           if (projEnd) return projEnd <= filterEnd;
           if (projStart) return projStart <= filterEnd;
           return false;

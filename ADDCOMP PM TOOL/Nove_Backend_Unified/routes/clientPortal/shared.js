@@ -36,6 +36,16 @@ router.get('/resources', authenticateClient, async (req, res) => {
           WHEN csr.resource_type = 'work_package_group' THEN wpg.status
           WHEN csr.resource_type = 'work_package' THEN s.name
         END as status,
+        CASE 
+          WHEN csr.resource_type = 'project' THEN p.start_date
+          WHEN csr.resource_type = 'work_package_group' THEN wpg.start_date
+          WHEN csr.resource_type = 'work_package' THEN wp.start_date
+        END as start_date,
+        CASE 
+          WHEN csr.resource_type = 'project' THEN p.due_date
+          WHEN csr.resource_type = 'work_package_group' THEN wpg.due_date
+          WHEN csr.resource_type = 'work_package' THEN wp.due_date
+        END as due_date,
         csr.shared_at
       FROM client_shared_resources csr
       LEFT JOIN op_projects p ON csr.resource_type = 'project' AND csr.resource_id = p.id
@@ -226,46 +236,77 @@ async function getWorkPackageGroupGanttData(pool, share) {
 
   const wpg = wpgResult.rows[0];
 
-  const ganttItem = {
-    id: `wpg-${wpg.id}`,
-    type: 'work_package_group',
-    name: share.display_name || wpg.name,
-    start: wpg.start_date,
-    end: wpg.due_date,
-    progress: share.show_progress ? wpg.progress : null,
-    children: []
-  };
+  // Always fetch tasks — they are the direct content of a work package group,
+  // not "subtasks". Only sub-tasks within tasks are gated by show_subtasks.
+  const tasksResult = await pool.query(
+    `SELECT 
+      wp.id,
+      wp.wp_uuid,
+      wp.subject,
+      wp.start_date,
+      wp.due_date,
+      wp.done_ratio,
+      u.first_name || ' ' || COALESCE(u.last_name, '') as assignee_name
+     FROM op_work_packages wp
+     LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
+     WHERE wp.work_package_group_id = $1
+       AND wp.parent_id IS NULL
+     ORDER BY wp.start_date, wp.subject`,
+    [wpg.id]
+  );
 
-  if (share.show_subtasks) {
-    const tasksResult = await pool.query(
-      `SELECT 
-        wp.id,
-        wp.wp_uuid,
-        wp.subject,
-        wp.start_date,
-        wp.due_date,
-        wp.done_ratio,
-        u.first_name || ' ' || COALESCE(u.last_name, '') as assignee_name
-       FROM op_work_packages wp
-       LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
-       WHERE wp.work_package_group_id = $1
-       ORDER BY wp.start_date, wp.subject`,
-      [wpg.id]
-    );
-
-    ganttItem.children = tasksResult.rows.map(task => ({
+  const tasks = [];
+  for (const task of tasksResult.rows) {
+    const taskItem = {
       id: `task-${task.id}`,
-      type: 'task',
+      type: 'work_package_group',
       name: share.show_task_names ? task.subject : `Task ${task.id}`,
       start: task.start_date,
       end: task.due_date,
       progress: share.show_progress ? task.done_ratio : null,
       assignee: share.show_assignees ? task.assignee_name : null,
-      parent: `wpg-${wpg.id}`
-    }));
+      children: []
+    };
+
+    if (share.show_subtasks) {
+      const subTasksResult = await pool.query(
+        `SELECT 
+          wp.id,
+          wp.subject,
+          wp.start_date,
+          wp.due_date,
+          wp.done_ratio,
+          u.first_name || ' ' || COALESCE(u.last_name, '') as assignee_name
+         FROM op_work_packages wp
+         LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
+         WHERE wp.parent_id = $1
+         ORDER BY wp.start_date, wp.subject`,
+        [task.id]
+      );
+      taskItem.children = subTasksResult.rows.map(st => ({
+        id: `task-${st.id}`,
+        type: 'task',
+        name: share.show_task_names ? st.subject : `Sub-Task ${st.id}`,
+        start: st.start_date,
+        end: st.due_date,
+        progress: share.show_progress ? st.done_ratio : null,
+        assignee: share.show_assignees ? st.assignee_name : null,
+      }));
+    }
+
+    tasks.push(taskItem);
   }
 
-  return [ganttItem];
+  // Wrap the WPG as a project-type root so the existing frontend rendering works
+  return [{
+    id: `project-wpg-${wpg.id}`,
+    type: 'project',
+    name: share.display_name || wpg.name,
+    start: wpg.start_date,
+    end: wpg.due_date,
+    progress: share.show_progress ? wpg.progress : null,
+    children: tasks
+  }];
 }
 
 async function getWorkPackageGanttData(pool, share) {

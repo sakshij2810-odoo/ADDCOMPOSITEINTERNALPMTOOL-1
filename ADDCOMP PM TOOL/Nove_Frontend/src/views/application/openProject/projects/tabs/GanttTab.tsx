@@ -190,7 +190,7 @@ export const GanttTab: React.FC<GanttTabProps> = ({
         return false;
       }
       if (filterValues.collaborator?.length && !filterValues.collaborator.some(c => 
-        collaborators.includes(c) || assigneeUuid === c
+        collaborators.includes(c) || assigneeUuid === c || (wp as any).member_uuids?.includes(c)
       )) {
         return false;
       }

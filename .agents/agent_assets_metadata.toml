@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "xi2lov8Ak4nhsYflGYl6-"
+uri = "file://ADDCOMP PM TOOL/FILTERS_REFERENCE.md"
+type = "text"
+title = "NOVE Platform — Filter Reference"

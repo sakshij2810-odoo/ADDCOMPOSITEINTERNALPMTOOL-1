@@ -112,7 +112,7 @@ export const Board: React.FC<BoardProps> = ({
           return false;
         }
         if (filterValues.collaborator?.length && !filterValues.collaborator.some(c => 
-          collaborators.includes(c) || assigneeUuid === c
+          collaborators.includes(c) || assigneeUuid === c || (wp as any).member_uuids?.includes(c)
         )) {
           return false;
         }

@@ -1,0 +1,275 @@
+{
+    "success": true,
+    "data": {
+        "projectsFetched": 53,
+        "projectsCreated": 53,
+        "projectsSkipped": 0,
+        "details": [
+            {
+                "odoo_id": 1,
+                "name": "Odoo Implementation",
+                "action": "created"
+            },
+            {
+                "odoo_id": 2,
+                "name": "Michelin-AFP-XS(0427-A.4)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 3,
+                "name": "AddPath 2.0",
+                "action": "created"
+            },
+            {
+                "odoo_id": 5,
+                "name": "Caelestis",
+                "action": "created"
+            },
+            {
+                "odoo_id": 6,
+                "name": "AddPath 1.x",
+                "action": "created"
+            },
+            {
+                "odoo_id": 7,
+                "name": "Internal",
+                "action": "created"
+            },
+            {
+                "odoo_id": 9,
+                "name": "Template - AFP-XS ",
+                "action": "created"
+            },
+            {
+                "odoo_id": 13,
+                "name": "KFUPM - AFP-XS(0336-A.4)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 14,
+                "name": "SCF3D Internal development",
+                "action": "created"
+            },
+            {
+                "odoo_id": 19,
+                "name": "AVEL robotics SAS - AFP-X",
+                "action": "created"
+            },
+            {
+                "odoo_id": 27,
+                "name": "AMRC",
+                "action": "created"
+            },
+            {
+                "odoo_id": 32,
+                "name": "AddPrint",
+                "action": "created"
+            },
+            {
+                "odoo_id": 35,
+                "name": "Weekly Sales Planning",
+                "action": "created"
+            },
+            {
+                "odoo_id": 37,
+                "name": "SCUT - AFP-XS & SCF3D(0248 & 0249)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 38,
+                "name": "Template - ADDX",
+                "action": "created"
+            },
+            {
+                "odoo_id": 39,
+                "name": "Internal - Knowledge Transfer",
+                "action": "created"
+            },
+            {
+                "odoo_id": 40,
+                "name": "KFUPM-ADDX(0428-A.3)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 42,
+                "name": "Internal - Inhouse Tasks",
+                "action": "created"
+            },
+            {
+                "odoo_id": 43,
+                "name": "Collins - 484( Bernd Group)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 47,
+                "name": "Purdue",
+                "action": "created"
+            },
+            {
+                "odoo_id": 48,
+                "name": "Implement lease for licensing",
+                "action": "created"
+            },
+            {
+                "odoo_id": 49,
+                "name": "Cloud/database issues and future improvements",
+                "action": "created"
+            },
+            {
+                "odoo_id": 50,
+                "name": "Onboarding - Shishir and Cagatay",
+                "action": "created"
+            },
+            {
+                "odoo_id": 54,
+                "name": "SUOMI",
+                "action": "created"
+            },
+            {
+                "odoo_id": 60,
+                "name": "test project",
+                "action": "created"
+            },
+            {
+                "odoo_id": 61,
+                "name": "Purdue University(04127-A.1)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 62,
+                "name": "ARTC - ADDX(04121.A.1)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 63,
+                "name": "Gaiwie - AFP-XS(0499-A.5)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 64,
+                "name": "ADDX-DUT(0604-A.2 & 04100-A.2)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 65,
+                "name": "Internal",
+                "action": "created"
+            },
+            {
+                "odoo_id": 69,
+                "name": "Training",
+                "action": "created"
+            },
+            {
+                "odoo_id": 70,
+                "name": "7252 - AeroComp",
+                "action": "created"
+            },
+            {
+                "odoo_id": 71,
+                "name": "TOSCA",
+                "action": "created"
+            },
+            {
+                "odoo_id": 72,
+                "name": "Collins(0457-A.3)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 73,
+                "name": "Nike(4112-A.1 )",
+                "action": "created"
+            },
+            {
+                "odoo_id": 75,
+                "name": "Support",
+                "action": "created"
+            },
+            {
+                "odoo_id": 76,
+                "name": "Organic",
+                "action": "created"
+            },
+            {
+                "odoo_id": 77,
+                "name": "Collins - New AFP-XS tool project",
+                "action": "created"
+            },
+            {
+                "odoo_id": 78,
+                "name": "Albany-AFP-XS rental(0413-A.3)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 79,
+                "name": "Sales Strategy",
+                "action": "created"
+            },
+            {
+                "odoo_id": 81,
+                "name": "Pilot Projects",
+                "action": "created"
+            },
+            {
+                "odoo_id": 82,
+                "name": "INEGI- ADDX(0514-A.1)  ",
+                "action": "created"
+            },
+            {
+                "odoo_id": 85,
+                "name": "test 123",
+                "action": "created"
+            },
+            {
+                "odoo_id": 86,
+                "name": "JUNHUA Visit",
+                "action": "created"
+            },
+            {
+                "odoo_id": 90,
+                "name": "Addpath02 testing",
+                "action": "created"
+            },
+            {
+                "odoo_id": 95,
+                "name": "Ultracontact-AFP-XS(0586-A.5)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 96,
+                "name": "Documentation",
+                "action": "created"
+            },
+            {
+                "odoo_id": 97,
+                "name": "Projects",
+                "action": "created"
+            },
+            {
+                "odoo_id": 102,
+                "name": "Keter-AFP-XS(0545-A.3)-Rental",
+                "action": "created"
+            },
+            {
+                "odoo_id": 104,
+                "name": "ORGANIC-ADDX ",
+                "action": "created"
+            },
+            {
+                "odoo_id": 105,
+                "name": "Niilo",
+                "action": "created"
+            },
+            {
+                "odoo_id": 106,
+                "name": "Clemson - AFP-X(0595-A.2)",
+                "action": "created"
+            },
+            {
+                "odoo_id": 107,
+                "name": "Mitsubishi Electric -0610-A.2",
+                "action": "created"
+            }
+        ]
+    }
+}

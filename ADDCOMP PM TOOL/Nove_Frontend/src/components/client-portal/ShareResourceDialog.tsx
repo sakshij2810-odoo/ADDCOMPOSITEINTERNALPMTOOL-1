@@ -28,7 +28,7 @@ interface ShareResourceDialogProps {
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-  resourceType: 'project' | 'work_package' | 'task' | 'sub_task';
+  resourceType: 'project' | 'work_package_group' | 'work_package' | 'task' | 'sub_task';
   resourceUuid: string;
   resourceName: string;
   resourceId?: number;
@@ -118,6 +118,7 @@ export function ShareResourceDialog({
   const getResourceTypeLabel = () => {
     switch (resourceType) {
       case 'project': return 'Project';
+      case 'work_package_group': return 'Work Package';
       case 'work_package': return 'Work Package';
       case 'task': return 'Task';
       case 'sub_task': return 'Sub-Task';

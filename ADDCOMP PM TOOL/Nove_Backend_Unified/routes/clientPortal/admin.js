@@ -3,6 +3,7 @@ const router = express.Router();
 const { getPool } = require('../../config/pgPool');
 const { authenticateToken } = require('../../middleware/auth');
 const bcrypt = require('bcryptjs');
+const { generateClientPortalHtml } = require('../../utils/generateClientPortalHtml');
 
 router.get('/clients', authenticateToken, async (req, res) => {
   try {
@@ -384,5 +385,241 @@ router.delete('/shares/:shareUuid', authenticateToken, async (req, res) => {
     });
   }
 });
+
+router.get('/clients/:clientUuid/export-html', authenticateToken, async (req, res) => {
+  try {
+    const { clientUuid } = req.params;
+    const pool = getPool();
+
+    const clientResult = await pool.query(
+      `SELECT * FROM client_accounts WHERE client_uuid = $1`,
+      [clientUuid]
+    );
+    if (clientResult.rows.length === 0) {
+      return res.status(404).json({ success: false, error: { message: 'Client not found' } });
+    }
+    const client = clientResult.rows[0];
+
+    const companyResult = await pool.query(
+      `SELECT company_name, preview_logo FROM company_information LIMIT 1`
+    );
+    const companyInfo = companyResult.rows[0] || {};
+
+    const sharesResult = await pool.query(
+      `SELECT 
+        csr.share_uuid,
+        csr.resource_type,
+        csr.resource_id,
+        csr.resource_uuid,
+        csr.view_type,
+        csr.show_progress,
+        csr.show_dates,
+        csr.show_milestones,
+        csr.show_task_names,
+        csr.show_assignees,
+        csr.show_subtasks,
+        csr.shared_at,
+        COALESCE(csr.display_name,
+          CASE
+            WHEN csr.resource_type = 'project' THEN p.name
+            WHEN csr.resource_type = 'work_package_group' THEN wpg.name
+            WHEN csr.resource_type = 'work_package' THEN wp.subject
+          END
+        ) as display_name,
+        CASE
+          WHEN csr.resource_type = 'project' THEN p.progress
+          WHEN csr.resource_type = 'work_package_group' THEN wpg.progress
+          WHEN csr.resource_type = 'work_package' THEN wp.done_ratio
+        END as progress,
+        CASE
+          WHEN csr.resource_type = 'project' THEN p.status
+          WHEN csr.resource_type = 'work_package_group' THEN wpg.status
+          WHEN csr.resource_type = 'work_package' THEN s.name
+        END as status,
+        CASE
+          WHEN csr.resource_type = 'project' THEN p.start_date
+          WHEN csr.resource_type = 'work_package_group' THEN wpg.start_date
+          WHEN csr.resource_type = 'work_package' THEN wp.start_date
+        END as start_date,
+        CASE
+          WHEN csr.resource_type = 'project' THEN p.due_date
+          WHEN csr.resource_type = 'work_package_group' THEN wpg.due_date
+          WHEN csr.resource_type = 'work_package' THEN wp.due_date
+        END as due_date
+       FROM client_shared_resources csr
+       LEFT JOIN op_projects p ON csr.resource_type = 'project' AND csr.resource_id = p.id
+       LEFT JOIN op_work_package_groups wpg ON csr.resource_type = 'work_package_group' AND csr.resource_id = wpg.id
+       LEFT JOIN op_work_packages wp ON csr.resource_type = 'work_package' AND csr.resource_id = wp.id
+       LEFT JOIN op_statuses s ON wp.status_id = s.id
+       WHERE csr.client_id = $1 AND csr.is_active = true
+         AND (csr.expires_at IS NULL OR csr.expires_at > NOW())
+       ORDER BY csr.shared_at DESC`,
+      [client.id]
+    );
+    const resources = sharesResult.rows;
+
+    const ganttDataMap = {};
+    for (const share of resources) {
+      let ganttData = [];
+      if (share.resource_type === 'project') {
+        ganttData = await getProjectGanttDataForExport(pool, share);
+      } else if (share.resource_type === 'work_package_group') {
+        ganttData = await getWPGGanttDataForExport(pool, share);
+      } else if (share.resource_type === 'work_package') {
+        ganttData = await getWPGanttDataForExport(pool, share);
+      }
+      ganttDataMap[share.share_uuid] = ganttData;
+    }
+
+    const html = generateClientPortalHtml({ client, resources, ganttDataMap, companyInfo });
+    const safeName = (client.company_name || client.email || 'client').replace(/[^a-zA-Z0-9]/g, '_');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="portal_${safeName}.html"`);
+    res.send(html);
+  } catch (error) {
+    console.error('Error generating offline HTML:', error);
+    res.status(500).json({ success: false, error: { message: 'Failed to generate offline portal', details: error.message } });
+  }
+});
+
+async function getProjectGanttDataForExport(pool, share) {
+  const projectResult = await pool.query(
+    `SELECT id, project_uuid, name, start_date, due_date, progress, status FROM op_projects WHERE id = $1`,
+    [share.resource_id]
+  );
+  if (projectResult.rows.length === 0) return [];
+  const project = projectResult.rows[0];
+
+  const wpgResult = await pool.query(
+    `SELECT id, group_uuid, name, start_date, due_date, progress, status
+     FROM op_work_package_groups WHERE project_id = $1 ORDER BY position, name`,
+    [share.resource_id]
+  );
+
+  const root = {
+    id: `project-${project.id}`, type: 'project',
+    name: share.display_name || project.name,
+    start: project.start_date, end: project.due_date,
+    progress: share.show_progress ? project.progress : null,
+    children: []
+  };
+
+  for (const wpg of wpgResult.rows) {
+    const wpgItem = {
+      id: `wpg-${wpg.id}`, type: 'work_package_group',
+      name: share.show_task_names ? wpg.name : `Phase ${wpg.id}`,
+      start: wpg.start_date, end: wpg.due_date,
+      progress: share.show_progress ? wpg.progress : null,
+      children: []
+    };
+
+    const tasksResult = await pool.query(
+      `SELECT wp.id, wp.subject, wp.start_date, wp.due_date, wp.done_ratio,
+        u.first_name || ' ' || COALESCE(u.last_name,'') as assignee_name
+       FROM op_work_packages wp
+       LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
+       WHERE wp.work_package_group_id = $1 AND wp.parent_id IS NULL
+       ORDER BY wp.start_date, wp.subject`,
+      [wpg.id]
+    );
+
+    for (const task of tasksResult.rows) {
+      const taskItem = {
+        id: `task-${task.id}`, type: 'task',
+        name: share.show_task_names ? task.subject : `Task ${task.id}`,
+        start: task.start_date, end: task.due_date,
+        progress: share.show_progress ? task.done_ratio : null,
+        assignee: share.show_assignees ? task.assignee_name : null,
+        children: []
+      };
+      if (share.show_subtasks) {
+        const subResult = await pool.query(
+          `SELECT wp.id, wp.subject, wp.start_date, wp.due_date, wp.done_ratio,
+            u.first_name || ' ' || COALESCE(u.last_name,'') as assignee_name
+           FROM op_work_packages wp
+           LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
+           WHERE wp.parent_id = $1 ORDER BY wp.start_date`,
+          [task.id]
+        );
+        taskItem.children = subResult.rows.map(st => ({
+          id: `subtask-${st.id}`, type: 'subtask',
+          name: share.show_task_names ? st.subject : `Sub-Task ${st.id}`,
+          start: st.start_date, end: st.due_date,
+          progress: share.show_progress ? st.done_ratio : null,
+          assignee: share.show_assignees ? st.assignee_name : null,
+          children: []
+        }));
+      }
+      wpgItem.children.push(taskItem);
+    }
+    root.children.push(wpgItem);
+  }
+  return [root];
+}
+
+async function getWPGGanttDataForExport(pool, share) {
+  const wpgResult = await pool.query(
+    `SELECT wpg.id, wpg.name, wpg.start_date, wpg.due_date, wpg.progress
+     FROM op_work_package_groups wpg WHERE wpg.id = $1`,
+    [share.resource_id]
+  );
+  if (wpgResult.rows.length === 0) return [];
+  const wpg = wpgResult.rows[0];
+
+  const tasksResult = await pool.query(
+    `SELECT wp.id, wp.subject, wp.start_date, wp.due_date, wp.done_ratio,
+      u.first_name || ' ' || COALESCE(u.last_name,'') as assignee_name
+     FROM op_work_packages wp
+     LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
+     WHERE wp.work_package_group_id = $1 AND wp.parent_id IS NULL
+     ORDER BY wp.start_date, wp.subject`,
+    [wpg.id]
+  );
+
+  const children = [];
+  for (const task of tasksResult.rows) {
+    const taskItem = {
+      id: `task-${task.id}`, type: 'task',
+      name: share.show_task_names ? task.subject : `Task ${task.id}`,
+      start: task.start_date, end: task.due_date,
+      progress: share.show_progress ? task.done_ratio : null,
+      assignee: share.show_assignees ? task.assignee_name : null,
+      children: []
+    };
+    if (share.show_subtasks) {
+      const subResult = await pool.query(
+        `SELECT wp.id, wp.subject, wp.start_date, wp.due_date, wp.done_ratio,
+          u.first_name || ' ' || COALESCE(u.last_name,'') as assignee_name
+         FROM op_work_packages wp LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
+         WHERE wp.parent_id = $1 ORDER BY wp.start_date`,
+        [task.id]
+      );
+      taskItem.children = subResult.rows.map(st => ({
+        id: `subtask-${st.id}`, type: 'subtask',
+        name: share.show_task_names ? st.subject : `Sub-Task ${st.id}`,
+        start: st.start_date, end: st.due_date,
+        progress: share.show_progress ? st.done_ratio : null,
+        assignee: share.show_assignees ? st.assignee_name : null,
+        children: []
+      }));
+    }
+    children.push(taskItem);
+  }
+
+  return [{ id: `wpg-${wpg.id}`, type: 'project', name: share.display_name || wpg.name, start: wpg.start_date, end: wpg.due_date, progress: share.show_progress ? wpg.progress : null, children }];
+}
+
+async function getWPGanttDataForExport(pool, share) {
+  const wpResult = await pool.query(
+    `SELECT wp.id, wp.subject, wp.start_date, wp.due_date, wp.done_ratio,
+      u.first_name || ' ' || COALESCE(u.last_name,'') as assignee_name
+     FROM op_work_packages wp LEFT JOIN users u ON wp.assigned_to_uuid = u.user_uuid
+     WHERE wp.id = $1`,
+    [share.resource_id]
+  );
+  if (wpResult.rows.length === 0) return [];
+  const wp = wpResult.rows[0];
+  return [{ id: `task-${wp.id}`, type: 'task', name: share.display_name || wp.subject, start: wp.start_date, end: wp.due_date, progress: share.show_progress ? wp.done_ratio : null, assignee: share.show_assignees ? wp.assignee_name : null, children: [] }];
+}
 
 module.exports = router;

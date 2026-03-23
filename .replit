@@ -97,8 +97,17 @@ externalPort = 80
 localPort = 5001
 externalPort = 8081
 
+[[ports]]
+localPort = 5002
+externalPort = 3002
+
 
 [deployment]
 deploymentTarget = "autoscale"
 run = ["node", "production-server.js"]
 build = ["bash", "build-for-production.sh"]
+
+[userenv]
+
+[userenv.shared]
+JWT_EXPIRES_IN = "365d"

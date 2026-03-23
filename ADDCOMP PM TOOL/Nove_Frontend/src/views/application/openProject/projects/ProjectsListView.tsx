@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Box,
   Card,
@@ -28,7 +28,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import openProjectService, { Project } from 'src/services/openProjectService';
-import { generalApiService } from 'src/services/general-api';
+import axiosInstance from 'src/utils/axios';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
@@ -105,16 +105,9 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [shareProject, setShareProject] = useState<Project | null>(null);
   
-  const [filterValues, setFilterValues] = useState<FilterValues>({
-    status: 'all',
-    createdDate: { start: null, end: null },
-    dueDate: { start: null, end: null },
-  });
-  const [searchByProject, setSearchByProject] = useState('');
-  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
-  const [searchByTask, setSearchByTask] = useState('');
-  const [searchBySubTask, setSearchBySubTask] = useState('');
-  const [hierarchyFilterValues, setHierarchyFilterValues] = useState<{
+  const [selectedSearchProject, setSelectedSearchProject] = useState<Project | null>(null);
+  const [allUsers, setAllUsers] = useState<any[]>([]);
+  const [advancedFilters, setAdvancedFilters] = useState<{
     status?: string[];
     priority?: string[];
     owner?: string[];
@@ -154,6 +147,75 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
   const { columnsConfig, pagination, otherCustomStateProperties } = state;
 
   const debouncedOtherProps = useDebounceForObject(otherCustomStateProperties, 500);
+
+  // Fetch all users for owner/collaborator filter dropdowns
+  useEffect(() => {
+    axiosInstance.get('/api/v1/user/get-user').then((res) => {
+      setAllUsers(res.data?.data || res.data || []);
+    }).catch(() => {});
+  }, []);
+
+  // When user selects a project from the autocomplete → use its name as text search
+  useEffect(() => {
+    if (selectedSearchProject) {
+      setOtherCustomStateProperties('search', selectedSearchProject.name);
+    } else if (!selectedSearchProject && otherCustomStateProperties.search) {
+      setOtherCustomStateProperties('search', '');
+    }
+  }, [selectedSearchProject]);
+
+  // Client-side post-fetch filtering for fields not yet supported by backend
+  // (priority, owner, collaborator, dateRange). Applied on top of server results.
+  const filteredProjects = useMemo(() => {
+    let result = projects;
+
+    if (advancedFilters.owner && advancedFilters.owner.length > 0) {
+      result = result.filter((p) => {
+        const ownerUuid = p.assigned_to_uuid || '';
+        const ownerName = (p as any).assigned_to_name?.toLowerCase() || '';
+        return advancedFilters.owner!.some(
+          (o) => ownerUuid === o || ownerName.includes(o.toLowerCase())
+        );
+      });
+    }
+
+    if (advancedFilters.collaborator && advancedFilters.collaborator.length > 0) {
+      result = result.filter((p) => {
+        const members: any[] = (p as any).members_preview || [];
+        return members.some(
+          (m) =>
+            advancedFilters.collaborator!.includes(m.user_uuid) ||
+            advancedFilters.collaborator!.some((c) =>
+              m.full_name?.toLowerCase().includes(c.toLowerCase())
+            )
+        );
+      });
+    }
+
+    if (advancedFilters.dateRange?.startDate || advancedFilters.dateRange?.endDate) {
+      const filterStart = advancedFilters.dateRange.startDate
+        ? new Date(advancedFilters.dateRange.startDate)
+        : null;
+      const filterEnd = advancedFilters.dateRange.endDate
+        ? new Date(advancedFilters.dateRange.endDate)
+        : null;
+      result = result.filter((p) => {
+        const pStart = p.start_date ? new Date(p.start_date) : null;
+        const pEnd = p.due_date ? new Date(p.due_date) : null;
+        if (filterStart && filterEnd) {
+          if (pStart && pEnd) return pStart <= filterEnd && pEnd >= filterStart;
+          if (pStart) return pStart >= filterStart && pStart <= filterEnd;
+          if (pEnd) return pEnd >= filterStart && pEnd <= filterEnd;
+          return false;
+        }
+        if (filterStart) return (pStart && pStart >= filterStart) || (pEnd && pEnd >= filterStart) || false;
+        if (filterEnd) return (pEnd && pEnd <= filterEnd) || (pStart && pStart <= filterEnd) || false;
+        return true;
+      });
+    }
+
+    return result;
+  }, [projects, advancedFilters]);
 
   // Re-fetch when viewType changes (navigating between All/Active/My/Favourite/Archived)
   useEffect(() => {
@@ -222,15 +284,14 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
       
       console.log(`📁 [ProjectsListView] Fetching projects with params:`, requestParams);
 
-      // Fetch projects (only fetch status counts for 'all' view where tabs are shown)
+      // Fetch projects and status counts in parallel
       const projectsPromise = openProjectService.getProjects(requestParams);
-      
-      // Only fetch status counts for 'all' view (where tabs are displayed)
-      const countsPromise = viewType === 'all' 
-        ? generalApiService.getRecordCounts({
-            table_name: 'op_projects',
-            duration_type: 'ALL_TIMES',
+
+      // Use the dedicated status-counts endpoint so counts respect search + my_projects filters
+      const countsPromise = viewType === 'all'
+        ? openProjectService.getStatusCounts({
             search: debouncedOtherProps.search || undefined,
+            my_projects: effectiveMyProjects ? 'true' : undefined,
           })
         : Promise.resolve({ success: true, data: [] });
       
@@ -366,7 +427,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
     isPagination: true,
     isDataLoading: loading,
     totalRecords,
-    rows: projects,
+    rows: filteredProjects,
     onPageChange,
     onRowsPerPageChange,
     paginationList: [10, 25, 50, 100],
@@ -556,6 +617,44 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         },
       },
       {
+        key: 'start_date',
+        headerName: 'Start Date',
+        fieldName: 'start_date',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2">{row.start_date ? formatDate(row.start_date) : '—'}</Typography>
+        ),
+      },
+      {
+        key: 'due_date',
+        headerName: 'End Date',
+        fieldName: 'due_date',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2">{row.due_date ? formatDate(row.due_date) : '—'}</Typography>
+        ),
+      },
+      {
+        key: 'project_manager_name',
+        headerName: 'Project Manager',
+        fieldName: 'project_manager_name',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2">{row.project_manager_name || '—'}</Typography>
+        ),
+      },
+      {
+        key: 'description',
+        headerName: 'Description',
+        fieldName: 'description',
+        renderType: DataTableV2RowRenderType.CUSTOM_RENDER,
+        onRowCellRender: (value, row: Project) => (
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ maxWidth: 200 }}>
+            {row.description ? (row.description.length > 80 ? row.description.substring(0, 80) + '…' : row.description) : '—'}
+          </Typography>
+        ),
+      },
+      {
         key: 'created_by_name',
         headerName: 'Created By',
         fieldName: 'created_by_name',
@@ -564,7 +663,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         onRowCellRender: (value, row: Project) => {
           return (
             <Box>
-              <Typography variant="body2">{row.created_by_name}</Typography>
+              <Typography variant="body2">{row.created_by_name || '—'}</Typography>
               <Typography variant="caption" color="text.secondary">
                 {formatDate(row.create_ts || '')}
               </Typography>
@@ -616,19 +715,28 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
       )}
 
       <HierarchySearchFilters
-        searchByProject={searchByProject}
-        setSearchByProject={(value) => {
-          setSearchByProject(value);
-          setOtherCustomStateProperties('search', value);
+        selectedProject={selectedSearchProject}
+        setSelectedProject={(project) => {
+          setSelectedSearchProject(project);
         }}
-        searchByWorkPackage={searchByWorkPackage}
-        setSearchByWorkPackage={setSearchByWorkPackage}
-        searchByTask={searchByTask}
-        setSearchByTask={setSearchByTask}
-        searchBySubTask={searchBySubTask}
-        setSearchBySubTask={setSearchBySubTask}
-        filterValues={hierarchyFilterValues}
-        setFilterValues={setHierarchyFilterValues}
+        selectedWorkPackage={null}
+        setSelectedWorkPackage={() => {}}
+        selectedTask={null}
+        setSelectedTask={() => {}}
+        selectedSubTask={null}
+        setSelectedSubTask={() => {}}
+        filterValues={advancedFilters}
+        setFilterValues={(values) => {
+          setAdvancedFilters(values);
+          // Status is the only filter here supported by the backend API — sync it
+          if (values.status && values.status.length > 0) {
+            const mapped = values.status[0].toLowerCase().replace(/ /g, '_');
+            setOtherCustomStateProperties('status', mapped);
+          } else if (advancedFilters.status && advancedFilters.status.length > 0) {
+            // User cleared status → reset to all
+            setOtherCustomStateProperties('status', 'all');
+          }
+        }}
         onRefresh={fetchProjects}
         loading={loading}
         showProjectSearch={true}
@@ -636,6 +744,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({ viewType = '
         showTaskSearch={false}
         showSubTaskSearch={false}
         statusOptions={['Active', 'Archived', 'On Hold']}
+        allUsers={allUsers}
         compact
       />
 

@@ -238,7 +238,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
 
   const handleMenuShare = () => {
     if (menuRow) {
-      setShareResourceUuid(menuRow.work_package_group_uuid);
+      setShareResourceUuid(menuRow.group_uuid);
       setShareResourceName(menuRow.name);
       setShareDialogOpen(true);
     }
@@ -630,7 +630,7 @@ export const WorkPackageGroupsTab: React.FC<WorkPackageGroupsTabProps> = ({ proj
       <ShareResourceDialog
         open={shareDialogOpen}
         onClose={() => setShareDialogOpen(false)}
-        resourceType="work_package"
+        resourceType="work_package_group"
         resourceUuid={shareResourceUuid}
         resourceName={shareResourceName}
       />

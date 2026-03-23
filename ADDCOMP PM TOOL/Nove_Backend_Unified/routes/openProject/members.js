@@ -62,15 +62,24 @@ router.post('/:project_uuid/members', authenticateToken, async (req, res) => {
   
   const pool = getPool();
   const { project_uuid } = req.params;
-  const { user_uuid, role_ids = [] } = req.body;
+  let { user_uuid, email, role_ids = [] } = req.body;
   const requestingUserUuid = req.user.user_uuid;
-  
-  if (!user_uuid) {
-    console.log('❌ [OPENPROJECT] Validation error: user_uuid is required');
-    return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'user_uuid is required')));
+
+  if (!user_uuid && !email) {
+    console.log('❌ [OPENPROJECT] Validation error: user_uuid or email is required');
+    return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'user_uuid or email is required')));
   }
-  
+
   try {
+    // Email fallback: look up user_uuid from users table by email
+    if (!user_uuid && email) {
+      const emailLookup = await pool.query('SELECT user_uuid FROM users WHERE LOWER(email) = LOWER($1)', [email]);
+      if (emailLookup.rows.length === 0) {
+        return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', `No user found with email: ${email}`)));
+      }
+      user_uuid = emailLookup.rows[0].user_uuid;
+      console.log(`👥 [OPENPROJECT] Resolved email ${email} to user_uuid ${user_uuid}`);
+    }
     const projectResult = await pool.query(
       `SELECT id, name, google_chat_space_id, google_task_list_id, google_sync_enabled 
        FROM op_projects WHERE project_uuid = $1`, 

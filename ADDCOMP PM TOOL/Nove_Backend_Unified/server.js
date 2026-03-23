@@ -10,6 +10,7 @@ const { createApiResponse } = require("./utils/apiResponse");
 const { initializeOpenProjectDatabase } = require("./utils/openProject/initDatabase");
 const socketEmitter = require("./utils/socketEmitter");
 const workingHoursSyncScheduler = require("./services/workingHoursSyncScheduler");
+const odooSyncScheduler = require("./services/odooSyncScheduler");
 
 const app = express();
 const server = http.createServer(app);
@@ -78,7 +79,9 @@ app.use("/api/v1/notification-events", require("./routes/notifications"));
 app.use("/api/v1/dashboard", require("./routes/dashboard"));
 app.use("/api/v1/client-portal/auth", require("./routes/clientPortal/auth"));
 app.use("/api/v1/client-portal", require("./routes/clientPortal/shared"));
+app.use("/api/v1/admin", require("./routes/admin"));
 app.use("/api/v1/admin/client-portal", require("./routes/clientPortal/admin"));
+app.use("/api/v1/odoo", require("./routes/odooConnector"));
 
 app.use(errorHandler);
 
@@ -149,6 +152,10 @@ server.listen(PORT, "0.0.0.0", async () => {
   
   workingHoursSyncScheduler.start().catch(err => {
     console.error('❌ [NOVE] Failed to start working hours sync scheduler:', err.message);
+  });
+
+  odooSyncScheduler.start().catch(err => {
+    console.error('❌ [NOVE] Failed to start Odoo sync scheduler:', err.message);
   });
 });
 

@@ -254,7 +254,8 @@ router.get('/work-packages', authenticateToken, async (req, res) => {
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -443,7 +444,8 @@ router.get('/projects/:project_uuid/work-packages', authenticateToken, async (re
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -551,7 +553,8 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -605,7 +608,8 @@ router.get('/work-packages/:identifier', authenticateToken, async (req, res) => 
         wp.work_package_group_id,
         wpg.group_uuid as work_package_group_uuid,
         wpg.name as work_package_group_name,
-        wpg.color as work_package_group_color
+        wpg.color as work_package_group_color,
+        ARRAY(SELECT m.user_uuid FROM op_members m WHERE m.project_id = wp.project_id) as member_uuids
       FROM op_work_packages wp
       LEFT JOIN op_types t ON wp.type_id = t.id
       LEFT JOIN op_statuses s ON wp.status_id = s.id
@@ -671,6 +675,8 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     console.log('❌ [WORK PACKAGES] Validation error: subject is required');
     return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'Subject is required')));
   }
+
+  const safeDoneRatio = Math.max(0, Math.min(100, Number(done_ratio) || 0));
   
   try {
     // Get project ID
@@ -713,15 +719,13 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
     // Debug: Log parent_task_uuid value
     console.log(`📋 [WORK PACKAGES] parent_task_uuid from request:`, parent_task_uuid, `type:`, typeof parent_task_uuid);
     
-    // Auto-determine status based on assignee if no status provided
-    // Only set "Assigned" if an explicit assignee is provided, otherwise default to "Not Assigned"
+    // Auto-determine status: default to "New" when no status provided
     let finalStatusId = status_id;
     if (!status_id) {
-      const statusName = assigned_to_uuid ? 'Assigned' : 'Not Assigned';
-      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', [statusName]);
+      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['New']);
       if (statusResult.rows.length > 0) {
         finalStatusId = statusResult.rows[0].id;
-        console.log(`📋 [WORK PACKAGES] Auto-set status to "${statusName}" (id: ${finalStatusId})`);
+        console.log(`📋 [WORK PACKAGES] Auto-set status to "New" (id: ${finalStatusId})`);
       }
     }
     
@@ -747,12 +751,12 @@ router.post('/projects/:project_uuid/work-packages', authenticateToken, async (r
       end_time || null,
       estimated_hours || null,
       remaining_hours || null,
-      done_ratio,
+      safeDoneRatio,
       user_uuid,
       user_uuid,
       created_by_name
     ];
-    
+
     console.log(`📋 [WORK PACKAGES] INSERT params[8] (parent_task_uuid):`, insertParams[8]);
     
     const result = await pool.query(`
@@ -832,7 +836,8 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     description,
     type_id,
     status_id,
-    status,  // Status by name (e.g., "Assigned", "Working on It", "Done")
+    status,       // Status by name (e.g., "Assigned", "Working on It", "Done")
+    status_name,  // Alias for status — same lookup by name
     priority_id,
     assigned_to_uuid,
     parent_id,
@@ -876,16 +881,16 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
       paramIndex++;
     }
     
-    // Handle status update - either by status_id or by status name
+    // Handle status update - either by status_id or by status name (status or status_name)
     let effectiveStatusId = status_id;
-    if (status !== undefined && status_id === undefined) {
-      // Look up status_id from status name
-      const statusLookup = await pool.query('SELECT id, is_closed FROM op_statuses WHERE LOWER(name) = LOWER($1)', [status]);
+    const statusByName = status_name !== undefined ? status_name : status;
+    if (statusByName !== undefined && status_id === undefined) {
+      const statusLookup = await pool.query('SELECT id, is_closed FROM op_statuses WHERE LOWER(name) = LOWER($1)', [statusByName]);
       if (statusLookup.rows.length > 0) {
         effectiveStatusId = statusLookup.rows[0].id;
-        console.log(`📋 [WORK PACKAGES] Resolved status name "${status}" to id ${effectiveStatusId}`);
+        console.log(`📋 [WORK PACKAGES] Resolved status name "${statusByName}" to id ${effectiveStatusId}`);
       } else {
-        console.warn(`⚠️ [WORK PACKAGES] Status name "${status}" not found in op_statuses`);
+        console.warn(`⚠️ [WORK PACKAGES] Status name "${statusByName}" not found in op_statuses`);
       }
     }
     
@@ -931,17 +936,17 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
             console.log(`✅ [WORK PACKAGES] Auto-added assignee ${assigned_to_uuid} to project members`);
           }
           
-          // Auto-change status to "Assigned" if no status was explicitly provided in the update
-          // and the current status is "Not Assigned"
+          // Auto-change status to "In Progress" if no status was explicitly provided in the update
+          // and the current status is "New" (unassigned)
           if (effectiveStatusId === undefined) {
-            const notAssignedStatus = await pool.query('SELECT id FROM op_statuses WHERE LOWER(name) = $1', ['not assigned']);
-            if (notAssignedStatus.rows.length > 0 && currentStatusId === notAssignedStatus.rows[0].id) {
-              const assignedStatus = await pool.query('SELECT id FROM op_statuses WHERE LOWER(name) = $1', ['assigned']);
-              if (assignedStatus.rows.length > 0) {
+            const newStatus = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['New']);
+            if (newStatus.rows.length > 0 && currentStatusId === newStatus.rows[0].id) {
+              const inProgressStatus = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['In Progress']);
+              if (inProgressStatus.rows.length > 0) {
                 updates.push(`status_id = $${paramIndex}`);
-                params.push(assignedStatus.rows[0].id);
+                params.push(inProgressStatus.rows[0].id);
                 paramIndex++;
-                console.log(`📋 [WORK PACKAGES] Auto-changed status from "Not Assigned" to "Assigned"`);
+                console.log(`📋 [WORK PACKAGES] Auto-changed status from "New" to "In Progress" on assignee set`);
               }
             }
           }
@@ -1005,21 +1010,21 @@ router.put('/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
     
     if (done_ratio !== undefined) {
       updates.push(`done_ratio = $${paramIndex}`);
-      params.push(done_ratio);
+      params.push(Math.max(0, Math.min(100, Number(done_ratio) || 0)));
       paramIndex++;
     }
-    
+
     // Always update modified_by fields
     updates.push(`modified_by_uuid = $${paramIndex}`);
     params.push(user_uuid);
     paramIndex++;
-    
+
     updates.push(`modified_by_name = $${paramIndex}`);
     params.push(modified_by_name);
     paramIndex++;
-    
+
     updates.push(`update_ts = NOW()`);
-    
+
     if (updates.length === 3) { // Only modified_by fields
       console.log('⚠️  [WORK PACKAGES] No fields to update');
       return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'No fields to update')));
@@ -1248,17 +1253,18 @@ router.post('/tasks/:parent_task_uuid/sub-tasks', authenticateToken, async (req,
     const normalizedStartDate = normalizeDateToISO(start_date);
     const normalizedDueDate = normalizeDateToISO(due_date);
     
-    // Auto-determine status
+    // Auto-determine status: default to "New"
     let finalStatusId = status_id;
     if (!status_id) {
-      const statusName = assigned_to_uuid ? 'Assigned' : 'Not Assigned';
-      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', [statusName]);
+      const statusResult = await pool.query('SELECT id FROM op_statuses WHERE name = $1', ['New']);
       if (statusResult.rows.length > 0) {
         finalStatusId = statusResult.rows[0].id;
-        console.log(`📋 [SUB-TASKS] Auto-set status to "${statusName}" (id: ${finalStatusId})`);
+        console.log(`📋 [SUB-TASKS] Auto-set status to "New" (id: ${finalStatusId})`);
       }
     }
-    
+
+    const safeDoneRatio = Math.max(0, Math.min(100, Number(done_ratio) || 0));
+
     console.log(`📋 [SUB-TASKS] Inserting with parent_task_uuid: ${parent_task_uuid}`);
     
     // Insert sub-task with parent_task_uuid explicitly set
@@ -1299,12 +1305,12 @@ router.post('/tasks/:parent_task_uuid/sub-tasks', authenticateToken, async (req,
       end_time || null,
       estimated_hours || null,
       remaining_hours || null,
-      done_ratio,
+      safeDoneRatio,
       user_uuid,
       user_uuid,
       created_by_name
     ]);
-    
+
     console.log(`✅ [SUB-TASKS] Sub-task created: ${result.rows[0].subject} with parent_task_uuid: ${result.rows[0].parent_task_uuid}`);
     
     // Google sync for sub-tasks
@@ -1432,10 +1438,10 @@ router.put('/sub-tasks/:sub_task_uuid', authenticateToken, async (req, res) => {
     }
     if (done_ratio !== undefined) {
       updates.push(`done_ratio = $${paramIndex}`);
-      params.push(done_ratio);
+      params.push(Math.max(0, Math.min(100, Number(done_ratio) || 0)));
       paramIndex++;
     }
-    
+
     // Get user name for modified_by
     const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
     const modified_by_name = userResult.rows[0]?.full_name || 'Unknown';
@@ -1446,7 +1452,7 @@ router.put('/sub-tasks/:sub_task_uuid', authenticateToken, async (req, res) => {
     params.push(modified_by_name);
     paramIndex++;
     updates.push(`update_ts = NOW()`);
-    
+
     params.push(sub_task_uuid);
     
     const result = await pool.query(`
@@ -1515,6 +1521,99 @@ router.delete('/sub-tasks/:sub_task_uuid', authenticateToken, async (req, res) =
   } catch (error) {
     console.error('❌ [SUB-TASKS] Error deleting sub-task:', error);
     res.status(500).json(createApiResponse(false, null, createApiError('DELETE_ERROR', error.message)));
+  }
+});
+
+// Alias: PUT /projects/:project_uuid/work-packages/:wp_uuid
+router.put('/projects/:project_uuid/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { wp_uuid } = req.params;
+  const { subject, description, type_id, status_id, status_name, status, priority_id,
+    assigned_to_uuid, due_date, start_date, done_ratio, estimated_hours, remaining_hours,
+    work_package_group_id, parent_id, parent_task_uuid, start_time, end_time } = req.body;
+
+  try {
+    const user_uuid = req.user.user_uuid;
+    const userResult = await pool.query('SELECT full_name FROM users WHERE user_uuid = $1', [user_uuid]);
+    const modified_by_name = userResult.rows[0]?.full_name || 'Unknown';
+
+    const updates = [];
+    const params = [];
+    let paramIndex = 1;
+
+    if (subject !== undefined) { updates.push(`subject = $${paramIndex++}`); params.push(subject); }
+    if (description !== undefined) { updates.push(`description = $${paramIndex++}`); params.push(description); }
+    if (type_id !== undefined) { updates.push(`type_id = $${paramIndex++}`); params.push(type_id); }
+
+    let effectiveStatusId = status_id;
+    const statusByName = status_name !== undefined ? status_name : status;
+    if (statusByName !== undefined && status_id === undefined) {
+      const sl = await pool.query('SELECT id FROM op_statuses WHERE LOWER(name) = LOWER($1)', [statusByName]);
+      if (sl.rows.length > 0) effectiveStatusId = sl.rows[0].id;
+    }
+    if (effectiveStatusId !== undefined) { updates.push(`status_id = $${paramIndex++}`); params.push(effectiveStatusId); }
+
+    if (priority_id !== undefined) { updates.push(`priority_id = $${paramIndex++}`); params.push(priority_id); }
+    if (assigned_to_uuid !== undefined) { updates.push(`assigned_to_uuid = $${paramIndex++}`); params.push(assigned_to_uuid); }
+    if (start_date !== undefined) { updates.push(`start_date = $${paramIndex++}`); params.push(normalizeDateToISO(start_date)); }
+    if (due_date !== undefined) { updates.push(`due_date = $${paramIndex++}`); params.push(normalizeDateToISO(due_date)); }
+    if (start_time !== undefined) { updates.push(`start_time = $${paramIndex++}`); params.push(start_time); }
+    if (end_time !== undefined) { updates.push(`end_time = $${paramIndex++}`); params.push(end_time); }
+    if (estimated_hours !== undefined) { updates.push(`estimated_hours = $${paramIndex++}`); params.push(estimated_hours); }
+    if (remaining_hours !== undefined) { updates.push(`remaining_hours = $${paramIndex++}`); params.push(remaining_hours); }
+    if (done_ratio !== undefined) { updates.push(`done_ratio = $${paramIndex++}`); params.push(done_ratio); }
+    if (work_package_group_id !== undefined) { updates.push(`work_package_group_id = $${paramIndex++}`); params.push(work_package_group_id); }
+    if (parent_id !== undefined) { updates.push(`parent_id = $${paramIndex++}`); params.push(parent_id); }
+    if (parent_task_uuid !== undefined) { updates.push(`parent_task_uuid = $${paramIndex++}`); params.push(parent_task_uuid); }
+
+    updates.push(`modified_by_uuid = $${paramIndex++}`); params.push(user_uuid);
+    updates.push(`modified_by_name = $${paramIndex++}`); params.push(modified_by_name);
+    updates.push(`update_ts = NOW()`);
+
+    if (updates.length === 3) {
+      return res.status(400).json(createApiResponse(false, null, createApiError('VALIDATION_ERROR', 'No fields to update')));
+    }
+
+    params.push(wp_uuid);
+    const result = await pool.query(
+      `UPDATE op_work_packages SET ${updates.join(', ')} WHERE wp_uuid = $${paramIndex} RETURNING *`,
+      params
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
+    }
+
+    googleSyncService.syncWorkPackageToGoogle(result.rows[0].id, user_uuid, 'update')
+      .catch(err => console.error(`❌ [WP] Google sync failed:`, err.message));
+
+    return res.json({ success: true, data: result.rows[0], message: 'Work package updated successfully' });
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error updating work package (project alias):', error);
+    return res.status(500).json(createApiResponse(false, null, createApiError('UPDATE_ERROR', error.message)));
+  }
+});
+
+// Alias: DELETE /projects/:project_uuid/work-packages/:wp_uuid
+router.delete('/projects/:project_uuid/work-packages/:wp_uuid', authenticateToken, async (req, res) => {
+  const pool = getPool();
+  const { wp_uuid } = req.params;
+  const user_uuid = req.user.user_uuid;
+
+  try {
+    const wpResult = await pool.query('SELECT * FROM op_work_packages WHERE wp_uuid = $1', [wp_uuid]);
+    if (wpResult.rows.length === 0) {
+      return res.status(404).json(createApiResponse(false, null, createApiError('NOT_FOUND', 'Work package not found')));
+    }
+
+    googleSyncService.syncWorkPackageToGoogle(wpResult.rows[0].id, user_uuid, 'delete')
+      .catch(err => console.error(`❌ [WP] Google sync (delete) failed:`, err.message));
+
+    const result = await pool.query('DELETE FROM op_work_packages WHERE wp_uuid = $1 RETURNING *', [wp_uuid]);
+    return res.json({ success: true, message: 'Work package deleted successfully', data: result.rows[0] });
+  } catch (error) {
+    console.error('❌ [WORK PACKAGES] Error deleting work package (project alias):', error);
+    return res.status(500).json(createApiResponse(false, null, createApiError('DELETE_ERROR', error.message)));
   }
 });
 

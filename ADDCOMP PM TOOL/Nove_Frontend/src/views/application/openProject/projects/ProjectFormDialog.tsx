@@ -128,27 +128,32 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
     });
   };
 
+  const buildIdentifier = (name: string) =>
+    name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').substring(0, 20);
+
   const handleSubmit = async () => {
     if (!formData.name) {
       setError('Name is required');
       return;
     }
-    
-    if (!formData.identifier) {
-      generateIdentifier();
-    }
+
+    // Build the final payload synchronously — avoid stale state from async setFormData
+    const finalData = {
+      ...formData,
+      identifier: formData.identifier || buildIdentifier(formData.name),
+    };
 
     try {
       setLoading(true);
       setError(null);
 
       if (project?.project_uuid) {
-        await openProjectService.updateProject(project.project_uuid, formData);
+        await openProjectService.updateProject(project.project_uuid, finalData);
       } else {
         const memberEmails = selectedMembers.map(m => m.email).filter(Boolean);
         const memberUuids = selectedMembers.map(m => m.user_uuid);
         await openProjectService.createProject({
-          ...formData,
+          ...finalData,
           member_emails: memberEmails,
           member_uuids: memberUuids
         });
@@ -164,12 +169,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
   };
 
   const generateIdentifier = () => {
-    const identifier = formData.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .substring(0, 20);
-    setFormData({ ...formData, identifier });
+    setFormData({ ...formData, identifier: buildIdentifier(formData.name) });
   };
 
   return (

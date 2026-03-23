@@ -56,6 +56,20 @@ async function initializeOpenProjectDatabase() {
         console.error('⚠️  [CLIENT PORTAL] Schema initialization warning:', clientErr.message);
       }
     }
+
+    try {
+      const odooSchemaPath = path.join(__dirname, '../../db/odoo_sync_schema.sql');
+      const odooSQL = await fs.readFile(odooSchemaPath, 'utf-8');
+      console.log('✅ [ODOO SYNC] Schema SQL loaded');
+      await pool.query(odooSQL);
+      console.log('✅ [ODOO SYNC] Schema created successfully');
+    } catch (odooErr) {
+      if (odooErr.code === 'ENOENT') {
+        console.log('ℹ️  [ODOO SYNC] Schema file not found, skipping');
+      } else {
+        console.error('⚠️  [ODOO SYNC] Schema initialization warning:', odooErr.message);
+      }
+    }
     
     const result = await pool.query(`
       SELECT 

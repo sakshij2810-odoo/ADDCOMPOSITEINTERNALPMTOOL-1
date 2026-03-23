@@ -68,8 +68,8 @@ const getContrastTextColor = (bgColor: string, isDarkMode: boolean): string => {
 const UNIFIED_BAR_HEIGHT = 24;
 
 const ROW_HEIGHTS = {
-  project: 52,
-  workPackage: 44,
+  project: 72,
+  workPackage: 52,
   task: 36,
 };
 
@@ -692,8 +692,10 @@ export default function ClientPortalGanttViewPage() {
                     const projectColor = project.color || stringToColor(project.name);
                     const colorFamily = getColorFamily(projectColor);
                     const isProjectExpanded = expandedProjects.has(project.id);
-                    const taskCount = (project.children || []).filter(c => c.type === 'task' || (c.type === 'milestone' && shareConfig?.show_milestones)).length;
                     const workPackageGroups = (project.children || []).filter(c => c.type === 'work_package_group');
+                    const directTasks = (project.children || []).filter(c => c.type === 'task' || (c.type === 'milestone' && shareConfig?.show_milestones));
+                    const taskCount = workPackageGroups.length > 0 ? workPackageGroups.reduce((sum, g) => sum + (g.children?.length || 0), 0) : directTasks.length;
+                    const groupCount = workPackageGroups.length;
 
                     return (
                       <Box key={project.id}>
@@ -740,29 +742,48 @@ export default function ClientPortalGanttViewPage() {
                             )}
                           </Box>
                           <Box sx={{ flex: 1, minWidth: 0, mr: 1 }}>
-                            <Typography variant="body2" fontWeight={600} noWrap sx={{ fontSize: '0.85rem' }}>
+                            <Typography variant="body2" fontWeight={600} noWrap sx={{ fontSize: '0.85rem', lineHeight: 1.3 }}>
                               {project.name}
                             </Typography>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.25 }}>
-                              <Chip
-                                label={`${taskCount} tasks`}
-                                size="small"
-                                sx={{ 
-                                  height: 20, 
-                                  fontSize: '0.7rem',
-                                  fontWeight: 600,
-                                  bgcolor: colorFamily.task,
-                                  color: colorFamily.taskText,
-                                  borderRadius: '10px',
-                                  '& .MuiChip-label': { px: 1.25 },
-                                }}
-                              />
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5, flexWrap: 'wrap' }}>
+                              {groupCount > 0 && (
+                                <Chip
+                                  label={`${groupCount} ${groupCount === 1 ? 'group' : 'groups'}`}
+                                  size="small"
+                                  sx={{ 
+                                    height: 18, 
+                                    fontSize: '0.65rem',
+                                    fontWeight: 600,
+                                    bgcolor: colorFamily.workPackage,
+                                    color: colorFamily.workPackageText,
+                                    borderRadius: '9px',
+                                    '& .MuiChip-label': { px: 1 },
+                                  }}
+                                />
+                              )}
+                              {taskCount > 0 && (
+                                <Chip
+                                  label={`${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}`}
+                                  size="small"
+                                  sx={{ 
+                                    height: 18, 
+                                    fontSize: '0.65rem',
+                                    fontWeight: 600,
+                                    bgcolor: colorFamily.task,
+                                    color: colorFamily.taskText,
+                                    borderRadius: '9px',
+                                    '& .MuiChip-label': { px: 1 },
+                                  }}
+                                />
+                              )}
                             </Box>
                             {shareConfig?.show_dates && (
-                              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
+                              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', mt: 0.25, display: 'block' }}>
                                 {project.start && project.end 
                                   ? `${new Date(project.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} — ${new Date(project.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
-                                  : 'No dates set'}
+                                  : project.start
+                                    ? `From ${new Date(project.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                                    : 'No dates set'}
                               </Typography>
                             )}
                           </Box>
@@ -800,9 +821,20 @@ export default function ClientPortalGanttViewPage() {
                                   >
                                     <ChevronRightSmallIcon sx={{ fontSize: 14 }} />
                                   </IconButton>
-                                  <Typography variant="body2" fontWeight={600} noWrap sx={{ fontSize: '0.8rem', flex: 1 }}>
-                                    {group.name}
-                                  </Typography>
+                                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                                    <Typography variant="body2" fontWeight={600} noWrap sx={{ fontSize: '0.8rem', lineHeight: 1.3 }}>
+                                      {group.name}
+                                    </Typography>
+                                    {shareConfig?.show_dates && (group.start || group.end) && (
+                                      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem', display: 'block' }}>
+                                        {group.start && group.end
+                                          ? `${new Date(group.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} — ${new Date(group.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                                          : group.start
+                                            ? `From ${new Date(group.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                                            : `Until ${new Date(group.end!).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
+                                      </Typography>
+                                    )}
+                                  </Box>
                                 </Box>
 
                                 <Collapse in={isGroupExpanded}>

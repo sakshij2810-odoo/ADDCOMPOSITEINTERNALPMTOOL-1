@@ -24,6 +24,7 @@ const requestLogger = require(path.join(backendPath, "middleware/requestLogger")
 const errorHandler = require(path.join(backendPath, "middleware/errorHandler"));
 const { createApiResponse } = require(path.join(backendPath, "utils/apiResponse"));
 const { initializeOpenProjectDatabase } = require(path.join(backendPath, "utils/openProject/initDatabase"));
+const odooSyncScheduler = require(path.join(backendPath, "services/odooSyncScheduler"));
 
 const productionDomain = "addcompositeinternalpmtool-1-sakshijadhav26.replit.app";
 const devDomain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS;
@@ -117,6 +118,8 @@ app.use("/api/v1/dashboard", require(path.join(backendPath, "routes/dashboard"))
 app.use("/api/v1/client-portal/auth", require(path.join(backendPath, "routes/clientPortal/auth")));
 app.use("/api/v1/client-portal", require(path.join(backendPath, "routes/clientPortal/shared")));
 app.use("/api/v1/admin/client-portal", require(path.join(backendPath, "routes/clientPortal/admin")));
+app.use("/api/v1/admin", require(path.join(backendPath, "routes/admin")));
+app.use("/api/v1/odoo", require(path.join(backendPath, "routes/odooConnector")));
 
 app.use(express.static(frontendDistPath, {
   maxAge: "1d",
@@ -202,4 +205,8 @@ server.listen(PORT, "0.0.0.0", async () => {
   console.log(`📊 [PRODUCTION] Health check: /health\n`);
   
   await initializeOpenProjectDatabase();
+
+  odooSyncScheduler.start().catch(err => {
+    console.error('❌ [PRODUCTION] Failed to start Odoo sync scheduler:', err.message);
+  });
 });

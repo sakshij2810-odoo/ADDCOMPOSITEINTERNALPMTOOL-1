@@ -28,8 +28,6 @@ export function decodeJwtToken(token: string): IDecodedJwt | null {
   } catch (error) {
     console.error('Invalid JWT Token:', error);
     return null;
-  } finally {
-    return null;
   }
 }
 
@@ -67,9 +65,8 @@ export function isValidToken(accessToken: string) {
     if (!decoded || !('exp' in decoded)) {
       return false;
     }
-    return true
-    // const currentTime = Date.now() / 1000;
-    // return decoded.exp > currentTime;
+    const currentTime = Date.now() / 1000;
+    return decoded.exp > currentTime;
   } catch (error) {
     console.error('Error during token validation:', error);
     return false;
@@ -78,20 +75,33 @@ export function isValidToken(accessToken: string) {
 
 // ----------------------------------------------------------------------
 
+let _tokenExpiryTimer: ReturnType<typeof setTimeout> | null = null;
+
 export function tokenExpired(exp: number) {
+  // Clear any previous expiry timer to prevent stacking on token refresh
+  if (_tokenExpiryTimer !== null) {
+    clearTimeout(_tokenExpiryTimer);
+    _tokenExpiryTimer = null;
+  }
+
   const currentTime = Date.now();
   const timeLeft = exp * 1000 - currentTime;
 
-  // setTimeout(() => {
-  //   try {
-  //     alert('Token expired!');
-  //     localStorage.removeItem(STORAGE_KEY);
-  //     window.location.href = paths.auth.jwt.signIn;
-  //   } catch (error) {
-  //     console.error('Error during token expiration:', error);
-  //     throw error;
-  //   }
-  // }, timeLeft);
+  if (timeLeft <= 0) {
+    clearUserSession();
+    window.location.href = '/auth/jwt/sign-in';
+    return;
+  }
+
+  _tokenExpiryTimer = setTimeout(() => {
+    _tokenExpiryTimer = null;
+    try {
+      clearUserSession();
+      window.location.href = '/auth/jwt/sign-in';
+    } catch (error) {
+      console.error('Error during token expiration:', error);
+    }
+  }, timeLeft);
 }
 
 // ----------------------------------------------------------------------

@@ -12,6 +12,7 @@ import { GanttViewMode } from './types';
 import { ViewSwitcher, HierarchySearchFilters, ImportExportButton } from 'src/components/openproject';
 import { main_app_routes } from 'src/routes/paths';
 import axiosInstance from 'src/utils/axios';
+import { Project, WorkPackageGroup, WorkPackage } from 'src/services/openProjectService';
 
 interface User {
   user_uuid: string;
@@ -25,11 +26,12 @@ export const GanttView: React.FC = () => {
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  
-  const [searchByProject, setSearchByProject] = useState('');
-  const [searchByWorkPackage, setSearchByWorkPackage] = useState('');
-  const [searchByTask, setSearchByTask] = useState('');
-  const [searchBySubTask, setSearchBySubTask] = useState('');
+
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedWorkPackage, setSelectedWorkPackage] = useState<WorkPackageGroup | null>(null);
+  const [selectedTask, setSelectedTask] = useState<WorkPackage | null>(null);
+  const [selectedSubTask, setSelectedSubTask] = useState<WorkPackage | null>(null);
+
   const [filterValues, setFilterValues] = useState<{
     status?: string[];
     priority?: string[];
@@ -44,7 +46,7 @@ export const GanttView: React.FC = () => {
     collaborator: [],
     dateRange: {},
   });
-  
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -58,10 +60,15 @@ export const GanttView: React.FC = () => {
     };
     fetchUsers();
   }, []);
-  
+
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1);
   };
+
+  const searchByProject = selectedProject?.name || '';
+  const searchByWorkPackage = selectedWorkPackage?.name || '';
+  const searchByTask = selectedTask?.subject || '';
+  const searchBySubTask = selectedSubTask?.subject || '';
 
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
@@ -86,14 +93,14 @@ export const GanttView: React.FC = () => {
         </Box>
 
         <HierarchySearchFilters
-          searchByProject={searchByProject}
-          setSearchByProject={setSearchByProject}
-          searchByWorkPackage={searchByWorkPackage}
-          setSearchByWorkPackage={setSearchByWorkPackage}
-          searchByTask={searchByTask}
-          setSearchByTask={setSearchByTask}
-          searchBySubTask={searchBySubTask}
-          setSearchBySubTask={setSearchBySubTask}
+          selectedProject={selectedProject}
+          setSelectedProject={setSelectedProject}
+          selectedWorkPackage={selectedWorkPackage}
+          setSelectedWorkPackage={setSelectedWorkPackage}
+          selectedTask={selectedTask}
+          setSelectedTask={setSelectedTask}
+          selectedSubTask={selectedSubTask}
+          setSelectedSubTask={setSelectedSubTask}
           filterValues={filterValues}
           setFilterValues={setFilterValues}
           allUsers={allUsers}
@@ -102,7 +109,7 @@ export const GanttView: React.FC = () => {
         />
 
         {viewMode === 'assignee' ? (
-          <GanttTab 
+          <GanttTab
             key={`assignee-${refreshKey}`}
             isGlobalView={true}
             searchByProject={searchByProject}
@@ -112,7 +119,7 @@ export const GanttView: React.FC = () => {
             filterValues={filterValues}
           />
         ) : (
-          <ProjectWiseView 
+          <ProjectWiseView
             key={`project-${refreshKey}`}
             isGlobalView={true}
             searchByProject={searchByProject}

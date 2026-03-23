@@ -77,7 +77,8 @@ router.get('/', authenticateToken, async (req, res) => {
         parent.name as parent_name,
         p.create_ts,
         p.update_ts,
-        u_created.full_name as created_by_name,
+        COALESCE(u_created.full_name, p.created_by_name) as created_by_name,
+        p.project_manager_name,
         u_modified.full_name as modified_by_name,
         u_assigned.first_name as assigned_to_first_name,
         u_assigned.last_name as assigned_to_last_name,
@@ -208,7 +209,8 @@ router.get('/:uuid', authenticateToken, async (req, res) => {
       SELECT 
         p.*,
         parent.name as parent_name,
-        u_created.full_name as created_by_name,
+        COALESCE(u_created.full_name, p.created_by_name) as created_by_name,
+        p.project_manager_name,
         u_modified.full_name as modified_by_name,
         u_assigned.first_name as assigned_to_first_name,
         u_assigned.last_name as assigned_to_last_name,
@@ -263,7 +265,7 @@ router.post('/', authenticateToken, async (req, res) => {
         created_by_uuid, modified_by_uuid, created_by_name, modified_by_name, color, assigned_to_uuid
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10, $10, $11, $9)
       RETURNING *
-    `, [name, identifier, description, status || 'active', is_public || false, start_date, due_date, parent_id, user_uuid, user_name, color || null]);
+    `, [name, identifier, description, status || 'active', is_public || false, start_date || null, due_date || null, parent_id || null, user_uuid, user_name, color || null]);
     
     const project = result.rows[0];
     console.log(`✅ [OPENPROJECT] Project created successfully: ${project.name} (${project.identifier})`);
@@ -365,7 +367,7 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
   
   const pool = getPool();
   const { uuid } = req.params;
-  const { name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid } = req.body;
+  const { name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid, google_sync_enabled } = req.body;
   const user_uuid = req.user.user_uuid;
   const user_name = req.user.full_name;
   
@@ -394,11 +396,12 @@ router.put('/:uuid', authenticateToken, async (req, res) => {
         progress = COALESCE($10, progress),
         color = COALESCE($11, color),
         assigned_to_uuid = COALESCE($12, assigned_to_uuid),
-        modified_by_uuid = $13,
-        modified_by_name = $14
-      WHERE project_uuid = $15
+        google_sync_enabled = COALESCE($13, google_sync_enabled),
+        modified_by_uuid = $14,
+        modified_by_name = $15
+      WHERE project_uuid = $16
       RETURNING *
-    `, [name, identifier, description, guidelines, status, is_public, start_date, due_date, parent_id, progress, color, assigned_to_uuid, user_uuid, user_name, uuid]);
+    `, [name, identifier, description, guidelines, status, is_public, start_date || null, due_date || null, parent_id || null, progress, color, assigned_to_uuid, google_sync_enabled, user_uuid, user_name, uuid]);
     
     if (result.rows.length === 0) {
       console.log('❌ [OPENPROJECT] Project not found');

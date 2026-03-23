@@ -51,6 +51,18 @@ router.get("/health", (req, res) => {
   });
 });
 
+// File Explorer stub — S3 integration not yet configured.
+// Returns empty results so the frontend renders a clean empty state
+// instead of a console error.
+router.post("/file-explorer", (req, res) => {
+  res.json({
+    success: true,
+    data: [],
+    count: 0,
+    message: "File storage is not configured for this instance."
+  });
+});
+
 router.get("/get-record-counts", async (req, res) => {
   console.log("📊 [GENERAL] Get record counts request received");
   console.log("📊 [GENERAL] Query params:", req.query);
